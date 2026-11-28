@@ -247,8 +247,9 @@ class Bundle(unittest.TestCase):
         self.assertEqual([s["id"] for s in got["rule sentence"]], ["t.S2"])
         self.assertEqual([s["id"] for s in got["code library"]], ["bonus"])
         self.assertEqual(common.refinement("an app without a file"), {"spots": {}, "candidates": []})
-        shipped = common.refinement("wger_2_0")  # the six bugs of the wger 2.0 trial
-        self.assertEqual(sorted(shipped["spots"]), ["code library", "stale row", "state documentation", "state schema"])
+        shipped = common.refinement("wger_2_0")  # the eight bugs of the wger 2.0 preview
+        self.assertEqual(sorted(shipped["spots"]), ["code library", "rule sentence", "stale row", "state documentation",
+                                                    "state schema", "translated sql"])
         self.assertEqual(len(shipped["candidates"]), 2)
         planning = sorted(r["candidate"]["id"] for r in self.ctx.planning)
         self.assertTrue(planning)

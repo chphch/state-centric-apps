@@ -405,7 +405,7 @@ def _build(con: sqlite3.Connection, schema: StateSchema, sql: dict[str, compiled
     for t in schema.tables:
         s = sql[t.name]
         info = _table_info(con, BASE + t.name)
-        hidden_names = set(s.hidden)
+        hidden_names = set(s.hidden) | {c.name for c in t.columns if c.hidden}
         shown = [c for c in t.columns if c.name not in hidden_names]
         hidden = [c for c in t.columns if c.name in hidden_names]
         pk = [name for _, name in sorted((r["pk"], r["name"]) for r in info if r["pk"])]
@@ -1095,7 +1095,7 @@ class Probe:
         s = compiled.tables(self.schema, art)[table]
         t = self.schema.table(table)
         d = self.meta["tables"][table]
-        hidden = set(s.hidden)
+        hidden = set(s.hidden) | {c.name for c in t.columns if c.hidden}
         shown = [c for c in t.columns if c.name not in hidden]
         pk = [name for _, name in sorted((r["pk"], r["name"]) for r in d["base"] if r["pk"])]
         plan = _Plan(t=t, s=s, shown=shown, hidden=[c for c in t.columns if c.name in hidden],

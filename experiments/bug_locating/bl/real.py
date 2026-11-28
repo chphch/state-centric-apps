@@ -11,6 +11,10 @@ examples_pass and retranslate run the app builder's step 2 (../../shared/app_bui
 their own in a work folder: the version's spec and translated rules, the rule's examples, the app's database setup.
 Their model calls are the app builder's, in its own calls.jsonl, which is copied to ours.
 
+A replay of a version whose state spec has `· server` functions runs them after the statements, as the deployed
+server's worker does (_drain), so the end state holds what they wrote back; a version whose server functions cannot be
+bound does not build (_bindings).
+
 The device a runtime table's COMMIT waits for is a stand-in that applies every change; an app with runtime tables the
 experiment studies (state-code link bugs on device code) needs a device of its own, which this does not have."""
 from __future__ import annotations
@@ -84,6 +88,7 @@ class RealBackend:
         self.llm_calls = 0
         import threading  # noqa: PLC0415
         self.build_lock = threading.RLock()
+        self.bodies_loaded: dict[str, Any] = {}  # _bindings: the server-side bodies of each library, loaded once
 
     # ── versions ────────────────────────────────────────────────────────────────────────────────────────────────
     def clean(self) -> Version:
@@ -205,6 +210,7 @@ class RealBackend:
         from exoapp import trace as tracing  # noqa: PLC0415
         now = now or self.now
         try:
+            bindings = self._bindings(version)  # server-side code that cannot be bound: the server does not start
             start = self._start_db(version, initial, trace=trace is not None)
         except Exception as e:  # noqa: BLE001 - a version that does not build
             return {"statements": [], "state_hash": None, "start_hash": None, "check_rows": [],
@@ -255,6 +261,7 @@ class RealBackend:
                     iface.apis.sql.execute("ROLLBACK")
                 except SQLError:
                     pass
+            server_code = self._drain(version, db, bindings, sink)
             rows = []
             for c in checks or []:
                 try:
@@ -262,7 +269,10 @@ class RealBackend:
                     rows.append([list(r.values()) for r in got] if isinstance(got, list) else [])
                 except SQLError as e:
                     rows.append([["error", str(e)[:200]]])
-            return {"statements": out, "state_hash": self._hash(db), "start_hash": start_hash, "check_rows": rows}
+            got = {"statements": out, "state_hash": self._hash(db), "start_hash": start_hash, "check_rows": rows}
+            if server_code is not None:
+                got["server_code"] = server_code
+            return got
         finally:
             for i in (iface, rival_iface):
                 if i is not None:
@@ -277,6 +287,52 @@ class RealBackend:
             else:
                 self.cluster.drop(db)
             self.dbs.remove(db)
+
+    def _bindings(self, version: Version) -> list[Any] | None:
+        """The version's `· server` functions bound to their bodies (version.library), as the deployed server binds
+        them when it starts (../../shared/exoapp/server.py); None when the state spec has none. A function that cannot
+        be bound (its line names no table of the spec, or no body) raises server_worker.BindError: that server does not
+        start, so the version does not build. The bodies are loaded once per library."""
+        from exoapp import server_worker  # noqa: PLC0415
+        schema, _ = self._parsed(version)
+        if not any(i.side == "server" for i in schema.app_code):
+            return None
+        key = common.sha256_text(common.canonical(version.library))
+        with self.build_lock:
+            if key not in self.bodies_loaded:
+                folder = Path(tempfile.mkdtemp(prefix="bl-bodies-"))
+                for name, text in version.library.items():
+                    (folder / name).write_text(text, encoding="utf-8")
+                self.bodies_loaded[key] = server_worker.load_bodies(folder)
+        return server_worker.bind(schema, self.bodies_loaded[key])
+
+    def _drain(self, version: Version, db: str, bindings: list[Any] | None, sink: Any) -> list[dict[str, Any]] | None:
+        """The server side of the minimal code library after the request (README §채점과 판정: the end state includes
+        what that code wrote back to the state): every committed queue row with no outcome, run as the deployed
+        server's worker runs it (../../shared/app_builder/runtime_tester.py drain_queues, here with the trace's sink,
+        so the trace holds each run), pass after pass until a pass finds none. Retries do not wait. A worker that
+        fails (the table it follows has no column its PENDING reads) leaves the rows as they are, as the deployed
+        worker does, and says why. None when the version has no server-side code."""
+        if bindings is None:
+            return None
+        import dataclasses  # noqa: PLC0415
+        from exoapp.server_worker import Worker  # noqa: PLC0415
+        schema, _ = self._parsed(version)
+        # a body that writes a file of its own (Firefly III's send_notification) writes it here, not in the cwd
+        os.environ.setdefault("EXOAPP_RUN_DIR", str(self.out / "server_code"))
+        Path(os.environ["EXOAPP_RUN_DIR"]).mkdir(parents=True, exist_ok=True)
+        out: list[dict[str, Any]] = []
+        try:
+            with Worker(self.cluster.conninfo(db), schema, bindings, base=self.base, role=self.owner, backoff=0.0,
+                        name="bl-replay", trace=sink) as w:
+                for _ in range(5):
+                    got = w.run_once()
+                    out += [json.loads(json.dumps(dataclasses.asdict(o), default=str)) for o in got]
+                    if not got:
+                        break
+        except Exception as e:  # noqa: BLE001 - the worker's error is what the server's log would show
+            out.append({"error": f"{type(e).__name__}: {str(e)[:300]}"})
+        return out
 
     def make_trace(self, steps: list[dict[str, Any]], path: Path, keep: str | None = None) -> Path:
         """The trace of the steps, each `{"version", "initial", "user", "now", "statements", "request_id", "rival"}`,
@@ -324,6 +380,39 @@ class RealBackend:
         finally:
             if iface is not None:
                 iface.close()
+            self.cluster.drop(run)
+
+    def snapshot_after_owner(self, version: Version, statements: list[str], now: str, name: str, *,
+                             initial: str | None = None) -> tuple[str | None, list[dict[str, Any]]]:
+        """Backend.snapshot_after_owner: the statements on the cluster's admin connection (the owner of the app's
+        tables, so no access sentence applies; the triggers and the deferred state-constraint checks still run), in
+        one transaction. A refusal is returned, never passed over: snapshot_after, which runs a user's request,
+        passes over a refused statement, and a developer's correction refused that way read as "not fixed" with no
+        reason (the preview of 2026-11-28, wger_2_0_trial-stale-01)."""
+        import psycopg  # noqa: PLC0415
+        start = self._start_db(version, initial)
+        run = self._new_db(start, "snap")
+        try:
+            schema, _ = self._parsed(version)
+            self.RT.prepare_copy(self.cluster, run, schema, self.users)
+            self._clock(run, now or self.now)
+            errors: list[dict[str, Any]] = []
+            with self.cluster.connect(run) as c:
+                sql = None
+                try:
+                    with c.transaction():
+                        for sql in statements:
+                            c.execute(sql)
+                        sql = "COMMIT"
+                except psycopg.Error as e:
+                    errors.append({"sql": sql, "error": f"{type(e).__name__}: {e}"[:400]})
+            if errors:
+                return None, errors
+            self.cluster.drop(name)
+            self.cluster.copy(self.template, name)  # kept as snapshot_after keeps it
+            self._copy_data(run, name)
+            return name, []
+        finally:
             self.cluster.drop(run)
             self.dbs.remove(run)
 

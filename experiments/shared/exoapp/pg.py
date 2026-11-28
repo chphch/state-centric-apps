@@ -1169,6 +1169,15 @@ def _read_rule(t: Table, rules: Rules) -> ReadRule | None:
     return rules.read.get(t.access_read.id) if t.access_read is not None else None
 
 
+def hidden_columns(t: Table, rules: Rules) -> list[str]:
+    """The columns no user sees: those the state schema marks `hidden` (../state_schema/README.md, 감추는 column),
+    and those an A1 sentence of the earlier format hides (its read rule's `hidden`). The read rule's come first, in its
+    order, so the script of a state spec in the earlier format is the one it was."""
+    read = _read_rule(t, rules)
+    out = list(read.hidden if read else [])
+    return out + [c.name for c in t.columns if c.hidden and c.name not in out]
+
+
 def _policies(t: Table, rules: Rules, app: str, base: str, group: str, names: list[str]) -> list[str]:
     """Row-level security from A1: the rows the user sees are the only rows the user's reads, changes and deletes
     reach. A write to a visible row then meets the access trigger, which refuses it with the sentence's id. The
@@ -1215,8 +1224,7 @@ def _view(t: Table, rules: Rules, app: str, base: str, owner: str, group: str) -
     has a write sentence, so that the access trigger, not PostgreSQL's own privilege check, refuses an UPDATE or DELETE
     no sentence allows and names the sentences (and the column) in its refusal."""
     q, view, g = f"{base_rel(base, t.name)}", f"{ident(app)}.{ident(t.name)}", ident(group)
-    read = _read_rule(t, rules)
-    hidden = set(read.hidden if read else [])
+    hidden = set(hidden_columns(t, rules))
     shown = [c.name for c in t.columns if c.name not in hidden]
     out = [f"-- {t.qualified}: the agent's view and the columns the user reads and sets",
            f"GRANT SELECT ({', '.join(ident(c) for c in shown)}) ON {q} TO {g};"]
@@ -1250,8 +1258,7 @@ def _full_view(t: Table, rules: Rules, base: str, owner: str, group: str) -> lis
     security_invoker, so row-level security does not filter it), with the agent's columns (no hidden column). The
     users hold SELECT on it for the policies' subqueries; with no USAGE on its schema, no statement of theirs can name
     it."""
-    read = _read_rule(t, rules)
-    hidden = set(read.hidden if read else [])
+    hidden = set(hidden_columns(t, rules))
     full = f"{FULL}.{ident(t.name)}"
     return [f"CREATE VIEW {full} AS SELECT {', '.join(ident(c.name) for c in t.columns if c.name not in hidden)} "
             f"FROM {base_rel(base, t.name)};",
@@ -1269,8 +1276,7 @@ def _access_trigger(t: Table, rules: Rules, app: str, base: str, owner: str, gro
     minimal code library, the server worker) run as the owner and skip it. A refusal names the sentences, and the
     column of an UPDATE, never a row's values."""
     fq = f"exoapp_sys.{ident('access_' + t.name)}"
-    read = _read_rule(t, rules)
-    user_cols = _user_columns(t, set(read.hidden if read else []))
+    user_cols = _user_columns(t, set(hidden_columns(t, rules)))
     blocks = []
     for op, tg in (("insert", "INSERT"), ("update", "UPDATE"), ("delete", "DELETE")):
         allowed = []
@@ -1430,8 +1436,7 @@ def _soft_delete(t: Table, rules: Rules, app: str, base: str, owner: str, names:
     must show; the time takes the column's stored form, read from the database's own type of it."""
     q, view = f"{base_rel(base, t.name)}", f"{ident(app)}.{ident(t.name)}"
     fq = f"exoapp_sys.{ident('delete_' + t.name)}"
-    read = _read_rule(t, rules)
-    hidden = set(read.hidden if read else [])
+    hidden = set(hidden_columns(t, rules))
     shown = [c.name for c in t.columns if c.name not in hidden]
     col = t.column(t.delete)
     numeric_now, text_now = _stored_now(col)
@@ -1692,8 +1697,7 @@ def _trace_table(t: Table, rules: Rules, base: str) -> list[str]:
     trigger and a001_trace before every AFTER trigger of the app (a trigger name sorts by its characters), so an
     AFTER trigger's own writes come after the change that fired it."""
     q = base_rel(base, t.name)
-    read = _read_rule(t, rules)
-    hidden = json.dumps(list(read.hidden if read else []))
+    hidden = json.dumps(hidden_columns(t, rules))
     out = [f"-- {t.qualified}: the trace of its row changes"]
     if t.owner or any(p.timing == "before" for s in t.triggers for p in rules.triggers[s.id].parts):
         out.append(f"CREATE TRIGGER a000_pre BEFORE INSERT OR UPDATE ON {q} FOR EACH ROW "

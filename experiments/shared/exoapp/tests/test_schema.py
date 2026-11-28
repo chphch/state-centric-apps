@@ -126,6 +126,7 @@ class GuideExample(unittest.TestCase):
         self.assertEqual([t.qualified for t in schema.tables], ["sns.users", "sns.user_contacts", "sns.posts"])
         users, contacts, posts = schema.tables
         self.assertEqual((users.key_columns, users.column("password_hash").set_by), (["id"], ("app",)))
+        self.assertTrue(users.column("password_hash").hidden)
         self.assertEqual(contacts.key_columns, ["user_id"])
         self.assertEqual([s.id for s in posts.access], ["posts.A1", "posts.A2", "posts.A3"])
         self.assertTrue(posts.access[0].text.clean.endswith("and the user's own posts."))
@@ -328,7 +329,7 @@ class ReadAndWriteSentences(unittest.TestCase):
     def test_the_guide_splits_reads_from_writes(self):
         schema = S.parse(guide_block("## sns.users"), fragment=True)
         users, contacts, posts = (schema.table(n) for n in ("users", "user_contacts", "posts"))
-        self.assertEqual(users.access_read.text.clean, "All users; password_hash is hidden.")
+        self.assertEqual(users.access_read.text.clean, "All users.")
         self.assertEqual([s.id for s in users.access_writes], ["users.A2"])
         self.assertEqual(contacts.access_read.id, "user_contacts.A1")
         self.assertEqual(posts.access_read.id, "posts.A1")
@@ -338,7 +339,7 @@ class ReadAndWriteSentences(unittest.TestCase):
         text = GOOD.replace(ACCESS, "**Access**\n- `items.A2` The user adds and deletes items.")
         self.assertEqual([(p.line, p.message) for p in problems(text)],
                          [(line_of(text, "`items.A2`"), "app.items: **Access** has `items.A1`, the read sentence "
-                                                        "(the rows the user sees, the columns the app hides); the "
+                                                        "(the rows the user sees); the "
                                                         "writes are A2 on")])
 
 
@@ -463,6 +464,14 @@ class TypeOptions(unittest.TestCase):
         self.assertEqual(t.key_columns, ["id"])
         self.assertEqual(t.column("due").time, S.TimeSpec("epoch ms", "day or moment", (12, 0, 0), 1, 0, None))
         self.assertEqual(t.column("at").time.when, ("kind", (0,)))
+
+    def test_hidden_marks_a_column_no_user_sees(self):
+        text = GOOD.replace("| `id` | integer |", "| `id` | integer, hidden, key |").replace(
+            "| the item's name |", "| the item's name |\n| `token` | text, hidden | app | a secret the app keeps |")
+        t = S.parse(text).tables[0]
+        self.assertEqual((t.column("token").hidden, t.column("token").key, t.column("token").type), (True, False, "text"))
+        self.assertEqual((t.column("id").hidden, t.column("id").key), (True, True))
+        self.assertFalse(S.parse(GOOD).tables[0].column("id").hidden)
 
     def test_options_are_checked(self):
         bad = {"time (epoch ms; moment; day at 12:00)": "for a kind that holds a day alone",

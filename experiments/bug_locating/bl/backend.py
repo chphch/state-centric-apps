@@ -55,6 +55,13 @@ class Backend(Protocol):
         """The state after running the statements, kept as a start state called `name` (what a stale-row bug starts
         from); returns the name."""
 
+    def snapshot_after_owner(self, version: Version, statements: list[str], now: str, name: str, *,
+                             initial: str | None = None) -> tuple[str | None, list[dict[str, Any]]]:
+        """A developer's correction of rows (README §채점과 판정, 앞선 버그가 남긴 row): the statements run as the
+        database's owner in one transaction, with the app's triggers and state constraints, and the state after them is
+        kept as a start state called `name`. Returns (name, []), or (None, the errors) when a statement or the COMMIT
+        failed: then nothing is kept."""
+
     def make_trace(self, steps: list[dict[str, Any]], path: Any, keep: str | None = None) -> Any:
         """The server's trace of the steps (each {"version", "initial", "user", "now", "statements", "request_id",
         "rival"}) run in turn with the trace on, in one file; the events' `session` is the step's request id. The last

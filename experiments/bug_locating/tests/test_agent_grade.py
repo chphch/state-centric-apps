@@ -148,6 +148,23 @@ class Statistics(unittest.TestCase):
         self.assertIn("rule sentence", analyze.render(s))
 
 
+class RowFix(unittest.TestCase):
+    """A leftover-row fix runs as the developer (the owner), and a refusal is the reason it failed, never passed over."""
+
+    def test_a_refused_row_fix_says_why(self):
+        class Refusing:
+            def snapshot_after_owner(self, *a, **k):
+                return None, [{"sql": "UPDATE t SET x = 1", "error": "InsufficientPrivilege: no"}]
+        with tempfile.TemporaryDirectory() as d:
+            run = Path(d)
+            (run / "row_fix.sql").write_text("UPDATE t SET x = 1;\n")
+            v = Version("v", "", {}, {})
+            out = grade._grade_row_fix(Refusing(), {"id": "b"}, v, v, {"user": "2", "when": "2026-10-19T09:30:00"},
+                                       [], run)
+        self.assertFalse(out["fixed"])
+        self.assertIn("InsufficientPrivilege", out["why"])
+
+
 class Params(unittest.TestCase):
     """A statement the agent sent with params replays with the values written in (the b200 smoke of 2026-11-28)."""
 

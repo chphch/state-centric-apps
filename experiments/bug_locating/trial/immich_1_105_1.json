@@ -1,0 +1,14 @@
+[
+ {"candidate": {"id": "state-code-link:run_asset_deletion:1", "spot": "run_asset_deletion", "type": "state-code link", "kind": "write", "user": "00000000-0000-4000-8000-000000000002", "now": "2026-10-19T09:30:00-07:00",
+                "request": "Delete my photo CARD_2025_01.jpg for good, not just to the trash.",
+                "expected": {"checks": [{"sql": "SELECT count(*) FROM immich.assets WHERE \"originalFileName\" = 'CARD_2025_01.jpg'", "rows": [[0]]}], "answer": null, "unchanged": false}},
+  "statements": ["INSERT INTO immich.jobs (name, data) VALUES ('asset-deletion', '{\"id\": \"9dd41679-55f0-43b5-9e34-d357814f71f6\"}')"]},
+ {"candidate": {"id": "state-code-link:run_asset_deletion:2", "spot": "run_asset_deletion", "type": "state-code link", "kind": "write", "user": "00000000-0000-4000-8000-000000000002", "now": "2026-10-19T09:30:00-07:00",
+                "request": "Remove CARD_2025_02.jpg from my library permanently.",
+                "expected": {"checks": [{"sql": "SELECT count(*) FROM immich.assets WHERE \"originalFileName\" = 'CARD_2025_02.jpg'", "rows": [[0]]}], "answer": null, "unchanged": false}},
+  "statements": ["INSERT INTO immich.jobs (name, data) VALUES ('asset-deletion', '{\"id\": \"f4d4113f-3d5e-4d3b-b11c-53226d3d0f5d\"}')"]},
+ {"candidate": {"id": "state-code-link:run_asset_deletion:3", "spot": "run_asset_deletion", "type": "state-code link", "kind": "write", "user": "00000000-0000-4000-8000-000000000002", "now": "2026-10-19T09:30:00-07:00",
+                "request": "Permanently delete CARD_2025_03.jpg and CARD_2025_04.jpg.",
+                "expected": {"checks": [{"sql": "SELECT count(*) FROM immich.assets WHERE \"originalFileName\" IN ('CARD_2025_03.jpg', 'CARD_2025_04.jpg')", "rows": [[0]]}], "answer": null, "unchanged": false}},
+  "statements": ["INSERT INTO immich.jobs (name, data) VALUES ('asset-deletion', '{\"id\": \"a1c3534e-f0d6-41c5-9412-6903f8a951c3\"}'), ('asset-deletion', '{\"id\": \"58895112-e12c-4bfd-8d2c-3555212a9731\"}')"]}
+]

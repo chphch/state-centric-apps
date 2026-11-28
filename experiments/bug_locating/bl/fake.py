@@ -188,6 +188,10 @@ class FakeBackend:
         self.initials[name] = end
         return name
 
+    def snapshot_after_owner(self, version: Version, statements: list[str], now: str, name: str, *,
+                             initial: str | None = None) -> tuple[str | None, list[dict[str, Any]]]:
+        return self.snapshot_after(version, statements, "owner", now, name, initial=initial), []
+
     def make_trace(self, steps: list[dict[str, Any]], path: Any, keep: str | None = None) -> Any:
         from pathlib import Path
         p = Path(path)

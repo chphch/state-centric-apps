@@ -7,6 +7,9 @@ made (the bug versions, reports, sessions: not the repository), and writes nothi
     python3 -I run.py init APP --app-json J --three T --source-container C --source-db D [--examples E] [--now ISO]
                                                        start the app's own PostgreSQL (container sp128-pipe-db-APP), copy
                                                        the app's roles and data into it as the start state, write config
+                                                       ([--data-from DB]: the start rows from another database of C;
+                                                       [--image I --pg-option K=V ...]: C's image and settings, for
+                                                       tables that need an extension, as Immich's vectors)
     python3 -I run.py down APP                         stop and remove that container
     python3 -I run.py spots APP [--seed N]             step 1: the spots of each type in their order, and how many bugs
                                                        of each type the app gets (spots.json)
@@ -153,7 +156,9 @@ def init(a: argparse.Namespace) -> int:
         sh("docker", "run", "-d", "--name", name, "-p", f"127.0.0.1:{a.port}:5432", "-e", f"POSTGRES_PASSWORD={pw}",
            # trust on the loopback only: the app builder's step 2 logs in as its test roles without a password
            "-e", "POSTGRES_HOST_AUTH_METHOD=trust",
-           "postgres:16", "-c", "max_prepared_transactions=50", "-c", "max_connections=300")
+           # an app whose tables need an extension (Immich's vectors) runs on its own database image (--image)
+           a.image, "-c", "max_prepared_transactions=50", "-c", "max_connections=300",
+           *[x for o in a.pg_option for x in ("-c", o)])
     for _ in range(60):
         if sh("docker", "exec", name, "pg_isready", "-U", "postgres", check=False).returncode == 0:
             break
@@ -182,6 +187,7 @@ def init(a: argparse.Namespace) -> int:
                     f"pg_tables WHERE schemaname = '{base}' LOOP EXECUTE 'TRUNCATE ' || r.t || ' RESTART IDENTITY "
                     "CASCADE'; END LOOP; END $$")
         sh("docker", "exec", name, "psql", "-U", "postgres", "-d", tpl, "-qc", truncate)
+        add_port_tables(a.source_container, a.data_from, name, tpl, base)
         rows = subprocess.Popen(["docker", "exec", a.source_container, "pg_dump", "-U", "postgres", "-Fc", "--data-only",
                                  "-n", base, a.data_from], stdout=subprocess.PIPE)
         put = subprocess.run(["docker", "exec", "-i", name, "pg_restore", "-U", "postgres", "--data-only",
@@ -196,6 +202,34 @@ def init(a: argparse.Namespace) -> int:
     common.write_json(app_dir(a.app) / "config.json", cfg)
     print(json.dumps({k: v for k, v in cfg.items() if k != "password_file"}, indent=1))
     return 0
+
+
+def add_port_tables(source: str, db: str, name: str, tpl: str, base: str) -> list[str]:
+    """The tables of `base` that the start state `db` has and the app's own database lacks, defined in `tpl`: the tables
+    a port adds (Immich 1.105.1's queue immich.jobs and immich.job_queues), whose rows are part of the start state.
+    pg.emit makes such a table only when a version is built, after the start rows went in. Their triggers, grants and
+    row-level security policies are left out: they name our app state's functions, views and the users' roles, which
+    pg.emit makes again."""
+    def tables(container: str, database: str) -> set[str]:
+        return set(sh("docker", "exec", container, "psql", "-U", "postgres", "-d", database, "-Atc",
+                      f"SELECT tablename FROM pg_tables WHERE schemaname = '{base}'").stdout.decode().split())
+    added = sorted(tables(source, db) - tables(name, tpl))
+    if not added:
+        return []
+    ddl = sh("docker", "exec", source, "pg_dump", "-U", "postgres", "-Fc", "--schema-only",
+             *[x for t in added for x in ("-t", f'{base}."{t}"')], db).stdout
+    sh("docker", "exec", "-i", name, "sh", "-c", "cat > /tmp/bl_port_tables.dump", stdin=ddl)
+    listing = sh("docker", "exec", name, "pg_restore", "-l", "/tmp/bl_port_tables.dump").stdout.decode()
+    keep = "".join(line + "\n" for line in listing.splitlines()
+                   if not any(w in line for w in (" TRIGGER ", " ACL ", " POLICY ", " ROW SECURITY ")))
+    sh("docker", "exec", "-i", name, "sh", "-c", "cat > /tmp/bl_port_tables.list", stdin=keep.encode())
+    put = sh("docker", "exec", name, "pg_restore", "-U", "postgres", "-d", tpl, "-L", "/tmp/bl_port_tables.list",
+             "/tmp/bl_port_tables.dump", check=False)
+    sh("docker", "exec", name, "rm", "-f", "/tmp/bl_port_tables.dump", "/tmp/bl_port_tables.list")
+    if put.returncode != 0:
+        raise SystemExit(f"the tables {added} of {db} were not defined in {tpl}: {put.stderr.decode()[-400:]}")
+    print(f"defined the start state's tables the app's database lacks: {added}")
+    return added
 
 
 def down(a: argparse.Namespace) -> int:
@@ -543,6 +577,10 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--person", help="the person the prompt names (the first experiment's manifest's `person`)")
     s.add_argument("--data-from", help="a database of the source container whose rows of the app's own schema are "
                                        "the start state (the first experiment's start database)")
+    s.add_argument("--image", default="postgres:16", help="the PostgreSQL image of the container (an app whose tables "
+                                                          "need an extension: the source container's image)")
+    s.add_argument("--pg-option", action="append", default=[], help="a server setting the container starts with, "
+                                                                     "KEY=VALUE (repeatable; the source's -c settings)")
     s = sub.add_parser("down")
     s.add_argument("app")
     s = sub.add_parser("spots")

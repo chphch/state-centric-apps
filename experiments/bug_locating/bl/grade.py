@@ -138,7 +138,11 @@ def _grade_row_fix(backend: Backend, bug: dict[str, Any], bug_version: Version, 
         return {"fixed": False, "why": "no row fix"}
     user, now = report["user"], report["when"]
     name = f"fixrow_{bug['id']}_{run_dir.name}".replace("-", "_")[:60]
-    snap = backend.snapshot_after(v, sql, user, now, name, initial=bug_version.initial)
+    # the coding agent corrects the rows as the app's developer, not through a user's agent interface (README
+    # §채점과 판정): as the owner, with the app's triggers and state constraints, and a refusal is the reason it failed
+    snap, errors = backend.snapshot_after_owner(v, sql, now, name, initial=bug_version.initial)
+    if errors:
+        return {"fixed": False, "why": f"the row fix failed: {errors[0]['error'][:200]}", "errors": errors}
     got = backend.replay(v, [], user, now, initial=snap).get("state_hash")
     want = backend.replay(bug_version, [], user, now, initial=bug["base_initial"]).get("state_hash")
     if got != want:

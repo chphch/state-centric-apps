@@ -26,8 +26,7 @@ from .schema import AT_COMMIT_KO, Column, Statement, StateSchema, Table
 
 
 def hidden_columns(t: Table, rules: pg.Rules) -> set[str]:
-    read = rules.read.get(t.access_read.id) if t.access_read is not None else None
-    return set(read.hidden) if read else set()
+    return set(pg.hidden_columns(t, rules))
 
 
 def _cell(text: str) -> str:

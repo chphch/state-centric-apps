@@ -516,17 +516,26 @@ class Group:
                 verdict = self.judged(request, row, self.end_of(work))
                 change = change_text(self.c, self.start_rows(), end_rows)
                 kept.append({**e, "n": i, "change": change, "verdict": verdict})
-                changes.append(f"Change {i}:\n{json.dumps(change, ensure_ascii=False, default=str)}")
+                changes.append((i, change))
             finally:
                 self.c.cluster.drop(work)
         labels: dict[int, dict] = {}
         label_meta = None
         if changes:
-            text2, label_meta = claude("label", T["LABEL_PROMPT"].format(title=self.c.A.title, about=self.c.A.what,
-                                                                    moment=self.moment_text,
-                                                                    request=request["request"],
-                                                                    changes="\n\n".join(changes)),
-                                           T["LABEL_SYSTEM"], effort=OUTCOME_EFFORT, timeout=TIMEOUT)
+            def label(texts: list[str]) -> tuple[str, dict]:
+                return claude("label", T["LABEL_PROMPT"].format(title=self.c.A.title, about=self.c.A.what,
+                                                                moment=self.moment_text, request=request["request"],
+                                                                changes="\n\n".join(texts)),
+                              T["LABEL_SYSTEM"], effort=OUTCOME_EFFORT, timeout=TIMEOUT)
+            try:
+                text2, label_meta = label([f"Change {i}:\n{json.dumps(ch, ensure_ascii=False, default=str)}"
+                                           for i, ch in changes])
+            except RuntimeError as err:  # a change of thousands of rows: their count and the first and last ones
+                if "Prompt is too long" not in str(err):
+                    raise
+                text2, label_meta = label([f"Change {i}:\n{json.dumps(shortened(ch), ensure_ascii=False, default=str)}"
+                                           for i, ch in changes])
+                label_meta = {**label_meta, "shortened": SHOWN}
             labels = {x.get("n"): x for x in llm.parse_json(text2).get("labels") or [] if isinstance(x, dict)}
         results = []
         for e in kept:
@@ -822,6 +831,27 @@ def assemble(app: str, tables: str) -> dict:
     (folder / "assembled.json").write_text(json.dumps(summary, indent=1) + "\n", encoding="utf-8")
     print(json.dumps({k: (len(v) if isinstance(v, list) and k != "files" else v) for k, v in summary.items()}))
     return summary
+
+
+SHOWN = 10  # rows shown at each end of a long list in a shortened change
+
+
+def shortened(change: dict[str, Any]) -> dict[str, Any]:
+    """A change_text the labelling call is given only when the whole one does not fit the model's prompt (an end
+    state that removes or adds thousands of rows, such as a workflow's 1,240 logged runs): each list longer than
+    2 * SHOWN rows becomes its count with its first and last SHOWN rows, in the order change_text lists them, as the
+    person's data is shown (pgapp.state_text). A change that fits is given whole, so every other request's labels
+    come from the same prompt as before."""
+    out: dict[str, Any] = {}
+    for t, parts in change.items():
+        out[t] = {}
+        for kind, rows in parts.items():
+            if len(rows) > 2 * SHOWN:
+                out[t][kind] = {"count": len(rows), f"the first {SHOWN}": rows[:SHOWN],
+                                f"the last {SHOWN}": rows[-SHOWN:]}
+            else:
+                out[t][kind] = rows
+    return out
 
 
 def change_text(cond: pgapp.Cond, before: Any, after: Any) -> dict[str, Any]:

@@ -284,8 +284,8 @@ class Trace:
         rules = self.sink.rules
         for c in changes:
             t = self.schema.table(c["table"])
-            read = pg._read_rule(t, rules) if t is not None and rules is not None else None
-            hidden = set(read.hidden if read else [])
+            hidden = (set() if t is None else set(pg.hidden_columns(t, rules)) if rules is not None
+                      else {col.name for col in t.columns if col.hidden})
             out.append({**c, **{side: None if c.get(side) is None else {k: v for k, v in c[side].items()
                                                                        if k not in hidden}
                                 for side in ("old", "new")}})

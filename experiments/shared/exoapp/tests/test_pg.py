@@ -162,6 +162,23 @@ class Offline(unittest.TestCase):
         self.assertEqual(pg.to_base(sql, "sns", "sns_app", ["posts", "f2"]),
                          "UPDATE sns_app.posts SET like_count = like_count + 1 WHERE id = NEW.post_id; SELECT sns.f(1)")
 
+    def test_the_schema_marks_a_hidden_column_as_an_a1_sentence_did(self):
+        # The format since 2026-11-28 (../../state_schema/README.md, 감추는 column): the type cell marks the column
+        # `hidden` and the A1 sentence names rows only. The earlier format's A1 sentence hid it; both make one script.
+        text = (FIX / "sns.md").read_text(encoding="utf-8")
+        new = text.replace("| `password_hash` | text | app |", "| `password_hash` | text, hidden | app |").replace(
+            "- `users.A1` All users; password_hash is hidden.", "- `users.A1` All users.")
+        self.assertNotEqual(new, text)
+        schema = S.parse(new)
+        _, rules = fixture("sns", {"users.A1": {"read": {"visible": "true", "hidden": []}}})
+        old_schema, old_rules = fixture("sns")
+        self.assertEqual(pg.hidden_columns(schema.table("users"), rules), ["password_hash"])
+
+        def body(script: str) -> str:  # the first line names the state schema's digest, which the text changes
+            return script.split("\n", 1)[1]
+        self.assertEqual(body(pg.emit(schema, rules)), body(pg.emit(old_schema, old_rules)))
+        from exoapp import agent_description
+        self.assertNotIn("password_hash", agent_description.describe(schema, rules))
 
 HEART_SEED = """
 INSERT INTO heart_app.exercises VALUES ('e_bench', 'alice', 'bench press', 'barbell'),

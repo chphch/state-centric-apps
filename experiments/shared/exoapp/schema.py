@@ -160,6 +160,7 @@ class Column:
     key: bool  # marked as (part of) the table's key (proposed addition)
     set_by: tuple[str, ...]
     holds: Text
+    hidden: bool = False  # marked `hidden`: a column only the app uses, which no user sees (README.md, 감추는 column)
 
     @property
     def by_user(self) -> bool:
@@ -831,35 +832,40 @@ class _Reader:
             if name in seen:
                 self.problem(n, f"{where}.{name}: the column comes twice")
             seen.add(name)
-            ctype, time, key, note = self.type_cell(type_cell, n, f"{where}.{name}")
+            ctype, time, key, hidden, note = self.type_cell(type_cell, n, f"{where}.{name}")
             if by_cell not in SET_BY:
                 self.problem(n, f"{where}.{name}: set by is `user`, `app` or `user, app`, not {by_cell!r}")
             t.columns.append(Column(name=name, line=n, type=ctype, type_text=type_cell, note=note, time=time,
-                                    key=key, set_by=SET_BY.get(by_cell, ()),
+                                    key=key, hidden=hidden, set_by=SET_BY.get(by_cell, ()),
                                     holds=self.text(holds_cell, n, f"{where}.{name}'s what it holds")))
         if not t.columns:
             self.problem(hn, f"{where}: the column table has no rows")
 
-    def type_cell(self, cell: str, n: int, where: str) -> tuple[str, TimeSpec | None, bool, str]:
-        s, key = cell.strip(), False
-        km = re.match(r"^(?P<rest>.*?),\s*key$", s)
-        if km:
-            s, key = km["rest"].strip(), True
+    def type_cell(self, cell: str, n: int, where: str) -> tuple[str, TimeSpec | None, bool, bool, str]:
+        """The type, its time spec, whether the cell marks the column `key` and `hidden` (either order, after the
+        type), and the rest of a non-time type's cell."""
+        s, key, hidden = cell.strip(), False, False
+        while (km := re.match(r"^(?P<rest>.*?),\s*(?P<mark>key|hidden)$", s)) is not None:
+            s = km["rest"].strip()
+            if km["mark"] == "key":
+                key = True
+            else:
+                hidden = True
         m = re.match(r"^(?P<first>[A-Za-z0-9_]+)(?P<rest>.*)$", s)
         first = m["first"] if m else s
         if first not in TYPES:
             self.problem(n, f"{where}: the type's first word is one of {', '.join(TYPES)}, not {first!r}")
-            return first, None, key, ""
+            return first, None, key, hidden, ""
         rest = m["rest"] if m else ""
         if rest and not rest[0].isspace() and rest[0] != "(":
             self.problem(n, f"{where}: the type's first word is one of {', '.join(TYPES)}, not {s.split()[0]!r}")
         if first != "time":
-            return first, None, key, rest.strip()
+            return first, None, key, hidden, rest.strip()
         pm = re.fullmatch(r"\s*\((?P<inner>.*)\)\s*", rest)
         if not pm:
             self.problem(n, f"{where}: a time column's type is `time (<stored form>; <kind>)`, e.g. "
                             "`time (epoch ms; day or moment)`")
-            return first, None, key, ""
+            return first, None, key, hidden, ""
         parts = [p.strip() for p in pm["inner"].split(";")]
         form = next((f for f in FORMS if f.lower() == parts[0].lower()), None)
         if form is None:
@@ -908,7 +914,7 @@ class _Reader:
                                 "'YYYY-MM-DD'")
         spec = TimeSpec(form=form or parts[0], kind=kind, day_at=day_at, mark=mark, none=none, when=when) \
             if form is not None and kind in KINDS else None
-        return first, spec, key, ""
+        return first, spec, key, hidden, ""
 
     def statements(self, t: Table, part: str, part_line: int, *, report_empty: bool = True) -> None:
         where, letter = t.qualified, LETTERS[part]
@@ -1035,7 +1041,7 @@ class _Reader:
                 ids.setdefault(s.id, s.text.line)
             if t.access and t.access_read is None:  # A1 is the read sentence, A2 on the writes
                 self.problem(t.access[0].text.line, f"{t.qualified}: **Access** has `{t.name}.A1`, the read sentence "
-                                                    "(the rows the user sees, the columns the app hides); the writes "
+                                                    "(the rows the user sees); the writes "
                                                     "are A2 on")
             for s in t.constraints:  # a constraint that reads another table is one across tables
                 others = [q for q in named_tables(s.text.clean, prefix) if q != t.qualified]

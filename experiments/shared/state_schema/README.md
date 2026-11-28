@@ -59,7 +59,8 @@ state spec 은 Markdown 문서 하나다. state spec 은 state schema 와 상태
 | 사용자가 row 를 지울 때 앱이 row 를 남기고 지운 시각만 적는 것 | 선언 `**Delete**` (§선언). 트리거 문장으로 따로 쓰지 않는다 |
 | 여러 row 가 다 갖춰진 뒤에 한 번 해야 하는 앱 동작(거래 기록과 그 거래 row 들이 다 들어온 뒤의 후처리) | 저장 때 트리거 (§트리거) |
 | 화면이 기억하는 state(지금 열린 탭, 지금 보이는 화면) | UI 표 |
-| 그 사용자가 볼 수 있는 row, 앱이 일부러 감추는 column | 접근 범위의 읽기 |
+| 그 사용자가 볼 수 있는 row | 접근 범위의 읽기 |
+| 앱만 쓰고 아무 사용자에게도 보이지 않는 column(비밀번호 hash·토큰) | column 표의 type 끝의 `hidden` (§파일 모양) |
 | row 를 보는 사용자 가운데 일부에게만 보여야 하는 column(이메일은 본인만, 생일은 친구만) | 그 column 을 따로 둔 표와, 그 표의 접근 범위의 읽기 (§표와 column) |
 | 사용자 쪽이 할 수 있는 쓰기와 그 쓰기를 할 수 있는 row, 바꿀 수 있는 column | 접근 범위의 쓰기 |
 | 사용자 쪽의 쓰기에만 거는 조건(누가 썼는지에 달린 조건): 쓰기 전 값과 비교해야 하는 조건, 앱이 state 로 지키지 않는 조건 | 접근 범위의 쓰기의 조건 |
@@ -104,7 +105,7 @@ app builder 는 이 값으로 DB 의 시간대(사용자마다의 시간대면 t
   - 누가 쓰는지: 사용자인지, 앱이 채우는지(id·시각·다른 row 에서 옮겨 적는 값)
   - 앱이 그 값으로 하는 일과, 그 값이 효과를 갖는 조건(다른 값이나 설정에 따라)
   - 이름이 SQL 예약어인지
-- **보는 사람마다 다른 column**: 한 표의 column 은 그 row 를 볼 수 있는 사용자 모두에게 보이거나, 앱이 감추는 column(비밀번호·토큰)처럼 아무 사용자에게도 보이지 않는다. row 를 보는 사용자 가운데 일부에게만 보여야 하는 column 은 그 row 를 가리키는 표로 따로 두고, 그 표의 접근 범위의 읽기가 누가 보는지 정한다. 예: SNS 에서 이름은 모두가 보고 이메일은 본인만 보면, 이메일을 `sns.user_contacts` 로 따로 둔다 (§남의 row 도 보이는 표).
+- **보는 사람마다 다른 column**: 한 표의 column 은 그 row 를 볼 수 있는 사용자 모두에게 보이거나, 앱이 감추는 column(비밀번호·토큰, type 의 `hidden`)처럼 아무 사용자에게도 보이지 않는다. row 를 보는 사용자 가운데 일부에게만 보여야 하는 column 은 그 row 를 가리키는 표로 따로 두고, 그 표의 접근 범위의 읽기가 누가 보는지 정한다. 예: SNS 에서 이름은 모두가 보고 이메일은 본인만 보면, 이메일을 `sns.user_contacts` 로 따로 둔다 (§남의 row 도 보이는 표).
   - 이유: 사용자마다 값을 비워 보이면 agent 는 값이 없는 것과 감춘 것을 가리지 못하고(이메일이 없다고 답한다), 표로 나누면 row 를 거르는 같은 장치로 지킨다.
 
 ## 접근 범위
@@ -112,7 +113,7 @@ app builder 는 이 값으로 DB 의 시간대(사용자마다의 시간대면 t
 사용자 쪽 statement 가 이 표에서 할 수 있는 것을 쓴다. 파일에서는 `**Access**` 아래에 둔다. 첫 문장 `A1` 은 읽기 문장 하나이고, `A2` 부터는 쓰기와 쓰기의 조건이다(§파일 모양). state documentation 은 `A1` 을 빼고 `A2` 부터 남긴다 (`../app_builder/README.md` §state documentation).
 
 - **그 사용자**: 문장의 '그 사용자'는 statement 를 보낸 사용자다. ExoApp 은 statement 를 그 사용자의 연결에서 돌리고, SQL 에서는 `me()` 가 그 사용자를 돌려준다. agent 는 로그인하지 않는다.
-- **읽기**: 그 사용자가 볼 수 있는 row 와, 앱이 일부러 감추는 column(비밀번호·토큰). 볼 수 없는 row 는 그 사용자의 statement 에 없는 것과 같다. 다른 표를 보고 정하는 읽기(팔로우하는 사람의 글)는 그 표의 이름을 쓴다. 감추는 column 은 agent 의 표에 아예 없으므로, `SELECT *` 도 그 column 없이 돈다.
+- **읽기**: 그 사용자가 볼 수 있는 row. 볼 수 없는 row 는 그 사용자의 statement 에 없는 것과 같다. 다른 표를 보고 정하는 읽기(팔로우하는 사람의 글)는 그 표의 이름을 쓴다. 앱만 쓰고 아무 사용자에게도 보이지 않는 column 은 읽기 문장에 쓰지 않고 column 표에 `hidden` 으로 표시한다(§파일 모양).
 - **쓰기**: 할 수 있는 쓰기(추가·바꾸기·지우기), 그 쓰기를 할 수 있는 row, 바꿀 수 있는 column.
   - column 표의 set by 가 `app` 인 column 은 사용자 쪽이 쓰지 못하므로 여기에 다시 적지 않는다.
   - 볼 수 있지만 쓸 수 없는 row 가 있으면(남의 공개 글) 쓸 수 있는 row 를 따로 쓴다. 그 밖의 row 에 오는 쓰기는 거절된다. 예: `posts.A3` 은 "the user's own posts" 만 바꾸고 지운다고 쓴다.
@@ -216,7 +217,7 @@ state spec 은 Markdown 파일 하나다. ExoApp 컴파일러가 이 모양으�
 **Delete** `<column>`                  ← 그 동작을 하는 표만
 
 **Access**
-- `<표>.A1` <그 사용자가 볼 수 있는 row(다른 표를 보고 정하면 그 표의 이름), 앱이 감추는 column>
+- `<표>.A1` <그 사용자가 볼 수 있는 row(다른 표를 보고 정하면 그 표의 이름)>
 - `<표>.A2` <사용자 쪽이 할 수 있는 쓰기와 그 row(볼 수 있지만 쓸 수 없는 row 가 있으면 쓸 수 있는 row), 바꿀 수 있는 column, 쓰기의 조건> — basis: `<경로>#<이름>`
 
 **Triggers**
@@ -256,6 +257,7 @@ state spec 은 Markdown 파일 하나다. ExoApp 컴파일러가 이 모양으�
   - 없음이 NULL 이 아니면 그 값을 `none <값>` 으로 쓴다(예: `none 0`).
   - 어떤 row 에서만 시각인 column 은 그 row 의 조건을 `when <column> in (<값>, …)` 으로 쓴다. 예: Tasks.org 의 `alarms.time` 은 `time (epoch ms; moment; none 0; when type in (0, 4))`.
 - **key**: 새 앱에서는 row 를 가리키는 column 의 type 끝에 `, key` 를 단다(예: `text, key`). 옮기기에서는 앱 DB 의 primary key 를 쓰므로 달지 않는다.
+- **hidden**: 앱만 쓰고 아무 사용자에게도 보이지 않는 column(비밀번호 hash, 토큰)은 type 끝에 `, hidden` 을 단다(예: `text, hidden`; key 와 함께면 `text, key, hidden`). 그 column 은 agent 의 표와 state documentation 에서 빠지므로, 사용자 쪽은 읽지도 쓰지도 못하고 `SELECT *` 도 그 column 없이 돈다. 이유: 그 column 은 누가 묻든 늘 같아, 사용자마다 달라지는 읽기 문장이 아니라 column 의 성질이다 (`../../../REQUIREMENTS.md` §논문 서술 의 네 종류 줄). 옛 형식처럼 `A1` 문장에 적은 감추는 column 도 ExoApp 컴파일러가 그대로 읽는다.
 - **Keys** 의 row 하나는 key 하나다: `` `p_sort_mode` `` 처럼 backtick 에 그 이름을 쓰고, 기본값 칸에는 저장 글자를 backtick 에 쓰고(값을 JSON 으로 저장하는 앱이면 글자 값의 저장 글자에는 따옴표까지 든다: `en_US` 라는 글자의 저장 글자는 `"en_US"` 다), 기본값이 없으면 backtick 없이 none 이라고 쓴다. backtick 에 넣은 `` `none` `` 은 저장 글자 none 이다. 다른 표의 row 마다 생기는 key 들은 한 row 에 key family 로 쓴다: key 칸에 `<…>` 자리표를 넣은 모양을 backtick 에 쓰고, 모양이 여럿이면 ` or ` 로 잇는다. 예: `` `filter_sort_list_<caldav_lists.cdl_account>_<caldav_lists.cdl_uuid>_sort_mode` or `filter_sort_tag_<tagdata.remoteId>_sort_mode` or `filter_sort_builtin_<one of my_tasks, today, recently_modified>_sort_mode` ``. 자리표는 셋이다: `<표.column>` 은 그 사용자가 볼 수 있는 그 표의 row 하나의 그 column 글자이고(한 모양 안에서 같은 표의 자리표는 같은 row 에서 온다), `<one of a, b, c>` 는 그 낱말 가운데 하나이며, `<any text>` 는 빈 글자가 아닌 아무 글자다. `<any text>` 는 모양의 맨 끝에만 두고 그것만으로 모양을 이루지 않는다: 앱이 key 끝에 해시처럼 따로 뜻이 없는 글을 붙일 때 쓴다(예: Firefly III 의 `` `bill_overdue_<bills.id>_<any text>` ``; 그런 key 를 앱처럼 그 표에 두려고 더한 자리표, 개발자 답 2026-11-25). family 의 value form 과 what it does 는 모든 member 의 것이고, member 는 쓰기가 더하기 전에는 row 가 없으므로 기본값은 backtick 없는 none 이다. ExoApp 은 자리표가 있는 row 를 가리키는 member 를 보이고, 그런 member 를 더하는 쓰기를 받아 value form 을 검사하며, agent 의 설명에는 family 를 한 번 적는다.
 - **ui**: UI 표는 제목 끝을 `· runtime, ui` 로 쓴다.
 - **server·device**: App code 의 함수마다 이름 뒤에 `· server` 나 `· device` 를 단다.
@@ -315,10 +317,10 @@ One user: the name that others see.
 |---|---|---|---|
 | `id` | text, key | app | the user |
 | `name` | text | user | the name shown on the user's posts |
-| `password_hash` | text | app | the hash of the password |
+| `password_hash` | text, hidden | app | the hash of the password |
 
 **Access**
-- `users.A1` All users; password_hash is hidden.
+- `users.A1` All users.
 - `users.A2` The user changes the user's own name.
 
 ## sns.user_contacts · stored

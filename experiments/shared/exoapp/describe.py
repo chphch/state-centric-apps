@@ -94,13 +94,15 @@ def describe(schema: StateSchema, hidden: dict[str, list[str]] | None = None, *,
     stated = text_links(schema)
     tables = []
     for t in schema.tables:
-        gone = set(hidden.get(t.name, ()))
+        gone = set(hidden.get(t.name, ())) | {c.name for c in t.columns if c.hidden}
         key = set((keys or {}).get(t.name) or t.key_columns)
         link = {**stated.get(t.name, {}), **(links or {}).get(t.name, {})}
 
         def shown_target(ref: str) -> bool:  # a link to a table and column the agent sees
             _, table, column = ref.split(".", 2)
-            return any(x.name == table for x in schema.tables) and column not in set(hidden.get(table, ()))
+            target = next((x for x in schema.tables if x.name == table), None)
+            gone_there = set(hidden.get(table, ())) | ({c.name for c in target.columns if c.hidden} if target else set())
+            return target is not None and column not in gone_there
 
         columns = []
         for c in t.columns:

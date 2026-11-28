@@ -1,17 +1,21 @@
 {
  "app": "wger_2_0",
- "why": "The six bugs of the wger 2.0 trial (2026-11-28, run.py trial, app wger_2_0_trial) shaped the debugging process: its three defects the trial showed were mended and the six were diagnosed again. They are among the ten bugs that refine the process and are not measured, so the measured bugs take none of their places (README §타당성 위협).",
+ "why": "The six bugs of the wger 2.0 trial (2026-11-28, run.py trial, app wger_2_0_trial) shaped the debugging process: its three defects the trial showed were mended and the six were diagnosed again. The rule sentence and translated SQL bugs of the same app were added to that preview (preview-1128b). They are among the bugs that refine the process and are not measured, so the measured bugs take none of their places (README §타당성 위협).",
  "bugs": {
   "wger_2_0_trial-doc-01": "state documentation, spot wger.weight_weightentry#7",
   "wger_2_0_trial-plan-01": "agent planning, candidate rule-sentence:manager_set.A2:1",
   "wger_2_0_trial-schema-01": "state schema, spot weight_weightentry.weight",
   "wger_2_0_trial-lib-01": "code library, spot user_last_activity",
   "wger_2_0_trial-stale-01": "stale row, spot manager_workoutlog.T1",
-  "wger_2_0_trial-conc-01": "concurrency, candidate rule-sentence:manager_set.S1:1"
+  "wger_2_0_trial-conc-01": "concurrency, candidate rule-sentence:manager_set.S1:1",
+  "wger_2_0_trial-sentence-01": "rule sentence, spot manager_schedulestep.S1",
+  "wger_2_0_trial-sql-01": "translated sql, spot core_userprofile.S2"
  },
  "spots": {
   "state documentation": ["wger.weight_weightentry#7"],
   "state schema": ["weight_weightentry.weight"],
+  "rule sentence": ["manager_schedulestep.S1"],
+  "translated sql": ["core_userprofile.S2"],
   "code library": ["user_last_activity"],
   "stale row": ["manager_workoutlog.T1"]
  },
