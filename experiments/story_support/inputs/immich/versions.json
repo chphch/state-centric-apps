@@ -1,0 +1,36 @@
+{
+ "rule": "first, latest, and the release nearest each of 3 evenly spaced dates between them",
+ "releases_considered": 319,
+ "versions": [
+  {
+   "tag": "v1.6.0_10-dev",
+   "commit": "c7dff229dbffd6f5abbd9a79a90492dc323e7cf5",
+   "date": "2022-04-05",
+   "extra": false
+  },
+  {
+   "tag": "v1.58.0",
+   "commit": "a460940430ee6b8d09fda474974f7006a78f8751",
+   "date": "2023-05-27",
+   "extra": false
+  },
+  {
+   "tag": "v1.108.0",
+   "commit": "c7432834d086ca55b6de4526211e0e311eec8a29",
+   "date": "2024-07-10",
+   "extra": false
+  },
+  {
+   "tag": "v1.140.1",
+   "commit": "f15376a107f5cab7acca9ad8968afa6a0f9caaf2",
+   "date": "2025-08-30",
+   "extra": false
+  },
+  {
+   "tag": "v3.3.5",
+   "commit": "8303cb117e197c700332b33b61b45314c9cc5bb4",
+   "date": "2026-10-21",
+   "extra": false
+  }
+ ]
+}

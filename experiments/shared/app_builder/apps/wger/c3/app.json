@@ -1,0 +1,38 @@
+{
+ "name": "wger_c3",
+ "title": "wger",
+ "what": "a manager of exercises, workout routines and sessions, body weight and other body measurements, and nutrition plans and diaries",
+ "prefix": "wger",
+ "version": "1.0-stories",
+ "work": "/data/users/hyunwoojung/work/app-builder/work/wger_c3/1.0-stories",
+ "ui_tables": false,
+ "stories": "stories.md",
+ "base": {
+  "app_json": "../1.0/app.json"
+ },
+ "rule_checker": {
+  "setup": "../1.0/pg_setup.sql",
+  "base": "public",
+  "me_type": "integer"
+ },
+ "deploy": {
+  "port": 18731,
+  "device_wait": 10,
+  "users": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5"
+  ],
+  "cluster": {
+   "port": 55435,
+   "password_file": "~/.cache/wger-1.0/pg_password"
+  },
+  "template": "wger_c3_start",
+  "env": "pg_env.py",
+  "base": "public",
+  "owner": "wger_owner",
+  "bodies": "server"
+ }
+}

@@ -1,0 +1,290 @@
+{
+ "api_compat.session": [
+  "id",
+  "user_id",
+  "sid",
+  "api_key",
+  "ts"
+ ],
+ "api_compat.token": [
+  "id",
+  "user_id",
+  "token",
+  "api_key",
+  "ts"
+ ],
+ "artist_credit": [
+  "gid",
+  "name",
+  "submitted"
+ ],
+ "data_dump": [
+  "id",
+  "created"
+ ],
+ "external_service_oauth": [
+  "id",
+  "user_id",
+  "service",
+  "access_token",
+  "refresh_token",
+  "token_expires",
+  "last_updated",
+  "scopes"
+ ],
+ "listen": [
+  "listened_at",
+  "track_name",
+  "user_name",
+  "user_id",
+  "created",
+  "data"
+ ],
+ "listen_delete_metadata": [
+  "id",
+  "user_id",
+  "listened_at",
+  "recording_msid"
+ ],
+ "listen_user_metadata": [
+  "user_id",
+  "count",
+  "min_listened_at",
+  "max_listened_at",
+  "created"
+ ],
+ "listens_importer": [
+  "id",
+  "external_service_oauth_id",
+  "user_id",
+  "service",
+  "last_updated",
+  "latest_listened_at",
+  "error_message"
+ ],
+ "mbid_mapping": [
+  "recording_msid",
+  "recording_mbid",
+  "match_type",
+  "last_updated"
+ ],
+ "mbid_mapping_metadata": [
+  "artist_credit_id",
+  "recording_mbid",
+  "release_mbid",
+  "release_name",
+  "artist_mbids",
+  "artist_credit_name",
+  "recording_name",
+  "last_updated"
+ ],
+ "missing_musicbrainz_data": [
+  "id",
+  "user_id",
+  "data",
+  "source",
+  "created"
+ ],
+ "pinned_recording": [
+  "id",
+  "user_id",
+  "recording_msid",
+  "recording_mbid",
+  "blurb_content",
+  "pinned_until",
+  "created"
+ ],
+ "playlist.playlist": [
+  "id",
+  "mbid",
+  "creator_id",
+  "name",
+  "description",
+  "public",
+  "created",
+  "last_updated",
+  "copied_from_id",
+  "created_for_id",
+  "algorithm_metadata"
+ ],
+ "playlist.playlist_collaborator": [
+  "playlist_id",
+  "collaborator_id"
+ ],
+ "playlist.playlist_recording": [
+  "id",
+  "playlist_id",
+  "position",
+  "mbid",
+  "added_by_id",
+  "created"
+ ],
+ "recommendation.cf_recording": [
+  "id",
+  "user_id",
+  "recording_mbid",
+  "created"
+ ],
+ "recommendation.recommender": [
+  "id",
+  "user_id",
+  "repository",
+  "name",
+  "created"
+ ],
+ "recommendation.recommender_session": [
+  "id",
+  "recommender_id",
+  "user_id",
+  "created",
+  "data"
+ ],
+ "recommendation.recording_session": [
+  "last_used",
+  "recording_msid",
+  "session_id"
+ ],
+ "recommendation.similar_user": [
+  "user_id",
+  "similar_users",
+  "last_updated"
+ ],
+ "recommendation_feedback": [
+  "id",
+  "user_id",
+  "recording_mbid",
+  "rating",
+  "created"
+ ],
+ "recording": [
+  "id",
+  "gid",
+  "data",
+  "artist",
+  "release",
+  "submitted"
+ ],
+ "recording_feedback": [
+  "id",
+  "user_id",
+  "recording_msid",
+  "recording_mbid",
+  "score",
+  "created"
+ ],
+ "recording_json": [
+  "id",
+  "data",
+  "data_sha256",
+  "meta_sha256"
+ ],
+ "release": [
+  "gid",
+  "title",
+  "submitted"
+ ],
+ "release_color": [
+  "id",
+  "caa_id",
+  "release_mbid",
+  "red",
+  "green",
+  "blue",
+  "color",
+  "last_updated"
+ ],
+ "reported_users": [
+  "id",
+  "reporter_user_id",
+  "reported_user_id",
+  "reported_at",
+  "reason"
+ ],
+ "spotify_auth": [
+  "user_id",
+  "user_token",
+  "token_expires",
+  "refresh_token",
+  "last_updated",
+  "latest_listened_at",
+  "record_listens",
+  "error_message",
+  "permission"
+ ],
+ "statistics.artist": [
+  "id",
+  "msid",
+  "name",
+  "release",
+  "recording",
+  "listener",
+  "listen_count",
+  "last_updated"
+ ],
+ "statistics.recording": [
+  "id",
+  "msid",
+  "name",
+  "listener",
+  "listen_count",
+  "last_updated"
+ ],
+ "statistics.release": [
+  "id",
+  "msid",
+  "name",
+  "recording",
+  "listener",
+  "listen_count",
+  "last_updated"
+ ],
+ "statistics.sitewide": [
+  "id",
+  "stats_range",
+  "artist",
+  "release",
+  "recording",
+  "listening_activity",
+  "last_updated"
+ ],
+ "statistics.user": [
+  "id",
+  "user_id",
+  "stats_type",
+  "stats_range",
+  "data",
+  "count",
+  "from_ts",
+  "to_ts",
+  "last_updated"
+ ],
+ "statistics.year_in_music": [
+  "user_id",
+  "data"
+ ],
+ "user": [
+  "id",
+  "created",
+  "musicbrainz_id",
+  "auth_token",
+  "last_login",
+  "latest_import",
+  "gdpr_agreed",
+  "musicbrainz_row_id",
+  "login_id",
+  "email"
+ ],
+ "user_relationship": [
+  "user_0",
+  "user_1",
+  "relationship_type",
+  "created"
+ ],
+ "user_timeline_event": [
+  "id",
+  "user_id",
+  "event_type",
+  "metadata",
+  "created"
+ ]
+}

@@ -1,0 +1,13 @@
+# PostgreSQL 16 (postgres:16, 16.16, pinned by digest; Immich v1.6.0_10-dev's compose file names postgres:14 and the
+# app runs unchanged on 16), with libfaketime added: Immich stamps its rows' times with the database's now(), so
+# immich_env.py serve stops this clock too. Built without libfaketime's shared memory (FAKE_STATELESS): with it, the
+# semaphore the entrypoint makes as root cannot be opened by the postgres user.
+FROM buildpack-deps@sha256:c82cc01646f8d244ddc4f095488f261cef7634d445dc5829fc67215bbec98ab8 AS faketime
+COPY libfaketime-0.9.10.tar.gz /tmp/
+RUN tar -C /tmp -xzf /tmp/libfaketime-0.9.10.tar.gz \
+ && make -s -C /tmp/libfaketime-0.9.10/src FAKETIME_COMPILE_CFLAGS=-DFAKE_STATELESS >/dev/null
+
+FROM postgres@sha256:07abc3f43c9395b0bdbbab36bc25ddb0e8d83cd4fcafb5fb7d6abe14ff156dd8
+COPY --from=faketime /tmp/libfaketime-0.9.10/src/libfaketime.so.1 /usr/local/lib/faketime/libfaketime.so.1
+ENV LD_PRELOAD=/usr/local/lib/faketime/libfaketime.so.1 FAKETIME_TIMESTAMP_FILE=/faketime/now \
+    FAKETIME_CACHE_DURATION=1 FAKETIME_DONT_FAKE_MONOTONIC=1

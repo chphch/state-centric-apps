@@ -1,0 +1,17 @@
+{
+ "name": "heart_ext",
+ "title": "Heart test",
+ "what": "a workout log: a user's exercises, workouts and the sets lifted in them, with a rest timer that the user's device follows",
+ "prefix": "heart",
+ "version": "pg-1+3",
+ "work": "/data/users/hyunwoojung/work/app-builder/work/heart_ext/pg-1+3",
+ "stories": "stories.md",
+ "base": {"spec": "../../../exoapp/tests/fixtures/pg/heart.md",
+          "rules": "../../../exoapp/tests/fixtures/pg/heart.compiled.json"},
+ "deploy": {
+  "port": 18191,
+  "device_wait": 10,
+  "users": ["alice", "bob"],
+  "cluster": {"own": 55451}
+ }
+}

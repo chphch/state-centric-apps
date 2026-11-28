@@ -1,0 +1,414 @@
+"""The server side of the minimal code library (app builder step 3, part 3e; ../app_builder/README.md): a worker that
+runs each `· server` function of a state schema over the queue table it follows (schema.AppCodeItem.follows) and writes
+the outcome back to the row (../state_schema/README.md, minimal code library; ../../../REQUIREMENTS.md §논문 서술, the
+minimal code library line).
+
+    bind(schema, bodies)                  the schema's server functions, each bound to its body (BindError names every
+                                          function without one, or with a body of the wrong shape)
+    load_bodies(folder)                   the bodies in a folder, one module per function: <function>.py
+    Worker(conninfo, schema, bindings, *, base=, role=, attempts=3, backoff=1.0, lease=300.0, name=)
+      .run_once() -> list[Outcome]        every row that has no outcome yet: claim it, run its body, write the outcome
+      .serve(stop=None, poll=30.0)        LISTEN for committed queue writes and run_once on each, and every `poll` s
+      .close()
+
+A body is a module or any object with
+    PENDING               an SQL condition on the queue row, over its columns, that holds while the row has no outcome
+                          (heart.outbox: "status = 'queued'"); the row is `t`, and it may read other tables of the
+                          base schema by their qualified names
+    run(row) -> outcome   does the action for one row (a dict of all its columns) and returns its outcome, which must
+                          end PENDING. Raise to fail; raise Permanent when retrying cannot help. A run that takes a
+                          second argument gets `db`: db.query(sql, params) -> rows as dicts, a read as the tables'
+                          owner outside the outcome's transaction, and db.base, the schema of the full tables.
+    failed(reason, row) -> outcome   the outcome when the last attempt failed; one that takes a third argument gets
+                          `db` too (a failed outcome that stamps the time reads the app's clock through it)
+An outcome is the columns of the row to write back, {column: value}, or {"columns": {...}, "also": [(sql, params),
+...]}: `also` holds the app's writes to other tables that go with the outcome (a failed webhook's attempt row, the
+rates a download adds), run in the outcome's transaction before the row is written, so they commit or roll back with
+it.
+For a port the body adapts the original app's code for that function (research-radar task-tree SP.111.8.3).
+
+What the worker guarantees.
+- Committed rows only. It reads the queue table outside the writer's transaction, so a row whose transaction rolled
+  back, is still open, or is prepared and waiting for the device is never seen. The agent interface sends NOTIFY on
+  the app's channel (pg.queue_channel) after a commit that wrote a queue table (pg.py, Queue tables: not from a
+  trigger, since PREPARE TRANSACTION refuses a transaction that ran NOTIFY). serve() also scans once at start and
+  every `poll` seconds, which picks up rows written while no worker ran and rows written by anything but the agent
+  interface.
+- One worker per row at a time. A worker claims a row in exoapp_sys.queue_claims (a lease keyed by the table and the
+  row's primary key, `lease` seconds long) before running its body, and reads the row again to see it still has no
+  outcome.
+- Retries. run() is tried up to `attempts` times in all (default 3), waiting backoff * 2^(i-1) seconds between tries
+  (default 1 s, then 2 s); Permanent fails at once. After the last failure, failed(reason, row) is written.
+- The outcome is an app write. The worker runs as the full tables' owner (pg.py), so the access checks do not apply to
+  it, but the state constraints do: the outcome is written in a SERIALIZABLE transaction and checked at COMMIT
+  (pg.py, Isolation); a serialization failure is retried, after a short random wait that grows with each try. Without
+  the wait, two workers writing outcomes to one queue table, whose constraint check reads the whole table, retried in
+  step and could collide on every try (test_server_worker's two-worker test, 2026-11-27: on casablanca, 1 to 6 runs in
+  60 left a row with no outcome after 5 serialization failures in a row). An outcome a state constraint refuses is not
+  written: the row keeps no outcome, the Outcome says why, and the lease runs out.
+- At least once, not exactly once. The action and the write of its outcome are separate events. A worker that stops
+  after the action and before the outcome is written leaves the row without an outcome; when its lease runs out another
+  worker runs the action again (paper §5). A body whose destination can deduplicate passes it a key derived from the
+  row's primary key, so the second run is recognised there. The lease must outlast the longest action, or a slow
+  action is run twice too.
+
+- The clock. A body reads the app's clock, exoapp.now() (pg.py, Time): the time it stamps or compares is the
+  moment an experiment froze, not the machine's. The SQL the worker sends for a body reads it so whatever the text
+  asks: PENDING, db.query and an outcome's `also` go through pg.clock_sql, so CURRENT_DATE and LOCALTIMESTAMP read
+  exoapp.now() as now() does. A body's own Python clock (datetime.now(), time.time()) is not the app's: a body asks
+  the database (db.query("SELECT exoapp.now() AS now")). Only the leases run on the real clock (clock_timestamp()),
+  since a lease runs out in real seconds.
+
+- What it says it did. An outcome may carry `did`, what the action did in the body's own words ({"columns": ...,
+  "did": "sent the message to <address>"}); the debugging trace (trace.py) keeps it with the row, the outcome and the
+  row changes of the outcome's transaction, and a body that does not say leaves it empty.
+
+Needs psycopg 3.2 or later (Connection.notifies with a timeout).
+"""
+from __future__ import annotations
+
+import importlib.util
+import inspect
+import json
+import random
+import sys
+import threading
+import time
+import uuid
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any, Callable, Mapping
+
+from . import pg
+from . import trace as tracing
+from .schema import StateSchema, Table
+
+ATTEMPTS = 3
+BACKOFF = 1.0  # seconds before the second try; doubled before each later one
+LEASE = 300.0  # seconds a claim holds a row
+BATCH = 100  # rows of one queue table taken per scan
+SERIALIZATION_RETRIES = 5
+
+
+class Permanent(Exception):
+    """Raised by a body when retrying cannot help (a malformed row, a recipient the destination refuses)."""
+
+
+class BindError(Exception):
+    def __init__(self, problems: list[str]):
+        self.problems = problems
+        super().__init__("\n".join(problems))
+
+
+@dataclass
+class Binding:
+    function: str
+    table: Table
+    pending: str
+    run: Callable[[dict[str, Any]], dict[str, Any]]
+    failed: Callable[[str, dict[str, Any]], dict[str, Any]]
+
+
+@dataclass
+class Outcome:
+    """What a worker did with one row: done (run succeeded, outcome written), failed (every try failed, failed()'s
+    outcome written), unrecorded (the outcome could not be written; reason says why), or skipped (the row had an
+    outcome by the time it was claimed)."""
+    function: str
+    table: str
+    key: str  # the row's primary key, as a JSON array
+    status: str
+    attempts: int
+    reason: str | None = None
+    written: dict[str, Any] | None = None
+
+
+class Db:
+    """What a body may read (run(row, db)): db.query(sql, params) on the worker's connection, as the tables' owner,
+    db.base, the schema of the full tables (or several, comma-separated, when the app keeps its tables in more than
+    one; pg.base_schemas), and db.rel(table), the quoted full table of a state-spec table name in any of them."""
+
+    def __init__(self, worker: Worker):
+        self._worker, self.base = worker, worker.base
+
+    def rel(self, table: str) -> str:
+        return pg.base_rel(self.base, table)
+
+    def query(self, sql: str, params: Any = None) -> list[dict[str, Any]]:
+        sql = pg.clock_sql(sql)  # the app's clock (module docstring, The clock)
+        cur = self._worker.conn.execute(sql, params) if params is not None else self._worker.conn.execute(sql)
+        if cur.description is None:
+            return []
+        names = [d.name for d in cur.description]
+        return [dict(zip(names, row, strict=True)) for row in cur.fetchall()]
+
+
+def _takes_db(fn: Callable[..., Any], before: int = 1) -> bool:
+    """Whether `fn` takes `db` after its `before` arguments (run(row, db), failed(reason, row, db))."""
+    try:
+        params = [p for p in inspect.signature(fn).parameters.values()
+                  if p.kind in (p.POSITIONAL_ONLY, p.POSITIONAL_OR_KEYWORD)]
+    except (TypeError, ValueError):
+        return False
+    return len(params) >= before + 1
+
+
+def split_outcome(outcome: Any) -> tuple[Any, list[Any]]:
+    """(the row's columns, the other writes) of an outcome in either form."""
+    if isinstance(outcome, dict) and "columns" in outcome and set(outcome) <= {"columns", "also", "did"}:
+        return outcome["columns"], list(outcome.get("also") or [])
+    return outcome, []
+
+
+def outcome_did(outcome: Any) -> Any:
+    """What the body said it did (the outcome's `did`), or None."""
+    if isinstance(outcome, dict) and "columns" in outcome and set(outcome) <= {"columns", "also", "did"}:
+        return outcome.get("did")
+    return None
+
+
+def bind(schema: StateSchema, bodies: Mapping[str, Any]) -> list[Binding]:
+    out: list[Binding] = []
+    problems: list[str] = []
+    for item in schema.app_code:
+        if item.side != "server":
+            continue
+        body = bodies.get(item.name)
+        table = schema.table(item.follows) if item.follows else None
+        if table is None:
+            problems.append(f"{item.name}: the schema names no table it follows")
+            continue
+        if body is None:
+            problems.append(f"{item.name}: no body (it follows {table.qualified})")
+            continue
+        pending = getattr(body, "PENDING", None)
+        if not isinstance(pending, str) or not pending.strip():
+            problems.append(f"{item.name}: PENDING is the SQL condition on a row of {table.qualified} that holds "
+                            "while the row has no outcome")
+        for need in ("run", "failed"):
+            if not callable(getattr(body, need, None)):
+                problems.append(f"{item.name}: the body has no {need}()")
+        if not problems or not problems[-1].startswith(f"{item.name}:"):
+            out.append(Binding(item.name, table, pg.clock_sql(pending.strip()), body.run, body.failed))
+    extra = sorted(set(bodies) - {i.name for i in schema.app_code if i.side == "server"})
+    problems += [f"{name}: a body for no server function of the schema" for name in extra]
+    if problems:
+        raise BindError(problems)
+    return out
+
+
+def load_bodies(folder: Path | str) -> dict[str, Any]:
+    """The bodies in a folder: each <function>.py (a name not starting with _) is one function's body. A module whose
+    name starts with _ is a helper the bodies may import by name (`import _common`): the folder is on sys.path while
+    they load."""
+    bodies: dict[str, Any] = {}
+    folder = str(Path(folder).resolve())
+    added = folder not in sys.path
+    if added:
+        sys.path.insert(0, folder)
+    try:
+        for path in sorted(Path(folder).glob("*.py")):
+            if path.name.startswith("_"):
+                continue
+            spec = importlib.util.spec_from_file_location(f"exoapp_server_body_{path.stem}", path)
+            module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module)
+            bodies[path.stem] = module
+    finally:
+        if added:
+            sys.path.remove(folder)
+    return bodies
+
+
+class Worker:
+    """One worker, with its own connection. Run several (threads or processes) for more throughput: the leases keep
+    them off each other's rows."""
+
+    def __init__(self, conninfo: str, schema: StateSchema, bindings: list[Binding], *, base: str | None = None,
+                 role: str | None = None, attempts: int = ATTEMPTS, backoff: float = BACKOFF, lease: float = LEASE,
+                 name: str | None = None, trace: tracing.Sink | None = None):
+        if attempts < 1:
+            raise ValueError("attempts counts every try, the first included: at least 1")
+        import psycopg  # noqa: PLC0415 - only the worker needs a database driver
+        from psycopg import sql
+
+        self._psycopg, self._sql = psycopg, sql
+        self.schema, self.bindings = schema, bindings
+        self.base = base or f"{schema.name}_app"
+        self.attempts, self.backoff, self.lease = attempts, backoff, lease
+        self.name = name or f"worker-{uuid.uuid4().hex[:8]}"
+        self.trace = trace
+        self._payload: dict[str, Any] | None = None  # the outcome's counts and row changes (trace.py)
+        self.channel = pg.queue_channel(schema.name)
+        self.conn = psycopg.connect(conninfo, autocommit=True)
+        self.conn.execute(sql.SQL("SET ROLE {}").format(sql.Identifier(role or f"{schema.name}_owner")))
+        self._keys = {b.table.name: self._primary_key(b.table.name) for b in bindings}
+        self.db = Db(self)
+
+    def close(self) -> None:
+        self.conn.close()
+
+    def __enter__(self) -> Worker:
+        return self
+
+    def __exit__(self, *exc: Any) -> None:
+        self.close()
+
+    # ── SQL pieces ─────────────────────────────────────────────────────────────────────────────────────────────────
+    def _qualified(self, table: str) -> str:
+        return pg.base_rel(self.base, table)  # the app's table in whichever of its schemas holds it
+
+    def _primary_key(self, table: str) -> list[str]:
+        rows = self.conn.execute(
+            "SELECT a.attname FROM pg_index i JOIN pg_attribute a ON a.attrelid = i.indrelid "
+            "AND a.attnum = ANY (i.indkey) WHERE i.indrelid = %s::regclass AND i.indisprimary "
+            "ORDER BY array_position(i.indkey::int2[], a.attnum)", (self._qualified(table),)).fetchall()
+        if not rows:
+            raise ValueError(f"{self._qualified(table)} has no primary key: the worker keys its leases by it")
+        return [r[0] for r in rows]
+
+    def _key_expr(self, table: str) -> str:
+        return "jsonb_build_array(" + ", ".join(f"t.{pg.ident(k)}" for k in self._keys[table]) + ")::text"
+
+    # ── one pass ────────────────────────────────────────────────────────────────────────────────────────────────────
+    def run_once(self) -> list[Outcome]:
+        outcomes: list[Outcome] = []
+        for b in self.bindings:
+            for key in self._pending_keys(b):
+                outcome = self._process(b, key)
+                if outcome is not None:
+                    outcomes.append(outcome)
+        return outcomes
+
+    def _pending_keys(self, b: Binding) -> list[str]:
+        key = self._key_expr(b.table.name)
+        rows = self.conn.execute(
+            f"SELECT {key} FROM {self._qualified(b.table.name)} t WHERE ({b.pending}) AND NOT EXISTS ("
+            f"SELECT 1 FROM exoapp_sys.queue_claims c WHERE c.tbl = %s AND c.row_key = {key} "
+            f"AND c.until > clock_timestamp()) ORDER BY 1 LIMIT {BATCH}", (b.table.name,)).fetchall()
+        return [r[0] for r in rows]
+
+    def _claim(self, b: Binding, key: str) -> bool:
+        row = self.conn.execute(
+            "INSERT INTO exoapp_sys.queue_claims (tbl, row_key, worker, until) "
+            "VALUES (%s, %s, %s, clock_timestamp() + make_interval(secs => %s)) "
+            "ON CONFLICT (tbl, row_key) DO UPDATE SET worker = EXCLUDED.worker, until = EXCLUDED.until "
+            "WHERE exoapp_sys.queue_claims.until <= clock_timestamp() RETURNING worker",
+            (b.table.name, key, self.name, self.lease)).fetchone()
+        return row is not None and row[0] == self.name
+
+    def _release(self, b: Binding, key: str) -> None:
+        self.conn.execute("DELETE FROM exoapp_sys.queue_claims WHERE tbl = %s AND row_key = %s AND worker = %s",
+                          (b.table.name, key, self.name))
+
+    def _row(self, b: Binding, key: str) -> dict[str, Any] | None:
+        cur = self.conn.execute(
+            f"SELECT t.* FROM {self._qualified(b.table.name)} t WHERE {self._key_expr(b.table.name)} = %s "
+            f"AND ({b.pending})", (key,))
+        row = cur.fetchone()
+        return None if row is None else {d.name: v for d, v in zip(cur.description, row)}
+
+    def _process(self, b: Binding, key: str) -> Outcome | None:
+        if not self._claim(b, key):
+            return None  # another worker holds it
+        row = self._row(b, key)
+        if row is None:
+            self._release(b, key)
+            return Outcome(b.function, b.table.name, key, "skipped", 0, "the row has an outcome already")
+        written: dict[str, Any] | None = None
+        reason: str | None = None
+        tries = 0
+        started = time.monotonic()
+        while tries < self.attempts:
+            tries += 1
+            try:
+                written = b.run(dict(row), self.db) if _takes_db(b.run) else b.run(dict(row))
+                break
+            except Permanent as e:
+                reason = f"{e}" or type(e).__name__
+                break
+            except Exception as e:  # noqa: BLE001 - every failure of the action is retried, whatever its kind
+                reason = f"{type(e).__name__}: {e}"
+                if tries < self.attempts and self.backoff > 0:
+                    time.sleep(self.backoff * 2 ** (tries - 1))
+        status = "done" if written is not None else "failed"
+        if written is None:
+            written = (b.failed(reason or "failed", dict(row), self.db) if _takes_db(b.failed, 2)
+                       else b.failed(reason or "failed", dict(row)))
+        self._payload = None
+        problem = self._record(b, key, written)
+        if self.trace is not None:
+            self.trace.code_run(function=b.function, table=b.table.name, key=key, ok=status == "done",
+                                attempts=tries, ms=round(1000 * (time.monotonic() - started)),
+                                did=outcome_did(written), reason=problem or (reason if status == "failed" else None),
+                                written=split_outcome(written)[0], payload=self._payload if problem is None else None,
+                                committed=problem is None)
+        if problem is not None:
+            return Outcome(b.function, b.table.name, key, "unrecorded", tries, problem, written)
+        return Outcome(b.function, b.table.name, key, status, tries, reason if status == "failed" else None, written)
+
+    def _record(self, b: Binding, key: str, outcome: Any) -> str | None:
+        """Write the outcome (its other writes first) and drop the lease, in one SERIALIZABLE transaction; None when
+        written, else why not."""
+        sql = self._sql
+        values, also = split_outcome(outcome)
+        if not isinstance(values, dict) or not values:
+            return f"{b.function}: the body returned {outcome!r}, not the columns to write back"
+        if not all(isinstance(a, (list, tuple)) and len(a) == 2 and isinstance(a[0], str) for a in also):
+            return f"{b.function}: also is not a list of (sql, params)"
+        unknown = [c for c in values if b.table.column(c) is None]
+        if unknown:
+            return f"{b.function}: {', '.join(unknown)} is not a column of {b.table.qualified}"
+        setters = sql.SQL(", ").join(sql.SQL("{} = %s").format(sql.Identifier(c)) for c in values)
+        update = sql.SQL("UPDATE {} t SET {} WHERE {} = %s AND ({}) RETURNING ({})").format(
+            sql.SQL(self._qualified(b.table.name)), setters, sql.SQL(self._key_expr(b.table.name)),
+            sql.SQL(b.pending), sql.SQL(b.pending))
+        for attempt in range(SERIALIZATION_RETRIES):
+            if attempt:  # apart from the transaction it collided with, which may be retrying too (module docstring)
+                time.sleep(random.uniform(0.01, 0.05) * attempt)
+            try:
+                self.conn.execute("BEGIN ISOLATION LEVEL SERIALIZABLE")
+                for statement, params in also:
+                    self.conn.execute(pg.clock_sql(statement), params)
+                rows = self.conn.execute(update, [*values.values(), key]).fetchall()
+                if not rows:
+                    self.conn.execute("ROLLBACK")
+                    self._release(b, key)
+                    return "the row had an outcome by the time this one was written; the action may have run twice"
+                if rows[0][0]:
+                    self.conn.execute("ROLLBACK")
+                    return f"{b.function}: the outcome {values!r} leaves the row pending ({b.pending})"
+                self.conn.execute("DELETE FROM exoapp_sys.queue_claims WHERE tbl = %s AND row_key = %s AND worker = %s",
+                                  (b.table.name, key, self.name))
+                if self.trace is not None:
+                    counts, changes = self.conn.execute(
+                        "SELECT current_setting('exoapp.trc', true), current_setting('exoapp.trw', true)").fetchone()
+                    self._payload = {"counts": json.loads(counts) if counts else {},
+                                     "changes": json.loads(changes) if changes else []}
+                self.conn.execute("COMMIT")
+                return None
+            except self._psycopg.errors.SerializationFailure:
+                self.conn.execute("ROLLBACK")
+            except self._psycopg.Error as e:
+                if self.conn.info.transaction_status != self._psycopg.pq.TransactionStatus.IDLE:
+                    self.conn.execute("ROLLBACK")
+                diag = getattr(e, "diag", None)
+                detail = f" ({diag.message_detail})" if diag is not None and diag.message_detail else ""
+                return f"{type(e).__name__}: {str(e).splitlines()[0]}{detail}"
+        return f"serialization failures {SERIALIZATION_RETRIES} times in a row"
+
+    # ── serving ─────────────────────────────────────────────────────────────────────────────────────────────────────
+    def serve(self, stop: threading.Event | None = None, poll: float = 30.0) -> None:
+        """Run until `stop` is set: a pass at start, a pass after each commit the agent interface announces (NOTIFY),
+        and a pass every `poll` seconds for rows no notification announced."""
+        sql = self._sql
+        self.conn.execute(sql.SQL("LISTEN {}").format(sql.Identifier(self.channel)))
+        self.run_once()
+        waited = 0.0
+        step = min(0.5, poll)
+        while stop is None or not stop.is_set():
+            woke = any(True for _ in self.conn.notifies(timeout=step, stop_after=1))
+            waited += step
+            if woke or waited >= poll:
+                self.run_once()
+                waited = 0.0

@@ -1,0 +1,5381 @@
+{
+ "app": "joplin",
+ "version": "v3.7.22",
+ "items": [
+  "folders.id",
+  "folders.title",
+  "folders.parent_id",
+  "folders.icon",
+  "folders.created_time",
+  "folders.updated_time",
+  "folders.user_created_time",
+  "folders.user_updated_time",
+  "folders.deleted_time",
+  "folders.share_id",
+  "folders.is_shared",
+  "folders.master_key_id",
+  "folders.user_data",
+  "folders.encryption_cipher_text",
+  "folders.encryption_applied",
+  "notes.id",
+  "notes.parent_id",
+  "notes.title",
+  "notes.body",
+  "notes.created_time",
+  "notes.updated_time",
+  "notes.user_created_time",
+  "notes.user_updated_time",
+  "notes.is_conflict",
+  "notes.conflict_original_id",
+  "notes.latitude",
+  "notes.longitude",
+  "notes.altitude",
+  "notes.author",
+  "notes.source_url",
+  "notes.is_todo",
+  "notes.todo_due",
+  "notes.todo_completed",
+  "notes.source",
+  "notes.source_application",
+  "notes.application_data",
+  "notes.order",
+  "notes.markup_language",
+  "notes.encryption_cipher_text",
+  "notes.encryption_applied",
+  "notes.is_shared",
+  "notes.share_id",
+  "notes.master_key_id",
+  "notes.user_data",
+  "notes.deleted_time",
+  "notes.is_locked",
+  "notes.extracted_resource_ids",
+  "tags.id",
+  "tags.title",
+  "tags.created_time",
+  "tags.updated_time",
+  "tags.user_created_time",
+  "tags.user_updated_time",
+  "tags.is_shared",
+  "tags.user_data",
+  "tags.encryption_cipher_text",
+  "tags.encryption_applied",
+  "note_tags.id",
+  "note_tags.note_id",
+  "note_tags.tag_id",
+  "note_tags.created_time",
+  "note_tags.updated_time",
+  "note_tags.user_created_time",
+  "note_tags.user_updated_time",
+  "note_tags.is_shared",
+  "note_tags.encryption_cipher_text",
+  "note_tags.encryption_applied",
+  "resources.id",
+  "resources.title",
+  "resources.mime",
+  "resources.filename",
+  "resources.file_extension",
+  "resources.size",
+  "resources.created_time",
+  "resources.updated_time",
+  "resources.user_created_time",
+  "resources.user_updated_time",
+  "resources.blob_updated_time",
+  "resources.ocr_status",
+  "resources.ocr_text",
+  "resources.ocr_details",
+  "resources.ocr_error",
+  "resources.ocr_driver_id",
+  "resources.is_shared",
+  "resources.share_id",
+  "resources.master_key_id",
+  "resources.user_data",
+  "resources.encryption_cipher_text",
+  "resources.encryption_applied",
+  "resources.encryption_blob_encrypted",
+  "resources.is_locked",
+  "resource_files.resource_id",
+  "resource_files.name",
+  "resource_files.content",
+  "resource_local_states.id",
+  "resource_local_states.resource_id",
+  "resource_local_states.fetch_status",
+  "resource_local_states.fetch_error",
+  "resources_to_download.id",
+  "resources_to_download.resource_id",
+  "resources_to_download.created_time",
+  "resources_to_download.updated_time",
+  "note_resources.id",
+  "note_resources.note_id",
+  "note_resources.resource_id",
+  "note_resources.is_associated",
+  "note_resources.last_seen_time",
+  "alarms.id",
+  "alarms.note_id",
+  "alarms.trigger_time",
+  "revisions.id",
+  "revisions.parent_id",
+  "revisions.item_type",
+  "revisions.item_id",
+  "revisions.item_updated_time",
+  "revisions.title_diff",
+  "revisions.body_diff",
+  "revisions.metadata_diff",
+  "revisions.encryption_cipher_text",
+  "revisions.encryption_applied",
+  "revisions.is_locked",
+  "revisions.created_time",
+  "revisions.updated_time",
+  "item_changes.id",
+  "item_changes.item_type",
+  "item_changes.item_id",
+  "item_changes.type",
+  "item_changes.created_time",
+  "item_changes.source",
+  "item_changes.before_change_item",
+  "deleted_items.id",
+  "deleted_items.item_type",
+  "deleted_items.item_id",
+  "deleted_items.deleted_time",
+  "deleted_items.sync_target",
+  "sync_items.id",
+  "sync_items.sync_target",
+  "sync_items.item_type",
+  "sync_items.item_id",
+  "sync_items.item_location",
+  "sync_items.sync_time",
+  "sync_items.remote_item_updated_time",
+  "sync_items.force_sync",
+  "sync_items.sync_disabled",
+  "sync_items.sync_disabled_reason",
+  "sync_items.sync_warning_ignored",
+  "sync_items.base_body",
+  "sync_items.base_title",
+  "sync_items.base_conflict_note_id",
+  "conflict_note_states.id",
+  "conflict_note_states.note_id",
+  "conflict_note_states.base_body",
+  "conflict_note_states.base_title",
+  "conflict_note_states.remote_body",
+  "conflict_note_states.remote_title",
+  "conflict_note_states.remote_updated_time",
+  "key_values.id",
+  "key_values.key",
+  "key_values.value",
+  "key_values.type",
+  "key_values.updated_time",
+  "key_values.KeychainServiceDriver.secureStore.setting.*",
+  "key_values.OcrDriverTranscribe::JobId::*",
+  "key_values.updateCheck::skippedVersions",
+  "key_values.spellCheckerService.latestSelectedLanguages",
+  "chat_conversations.id",
+  "chat_conversations.title",
+  "chat_conversations.created_time",
+  "chat_conversations.updated_time",
+  "chat_messages.id",
+  "chat_messages.conversation_id",
+  "chat_messages.role",
+  "chat_messages.text",
+  "chat_messages.raw",
+  "chat_messages.hide",
+  "chat_messages.position",
+  "chat_messages.created_time",
+  "chat_messages.note_id",
+  "chat_messages.note_title",
+  "note_embeddings_meta.id",
+  "note_embeddings_meta.note_id",
+  "note_embeddings_meta.chunk_index",
+  "note_embeddings_meta.model_id",
+  "note_embeddings_meta.chunk_text",
+  "note_embeddings_meta.created_time",
+  "note_embeddings_vec.rowid",
+  "note_embeddings_vec.embedding",
+  "custom_css.name",
+  "custom_css.content",
+  "settings.key",
+  "settings.value",
+  "settings.store",
+  "settings.clientId",
+  "settings.altInstanceId",
+  "settings.editor.codeView",
+  "settings.sync.target",
+  "settings.sync.upgradeState",
+  "settings.sync.startupOperation",
+  "settings.sync.2.path",
+  "settings.sync.5.path",
+  "settings.sync.5.username",
+  "settings.sync.5.password",
+  "settings.sync.6.path",
+  "settings.sync.6.username",
+  "settings.sync.6.password",
+  "settings.sync.8.path",
+  "settings.sync.8.url",
+  "settings.sync.8.region",
+  "settings.sync.8.username",
+  "settings.sync.8.password",
+  "settings.sync.8.forcePathStyle",
+  "settings.sync.9.path",
+  "settings.sync.9.userContentPath",
+  "settings.sync.9.username",
+  "settings.sync.9.password",
+  "settings.sync.10.path",
+  "settings.sync.10.userContentPath",
+  "settings.sync.10.website",
+  "settings.sync.10.username",
+  "settings.sync.10.password",
+  "settings.sync.10.pendingAuthId",
+  "settings.sync.10.inboxEmail",
+  "settings.sync.10.inboxId",
+  "settings.sync.10.canUseSharePermissions",
+  "settings.sync.10.accountType",
+  "settings.sync.10.userEmail",
+  "settings.sync.11.path",
+  "settings.sync.11.userContentPath",
+  "settings.sync.11.id",
+  "settings.sync.11.userId",
+  "settings.sync.5.syncTargets",
+  "settings.sync.3.auth",
+  "settings.sync.4.auth",
+  "settings.sync.7.auth",
+  "settings.sync.9.auth",
+  "settings.sync.10.auth",
+  "settings.sync.1.context",
+  "settings.sync.2.context",
+  "settings.sync.3.context",
+  "settings.sync.4.context",
+  "settings.sync.5.context",
+  "settings.sync.6.context",
+  "settings.sync.7.context",
+  "settings.sync.8.context",
+  "settings.sync.9.context",
+  "settings.sync.10.context",
+  "settings.sync.11.context",
+  "settings.sync.resourceDownloadMode",
+  "settings.sync.maxConcurrentConnections",
+  "settings.sync.interval",
+  "settings.sync.wipeOutFailSafe",
+  "settings.sync.userId",
+  "settings.sync.allowUnsupportedProviders",
+  "settings.sync.shareCache",
+  "settings.syncInfoCache",
+  "settings.activeFolderId",
+  "settings.notesParent",
+  "settings.richTextBannerDismissed",
+  "settings.editor.pluginCompatibilityBannerDismissedFor",
+  "settings.firstStart",
+  "settings.locale",
+  "settings.dateFormat",
+  "settings.timeFormat",
+  "settings.ocr.enabled",
+  "settings.ocr.pdfMode",
+  "settings.ocr.handwrittenTextDriverEnabled",
+  "settings.ocr.languageDataPath",
+  "settings.ocr.clearLanguageDataCache",
+  "settings.ocr.searchInExtractedContent",
+  "settings.ai.enabled",
+  "settings.mcp.enabled",
+  "settings.ai.allowRemote",
+  "settings.ai.chat.providerType",
+  "settings.ai.chat.providerType.configured",
+  "settings.ai.chat.baseUrl",
+  "settings.ai.chat.apiKey",
+  "settings.ai.chat.model",
+  "settings.ai.chat.showToolbarButton",
+  "settings.ai.usage.inputTokens",
+  "settings.ai.usage.outputTokens",
+  "settings.ai.status",
+  "settings.ai.chat.disclosureAcknowledged",
+  "settings.ai.embedding.enabled",
+  "settings.ai.embedding.lastProcessedChangeId",
+  "settings.ai.embedding.lastIndexedModelId",
+  "settings.ai.embedding.initialScanDone",
+  "settings.ai.tool.edit_current.enabled",
+  "settings.ai.tool.search_notes.enabled",
+  "settings.ai.tool.read_note.enabled",
+  "settings.ai.tool.read_image.enabled",
+  "settings.ai.tool.list_notebooks.enabled",
+  "settings.ai.tool.list_tags.enabled",
+  "settings.ai.tool.create_note.enabled",
+  "settings.ai.tool.update_note.enabled",
+  "settings.ai.tool.delete_note.enabled",
+  "settings.ai.tool.manage_tags.enabled",
+  "settings.ai.tool.create_notebook.enabled",
+  "settings.ai.tool.semantic_search_notes.enabled",
+  "settings.theme",
+  "settings.themeAutoDetect",
+  "settings.preferredLightTheme",
+  "settings.preferredDarkTheme",
+  "settings.notificationPermission",
+  "settings.showNoteCounts",
+  "settings.layoutButtonSequence",
+  "settings.uncompletedTodosOnTop",
+  "settings.showCompletedTodos",
+  "settings.notes.sortOrder.field",
+  "settings.notes.sortOrder.reverse",
+  "settings.notes.sortOrder.buttonsVisible",
+  "settings.notes.perFieldReversalEnabled",
+  "settings.notes.perFieldReverse",
+  "settings.notes.perFolderSortOrderEnabled",
+  "settings.notes.perFolderSortOrders",
+  "settings.notes.sharedSortOrder",
+  "settings.notes.columns",
+  "settings.notes.listRendererId",
+  "settings.notes.showCheckboxCompletionChart",
+  "settings.notes.showNoteLinkIcon",
+  "settings.folders.sortOrder.field",
+  "settings.folders.sortOrder.reverse",
+  "settings.collapsedFolderIds",
+  "settings.trackLocation",
+  "settings.newTodoFocus",
+  "settings.newNoteFocus",
+  "settings.imageResizing",
+  "settings.editor.autoMatchingBraces",
+  "settings.editor.autocompleteMarkup",
+  "settings.editor.enableHtmlToMarkdownBanner",
+  "settings.editor.pastePreserveColors",
+  "settings.editor.enableTextPatterns",
+  "settings.editor.tabMovesFocus",
+  "settings.editor.keyboardMode",
+  "settings.editor.spellcheckBeta",
+  "settings.editor.inlineRendering",
+  "settings.editor.tableEditing",
+  "settings.editor.imageRendering",
+  "settings.editor.highlightActiveLine",
+  "settings.editor.legacyMarkdown",
+  "settings.editor.migration",
+  "settings.editor",
+  "settings.markdown.plugin.softbreaks",
+  "settings.markdown.plugin.typographer",
+  "settings.markdown.plugin.linkify",
+  "settings.markdown.plugin.katex",
+  "settings.markdown.plugin.fountain",
+  "settings.markdown.plugin.mermaid",
+  "settings.markdown.plugin.abc",
+  "settings.markdown.plugin.audioPlayer",
+  "settings.markdown.plugin.videoPlayer",
+  "settings.markdown.plugin.pdfViewer",
+  "settings.markdown.plugin.mark",
+  "settings.markdown.plugin.footnote",
+  "settings.markdown.plugin.toc",
+  "settings.markdown.plugin.sub",
+  "settings.markdown.plugin.sup",
+  "settings.markdown.plugin.deflist",
+  "settings.markdown.plugin.abbr",
+  "settings.markdown.plugin.emoji",
+  "settings.markdown.plugin.insert",
+  "settings.markdown.plugin.multitable",
+  "settings.markdown.plugin.externalEmbed",
+  "settings.markdown.plugin.abc.options",
+  "settings.renderer.fileUrls",
+  "settings.showTrayIcon",
+  "settings.showMenuBar",
+  "settings.startMinimized",
+  "settings.globalHotkey",
+  "settings.keychain.supported",
+  "settings.keychain.lastAvailableDrivers",
+  "settings.db.ftsEnabled",
+  "settings.db.fuzzySearchEnabled",
+  "settings.encryption.enabled",
+  "settings.encryption.activeMasterKeyId",
+  "settings.encryption.passwordCache",
+  "settings.encryption.masterPassword",
+  "settings.encryption.shouldReencrypt",
+  "settings.encryption.cachedPpk",
+  "settings.style.editor.fontSize",
+  "settings.style.editor.fontFamily",
+  "settings.style.editor.monospaceFontFamily",
+  "settings.style.viewer.fontFamily",
+  "settings.style.editor.contentMaxWidth",
+  "settings.style.scrollbarSize",
+  "settings.windowContentZoomFactor",
+  "settings.ui.layout",
+  "settings.noteVisiblePanes",
+  "settings.tagHeaderIsExpanded",
+  "settings.folderHeaderIsExpanded",
+  "settings.syncReportIsVisible",
+  "settings.autoUpdateEnabled",
+  "settings.autoUpdate.includePreReleases",
+  "settings.autoUploadCrashDumps",
+  "settings.clipperServer.autoStart",
+  "settings.export.pdfPageSize",
+  "settings.export.pdfPageOrientation",
+  "settings.useCustomPdfViewer",
+  "settings.linking.extraAllowedExtensions",
+  "settings.net.customCertificates",
+  "settings.net.ignoreTlsErrors",
+  "settings.net.proxyEnabled",
+  "settings.net.proxyUrl",
+  "settings.net.proxyTimeout",
+  "settings.api.token",
+  "settings.api.port",
+  "settings.resourceService.lastProcessedChangeId",
+  "settings.searchEngine.lastProcessedChangeId",
+  "settings.revisionService.lastProcessedChangeId",
+  "settings.searchEngine.initialIndexingDone",
+  "settings.searchEngine.lastProcessedResource",
+  "settings.revisionService.enabled",
+  "settings.revisionService.ttlDays",
+  "settings.revisionService.intervalBetweenRevisions",
+  "settings.revisionService.oldNoteInterval",
+  "settings.welcome.wasBuilt",
+  "settings.welcome.enabled",
+  "settings.spellChecker.enabled",
+  "settings.spellChecker.languages",
+  "settings.isSafeMode",
+  "settings.lastSettingDefaultMigration",
+  "settings.lastSettingGlobalMigration",
+  "settings.wasClosedSuccessfully",
+  "settings.featureFlag.noteLock",
+  "settings.noteLock.lockOnNoteSwitch",
+  "settings.featureFlag.autoUpdaterServiceEnabled",
+  "settings.featureFlag.linuxKeychain",
+  "settings.featureFlag.conflictResolution",
+  "settings.featureFlag.richText.useStrictContentSecurityPolicy",
+  "settings.featureFlag.plugins.isolatePluginWebViews",
+  "settings.featureFlag.enableSemanticSearch",
+  "settings.trash.autoDeletionEnabled",
+  "settings.trash.ttlDays",
+  "windows.window_id",
+  "windows.notes_parent_type",
+  "windows.selected_folder_id",
+  "windows.selected_folder_ids",
+  "windows.selected_tag_id",
+  "windows.selected_search_id",
+  "windows.selected_smart_filter_id",
+  "windows.selected_note_ids",
+  "windows.search_query",
+  "windows.backward_history",
+  "windows.forward_history",
+  "provisional_notes.note_id",
+  "last_deletion.note_ids",
+  "last_deletion.folder_ids",
+  "last_deletion.timestamp",
+  "revision_pending_notes.note_id",
+  "shares.id",
+  "shares.type",
+  "shares.folder_id",
+  "shares.note_id",
+  "shares.master_key_id",
+  "shares.owner_user_id",
+  "share_invitations.id",
+  "share_invitations.share_id",
+  "share_invitations.status",
+  "share_invitations.can_read",
+  "share_invitations.can_write",
+  "scheduled_notifications.alarm_id",
+  "scheduled_notifications.note_id",
+  "scheduled_notifications.date"
+ ],
+ "stories": [
+  "v1.0.180#1/1",
+  "v1.0.180#1/2",
+  "v1.0.180#1/3",
+  "v1.0.180#1/4",
+  "v1.0.180#1/5",
+  "v1.0.180#2/1",
+  "v1.0.180#2/2",
+  "v1.0.180#2/3",
+  "v1.0.180#2/4",
+  "v1.0.180#2/5",
+  "v1.0.180#3/1",
+  "v1.0.180#3/2",
+  "v1.0.180#3/3",
+  "v1.0.180#3/4",
+  "v1.0.180#3/5",
+  "v1.0.180#4/1",
+  "v1.0.180#4/2",
+  "v1.0.180#4/3",
+  "v1.0.180#4/4",
+  "v1.0.180#4/5",
+  "v1.0.180#5/1",
+  "v1.0.180#5/2",
+  "v1.0.180#5/3",
+  "v1.0.180#5/5",
+  "v1.0.180#6/1",
+  "v1.0.180#6/2",
+  "v1.0.180#6/3",
+  "v1.0.180#6/4",
+  "v1.0.180#6/5",
+  "v1.0.180#7/1",
+  "v1.0.180#7/2",
+  "v1.0.180#7/3",
+  "v1.0.180#7/4",
+  "v1.0.180#7/5",
+  "v1.0.180#8/1",
+  "v1.0.180#8/2",
+  "v1.0.180#8/3",
+  "v1.0.180#8/4",
+  "v1.0.180#8/5",
+  "v1.0.180#9/1",
+  "v1.0.180#9/2",
+  "v1.0.180#9/3",
+  "v1.0.180#9/4",
+  "v1.0.180#9/5",
+  "v1.0.180#10/1",
+  "v1.0.180#10/2",
+  "v1.0.180#10/3",
+  "v1.0.180#10/4",
+  "v1.0.180#10/5",
+  "v1.0.180#11/1",
+  "v1.0.180#11/2",
+  "v1.0.180#11/3",
+  "v1.0.180#11/4",
+  "v1.0.180#11/5",
+  "v1.0.180#12/1",
+  "v1.0.180#12/2",
+  "v1.0.180#12/3",
+  "v1.0.180#12/4",
+  "v1.0.180#12/5",
+  "v1.0.180#13/1",
+  "v1.0.180#13/2",
+  "v1.0.180#13/3",
+  "v1.0.180#13/4",
+  "v1.0.180#13/5",
+  "v1.0.180#14/1",
+  "v1.0.180#14/2",
+  "v1.0.180#14/3",
+  "v1.0.180#14/4",
+  "v1.0.180#14/5",
+  "v1.0.180#15/1",
+  "v1.0.180#15/2",
+  "v1.0.180#15/3",
+  "v1.0.180#15/4",
+  "v1.0.180#15/5",
+  "v1.0.180#16/1",
+  "v1.0.180#16/2",
+  "v1.0.180#16/4",
+  "v1.0.180#16/5",
+  "v1.0.180#17/2",
+  "v1.0.180#17/4",
+  "v1.0.180#19/1",
+  "v1.0.180#19/2",
+  "v1.0.180#19/3",
+  "v1.0.180#19/4",
+  "v1.0.180#19/5",
+  "v1.0.180#20/2",
+  "v1.0.180#20/3",
+  "v1.0.180#20/5",
+  "v1.0.180#21/1",
+  "v1.0.180#21/2",
+  "v1.0.180#21/3",
+  "v1.0.180#21/4",
+  "v1.0.180#21/5",
+  "v2.8.6#1/1",
+  "v2.8.6#1/2",
+  "v2.8.6#1/3",
+  "v2.8.6#1/4",
+  "v2.8.6#1/5",
+  "v2.8.6#2/1",
+  "v2.8.6#2/2",
+  "v2.8.6#2/3",
+  "v2.8.6#2/4",
+  "v2.8.6#2/5",
+  "v2.8.6#3/1",
+  "v2.8.6#3/2",
+  "v2.8.6#3/4",
+  "v2.8.6#3/5",
+  "v2.8.6#4/1",
+  "v2.8.6#4/2",
+  "v2.8.6#4/3",
+  "v2.8.6#4/4",
+  "v2.8.6#5/1",
+  "v2.8.6#5/2",
+  "v2.8.6#5/3",
+  "v2.8.6#5/4",
+  "v2.8.6#5/5",
+  "v2.8.6#6/1",
+  "v2.8.6#6/2",
+  "v2.8.6#6/3",
+  "v2.8.6#6/4",
+  "v2.8.6#6/5",
+  "v2.8.6#7/3",
+  "v2.8.6#7/4",
+  "v2.8.6#8/1",
+  "v2.8.6#8/2",
+  "v2.8.6#8/3",
+  "v2.8.6#9/1",
+  "v2.8.6#9/2",
+  "v2.8.6#9/3",
+  "v2.8.6#9/5",
+  "v2.8.6#10/1",
+  "v2.8.6#10/2",
+  "v2.8.6#10/3",
+  "v2.8.6#10/4",
+  "v2.8.6#10/5",
+  "v2.8.6#11/1",
+  "v2.8.6#11/2",
+  "v2.8.6#11/3",
+  "v2.8.6#11/4",
+  "v2.8.6#11/5",
+  "v2.8.6#12/1",
+  "v2.8.6#12/2",
+  "v2.8.6#12/3",
+  "v2.8.6#12/4",
+  "v2.8.6#13/1",
+  "v2.8.6#13/2",
+  "v2.8.6#13/3",
+  "v2.8.6#13/4",
+  "v2.8.6#13/5",
+  "v2.8.6#14/4",
+  "v2.8.6#14/5",
+  "v2.8.6#15/1",
+  "v2.8.6#15/2",
+  "v2.8.6#15/3",
+  "v2.8.6#15/4",
+  "v2.8.6#15/5",
+  "v2.8.6#16/1",
+  "v2.8.6#16/2",
+  "v2.8.6#16/3",
+  "v2.8.6#16/4",
+  "v2.8.6#16/5",
+  "v2.8.6#17/2",
+  "v2.8.6#17/3",
+  "v2.8.6#17/4",
+  "v2.8.6#17/5",
+  "v2.8.6#18/1",
+  "v2.8.6#18/2",
+  "v2.8.6#18/3",
+  "v2.8.6#18/4",
+  "v2.8.6#18/5",
+  "v2.8.6#19/1",
+  "v2.8.6#19/2",
+  "v2.8.6#19/4",
+  "v2.8.6#19/5",
+  "v2.8.6#20/1",
+  "v2.8.6#20/2",
+  "v2.8.6#20/3",
+  "v2.8.6#20/4",
+  "v2.8.6#20/5",
+  "v2.8.6#21/2",
+  "v2.8.6#21/3",
+  "v2.8.6#22/1",
+  "v2.8.6#22/2",
+  "v2.8.6#22/4",
+  "v2.8.6#22/5",
+  "v2.8.6#23/1",
+  "v2.8.6#23/2",
+  "v2.8.6#23/3",
+  "v2.8.6#23/4",
+  "v2.8.6#23/5",
+  "v2.8.6#24/1",
+  "v2.8.6#24/2",
+  "v2.8.6#24/4",
+  "v2.8.6#25/5",
+  "v2.8.6#26/2",
+  "v3.0.14#1/1",
+  "v3.0.14#1/2",
+  "v3.0.14#1/3",
+  "v3.0.14#1/4",
+  "v3.0.14#1/5",
+  "v3.0.14#2/1",
+  "v3.0.14#2/2",
+  "v3.0.14#2/3",
+  "v3.0.14#2/4",
+  "v3.0.14#2/5",
+  "v3.0.14#3/1",
+  "v3.0.14#3/2",
+  "v3.0.14#3/3",
+  "v3.0.14#3/4",
+  "v3.0.14#3/5",
+  "v3.0.14#4/1",
+  "v3.0.14#4/2",
+  "v3.0.14#4/3",
+  "v3.0.14#4/4",
+  "v3.0.14#4/5",
+  "v3.0.14#5/1",
+  "v3.0.14#5/2",
+  "v3.0.14#5/3",
+  "v3.0.14#5/4",
+  "v3.0.14#5/5",
+  "v3.0.14#6/1",
+  "v3.0.14#6/2",
+  "v3.0.14#6/3",
+  "v3.0.14#6/4",
+  "v3.0.14#6/5",
+  "v3.0.14#7/1",
+  "v3.0.14#7/2",
+  "v3.0.14#7/3",
+  "v3.0.14#7/4",
+  "v3.0.14#9/2",
+  "v3.0.14#10/1",
+  "v3.0.14#10/2",
+  "v3.0.14#10/3",
+  "v3.0.14#10/4",
+  "v3.7.22#1/1",
+  "v3.7.22#1/2",
+  "v3.7.22#1/3",
+  "v3.7.22#1/4",
+  "v3.7.22#1/5",
+  "v3.7.22#2/2",
+  "v3.7.22#4/1",
+  "v3.7.22#4/2",
+  "v3.7.22#4/3",
+  "v3.7.22#4/4",
+  "v3.7.22#4/5",
+  "v3.7.22#5/3",
+  "v3.7.22#6/1",
+  "v3.7.22#6/2",
+  "v3.7.22#6/3",
+  "v3.7.22#6/4",
+  "v3.7.22#6/5",
+  "v3.7.22#7/1",
+  "v3.7.22#7/2",
+  "v3.7.22#7/3",
+  "v3.7.22#7/5",
+  "v3.7.22#8/1",
+  "v3.7.22#8/2",
+  "v3.7.22#8/3",
+  "v3.7.22#8/4",
+  "v3.7.22#8/5",
+  "v3.7.22#11/2",
+  "v3.7.22#11/3",
+  "v3.7.22#11/4",
+  "v3.7.22#11/5",
+  "v3.7.22#12/2",
+  "v3.7.22#12/5",
+  "v3.7.22#13/1",
+  "v3.7.22#13/2",
+  "v3.7.22#13/4",
+  "v3.7.22#13/5"
+ ],
+ "marks": {
+  "v1.0.180#1/1": [
+   "notes.deleted_time",
+   "notes.id",
+   "notes.is_conflict",
+   "notes.title"
+  ],
+  "v1.0.180#1/2": [
+   "notes.deleted_time",
+   "notes.id",
+   "notes.is_conflict",
+   "notes.title",
+   "notes.user_created_time",
+   "notes.user_updated_time"
+  ],
+  "v1.0.180#1/3": [
+   "notes.deleted_time",
+   "notes.id",
+   "notes.is_conflict",
+   "notes.title",
+   "notes.user_updated_time"
+  ],
+  "v1.0.180#1/4": [
+   "notes.deleted_time",
+   "notes.id",
+   "notes.is_conflict",
+   "notes.title"
+  ],
+  "v1.0.180#1/5": [
+   "notes.deleted_time",
+   "notes.id",
+   "notes.is_conflict",
+   "notes.title"
+  ],
+  "v1.0.180#2/1": [
+   "notes.body",
+   "notes.id",
+   "notes.title"
+  ],
+  "v1.0.180#2/2": [
+   "notes.body",
+   "notes.id",
+   "notes.title"
+  ],
+  "v1.0.180#2/3": [
+   "folders.id",
+   "folders.title",
+   "note_tags.note_id",
+   "note_tags.tag_id",
+   "notes.body",
+   "notes.id",
+   "notes.is_todo",
+   "notes.parent_id",
+   "notes.title",
+   "notes.todo_completed",
+   "notes.todo_due",
+   "notes.user_created_time",
+   "notes.user_updated_time",
+   "tags.id",
+   "tags.title"
+  ],
+  "v1.0.180#2/4": [
+   "notes.body",
+   "notes.id",
+   "notes.title"
+  ],
+  "v1.0.180#2/5": [
+   "notes.body",
+   "notes.id"
+  ],
+  "v1.0.180#3/1": [
+   "folders.icon",
+   "folders.id",
+   "folders.parent_id",
+   "folders.title",
+   "folders.user_created_time",
+   "folders.user_updated_time"
+  ],
+  "v1.0.180#3/2": [
+   "folders.id",
+   "folders.title",
+   "notes.deleted_time",
+   "notes.id",
+   "notes.is_conflict",
+   "notes.parent_id",
+   "notes.title"
+  ],
+  "v1.0.180#3/3": [
+   "folders.id",
+   "folders.title",
+   "notes.deleted_time",
+   "notes.id",
+   "notes.is_conflict",
+   "notes.parent_id",
+   "notes.title"
+  ],
+  "v1.0.180#3/4": [
+   "folders.id",
+   "folders.title",
+   "notes.deleted_time",
+   "notes.id",
+   "notes.is_conflict",
+   "notes.parent_id",
+   "notes.title"
+  ],
+  "v1.0.180#3/5": [
+   "folders.id",
+   "folders.title",
+   "notes.deleted_time",
+   "notes.id",
+   "notes.is_conflict",
+   "notes.parent_id",
+   "notes.title"
+  ],
+  "v1.0.180#4/1": [
+   "notes.body",
+   "notes.deleted_time",
+   "notes.id",
+   "notes.title"
+  ],
+  "v1.0.180#4/2": [
+   "folders.id",
+   "folders.parent_id",
+   "folders.title",
+   "note_tags.note_id",
+   "note_tags.tag_id",
+   "notes.body",
+   "notes.deleted_time",
+   "notes.id",
+   "notes.parent_id",
+   "notes.title",
+   "tags.id",
+   "tags.title"
+  ],
+  "v1.0.180#4/3": [
+   "notes.deleted_time",
+   "notes.id",
+   "notes.is_todo",
+   "notes.title",
+   "notes.todo_completed",
+   "notes.todo_due",
+   "notes.user_created_time",
+   "notes.user_updated_time"
+  ],
+  "v1.0.180#4/4": [
+   "note_resources.is_associated",
+   "note_resources.note_id",
+   "note_resources.resource_id",
+   "notes.deleted_time",
+   "notes.id",
+   "notes.source_url",
+   "notes.title",
+   "resources.id",
+   "resources.mime"
+  ],
+  "v1.0.180#4/5": [
+   "folders.id",
+   "folders.title",
+   "resources.id",
+   "resources.title",
+   "tags.id",
+   "tags.title"
+  ],
+  "v1.0.180#5/1": [
+   "folders.id",
+   "notes.body",
+   "notes.id",
+   "notes.parent_id",
+   "notes.title"
+  ],
+  "v1.0.180#5/2": [
+   "notes.id",
+   "notes.is_todo",
+   "notes.parent_id",
+   "notes.title"
+  ],
+  "v1.0.180#5/3": [
+   "notes.body",
+   "notes.id",
+   "notes.markup_language",
+   "notes.parent_id",
+   "notes.title"
+  ],
+  "v1.0.180#5/5": [
+   "note_tags.note_id",
+   "note_tags.tag_id",
+   "notes.id",
+   "tags.id",
+   "tags.title"
+  ],
+  "v1.0.180#6/1": [
+   "notes.author",
+   "notes.id",
+   "notes.is_todo",
+   "notes.source_url",
+   "notes.title",
+   "notes.todo_completed",
+   "notes.todo_due",
+   "notes.user_updated_time"
+  ],
+  "v1.0.180#6/2": [
+   "notes.body",
+   "notes.id",
+   "notes.user_updated_time"
+  ],
+  "v1.0.180#6/3": [
+   "notes.body",
+   "notes.id",
+   "notes.user_updated_time"
+  ],
+  "v1.0.180#6/4": [
+   "notes.body",
+   "notes.id",
+   "notes.user_updated_time"
+  ],
+  "v1.0.180#6/5": [
+   "notes.body",
+   "notes.id",
+   "notes.user_updated_time"
+  ],
+  "v1.0.180#7/1": [
+   "notes.body",
+   "notes.id",
+   "notes.title",
+   "settings.editor"
+  ],
+  "v1.0.180#7/2": [
+   "notes.body",
+   "notes.id",
+   "notes.title",
+   "notes.user_updated_time"
+  ],
+  "v1.0.180#7/3": [
+   "notes.id"
+  ],
+  "v1.0.180#7/4": [
+   "notes.id"
+  ],
+  "v1.0.180#7/5": [
+   "notes.body",
+   "notes.title",
+   "notes.user_updated_time",
+   "settings.editor"
+  ],
+  "v1.0.180#8/1": [
+   "notes.is_todo",
+   "notes.todo_completed"
+  ],
+  "v1.0.180#8/2": [
+   "notes.is_todo",
+   "notes.todo_completed"
+  ],
+  "v1.0.180#8/3": [
+   "notes.is_todo",
+   "notes.todo_due"
+  ],
+  "v1.0.180#8/4": [
+   "notes.is_todo"
+  ],
+  "v1.0.180#8/5": [
+   "notes.is_todo"
+  ],
+  "v1.0.180#9/1": [
+   "folders.id",
+   "folders.title",
+   "notes.parent_id"
+  ],
+  "v1.0.180#9/2": [
+   "folders.id",
+   "notes.id",
+   "notes.parent_id",
+   "windows.selected_note_ids"
+  ],
+  "v1.0.180#9/3": [
+   "folders.id",
+   "folders.parent_id"
+  ],
+  "v1.0.180#9/4": [
+   "folders.id",
+   "folders.parent_id"
+  ],
+  "v1.0.180#9/5": [
+   "folders.id",
+   "note_tags.note_id",
+   "note_tags.tag_id",
+   "notes.body",
+   "notes.id",
+   "notes.is_todo",
+   "notes.markup_language",
+   "notes.parent_id",
+   "notes.title",
+   "notes.todo_completed",
+   "notes.todo_due"
+  ],
+  "v1.0.180#10/1": [
+   "notes.deleted_time",
+   "notes.id"
+  ],
+  "v1.0.180#10/2": [
+   "note_tags.note_id",
+   "notes.id"
+  ],
+  "v1.0.180#10/3": [
+   "notes.deleted_time",
+   "notes.id",
+   "windows.selected_note_ids"
+  ],
+  "v1.0.180#10/4": [
+   "notes.deleted_time",
+   "notes.id",
+   "settings.api.token"
+  ],
+  "v1.0.180#10/5": [
+   "notes.deleted_time",
+   "notes.id"
+  ],
+  "v1.0.180#11/1": [
+   "folders.deleted_time",
+   "folders.id",
+   "folders.parent_id",
+   "notes.deleted_time",
+   "notes.parent_id"
+  ],
+  "v1.0.180#11/2": [
+   "folders.id",
+   "folders.parent_id",
+   "notes.id",
+   "notes.parent_id"
+  ],
+  "v1.0.180#11/3": [
+   "folders.deleted_time",
+   "folders.id"
+  ],
+  "v1.0.180#11/4": [
+   "folders.deleted_time",
+   "folders.id",
+   "folders.parent_id",
+   "notes.deleted_time",
+   "notes.id",
+   "notes.parent_id"
+  ],
+  "v1.0.180#11/5": [
+   "folders.deleted_time",
+   "folders.id",
+   "folders.parent_id",
+   "notes.deleted_time",
+   "notes.id",
+   "notes.parent_id",
+   "settings.api.token"
+  ],
+  "v1.0.180#12/1": [
+   "tags.id",
+   "tags.title"
+  ],
+  "v1.0.180#12/2": [
+   "tags.created_time",
+   "tags.id",
+   "tags.title",
+   "tags.user_created_time",
+   "tags.user_updated_time"
+  ],
+  "v1.0.180#12/3": [
+   "tags.id",
+   "tags.title"
+  ],
+  "v1.0.180#12/4": [
+   "note_tags.tag_id",
+   "tags.id",
+   "tags.title"
+  ],
+  "v1.0.180#12/5": [
+   "note_tags.tag_id",
+   "settings.api.token",
+   "tags.id",
+   "tags.title"
+  ],
+  "v1.0.180#13/1": [
+   "note_tags.note_id",
+   "note_tags.tag_id",
+   "notes.id",
+   "tags.id",
+   "tags.title"
+  ],
+  "v1.0.180#13/2": [
+   "note_tags.note_id",
+   "note_tags.tag_id",
+   "notes.id",
+   "tags.id",
+   "tags.title"
+  ],
+  "v1.0.180#13/3": [
+   "note_tags.note_id",
+   "note_tags.tag_id",
+   "notes.id",
+   "tags.id",
+   "tags.title"
+  ],
+  "v1.0.180#13/4": [
+   "note_tags.note_id",
+   "note_tags.tag_id",
+   "notes.id",
+   "tags.id",
+   "tags.title"
+  ],
+  "v1.0.180#13/5": [
+   "note_tags.note_id",
+   "note_tags.tag_id",
+   "notes.body",
+   "notes.id",
+   "notes.parent_id",
+   "notes.title",
+   "settings.api.token",
+   "tags.id",
+   "tags.title"
+  ],
+  "v1.0.180#14/1": [
+   "resources.id",
+   "resources.title"
+  ],
+  "v1.0.180#14/2": [
+   "note_resources.is_associated",
+   "note_resources.note_id",
+   "note_resources.resource_id",
+   "notes.id",
+   "resources.id",
+   "resources.title"
+  ],
+  "v1.0.180#14/3": [
+   "resources.file_extension",
+   "resources.filename",
+   "resources.id",
+   "resources.mime",
+   "resources.size",
+   "resources.title"
+  ],
+  "v1.0.180#14/4": [
+   "resource_files.content",
+   "resource_files.name",
+   "resource_files.resource_id",
+   "resources.id",
+   "resources.mime"
+  ],
+  "v1.0.180#14/5": [
+   "resource_files.content",
+   "resource_files.resource_id",
+   "resources.id",
+   "resources.mime"
+  ],
+  "v1.0.180#15/1": [
+   "resource_files.content",
+   "resource_files.name",
+   "resource_files.resource_id",
+   "resources.file_extension",
+   "resources.id",
+   "resources.mime",
+   "resources.size",
+   "resources.title"
+  ],
+  "v1.0.180#15/2": [
+   "notes.body",
+   "notes.id",
+   "resource_files.content",
+   "resource_files.name",
+   "resource_files.resource_id",
+   "resources.file_extension",
+   "resources.id",
+   "resources.mime",
+   "resources.size",
+   "resources.title"
+  ],
+  "v1.0.180#15/3": [
+   "resources.id",
+   "resources.title"
+  ],
+  "v1.0.180#15/4": [
+   "resource_files.content",
+   "resource_files.name",
+   "resource_files.resource_id",
+   "resources.blob_updated_time",
+   "resources.file_extension",
+   "resources.id",
+   "resources.mime",
+   "resources.ocr_status",
+   "resources.ocr_text",
+   "resources.size"
+  ],
+  "v1.0.180#15/5": [
+   "deleted_items.deleted_time",
+   "deleted_items.item_id",
+   "deleted_items.item_type",
+   "deleted_items.sync_target",
+   "note_resources.resource_id",
+   "resource_files.content",
+   "resource_files.resource_id",
+   "resource_local_states.resource_id",
+   "resources.id",
+   "resources.title",
+   "resources_to_download.resource_id"
+  ],
+  "v1.0.180#16/1": [
+   "notes.body",
+   "notes.id",
+   "notes.parent_id",
+   "notes.title",
+   "settings.activeFolderId"
+  ],
+  "v1.0.180#16/2": [
+   "notes.body",
+   "notes.id",
+   "notes.parent_id",
+   "notes.title",
+   "settings.activeFolderId"
+  ],
+  "v1.0.180#16/4": [
+   "notes.body",
+   "notes.id",
+   "notes.parent_id",
+   "resource_files.content",
+   "resource_files.name",
+   "resource_files.resource_id",
+   "resources.file_extension",
+   "resources.id",
+   "resources.mime",
+   "resources.size",
+   "resources.title",
+   "settings.activeFolderId"
+  ],
+  "v1.0.180#16/5": [
+   "notes.body",
+   "notes.id",
+   "notes.parent_id",
+   "notes.title",
+   "resource_files.content",
+   "resource_files.name",
+   "resource_files.resource_id",
+   "resources.file_extension",
+   "resources.id",
+   "resources.mime",
+   "resources.size",
+   "resources.title",
+   "settings.activeFolderId"
+  ],
+  "v1.0.180#17/2": [
+   "notes.latitude",
+   "notes.longitude"
+  ],
+  "v1.0.180#17/4": [
+   "notes.latitude",
+   "notes.longitude"
+  ],
+  "v1.0.180#19/1": [
+   "folders.id",
+   "folders.updated_time",
+   "note_tags.id",
+   "note_tags.updated_time",
+   "notes.id",
+   "notes.updated_time",
+   "resources.id",
+   "resources.updated_time",
+   "revisions.id",
+   "revisions.updated_time",
+   "settings.sync.target",
+   "sync_items.item_id",
+   "sync_items.item_type",
+   "sync_items.sync_target",
+   "sync_items.sync_time",
+   "tags.id",
+   "tags.updated_time"
+  ],
+  "v1.0.180#19/2": [
+   "folders.id",
+   "folders.updated_time",
+   "note_tags.id",
+   "note_tags.updated_time",
+   "notes.id",
+   "notes.updated_time",
+   "resources.id",
+   "resources.updated_time",
+   "revisions.id",
+   "revisions.updated_time",
+   "settings.sync.target",
+   "sync_items.item_id",
+   "sync_items.item_type",
+   "sync_items.sync_target",
+   "sync_items.sync_time",
+   "tags.id",
+   "tags.updated_time"
+  ],
+  "v1.0.180#19/3": [
+   "folders.id",
+   "folders.updated_time",
+   "note_tags.id",
+   "note_tags.updated_time",
+   "notes.id",
+   "notes.updated_time",
+   "resources.id",
+   "resources.updated_time",
+   "revisions.id",
+   "revisions.updated_time",
+   "settings.sync.target",
+   "sync_items.item_id",
+   "sync_items.item_type",
+   "sync_items.sync_target",
+   "sync_items.sync_time",
+   "tags.id",
+   "tags.updated_time"
+  ],
+  "v1.0.180#19/4": [
+   "folders.id",
+   "folders.updated_time",
+   "note_tags.id",
+   "note_tags.updated_time",
+   "notes.id",
+   "notes.updated_time",
+   "resources.id",
+   "resources.updated_time",
+   "revisions.id",
+   "revisions.updated_time",
+   "settings.sync.target",
+   "sync_items.item_id",
+   "sync_items.item_type",
+   "sync_items.sync_target",
+   "sync_items.sync_time",
+   "tags.id",
+   "tags.updated_time"
+  ],
+  "v1.0.180#19/5": [
+   "folders.id",
+   "folders.updated_time",
+   "note_tags.id",
+   "note_tags.updated_time",
+   "notes.id",
+   "notes.updated_time",
+   "resources.id",
+   "resources.updated_time",
+   "revisions.id",
+   "revisions.updated_time",
+   "settings.sync.target",
+   "sync_items.item_id",
+   "sync_items.item_type",
+   "sync_items.sync_target",
+   "sync_items.sync_time",
+   "tags.id",
+   "tags.updated_time"
+  ],
+  "v1.0.180#20/2": [
+   "settings.encryption.enabled",
+   "settings.syncInfoCache",
+   "sync_items.force_sync"
+  ],
+  "v1.0.180#20/3": [
+   "settings.encryption.enabled",
+   "settings.syncInfoCache"
+  ],
+  "v1.0.180#20/5": [],
+  "v1.0.180#21/1": [
+   "settings.syncInfoCache"
+  ],
+  "v1.0.180#21/2": [
+   "settings.syncInfoCache"
+  ],
+  "v1.0.180#21/3": [
+   "settings.syncInfoCache"
+  ],
+  "v1.0.180#21/4": [
+   "settings.syncInfoCache"
+  ],
+  "v1.0.180#21/5": [
+   "settings.syncInfoCache"
+  ],
+  "v2.8.6#1/1": [
+   "item_changes.id",
+   "item_changes.item_id",
+   "item_changes.type"
+  ],
+  "v2.8.6#1/2": [
+   "item_changes.id",
+   "item_changes.item_id",
+   "item_changes.type"
+  ],
+  "v2.8.6#1/3": [
+   "item_changes.id",
+   "item_changes.item_id",
+   "item_changes.type"
+  ],
+  "v2.8.6#1/4": [
+   "item_changes.created_time",
+   "item_changes.id",
+   "item_changes.item_id",
+   "item_changes.item_type",
+   "item_changes.type"
+  ],
+  "v2.8.6#1/5": [
+   "item_changes.created_time",
+   "item_changes.id",
+   "item_changes.item_id",
+   "item_changes.item_type",
+   "item_changes.type"
+  ],
+  "v2.8.6#2/1": [
+   "note_resources.is_associated",
+   "note_resources.note_id",
+   "note_resources.resource_id",
+   "notes.id",
+   "notes.parent_id",
+   "notes.title",
+   "resources.id"
+  ],
+  "v2.8.6#2/2": [
+   "note_resources.is_associated",
+   "note_resources.note_id",
+   "note_resources.resource_id",
+   "notes.id",
+   "notes.parent_id",
+   "notes.title",
+   "resources.id"
+  ],
+  "v2.8.6#2/3": [
+   "note_resources.is_associated",
+   "note_resources.note_id",
+   "note_resources.resource_id",
+   "notes.id",
+   "notes.parent_id",
+   "notes.title",
+   "resources.id"
+  ],
+  "v2.8.6#2/4": [
+   "note_resources.is_associated",
+   "note_resources.note_id",
+   "note_resources.resource_id",
+   "notes.id",
+   "notes.parent_id",
+   "notes.title",
+   "resources.id"
+  ],
+  "v2.8.6#2/5": [
+   "note_resources.is_associated",
+   "note_resources.note_id",
+   "note_resources.resource_id",
+   "notes.id",
+   "notes.parent_id",
+   "notes.title",
+   "resources.id"
+  ],
+  "v2.8.6#3/1": [
+   "resource_files.content",
+   "resource_files.name",
+   "resource_files.resource_id",
+   "resource_local_states.fetch_status",
+   "resource_local_states.resource_id",
+   "resources.encryption_blob_encrypted",
+   "resources.file_extension",
+   "resources.id",
+   "resources.mime",
+   "resources.title"
+  ],
+  "v2.8.6#3/2": [
+   "resource_files.content",
+   "resources.blob_updated_time",
+   "resources.size"
+  ],
+  "v2.8.6#3/4": [],
+  "v2.8.6#3/5": [],
+  "v2.8.6#4/1": [
+   "notes.body",
+   "notes.parent_id",
+   "resource_files.content",
+   "resource_files.name",
+   "resource_files.resource_id",
+   "resources.file_extension",
+   "resources.mime",
+   "resources.size",
+   "resources.title",
+   "settings.activeFolderId"
+  ],
+  "v2.8.6#4/2": [
+   "notes.body",
+   "notes.parent_id",
+   "resource_files.content",
+   "resource_files.name",
+   "resource_files.resource_id",
+   "resources.file_extension",
+   "resources.mime",
+   "resources.size",
+   "resources.title",
+   "settings.activeFolderId"
+  ],
+  "v2.8.6#4/3": [
+   "notes.body"
+  ],
+  "v2.8.6#4/4": [
+   "notes.title"
+  ],
+  "v2.8.6#5/1": [],
+  "v2.8.6#5/2": [],
+  "v2.8.6#5/3": [],
+  "v2.8.6#5/4": [],
+  "v2.8.6#5/5": [],
+  "v2.8.6#6/1": [],
+  "v2.8.6#6/2": [],
+  "v2.8.6#6/3": [
+   "notes.body",
+   "windows.selected_note_ids"
+  ],
+  "v2.8.6#6/4": [
+   "notes.body",
+   "notes.user_updated_time",
+   "windows.selected_note_ids"
+  ],
+  "v2.8.6#6/5": [
+   "notes.body",
+   "windows.selected_note_ids"
+  ],
+  "v2.8.6#7/3": [
+   "notes.body",
+   "notes.markup_language",
+   "notes.title"
+  ],
+  "v2.8.6#7/4": [
+   "notes.body",
+   "notes.markup_language",
+   "notes.title"
+  ],
+  "v2.8.6#8/1": [],
+  "v2.8.6#8/2": [],
+  "v2.8.6#8/3": [],
+  "v2.8.6#9/1": [
+   "folders.id",
+   "folders.parent_id",
+   "folders.title",
+   "notes.body",
+   "notes.id",
+   "notes.parent_id",
+   "notes.title",
+   "settings.activeFolderId"
+  ],
+  "v2.8.6#9/2": [
+   "folders.id",
+   "note_tags.note_id",
+   "note_tags.tag_id",
+   "notes.id",
+   "notes.parent_id",
+   "tags.id",
+   "tags.title",
+   "windows.selected_note_ids"
+  ],
+  "v2.8.6#9/3": [
+   "notes.deleted_time",
+   "notes.id"
+  ],
+  "v2.8.6#9/5": [],
+  "v2.8.6#10/1": [],
+  "v2.8.6#10/2": [],
+  "v2.8.6#10/3": [
+   "folders.id",
+   "notes.id",
+   "tags.id"
+  ],
+  "v2.8.6#10/4": [
+   "windows.selected_note_ids"
+  ],
+  "v2.8.6#10/5": [],
+  "v2.8.6#11/1": [],
+  "v2.8.6#11/2": [],
+  "v2.8.6#11/3": [],
+  "v2.8.6#11/4": [
+   "notes.body",
+   "windows.selected_note_ids"
+  ],
+  "v2.8.6#11/5": [
+   "notes.body",
+   "windows.selected_note_ids"
+  ],
+  "v2.8.6#12/1": [
+   "notes.body",
+   "settings.ui.layout",
+   "windows.selected_note_ids"
+  ],
+  "v2.8.6#12/2": [
+   "settings.ui.layout"
+  ],
+  "v2.8.6#12/3": [
+   "settings.ui.layout"
+  ],
+  "v2.8.6#12/4": [],
+  "v2.8.6#13/1": [],
+  "v2.8.6#13/2": [],
+  "v2.8.6#13/3": [],
+  "v2.8.6#13/4": [],
+  "v2.8.6#13/5": [],
+  "v2.8.6#14/4": [
+   "notes.body",
+   "notes.markup_language"
+  ],
+  "v2.8.6#14/5": [
+   "notes.body",
+   "notes.markup_language"
+  ],
+  "v2.8.6#15/1": [
+   "notes.body",
+   "notes.id",
+   "windows.selected_note_ids"
+  ],
+  "v2.8.6#15/2": [
+   "notes.body",
+   "notes.id",
+   "notes.title",
+   "windows.selected_note_ids"
+  ],
+  "v2.8.6#15/3": [
+   "note_tags.note_id",
+   "note_tags.tag_id",
+   "notes.body",
+   "notes.id",
+   "notes.parent_id",
+   "notes.title",
+   "tags.id",
+   "windows.selected_note_ids"
+  ],
+  "v2.8.6#15/4": [
+   "folders.id",
+   "folders.title",
+   "notes.body",
+   "notes.id",
+   "notes.parent_id",
+   "notes.title",
+   "windows.selected_folder_id"
+  ],
+  "v2.8.6#15/5": [
+   "notes.body",
+   "notes.id",
+   "windows.selected_note_ids"
+  ],
+  "v2.8.6#16/1": [
+   "item_changes.item_id",
+   "item_changes.type",
+   "note_tags.note_id",
+   "note_tags.tag_id",
+   "notes.body",
+   "notes.id",
+   "tags.id"
+  ],
+  "v2.8.6#16/2": [
+   "item_changes.item_id",
+   "item_changes.type",
+   "notes.body",
+   "notes.id"
+  ],
+  "v2.8.6#16/3": [
+   "item_changes.item_id",
+   "item_changes.type",
+   "notes.body",
+   "notes.id"
+  ],
+  "v2.8.6#16/4": [
+   "item_changes.item_id",
+   "item_changes.type",
+   "notes.body",
+   "notes.id",
+   "windows.selected_note_ids"
+  ],
+  "v2.8.6#16/5": [
+   "windows.selected_note_ids"
+  ],
+  "v2.8.6#17/2": [
+   "alarms.note_id",
+   "alarms.trigger_time",
+   "notes.title"
+  ],
+  "v2.8.6#17/3": [
+   "alarms.note_id",
+   "alarms.trigger_time",
+   "notes.todo_completed",
+   "notes.todo_due"
+  ],
+  "v2.8.6#17/4": [
+   "alarms.note_id",
+   "alarms.trigger_time",
+   "notes.title"
+  ],
+  "v2.8.6#17/5": [
+   "alarms.note_id",
+   "notes.parent_id",
+   "windows.notes_parent_type",
+   "windows.selected_folder_id",
+   "windows.selected_note_ids"
+  ],
+  "v2.8.6#18/1": [],
+  "v2.8.6#18/2": [],
+  "v2.8.6#18/3": [],
+  "v2.8.6#18/4": [],
+  "v2.8.6#18/5": [],
+  "v2.8.6#19/1": [
+   "resource_files.content",
+   "resource_files.resource_id",
+   "resources.blob_updated_time",
+   "resources.id"
+  ],
+  "v2.8.6#19/2": [
+   "resource_files.content",
+   "resource_files.resource_id",
+   "resources.blob_updated_time",
+   "resources.id"
+  ],
+  "v2.8.6#19/4": [
+   "resource_files.content",
+   "resource_files.resource_id",
+   "resources.blob_updated_time",
+   "resources.id"
+  ],
+  "v2.8.6#19/5": [
+   "note_resources.is_associated",
+   "note_resources.note_id",
+   "note_resources.resource_id",
+   "notes.id",
+   "notes.user_updated_time",
+   "resources.blob_updated_time",
+   "resources.id"
+  ],
+  "v2.8.6#20/1": [
+   "folders.id",
+   "notes.id"
+  ],
+  "v2.8.6#20/2": [
+   "notes.id",
+   "tags.id"
+  ],
+  "v2.8.6#20/3": [
+   "resource_files.name",
+   "resource_files.resource_id",
+   "resources.id"
+  ],
+  "v2.8.6#20/4": [
+   "resource_files.content",
+   "resource_files.name",
+   "resource_files.resource_id",
+   "resources.id"
+  ],
+  "v2.8.6#20/5": [
+   "resource_files.content",
+   "resource_files.name",
+   "resource_files.resource_id",
+   "resources.id"
+  ],
+  "v2.8.6#21/2": [
+   "notes.body",
+   "notes.id",
+   "notes.markup_language",
+   "notes.title"
+  ],
+  "v2.8.6#21/3": [],
+  "v2.8.6#22/1": [
+   "settings.key",
+   "settings.store",
+   "settings.value"
+  ],
+  "v2.8.6#22/2": [
+   "settings.key",
+   "settings.value"
+  ],
+  "v2.8.6#22/4": [
+   "settings.key",
+   "settings.value"
+  ],
+  "v2.8.6#22/5": [
+   "settings.key",
+   "settings.value"
+  ],
+  "v2.8.6#23/1": [],
+  "v2.8.6#23/2": [],
+  "v2.8.6#23/3": [],
+  "v2.8.6#23/4": [],
+  "v2.8.6#23/5": [],
+  "v2.8.6#24/1": [],
+  "v2.8.6#24/2": [],
+  "v2.8.6#24/4": [
+   "notes.body",
+   "notes.title",
+   "notes.user_updated_time"
+  ],
+  "v2.8.6#25/5": [
+   "notes.id",
+   "windows.selected_note_ids"
+  ],
+  "v2.8.6#26/2": [
+   "note_tags.note_id",
+   "note_tags.tag_id",
+   "notes.id",
+   "notes.title",
+   "tags.id",
+   "windows.notes_parent_type",
+   "windows.selected_tag_id"
+  ],
+  "v3.0.14#1/1": [
+   "alarms.id",
+   "alarms.note_id",
+   "alarms.trigger_time",
+   "notes.id",
+   "notes.is_todo",
+   "notes.todo_completed",
+   "notes.todo_due"
+  ],
+  "v3.0.14#1/2": [
+   "alarms.note_id",
+   "notes.id",
+   "notes.title"
+  ],
+  "v3.0.14#1/3": [
+   "alarms.note_id",
+   "notes.body",
+   "notes.id"
+  ],
+  "v3.0.14#1/4": [
+   "alarms.id",
+   "alarms.note_id",
+   "alarms.trigger_time"
+  ],
+  "v3.0.14#1/5": [
+   "alarms.id",
+   "alarms.note_id",
+   "alarms.trigger_time"
+  ],
+  "v3.0.14#2/1": [
+   "alarms.id",
+   "alarms.note_id",
+   "alarms.trigger_time",
+   "notes.title",
+   "scheduled_notifications.alarm_id",
+   "scheduled_notifications.date",
+   "scheduled_notifications.note_id"
+  ],
+  "v3.0.14#2/2": [
+   "alarms.id",
+   "alarms.note_id",
+   "alarms.trigger_time",
+   "notes.title",
+   "scheduled_notifications.alarm_id",
+   "scheduled_notifications.date",
+   "scheduled_notifications.note_id"
+  ],
+  "v3.0.14#2/3": [
+   "alarms.id",
+   "alarms.note_id",
+   "alarms.trigger_time",
+   "notes.title",
+   "scheduled_notifications.alarm_id",
+   "scheduled_notifications.date",
+   "scheduled_notifications.note_id"
+  ],
+  "v3.0.14#2/4": [
+   "alarms.id",
+   "alarms.note_id",
+   "alarms.trigger_time",
+   "notes.title",
+   "scheduled_notifications.alarm_id",
+   "scheduled_notifications.date",
+   "scheduled_notifications.note_id"
+  ],
+  "v3.0.14#2/5": [
+   "alarms.id",
+   "alarms.note_id",
+   "alarms.trigger_time",
+   "notes.title",
+   "scheduled_notifications.alarm_id",
+   "scheduled_notifications.date",
+   "scheduled_notifications.note_id"
+  ],
+  "v3.0.14#3/1": [
+   "alarms.id",
+   "alarms.note_id",
+   "scheduled_notifications.alarm_id",
+   "scheduled_notifications.note_id"
+  ],
+  "v3.0.14#3/2": [
+   "alarms.id",
+   "alarms.note_id",
+   "scheduled_notifications.alarm_id",
+   "scheduled_notifications.note_id"
+  ],
+  "v3.0.14#3/3": [
+   "alarms.id",
+   "alarms.note_id",
+   "alarms.trigger_time",
+   "scheduled_notifications.alarm_id",
+   "scheduled_notifications.date",
+   "scheduled_notifications.note_id"
+  ],
+  "v3.0.14#3/4": [
+   "alarms.id",
+   "alarms.note_id",
+   "scheduled_notifications.alarm_id"
+  ],
+  "v3.0.14#3/5": [
+   "alarms.id",
+   "alarms.note_id",
+   "scheduled_notifications.alarm_id"
+  ],
+  "v3.0.14#4/1": [
+   "revisions.created_time",
+   "revisions.id",
+   "revisions.item_id",
+   "revisions.item_updated_time",
+   "revisions.parent_id"
+  ],
+  "v3.0.14#4/2": [
+   "revisions.body_diff",
+   "revisions.id",
+   "revisions.item_id",
+   "revisions.item_updated_time",
+   "revisions.metadata_diff",
+   "revisions.parent_id",
+   "revisions.title_diff"
+  ],
+  "v3.0.14#4/3": [
+   "revisions.id",
+   "revisions.item_id",
+   "revisions.item_updated_time",
+   "revisions.parent_id",
+   "revisions.title_diff"
+  ],
+  "v3.0.14#4/4": [
+   "revisions.body_diff",
+   "revisions.id",
+   "revisions.item_id",
+   "revisions.item_updated_time",
+   "revisions.parent_id"
+  ],
+  "v3.0.14#4/5": [
+   "revisions.id",
+   "revisions.item_id",
+   "revisions.item_updated_time",
+   "revisions.metadata_diff",
+   "revisions.parent_id"
+  ],
+  "v3.0.14#5/1": [
+   "revisions.body_diff",
+   "revisions.created_time",
+   "revisions.id",
+   "revisions.item_id",
+   "revisions.item_type",
+   "revisions.item_updated_time",
+   "revisions.metadata_diff",
+   "revisions.parent_id",
+   "revisions.title_diff"
+  ],
+  "v3.0.14#5/2": [
+   "notes.body",
+   "notes.id",
+   "notes.title",
+   "notes.updated_time",
+   "revisions.body_diff",
+   "revisions.item_id",
+   "revisions.item_updated_time",
+   "revisions.metadata_diff",
+   "revisions.parent_id",
+   "revisions.title_diff"
+  ],
+  "v3.0.14#5/3": [
+   "revisions.body_diff",
+   "revisions.id",
+   "revisions.item_id",
+   "revisions.metadata_diff",
+   "revisions.title_diff"
+  ],
+  "v3.0.14#5/4": [
+   "revisions.body_diff",
+   "revisions.id",
+   "revisions.item_id",
+   "revisions.item_updated_time",
+   "revisions.parent_id",
+   "revisions.title_diff"
+  ],
+  "v3.0.14#5/5": [
+   "revisions.id",
+   "revisions.item_id",
+   "revisions.item_updated_time"
+  ],
+  "v3.0.14#6/1": [
+   "folders.deleted_time",
+   "folders.id",
+   "folders.title",
+   "notes.deleted_time",
+   "notes.id",
+   "notes.parent_id",
+   "notes.title"
+  ],
+  "v3.0.14#6/2": [
+   "folders.deleted_time",
+   "folders.id",
+   "folders.parent_id",
+   "folders.title",
+   "notes.deleted_time",
+   "notes.id",
+   "notes.parent_id"
+  ],
+  "v3.0.14#6/3": [
+   "folders.deleted_time",
+   "folders.id",
+   "folders.parent_id",
+   "folders.title",
+   "notes.deleted_time",
+   "notes.id",
+   "notes.parent_id",
+   "notes.title"
+  ],
+  "v3.0.14#6/4": [
+   "folders.deleted_time",
+   "folders.id",
+   "folders.parent_id",
+   "folders.title",
+   "notes.deleted_time",
+   "notes.id",
+   "notes.parent_id",
+   "notes.title"
+  ],
+  "v3.0.14#6/5": [
+   "folders.deleted_time",
+   "folders.id",
+   "folders.title",
+   "notes.deleted_time",
+   "notes.id",
+   "notes.parent_id",
+   "notes.title"
+  ],
+  "v3.0.14#7/1": [
+   "notes.id",
+   "notes.user_data"
+  ],
+  "v3.0.14#7/2": [
+   "folders.id",
+   "folders.user_data",
+   "tags.id",
+   "tags.user_data"
+  ],
+  "v3.0.14#7/3": [
+   "resources.id",
+   "resources.user_data"
+  ],
+  "v3.0.14#7/4": [
+   "folders.id",
+   "folders.user_data",
+   "notes.id",
+   "notes.user_data",
+   "resources.id",
+   "resources.user_data",
+   "tags.id",
+   "tags.user_data"
+  ],
+  "v3.0.14#9/2": [
+   "resource_files.content",
+   "resource_files.resource_id",
+   "resources.id"
+  ],
+  "v3.0.14#10/1": [
+   "note_tags.note_id",
+   "note_tags.tag_id",
+   "notes.id",
+   "tags.id",
+   "tags.title"
+  ],
+  "v3.0.14#10/2": [
+   "folders.id",
+   "folders.title",
+   "notes.id",
+   "notes.parent_id"
+  ],
+  "v3.0.14#10/3": [
+   "notes.is_todo",
+   "notes.title",
+   "notes.todo_completed",
+   "settings.notes.listRendererId"
+  ],
+  "v3.0.14#10/4": [
+   "notes.title",
+   "notes.user_created_time",
+   "notes.user_updated_time",
+   "settings.notes.listRendererId"
+  ],
+  "v3.7.22#1/1": [
+   "deleted_items.deleted_time",
+   "deleted_items.item_id",
+   "deleted_items.item_type",
+   "deleted_items.sync_target",
+   "notes.id",
+   "revisions.id",
+   "revisions.item_id",
+   "settings.api.port",
+   "settings.api.token"
+  ],
+  "v3.7.22#1/2": [
+   "deleted_items.deleted_time",
+   "deleted_items.item_id",
+   "deleted_items.item_type",
+   "deleted_items.sync_target",
+   "notes.id",
+   "revisions.id",
+   "revisions.item_id",
+   "settings.api.port",
+   "settings.api.token"
+  ],
+  "v3.7.22#1/3": [
+   "deleted_items.deleted_time",
+   "deleted_items.item_id",
+   "deleted_items.item_type",
+   "deleted_items.sync_target",
+   "notes.id",
+   "revisions.id",
+   "revisions.item_id",
+   "settings.api.port",
+   "settings.api.token"
+  ],
+  "v3.7.22#1/4": [
+   "deleted_items.deleted_time",
+   "deleted_items.item_id",
+   "deleted_items.item_type",
+   "deleted_items.sync_target",
+   "notes.id",
+   "revisions.id",
+   "revisions.item_id",
+   "settings.api.port",
+   "settings.api.token"
+  ],
+  "v3.7.22#1/5": [
+   "deleted_items.deleted_time",
+   "deleted_items.item_id",
+   "deleted_items.item_type",
+   "deleted_items.sync_target",
+   "notes.id",
+   "revisions.id",
+   "revisions.item_id",
+   "settings.api.port",
+   "settings.api.token"
+  ],
+  "v3.7.22#2/2": [
+   "settings.ai.tool.create_note.enabled",
+   "settings.ai.tool.create_notebook.enabled",
+   "settings.ai.tool.delete_note.enabled",
+   "settings.ai.tool.list_notebooks.enabled",
+   "settings.ai.tool.list_tags.enabled",
+   "settings.ai.tool.manage_tags.enabled",
+   "settings.ai.tool.read_image.enabled",
+   "settings.ai.tool.read_note.enabled",
+   "settings.ai.tool.search_notes.enabled",
+   "settings.ai.tool.semantic_search_notes.enabled",
+   "settings.ai.tool.update_note.enabled",
+   "settings.api.port",
+   "settings.api.token",
+   "settings.mcp.enabled"
+  ],
+  "v3.7.22#4/1": [
+   "note_embeddings_meta.chunk_index",
+   "note_embeddings_meta.chunk_text",
+   "note_embeddings_meta.id",
+   "note_embeddings_meta.model_id",
+   "note_embeddings_meta.note_id",
+   "note_embeddings_vec.embedding",
+   "note_embeddings_vec.rowid"
+  ],
+  "v3.7.22#4/2": [
+   "note_embeddings_meta.chunk_index",
+   "note_embeddings_meta.chunk_text",
+   "note_embeddings_meta.id",
+   "note_embeddings_meta.model_id",
+   "note_embeddings_meta.note_id",
+   "note_embeddings_vec.embedding",
+   "note_embeddings_vec.rowid"
+  ],
+  "v3.7.22#4/3": [
+   "note_embeddings_meta.chunk_index",
+   "note_embeddings_meta.chunk_text",
+   "note_embeddings_meta.id",
+   "note_embeddings_meta.model_id",
+   "note_embeddings_meta.note_id",
+   "note_embeddings_vec.embedding",
+   "note_embeddings_vec.rowid"
+  ],
+  "v3.7.22#4/4": [
+   "settings.ai.embedding.initialScanDone"
+  ],
+  "v3.7.22#4/5": [
+   "note_embeddings_meta.note_id"
+  ],
+  "v3.7.22#5/3": [
+   "settings.ai.allowRemote",
+   "settings.ai.chat.apiKey",
+   "settings.ai.chat.baseUrl",
+   "settings.ai.chat.model",
+   "settings.ai.chat.providerType",
+   "settings.ai.enabled"
+  ],
+  "v3.7.22#6/1": [
+   "folders.id",
+   "notes.id",
+   "notes.parent_id",
+   "notes.title",
+   "settings.activeFolderId"
+  ],
+  "v3.7.22#6/2": [
+   "folders.id",
+   "notes.body",
+   "notes.id",
+   "notes.markup_language",
+   "notes.parent_id",
+   "settings.activeFolderId"
+  ],
+  "v3.7.22#6/3": [
+   "folders.id",
+   "notes.body",
+   "notes.id",
+   "notes.parent_id",
+   "notes.title",
+   "settings.activeFolderId"
+  ],
+  "v3.7.22#6/4": [
+   "notes.id"
+  ],
+  "v3.7.22#6/5": [
+   "folders.id",
+   "settings.activeFolderId"
+  ],
+  "v3.7.22#7/1": [
+   "notes.id",
+   "windows.selected_note_ids",
+   "windows.window_id"
+  ],
+  "v3.7.22#7/2": [
+   "notes.id",
+   "notes.title",
+   "windows.selected_note_ids",
+   "windows.window_id"
+  ],
+  "v3.7.22#7/3": [
+   "notes.id",
+   "windows.selected_note_ids",
+   "windows.window_id"
+  ],
+  "v3.7.22#7/5": [
+   "windows.selected_note_ids",
+   "windows.window_id"
+  ],
+  "v3.7.22#8/1": [
+   "notes.body",
+   "notes.id",
+   "windows.selected_note_ids",
+   "windows.window_id"
+  ],
+  "v3.7.22#8/2": [
+   "notes.body",
+   "notes.id",
+   "windows.selected_note_ids"
+  ],
+  "v3.7.22#8/3": [
+   "notes.body",
+   "notes.id",
+   "windows.selected_note_ids"
+  ],
+  "v3.7.22#8/4": [
+   "notes.body",
+   "notes.id",
+   "windows.selected_note_ids"
+  ],
+  "v3.7.22#8/5": [
+   "notes.body",
+   "notes.id",
+   "notes.updated_time",
+   "notes.user_updated_time",
+   "windows.selected_note_ids"
+  ],
+  "v3.7.22#11/2": [],
+  "v3.7.22#11/3": [],
+  "v3.7.22#11/4": [],
+  "v3.7.22#11/5": [],
+  "v3.7.22#12/2": [
+   "notes.id",
+   "notes.is_shared",
+   "notes.title",
+   "settings.sync.10.userContentPath",
+   "settings.sync.11.userContentPath",
+   "settings.sync.9.userContentPath",
+   "settings.sync.target",
+   "shares.id",
+   "shares.note_id",
+   "shares.type"
+  ],
+  "v3.7.22#12/5": [
+   "notes.id",
+   "notes.is_shared",
+   "notes.title",
+   "settings.sync.shareCache",
+   "settings.sync.target",
+   "shares.id",
+   "shares.note_id",
+   "shares.type"
+  ],
+  "v3.7.22#13/1": [
+   "folders.id",
+   "folders.parent_id",
+   "folders.share_id",
+   "folders.title",
+   "notes.parent_id",
+   "notes.share_id",
+   "settings.sync.shareCache",
+   "settings.sync.target",
+   "shares.folder_id",
+   "shares.id",
+   "shares.type"
+  ],
+  "v3.7.22#13/2": [
+   "folders.id",
+   "folders.parent_id",
+   "folders.share_id",
+   "folders.title",
+   "notes.parent_id",
+   "notes.share_id",
+   "settings.sync.shareCache",
+   "settings.sync.target",
+   "shares.folder_id",
+   "shares.id",
+   "shares.type"
+  ],
+  "v3.7.22#13/4": [
+   "settings.sync.shareCache",
+   "share_invitations.id",
+   "share_invitations.share_id",
+   "share_invitations.status",
+   "shares.folder_id",
+   "shares.id",
+   "shares.owner_user_id"
+  ],
+  "v3.7.22#13/5": [
+   "settings.sync.shareCache",
+   "settings.sync.target",
+   "share_invitations.id",
+   "share_invitations.share_id",
+   "share_invitations.status"
+  ]
+ },
+ "missing": {
+  "v1.0.180#7/1": "the set of notes being edited externally (watched), and the temporary file each note is written to for the external editor",
+  "v1.0.180#7/2": "the set of watched notes and the path of the temporary file each one is mapped to, which is needed to detect saves and write them back to the right note",
+  "v1.0.180#7/3": "the set of notes currently watched for external edits (with their temporary files), needed to stop watching a note or to check whether it is watched",
+  "v1.0.180#7/4": "the list of notes currently watched in an external editor, with their temporary files",
+  "v1.0.180#7/5": "the list of notes being watched in an external editor and the temporary file each one is edited in",
+  "v1.0.180#20/5": "The files stored in the sync folder (sync target) and whether each one is encrypted; the app's state holds only local items, not the target's contents.",
+  "v2.8.6#3/2": "which attachments are being watched for outside edits, and where each one's edited copy is on disk",
+  "v2.8.6#3/4": "which attachments are currently being watched for outside edits",
+  "v2.8.6#3/5": "which attachments are currently being watched for outside edits, so that one can be removed from the watch",
+  "v2.8.6#5/2": "the file of terminal commands to run and their order (a file given on the command line, not app state)",
+  "v2.8.6#5/3": "the file of terminal commands to run, and the choice to stop at the first failing command (a run option, not app state)",
+  "v2.8.6#5/4": "the file of terminal commands to run, and the choice to continue past failing commands (a run option, not app state)",
+  "v2.8.6#6/1": "the installed plugins (their files, and whether each is enabled)",
+  "v2.8.6#6/2": "the installed plugins and the editor commands they register",
+  "v2.8.6#6/3": "the installed editor plugins that read the note text",
+  "v2.8.6#6/4": "the installed editor plugins that change the note text",
+  "v2.8.6#6/5": "the installed plugins (their code, editor content scripts and enabled state) and the message channel between the editor and the plugin",
+  "v2.8.6#7/3": "the installed plugins and their Markdown renderer content scripts (code, enabled state)",
+  "v2.8.6#7/4": "the installed plugins and their Markdown renderer content scripts (code, enabled state)",
+  "v2.8.6#8/1": "the installed plugins (code, enabled state); the system clipboard is held by the OS, not the app",
+  "v2.8.6#8/2": "the installed plugins (code, enabled state); the system clipboard is held by the OS, not the app",
+  "v2.8.6#8/3": "the installed plugins (code, enabled state); the system clipboard is held by the OS, not the app",
+  "v2.8.6#9/1": "the installed plugins (code, enabled state) and the commands they register",
+  "v2.8.6#9/2": "the installed plugins (code, enabled state) and the commands they register",
+  "v2.8.6#9/3": "the installed plugins and the code they run; no item holds them",
+  "v2.8.6#9/5": "commands that plugins register: their names, labels and handlers",
+  "v2.8.6#10/1": "plugin menu-bar items: their place in the menu and the command each one runs",
+  "v2.8.6#10/2": "plugin-defined menus and the items in them",
+  "v2.8.6#10/3": "plugin right-click menu entries for notes, notebooks and tags, and the command each one runs",
+  "v2.8.6#10/4": "plugin toolbar buttons on the note and editor toolbars, and the command each one runs",
+  "v2.8.6#10/5": "keyboard shortcuts (accelerators) given to plugin commands, and the keymap",
+  "v2.8.6#11/1": "plugin entries in the editor's right-click menu, and the selected editor text they act on",
+  "v2.8.6#11/2": "plugins installed and the right-click menu entries they remove from the editor",
+  "v2.8.6#11/3": "plugins installed and the changes they make to existing editor right-click menu entries (labels, order)",
+  "v2.8.6#11/4": "plugin editors registered and the rules that decide when each one is active for a note",
+  "v2.8.6#11/5": "plugin editors registered and the rules that decide when each one is active for a note",
+  "v2.8.6#12/1": "plugin panels registered and the content each plugin shows in them",
+  "v2.8.6#12/4": "plugin panels' content and controls, and the actions the plugin runs in response to clicks, typing and choices",
+  "v2.8.6#13/1": "Plugin dialogs: the form the plugin defines (fields, buttons) and the values the user enters, which the app passes back to the plugin",
+  "v2.8.6#13/2": "Plugin message boxes: the question the plugin asks and the button the user picks (confirm or cancel)",
+  "v2.8.6#13/3": "Plugin notifications/toasts: the message text and type a plugin shows",
+  "v2.8.6#13/4": "File picker requests from plugins and the local file path(s) the user picks",
+  "v2.8.6#13/5": "The open plugin dialog or request, and the dismissed/cancelled result returned to the plugin",
+  "v2.8.6#14/4": "CSS and content scripts that plugins register for the note viewer",
+  "v2.8.6#14/5": "CSS that plugins register for the note viewer and exports",
+  "v2.8.6#15/5": "the heading anchor (hash) of the link that opened the note",
+  "v2.8.6#17/4": "a stored log of the reminders that went off and when",
+  "v2.8.6#18/1": "whether synchronisation is currently running (sync start state/event)",
+  "v2.8.6#18/3": "the result of the last synchronisation run, including its errors",
+  "v2.8.6#18/4": "When synchronisation starts and finishes, and whether a finished sync had errors (no sync run status or error is stored)",
+  "v2.8.6#18/5": "Sync start, finish and failure events with their times and errors, and a place for the plugin to keep its log of them",
+  "v2.8.6#19/1": "Which attachments are currently open in another program and being watched for changes being saved back",
+  "v2.8.6#19/2": "Which attachments are currently open in another program and being watched for changes being saved back",
+  "v2.8.6#19/4": "Which attachments are open in another program and being watched; storage for the log of changes and the copies of earlier file versions",
+  "v2.8.6#19/5": "Which attachments are currently open in another program and being watched for changes being saved back",
+  "v2.8.6#20/3": "the location of the profile's resources directory on disk, needed to build the file's full path",
+  "v2.8.6#20/4": "the location of the profile's resources directory on disk, needed to build the file's full path",
+  "v2.8.6#21/2": "the export formats registered by plugins (format id, description, file extensions, handler)",
+  "v2.8.6#21/3": "the import and export formats registered by plugins, to list beside the built-in formats",
+  "v2.8.6#22/1": "the setting definitions registered by plugins (key, type, label, default, whether secure)",
+  "v2.8.6#22/2": "the settings sections registered by plugins and which section each plugin setting belongs to",
+  "v2.8.6#22/5": "The installed plugins, their own setting definitions and values, and which plugins listen for which setting changes",
+  "v2.8.6#23/1": "The installed plugins, whether each is enabled, and their start-up entry points",
+  "v2.8.6#23/2": "The installed plugins and the data files each plugin keeps between sessions",
+  "v2.8.6#23/3": "The installed plugins and the dedicated data folder of each plugin, with its files",
+  "v2.8.6#23/4": "The installed plugins and the files bundled with each plugin package, such as its install directory and contents",
+  "v2.8.6#23/5": "The installed plugins and the dedicated data folder of each plugin, with its location and files",
+  "v2.8.6#24/1": "The installed plugins and their permission to query the database; the queries are arbitrary, so no specific columns can be named",
+  "v2.8.6#24/2": "The installed plugins and their permission to write to the database; the writes are arbitrary, so no specific columns can be named",
+  "v2.8.6#24/4": "The folder the user chose on their computer for the plugin, and the note copy files the plugin writes there outside the profile.",
+  "v3.0.14#1/5": "Reminders handed to the Android system that last while the app is closed. joplin.scheduled_notifications holds only those given to the OS in the current run of the desktop app.",
+  "v3.7.22#11/2": "the terminal app's keymap: the user's custom shortcuts and the built-in ones",
+  "v3.7.22#11/3": "the terminal app's keymap: each shortcut's keys and the command it runs",
+  "v3.7.22#11/4": "the terminal app's keymap: the keys already bound, built-in and custom",
+  "v3.7.22#11/5": "the terminal app's keymap: each command and the shortcut bound to it",
+  "v3.7.22#13/4": "the name of the invited notebook and the name or email of the person who sent the invitation, for invitations whose notebook is not yet on the device"
+ },
+ "open_checks": {
+  "v2.8.6#3/1": {
+   "not_needed": [
+    "resources.title"
+   ],
+   "unmarked": [],
+   "why": "The app opens the attachment's stored file by its path. It must also check that the file is downloaded and decrypted. The display title plays no part in opening the file."
+  },
+  "v2.8.6#16/1": {
+   "not_needed": [
+    "note_tags.note_id",
+    "note_tags.tag_id",
+    "notes.body",
+    "tags.id"
+   ],
+   "unmarked": [],
+   "why": "The feature only delivers the 'note created' event from the recorded change, which gives the note id and the change kind. Adding default tags or a template is work the plugin does itself, not something the app needs here."
+  },
+  "v2.8.6#17/3": {
+   "not_needed": [
+    "notes.todo_completed",
+    "notes.todo_due"
+   ],
+   "unmarked": [
+    "scheduled_notifications.note_id",
+    "scheduled_notifications.date"
+   ],
+   "why": "The event fires from the reminder handed to the OS and carries that reminder's to-do id. Moving the due date to the next occurrence is the plugin's own write."
+  },
+  "v2.8.6#20/5": {
+   "not_needed": [],
+   "unmarked": [
+    "notes.id",
+    "folders.id",
+    "tags.id"
+   ],
+   "why": "To tell what kind of item an id is, the app looks the id up across the note, notebook, attachment and tag tables until it finds it."
+  },
+  "v2.8.6#25/5": {
+   "not_needed": [
+    "windows.selected_note_ids"
+   ],
+   "unmarked": [],
+   "why": "Telling the user a linked note could not be opened only needs the lookup by note id to fail. The selection does not change in that case."
+  },
+  "v2.8.6#26/2": {
+   "not_needed": [],
+   "unmarked": [
+    "notes.deleted_time"
+   ],
+   "why": "The note list for a tag leaves out notes that are in the trash."
+  },
+  "v3.0.14#5/1": {
+   "not_needed": [],
+   "unmarked": [
+    "settings.api.port",
+    "settings.api.token"
+   ],
+   "why": "Outside tools add revisions through the data API. The API serves on the configured port and checks the token on every request, the same as in the v3.7.22 stories."
+  },
+  "v3.7.22#13/1": {
+   "not_needed": [],
+   "unmarked": [
+    "resources.share_id",
+    "note_resources.note_id",
+    "note_resources.resource_id",
+    "settings.sync.9.path",
+    "settings.sync.9.auth",
+    "settings.sync.10.path",
+    "settings.sync.10.auth"
+   ],
+   "why": "Sharing calls the Joplin Server/Cloud API, which needs that target's URL and session. The new share_id also spreads to the attachments of the notebook's notes, which the app finds through the note_resources links."
+  },
+  "v3.7.22#13/2": {
+   "not_needed": [],
+   "unmarked": [
+    "resources.share_id",
+    "note_resources.note_id",
+    "note_resources.resource_id",
+    "settings.sync.9.path",
+    "settings.sync.9.auth",
+    "settings.sync.10.path",
+    "settings.sync.10.auth"
+   ],
+   "why": "Stopping the share also calls the server API, which needs its URL and session. Clearing share_id has to reach the attachments of the notebook's notes, found through the note_resources links, as well as the sub-notebooks and notes."
+  }
+ },
+ "first_marks": {
+  "v1.0.180#1/1": [
+   "notes.deleted_time",
+   "notes.id",
+   "notes.is_conflict",
+   "notes.title"
+  ],
+  "v1.0.180#1/2": [
+   "notes.deleted_time",
+   "notes.id",
+   "notes.is_conflict",
+   "notes.title",
+   "notes.user_created_time",
+   "notes.user_updated_time"
+  ],
+  "v1.0.180#1/3": [
+   "notes.deleted_time",
+   "notes.id",
+   "notes.is_conflict",
+   "notes.title",
+   "notes.user_updated_time"
+  ],
+  "v1.0.180#1/4": [
+   "notes.deleted_time",
+   "notes.id",
+   "notes.is_conflict",
+   "notes.title"
+  ],
+  "v1.0.180#1/5": [
+   "notes.conflict_original_id",
+   "notes.deleted_time",
+   "notes.id",
+   "notes.is_conflict",
+   "notes.title"
+  ],
+  "v1.0.180#2/1": [
+   "notes.body",
+   "notes.id",
+   "notes.title"
+  ],
+  "v1.0.180#2/2": [
+   "notes.body",
+   "notes.id",
+   "notes.title"
+  ],
+  "v1.0.180#2/3": [
+   "folders.id",
+   "folders.title",
+   "note_tags.note_id",
+   "note_tags.tag_id",
+   "notes.body",
+   "notes.id",
+   "notes.is_todo",
+   "notes.parent_id",
+   "notes.title",
+   "notes.todo_completed",
+   "notes.todo_due",
+   "notes.user_created_time",
+   "notes.user_updated_time",
+   "tags.id",
+   "tags.title"
+  ],
+  "v1.0.180#2/4": [
+   "notes.body",
+   "notes.id",
+   "notes.title"
+  ],
+  "v1.0.180#2/5": [
+   "notes.body",
+   "notes.id"
+  ],
+  "v1.0.180#3/1": [
+   "folders.icon",
+   "folders.id",
+   "folders.parent_id",
+   "folders.title",
+   "folders.user_created_time",
+   "folders.user_updated_time"
+  ],
+  "v1.0.180#3/2": [
+   "folders.id",
+   "folders.title",
+   "notes.deleted_time",
+   "notes.id",
+   "notes.parent_id",
+   "notes.title"
+  ],
+  "v1.0.180#3/3": [
+   "folders.id",
+   "folders.title",
+   "notes.deleted_time",
+   "notes.id",
+   "notes.parent_id",
+   "notes.title"
+  ],
+  "v1.0.180#3/4": [
+   "folders.id",
+   "folders.title",
+   "notes.deleted_time",
+   "notes.id",
+   "notes.parent_id",
+   "notes.title"
+  ],
+  "v1.0.180#3/5": [
+   "folders.id",
+   "folders.title",
+   "notes.deleted_time",
+   "notes.id",
+   "notes.parent_id",
+   "notes.title"
+  ],
+  "v1.0.180#4/1": [
+   "notes.body",
+   "notes.deleted_time",
+   "notes.id",
+   "notes.title"
+  ],
+  "v1.0.180#4/2": [
+   "folders.id",
+   "folders.parent_id",
+   "folders.title",
+   "note_tags.note_id",
+   "note_tags.tag_id",
+   "notes.body",
+   "notes.deleted_time",
+   "notes.id",
+   "notes.parent_id",
+   "notes.title",
+   "tags.id",
+   "tags.title"
+  ],
+  "v1.0.180#4/3": [
+   "notes.deleted_time",
+   "notes.id",
+   "notes.is_todo",
+   "notes.title",
+   "notes.todo_completed",
+   "notes.todo_due",
+   "notes.user_created_time",
+   "notes.user_updated_time"
+  ],
+  "v1.0.180#4/4": [
+   "note_resources.is_associated",
+   "note_resources.note_id",
+   "note_resources.resource_id",
+   "notes.deleted_time",
+   "notes.id",
+   "notes.source_url",
+   "notes.title",
+   "resources.id",
+   "resources.mime"
+  ],
+  "v1.0.180#4/5": [
+   "folders.id",
+   "folders.title",
+   "resources.id",
+   "resources.title",
+   "tags.id",
+   "tags.title"
+  ],
+  "v1.0.180#5/1": [
+   "folders.id",
+   "notes.body",
+   "notes.id",
+   "notes.parent_id",
+   "notes.title"
+  ],
+  "v1.0.180#5/2": [
+   "notes.id",
+   "notes.is_todo",
+   "notes.parent_id",
+   "notes.title"
+  ],
+  "v1.0.180#5/3": [
+   "notes.body",
+   "notes.id",
+   "notes.markup_language",
+   "notes.parent_id",
+   "notes.title"
+  ],
+  "v1.0.180#5/5": [
+   "note_tags.note_id",
+   "note_tags.tag_id",
+   "notes.id",
+   "tags.id",
+   "tags.title"
+  ],
+  "v1.0.180#6/1": [
+   "notes.author",
+   "notes.id",
+   "notes.is_todo",
+   "notes.source_url",
+   "notes.title",
+   "notes.todo_completed",
+   "notes.todo_due",
+   "notes.user_updated_time"
+  ],
+  "v1.0.180#6/2": [
+   "notes.body",
+   "notes.id",
+   "notes.user_updated_time"
+  ],
+  "v1.0.180#6/3": [
+   "notes.body",
+   "notes.id",
+   "notes.user_updated_time"
+  ],
+  "v1.0.180#6/4": [
+   "notes.body",
+   "notes.id",
+   "notes.user_updated_time"
+  ],
+  "v1.0.180#6/5": [
+   "notes.body",
+   "notes.id",
+   "notes.user_updated_time"
+  ],
+  "v1.0.180#7/1": [
+   "notes.body",
+   "notes.id",
+   "notes.title",
+   "settings.editor"
+  ],
+  "v1.0.180#7/2": [
+   "notes.body",
+   "notes.id",
+   "notes.title",
+   "notes.user_updated_time"
+  ],
+  "v1.0.180#7/3": [
+   "notes.id"
+  ],
+  "v1.0.180#7/4": [
+   "notes.id"
+  ],
+  "v1.0.180#7/5": [
+   "notes.body",
+   "notes.title",
+   "notes.user_updated_time",
+   "settings.editor"
+  ],
+  "v1.0.180#8/1": [
+   "notes.is_todo",
+   "notes.todo_completed"
+  ],
+  "v1.0.180#8/2": [
+   "notes.is_todo",
+   "notes.todo_completed"
+  ],
+  "v1.0.180#8/3": [
+   "notes.is_todo",
+   "notes.todo_due"
+  ],
+  "v1.0.180#8/4": [
+   "notes.is_todo"
+  ],
+  "v1.0.180#8/5": [
+   "notes.is_todo"
+  ],
+  "v1.0.180#9/1": [
+   "folders.id",
+   "folders.title",
+   "notes.parent_id"
+  ],
+  "v1.0.180#9/2": [
+   "folders.id",
+   "notes.id",
+   "notes.parent_id",
+   "windows.selected_note_ids"
+  ],
+  "v1.0.180#9/3": [
+   "folders.id",
+   "folders.parent_id"
+  ],
+  "v1.0.180#9/4": [
+   "folders.id",
+   "folders.parent_id"
+  ],
+  "v1.0.180#9/5": [
+   "folders.id",
+   "note_tags.note_id",
+   "note_tags.tag_id",
+   "notes.body",
+   "notes.id",
+   "notes.is_todo",
+   "notes.markup_language",
+   "notes.parent_id",
+   "notes.title",
+   "notes.todo_completed",
+   "notes.todo_due"
+  ],
+  "v1.0.180#10/1": [
+   "notes.deleted_time",
+   "notes.id"
+  ],
+  "v1.0.180#10/2": [
+   "deleted_items.item_id",
+   "deleted_items.item_type",
+   "note_tags.note_id",
+   "notes.id",
+   "revisions.item_id"
+  ],
+  "v1.0.180#10/3": [
+   "notes.deleted_time",
+   "notes.id",
+   "windows.selected_note_ids"
+  ],
+  "v1.0.180#10/4": [
+   "notes.deleted_time",
+   "notes.id",
+   "settings.api.token"
+  ],
+  "v1.0.180#10/5": [
+   "notes.deleted_time",
+   "notes.id"
+  ],
+  "v1.0.180#11/1": [
+   "folders.deleted_time",
+   "folders.id",
+   "folders.parent_id",
+   "notes.deleted_time",
+   "notes.parent_id"
+  ],
+  "v1.0.180#11/2": [
+   "folders.id",
+   "folders.parent_id",
+   "notes.id",
+   "notes.parent_id"
+  ],
+  "v1.0.180#11/3": [
+   "folders.deleted_time",
+   "folders.id"
+  ],
+  "v1.0.180#11/4": [
+   "folders.deleted_time",
+   "folders.id",
+   "folders.parent_id",
+   "notes.deleted_time",
+   "notes.id",
+   "notes.parent_id"
+  ],
+  "v1.0.180#11/5": [
+   "folders.deleted_time",
+   "folders.id",
+   "folders.parent_id",
+   "notes.deleted_time",
+   "notes.id",
+   "notes.parent_id",
+   "settings.api.token"
+  ],
+  "v1.0.180#12/1": [
+   "tags.id",
+   "tags.title"
+  ],
+  "v1.0.180#12/2": [
+   "tags.created_time",
+   "tags.id",
+   "tags.title",
+   "tags.user_created_time",
+   "tags.user_updated_time"
+  ],
+  "v1.0.180#12/3": [
+   "tags.id",
+   "tags.title"
+  ],
+  "v1.0.180#12/4": [
+   "note_tags.tag_id",
+   "tags.id",
+   "tags.title"
+  ],
+  "v1.0.180#12/5": [
+   "note_tags.tag_id",
+   "settings.api.token",
+   "tags.id",
+   "tags.title"
+  ],
+  "v1.0.180#13/1": [
+   "note_tags.note_id",
+   "note_tags.tag_id",
+   "notes.id",
+   "tags.id",
+   "tags.title"
+  ],
+  "v1.0.180#13/2": [
+   "note_tags.note_id",
+   "note_tags.tag_id",
+   "notes.id",
+   "tags.id",
+   "tags.title"
+  ],
+  "v1.0.180#13/3": [
+   "note_tags.note_id",
+   "note_tags.tag_id",
+   "notes.id",
+   "tags.id",
+   "tags.title"
+  ],
+  "v1.0.180#13/4": [
+   "note_tags.note_id",
+   "note_tags.tag_id",
+   "notes.id",
+   "tags.id",
+   "tags.title"
+  ],
+  "v1.0.180#13/5": [
+   "note_tags.note_id",
+   "note_tags.tag_id",
+   "notes.body",
+   "notes.id",
+   "notes.parent_id",
+   "notes.title",
+   "settings.api.token",
+   "tags.id",
+   "tags.title"
+  ],
+  "v1.0.180#14/1": [
+   "resources.id",
+   "resources.title"
+  ],
+  "v1.0.180#14/2": [
+   "note_resources.is_associated",
+   "note_resources.note_id",
+   "note_resources.resource_id",
+   "notes.id",
+   "resources.id",
+   "resources.title"
+  ],
+  "v1.0.180#14/3": [
+   "resources.file_extension",
+   "resources.filename",
+   "resources.id",
+   "resources.mime",
+   "resources.size",
+   "resources.title"
+  ],
+  "v1.0.180#14/4": [
+   "resource_files.content",
+   "resource_files.name",
+   "resource_files.resource_id",
+   "resources.id",
+   "resources.mime"
+  ],
+  "v1.0.180#14/5": [
+   "resource_files.content",
+   "resource_files.resource_id",
+   "resources.id",
+   "resources.mime"
+  ],
+  "v1.0.180#15/1": [
+   "resource_files.content",
+   "resource_files.name",
+   "resource_files.resource_id",
+   "resources.file_extension",
+   "resources.id",
+   "resources.mime",
+   "resources.size",
+   "resources.title"
+  ],
+  "v1.0.180#15/2": [
+   "notes.body",
+   "notes.id",
+   "resource_files.content",
+   "resource_files.name",
+   "resource_files.resource_id",
+   "resources.file_extension",
+   "resources.id",
+   "resources.mime",
+   "resources.size",
+   "resources.title"
+  ],
+  "v1.0.180#15/3": [
+   "resources.id",
+   "resources.title"
+  ],
+  "v1.0.180#15/4": [
+   "resource_files.content",
+   "resource_files.name",
+   "resource_files.resource_id",
+   "resources.blob_updated_time",
+   "resources.file_extension",
+   "resources.id",
+   "resources.mime",
+   "resources.ocr_status",
+   "resources.ocr_text",
+   "resources.size"
+  ],
+  "v1.0.180#15/5": [
+   "deleted_items.deleted_time",
+   "deleted_items.item_id",
+   "deleted_items.item_type",
+   "deleted_items.sync_target",
+   "note_resources.resource_id",
+   "resource_files.content",
+   "resource_files.resource_id",
+   "resource_local_states.resource_id",
+   "resources.id",
+   "resources.title",
+   "resources_to_download.resource_id"
+  ],
+  "v1.0.180#16/1": [
+   "notes.body",
+   "notes.id",
+   "notes.parent_id",
+   "notes.title",
+   "settings.activeFolderId"
+  ],
+  "v1.0.180#16/2": [
+   "notes.body",
+   "notes.id",
+   "notes.parent_id",
+   "notes.title",
+   "settings.activeFolderId"
+  ],
+  "v1.0.180#16/4": [
+   "notes.body",
+   "notes.id",
+   "notes.parent_id",
+   "resource_files.content",
+   "resource_files.name",
+   "resource_files.resource_id",
+   "resources.file_extension",
+   "resources.id",
+   "resources.mime",
+   "resources.size",
+   "resources.title",
+   "settings.activeFolderId"
+  ],
+  "v1.0.180#16/5": [
+   "notes.body",
+   "notes.id",
+   "notes.parent_id",
+   "notes.title",
+   "resource_files.content",
+   "resource_files.name",
+   "resource_files.resource_id",
+   "resources.file_extension",
+   "resources.id",
+   "resources.mime",
+   "resources.size",
+   "resources.title",
+   "settings.activeFolderId"
+  ],
+  "v1.0.180#17/2": [
+   "notes.latitude",
+   "notes.longitude"
+  ],
+  "v1.0.180#17/4": [
+   "notes.latitude",
+   "notes.longitude"
+  ],
+  "v1.0.180#19/1": [
+   "folders.id",
+   "folders.updated_time",
+   "note_tags.id",
+   "note_tags.updated_time",
+   "notes.id",
+   "notes.updated_time",
+   "resources.id",
+   "resources.updated_time",
+   "settings.sync.target",
+   "sync_items.item_id",
+   "sync_items.item_type",
+   "sync_items.sync_target",
+   "sync_items.sync_time",
+   "tags.id",
+   "tags.updated_time"
+  ],
+  "v1.0.180#19/2": [
+   "folders.id",
+   "folders.updated_time",
+   "note_tags.id",
+   "note_tags.updated_time",
+   "notes.id",
+   "notes.updated_time",
+   "resources.id",
+   "resources.updated_time",
+   "settings.sync.target",
+   "sync_items.item_id",
+   "sync_items.item_type",
+   "sync_items.sync_target",
+   "sync_items.sync_time",
+   "tags.id",
+   "tags.updated_time"
+  ],
+  "v1.0.180#19/3": [
+   "folders.id",
+   "folders.updated_time",
+   "note_tags.id",
+   "note_tags.updated_time",
+   "notes.id",
+   "notes.updated_time",
+   "resources.id",
+   "resources.updated_time",
+   "settings.sync.target",
+   "sync_items.item_id",
+   "sync_items.item_type",
+   "sync_items.sync_target",
+   "sync_items.sync_time",
+   "tags.id",
+   "tags.updated_time"
+  ],
+  "v1.0.180#19/4": [
+   "folders.id",
+   "folders.updated_time",
+   "note_tags.id",
+   "note_tags.updated_time",
+   "notes.id",
+   "notes.updated_time",
+   "resources.id",
+   "resources.updated_time",
+   "settings.sync.target",
+   "sync_items.item_id",
+   "sync_items.item_type",
+   "sync_items.sync_target",
+   "sync_items.sync_time",
+   "tags.id",
+   "tags.updated_time"
+  ],
+  "v1.0.180#19/5": [
+   "folders.id",
+   "folders.updated_time",
+   "note_tags.id",
+   "note_tags.updated_time",
+   "notes.id",
+   "notes.updated_time",
+   "resources.id",
+   "resources.updated_time",
+   "settings.sync.target",
+   "sync_items.item_id",
+   "sync_items.item_type",
+   "sync_items.sync_target",
+   "sync_items.sync_time",
+   "tags.id",
+   "tags.updated_time"
+  ],
+  "v1.0.180#20/2": [
+   "settings.encryption.enabled",
+   "settings.syncInfoCache",
+   "sync_items.force_sync"
+  ],
+  "v1.0.180#20/3": [
+   "settings.encryption.enabled",
+   "settings.syncInfoCache"
+  ],
+  "v1.0.180#20/5": [],
+  "v1.0.180#21/1": [
+   "settings.syncInfoCache"
+  ],
+  "v1.0.180#21/2": [
+   "settings.syncInfoCache"
+  ],
+  "v1.0.180#21/3": [
+   "settings.syncInfoCache"
+  ],
+  "v1.0.180#21/4": [
+   "settings.syncInfoCache"
+  ],
+  "v1.0.180#21/5": [
+   "settings.syncInfoCache"
+  ],
+  "v2.8.6#1/1": [
+   "item_changes.id",
+   "item_changes.item_id",
+   "item_changes.type"
+  ],
+  "v2.8.6#1/2": [
+   "item_changes.id",
+   "item_changes.item_id",
+   "item_changes.type"
+  ],
+  "v2.8.6#1/3": [
+   "item_changes.id",
+   "item_changes.item_id",
+   "item_changes.type"
+  ],
+  "v2.8.6#1/4": [
+   "item_changes.created_time",
+   "item_changes.id",
+   "item_changes.item_id",
+   "item_changes.item_type",
+   "item_changes.type"
+  ],
+  "v2.8.6#1/5": [
+   "item_changes.created_time",
+   "item_changes.id",
+   "item_changes.item_id",
+   "item_changes.item_type",
+   "item_changes.type"
+  ],
+  "v2.8.6#2/1": [
+   "note_resources.is_associated",
+   "note_resources.note_id",
+   "note_resources.resource_id",
+   "notes.id",
+   "notes.title",
+   "resources.id"
+  ],
+  "v2.8.6#2/2": [
+   "note_resources.is_associated",
+   "note_resources.note_id",
+   "note_resources.resource_id",
+   "notes.id",
+   "notes.title",
+   "resources.id"
+  ],
+  "v2.8.6#2/3": [
+   "note_resources.is_associated",
+   "note_resources.note_id",
+   "note_resources.resource_id",
+   "notes.id",
+   "notes.title",
+   "resources.id"
+  ],
+  "v2.8.6#2/4": [
+   "note_resources.is_associated",
+   "note_resources.note_id",
+   "note_resources.resource_id",
+   "notes.id",
+   "notes.title",
+   "resources.id"
+  ],
+  "v2.8.6#2/5": [
+   "note_resources.is_associated",
+   "note_resources.note_id",
+   "note_resources.resource_id",
+   "notes.id",
+   "notes.title",
+   "resources.id"
+  ],
+  "v2.8.6#3/1": [
+   "resource_files.content",
+   "resource_files.name",
+   "resource_files.resource_id",
+   "resource_local_states.fetch_status",
+   "resource_local_states.resource_id",
+   "resources.file_extension",
+   "resources.id",
+   "resources.mime"
+  ],
+  "v2.8.6#3/2": [
+   "resource_files.content",
+   "resources.blob_updated_time",
+   "resources.size"
+  ],
+  "v2.8.6#3/4": [],
+  "v2.8.6#3/5": [],
+  "v2.8.6#4/1": [
+   "notes.body",
+   "notes.parent_id",
+   "resource_files.content",
+   "resource_files.name",
+   "resource_files.resource_id",
+   "resources.file_extension",
+   "resources.mime",
+   "resources.size",
+   "resources.title",
+   "settings.activeFolderId"
+  ],
+  "v2.8.6#4/2": [
+   "notes.body",
+   "notes.parent_id",
+   "resource_files.content",
+   "resource_files.name",
+   "resource_files.resource_id",
+   "resources.file_extension",
+   "resources.mime",
+   "resources.size",
+   "resources.title",
+   "settings.activeFolderId"
+  ],
+  "v2.8.6#4/3": [
+   "notes.body"
+  ],
+  "v2.8.6#4/4": [
+   "notes.title"
+  ],
+  "v2.8.6#5/1": [],
+  "v2.8.6#5/2": [],
+  "v2.8.6#5/3": [],
+  "v2.8.6#5/4": [],
+  "v2.8.6#5/5": [
+   "folders.id",
+   "folders.parent_id",
+   "folders.title",
+   "notes.body",
+   "notes.parent_id",
+   "notes.title",
+   "settings.sync.target"
+  ],
+  "v2.8.6#6/1": [],
+  "v2.8.6#6/2": [],
+  "v2.8.6#6/3": [
+   "notes.body",
+   "windows.selected_note_ids"
+  ],
+  "v2.8.6#6/4": [
+   "notes.body",
+   "notes.user_updated_time",
+   "windows.selected_note_ids"
+  ],
+  "v2.8.6#6/5": [
+   "notes.body",
+   "windows.selected_note_ids"
+  ],
+  "v2.8.6#7/3": [
+   "notes.body",
+   "notes.markup_language",
+   "notes.title"
+  ],
+  "v2.8.6#7/4": [
+   "notes.body",
+   "notes.markup_language",
+   "notes.title"
+  ],
+  "v2.8.6#8/1": [],
+  "v2.8.6#8/2": [],
+  "v2.8.6#8/3": [],
+  "v2.8.6#9/1": [
+   "folders.id",
+   "folders.parent_id",
+   "folders.title",
+   "notes.body",
+   "notes.id",
+   "notes.parent_id",
+   "notes.title",
+   "settings.activeFolderId"
+  ],
+  "v2.8.6#9/2": [
+   "folders.id",
+   "note_tags.note_id",
+   "note_tags.tag_id",
+   "notes.id",
+   "notes.parent_id",
+   "tags.id",
+   "tags.title",
+   "windows.selected_note_ids"
+  ],
+  "v2.8.6#9/3": [
+   "notes.deleted_time",
+   "notes.id"
+  ],
+  "v2.8.6#9/5": [],
+  "v2.8.6#10/1": [],
+  "v2.8.6#10/2": [],
+  "v2.8.6#10/3": [
+   "folders.id",
+   "notes.id",
+   "tags.id"
+  ],
+  "v2.8.6#10/4": [
+   "windows.selected_note_ids"
+  ],
+  "v2.8.6#10/5": [],
+  "v2.8.6#11/1": [],
+  "v2.8.6#11/2": [],
+  "v2.8.6#11/3": [],
+  "v2.8.6#11/4": [
+   "notes.body",
+   "windows.selected_note_ids"
+  ],
+  "v2.8.6#11/5": [
+   "notes.body",
+   "windows.selected_note_ids"
+  ],
+  "v2.8.6#12/1": [
+   "notes.body",
+   "settings.ui.layout",
+   "windows.selected_note_ids"
+  ],
+  "v2.8.6#12/2": [
+   "settings.ui.layout"
+  ],
+  "v2.8.6#12/3": [
+   "settings.ui.layout"
+  ],
+  "v2.8.6#12/4": [],
+  "v2.8.6#13/1": [],
+  "v2.8.6#13/2": [],
+  "v2.8.6#13/3": [],
+  "v2.8.6#13/4": [],
+  "v2.8.6#13/5": [],
+  "v2.8.6#14/4": [
+   "notes.body",
+   "notes.markup_language"
+  ],
+  "v2.8.6#14/5": [
+   "notes.body",
+   "notes.markup_language"
+  ],
+  "v2.8.6#15/1": [
+   "notes.body",
+   "notes.id",
+   "windows.selected_note_ids"
+  ],
+  "v2.8.6#15/2": [
+   "notes.body",
+   "notes.id",
+   "notes.title",
+   "windows.selected_note_ids"
+  ],
+  "v2.8.6#15/3": [
+   "note_tags.note_id",
+   "note_tags.tag_id",
+   "notes.body",
+   "notes.id",
+   "notes.parent_id",
+   "notes.title",
+   "tags.id",
+   "windows.selected_note_ids"
+  ],
+  "v2.8.6#15/4": [
+   "folders.id",
+   "folders.title",
+   "notes.body",
+   "notes.id",
+   "notes.parent_id",
+   "notes.title",
+   "windows.selected_folder_id"
+  ],
+  "v2.8.6#15/5": [
+   "notes.body",
+   "notes.id",
+   "windows.selected_note_ids"
+  ],
+  "v2.8.6#16/1": [
+   "item_changes.item_id",
+   "item_changes.type",
+   "note_tags.note_id",
+   "note_tags.tag_id",
+   "notes.body",
+   "notes.id"
+  ],
+  "v2.8.6#16/2": [
+   "item_changes.item_id",
+   "item_changes.type",
+   "notes.body",
+   "notes.id"
+  ],
+  "v2.8.6#16/3": [
+   "item_changes.item_id",
+   "item_changes.type",
+   "notes.body",
+   "notes.id"
+  ],
+  "v2.8.6#16/4": [
+   "item_changes.item_id",
+   "item_changes.type",
+   "notes.body",
+   "notes.id",
+   "windows.selected_note_ids"
+  ],
+  "v2.8.6#16/5": [
+   "windows.selected_note_ids"
+  ],
+  "v2.8.6#17/2": [
+   "alarms.note_id",
+   "alarms.trigger_time",
+   "notes.title"
+  ],
+  "v2.8.6#17/3": [
+   "alarms.note_id",
+   "alarms.trigger_time",
+   "notes.is_todo",
+   "notes.todo_completed",
+   "notes.todo_due"
+  ],
+  "v2.8.6#17/4": [
+   "alarms.note_id",
+   "alarms.trigger_time",
+   "notes.title"
+  ],
+  "v2.8.6#17/5": [
+   "alarms.note_id",
+   "notes.parent_id",
+   "windows.notes_parent_type",
+   "windows.selected_folder_id",
+   "windows.selected_note_ids"
+  ],
+  "v2.8.6#18/1": [],
+  "v2.8.6#18/2": [
+   "item_changes.item_id",
+   "item_changes.source"
+  ],
+  "v2.8.6#18/3": [],
+  "v2.8.6#18/4": [],
+  "v2.8.6#18/5": [],
+  "v2.8.6#19/1": [
+   "resource_files.content",
+   "resource_files.resource_id",
+   "resources.blob_updated_time",
+   "resources.id"
+  ],
+  "v2.8.6#19/2": [
+   "resource_files.content",
+   "resource_files.resource_id",
+   "resources.blob_updated_time",
+   "resources.id"
+  ],
+  "v2.8.6#19/4": [
+   "resource_files.content",
+   "resource_files.resource_id",
+   "resources.blob_updated_time",
+   "resources.id"
+  ],
+  "v2.8.6#19/5": [
+   "note_resources.is_associated",
+   "note_resources.note_id",
+   "note_resources.resource_id",
+   "notes.id",
+   "notes.user_updated_time",
+   "resources.blob_updated_time",
+   "resources.id"
+  ],
+  "v2.8.6#20/1": [
+   "folders.id",
+   "notes.id"
+  ],
+  "v2.8.6#20/2": [
+   "notes.id",
+   "tags.id"
+  ],
+  "v2.8.6#20/3": [
+   "resource_files.name",
+   "resource_files.resource_id",
+   "resources.id"
+  ],
+  "v2.8.6#20/4": [
+   "resource_files.content",
+   "resource_files.name",
+   "resource_files.resource_id",
+   "resources.id"
+  ],
+  "v2.8.6#20/5": [
+   "resource_files.content",
+   "resource_files.name",
+   "resource_files.resource_id",
+   "resources.id",
+   "resources.mime"
+  ],
+  "v2.8.6#21/2": [
+   "notes.body",
+   "notes.id",
+   "notes.markup_language",
+   "notes.title"
+  ],
+  "v2.8.6#21/3": [],
+  "v2.8.6#22/1": [
+   "settings.key",
+   "settings.store",
+   "settings.value"
+  ],
+  "v2.8.6#22/2": [
+   "settings.key",
+   "settings.value"
+  ],
+  "v2.8.6#22/4": [
+   "settings.key",
+   "settings.value"
+  ],
+  "v2.8.6#22/5": [
+   "settings.key",
+   "settings.value"
+  ],
+  "v2.8.6#23/1": [],
+  "v2.8.6#23/2": [],
+  "v2.8.6#23/3": [],
+  "v2.8.6#23/4": [],
+  "v2.8.6#23/5": [],
+  "v2.8.6#24/1": [],
+  "v2.8.6#24/2": [],
+  "v2.8.6#24/4": [
+   "notes.body",
+   "notes.title",
+   "notes.user_updated_time"
+  ],
+  "v2.8.6#25/5": [
+   "notes.deleted_time",
+   "notes.id",
+   "windows.selected_note_ids"
+  ],
+  "v2.8.6#26/2": [
+   "note_tags.note_id",
+   "note_tags.tag_id",
+   "notes.title",
+   "tags.id",
+   "windows.notes_parent_type",
+   "windows.selected_tag_id"
+  ],
+  "v3.0.14#1/1": [
+   "alarms.id",
+   "alarms.note_id",
+   "alarms.trigger_time",
+   "notes.is_todo",
+   "notes.todo_completed",
+   "notes.todo_due"
+  ],
+  "v3.0.14#1/2": [
+   "alarms.note_id",
+   "notes.title"
+  ],
+  "v3.0.14#1/3": [
+   "alarms.note_id",
+   "notes.body"
+  ],
+  "v3.0.14#1/4": [
+   "alarms.id",
+   "alarms.note_id",
+   "alarms.trigger_time"
+  ],
+  "v3.0.14#1/5": [
+   "alarms.id",
+   "alarms.note_id",
+   "alarms.trigger_time"
+  ],
+  "v3.0.14#2/1": [
+   "alarms.id",
+   "alarms.note_id",
+   "alarms.trigger_time",
+   "notes.title",
+   "scheduled_notifications.alarm_id",
+   "scheduled_notifications.date",
+   "scheduled_notifications.note_id"
+  ],
+  "v3.0.14#2/2": [
+   "alarms.id",
+   "alarms.note_id",
+   "alarms.trigger_time",
+   "notes.title",
+   "scheduled_notifications.alarm_id",
+   "scheduled_notifications.date",
+   "scheduled_notifications.note_id"
+  ],
+  "v3.0.14#2/3": [
+   "alarms.id",
+   "alarms.note_id",
+   "alarms.trigger_time",
+   "notes.title",
+   "scheduled_notifications.alarm_id",
+   "scheduled_notifications.date",
+   "scheduled_notifications.note_id"
+  ],
+  "v3.0.14#2/4": [
+   "alarms.id",
+   "alarms.note_id",
+   "alarms.trigger_time",
+   "notes.title",
+   "scheduled_notifications.alarm_id",
+   "scheduled_notifications.date",
+   "scheduled_notifications.note_id"
+  ],
+  "v3.0.14#2/5": [
+   "alarms.id",
+   "alarms.note_id",
+   "alarms.trigger_time",
+   "notes.title",
+   "scheduled_notifications.alarm_id",
+   "scheduled_notifications.date",
+   "scheduled_notifications.note_id"
+  ],
+  "v3.0.14#3/1": [
+   "alarms.id",
+   "alarms.note_id",
+   "scheduled_notifications.alarm_id",
+   "scheduled_notifications.note_id"
+  ],
+  "v3.0.14#3/2": [
+   "alarms.id",
+   "alarms.note_id",
+   "scheduled_notifications.alarm_id",
+   "scheduled_notifications.note_id"
+  ],
+  "v3.0.14#3/3": [
+   "alarms.id",
+   "alarms.note_id",
+   "alarms.trigger_time",
+   "scheduled_notifications.alarm_id",
+   "scheduled_notifications.date",
+   "scheduled_notifications.note_id"
+  ],
+  "v3.0.14#3/4": [
+   "alarms.id",
+   "alarms.note_id",
+   "scheduled_notifications.alarm_id"
+  ],
+  "v3.0.14#3/5": [
+   "alarms.id",
+   "alarms.note_id",
+   "scheduled_notifications.alarm_id"
+  ],
+  "v3.0.14#4/1": [
+   "revisions.created_time",
+   "revisions.id",
+   "revisions.item_id",
+   "revisions.item_updated_time",
+   "revisions.parent_id"
+  ],
+  "v3.0.14#4/2": [
+   "revisions.body_diff",
+   "revisions.id",
+   "revisions.item_id",
+   "revisions.item_updated_time",
+   "revisions.metadata_diff",
+   "revisions.parent_id",
+   "revisions.title_diff"
+  ],
+  "v3.0.14#4/3": [
+   "revisions.id",
+   "revisions.item_id",
+   "revisions.item_updated_time",
+   "revisions.parent_id",
+   "revisions.title_diff"
+  ],
+  "v3.0.14#4/4": [
+   "revisions.body_diff",
+   "revisions.id",
+   "revisions.item_id",
+   "revisions.item_updated_time",
+   "revisions.parent_id"
+  ],
+  "v3.0.14#4/5": [
+   "revisions.id",
+   "revisions.item_id",
+   "revisions.item_updated_time",
+   "revisions.metadata_diff",
+   "revisions.parent_id"
+  ],
+  "v3.0.14#5/1": [
+   "notes.id",
+   "revisions.body_diff",
+   "revisions.id",
+   "revisions.item_id",
+   "revisions.item_type",
+   "revisions.item_updated_time",
+   "revisions.metadata_diff",
+   "revisions.parent_id",
+   "revisions.title_diff"
+  ],
+  "v3.0.14#5/2": [
+   "notes.body",
+   "notes.id",
+   "notes.title",
+   "notes.updated_time",
+   "revisions.body_diff",
+   "revisions.item_id",
+   "revisions.item_updated_time",
+   "revisions.metadata_diff",
+   "revisions.parent_id",
+   "revisions.title_diff"
+  ],
+  "v3.0.14#5/3": [
+   "revisions.body_diff",
+   "revisions.id",
+   "revisions.item_id",
+   "revisions.metadata_diff",
+   "revisions.title_diff"
+  ],
+  "v3.0.14#5/4": [
+   "revisions.body_diff",
+   "revisions.id",
+   "revisions.item_id",
+   "revisions.item_updated_time",
+   "revisions.parent_id",
+   "revisions.title_diff"
+  ],
+  "v3.0.14#5/5": [
+   "revisions.id",
+   "revisions.item_id",
+   "revisions.item_updated_time"
+  ],
+  "v3.0.14#6/1": [
+   "folders.deleted_time",
+   "folders.id",
+   "notes.deleted_time",
+   "notes.id",
+   "notes.parent_id",
+   "notes.title"
+  ],
+  "v3.0.14#6/2": [
+   "folders.deleted_time",
+   "folders.id",
+   "folders.parent_id",
+   "folders.title",
+   "notes.deleted_time",
+   "notes.id",
+   "notes.parent_id"
+  ],
+  "v3.0.14#6/3": [
+   "folders.deleted_time",
+   "folders.id",
+   "folders.parent_id",
+   "folders.title",
+   "notes.deleted_time",
+   "notes.id",
+   "notes.parent_id",
+   "notes.title"
+  ],
+  "v3.0.14#6/4": [
+   "folders.deleted_time",
+   "folders.id",
+   "folders.parent_id",
+   "folders.title",
+   "notes.deleted_time",
+   "notes.id",
+   "notes.parent_id",
+   "notes.title"
+  ],
+  "v3.0.14#6/5": [
+   "folders.deleted_time",
+   "folders.id",
+   "folders.title",
+   "notes.deleted_time",
+   "notes.id",
+   "notes.parent_id",
+   "notes.title"
+  ],
+  "v3.0.14#7/1": [
+   "notes.id",
+   "notes.user_data"
+  ],
+  "v3.0.14#7/2": [
+   "folders.id",
+   "folders.user_data",
+   "tags.id",
+   "tags.user_data"
+  ],
+  "v3.0.14#7/3": [
+   "resources.id",
+   "resources.user_data"
+  ],
+  "v3.0.14#7/4": [
+   "folders.id",
+   "folders.user_data",
+   "notes.id",
+   "notes.user_data",
+   "resources.id",
+   "resources.user_data",
+   "tags.id",
+   "tags.user_data"
+  ],
+  "v3.0.14#9/2": [
+   "resource_files.content",
+   "resource_files.resource_id",
+   "resources.id",
+   "resources.mime"
+  ],
+  "v3.0.14#10/1": [
+   "note_tags.note_id",
+   "note_tags.tag_id",
+   "notes.id",
+   "tags.id",
+   "tags.title"
+  ],
+  "v3.0.14#10/2": [
+   "folders.id",
+   "folders.title",
+   "notes.id",
+   "notes.parent_id"
+  ],
+  "v3.0.14#10/3": [
+   "notes.is_todo",
+   "notes.title",
+   "notes.todo_completed",
+   "settings.notes.listRendererId"
+  ],
+  "v3.0.14#10/4": [
+   "notes.title",
+   "notes.user_created_time",
+   "notes.user_updated_time",
+   "settings.notes.listRendererId"
+  ],
+  "v3.7.22#1/1": [
+   "deleted_items.deleted_time",
+   "deleted_items.item_id",
+   "deleted_items.item_type",
+   "deleted_items.sync_target",
+   "notes.id",
+   "revisions.id",
+   "revisions.item_id",
+   "settings.api.token"
+  ],
+  "v3.7.22#1/2": [
+   "deleted_items.deleted_time",
+   "deleted_items.item_id",
+   "deleted_items.item_type",
+   "deleted_items.sync_target",
+   "notes.id",
+   "revisions.id",
+   "revisions.item_id",
+   "settings.api.token"
+  ],
+  "v3.7.22#1/3": [
+   "deleted_items.deleted_time",
+   "deleted_items.item_id",
+   "deleted_items.item_type",
+   "deleted_items.sync_target",
+   "notes.id",
+   "revisions.id",
+   "revisions.item_id",
+   "settings.api.token"
+  ],
+  "v3.7.22#1/4": [
+   "deleted_items.deleted_time",
+   "deleted_items.item_id",
+   "deleted_items.item_type",
+   "deleted_items.sync_target",
+   "notes.id",
+   "revisions.id",
+   "revisions.item_id",
+   "settings.api.token"
+  ],
+  "v3.7.22#1/5": [
+   "deleted_items.deleted_time",
+   "deleted_items.item_id",
+   "deleted_items.item_type",
+   "deleted_items.sync_target",
+   "notes.id",
+   "revisions.id",
+   "revisions.item_id",
+   "settings.api.port",
+   "settings.api.token"
+  ],
+  "v3.7.22#2/2": [
+   "settings.ai.tool.create_note.enabled",
+   "settings.ai.tool.create_notebook.enabled",
+   "settings.ai.tool.delete_note.enabled",
+   "settings.ai.tool.list_notebooks.enabled",
+   "settings.ai.tool.list_tags.enabled",
+   "settings.ai.tool.manage_tags.enabled",
+   "settings.ai.tool.read_image.enabled",
+   "settings.ai.tool.read_note.enabled",
+   "settings.ai.tool.search_notes.enabled",
+   "settings.ai.tool.semantic_search_notes.enabled",
+   "settings.ai.tool.update_note.enabled",
+   "settings.mcp.enabled"
+  ],
+  "v3.7.22#4/1": [
+   "note_embeddings_meta.chunk_index",
+   "note_embeddings_meta.chunk_text",
+   "note_embeddings_meta.id",
+   "note_embeddings_meta.model_id",
+   "note_embeddings_meta.note_id",
+   "note_embeddings_vec.embedding",
+   "note_embeddings_vec.rowid"
+  ],
+  "v3.7.22#4/2": [
+   "note_embeddings_meta.chunk_index",
+   "note_embeddings_meta.chunk_text",
+   "note_embeddings_meta.id",
+   "note_embeddings_meta.model_id",
+   "note_embeddings_meta.note_id",
+   "note_embeddings_vec.embedding",
+   "note_embeddings_vec.rowid"
+  ],
+  "v3.7.22#4/3": [
+   "note_embeddings_meta.chunk_index",
+   "note_embeddings_meta.chunk_text",
+   "note_embeddings_meta.id",
+   "note_embeddings_meta.model_id",
+   "note_embeddings_meta.note_id",
+   "note_embeddings_vec.embedding",
+   "note_embeddings_vec.rowid"
+  ],
+  "v3.7.22#4/4": [
+   "settings.ai.embedding.initialScanDone"
+  ],
+  "v3.7.22#4/5": [
+   "note_embeddings_meta.note_id"
+  ],
+  "v3.7.22#5/3": [
+   "settings.ai.chat.apiKey",
+   "settings.ai.chat.baseUrl",
+   "settings.ai.chat.model",
+   "settings.ai.chat.providerType",
+   "settings.ai.enabled"
+  ],
+  "v3.7.22#6/1": [
+   "folders.id",
+   "notes.id",
+   "notes.parent_id",
+   "notes.title",
+   "settings.activeFolderId"
+  ],
+  "v3.7.22#6/2": [
+   "folders.id",
+   "notes.body",
+   "notes.id",
+   "notes.markup_language",
+   "notes.parent_id",
+   "settings.activeFolderId"
+  ],
+  "v3.7.22#6/3": [
+   "folders.id",
+   "notes.body",
+   "notes.id",
+   "notes.parent_id",
+   "notes.title",
+   "settings.activeFolderId"
+  ],
+  "v3.7.22#6/4": [
+   "notes.id"
+  ],
+  "v3.7.22#6/5": [
+   "folders.id",
+   "settings.activeFolderId"
+  ],
+  "v3.7.22#7/1": [
+   "notes.id",
+   "windows.selected_note_ids",
+   "windows.window_id"
+  ],
+  "v3.7.22#7/2": [
+   "notes.id",
+   "notes.title",
+   "windows.selected_note_ids",
+   "windows.window_id"
+  ],
+  "v3.7.22#7/3": [
+   "notes.id",
+   "windows.selected_note_ids",
+   "windows.window_id"
+  ],
+  "v3.7.22#7/5": [
+   "windows.selected_note_ids",
+   "windows.window_id"
+  ],
+  "v3.7.22#8/1": [
+   "notes.body",
+   "notes.id",
+   "windows.selected_note_ids"
+  ],
+  "v3.7.22#8/2": [
+   "notes.body",
+   "notes.id",
+   "windows.selected_note_ids"
+  ],
+  "v3.7.22#8/3": [
+   "notes.body",
+   "notes.id",
+   "windows.selected_note_ids"
+  ],
+  "v3.7.22#8/4": [
+   "notes.body",
+   "notes.id",
+   "windows.selected_note_ids"
+  ],
+  "v3.7.22#8/5": [
+   "notes.body",
+   "notes.id",
+   "notes.updated_time",
+   "notes.user_updated_time",
+   "windows.selected_note_ids"
+  ],
+  "v3.7.22#11/2": [],
+  "v3.7.22#11/3": [],
+  "v3.7.22#11/4": [],
+  "v3.7.22#11/5": [],
+  "v3.7.22#12/2": [
+   "notes.id",
+   "notes.is_shared",
+   "notes.title",
+   "settings.sync.10.userContentPath",
+   "settings.sync.11.userContentPath",
+   "settings.sync.9.userContentPath",
+   "settings.sync.target",
+   "shares.id",
+   "shares.note_id",
+   "shares.type"
+  ],
+  "v3.7.22#12/5": [
+   "notes.id",
+   "notes.is_shared",
+   "notes.title",
+   "settings.sync.shareCache",
+   "settings.sync.target",
+   "shares.id",
+   "shares.note_id",
+   "shares.type"
+  ],
+  "v3.7.22#13/1": [
+   "folders.id",
+   "folders.share_id",
+   "folders.title",
+   "settings.sync.shareCache",
+   "settings.sync.target",
+   "shares.folder_id",
+   "shares.id",
+   "shares.type"
+  ],
+  "v3.7.22#13/2": [
+   "folders.id",
+   "folders.share_id",
+   "folders.title",
+   "settings.sync.shareCache",
+   "settings.sync.target",
+   "shares.folder_id",
+   "shares.id",
+   "shares.type"
+  ],
+  "v3.7.22#13/4": [
+   "settings.sync.shareCache",
+   "share_invitations.id",
+   "share_invitations.share_id",
+   "share_invitations.status",
+   "shares.folder_id",
+   "shares.id",
+   "shares.owner_user_id"
+  ],
+  "v3.7.22#13/5": [
+   "settings.sync.shareCache",
+   "settings.sync.target",
+   "share_invitations.id",
+   "share_invitations.share_id",
+   "share_invitations.status"
+  ]
+ },
+ "first_checks": {
+  "v1.0.180#1/5": {
+   "not_needed": [
+    "notes.conflict_original_id"
+   ],
+   "unmarked": [],
+   "why": "Including conflict copies only depends on the is_conflict filter. Linking a copy back to its original note is not needed to list it."
+  },
+  "v1.0.180#3/2": {
+   "not_needed": [],
+   "unmarked": [
+    "notes.is_conflict"
+   ],
+   "why": "Conflict copies show only in the virtual Conflicts notebook. Listing a real notebook's notes has to leave them out by reading is_conflict."
+  },
+  "v1.0.180#3/3": {
+   "not_needed": [],
+   "unmarked": [
+    "notes.is_conflict"
+   ],
+   "why": "Conflict copies show only in the Conflicts notebook, so they must be left out when listing the notebook's notes."
+  },
+  "v1.0.180#3/4": {
+   "not_needed": [],
+   "unmarked": [
+    "notes.is_conflict"
+   ],
+   "why": "Conflict copies show only in the Conflicts notebook, so they must be left out when listing the notebook's notes."
+  },
+  "v1.0.180#3/5": {
+   "not_needed": [],
+   "unmarked": [
+    "notes.is_conflict"
+   ],
+   "why": "Conflict copies show only in the Conflicts notebook, so they must be left out when listing the notebook's notes."
+  },
+  "v1.0.180#10/2": {
+   "not_needed": [
+    "deleted_items.item_id",
+    "deleted_items.item_type",
+    "revisions.item_id"
+   ],
+   "unmarked": [],
+   "why": "deleted_items is sync bookkeeping for sending the deletion to the sync target, so the user's goal does not need it. Permanently deleting a note does not remove its revisions, so revisions.item_id is not read or changed."
+  },
+  "v1.0.180#19/1": {
+   "not_needed": [],
+   "unmarked": [
+    "revisions.id",
+    "revisions.updated_time"
+   ],
+   "why": "The report covers every item type that syncs, and revisions sync too. So their id and updated_time must be listed alongside notes, notebooks, attachments, tags and note-tag links."
+  },
+  "v1.0.180#19/2": {
+   "not_needed": [],
+   "unmarked": [
+    "revisions.id",
+    "revisions.updated_time"
+   ],
+   "why": "Revisions are synced items, so the report needs their id and updated_time as well."
+  },
+  "v1.0.180#19/3": {
+   "not_needed": [],
+   "unmarked": [
+    "revisions.id",
+    "revisions.updated_time"
+   ],
+   "why": "Revisions are synced items, so the report needs their id and updated_time as well."
+  },
+  "v1.0.180#19/4": {
+   "not_needed": [],
+   "unmarked": [
+    "revisions.id",
+    "revisions.updated_time"
+   ],
+   "why": "Revisions are synced items, so the report needs their id and updated_time as well."
+  },
+  "v1.0.180#19/5": {
+   "not_needed": [],
+   "unmarked": [
+    "revisions.id",
+    "revisions.updated_time"
+   ],
+   "why": "Revisions are synced items, so the report needs their id and updated_time as well."
+  },
+  "v2.8.6#2/1": {
+   "not_needed": [],
+   "unmarked": [
+    "notes.parent_id"
+   ],
+   "why": "The note list comes back with each note's default fields, which are id, parent_id and title, so the notebook link is also read."
+  },
+  "v2.8.6#2/2": {
+   "not_needed": [],
+   "unmarked": [
+    "notes.parent_id"
+   ],
+   "why": "The note list comes back with each note's default fields, which are id, parent_id and title, so the notebook link is also read."
+  },
+  "v2.8.6#2/3": {
+   "not_needed": [],
+   "unmarked": [
+    "notes.parent_id"
+   ],
+   "why": "The note list comes back with each note's default fields, which are id, parent_id and title, so the notebook link is also read."
+  },
+  "v2.8.6#2/4": {
+   "not_needed": [],
+   "unmarked": [
+    "notes.parent_id"
+   ],
+   "why": "The note list comes back with each note's default fields, which are id, parent_id and title, so the notebook link is also read."
+  },
+  "v2.8.6#2/5": {
+   "not_needed": [],
+   "unmarked": [
+    "notes.parent_id"
+   ],
+   "why": "The note list comes back with each note's default fields, which are id, parent_id and title, so the notebook link is also read."
+  },
+  "v2.8.6#3/1": {
+   "not_needed": [],
+   "unmarked": [
+    "resources.encryption_blob_encrypted",
+    "resources.title"
+   ],
+   "why": "An attachment can be opened only when its file is downloaded and no longer encrypted. The editable copy is named from the attachment's title plus its extension."
+  },
+  "v2.8.6#5/5": {
+   "not_needed": [
+    "folders.id",
+    "folders.parent_id",
+    "folders.title",
+    "notes.body",
+    "notes.parent_id",
+    "notes.title",
+    "settings.sync.target"
+   ],
+   "unmarked": [],
+   "why": "The story asks only that a file of commands can run unattended. Sync and export are just examples of commands it might run, and their state belongs to those commands' own features (sync is also out of scope), not to the batch runner."
+  },
+  "v2.8.6#16/1": {
+   "not_needed": [],
+   "unmarked": [
+    "tags.id"
+   ],
+   "why": "Applying default tags writes note_tags rows that point at existing tag rows, so the plugin needs the tags' ids."
+  },
+  "v2.8.6#17/3": {
+   "not_needed": [
+    "notes.is_todo"
+   ],
+   "unmarked": [],
+   "why": "Reminders only exist for to-dos, so the plugin never needs to read is_todo. Scheduling the next occurrence means changing todo_due and its reminder."
+  },
+  "v2.8.6#18/2": {
+   "not_needed": [
+    "item_changes.item_id",
+    "item_changes.source"
+   ],
+   "unmarked": [],
+   "why": "The sync-complete event is only a signal and is not built from the change log. Which note fields the plugin summarises is up to the plugin, not the story."
+  },
+  "v2.8.6#20/5": {
+   "not_needed": [
+    "resources.mime"
+   ],
+   "unmarked": [],
+   "why": "The plugin knows an item is an attachment when its id is found in resources. It reads the file through resource_files. The mime type is not needed for either step."
+  },
+  "v2.8.6#25/5": {
+   "not_needed": [
+    "notes.deleted_time"
+   ],
+   "unmarked": [],
+   "why": "Notes in the trash can still be loaded and opened. A note that was deleted for good has no row, so the lookup by notes.id fails and the user is told."
+  },
+  "v2.8.6#26/2": {
+   "not_needed": [],
+   "unmarked": [
+    "notes.id"
+   ],
+   "why": "To list the tagged notes, the app follows note_tags.note_id to the notes rows, which needs notes.id."
+  },
+  "v3.0.14#1/1": {
+   "not_needed": [],
+   "unmarked": [
+    "notes.id"
+   ],
+   "why": "Scheduling a reminder links the alarm to the to-do through notes.id, which alarms.note_id points to."
+  },
+  "v3.0.14#1/2": {
+   "not_needed": [],
+   "unmarked": [
+    "notes.id"
+   ],
+   "why": "Reading the title of the alarm's to-do follows alarms.note_id to notes.id."
+  },
+  "v3.0.14#1/3": {
+   "not_needed": [],
+   "unmarked": [
+    "notes.id"
+   ],
+   "why": "Reading the body of the alarm's to-do follows alarms.note_id to notes.id."
+  },
+  "v3.0.14#5/1": {
+   "not_needed": [
+    "notes.id"
+   ],
+   "unmarked": [
+    "revisions.created_time"
+   ],
+   "why": "The app does not check that revisions.item_id points to an existing note, so notes.id is never read. A new revision records when it was saved (created_time), which the history listing then shows."
+  },
+  "v3.0.14#6/1": {
+   "not_needed": [],
+   "unmarked": [
+    "folders.title"
+   ],
+   "why": "When a note's notebook is missing or still in the trash, restoring the note puts it in a \"Restored items\" notebook. That notebook is found or created by its title."
+  },
+  "v3.0.14#9/2": {
+   "not_needed": [
+    "resources.mime"
+   ],
+   "unmarked": [],
+   "why": "The image's dimensions come from its file bytes, which are found through resource_files.resource_id. The mime type is not needed to measure an attachment the plugin already chose."
+  },
+  "v3.7.22#1/1": {
+   "not_needed": [],
+   "unmarked": [
+    "settings.api.port"
+   ],
+   "why": "The outside program reaches the data API service on its port, as in story 1/5, so the port setting is needed here too."
+  },
+  "v3.7.22#1/2": {
+   "not_needed": [],
+   "unmarked": [
+    "settings.api.port"
+   ],
+   "why": "The outside program reaches the data API service on its port, as in story 1/5, so the port setting is needed here too."
+  },
+  "v3.7.22#1/3": {
+   "not_needed": [],
+   "unmarked": [
+    "settings.api.port"
+   ],
+   "why": "The outside program reaches the data API service on its port, as in story 1/5, so the port setting is needed here too."
+  },
+  "v3.7.22#1/4": {
+   "not_needed": [],
+   "unmarked": [
+    "settings.api.port"
+   ],
+   "why": "The outside program reaches the data API service on its port, as in story 1/5, so the port setting is needed here too."
+  },
+  "v3.7.22#2/2": {
+   "not_needed": [],
+   "unmarked": [
+    "settings.api.token",
+    "settings.api.port"
+   ],
+   "why": "MCP runs on the data API service, so the outside assistant connects through the service's port and is checked against the API token."
+  },
+  "v3.7.22#5/3": {
+   "not_needed": [],
+   "unmarked": [
+    "settings.ai.allowRemote"
+   ],
+   "why": "Before sending a conversation to a cloud provider, the app checks whether remote AI providers are allowed."
+  },
+  "v3.7.22#8/1": {
+   "not_needed": [],
+   "unmarked": [
+    "windows.window_id"
+   ],
+   "why": "The plugin editor shows the selected note of the window it is open in. Reading that window's selected_note_ids means finding its row by window_id, as the marks for stories 7/x already do."
+  },
+  "v3.7.22#13/1": {
+   "not_needed": [],
+   "unmarked": [
+    "folders.parent_id",
+    "notes.parent_id",
+    "notes.share_id"
+   ],
+   "why": "Only top-level notebooks can be shared, so the app reads folders.parent_id. Sharing also passes the share id down to sub-notebooks and to the notes inside them, which follows folders.parent_id and notes.parent_id and sets notes.share_id."
+  },
+  "v3.7.22#13/2": {
+   "not_needed": [],
+   "unmarked": [
+    "folders.parent_id",
+    "notes.parent_id",
+    "notes.share_id"
+   ],
+   "why": "Unsharing clears the share id from sub-notebooks and from the notes inside the notebook. This follows the parent links and resets notes.share_id."
+  }
+ },
+ "remarked": [
+  "v1.0.180#1/5",
+  "v1.0.180#3/2",
+  "v1.0.180#3/3",
+  "v1.0.180#3/4",
+  "v1.0.180#3/5",
+  "v1.0.180#10/2",
+  "v1.0.180#19/1",
+  "v1.0.180#19/2",
+  "v1.0.180#19/3",
+  "v1.0.180#19/4",
+  "v1.0.180#19/5",
+  "v2.8.6#2/1",
+  "v2.8.6#2/2",
+  "v2.8.6#2/3",
+  "v2.8.6#2/4",
+  "v2.8.6#2/5",
+  "v2.8.6#3/1",
+  "v2.8.6#5/5",
+  "v2.8.6#16/1",
+  "v2.8.6#17/3",
+  "v2.8.6#18/2",
+  "v2.8.6#20/5",
+  "v2.8.6#25/5",
+  "v2.8.6#26/2",
+  "v3.0.14#1/1",
+  "v3.0.14#1/2",
+  "v3.0.14#1/3",
+  "v3.0.14#5/1",
+  "v3.0.14#6/1",
+  "v3.0.14#9/2",
+  "v3.7.22#1/1",
+  "v3.7.22#1/2",
+  "v3.7.22#1/3",
+  "v3.7.22#1/4",
+  "v3.7.22#2/2",
+  "v3.7.22#5/3",
+  "v3.7.22#8/1",
+  "v3.7.22#13/1",
+  "v3.7.22#13/2"
+ ],
+ "x": {
+  "stories": [
+   "v1.0.180#5/4",
+   "v1.0.180#16/3",
+   "v1.0.180#17/1",
+   "v1.0.180#17/3",
+   "v1.0.180#17/5",
+   "v1.0.180#18/1",
+   "v1.0.180#18/2",
+   "v1.0.180#18/3",
+   "v1.0.180#18/4",
+   "v1.0.180#18/5",
+   "v1.0.180#20/1",
+   "v1.0.180#20/4",
+   "v2.8.6#3/3",
+   "v2.8.6#4/5",
+   "v2.8.6#7/1",
+   "v2.8.6#7/5",
+   "v2.8.6#8/4",
+   "v2.8.6#8/5",
+   "v2.8.6#9/4",
+   "v2.8.6#17/1",
+   "v2.8.6#19/3",
+   "v2.8.6#21/1",
+   "v2.8.6#21/4",
+   "v2.8.6#21/5",
+   "v2.8.6#22/3",
+   "v2.8.6#24/3",
+   "v2.8.6#24/5",
+   "v3.0.14#7/5",
+   "v3.0.14#8/1",
+   "v3.0.14#8/2",
+   "v3.0.14#8/3",
+   "v3.0.14#8/4",
+   "v3.0.14#8/5",
+   "v3.0.14#9/1",
+   "v3.0.14#9/3",
+   "v3.0.14#9/4",
+   "v3.0.14#9/5",
+   "v3.7.22#2/1",
+   "v3.7.22#2/3",
+   "v3.7.22#2/4",
+   "v3.7.22#2/5",
+   "v3.7.22#3/1",
+   "v3.7.22#3/2",
+   "v3.7.22#3/3",
+   "v3.7.22#3/4",
+   "v3.7.22#3/5",
+   "v3.7.22#5/1",
+   "v3.7.22#5/2",
+   "v3.7.22#5/4",
+   "v3.7.22#5/5",
+   "v3.7.22#7/4",
+   "v3.7.22#9/1",
+   "v3.7.22#9/2",
+   "v3.7.22#9/3",
+   "v3.7.22#9/4",
+   "v3.7.22#9/5",
+   "v3.7.22#12/1",
+   "v3.7.22#12/3",
+   "v3.7.22#12/4"
+  ],
+  "marks": {
+   "v1.0.180#5/4": [
+    "notes.body",
+    "notes.id",
+    "notes.markup_language",
+    "notes.parent_id",
+    "notes.title",
+    "resource_files.content",
+    "resource_files.name",
+    "resource_files.resource_id",
+    "resources.file_extension",
+    "resources.id",
+    "resources.mime",
+    "resources.size",
+    "resources.title"
+   ],
+   "v1.0.180#16/3": [
+    "notes.body",
+    "notes.id",
+    "notes.parent_id",
+    "notes.title",
+    "resource_files.content",
+    "resource_files.name",
+    "resource_files.resource_id",
+    "resources.file_extension",
+    "resources.id",
+    "resources.mime",
+    "resources.size",
+    "resources.title",
+    "settings.activeFolderId"
+   ],
+   "v1.0.180#17/1": [
+    "notes.latitude",
+    "notes.longitude"
+   ],
+   "v1.0.180#17/3": [
+    "notes.latitude",
+    "notes.longitude"
+   ],
+   "v1.0.180#17/5": [
+    "notes.latitude",
+    "notes.longitude"
+   ],
+   "v1.0.180#18/1": [
+    "settings.sync.target"
+   ],
+   "v1.0.180#18/2": [
+    "settings.sync.target"
+   ],
+   "v1.0.180#18/3": [
+    "settings.sync.target"
+   ],
+   "v1.0.180#18/4": [
+    "settings.sync.target"
+   ],
+   "v1.0.180#18/5": [
+    "settings.sync.target",
+    "settings.sync.upgradeState"
+   ],
+   "v1.0.180#20/1": [
+    "settings.encryption.activeMasterKeyId",
+    "settings.encryption.enabled",
+    "settings.encryption.masterPassword",
+    "settings.encryption.passwordCache",
+    "settings.syncInfoCache"
+   ],
+   "v1.0.180#20/4": [
+    "folders.encryption_applied",
+    "folders.encryption_cipher_text",
+    "note_tags.encryption_applied",
+    "note_tags.encryption_cipher_text",
+    "notes.encryption_applied",
+    "notes.encryption_cipher_text",
+    "resource_files.content",
+    "resource_files.name",
+    "resources.encryption_applied",
+    "resources.encryption_blob_encrypted",
+    "resources.encryption_cipher_text",
+    "revisions.encryption_applied",
+    "revisions.encryption_cipher_text",
+    "settings.encryption.masterPassword",
+    "settings.encryption.passwordCache",
+    "settings.syncInfoCache",
+    "tags.encryption_applied",
+    "tags.encryption_cipher_text"
+   ],
+   "v2.8.6#3/3": [
+    "resource_files.content",
+    "resource_files.name",
+    "resources.blob_updated_time",
+    "resources.size"
+   ],
+   "v2.8.6#4/5": [
+    "notes.body",
+    "notes.parent_id",
+    "notes.title",
+    "resource_files.content",
+    "resource_files.name",
+    "resource_files.resource_id",
+    "resources.file_extension",
+    "resources.id",
+    "resources.mime",
+    "resources.size",
+    "resources.title",
+    "settings.activeFolderId"
+   ],
+   "v2.8.6#7/1": [
+    "notes.body",
+    "notes.markup_language"
+   ],
+   "v2.8.6#7/5": [
+    "notes.body",
+    "notes.markup_language"
+   ],
+   "v2.8.6#8/4": [],
+   "v2.8.6#8/5": [],
+   "v2.8.6#9/4": [
+    "notes.body",
+    "notes.id",
+    "notes.markup_language",
+    "notes.title",
+    "settings.export.pdfPageOrientation",
+    "settings.export.pdfPageSize",
+    "settings.sync.target"
+   ],
+   "v2.8.6#17/1": [
+    "alarms.note_id",
+    "alarms.trigger_time",
+    "notes.id",
+    "notes.title",
+    "notes.todo_due"
+   ],
+   "v2.8.6#19/3": [
+    "note_resources.note_id",
+    "note_resources.resource_id",
+    "notes.body",
+    "notes.id",
+    "resource_files.content",
+    "resource_files.resource_id",
+    "resources.blob_updated_time",
+    "resources.id",
+    "resources.size"
+   ],
+   "v2.8.6#21/1": [
+    "folders.id",
+    "folders.title",
+    "notes.body",
+    "notes.parent_id",
+    "notes.title"
+   ],
+   "v2.8.6#21/4": [
+    "folders.id",
+    "folders.title",
+    "notes.body",
+    "notes.parent_id",
+    "notes.title"
+   ],
+   "v2.8.6#21/5": [
+    "folders.id",
+    "folders.title",
+    "notes.body",
+    "notes.parent_id",
+    "notes.title"
+   ],
+   "v2.8.6#22/3": [
+    "key_values.KeychainServiceDriver.secureStore.setting.*",
+    "settings.keychain.supported"
+   ],
+   "v2.8.6#24/3": [],
+   "v2.8.6#24/5": [
+    "notes.body",
+    "notes.title",
+    "resource_files.content",
+    "resource_files.name"
+   ],
+   "v3.0.14#7/5": [
+    "folders.user_data",
+    "notes.user_data",
+    "resources.user_data",
+    "tags.user_data"
+   ],
+   "v3.0.14#8/1": [
+    "resource_files.content",
+    "resource_files.resource_id"
+   ],
+   "v3.0.14#8/2": [],
+   "v3.0.14#8/3": [],
+   "v3.0.14#8/4": [],
+   "v3.0.14#8/5": [
+    "resource_files.content",
+    "resource_files.name",
+    "resource_files.resource_id",
+    "resources.file_extension",
+    "resources.id",
+    "resources.mime",
+    "resources.size",
+    "resources.title"
+   ],
+   "v3.0.14#9/1": [
+    "resource_files.content",
+    "resource_files.name",
+    "resource_files.resource_id",
+    "resources.file_extension",
+    "resources.id",
+    "resources.mime",
+    "resources.size",
+    "resources.title"
+   ],
+   "v3.0.14#9/3": [
+    "resource_files.content",
+    "resource_files.name",
+    "resource_files.resource_id",
+    "resources.file_extension",
+    "resources.id",
+    "resources.mime",
+    "resources.size",
+    "resources.title"
+   ],
+   "v3.0.14#9/4": [
+    "resource_files.content",
+    "resource_files.name",
+    "resource_files.resource_id",
+    "resources.file_extension",
+    "resources.id",
+    "resources.mime",
+    "resources.size",
+    "resources.title"
+   ],
+   "v3.0.14#9/5": [],
+   "v3.7.22#2/1": [
+    "settings.api.port",
+    "settings.api.token",
+    "settings.mcp.enabled"
+   ],
+   "v3.7.22#2/3": [
+    "note_embeddings_meta.chunk_text",
+    "note_embeddings_meta.id",
+    "note_embeddings_meta.model_id",
+    "note_embeddings_meta.note_id",
+    "note_embeddings_vec.embedding",
+    "note_embeddings_vec.rowid",
+    "notes.deleted_time",
+    "notes.id",
+    "notes.title",
+    "settings.ai.tool.semantic_search_notes.enabled",
+    "settings.mcp.enabled"
+   ],
+   "v3.7.22#2/4": [
+    "folders.id",
+    "note_embeddings_meta.chunk_text",
+    "note_embeddings_meta.id",
+    "note_embeddings_meta.model_id",
+    "note_embeddings_meta.note_id",
+    "note_embeddings_vec.embedding",
+    "note_embeddings_vec.rowid",
+    "note_tags.note_id",
+    "note_tags.tag_id",
+    "notes.deleted_time",
+    "notes.id",
+    "notes.parent_id",
+    "notes.title",
+    "settings.ai.tool.semantic_search_notes.enabled",
+    "settings.mcp.enabled",
+    "tags.id"
+   ],
+   "v3.7.22#2/5": [
+    "note_embeddings_meta.chunk_text",
+    "note_embeddings_meta.id",
+    "note_embeddings_meta.note_id",
+    "note_embeddings_vec.embedding",
+    "note_embeddings_vec.rowid",
+    "settings.ai.tool.semantic_search_notes.enabled",
+    "settings.mcp.enabled"
+   ],
+   "v3.7.22#3/1": [
+    "note_embeddings_meta.chunk_text",
+    "note_embeddings_meta.id",
+    "note_embeddings_meta.note_id",
+    "note_embeddings_vec.embedding",
+    "note_embeddings_vec.rowid"
+   ],
+   "v3.7.22#3/2": [
+    "note_embeddings_meta.chunk_text",
+    "note_embeddings_meta.id",
+    "note_embeddings_meta.note_id",
+    "note_embeddings_vec.embedding",
+    "note_embeddings_vec.rowid"
+   ],
+   "v3.7.22#3/3": [
+    "note_embeddings_meta.chunk_index",
+    "note_embeddings_meta.chunk_text",
+    "note_embeddings_meta.id",
+    "note_embeddings_meta.note_id",
+    "note_embeddings_vec.embedding",
+    "note_embeddings_vec.rowid"
+   ],
+   "v3.7.22#3/4": [
+    "note_embeddings_meta.chunk_text",
+    "note_embeddings_meta.id",
+    "note_embeddings_meta.note_id",
+    "note_embeddings_vec.embedding",
+    "note_embeddings_vec.rowid",
+    "note_tags.note_id",
+    "note_tags.tag_id",
+    "notes.id",
+    "notes.parent_id"
+   ],
+   "v3.7.22#3/5": [
+    "note_embeddings_meta.chunk_text",
+    "note_embeddings_meta.id",
+    "note_embeddings_meta.note_id",
+    "note_embeddings_vec.embedding",
+    "note_embeddings_vec.rowid"
+   ],
+   "v3.7.22#5/1": [
+    "settings.ai.allowRemote",
+    "settings.ai.chat.apiKey",
+    "settings.ai.chat.baseUrl",
+    "settings.ai.chat.model",
+    "settings.ai.chat.providerType",
+    "settings.ai.enabled"
+   ],
+   "v3.7.22#5/2": [
+    "settings.ai.allowRemote",
+    "settings.ai.chat.apiKey",
+    "settings.ai.chat.baseUrl",
+    "settings.ai.chat.model",
+    "settings.ai.chat.providerType",
+    "settings.ai.enabled"
+   ],
+   "v3.7.22#5/4": [
+    "settings.ai.chat.apiKey",
+    "settings.ai.chat.baseUrl",
+    "settings.ai.chat.model",
+    "settings.ai.chat.providerType"
+   ],
+   "v3.7.22#5/5": [
+    "settings.ai.chat.apiKey",
+    "settings.ai.chat.baseUrl",
+    "settings.ai.chat.model",
+    "settings.ai.chat.providerType"
+   ],
+   "v3.7.22#7/4": [
+    "notes.id",
+    "notes.title",
+    "windows.selected_note_ids",
+    "windows.window_id"
+   ],
+   "v3.7.22#9/1": [],
+   "v3.7.22#9/2": [],
+   "v3.7.22#9/3": [],
+   "v3.7.22#9/4": [],
+   "v3.7.22#9/5": [],
+   "v3.7.22#12/1": [
+    "note_resources.note_id",
+    "note_resources.resource_id",
+    "notes.id",
+    "notes.is_shared",
+    "notes.title",
+    "resources.blob_updated_time",
+    "resources.is_shared",
+    "settings.sync.10.userContentPath",
+    "settings.sync.11.userContentPath",
+    "settings.sync.9.userContentPath",
+    "settings.sync.shareCache",
+    "settings.sync.target",
+    "shares.id",
+    "shares.note_id",
+    "shares.type"
+   ],
+   "v3.7.22#12/3": [
+    "note_resources.note_id",
+    "note_resources.resource_id",
+    "notes.id",
+    "notes.is_shared",
+    "notes.title",
+    "resources.is_shared",
+    "settings.sync.shareCache",
+    "shares.id",
+    "shares.note_id",
+    "shares.type"
+   ],
+   "v3.7.22#12/4": [
+    "note_resources.note_id",
+    "note_resources.resource_id",
+    "notes.id",
+    "notes.is_shared",
+    "notes.title",
+    "resources.blob_updated_time",
+    "resources.is_shared",
+    "settings.sync.10.userContentPath",
+    "settings.sync.11.userContentPath",
+    "settings.sync.9.userContentPath",
+    "settings.sync.shareCache",
+    "settings.sync.target",
+    "shares.id",
+    "shares.note_id",
+    "shares.type"
+   ]
+  },
+  "missing": {
+   "v2.8.6#7/1": "the installed plugins and whether each is enabled",
+   "v2.8.6#7/5": "the installed plugins and whether each is enabled"
+  },
+  "open_checks": {},
+  "first_marks": {
+   "v1.0.180#5/4": [
+    "notes.body",
+    "notes.id",
+    "notes.markup_language",
+    "notes.parent_id",
+    "notes.title",
+    "resource_files.content",
+    "resource_files.name",
+    "resource_files.resource_id",
+    "resources.file_extension",
+    "resources.id",
+    "resources.mime",
+    "resources.size",
+    "resources.title"
+   ],
+   "v1.0.180#16/3": [
+    "notes.body",
+    "notes.id",
+    "notes.parent_id",
+    "notes.title",
+    "resource_files.content",
+    "resource_files.name",
+    "resource_files.resource_id",
+    "resources.file_extension",
+    "resources.id",
+    "resources.mime",
+    "resources.size",
+    "resources.title",
+    "settings.activeFolderId"
+   ],
+   "v1.0.180#17/1": [
+    "notes.latitude",
+    "notes.longitude"
+   ],
+   "v1.0.180#17/3": [
+    "notes.latitude",
+    "notes.longitude"
+   ],
+   "v1.0.180#17/5": [
+    "notes.latitude",
+    "notes.longitude"
+   ],
+   "v1.0.180#18/1": [
+    "settings.sync.target"
+   ],
+   "v1.0.180#18/2": [
+    "settings.sync.target"
+   ],
+   "v1.0.180#18/3": [
+    "settings.sync.target"
+   ],
+   "v1.0.180#18/4": [
+    "settings.sync.target"
+   ],
+   "v1.0.180#18/5": [
+    "settings.sync.target",
+    "settings.sync.upgradeState"
+   ],
+   "v1.0.180#20/1": [
+    "settings.encryption.activeMasterKeyId",
+    "settings.encryption.enabled",
+    "settings.encryption.masterPassword",
+    "settings.encryption.passwordCache",
+    "settings.syncInfoCache"
+   ],
+   "v1.0.180#20/4": [
+    "folders.encryption_applied",
+    "folders.encryption_cipher_text",
+    "note_tags.encryption_applied",
+    "note_tags.encryption_cipher_text",
+    "notes.encryption_applied",
+    "notes.encryption_cipher_text",
+    "resource_files.content",
+    "resource_files.name",
+    "resources.encryption_applied",
+    "resources.encryption_blob_encrypted",
+    "resources.encryption_cipher_text",
+    "revisions.encryption_applied",
+    "revisions.encryption_cipher_text",
+    "settings.encryption.masterPassword",
+    "settings.encryption.passwordCache",
+    "settings.syncInfoCache",
+    "tags.encryption_applied",
+    "tags.encryption_cipher_text"
+   ],
+   "v2.8.6#3/3": [
+    "resource_files.content",
+    "resource_files.name",
+    "resources.blob_updated_time",
+    "resources.size"
+   ],
+   "v2.8.6#4/5": [
+    "notes.body",
+    "notes.parent_id",
+    "notes.title",
+    "resource_files.content",
+    "resource_files.name",
+    "resource_files.resource_id",
+    "resources.file_extension",
+    "resources.id",
+    "resources.mime",
+    "resources.size",
+    "resources.title",
+    "settings.activeFolderId"
+   ],
+   "v2.8.6#7/1": [
+    "notes.body",
+    "notes.markup_language"
+   ],
+   "v2.8.6#7/5": [
+    "notes.body",
+    "notes.markup_language"
+   ],
+   "v2.8.6#8/4": [],
+   "v2.8.6#8/5": [],
+   "v2.8.6#9/4": [
+    "notes.body",
+    "notes.id",
+    "notes.markup_language",
+    "notes.title",
+    "settings.export.pdfPageOrientation",
+    "settings.export.pdfPageSize",
+    "settings.sync.target"
+   ],
+   "v2.8.6#17/1": [
+    "alarms.note_id",
+    "alarms.trigger_time",
+    "notes.id",
+    "notes.title",
+    "notes.todo_due"
+   ],
+   "v2.8.6#19/3": [
+    "note_resources.note_id",
+    "note_resources.resource_id",
+    "notes.body",
+    "notes.id",
+    "resource_files.content",
+    "resource_files.resource_id",
+    "resources.blob_updated_time",
+    "resources.id",
+    "resources.size"
+   ],
+   "v2.8.6#21/1": [
+    "folders.id",
+    "folders.title",
+    "notes.body",
+    "notes.parent_id",
+    "notes.title"
+   ],
+   "v2.8.6#21/4": [
+    "folders.id",
+    "folders.title",
+    "notes.body",
+    "notes.parent_id",
+    "notes.title"
+   ],
+   "v2.8.6#21/5": [
+    "folders.id",
+    "folders.title",
+    "notes.body",
+    "notes.parent_id",
+    "notes.title"
+   ],
+   "v2.8.6#22/3": [
+    "key_values.KeychainServiceDriver.secureStore.setting.*",
+    "settings.keychain.supported"
+   ],
+   "v2.8.6#24/3": [],
+   "v2.8.6#24/5": [
+    "notes.body",
+    "notes.title",
+    "resource_files.content",
+    "resource_files.name"
+   ],
+   "v3.0.14#7/5": [
+    "folders.user_data",
+    "notes.user_data",
+    "resources.user_data",
+    "tags.user_data"
+   ],
+   "v3.0.14#8/1": [
+    "resource_files.content",
+    "resource_files.resource_id"
+   ],
+   "v3.0.14#8/2": [],
+   "v3.0.14#8/3": [],
+   "v3.0.14#8/4": [],
+   "v3.0.14#8/5": [
+    "resource_files.content",
+    "resource_files.name",
+    "resource_files.resource_id",
+    "resources.file_extension",
+    "resources.id",
+    "resources.mime",
+    "resources.size",
+    "resources.title"
+   ],
+   "v3.0.14#9/1": [
+    "resource_files.content",
+    "resource_files.name",
+    "resource_files.resource_id",
+    "resources.file_extension",
+    "resources.id",
+    "resources.mime",
+    "resources.size",
+    "resources.title"
+   ],
+   "v3.0.14#9/3": [
+    "resource_files.content",
+    "resource_files.name",
+    "resource_files.resource_id",
+    "resources.file_extension",
+    "resources.id",
+    "resources.mime",
+    "resources.size",
+    "resources.title"
+   ],
+   "v3.0.14#9/4": [
+    "resource_files.content",
+    "resource_files.name",
+    "resource_files.resource_id",
+    "resources.file_extension",
+    "resources.id",
+    "resources.mime",
+    "resources.size",
+    "resources.title"
+   ],
+   "v3.0.14#9/5": [],
+   "v3.7.22#2/1": [
+    "settings.api.port",
+    "settings.api.token",
+    "settings.mcp.enabled"
+   ],
+   "v3.7.22#2/3": [
+    "note_embeddings_meta.chunk_text",
+    "note_embeddings_meta.id",
+    "note_embeddings_meta.model_id",
+    "note_embeddings_meta.note_id",
+    "note_embeddings_vec.embedding",
+    "note_embeddings_vec.rowid",
+    "notes.deleted_time",
+    "notes.id",
+    "notes.title",
+    "settings.ai.tool.semantic_search_notes.enabled",
+    "settings.mcp.enabled"
+   ],
+   "v3.7.22#2/4": [
+    "folders.id",
+    "note_embeddings_meta.chunk_text",
+    "note_embeddings_meta.id",
+    "note_embeddings_meta.model_id",
+    "note_embeddings_meta.note_id",
+    "note_embeddings_vec.embedding",
+    "note_embeddings_vec.rowid",
+    "note_tags.note_id",
+    "note_tags.tag_id",
+    "notes.deleted_time",
+    "notes.id",
+    "notes.parent_id",
+    "notes.title",
+    "settings.ai.tool.semantic_search_notes.enabled",
+    "settings.mcp.enabled",
+    "tags.id"
+   ],
+   "v3.7.22#2/5": [
+    "note_embeddings_meta.chunk_text",
+    "note_embeddings_meta.id",
+    "note_embeddings_meta.note_id",
+    "note_embeddings_vec.embedding",
+    "note_embeddings_vec.rowid",
+    "settings.ai.tool.semantic_search_notes.enabled",
+    "settings.mcp.enabled"
+   ],
+   "v3.7.22#3/1": [
+    "note_embeddings_meta.chunk_text",
+    "note_embeddings_meta.id",
+    "note_embeddings_meta.note_id",
+    "note_embeddings_vec.embedding",
+    "note_embeddings_vec.rowid"
+   ],
+   "v3.7.22#3/2": [
+    "note_embeddings_meta.chunk_text",
+    "note_embeddings_meta.id",
+    "note_embeddings_meta.note_id",
+    "note_embeddings_vec.embedding",
+    "note_embeddings_vec.rowid"
+   ],
+   "v3.7.22#3/3": [
+    "note_embeddings_meta.chunk_index",
+    "note_embeddings_meta.chunk_text",
+    "note_embeddings_meta.id",
+    "note_embeddings_meta.note_id",
+    "note_embeddings_vec.embedding",
+    "note_embeddings_vec.rowid"
+   ],
+   "v3.7.22#3/4": [
+    "note_embeddings_meta.chunk_text",
+    "note_embeddings_meta.id",
+    "note_embeddings_meta.note_id",
+    "note_embeddings_vec.embedding",
+    "note_embeddings_vec.rowid",
+    "note_tags.note_id",
+    "note_tags.tag_id",
+    "notes.id",
+    "notes.parent_id"
+   ],
+   "v3.7.22#3/5": [
+    "note_embeddings_meta.chunk_text",
+    "note_embeddings_meta.id",
+    "note_embeddings_meta.note_id",
+    "note_embeddings_vec.embedding",
+    "note_embeddings_vec.rowid"
+   ],
+   "v3.7.22#5/1": [
+    "settings.ai.chat.apiKey",
+    "settings.ai.chat.baseUrl",
+    "settings.ai.chat.model",
+    "settings.ai.chat.providerType",
+    "settings.ai.enabled"
+   ],
+   "v3.7.22#5/2": [
+    "settings.ai.chat.apiKey",
+    "settings.ai.chat.baseUrl",
+    "settings.ai.chat.model",
+    "settings.ai.chat.providerType",
+    "settings.ai.enabled"
+   ],
+   "v3.7.22#5/4": [
+    "settings.ai.chat.apiKey",
+    "settings.ai.chat.baseUrl",
+    "settings.ai.chat.model",
+    "settings.ai.chat.providerType"
+   ],
+   "v3.7.22#5/5": [
+    "settings.ai.chat.apiKey",
+    "settings.ai.chat.baseUrl",
+    "settings.ai.chat.model",
+    "settings.ai.chat.providerType"
+   ],
+   "v3.7.22#7/4": [
+    "notes.id",
+    "notes.title",
+    "windows.selected_note_ids",
+    "windows.window_id"
+   ],
+   "v3.7.22#9/1": [],
+   "v3.7.22#9/2": [],
+   "v3.7.22#9/3": [],
+   "v3.7.22#9/4": [],
+   "v3.7.22#9/5": [],
+   "v3.7.22#12/1": [
+    "note_resources.note_id",
+    "note_resources.resource_id",
+    "notes.id",
+    "notes.is_shared",
+    "notes.title",
+    "resources.blob_updated_time",
+    "resources.is_shared",
+    "settings.sync.10.userContentPath",
+    "settings.sync.11.userContentPath",
+    "settings.sync.9.userContentPath",
+    "settings.sync.shareCache",
+    "settings.sync.target",
+    "shares.id",
+    "shares.note_id",
+    "shares.type"
+   ],
+   "v3.7.22#12/3": [
+    "note_resources.note_id",
+    "note_resources.resource_id",
+    "notes.id",
+    "notes.is_shared",
+    "notes.title",
+    "resources.is_shared",
+    "settings.sync.shareCache",
+    "shares.id",
+    "shares.note_id",
+    "shares.type"
+   ],
+   "v3.7.22#12/4": [
+    "note_resources.note_id",
+    "note_resources.resource_id",
+    "notes.id",
+    "notes.is_shared",
+    "notes.title",
+    "resources.blob_updated_time",
+    "resources.is_shared",
+    "settings.sync.10.userContentPath",
+    "settings.sync.11.userContentPath",
+    "settings.sync.9.userContentPath",
+    "settings.sync.shareCache",
+    "settings.sync.target",
+    "shares.id",
+    "shares.note_id",
+    "shares.type"
+   ]
+  },
+  "first_checks": {
+   "v3.7.22#5/1": {
+    "not_needed": [],
+    "unmarked": [
+     "settings.ai.allowRemote"
+    ],
+    "why": "When the configured provider is a cloud one, the app sends the conversation only if remote AI providers are allowed."
+   },
+   "v3.7.22#5/2": {
+    "not_needed": [],
+    "unmarked": [
+     "settings.ai.allowRemote"
+    ],
+    "why": "Getting a reply from a cloud provider is gated by the allow-remote setting, like any other provider call."
+   }
+  },
+  "remarked": [
+   "v3.7.22#5/1",
+   "v3.7.22#5/2"
+  ]
+ }
+}

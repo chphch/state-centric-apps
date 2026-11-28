@@ -1,0 +1,114 @@
+{
+ "interfaces": [
+  {
+   "name": "Astrid2TaskProvider (legacy Astrid task provider)",
+   "kind": "content provider",
+   "code": "app/app/src/main/java/com/todoroo/astrid/provider/Astrid2TaskProvider.kt",
+   "open_basis": "app/app/src/main/AndroidManifest.xml: <provider android:name=\"com.todoroo.astrid.provider.Astrid2TaskProvider\" android:authorities=\"${applicationId}.tasksprovider\" android:exported=\"true\" android:readPermission=\"${applicationId}.permission.READ_TASKS\"/>; the same manifest declares org.tasks.permission.READ_TASKS with android:protectionLevel=\"dangerous\" (the user can grant it). No writePermission is set, so insert/update/delete need no permission at all (they do nothing; see note). applicationId = org.tasks (app/app/build.gradle.kts, no suffix); targetSdkVersion 30 (app/buildSrc/src/main/kotlin/Versions.kt).",
+   "how_to_call": "ContentResolver.query on content://org.tasks.tasksprovider/tasks or content://org.tasks.tasksprovider/tags, after the caller declares <uses-permission android:name=\"org.tasks.permission.READ_TASKS\"/> and the user grants it at runtime.",
+   "hands_app_objects": false,
+   "hands_basis": "app/app/src/main/java/com/todoroo/astrid/provider/Astrid2TaskProvider.kt builds new MatrixCursor rows from ContentProviderDao results (app/app/src/main/java/org/tasks/data/ContentProviderDao.kt), so it hands out data only.",
+   "note": "Read-only in practice. insert() returns null and delete() returns 0 without doing anything. update() throws UnsupportedOperationException. getType() returns null. Any other path throws IllegalStateException(\"Unrecognized URI\"). Projection, selection, selectionArgs and sortOrder are ignored for both paths. Each tasks query logs a Firebase analytics event (event_astrid2taskprovider)."
+  },
+  {
+   "name": "TasksContentProvider (org.tasks provider)",
+   "kind": "content provider",
+   "code": "app/app/src/main/java/org/tasks/provider/TasksContentProvider.kt",
+   "open_basis": "app/app/src/main/AndroidManifest.xml: <provider android:name=\"org.tasks.provider.TasksContentProvider\" android:authorities=\"${applicationId}\" android:exported=\"true\" android:readPermission=\"${applicationId}.permission.READ_TASKS\"/>; org.tasks.permission.READ_TASKS has protectionLevel=\"dangerous\" in the same manifest. No writePermission (insert/update/delete are no-ops).",
+   "how_to_call": "ContentResolver.query on content://org.tasks/tasks, content://org.tasks/lists, content://org.tasks/google_lists or content://org.tasks/todoagenda, with the user-granted org.tasks.permission.READ_TASKS.",
+   "hands_app_objects": false,
+   "hands_basis": "app/app/src/main/java/org/tasks/provider/TasksContentProvider.kt returns Room Cursors from app/app/src/main/java/org/tasks/data/ContentProviderDao.kt (raw table rows, not app objects).",
+   "note": "The todoagenda path puts the caller's selection string, with its selectionArgs bound to '?', directly into the WHERE clause of a SELECT * over the tasks table joined to the Google Tasks and CalDAV tables. A caller can therefore filter with any SQL expression, including sub-selects on other tables of the app database (for example caldav_accounts). The URI content://org.tasks/tasks/<id> matches URI_OPEN_TASK, but query() has no branch for it and throws IllegalStateException; that pattern is only used by the UriHandler activity, which opens the editor screen. insert() returns null, update() and delete() return 0, and getType() returns null. Projection and sortOrder are ignored on every path. A todoagenda query logs a Firebase event (event_todoagenda)."
+  },
+  {
+   "name": "Embedded OpenTasks provider (org.tasks.opentasks)",
+   "kind": "content provider",
+   "code": "library class org.dmfs.provider.tasks.TaskProvider (com.github.dmfs.opentasks:opentasks-provider:1.2.4, declared in app/app/build.gradle.kts; its source is not in this folder). The app's own reader/writer of the same data is app/app/src/main/java/org/tasks/opentasks/OpenTasksSynchronizer.kt with app/app/src/main/java/org/tasks/data/OpenTaskDao.kt.",
+   "open_basis": "app/app/src/main/AndroidManifest.xml: <provider android:name=\"org.dmfs.provider.tasks.TaskProvider\" android:authorities=\"${applicationId}.opentasks\" android:exported=\"true\" android:multiprocess=\"false\" android:readPermission=\"${applicationId}.permission.READ_TASKS\" android:writePermission=\"${applicationId}.permission.WRITE_TASKS\"/>; both permissions are declared in the same manifest with protectionLevel=\"dangerous\". The library's default org.dmfs.tasks authority and its broadcast receiver are removed (tools:node=\"remove\").",
+   "how_to_call": "ContentResolver query/insert/update/delete/applyBatch on authority org.tasks.opentasks (string opentasks_authority in app/app/src/main/res/values/keys.xml), using OpenTasks TaskContract paths such as content://org.tasks.opentasks/tasklists, /tasks, /instances and /properties. Reading needs org.tasks.permission.READ_TASKS and writing needs org.tasks.permission.WRITE_TASKS, both granted by the user at runtime. Sync-adapter calls add ?caller_is_syncadapter=true&account_name=<name>&account_type=<type> to the URI.",
+   "hands_app_objects": false,
+   "hands_basis": "app/app/src/main/java/org/tasks/data/OpenTaskDao.kt shows the provider holds rows under the OpenTasks TaskContract (TaskLists, Tasks, Properties), which are data made for outside sync apps, not the app's own objects.",
+   "note": "This provider is the hand-off point for DAVx5, EteSync and DecSync. It keeps its own OpenTasks database. OpenTaskContentObserver.kt watches the tasklists, tasks and properties URIs and starts OpenTasksSynchronizer on every change. The synchronizer adds an app account for each new account found in tasklists rows with sync_enabled=1 and account_type bitfire.at.davdroid, com.etesync.syncadapter or org.decsync.tasks. If the user has Pro, it also copies those rows into the app's own tasks, caldav_tasks, caldav_lists, tags/tagdata, geofences/places tables, and copies app edits back. As a result, writes through this provider can end up in the user's real Tasks.org data for those lists. The provider's own behaviour (its columns, write rules and the trusted caller_is_syncadapter parameter) comes from the OpenTasks library, which is not in this folder. Column names below are the ones the app's code uses."
+  },
+  {
+   "name": "Tasker/Locale plug-in FireReceiver",
+   "kind": "intents or automation plug-ins that other apps call",
+   "code": "app/app/src/main/java/org/tasks/locale/receiver/FireReceiver.java (hands off to app/app/src/main/java/org/tasks/locale/receiver/TaskerIntentService.kt and TaskerTaskCreator.kt)",
+   "open_basis": "app/app/src/main/AndroidManifest.xml: <receiver android:name=\".locale.receiver.FireReceiver\" android:enabled=\"true\" android:exported=\"true\"> with an intent-filter for com.twofortyfouram.locale.intent.action.FIRE_SETTING and no android:permission, so any app can send to it without a permission. FireReceiver.java accepts only explicit intents (package org.tasks, or component org.tasks/org.tasks.locale.receiver.FireReceiver), and any app can build one.",
+   "how_to_call": "sendBroadcast (ordered broadcast also works) of new Intent(\"com.twofortyfouram.locale.intent.action.FIRE_SETTING\").setComponent(new ComponentName(\"org.tasks\",\"org.tasks.locale.receiver.FireReceiver\")) or .setPackage(\"org.tasks\"), with a Bundle in extra \"com.twofortyfouram.locale.intent.extra.BUNDLE\".",
+   "hands_app_objects": false,
+   "hands_basis": "app/app/src/main/java/org/tasks/locale/receiver/TaskerIntentService.kt reads only Bundle string/int keys and runs fixed actions; nothing is returned to the caller.",
+   "note": "The EDIT_SETTING activities (TaskerCreateTaskActivity and the PluginActivity alias of TaskerSettingsActivity) are setting screens that the user finishes, so they are not counted. Only the fire path is counted. When a bundle carries both kinds of keys, the list-notification bundle wins, because it is checked first."
+  },
+  {
+   "name": "DashClock extension",
+   "kind": "a protocol the app serves to other programs",
+   "code": "app/app/src/main/java/org/tasks/dashclock/DashClockExtension.kt (extends com.google.android.apps.dashclock.api.DashClockExtension from dashclock-api:2.0.0)",
+   "open_basis": "app/app/src/main/AndroidManifest.xml: <service android:name=\".dashclock.DashClockExtension\" android:permission=\"com.google.android.apps.dashclock.permission.READ_EXTENSION_DATA\"> with an intent-filter for action com.google.android.apps.dashclock.Extension (so it is exported on targetSdk 30), meta-data protocolVersion=2 and worldReadable=true. The permission is declared by the DashClock host app, not this one, and it is not signature-level, so any host app can request and hold it. worldReadable=true lets any host that holds it bind, not only DashClock.",
+   "how_to_call": "bindService with Intent action com.google.android.apps.dashclock.Extension targeting org.tasks/org.tasks.dashclock.DashClockExtension, holding com.google.android.apps.dashclock.permission.READ_EXTENSION_DATA. Then call the DashClock IExtension AIDL (onInitialize(IExtensionHost host, boolean isReconnect), onUpdate(int reason)). The extension sends data back through host.publishUpdate(ExtensionData).",
+   "hands_app_objects": false,
+   "hands_basis": "app/app/src/main/java/org/tasks/dashclock/DashClockExtension.kt publishes a new ExtensionData (count, titles, click intent), which is data made for the host.",
+   "note": "It publishes a count of tasks in the filter chosen in the DashClock settings screen (preference p_dashclock_filter, default My Tasks). It also re-publishes on the app's internal refresh broadcasts while a host is bound."
+  },
+  {
+   "name": "Tasker/Locale plug-in fire receiver",
+   "kind": "intents or automation plug-ins that other apps call",
+   "code": "app/app/src/main/java/org/tasks/locale/receiver/FireReceiver.java",
+   "open_basis": "app/app/src/main/AndroidManifest.xml: <receiver android:name=\".locale.receiver.FireReceiver\" android:enabled=\"true\" android:exported=\"true\"> with intent-filter action com.twofortyfouram.locale.intent.action.FIRE_SETTING and no android:permission, so any app can send it. FireReceiver only checks that the intent is explicit (package org.tasks or component org.tasks/.locale.receiver.FireReceiver).",
+   "how_to_call": "sendBroadcast(new Intent(\"com.twofortyfouram.locale.intent.action.FIRE_SETTING\").setComponent(new ComponentName(\"org.tasks\", \"org.tasks.locale.receiver.FireReceiver\")) [or .setPackage(\"org.tasks\")] .putExtra(\"com.twofortyfouram.locale.intent.extra.BUNDLE\", bundle)); the work is queued to TaskerIntentService (JobIntentService, not exported) which dispatches on the bundle contents.",
+   "hands_app_objects": false,
+   "hands_basis": "app/app/src/main/java/org/tasks/locale/receiver/TaskerIntentService.java and TaskerTaskCreator.java: the caller only supplies a Bundle of strings/ints; nothing is returned to the caller and no app object is handed out.",
+   "note": "Two operations selected by the bundle: list notification (ListNotificationBundle, checked first) and task creation (TaskCreationBundle). The configuration screens TaskerCreateTaskActivity and the PluginActivity alias of TaskerSettingsActivity (action com.twofortyfouram.locale.intent.action.EDIT_SETTING) are user screens and are not counted; the bundle can be built directly without them. The receiver is fire-and-forget: it returns no result to the caller."
+  },
+  {
+   "name": "DashClock extension",
+   "kind": "a protocol the app serves to other programs",
+   "code": "app/app/src/main/java/org/tasks/dashclock/DashClockExtension.java",
+   "open_basis": "app/app/src/main/AndroidManifest.xml: <service android:name=\".dashclock.DashClockExtension\" android:permission=\"com.google.android.apps.dashclock.permission.READ_EXTENSION_DATA\"> with intent-filter action com.google.android.apps.dashclock.Extension (exported by default at targetSdkVersion 29) and <meta-data android:name=\"worldReadable\" android:value=\"true\"/> (any host, not only the DashClock package). The permission is not defined by this app and is not signature-level here; it is defined by the DashClock host app (a user-grantable permission), so a third-party host can hold it.",
+   "how_to_call": "bindService(new Intent(\"com.google.android.apps.dashclock.Extension\").setComponent(new ComponentName(\"org.tasks\", \"org.tasks.dashclock.DashClockExtension\")), ...) while holding com.google.android.apps.dashclock.permission.READ_EXTENSION_DATA; speak DashClock extension protocol version 2 (meta-data protocolVersion=2, binder implemented by the com.google.android.apps.dashclock:dashclock-api:2.0.0 base class): call onInitialize(host, isReconnect) then onUpdate(reason); the extension answers via host.publishUpdate(ExtensionData).",
+   "hands_app_objects": false,
+   "hands_basis": "app/app/src/main/java/org/tasks/dashclock/DashClockExtension.java publishes a new ExtensionData value object (count, titles, click intent); no app object or database handle is given to the host.",
+   "note": "Settings screen org.tasks.dashclock.DashClockSettings (exported activity) only chooses the list (preference p_dashclock_filter) and is not counted as an interface. The extension also refreshes itself on the app's local REFRESH broadcast."
+  },
+  {
+   "name": "DashClock extension",
+   "kind": "a protocol the app serves to other programs",
+   "code": "app/app/src/main/java/org/tasks/dashclock/DashClockExtension.kt (extends com.google.android.apps.dashclock.api.DashClockExtension from the dashclock-api library)",
+   "open_basis": "app/app/src/main/AndroidManifest.xml: <service android:name=\".dashclock.DashClockExtension\" android:exported=\"true\" android:permission=\"com.google.android.apps.dashclock.permission.READ_EXTENSION_DATA\"> with action com.google.android.apps.dashclock.Extension and meta-data protocolVersion=2, worldReadable=true (any host may bind, not only DashClock). The permission is not declared by Tasks.org; it is declared by DashClock-compatible hosts with normal protection level, so a host app can hold it.",
+   "how_to_call": "bindService(Intent(\"com.google.android.apps.dashclock.Extension\").setComponent(org.tasks/org.tasks.dashclock.DashClockExtension)) from an app holding com.google.android.apps.dashclock.permission.READ_EXTENSION_DATA; talk the DashClock IExtension AIDL (protocol version 2): onInitialize(IExtensionHost host, boolean isReconnect), onUpdate(int reason); data comes back through host.publishUpdate(ExtensionData).",
+   "hands_app_objects": false,
+   "hands_basis": "app/app/src/main/java/org/tasks/dashclock/DashClockExtension.kt publishes an ExtensionData built for the host (count string, titles, click intent); no app objects are handed out.",
+   "note": "Which tasks are counted is chosen by the user in DashClockSettings (preference p_dashclock_filter), not by the host. The extension also re-publishes on the app's internal refresh broadcasts while bound. Setting worldReadable=true means the library base class lets any host with the permission bind."
+  },
+  {
+   "name": "astrid2-task-provider",
+   "kind": "content provider",
+   "code": "app/app/src/main/java/com/todoroo/astrid/provider/Astrid2TaskProvider.kt (queries in app/data/src/commonMain/kotlin/org/tasks/data/dao/Astrid2ContentProviderDao.kt)",
+   "open_basis": "app/app/src/main/AndroidManifest.xml: <provider com.todoroo.astrid.provider.Astrid2TaskProvider android:authorities=\"${applicationId}.tasksprovider\" android:exported=\"true\" android:readPermission=\"${applicationId}.permission.READ_TASKS\"/>; READ_TASKS is protectionLevel=\"dangerous\". No writePermission; insert returns null, delete returns 0, and update throws UnsupportedOperationException.",
+   "how_to_call": "ContentResolver.query on content://org.tasks.tasksprovider/tasks or content://org.tasks.tasksprovider/tags; caller holds org.tasks.permission.READ_TASKS.",
+   "hands_app_objects": false,
+   "hands_basis": "app/app/src/main/java/com/todoroo/astrid/provider/Astrid2TaskProvider.kt (builds MatrixCursor rows from fixed field lists)",
+   "note": "Legacy Astrid provider, deprecated but exported. projection, selection, selectionArgs and sortOrder are all ignored."
+  },
+  {
+   "name": "OpenTasks task provider (org.tasks.opentasks)",
+   "kind": "content provider",
+   "code": "Library class org.dmfs.provider.tasks.TaskProvider (dependency com.github.tasks.opentasks:opentasks-provider @562fec5, app/gradle/libs.versions.toml; not in source folder); wired to the app by app/app/src/main/java/org/tasks/data/OpenTaskDao.kt, app/app/src/main/java/org/tasks/opentasks/OpenTasksSynchronizer.kt and app/app/src/main/java/org/tasks/opentasks/OpenTaskContentObserver.kt",
+   "open_basis": "app/app/src/main/AndroidManifest.xml: <provider android:name=\"org.dmfs.provider.tasks.TaskProvider\" android:authorities=\"${applicationId}.opentasks\" android:exported=\"true\" android:readPermission=\"${applicationId}.permission.READ_TASKS\" android:writePermission=\"${applicationId}.permission.WRITE_TASKS\"/>; both permissions are declared in the same manifest with android:protectionLevel=\"dangerous\" (user-grantable). Authority string also in app/app/src/main/res/values/keys.xml (opentasks_authority = org.tasks.opentasks).",
+   "how_to_call": "ContentResolver on authority org.tasks.opentasks using the OpenTasks TaskContract URIs: content://org.tasks.opentasks/tasklists, content://org.tasks.opentasks/tasks, content://org.tasks.opentasks/properties (also applyBatch on authority org.tasks.opentasks). Read needs runtime-granted org.tasks.permission.READ_TASKS, write needs org.tasks.permission.WRITE_TASKS. Sync-adapter style calls add query parameters caller_is_syncadapter=true&account_name=<name>&account_type=<type>.",
+   "hands_app_objects": false,
+   "hands_basis": "app/app/src/main/java/org/tasks/data/OpenTaskDao.kt and OpenTasksSynchronizer.kt: the provider keeps its own SQLite store of iCalendar-style rows; Tasks.org reads and writes it through ContentResolver and copies data into its own tables. No app objects are handed to callers.",
+   "note": "This is the embedded OpenTasks provider used for the DAVx5 / EteSync / DecSync integration. Its implementation is library code that is not in the folder, so the column lists below come from the TaskContract names the app code uses (OpenTaskDao, MyAndroidTask, TestOpenTaskDao). OpenTaskContentObserver watches tasklists/tasks/properties for changes made by other apps and triggers SyncAdapters.syncOpenTasks(). OpenTasksSynchronizer then imports lists whose account_type is bitfire.at.davdroid, com.etesync.syncadapter or org.decsync.tasks and that have sync_enabled=1 into caldav_accounts/caldav_lists/caldav_tasks/tasks, and pushes the app's edits back (only with a Pro subscription; otherwise the account gets an error). So writes by an outside app reach the app's own task database through this sync."
+  },
+  {
+   "name": "legacy-tasks-content-provider",
+   "kind": "content provider",
+   "code": "app/app/src/main/java/org/tasks/provider/TasksContentProvider.kt (data from app/app/src/main/java/org/tasks/data/ContentProviderDaoBlocking.kt)",
+   "open_basis": "app/app/src/main/AndroidManifest.xml: <provider org.tasks.provider.TasksContentProvider android:authorities=\"${applicationId}\" android:exported=\"true\" android:readPermission=\"${applicationId}.permission.READ_TASKS\"/>; READ_TASKS is protectionLevel=\"dangerous\". No writePermission, so insert/update/delete are reachable by any app, but they are no-ops (insert returns null, update and delete return 0).",
+   "how_to_call": "ContentResolver.query on content://org.tasks/tasks, content://org.tasks/lists, content://org.tasks/todoagenda (with a selection string), content://org.tasks/google_lists; caller holds org.tasks.permission.READ_TASKS.",
+   "hands_app_objects": false,
+   "hands_basis": "app/app/src/main/java/org/tasks/data/ContentProviderDaoBlocking.kt (rawQuery copies SQLite rows into a MatrixCursor of strings; no app objects are passed out)",
+   "note": "Deprecated (@Deprecated \"See CONTENT_PROVIDER.md\") but still exported. tasks returns SELECT * FROM tasks (every row, including deleted and completed ones). todoagenda puts the caller's selection string verbatim into the WHERE clause of SELECT * FROM tasks LEFT JOIN caldav_tasks LEFT JOIN caldav_lists. selectionArgs are dropped (SupportSQLiteQueryBuilder.create().sql), so the caller writes raw SQLite and can use subqueries to read any table in the app database. The URI pattern tasks/* (also matched for authority org.tasks.tasksprovider) is in the matcher, but query() throws IllegalStateException for it; UriHandler uses it only for VIEW intents."
+  }
+ ]
+}

@@ -1,0 +1,13 @@
+--- a/src/api-v1/device-info/device-info.service.ts
++++ b/src/api-v1/device-info/device-info.service.ts
+@@ -28,6 +28,10 @@
+     deviceInfo.deviceId = createDeviceInfoDto.deviceId;
+     deviceInfo.deviceType = createDeviceInfoDto.deviceType;
+     deviceInfo.userId = authUser.id;
++    // Patched (experiment): the create DTO accepts isAutoBackup, but the release never copied it.
++    if (createDeviceInfoDto.isAutoBackup !== undefined) {
++      deviceInfo.isAutoBackup = createDeviceInfoDto.isAutoBackup;
++    }
+ 
+     try {
+       return await this.deviceRepository.save(deviceInfo);

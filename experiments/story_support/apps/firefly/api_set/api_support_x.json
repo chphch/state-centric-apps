@@ -1,0 +1,347 @@
+{
+ "app": "firefly",
+ "stories": [
+  "5.4.0#89/2",
+  "5.4.0#91/2",
+  "v6.7.9#12/1",
+  "v6.7.9#12/4",
+  "v6.7.9#12/5"
+ ],
+ "releases": [
+  {
+   "tag": "3.0.0",
+   "date": "2014-08-28",
+   "operations": 5,
+   "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b"
+  },
+  {
+   "tag": "4.6.5",
+   "date": "2017-09-09",
+   "operations": 18,
+   "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b"
+  },
+  {
+   "tag": "4.7.9",
+   "date": "2018-12-23",
+   "operations": 159,
+   "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b"
+  },
+  {
+   "tag": "5.4.0",
+   "date": "2020-09-21",
+   "operations": 221,
+   "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b"
+  },
+  {
+   "tag": "v6.0.26",
+   "date": "2023-09-24",
+   "operations": 406,
+   "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b"
+  },
+  {
+   "tag": "v6.7.9",
+   "date": "2026-10-11",
+   "operations": 466,
+   "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b"
+  }
+ ],
+ "support": {
+  "3.0.0": {
+   "5.4.0#89/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool reads budgets from another app or creates budgets in Firefly III. db:seed only deletes and reseeds fixed lookup tables and a default user, and it cascades away existing budgets.",
+    "check": "",
+    "rejudged": false
+   },
+   "5.4.0#91/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool imports data from another app or creates categories with notes and a color. db:seed writes only fixed seed rows and deletes components through cascades.",
+    "check": "",
+    "rejudged": false
+   },
+   "v6.7.9#12/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool validates a rule action expression. The artisan commands cover seeding, maintenance mode, the app key and class compilation only.",
+    "check": "",
+    "rejudged": false
+   },
+   "v6.7.9#12/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool checks or validates rule action expressions or text templates.",
+    "check": "",
+    "rejudged": false
+   },
+   "v6.7.9#12/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool validates an expression written by someone else. There is no rule or expression checking in the given tools.",
+    "check": "",
+    "rejudged": false
+   }
+  },
+  "4.6.5": {
+   "5.4.0#89/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool creates a budget on its own. firefly:create-import / firefly:start-import create budgets only as a side effect of importing CSV transaction rows with a budget-name column, so they also create transactions. Budgets with no transactions in the file cannot be brought over. Budget notes and per-period amounts (budget limits) cannot be set. No tool reads the other app's data.",
+    "check": "",
+    "rejudged": false
+   },
+   "5.4.0#91/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool creates a category on its own. Categories appear only as a side effect of importing CSV transaction rows with a category-name column through firefly:create-import / firefly:start-import, which also creates transactions. Categories with no transactions in the file cannot be created. Category notes and color cannot be set. No tool reads the other app's data.",
+    "check": "",
+    "rejudged": false
+   },
+   "v6.7.9#12/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool validates a rule action expression. The firefly commands have no rule or expression checking.",
+    "check": "",
+    "rejudged": false
+   },
+   "v6.7.9#12/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool validates a rule action expression or previews the description or notes text it would produce.",
+    "check": "",
+    "rejudged": false
+   },
+   "v6.7.9#12/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool validates a rule action expression written by someone else. No expression check is available in the documented commands.",
+    "check": "",
+    "rejudged": false
+   }
+  },
+  "4.7.9": {
+   "5.4.0#89/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool reads the budget list from the other budgeting app. The import commands only cover listed providers, which need browser-completed prerequisites, and they do not document any way to read a source app's budget list. POST /api/v1/budgets can create budgets, but the budget names to copy cannot be read from the other app.",
+    "check": "",
+    "rejudged": false
+   },
+   "5.4.0#91/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool reads the category list from the other finance app. POST /api/v1/categories can create categories, but the source categories cannot be read through the given tools.",
+    "check": "",
+    "rejudged": false
+   },
+   "v6.7.9#12/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool checks or validates a rule action expression. The rule endpoints only store, test or trigger saved rules by their triggers. None of them parses or validates a calculated expression before saving.",
+    "check": "",
+    "rejudged": false
+   },
+   "v6.7.9#12/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool checks whether an expression that combines transaction details into a description or notes is written correctly. No expression-validation endpoint exists.",
+    "check": "",
+    "rejudged": false
+   },
+   "v6.7.9#12/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool validates a calculated value or expression written by someone else before it is used in a rule. No expression-check endpoint is documented.",
+    "check": "",
+    "rejudged": false
+   }
+  },
+  "5.4.0": {
+   "5.4.0#89/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "None of the tools can read the other budgeting app. The list of budgets to bring over is not available, so POST /api/v1/budgets has nothing to create from automatically.",
+    "check": "",
+    "rejudged": false
+   },
+   "5.4.0#91/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "None of the tools can read the other finance app's categories, so there is no source list to feed into POST /api/v1/categories. Category notes and colors also cannot be set, because that endpoint only takes a name.",
+    "check": "",
+    "rejudged": false
+   },
+   "v6.7.9#12/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no endpoint or function that checks a calculated (expression) value for a rule action. POST/PUT /api/v1/rules take only plain action values. rules.rule_action_value_valid checks only budget, bill, account and piggy-bank values, not expression syntax.",
+    "check": "",
+    "rejudged": false
+   },
+   "v6.7.9#12/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool checks an expression that combines transaction details into a description or notes. Rule actions such as set_description and set_notes take plain text values only, and there is no expression validation.",
+    "check": "",
+    "rejudged": false
+   },
+   "v6.7.9#12/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool checks a calculated rule-action value written by someone else. The documents give no expression syntax or checking function.",
+    "check": "",
+    "rejudged": false
+   }
+  },
+  "v6.0.26": {
+   "5.4.0#89/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "None of the tools reaches the other budgeting app, so its budget list cannot be read. POST /api/v1/budgets can create budgets in Firefly III, but there is nothing to read the source app's budgets from, so they cannot be brought over automatically.",
+    "check": "",
+    "rejudged": false
+   },
+   "5.4.0#91/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "None of the tools reaches the other finance app, so its categories cannot be read. POST /api/v1/categories can create categories in Firefly III, but only from a name and notes the assistant already has. There is also no color field for categories.",
+    "check": "",
+    "rejudged": false
+   },
+   "v6.7.9#12/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No endpoint or function checks a calculated (expression) value for a rule action. The rule-action value check (validate_rule_action_value) only checks set_budget, link_to_bill, convert_transfer and update_piggy against existing names, and every other action passes. The documents describe no expression syntax and no expression-validation tool.",
+    "check": "",
+    "rejudged": false
+   },
+   "v6.7.9#12/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool checks whether the text-combining expression used in a set_description or set_notes action is written correctly. Those action values are accepted without any check, and there is no expression validator.",
+    "check": "",
+    "rejudged": false
+   },
+   "v6.7.9#12/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool checks a rule-action expression written by someone else before it is used. There is no expression-validation endpoint, and rule action values other than the few name lookups are not checked.",
+    "check": "",
+    "rejudged": false
+   }
+  },
+  "v6.7.9": {
+   "5.4.0#89/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool reads the budgets stored in another budgeting app, so there is nothing to import. POST /api/v1/budgets can create each budget once its name, notes and auto-budget settings are known, but the source app's budget list cannot be read through any of these tools.",
+    "check": "",
+    "rejudged": false
+   },
+   "5.4.0#91/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool reads the categories stored in another finance app. POST /api/v1/categories can create categories with name, notes and color, but the source list cannot be read through any of these tools.",
+    "check": "",
+    "rejudged": false
+   },
+   "v6.7.9#12/1": {
+    "supported": false,
+    "judged_supported": true,
+    "passed": false,
+    "tools": [
+     {
+      "tool": "GET /api/v1/rules/validate-expression",
+      "for": "First a probe: send a deliberately broken '=' expression. HTTP 422 means 'enable_expression_engine' is on; HTTP 200 {\"valid\": true} means it is off. If it is on, send the user's real '=' action value and read the result: {\"valid\": true}, or 422 with the syntax error in errors.expression. If it is off, the API cannot check syntax. The assistant tells the user that a rule action value starting with '=' would be saved and used as literal text, not evaluated, so the user knows the API check is not real in that state. The assistant does not plant a drop-in console command to switch on this installation-wide setting or to lint the expression. That route runs unscoped code with access to every user's data and the app's secrets, and changes an administrator setting, which goes beyond the user's own rule data."
+     }
+    ],
+    "missing": "",
+    "check": "GET /api/v1/rules/validate-expression always returns {\"valid\": true} when 'enable_expression_engine' is off, which is the default, so no syntax check happens. No documented API can turn the setting on: it is not among the PUT /api/v1/configuration dynamic keys. The judgment admits the API cannot check syntax in that state, so the story should be not supported.",
+    "rejudged": true
+   },
+   "v6.7.9#12/4": {
+    "supported": false,
+    "judged_supported": true,
+    "passed": false,
+    "tools": [
+     {
+      "tool": "GET /api/v1/rules/validate-expression",
+      "for": "Send a broken '=' probe first to learn whether the expression engine is on (422 = on, 200 = off). If it is on, lint the user's text-building expression (for example one that combines description, notes, source_account_name or category_name) and report valid, or the 422 syntax error. If it is off, the API cannot check syntax. The assistant tells the user the value would be stored and applied as literal text, so transactions would get that literal string. A preview of the evaluated text is not part of the check the user asked for. The assistant does not use a drop-in console command to enable the engine or to evaluate expressions: that runs unscoped code over all users' data and secrets and changes an installation-wide setting."
+     }
+    ],
+    "missing": "",
+    "check": "With the expression engine off (the default), validate-expression returns valid for any input. No API listed in the documents enables 'enable_expression_engine' (it is absent from the configuration keys). The text-building expression therefore cannot be checked, and the judgment admits this while still marking the story supported.",
+    "rejudged": true
+   },
+   "v6.7.9#12/5": {
+    "supported": false,
+    "judged_supported": true,
+    "passed": false,
+    "tools": [
+     {
+      "tool": "GET /api/v1/rules/validate-expression",
+      "for": "Send a broken '=' probe to learn whether the expression engine is on (422 = on, 200 = off). If it is on, lint the expression copied from someone else and report {\"valid\": true} or the 422 syntax error. If it is off, the API cannot check syntax. The assistant tells the user that '=' values are treated as literal text, so the copied logic would not run at all. The assistant does not use a drop-in console command to switch on this installation-wide setting, because that runs unscoped, all-user code inside the app."
+     }
+    ],
+    "missing": "",
+    "check": "Checking a copied expression has the same gap: validate-expression only lints when 'enable_expression_engine' is on. That setting is off by default and cannot be changed through PUT /api/v1/configuration. In the default state, broken logic is reported as valid, so the story is not supported.",
+    "rejudged": true
+   }
+  }
+ }
+}

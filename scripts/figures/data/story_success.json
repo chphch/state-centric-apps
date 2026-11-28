@@ -1,0 +1,18 @@
+{
+ "measured": false,
+ "left_out_note": "left_out: stories that all three conditions leave out, here wger's offline sync stories (experiments/story_success/README.md, the rule on offline sync; 26 is the count of a trial run). The figure labels N without them; the bounds and expected rates are still over all n stories until results.md lists the left-out stories and the bounds are recounted.",
+ "note": "Expected values written before the experiment ran (user request 2026-11-26): the paper's evaluation is drafted as if the results came out as hoped. Replace each app's 'success' (and add 'interval') with the measured rates and set 'measured' to true; the generator then drops the red marking.",
+ "how_expected": "success = bound / n * 0.72, rounded to a whole percent. 0.72 is close to the story success rate that the agent reached on the fully extended Tasks.org app, where every story was judged supported (experiments/extended_app_success/results.md: 71.1%).",
+ "bounds_source": "experiments/story_support/apps/<app>/api_set/trajectory.json as read on 2026-11-26: steps[] of the release (api, exoapp) and random.median at the same x. The release-state judgments of Immich and ListenBrainz were still being redone that day (research-radar task-tree SP.103), so their 'same' bound may rise.",
+ "apps": [
+  {"key": "immich", "name": "Immich", "release": "v1.105.1", "n": 567, "x": 275,
+   "bound": {"api": 272, "same": 372, "random": 528},
+   "success": {"api": 0.35, "same": 0.47, "random": 0.67}},
+  {"key": "listenbrainz", "name": "ListenBrainz", "release": "v-2022-03-16.0", "n": 340, "x": 158,
+   "bound": {"api": 156, "same": 225, "random": 298},
+   "success": {"api": 0.33, "same": 0.48, "random": 0.63}},
+  {"key": "wger", "name": "wger", "release": "2.0", "n": 294, "left_out": 26, "x": 118,
+   "bound": {"api": 101, "same": 195, "random": 252},
+   "success": {"api": 0.25, "same": 0.48, "random": 0.62}}
+ ]
+}

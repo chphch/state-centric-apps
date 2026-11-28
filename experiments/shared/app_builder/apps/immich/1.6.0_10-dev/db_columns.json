@@ -1,0 +1,75 @@
+{
+ "assets": [
+  "id",
+  "deviceAssetId",
+  "userId",
+  "deviceId",
+  "type",
+  "originalPath",
+  "resizePath",
+  "createdAt",
+  "modifiedAt",
+  "isFavorite",
+  "mimeType",
+  "duration"
+ ],
+ "device_info": [
+  "id",
+  "userId",
+  "deviceId",
+  "deviceType",
+  "notificationToken",
+  "createdAt",
+  "isAutoBackup"
+ ],
+ "exif": [
+  "id",
+  "assetId",
+  "make",
+  "model",
+  "imageName",
+  "exifImageWidth",
+  "exifImageHeight",
+  "fileSizeInByte",
+  "orientation",
+  "dateTimeOriginal",
+  "modifyDate",
+  "lensModel",
+  "fNumber",
+  "focalLength",
+  "iso",
+  "exposureTime",
+  "latitude",
+  "longitude",
+  "city",
+  "state",
+  "country",
+  "exif_text_searchable_column"
+ ],
+ "migrations": [
+  "id",
+  "timestamp",
+  "name"
+ ],
+ "smart_info": [
+  "id",
+  "assetId",
+  "tags",
+  "objects"
+ ],
+ "typeorm_metadata": [
+  "type",
+  "database",
+  "schema",
+  "table",
+  "name",
+  "value"
+ ],
+ "users": [
+  "id",
+  "email",
+  "password",
+  "salt",
+  "createdAt"
+ ]
+}

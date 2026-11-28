@@ -1,0 +1,551 @@
+"""The agent interface (app builder step 3, part 3d; ../app_builder/README.md): `apis.sql.execute` for a CodeAct
+agent acting for one app user on the PostgreSQL app state that pg.py builds. It runs every statement on that user's
+own login role (pg.user_sql), so row-level security, the access checks and me() all see that user.
+
+    iface = AgentInterface(conninfo, schema, rules, device=..., device_wait=...)   # conninfo logs in as the user
+    iface.apis.sql.execute("SELECT id FROM heart.sets")                            # -> [{"id": ...}, ...]
+
+What it accepts (classify): one statement per call that reads or writes (SELECT, WITH, VALUES, TABLE, INSERT,
+UPDATE, DELETE, MERGE; a data-modifying CTE is a write), and BEGIN / START TRANSACTION, COMMIT / END and
+ROLLBACK / ABORT. Everything else is refused before it reaches PostgreSQL: SET and RESET, SHOW, DO, COPY, EXPLAIN,
+DDL, LOCK, SAVEPOINT, PREPARE and the rest. A user may not call set_config either (pg.py revokes it), so the
+transaction's bookkeeping in exoapp.* settings cannot be rewritten through a SELECT.
+
+Transactions (REQUIREMENTS.md §논문 서술, the §5.1 line: the agent sets them). A statement sent outside BEGIN is a
+transaction of its own. BEGIN opens a SERIALIZABLE transaction that lasts until the agent's COMMIT or ROLLBACK. When
+a statement fails inside it, PostgreSQL aborts the transaction and keeps it aborted until ROLLBACK, as psql does; a
+COMMIT of an aborted transaction rolls it back and says so.
+
+COMMIT (the runtime state line of REQUIREMENTS.md §논문 서술, decided 2026-11-24: the changes go to the device that
+follows the rows; the order is the line on when triggers run, decided 2026-11-27). The interface first runs the
+transaction's deferred work with SET CONSTRAINTS ALL IMMEDIATE: the triggers run at COMMIT, once per unit the
+transaction changed, then the state constraints on what they leave (pg.py, the deferred check). A refusal there rolls
+the transaction back before any device is asked, and only then does the interface read what the transaction changed
+in runtime and queue tables, so a commit-time trigger's own runtime writes reach the device too. The device follows a
+runtime table when a `· device` function of the minimal code library follows it (device_tables). A transaction that
+changed none of those tables commits as it is. Every runtime table but a UI table has device code that follows it
+(schema.py refuses one that does not); a UI table is followed by the screen, which the framework does not generate
+yet, so its changes commit that way too. A transaction that changed a table a device follows (pg.py logs every
+runtime change in exoapp.rt) is first prepared, and once prepared it can no longer fail to commit. The interface then
+sends those changes to the device callback and waits at most `device_wait` seconds: when the device answers that it
+applied them, COMMIT PREPARED; when it refuses, fails or does not answer in time, ROLLBACK PREPARED, and the agent gets
+the reason with the whole transaction undone (an outbox row queued in it is gone too, so no message leaves). The wait
+limit is not decided (research-radar task-tree SP.108.8), so it has no default: an app with a table a device follows
+needs `device` and `device_wait`.
+
+Time (pg.py, Time). A statement's every read of PostgreSQL's clock reads the app's, exoapp.now(): the user's
+search_path makes a bare now() that function, and the interface rewrites the rest before it sends the statement
+(pg.clock_sql: CURRENT_DATE is (exoapp.now())::date), so a request run while an experiment freezes the clock sees that
+moment however its SQL asks for the time. The trace and the calls keep the statement as the agent wrote it.
+
+Time zone (REQUIREMENTS.md §논문 서술, the time zone line). The database runs every session in the state spec's zone
+(pg.py). An app whose zone is per user has each transaction set to the zone of the user it acts for (exoapp.zone(),
+read when the transaction starts), with SET LOCAL TIME ZONE, which the agent itself may not send.
+
+What the agent reads back: rows as a list of dicts; a write without RETURNING as {"rows_changed": n}; BEGIN, COMMIT
+and ROLLBACK as {"transaction": "open" | "committed" | "rolled back"}. A refusal or a failure raises SQLError whose
+text names the rule: the access trigger's own message carries the access sentences' ids; PostgreSQL's privilege
+error (42501, an INSERT of a column no sentence lets the user set, or an UPDATE of a column the app sets) is turned
+into the table's write sentences and the columns they let the user set; a refused COMMIT names the state constraints
+and the rows that newly break them (23514); a serialization failure (40001) says to run the whole transaction again.
+The interface does not serve the agent description: the framework registers it with the user's agent
+(agent_description.py).
+
+Trace (trace.py; README.md, section trace). Given a trace context (trace.Sink.context) and a database built with
+pg.emit(trace=True), the interface writes what each statement did: the statement and what it answered, the rules it met
+with the rows each looked at and worked on, the row changes with who wrote them, then the transaction's end with what
+ran at COMMIT and the device's answer. The counters are transaction-local settings, so a rollback takes them; the
+interface reads them after every statement, and a refusal in the middle of one carries them in its DETAIL (pg.py,
+Trace). Without a trace context nothing here runs and the interface does what it did before.
+
+Needs psycopg 3 (`uv run --with 'psycopg[binary]'`); the server needs max_prepared_transactions > 0 when the app has a
+runtime table.
+"""
+from __future__ import annotations
+
+import json
+import re
+import threading
+import time
+import uuid
+from dataclasses import dataclass
+from types import SimpleNamespace
+from typing import Any, Callable
+
+from . import pg
+from . import trace as tracing
+from .schema import StateSchema, Table
+
+READ_WRITE = {"select", "with", "values", "table", "insert", "update", "delete", "merge"}
+ACCEPTED = ("one statement per call: a read or a write (SELECT, WITH, VALUES, TABLE, INSERT, UPDATE, DELETE), "
+            "or BEGIN, COMMIT, ROLLBACK")
+
+
+class SQLError(Exception):
+    """What the agent reads when a statement is refused or fails."""
+
+
+@dataclass
+class DeviceAnswer:
+    """The device's answer to the runtime changes of a transaction: applied, or not with the reason. `did` is what the
+    code says it did, when it says (the alarm it moved to 18:42:40); the debugging trace keeps it, and code that does
+    not say leaves it empty."""
+    applied: bool
+    reason: str | None = None
+    did: Any = None
+
+
+# A device callback gets the transaction's runtime changes, each {"table": "<app>.<table>", "op": "insert" | "update"
+# | "delete", "old": row or None, "new": row or None} with rows as stored (hidden columns too: the device is the
+# app), and answers with a DeviceAnswer, a bool, or (applied, reason) or (applied, reason, did).
+Device = Callable[[list[dict[str, Any]]], Any]
+
+
+# ── which statements pass ─────────────────────────────────────────────────────────────────────────────────────
+def _skip_space(sql: str, i: int) -> int:
+    """The index of the next character that is not whitespace or inside a comment."""
+    n = len(sql)
+    while i < n:
+        if sql[i].isspace():
+            i += 1
+        elif sql.startswith("--", i):
+            j = sql.find("\n", i)
+            i = n if j < 0 else j + 1
+        elif sql.startswith("/*", i):
+            depth, i = 1, i + 2
+            while i < n and depth:
+                if sql.startswith("/*", i):
+                    depth, i = depth + 1, i + 2
+                elif sql.startswith("*/", i):
+                    depth, i = depth - 1, i + 2
+                else:
+                    i += 1
+        else:
+            break
+    return i
+
+
+def _statements(sql: str) -> list[str]:
+    """The text split at the semicolons outside strings, quoted names and comments; empty pieces dropped."""
+    out, start, i, n = [], 0, 0, len(sql)
+    while i < n:
+        ch = sql[i]
+        if ch == "'" or (ch in "eE" and sql.startswith("'", i + 1) and (i == 0 or not sql[i - 1].isalnum())):
+            i += 1 if ch == "'" else 2
+            escapes = ch in "eE"
+            while i < n:
+                if escapes and sql[i] == "\\":
+                    i += 2
+                elif sql[i] == "'":
+                    if sql.startswith("''", i):
+                        i += 2
+                    else:
+                        i += 1
+                        break
+                else:
+                    i += 1
+        elif ch == '"':
+            j = i + 1
+            while j < n:
+                if sql[j] == '"':
+                    if sql.startswith('""', j):
+                        j += 2
+                        continue
+                    break
+                j += 1
+            i = j + 1
+        elif ch == "$" and (m := re.match(r"\$([A-Za-z_][A-Za-z0-9_]*)?\$", sql[i:])):
+            tag = m.group(0)
+            j = sql.find(tag, i + len(tag))
+            i = n if j < 0 else j + len(tag)
+        elif sql.startswith("--", i) or sql.startswith("/*", i):
+            i = _skip_space(sql, i)
+        elif ch == ";":
+            out.append(sql[start:i])
+            start, i = i + 1, i + 1
+        else:
+            i += 1
+    out.append(sql[start:])
+    return [s for s in out if _skip_space(s, 0) < len(s)]
+
+
+def _words(sql: str) -> list[str]:
+    """The statement's leading words, lower case, comments skipped (enough to tell what kind it is)."""
+    words, i = [], _skip_space(sql, 0)
+    while i < len(sql) and len(words) < 8:
+        if sql[i] == "(":
+            if not words:
+                i = _skip_space(sql, i + 1)
+                continue
+            break
+        m = re.match(r"[A-Za-z_]+", sql[i:])
+        if not m:
+            break
+        words.append(m.group(0).lower())
+        i = _skip_space(sql, i + m.end())
+    return words
+
+
+def classify(sql: Any) -> str:
+    """"statement" (a read or a write), "begin", "commit" or "rollback"; SQLError for anything else."""
+    if not isinstance(sql, str) or not sql.strip():
+        raise SQLError("apis.sql.execute needs one SQL statement as a string.")
+    parts = _statements(sql)
+    if len(parts) != 1:
+        raise SQLError(f"send {ACCEPTED}; this text holds {len(parts)} statements.")
+    words = _words(parts[0])
+    first = words[0] if words else ""
+    if first in READ_WRITE:
+        return "statement"
+    tail = words[1:]
+    if first in ("begin", "start"):
+        if first == "start":
+            if tail[:1] != ["transaction"]:
+                raise SQLError(f"send {ACCEPTED}.")
+            tail = tail[1:]
+        elif tail[:1] in (["work"], ["transaction"]):
+            tail = tail[1:]
+        if tail and tail != ["isolation", "level", "serializable"]:
+            raise SQLError("BEGIN takes no options here: every transaction is SERIALIZABLE.")
+        return "begin"
+    if first in ("commit", "end", "rollback", "abort"):
+        if tail[:1] in (["work"], ["transaction"]):
+            tail = tail[1:]
+        if tail:
+            raise SQLError(f"{first.upper()} takes no options here (no savepoints, no prepared transactions).")
+        return "commit" if first in ("commit", "end") else "rollback"
+    shown = first.upper() if first else "this text"
+    raise SQLError(f"{shown} is not accepted: send {ACCEPTED}.")
+
+
+def _operation(sql: str) -> str | None:
+    """insert, update or delete when the statement itself is one (not inside a CTE), else None."""
+    words = _words(sql)
+    return words[0] if words and words[0] in ("insert", "update", "delete") else None
+
+
+def device_tables(schema: StateSchema) -> list[str]:
+    """The runtime tables a device follows: each a `· device` function of the minimal code library names first
+    (schema.AppCodeItem.follows). Their changes go to the device before the COMMIT (module docstring)."""
+    out = {t.qualified for item in schema.app_code
+           if item.side == "device" and item.follows and (t := schema.table(item.follows)) is not None}
+    return sorted(out)
+
+
+# ── the interface ────────────────────────────────────────────────────────────────────────────────────────────
+class AgentInterface:
+    """apis.sql for one app user. `conninfo` logs in as that user's role (pg.role_name(app, user_id))."""
+
+    def __init__(self, conninfo: str, schema: StateSchema, rules: pg.Rules, *, device: Device | None = None,
+                 device_wait: float | None = None, trace: tracing.Trace | None = None):
+        self.followed = set(device_tables(schema))
+        if self.followed and device is None:
+            raise ValueError(f"a device follows {', '.join(sorted(self.followed))} of {schema.name}: pass device= "
+                             "(the callback that applies their changes) and device_wait=")
+        if device is not None and device_wait is None:
+            raise ValueError("device_wait (seconds) has no default: the wait limit is not decided yet "
+                             "(research-radar task-tree SP.108.8)")
+        import psycopg  # noqa: PLC0415 - only the interface needs a database driver
+
+        self._psycopg = psycopg
+        self.schema, self.rules = schema, rules
+        self.device, self.device_wait = device, device_wait
+        self.zone_per_user = schema.time_zone is not None and schema.time_zone.per_user
+        self.conn = psycopg.connect(conninfo, autocommit=True)
+        self.open = False  # inside the agent's BEGIN ... COMMIT
+        self.trace = trace
+        self._tx: tracing.Txn | None = None  # the traced transaction that is open
+        self._payload: dict[str, Any] | None = None  # the counters the last refusal carried
+        self.calls: list[dict[str, Any]] = []
+        self.apis = SimpleNamespace(sql=SimpleNamespace(execute=self.execute, query=self.execute))
+
+    def close(self) -> None:
+        if self.conn.info.transaction_status != self._psycopg.pq.TransactionStatus.IDLE:
+            self.conn.execute("ROLLBACK")
+            self._trace_end("rolled_back", error={"kind": "closed", "message": "the session was closed"})
+        self.conn.close()
+
+    def __enter__(self) -> AgentInterface:
+        return self
+
+    def __exit__(self, *exc: Any) -> None:
+        self.close()
+
+    # what the agent calls
+    def execute(self, sql: Any = None, params: Any = None) -> Any:
+        record: dict[str, Any] = {"sql": sql, "params": params}
+        self.calls.append(record)
+        try:
+            kind = classify(sql)
+            if kind == "begin":
+                out = self._begin()
+            elif kind == "commit":
+                out = self._end_commit()
+            elif kind == "rollback":
+                out = self._rollback()
+            elif self.open:
+                out = self._run(sql, params)
+            else:
+                self._start()
+                try:
+                    out = self._run(sql, params)
+                except SQLError:
+                    self.conn.execute("ROLLBACK")
+                    self._trace_end("rolled_back", error=self._failure)
+                    raise
+                self._commit()
+        except SQLError as e:
+            record["error"] = str(e)
+            if self.trace is not None and not getattr(e, "traced", False):
+                self.trace.sink.write({"kind": "statement", "txn": self._tx.id if self._tx else None,
+                                       "user": self.trace.user, "session": self.trace.session, "sql": sql,
+                                       "params": params, "ok": False,
+                                       "error": {"kind": "interface", "message": str(e)}})
+            raise
+        record["result"] = out if isinstance(out, dict) else {"rows": len(out)}
+        return out
+
+    # the parts
+    def _start(self) -> None:
+        """A SERIALIZABLE transaction, in the zone of the user it acts for when the app's zone is per user."""
+        self.conn.execute("BEGIN ISOLATION LEVEL SERIALIZABLE")
+        if self.zone_per_user:
+            zone = self.conn.execute("SELECT exoapp.zone()").fetchone()[0]
+            self.conn.execute(f"SET LOCAL TIME ZONE {pg.literal(zone)}")
+        if self.trace is not None:
+            self._tx = self.trace.begin()
+            self._failure = None
+
+    def _begin(self) -> dict[str, str]:
+        if self.open:
+            raise SQLError("a transaction is already open: COMMIT or ROLLBACK it first.")
+        self._start()
+        self.open = True
+        return {"transaction": "open"}
+
+    def _rollback(self) -> dict[str, str]:
+        if self.open:
+            self.conn.execute("ROLLBACK")
+            self.open = False
+            self._trace_end("rolled_back", error=self._failure)
+        return {"transaction": "rolled back"}
+
+    def _end_commit(self) -> dict[str, str]:
+        if not self.open:
+            return {"transaction": "none open: a statement sent without BEGIN commits on its own"}
+        self.open = False
+        return self._commit()
+
+    def _run(self, sql: str, params: Any) -> Any:
+        started = time.monotonic()
+        sent = pg.clock_sql(sql)  # the app's clock (pg.py, Time): CURRENT_DATE reads exoapp.now() as now() does
+        try:
+            cur = self.conn.execute(sent, params) if params is not None else self.conn.execute(sent)
+            if cur.description is None:
+                out: Any = {"rows_changed": cur.rowcount}
+            else:
+                names = [d.name for d in cur.description]
+                out = [dict(zip(names, row, strict=True)) for row in cur.fetchall()]
+        except self._psycopg.Error as e:
+            text = self.message(e, sql)
+            if self.open:
+                text += "\nThe transaction is aborted: send ROLLBACK, then start again."
+            error = SQLError(text)
+            if self._tx is not None:
+                failure = self._error(e, text)
+                self._failure = self._failure or failure  # the first failure is the transaction's
+                self.trace.statement(self._tx, sql=sql, params=params, ms=round(1000 * (time.monotonic() - started)),
+                                     error=failure, payload=self._payload)
+                error.traced = True
+            raise error from None
+        if self._tx is not None:
+            self.trace.statement(self._tx, sql=sql, params=params, ms=round(1000 * (time.monotonic() - started)),
+                                 result=out, payload=self._counters())
+        return out
+
+    # the trace
+    _failure: dict[str, Any] | None = None
+
+    def _counters(self) -> dict[str, Any]:
+        """The counts and row changes the open transaction has logged so far (pg.py, Trace)."""
+        counts, changes = self.conn.execute(
+            "SELECT current_setting('exoapp.trc', true), current_setting('exoapp.trw', true)").fetchone()
+        return {"counts": json.loads(counts) if counts else {}, "changes": json.loads(changes) if changes else []}
+
+    def _error(self, e: Exception, shown: str) -> dict[str, Any]:
+        diag = getattr(e, "diag", None)
+        detail, _ = tracing.split_marker(diag.message_detail if diag else None)
+        out = tracing.describe_error(getattr(e, "sqlstate", None) or "", (diag.message_primary if diag else None)
+                                     or str(e).strip(), detail, diag.constraint_name if diag else None)
+        out["shown"] = shown
+        return out
+
+    def _trace_end(self, outcome: str, **kw: Any) -> None:
+        if self._tx is not None:
+            tx, self._tx = self._tx, None
+            self.trace.end(tx, outcome, **kw)
+
+    def _commit(self) -> dict[str, str]:
+        """Commit the open transaction: through the device when it changed a runtime table (module docstring)."""
+        status = self.conn.info.transaction_status
+        if status == self._psycopg.pq.TransactionStatus.INERROR:
+            self.conn.execute("ROLLBACK")
+            self._trace_end("rolled_back", error=self._failure)
+            raise SQLError("The transaction was rolled back: a statement in it failed, so nothing was committed.")
+        try:  # the triggers run at COMMIT, then the state constraints, before the device is asked (module docstring)
+            self.conn.execute("SET CONSTRAINTS ALL IMMEDIATE")
+        except self._psycopg.Error as e:
+            self.conn.execute("ROLLBACK")
+            text = self.message(e) + "\nThe transaction was rolled back" \
+                + ("; the device was not asked." if self.followed else ".")
+            self._trace_end("refused_at_commit", error=self._error(e, text), payload=self._payload)
+            raise self._traced(SQLError(text)) from None
+        commit_payload = self._counters() if self._tx is not None else None
+        changes = self._runtime_changes()
+        queues = self._queue_writes()
+        if not changes:
+            try:
+                self.conn.execute("COMMIT")
+            except self._psycopg.Error as e:
+                text = self.message(e) + "\nThe transaction was rolled back."
+                self._trace_end("refused_at_commit", error=self._error(e, text), payload=commit_payload)
+                raise self._traced(SQLError(text)) from None
+            self._wake(queues)
+            self._trace_end("committed", payload=commit_payload, queued=queues)
+            return {"transaction": "committed"}
+        gid = f"exoapp_{uuid.uuid4().hex}"
+        try:
+            self.conn.execute(f"PREPARE TRANSACTION {pg.literal(gid)}")
+        except self._psycopg.Error as e:
+            text = self.message(e) + "\nThe transaction was rolled back; the device was not asked."
+            self._trace_end("refused_at_commit", error=self._error(e, text), payload=commit_payload)
+            raise self._traced(SQLError(text)) from None
+        asked = time.monotonic()
+        answer = self._ask_device(changes)
+        device = None
+        if self._tx is not None:
+            device = {"sent": self.trace.scrub(changes), "applied": answer.applied, "reason": answer.reason,
+                      "did": answer.did, "ms": round(1000 * (time.monotonic() - asked)),
+                      "result": "applied" if answer.applied else self._device_result(answer)}
+        if answer.applied:
+            self.conn.execute(f"COMMIT PREPARED {pg.literal(gid)}")
+            self._wake(queues)
+            self._trace_end("committed", payload=commit_payload, device=device, queued=queues)
+            return {"transaction": "committed", "device": "applied"}
+        self.conn.execute(f"ROLLBACK PREPARED {pg.literal(gid)}")
+        self._trace_end("device_rejected", payload=commit_payload, device=device,
+                        error={"kind": "device", "message": answer.reason or "no reason given"})
+        raise self._traced(SQLError(
+            f"The device did not apply the change to {', '.join(sorted({c['table'] for c in changes}))}: "
+            f"{answer.reason or 'no reason given'}. The whole transaction was rolled back."))
+
+    @staticmethod
+    def _traced(error: SQLError) -> SQLError:
+        error.traced = True  # the trace has its own record of it (execute)
+        return error
+
+    @staticmethod
+    def _device_result(answer: DeviceAnswer) -> str:
+        reason = answer.reason or ""
+        if reason.startswith("the device did not answer"):
+            return "no_answer"
+        if reason.startswith("the device failed"):
+            return "failed"
+        return "refused"
+
+    def _queue_writes(self) -> list[str]:
+        """The queue tables the open transaction wrote (pg.py, Queue tables: exoapp.q)."""
+        raw = self.conn.execute("SELECT current_setting('exoapp.q', true)").fetchone()[0]
+        return [t for t in (raw or "").split(",") if t]
+
+    def _wake(self, queues: list[str]) -> None:
+        """After the commit: tell the server worker (server_worker.py) which queue tables have committed rows. NOTIFY
+        cannot run inside the transaction, which PREPARE TRANSACTION would then refuse."""
+        for table in queues:
+            self.conn.execute("SELECT pg_notify(%s, %s)", (pg.queue_channel(self.schema.name), table))
+
+    def _runtime_changes(self) -> list[dict[str, Any]]:
+        """The transaction's changes to the tables a device follows (exoapp.rt holds every runtime table's)."""
+        raw = self.conn.execute("SELECT current_setting('exoapp.rt', true)").fetchone()[0]
+        changes = json.loads(raw) if raw else []
+        for c in changes:
+            c["table"] = f"{self.schema.name}.{c['table']}"
+        return [c for c in changes if c["table"] in self.followed]
+
+    def _ask_device(self, changes: list[dict[str, Any]]) -> DeviceAnswer:
+        if self.device is None:
+            return DeviceAnswer(False, "no device follows this app's runtime tables")
+        # a thread of its own per call, a daemon: a device that never answers holds neither the next call nor exit
+        got: dict[str, Any] = {}
+        done = threading.Event()
+        device = self.device
+
+        def ask() -> None:
+            try:
+                got["answer"] = device(changes)
+            except Exception as e:  # noqa: BLE001 - a failing device is a device that did not apply the change
+                got["error"] = e
+            finally:
+                done.set()
+
+        threading.Thread(target=ask, name="exoapp-device", daemon=True).start()
+        if not done.wait(self.device_wait):
+            return DeviceAnswer(False, f"the device did not answer within {self.device_wait:g} s")
+        if "error" in got:
+            return DeviceAnswer(False, f"the device failed: {got['error']}")
+        answer = got.get("answer")
+        if isinstance(answer, DeviceAnswer):
+            return answer
+        if isinstance(answer, tuple):
+            return DeviceAnswer(bool(answer[0]), answer[1] if len(answer) > 1 else None,
+                                answer[2] if len(answer) > 2 else None)
+        return DeviceAnswer(bool(answer), None if answer else "the device refused")
+
+    # what the agent reads when PostgreSQL refuses
+    def message(self, error: Exception, sql: str | None = None) -> str:
+        diag = getattr(error, "diag", None)
+        state = getattr(error, "sqlstate", None) or ""
+        primary = (diag.message_primary if diag else None) or str(error).strip()
+        detail, self._payload = tracing.split_marker(diag.message_detail if diag else None)
+        hint = diag.message_hint if diag else None
+        if state == "42501":
+            text = self._privilege(primary, sql)
+        elif state == "23514":
+            text = f"refused at COMMIT by the state constraints: {primary}"
+        elif state == "40001":
+            text = (f"{primary}\nAnother transaction ran at the same time; run the whole transaction again from "
+                    "its first statement.")
+        else:
+            text = f"SQL error ({state}): {primary}" if state else f"SQL error: {primary}"
+        for extra in (detail, hint):
+            if extra:
+                text += f"\n{extra}"
+        return text
+
+    def _privilege(self, primary: str, sql: str | None) -> str:
+        """A refusal with SQLSTATE 42501: the access trigger's (it names the sentences) as it is; PostgreSQL's own
+        privilege error turned into the table's write sentences and the columns they let the user set."""
+        if re.match(r"^(no access sentence of |[\w]+\.A\d+(, [\w]+\.A\d+)*: )", primary):
+            return f"refused: {primary}"
+        m = re.search(r'permission denied for (?:table|view|relation) "?([\w]+)"?', primary)
+        t = self.schema.table(m.group(1)) if m else None
+        if t is None:
+            return f"permission denied: {primary}"
+        return "refused: " + self._columns_message(t, _operation(sql or ""))
+
+    def _columns_message(self, t: Table, op: str | None) -> str:
+        by_app = [c.name for c in t.columns if not c.by_user]
+        app_note = f"; the app sets {', '.join(by_app)}" if by_app else ""
+        writes = t.access_writes
+        if op in ("insert", "update"):
+            ids = [s.id for s in writes if (w := self.rules.write.get(s.id)) and op in w.ops]
+            verb = "add rows" if op == "insert" else "change rows"
+            if not ids:
+                listed = " ".join(f"{s.id}: {s.text.clean}" for s in writes) or "it has no write sentence"
+                return f"no access sentence of {t.qualified} lets the user {verb} ({listed})"
+            cols = pg._settable(t, self.rules, op)
+            sets = "set" if op == "insert" else "change"
+            return (f"{', '.join(ids)}: when the user {verb.split()[0]}s rows of {t.qualified}, the user may {sets} "
+                    f"only {', '.join(cols) or 'no column'}{app_note}")
+        listed = " ".join(f"{s.id}: {s.text.clean}" for s in writes) or "it has no write sentence"
+        return f"the user may not write that in {t.qualified} ({listed}){app_note}"

@@ -1,0 +1,64 @@
+{
+ "versions.json": {
+  "from": "experiments/release_coverage/apps/zotero/versions.json",
+  "commit": "807ae423443ff639c26b80ce630b86ad075e7840"
+ },
+ "releases/1.0.0/api": {
+  "from": "experiments/release_coverage/apps/zotero/releases/1.0.0/api",
+  "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b"
+ },
+ "releases/1.0.0/exoapp/library": {
+  "from": "experiments/release_coverage/apps/zotero/releases/1.0.0/exoapp/library",
+  "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b"
+ },
+ "releases/1.0.0/exoapp/state_schema/1.0.0.md": {
+  "from": "experiments/release_coverage/apps/zotero/releases/1.0.0/exoapp/state_schema/1.0.0.md",
+  "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b"
+ },
+ "releases/3.0.8/api": {
+  "from": "experiments/release_coverage/apps/zotero/releases/3.0.8/api",
+  "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b"
+ },
+ "releases/3.0.8/exoapp/library": {
+  "from": "experiments/release_coverage/apps/zotero/releases/3.0.8/exoapp/library",
+  "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b"
+ },
+ "releases/4.0.29.19/api": {
+  "from": "experiments/release_coverage/apps/zotero/releases/4.0.29.19/api",
+  "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b"
+ },
+ "releases/4.0.29.19/exoapp/library": {
+  "from": "experiments/release_coverage/apps/zotero/releases/4.0.29.19/exoapp/library",
+  "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b"
+ },
+ "releases/6.0.0/api": {
+  "from": "experiments/release_coverage/apps/zotero/releases/6.0.0/api",
+  "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b"
+ },
+ "releases/6.0.0/exoapp/library": {
+  "from": "experiments/release_coverage/apps/zotero/releases/6.0.0/exoapp/library",
+  "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b"
+ },
+ "releases/10.0.7/api": {
+  "from": "experiments/release_coverage/apps/zotero/releases/10.0.7/api",
+  "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b"
+ },
+ "releases/10.0.7/exoapp/library": {
+  "from": "experiments/release_coverage/apps/zotero/releases/10.0.7/exoapp/library",
+  "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b"
+ },
+ "releases/10.0.7/exoapp/state_schema/10.0.7.md": {
+  "from": "experiments/release_coverage/apps/zotero/releases/10.0.7/exoapp/state_schema/10.0.7.md",
+  "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b"
+ },
+ "releases/1.0.1/api": {
+  "from": "experiments/release_coverage/apps/zotero/releases/1.0.1/api",
+  "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b",
+  "run": "describe_added.py: that commit's code with this tag added to its versions.json"
+ },
+ "releases/1.0.1/exoapp/library": {
+  "from": "experiments/release_coverage/apps/zotero/releases/1.0.1/exoapp/library",
+  "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b",
+  "run": "describe_added.py: that commit's code with this tag added to its versions.json"
+ }
+}

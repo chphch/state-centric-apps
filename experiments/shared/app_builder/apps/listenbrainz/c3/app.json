@@ -1,0 +1,40 @@
+{
+ "name": "listenbrainz_c3",
+ "title": "ListenBrainz",
+ "what": "an open music listening-history service: the listens that users' players submit, the statistics and recommendations made from them, playlists, and following other listeners",
+ "prefix": "listenbrainz",
+ "version": "1",
+ "work": "/data/users/hyunwoojung/work/app-builder/work/listenbrainz_c3/1",
+ "ui_tables": false,
+ "stories": "stories.md",
+ "base": {
+  "app_json": "../v-2017-07-27/app.json"
+ },
+ "rule_checker": {
+  "setup": "../v-2017-07-27/pg_setup.sql",
+  "base": "public",
+  "me_type": "integer",
+  "owner": "listenbrainz"
+ },
+ "deploy": {
+  "port": 18197,
+  "device_wait": 10,
+  "users": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6"
+  ],
+  "cluster": {
+   "port": 55439,
+   "password_file": "~/.cache/listenbrainz-v-2017-07-27/pg_password"
+  },
+  "template": "lb_c3_start",
+  "env": "pg_env.py",
+  "base": "public",
+  "owner": "listenbrainz",
+  "bodies": "server"
+ }
+}

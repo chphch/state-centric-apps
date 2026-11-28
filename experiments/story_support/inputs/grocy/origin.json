@@ -1,0 +1,64 @@
+{
+ "versions.json": {
+  "from": "experiments/release_coverage/apps/grocy/versions.json",
+  "commit": "807ae423443ff639c26b80ce630b86ad075e7840"
+ },
+ "releases/v0.1.0/api": {
+  "from": "experiments/release_coverage/apps/grocy/releases/v0.1.0/api",
+  "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b"
+ },
+ "releases/v0.1.0/exoapp/library": {
+  "from": "experiments/release_coverage/apps/grocy/releases/v0.1.0/exoapp/library",
+  "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b"
+ },
+ "releases/v0.1.0/exoapp/state_schema/v0.1.0.md": {
+  "from": "experiments/release_coverage/apps/grocy/releases/v0.1.0/exoapp/state_schema/v0.1.0.md",
+  "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b"
+ },
+ "releases/v2.5.0/api": {
+  "from": "experiments/release_coverage/apps/grocy/releases/v2.5.0/api",
+  "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b"
+ },
+ "releases/v2.5.0/exoapp/library": {
+  "from": "experiments/release_coverage/apps/grocy/releases/v2.5.0/exoapp/library",
+  "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b"
+ },
+ "releases/v3.1.3/api": {
+  "from": "experiments/release_coverage/apps/grocy/releases/v3.1.3/api",
+  "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b"
+ },
+ "releases/v3.1.3/exoapp/library": {
+  "from": "experiments/release_coverage/apps/grocy/releases/v3.1.3/exoapp/library",
+  "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b"
+ },
+ "releases/v4.2.0/api": {
+  "from": "experiments/release_coverage/apps/grocy/releases/v4.2.0/api",
+  "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b"
+ },
+ "releases/v4.2.0/exoapp/library": {
+  "from": "experiments/release_coverage/apps/grocy/releases/v4.2.0/exoapp/library",
+  "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b"
+ },
+ "releases/v4.7.1/api": {
+  "from": "experiments/release_coverage/apps/grocy/releases/v4.7.1/api",
+  "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b"
+ },
+ "releases/v4.7.1/exoapp/library": {
+  "from": "experiments/release_coverage/apps/grocy/releases/v4.7.1/exoapp/library",
+  "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b"
+ },
+ "releases/v4.7.1/exoapp/state_schema/v4.7.1.md": {
+  "from": "experiments/release_coverage/apps/grocy/releases/v4.7.1/exoapp/state_schema/v4.7.1.md",
+  "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b"
+ },
+ "releases/v2.1.0/api": {
+  "from": "experiments/release_coverage/apps/grocy/releases/v2.1.0/api",
+  "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b",
+  "run": "describe_added.py: that commit's code with this tag added to its versions.json"
+ },
+ "releases/v2.1.0/exoapp/library": {
+  "from": "experiments/release_coverage/apps/grocy/releases/v2.1.0/exoapp/library",
+  "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b",
+  "run": "describe_added.py: that commit's code with this tag added to its versions.json"
+ }
+}

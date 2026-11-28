@@ -1,0 +1,114 @@
+{
+ "interfaces": [
+  {
+   "name": "Immich server REST API",
+   "kind": "REST API",
+   "code": "app/server/src/controllers/index.ts",
+   "open_basis": "app/server/src/main.ts: NestFactory app listens on SERVER_PORT (default 3001, HOST optional = all interfaces) with setGlobalPrefix('api') excluding /.well-known/immich, /custom.css, /favicon.ico; app/docker/docker-compose.yml publishes it as 2283:3001. app/server/src/middleware/auth.guard.ts: routes marked @Authenticated() accept any user's API key (x-api-key header or ?apiKey=), session token (Authorization: Bearer, cookie immich_access_token, x-immich-user-token / x-immich-session-token header, ?sessionKey=) or, where {sharedLink: true}, a shared-link key (?key= or x-immich-share-key); {admin: true} routes need an admin user; routes without @Authenticated are public. API keys are created by any user (POST /api/api-key) and carry the user's full rights (no scopes).",
+   "how_to_call": "HTTP(S) to http://<host>:2283/api/<route> (container port 3001) with header x-api-key: <key> (or Authorization: Bearer <accessToken> from POST /api/auth/login); JSON bodies; multipart/form-data for uploads. Discovery at GET /.well-known/immich -> {api: {endpoint: '/api'}}; OpenAPI spec at GET /doc-json (Swagger UI at /doc).",
+   "hands_app_objects": false,
+   "hands_basis": "app/server/src/controllers/*.controller.ts return DTOs mapped for clients (src/dtos/*.dto.ts map* functions), not the app's services or repositories.",
+   "note": "28 controllers, 151 operations listed in operations.jsonl. Public routes: POST /api/auth/login, POST /api/auth/admin-sign-up (only while no admin exists), /api/oauth/mobile-redirect|authorize|callback, GET /api/server-info/ping|version|features|theme|config|media-types, /.well-known/immich, /custom.css, /doc and /doc-json (SwaggerModule.setup('doc') runs in every mode, not only dev), and /share/:key HTML with Open Graph tags (src/services/api.service.ts ssr). CORS is only enabled in development. Code observations: a shared link's password is checked only by GET /api/shared-link/me - other shared-link routes (asset file, thumbnail, album, timeline, download, upload) accept the bare key; a shared-link key authenticates as the link's creator, so PUT /api/shared-link/:id/assets with the key can add more of the creator's assets to an INDIVIDUAL link. Where docs differ: GET /api/album without ?shared returns only the caller's own albums (the DTO comment says owned and shared); GET /api/user?isAll is read as a raw string. Any authenticated user can list all users (GET /api/user). The generated TypeScript client @immich/sdk (app/open-api/typescript-sdk) and the mobile Dart client wrap this same API; they are not separate interfaces."
+  },
+  {
+   "name": "Immich websocket event stream (socket.io)",
+   "kind": "protocol the app serves to other programs",
+   "code": "app/server/src/repositories/event.repository.ts",
+   "open_basis": "app/server/src/repositories/event.repository.ts: @WebSocketGateway({ cors: true, path: '/api/socket.io', transports: ['websocket'] }) on the API server's port (and on the microservices process, MICROSERVICES_PORT default 3002, app/server/src/workers/microservices.ts); handleConnection accepts any client whose handshake headers pass AuthService.validate (API key, session token, cookie or shared-link key); app/server/src/middleware/websocket.adapter.ts adds the Postgres adapter so events from every process reach every client.",
+   "how_to_call": "socket.io v4 client to ws(s)://<host>:2283 with path '/api/socket.io', transports ['websocket'], extraHeaders {'x-api-key': '<key>'} (or cookie immich_access_token / Authorization: Bearer); then listen for on_upload_success, on_asset_update, on_asset_delete, on_asset_trash, on_asset_restore, on_asset_hidden, on_asset_stack_update, on_person_thumbnail, on_user_delete, on_server_version, on_new_release, on_config_update.",
+   "hands_app_objects": false,
+   "hands_basis": "app/server/src/interfaces/event.interface.ts ClientEventMap: payloads are AssetResponseDto objects, id strings or version records made for clients.",
+   "note": "Push-only: the server does not handle messages sent by clients. Each socket joins the room of the authenticated user id; with a shared-link key that is the link creator's id, so the key holder receives the creator's asset events. Query-string credentials are not read here (validate is called with an empty params object)."
+  },
+  {
+   "name": "Immich Prometheus metrics endpoint",
+   "kind": "protocol the app serves to other programs",
+   "code": "app/server/src/utils/instrumentation.ts",
+   "open_basis": "app/server/src/utils/instrumentation.ts: new PrometheusExporter({ port: IMMICH_METRICS_PORT ?? 8081 }) started by otelSDK.start() in src/main.ts and src/workers/microservices.ts; served only when IMMICH_METRICS=true or one of IMMICH_HOST_METRICS / IMMICH_API_METRICS / IMMICH_IO_METRICS / IMMICH_JOB_METRICS is true (otherwise OTEL_SDK_DISABLED is set); app/docker/prometheus.yml scrapes immich-server:8081 and immich-microservices:8081. No authentication.",
+   "how_to_call": "GET http://<server or microservices host>:8081/metrics (Prometheus text format)",
+   "hands_app_objects": false,
+   "hands_basis": "app/server/src/utils/instrumentation.ts exports only OpenTelemetry metrics (counters, gauges, histograms).",
+   "note": "Off by default. Exposes request, job-queue and repository timing statistics, no user records."
+  },
+  {
+   "name": "Immich machine-learning HTTP API",
+   "kind": "local HTTP API",
+   "code": "app/machine-learning/app/main.py",
+   "open_basis": "app/machine-learning/start.sh: gunicorn binds \"$MACHINE_LEARNING_HOST\":\"$MACHINE_LEARNING_PORT\" (defaults [::] and 3003); app/machine-learning/app/main.py: FastAPI routes GET /, GET /ping, POST /predict with no authentication dependency (FastAPI /docs, /redoc, /openapi.json left on). app/docker/docker-compose.yml does not publish the port, so it is reachable from other containers on the compose network, from the host via the container IP, or wherever the operator publishes it; the server calls it at system-config machineLearning.url (app/server/src/repositories/machine-learning.repository.ts).",
+   "how_to_call": "POST http://immich-machine-learning:3003/predict (multipart form: modelName, modelType 'clip'|'facial-recognition', options JSON, text or image file); GET /ping",
+   "hands_app_objects": false,
+   "hands_basis": "app/machine-learning/app/main.py returns ORJSONResponse of embeddings / face boxes computed from the caller's input only.",
+   "note": "Does not touch the Immich database or media. The options JSON is passed as keyword arguments to the model constructor (app/machine-learning/app/models/base.py InferenceModel: cache_dir, providers, provider_options, preferred_runtime), so an unauthenticated caller can choose the folder that models are downloaded to / loaded from, and on a load error that folder is removed (clear_cache -> rmtree). Model names are limited to the lists in app/machine-learning/app/models/constants.py; model files come from Hugging Face 'immich-app/<name>' (ONNX/ArmNN graphs, not Python code)."
+  },
+  {
+   "name": "immich-admin server command line",
+   "kind": "command-line API",
+   "code": "app/server/src/commands/index.ts",
+   "open_basis": "app/server/bin/immich-admin (\"/usr/src/app/start.sh immich-admin \\\"$@\\\"\") is on PATH via app/server/Dockerfile ENV PATH=\"${PATH}:/usr/src/app/bin\"; app/server/src/main.ts case 'immich-admin' -> CommandFactory.run(ImmichAdminModule) (nest-commander) with commands reset-admin-password, enable-password-login, disable-password-login, enable-oauth-login, disable-oauth-login, list-users. No authentication beyond being able to run a process in the server container (docker exec) with its database environment.",
+   "how_to_call": "docker exec -it immich_server immich-admin <command>",
+   "hands_app_objects": false,
+   "hands_basis": "app/server/src/commands/*.ts: fixed commands that call UserService / SystemConfigService internally and print results; no outside code is loaded.",
+   "note": "Talks directly to the database (bypasses the REST API's auth). reset-admin-password prints the new password when none is typed."
+  },
+  {
+   "name": "Immich CLI (@immich/cli)",
+   "kind": "command-line API",
+   "code": "app/cli/src/index.ts",
+   "open_basis": "app/cli/package.json: \"bin\": {\"immich\": \"dist/index.js\"} (npm package @immich/cli 2.2.0); app/cli/src/index.ts commander program with commands login (alias login-key), logout, server-info, upload and options -d/--config-directory (IMMICH_CONFIG_DIR), -u/--url (IMMICH_INSTANCE_URL), -k/--key (IMMICH_API_KEY).",
+   "how_to_call": "shell: immich login <url> <api-key>; immich upload [-r] [-a|-A <album>] [-c <n>] [--delete] [-n] <paths...>; immich server-info; immich logout",
+   "hands_app_objects": false,
+   "hands_basis": "app/cli/src/commands/asset.ts and app/cli/src/utils.ts call the server REST API through @immich/sdk and fetch; they print text and do not expose code objects.",
+   "note": "A scripting entry point that other programs or scripts can run; it acts with the rights of the given API key and stores url/key in <config dir>/auth.yml (mode 0600). --delete removes the local source files after upload."
+  },
+  {
+   "name": "immich-admin command line",
+   "kind": "command-line API",
+   "code": "app/server/src/commands/*.ts, app/server/src/services/cli.service.ts, app/server/bin/immich-admin, app/server/src/main.ts",
+   "open_basis": "app/server/bin/immich-admin runs 'start.sh immich-admin \"$@\"'; main.ts starts the nest-commander CLI with commandsAndQuestions from commands/index.ts. It works directly on the Postgres database with the server's own config; anyone who can run a process in the server container (e.g. docker exec) can call it. No Immich authentication.",
+   "how_to_call": "docker exec -it immich_server immich-admin <command> (commands: reset-admin-password, enable-password-login, disable-password-login, enable-oauth-login, disable-oauth-login, list-users, version, grant-admin, revoke-admin, change-media-location). Prompts read answers from stdin.",
+   "hands_app_objects": false,
+   "hands_basis": "app/server/src/commands/*.ts: commands print results to stdout; no app objects are handed to outside code.",
+   "note": "This is a fixed set of maintenance commands, not a plug-in host."
+  },
+  {
+   "name": "Immich machine-learning HTTP service",
+   "kind": "local HTTP API",
+   "code": "app/machine-learning/src/main.py (FastAPI served by uvicorn)",
+   "open_basis": "app/machine-learning/src/main.py: uvicorn.run(host=MACHINE_LEARNING_HOST default '0.0.0.0', port=MACHINE_LEARNING_PORT default 3003); no authentication on any route. In app/docker/docker-compose.yml the container publishes no host port, so it is reachable by any program on the compose network (or the host network if the operator maps the port).",
+   "how_to_call": "HTTP to http://immich-machine-learning:3003/<path> (the server uses IMMICH_MACHINE_LEARNING_URL, default http://immich-machine-learning:3003); JSON bodies.",
+   "hands_app_objects": false,
+   "hands_basis": "app/machine-learning/src/main.py returns JSON lists/objects only.",
+   "note": "Endpoints take a filesystem path (thumbnailPath) and open whatever file at that path the container can read (the upload volume is mounted at /usr/src/app/upload)."
+  },
+  {
+   "name": "Immich realtime WebSocket (socket.io)",
+   "kind": "protocol the app serves to other programs",
+   "code": "app/server/src/repositories/event.repository.ts (EventRepository @WebSocketGateway), app/server/src/middleware/websocket.adapter.ts",
+   "open_basis": "event.repository.ts @WebSocketGateway({ cors: true, path: '/api/socket.io', transports: ['websocket'] }) on the API server port; app/server/src/app.module.ts setAuthFn() authenticates the handshake with authService.authenticate() using the request headers (API key or session token; shared links are refused).",
+   "how_to_call": "socket.io client, websocket transport, to ws(s)://<server>:2283 with path /api/socket.io and handshake header x-api-key: <key> (or Authorization: Bearer <session token> / cookie immich_access_token). The server joins the socket to the room of the user id (and session id) and pushes events; unauthenticated sockets get 'error' 'unauthorized' and are disconnected.",
+   "hands_app_objects": false,
+   "hands_basis": "event.repository.ts ClientEventMap: only DTOs (AssetResponseDto, NotificationDto, SyncAssetV1, ids) are emitted to clients.",
+   "note": "Push only: the gateway defines no client-to-server message handlers."
+  },
+  {
+   "name": "Immich server REST API",
+   "kind": "REST API",
+   "code": "app/server/src/controllers/*.controller.ts (registered in app/server/src/controllers/index.ts); auth in app/server/src/middleware/auth.guard.ts and app/server/src/services/auth.service.ts",
+   "open_basis": "app/server/src/workers/api.ts: NestJS app listens on IMMICH_HOST:IMMICH_PORT (default port 2283, app/server/src/repositories/config.repository.ts) with global prefix 'api' (except /.well-known/immich, /custom.css, /favicon.ico). Routes with no @Authenticated() are public (auth/login, auth/admin-sign-up, oauth/*, server/ping|version|version-history|features|theme|config|media-types). Every other route accepts an API key (header x-api-key or query apiKey) that any user can create via POST /api/api-keys with chosen permissions (app/server/src/enum.ts Permission); auth.service.ts authenticate() checks the key's permissions with isGranted(). Admin routes ({admin: true}) also require the key's owner to be an admin. Shared-link routes ({sharedLink: true}) also accept a shared-link key/slug.",
+   "how_to_call": "HTTP(S) to http://<server>:2283/api/<path>. Credentials, checked in this order (auth.service.ts validate()): shared link key (header x-immich-share-key or query key), shared link slug (header x-immich-share-slug or query slug), session token (header x-immich-user-token, x-immich-session-token, query sessionKey, 'Authorization: Bearer <token>' or cookie immich_access_token), API key (header x-api-key or query apiKey). JSON bodies (limit 10 MB) unless noted multipart/form-data. Dates are ISO 8601 strings; ids are UUID v4 strings.",
+   "hands_app_objects": false,
+   "hands_basis": "app/server/src/controllers/*.ts return DTOs mapped for clients (app/server/src/dtos/*.ts, e.g. mapAsset in asset-response.dto.ts); no service or repository objects are passed to callers.",
+   "note": "Shared response shapes used by operations: AssetResponseDto (app/server/src/dtos/asset-response.dto.ts): id, type (IMAGE|VIDEO|AUDIO|OTHER), thumbhash (base64 or null), originalMimeType, localDateTime (ISO; local wall-clock time stored as UTC), duration ('H:MM:SS.ffffff', '0:00:00.00000' for images), livePhotoVideoId, hasMetadata, createdAt (upload time), deviceAssetId, deviceId, ownerId, owner (UserResponseDto), libraryId (deprecated), originalPath (server file path), originalFileName, fileCreatedAt, fileModifiedAt, updatedAt, isFavorite (true only for the owner), isArchived, isTrashed, isOffline, visibility (archive|timeline|hidden|locked), exifInfo {make, model, exifImageWidth, exifImageHeight, fileSizeInByte (int bytes), orientation, dateTimeOriginal, modifyDate, timeZone, lensModel, fNumber, focalLength, iso, exposureTime, latitude, longitude (decimal degrees), city, state, country, description, projectionType, rating (-1..5)}, tags [TagResponseDto], people [PersonResponseDto + faces], unassignedFaces, checksum (base64 SHA-1), stack {id, primaryAssetId, assetCount} or null, duplicateId, resized (deprecated, always true). UserResponseDto: id, name, email, profileImagePath, avatarColor (primary|pink|red|yellow|blue|green|purple|orange|gray|amber), profileChangedAt. Sync endpoints that use a checkpoint (/api/sync/stream and /api/sync/ack) reject API keys with 403 'Sync endpoints cannot be used with API keys'; they need a session token. The web SSR handler (app/server/src/services/api.service.ts) also answers GET /share/<key> and /s/<slug> with OpenGraph tags for link previews."
+  },
+  {
+   "name": "Prometheus metrics endpoint",
+   "kind": "protocol the app serves to other programs",
+   "code": "app/server/src/repositories/telemetry.repository.ts (bootstrapTelemetry with PrometheusExporter)",
+   "open_basis": "app/server/src/workers/api.ts and workers/microservices.ts call bootstrapTelemetry(port) when IMMICH_TELEMETRY_INCLUDE enables metrics; config.repository.ts: apiPort = IMMICH_API_METRICS_PORT || 8081, microservicesPort = IMMICH_MICROSERVICES_METRICS_PORT || 8082. No authentication.",
+   "how_to_call": "HTTP GET http://<server>:8081/metrics (API worker) or :8082/metrics (microservices worker) in Prometheus text format; only when IMMICH_TELEMETRY_INCLUDE is set (e.g. 'all').",
+   "hands_app_objects": false,
+   "hands_basis": "telemetry.repository.ts exposes only OpenTelemetry metric values through PrometheusExporter.",
+   "note": "Off by default (no metrics groups enabled unless IMMICH_TELEMETRY_INCLUDE is set)."
+  }
+ ]
+}

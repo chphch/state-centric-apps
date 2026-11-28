@@ -1,0 +1,10 @@
+{"format": "exoapp-compiled/2", "me_type": "text", "functions": {},
+ "rules": {
+  "notes.A1": {"read": {"visible": "owner_id = me()", "hidden": []}},
+  "notes.A2": {"write": {"insert": {"rows": "NEW.owner_id = me()"}}},
+  "notes.T1": {"trigger": [{"timing": "after", "events": ["insert"], "body": "INSERT INTO atlas.stats__daily AS d (owner_id, n) VALUES (NEW.owner_id, 1) ON CONFLICT (owner_id) DO UPDATE SET n = d.n + 1;"}]},
+  "counts.A1": {"read": {"visible": "true", "hidden": []}},
+  "stats__daily.A1": {"read": {"visible": "stats__daily.owner_id = me()", "hidden": []}},
+  "stats__counts.A1": {"read": {"visible": "true", "hidden": []}},
+  "across.S1": {"constraint": {"violations": "SELECT d.owner_id AS ident FROM atlas.stats__daily d WHERE d.n > (SELECT count(*) FROM atlas.notes n WHERE n.owner_id = d.owner_id)"}}
+ }}

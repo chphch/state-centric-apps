@@ -1,0 +1,50 @@
+#!/usr/bin/env python3
+"""tools/sql [--user U] [--app bug|current] "STATEMENT" ...
+
+Send SQL statements, in order, to the running app as user U (default: the reporting user) on a fresh copy of the user's
+data at the time of the report, and print what each did. --app current runs them on the app made from the files you
+edited in app/ (the default, bug, is the app as reported). The copy is thrown away afterwards: every call starts from
+the same data, so send the statements that depend on each other in one call."""
+import json
+import os
+import socket
+import sys
+
+
+def main(argv):
+    user, app, statements = None, "bug", []
+    i = 0
+    while i < len(argv):
+        if argv[i] == "--user":
+            user, i = argv[i + 1], i + 2
+        elif argv[i] == "--app":
+            app, i = argv[i + 1], i + 2
+        else:
+            statements.append(argv[i])
+            i += 1
+    if not statements:
+        print(__doc__)
+        return 2
+    s = socket.socket(socket.AF_UNIX)
+    s.connect(os.environ.get("BL_SOCKET", "/sock/sock"))
+    s.sendall((json.dumps({"op": "sql", "user": user, "app": app, "statements": statements}) + "\n").encode())
+    data = b""
+    while not data.endswith(b"\n"):
+        chunk = s.recv(65536)
+        if not chunk:
+            break
+        data += chunk
+    out = json.loads(data)
+    if out.get("error"):
+        print("error:", out["error"])
+        return 1
+    for r in out["results"]:
+        print(f"> {r['sql']}")
+        if r["outcome"] == "taken":
+            print(f"  taken{': ' + str(r['result']) if r.get('result') else ''}")
+        else:
+            print(f"  refused: {r.get('error')}")
+    return 0
+
+
+sys.exit(main(sys.argv[1:]))

@@ -1,0 +1,28 @@
+plugins {
+    id 'com.android.application'
+}
+
+// One APK per deployed app: its id carries the app's prefix, so the client apps of two deployments install side by
+// side, and BuildConfig.APP names the app.
+def appName = (findProperty('appName') ?: 'app').toString()
+
+android {
+    namespace = 'dev.dataact.client'
+    compileSdk = 36
+
+    defaultConfig {
+        applicationId = "dev.dataact.client.${appName}"
+        minSdk = 30
+        targetSdk = 36
+        versionCode = 1
+        versionName = '1'
+        buildConfigField 'String', 'APP', "\"${appName}\""
+    }
+    buildFeatures {
+        buildConfig = true
+    }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+}

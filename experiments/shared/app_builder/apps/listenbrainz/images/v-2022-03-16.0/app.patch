@@ -1,0 +1,82 @@
+--- a/listenbrainz/timescale_writer/timescale_writer.py
++++ b/listenbrainz/timescale_writer/timescale_writer.py
+@@ -105,7 +105,7 @@
+                 'artist': listen['track_metadata']['artist_name'],
+                 'title': listen['track_metadata']['track_name'],
+             }
+-            if 'release_name' in listen['track_metadata']:
++            if listen['track_metadata'].get('release_name') is not None:
+                 messy_dict['release'] = listen['track_metadata']['release_name']
+ 
+             if 'additional_info' in listen['track_metadata']:
+--- a/listenbrainz/db/playlist.py
++++ b/listenbrainz/db/playlist.py
+@@ -657,7 +657,7 @@
+          WHERE playlist_id = :playlist_id
+            AND position >= :position
+     """)
+-    if position is None:
++    if position is None or position > len(playlist.recordings):
+         position = len(playlist.recordings)
+     with ts.engine.connect() as connection:
+         if position < len(playlist.recordings):
+--- a/listenbrainz/webserver/views/playlist_api.py
++++ b/listenbrainz/webserver/views/playlist_api.py
+@@ -262,9 +262,8 @@
+     # Uniquify collaborators list
+     collaborators = list(set(collaborators))
+ 
+-    # Don't allow creator to also be a collaborator
+-    if user["musicbrainz_id"] in collaborators:
+-        collaborators.remove(user["musicbrainz_id"])
++    # Don't allow creator to also be a collaborator, in any letter case: collaborators are found ignoring case
++    collaborators = [c for c in collaborators if c.lower() != user["musicbrainz_id"].lower()]
+ 
+     username_lookup = collaborators
+     created_for = data["playlist"].get("created_for", None)
+@@ -387,9 +386,8 @@
+     # Uniquify collaborators list
+     collaborators = list(set(collaborators))
+ 
+-    # Don't allow creator to also be a collaborator
+-    if user["musicbrainz_id"] in collaborators:
+-        collaborators.remove(user["musicbrainz_id"])
++    # Don't allow creator to also be a collaborator, in any letter case: collaborators are found ignoring case
++    collaborators = [c for c in collaborators if c.lower() != user["musicbrainz_id"].lower()]
+ 
+     if collaborators:
+         users = db_user.get_many_users_by_mb_id(collaborators)
+--- a/listenbrainz/webserver/views/api_tools.py
++++ b/listenbrainz/webserver/views/api_tools.py
+@@ -56,6 +56,19 @@
+     return augmented_listens
+ 
+ 
++def _whole_seconds(value, per_second):
++    """The whole seconds a track's duration gives (value counts 1/per_second of a second), or None when it gives
++    none above zero: Redis takes only a whole number of seconds above zero as an expiry, so the playing-now then
++    expires after the fallback time, as one without a duration does."""
++    if isinstance(value, bool):
++        return None
++    try:
++        seconds = int(value) // per_second
++    except (TypeError, ValueError, OverflowError):
++        return None
++    return seconds if seconds > 0 else None
++
++
+ def handle_playing_now(listen):
+     """ Check that the listen doesn't already exist in redis and put it in
+     there if it isn't.
+@@ -75,9 +88,9 @@
+     if 'additional_info' in track_metadata:
+         additional_info = track_metadata['additional_info']
+         if 'duration' in additional_info:
+-            listen_timeout = additional_info['duration']
++            listen_timeout = _whole_seconds(additional_info['duration'], 1)
+         elif 'duration_ms' in additional_info:
+-            listen_timeout = additional_info['duration_ms'] // 1000
++            listen_timeout = _whole_seconds(additional_info['duration_ms'], 1000)
+     if listen_timeout is None:
+         listen_timeout = current_app.config['PLAYING_NOW_MAX_DURATION']
+     redis_connection._redis.put_playing_now(listen['user_id'], listen, listen_timeout)

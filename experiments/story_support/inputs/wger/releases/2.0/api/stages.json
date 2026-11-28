@@ -1,0 +1,50 @@
+{
+ "api_read": {
+  "at": "2026-11-19T21:28:44+0900",
+  "interfaces": 7,
+  "written": 162,
+  "kept": 149,
+  "dropped": 13
+ },
+ "api_verify": {
+  "at": "2026-11-19T21:35:52+0900",
+  "checked": 149,
+  "rejected": 1,
+  "corrected": 9,
+  "kept": 148
+ },
+ "api_cross": {
+  "at": "2026-11-19T22:00:12+0900",
+  "asked": [
+   "AJAX HTTP endpoints (undocumented RPC-style web API)",
+   "Django settings / INSTALLED_APPS code loading",
+   "Settings module loading",
+   "Settings module / Django app loading",
+   "REST API v2",
+   "REST API v1 (tastypie, deprecated)",
+   "iCalendar export feeds",
+   "XML sitemap",
+   "REST API v2 (Django REST framework)",
+   "REST API v1 (tastypie, deprecated)",
+   "wger command-line tasks",
+   "XML sitemap",
+   "wger command-line program (invoke tasks)",
+   "Sitemaps",
+   "wger REST API v2",
+   "Prometheus metrics endpoint",
+   "OAuth2/OpenID Connect provider",
+   "XML sitemap for crawlers",
+   "Progression calculation plug-in (SlotEntry.class_name)",
+   "Celery task queue (broker and Flower HTTP API)"
+  ],
+  "verify": {
+   "checked": 94,
+   "rejected": 0,
+   "corrected": 6,
+   "kept": 241
+  },
+  "written": 93,
+  "added": 93,
+  "dropped": 17
+ }
+}

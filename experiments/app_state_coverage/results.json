@@ -1,0 +1,105 @@
+{
+ "functions_listed": 590,
+ "not_counted": 23,
+ "functions": 567,
+ "apps": 68,
+ "labels": {
+  "W": 130,
+  "E": 95,
+  "R": 174,
+  "X": 65,
+  "U": 90,
+  "C": 13
+ },
+ "zone1_share": 0.5361552028218695,
+ "w_side_effect": 66,
+ "cross_app": 7,
+ "by_kind": {
+  "records": {
+   "apps": 39,
+   "functions": 279,
+   "zone1_share": 0.8243727598566308,
+   "labels": {
+    "W": 115,
+    "E": 14,
+    "R": 115,
+    "C": 9,
+    "U": 15,
+    "X": 11
+   },
+   "apps_zone1_at_least_80": 23,
+   "mean_app_zone1_share": 0.7547097025357895
+  },
+  "device": {
+   "apps": 14,
+   "functions": 93,
+   "zone1_share": 0.23655913978494625,
+   "labels": {
+    "W": 9,
+    "E": 28,
+    "X": 33,
+    "R": 13,
+    "U": 8,
+    "C": 2
+   },
+   "apps_zone1_at_least_80": 0,
+   "mean_app_zone1_share": 0.21478174603174602
+  },
+  "playback": {
+   "apps": 3,
+   "functions": 44,
+   "zone1_share": 0.13636363636363635,
+   "labels": {
+    "W": 3,
+    "E": 32,
+    "R": 3,
+    "X": 2,
+    "U": 4
+   },
+   "apps_zone1_at_least_80": 0,
+   "mean_app_zone1_share": 0.12454212454212454
+  },
+  "comms": {
+   "apps": 4,
+   "functions": 96,
+   "zone1_share": 0.13541666666666666,
+   "labels": {
+    "R": 13,
+    "X": 15,
+    "E": 9,
+    "U": 59
+   },
+   "apps_zone1_at_least_80": 0,
+   "mean_app_zone1_share": 0.36742424242424243
+  },
+  "outside": {
+   "apps": 6,
+   "functions": 26,
+   "zone1_share": 0.7692307692307693,
+   "labels": {
+    "R": 18,
+    "W": 2,
+    "U": 2,
+    "X": 3,
+    "E": 1
+   },
+   "apps_zone1_at_least_80": 4,
+   "mean_app_zone1_share": 0.75
+  },
+  "other": {
+   "apps": 2,
+   "functions": 29,
+   "zone1_share": 0.4482758620689655,
+   "labels": {
+    "E": 11,
+    "R": 12,
+    "W": 1,
+    "U": 2,
+    "C": 2,
+    "X": 1
+   },
+   "apps_zone1_at_least_80": 0,
+   "mean_app_zone1_share": 0.47836538461538464
+  }
+ }
+}

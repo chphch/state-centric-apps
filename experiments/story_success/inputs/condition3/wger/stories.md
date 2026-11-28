@@ -1,0 +1,118 @@
+- s001: As someone who reviews my categories often, I want to change how a category is charted and where it appears in the order, so that the most important ones are easy to find and read.
+- s002: As an experienced lifter using intensity techniques, I want to mark an exercise as a drop, myo, partial, forced-repetition, time-under-tension, isometric or jump set, so that my routine shows exactly how each set should be performed.
+- s003: As a strength trainee, I want to see the total weight I have lifted, so that I can appreciate my overall training volume.
+- s004: As someone who shares a calendar with my family, I want to add my routine's training dates to that calendar, so that the people I live with know when I'll be at the gym.
+- s005: As someone tracking how my body changes over time, I want to add a progress photo with the date it was taken and a short description, so that I build a visual record of my progress.
+- s006: As someone watching portion sizes, I want to see the amount of each food I logged, so that I can tell whether I am eating too much or too little.
+- s007: As someone who builds recovery into my plan, I want to mark a day of my routine as a rest day, so that my plan shows when I'm meant to recover rather than train.
+- s008: As someone whose targets change as I progress, I want to change an existing nutrition plan's dates, description or daily goals, so that the plan stays accurate without starting over.
+- s009: As someone who logs several entries per day, I want value frequencies counted from daily totals, so that I see how often each day ended up at a given amount.
+- s010: As someone with years of measurements, I want my measurements grouped by day, week or month, so that I can chart long histories without plotting every single entry.
+- s011: As someone who wants to reuse ingredient pictures, I want to see each picture's license, so that I know whether and how I may use it.
+- s012: As someone who wants to reuse an exercise image in my own material, I want to see its license and attribution details, so that I know whether and how I may use it and whom to credit.
+- s013: As a moderator handling a picture that may not be allowed to be shared, I want to delete that exercise image, so that the library only contains images that can be used freely.
+- s014: As someone who trains by effort, I want to see how the planned reps in reserve, and the other targets, change over the course of the routine, so that I can follow the intended progression week by week.
+- s015: As someone logging meals, I want to look up a picture of a food ingredient, so that I can recognise I picked the right food.
+- s016: As an exercise author whose work was credited to someone else, I want to correct the author credit on an exercise, so that the right person gets recognition for it.
+- s017: As someone who follows a routine with several training days, I want to record a workout session for a specific routine or day, so that I know exactly which workout I did on a given date.
+- s018: As someone who rests by feel within limits, I want to plan rest between sets as a range, such as 90 to 180 seconds, rather than a single value, so that I can take longer on hard sets without breaking my plan.
+- s019: As a contributor familiar with names from another training tradition or region, I want to add those names as alternative names for an exercise, so that people from that background can find the exercise they know.
+- s020: As someone who wants to track something the defaults do not cover, I want to create my own measurement category with a name and unit, so that I can log exactly what matters to me.
+- s021: As someone following a routine, I want to see everything I have logged for that routine in one place, so that I can review my progress on that plan as a whole.
+- s022: As a lifter following steady progression, I want the weight to go up or down by a fixed amount or a percentage and keep repeating that change each cycle, so that my program progresses without me recalculating every week.
+- s023: As a lifter following a multi-week program, I want to set how many repetitions I will do of an exercise in each week or cycle of my routine, so that every session tells me exactly how many reps to aim for.
+- s024: As someone who prefers a particular kind of illustration, I want to see each image's style, such as photo or line drawing, so that I can pick the images that are clearest to me.
+- s025: As someone who knows an exercise by a nickname or in another language, I want to search exercises by name or alternative name in the languages I choose, so that I can find it however I call it.
+- s026: As someone monitoring my health beyond training, I want to see categories such as blood pressure, heart rate, steps or sleep alongside my body weight and body fat, so that all my health tracking is in one place.
+- s027: As a contributor who knows good technique, I want to write a description of how to perform an exercise in a chosen language, so that people reading in that language can do it correctly.
+- s028: As someone who likes to leave myself reminders, I want to add a comment to a group of exercises, so that I remember technique cues or rest instructions when I train.
+- s029: As someone who already keeps an offline copy, I want to fetch only the ingredients that changed since my last download, so that updates are quick and use little data.
+- s030: As someone looking back at a specific reading, I want to open a single measurement entry, so that I can see its value, date and notes in full.
+- s031: As someone who knows that one exercise is a variant of another, I want to put an exercise into the same variation group as its related exercises, so that users can easily find alternatives to a movement.
+- s032: As someone entering values by hand, I want to see the unit each category uses, so that I enter my numbers in the right unit.
+- s033: As someone browsing ingredients on a phone or a slow connection, I want small thumbnail versions of ingredient pictures, so that search results load quickly while still showing what each item looks like.
+- s034: As someone who trains on a fixed schedule, I want to see the days of my routine in their order and rearrange them, so that the plan follows the sequence I actually train in.
+- s035: As someone who measures myself regularly, I want to log a measurement value with its date and a note, so that I keep an accurate record with useful context.
+- s036: As someone following a nutrition plan, I want to record a food I ate against my plan and the meal it belongs to, so that I can compare what I eat with what I planned.
+- s037: As someone displaying ingredient pictures in my own app, I want to know each picture's size, so that I can show it properly.
+- s038: As someone who records several measurements within a day, I want my measurements grouped by hour, so that I can see how values change over the course of a day.
+- s039: As someone motivated by goals, I want to see a list of the trophies I can earn, so that I know what achievements to work toward.
+- s040: As a moderator, I want to remove an alternative name that actually describes a different movement, so that people aren't led to the wrong exercise.
+- s041: As a contributor who made a mistake when uploading, I want to edit an image's details, such as its style, license or attribution, so that the information shown with it is correct.
+- s042: As someone contributing an exercise, I want to give its category, the muscles it works and the equipment it needs, so that others can find it and know what it involves.
+- s043: As someone who uploaded a video by mistake or that shows poor form, I want to delete it, so that nobody copies an incorrect demonstration.
+- s044: As someone adding a variation of an existing movement, I want to link my new exercise to its variations, so that related exercises are grouped together.
+- s045: As someone starting a new training block, I want to open one of my templates and see its full contents, so that I can decide whether to base my next plan on it.
+- s046: As someone who watches the spread of my readings, I want the minimum and maximum value for each period, so that I can spot highs and lows over time.
+- s047: As someone who looks back on past training blocks, I want to list my routines that ran within a given date range, so that I can see what I was following during a particular period.
+- s048: As someone tracking values that belong together, such as the two numbers of a blood pressure reading, I want to set up a group of related values, so that they are kept and read together.
+- s049: As someone who doesn't want to organise my log by hand, I want each set I log to be tied to my routine and placed automatically into the matching workout session, so that my sessions stay complete without extra steps.
+- s050: As an experienced lifter designing my own programs, I want to browse templates others have shared, so that I can get ideas for exercises and structures I hadn't considered.
+- s051: As someone who lifts in pounds or in kilograms, I want to see which weight units I can choose from, so that I can plan and log weights in the unit my gym uses.
+- s052: As someone who sometimes logs the wrong food, I want plans, meals, meal items and diary entries I delete offline to be removed from my account as well, so that mistakes don't distort my nutrition totals.
+- s053: As someone who does not want to miss a new achievement, I want to filter my earned trophies by whether I have already been notified about them, so that I can catch any I have not yet seen.
+- s054: As someone who keeps reusable plans alongside the ones I actively follow, I want to list only my template routines or only my public ones, so that I can separate the plans I start from or share from my own day-to-day training.
+- s055: As someone who refines portions and plans over time, I want edits I make offline to my plans, meals, meal items and diary entries to reach my account, so that my nutrition data reflects what I actually eat.
+- s056: As someone who wants detailed instructions for one movement, I want to open a single translation to read its full description, so that I get all the guidance written for it.
+- s057: As a contributor who entered wrong information about a video, I want to change its details such as its license, so that the credit and reuse terms shown are correct.
+- s058: As someone who wants to reuse exercise images or descriptions in my own handouts, I want to see each exercise's license and author, so that I can follow the license and credit the creator properly.
+- s059: As someone short on training time, I want to see when each session started and ended, so that I know how long my workouts for this routine actually take.
+- s060: As someone who records a measurement by mistake, I want measurements I delete offline to be removed from my account, so that the mistaken values don't reappear after syncing.
+- s061: As someone whose daily routine has changed, I want edits to how much I sleep, work and move that I make offline to be saved to my account, so that my energy needs are estimated from up-to-date information.
+- s062: As someone finishing a routine, I want to see training totals for the whole routine, so that I can compare it with earlier routines and decide what to change in the next one.
+- s063: As someone starting a new training block, I want to create a routine with a name, a description and start and end dates of up to 120 days, so that I can plan a training period with a clear purpose and length.
+- s064: As someone motivated by achievements, I want to see whether I have earned each trophy, so that I know which ones I have already unlocked.
+- s065: As a lifter checking whether two names mean the same movement, I want to see all the alternative names given to a particular exercise, so that I know it is the exercise my coach or program calls by another name.
+- s066: As someone who uses wger on both the phone and the web, I want any profile setting I change while offline to be kept once I reconnect, so that my edits aren't lost or overwritten.
+- s067: As someone who records sessions on the go, I want to change a session's details later or delete a session I recorded by mistake, so that my workout history stays accurate.
+- s068: As a person who builds a companion app for my own wger server, I want to list every alternative name recorded across all exercises, so that my app's exercise search also matches the names people actually use.
+- s069: As someone who keeps an eye on my training history, I want the workout logs tied to a day's cleared exercises removed along with them, so that my history doesn't contain entries for training that is no longer planned.
+- s070: As someone who pays attention to loading and recovery, I want to see the planned weight and rest for each exercise across the whole routine, so that I know how heavy to go and how long to recover between sets.
+- s071: As someone who wants reminders to weigh in, I want changes to my reminder preferences made offline to be uploaded to my account, so that I'm reminded as often as I now want.
+- s072: As a lifter who sometimes mistypes a weight or rep count, I want corrections I make offline to my logs and sessions to reach my account, so that my progress charts show the right numbers.
+- s073: As a moderator choosing how an exercise is presented, I want to choose which of its images is the main one, so that the most representative picture is shown first.
+- s074: As a trusted contributor, I want to link an exercise to its variations, so that users can find easier, harder or alternative versions of a movement.
+- s075: As someone who takes progress photos and sorts them later, I want date corrections I make to a photo offline in the mobile app to be uploaded to my account, so that my photo timeline is in the right order.
+- s076: As someone planning their diet while travelling without internet, I want a nutrition plan I create offline in the mobile app to be saved to my account, so that I can start following it right away.
+- s077: As someone getting ready for a particular day's session, I want to see the exercises planned for that date with their sets, weights, reps and rest, so that I know exactly what the workout involves before I arrive.
+- s078: As someone who enjoys collecting rewards, I want to see the picture for each trophy, so that I can recognize it and look forward to earning it.
+- s079: As someone who trains several times a week, I want my routine's logs grouped by workout session, so that I can see exactly what I did on each training day.
+- s080: As a coach whose trainee is recovering poorly, I want to change or remove the reps-in-reserve targets for an exercise, so that I can ease off the effort or drop a target that no longer fits the plan.
+- s081: As someone curious about my training routine, I want to see the earliest and latest times of day I have worked out, so that I understand when I usually train.
+- s082: As a coach or experienced lifter, I want to save a routine as a template that I keep private or share publicly, so that I can reuse it myself or let others base their training on it.
+- s083: As someone who just wants to record what I eat without planning meals, I want to mark a nutrition plan as being only for logging, so that I can track my food without building a meal schedule first.
+- s084: As someone whose eating habits change, I want to rename a meal in my plan, so that its name still describes what it is.
+- s085: As someone who knows an exercise only by its gym nickname, I want to look up exercises by their alternative names, so that I can find the right exercise without knowing its official name.
+- s086: As someone who reuses or shares food data, I want to see the license an ingredient's information is published under, so that I know whether I may pass it on.
+- s087: As someone reviewing a particular stretch of training, I want to narrow my earned trophies to a date range, so that I can see what I achieved during that period.
+- s088: As someone choosing exercises for a new routine, I want to look through exercises together with each one's category and main and secondary muscles, so that I can pick exercises that cover the muscles I want to train.
+- s089: As someone building a new workout plan, I want to see all repetition and weight units side by side, so that I know up front every way I can measure my exercises.
+- s090: As someone who reads exercise instructions in my own language, I want to rewrite the description of an exercise in that language, so that the instructions are clear and accurate.
+- s091: As someone planning a training block, I want to review the reps-in-reserve targets I have set for each exercise across the weeks of my routine, so that I can check my effort is spread sensibly before I start.
+- s092: As someone who does timed exercises such as planks, I want to see that time-based units like seconds and minutes are available instead of repetitions, so that I can plan my holds by duration.
+- s093: As someone focused on particular lifts, I want my routine's training figures broken down per exercise, so that I can see which exercises carry most of my work.
+- s094: As someone who wants to remember the details of a workout, I want to write notes about a session, such as a nagging joint or a busy gym, so that I can understand later why it went the way it did.
+- s095: As someone who trains by effort, I want to record how many reps I had left in reserve and how long I rested, so that I can judge how hard each set was and how well I recovered.
+- s096: As a volunteer translating an existing exercise into another language, I want to confirm that my translation is recognised as the target language, so that I don't accidentally submit text that is still in the original language.
+- s097: As someone who logged something I did not eat, I want to delete a diary entry, so that it does not distort my intake.
+- s098: As someone interested in particular kinds of achievements, I want to see what kind each trophy is, so that I can focus on the type of achievement that matters to me.
+- s099: As someone who autoregulates my training, I want to plan my reps in reserve as a range, such as 1 to 3, rather than a single target, so that I have room to adjust on days I feel stronger or weaker.
+- s100: As someone following a structured plan, I want each logged set to sit next to the repetitions and weight my plan called for, so that I can see whether I hit my targets.
+- s101: As someone following macro targets, I want to set daily goals for energy, protein, carbohydrates, fat and fiber in my plan, so that I can compare what I eat against what I am aiming for.
+- s102: As a contributor who finds a wrong or poor-quality picture, I want to delete an exercise image, so that users aren't shown something misleading.
+- s103: As someone following several routines, I want to list my past workout sessions for a particular routine or training day, so that I can see how often I actually did that plan or that day.
+- s104: As someone sharing my work with the community, I want to set the license of the exercise I submit, so that it is clear how others may use it.
+- s105: As someone who adjusts my targets from one diet phase to the next, I want to see the calorie, protein, carbohydrate and fat goals of each of my plans, so that I can compare the targets I set in different plans.
+- s106: As someone who logs some values by hand and imports others from my phone, I want to list my measurements by where they came from, so that I can check or compare each source.
+- s107: As someone who only wants to progress when I'm ready, I want a change in set count to depend on what I logged in earlier workouts, so that sets are added only after I actually completed the previous ones.
+- s108: As someone who trains at home with limited gear, I want to see the list of equipment, so that I can check which equipment the exercise database knows about and look for exercises that use what I own.
+- s109: As someone who helps translate exercises, I want to list the existing translations of exercises, so that I can see which languages still need one.
+- s110: As someone who records how each workout went, I want the workout sessions I create offline to be saved to my account once I'm back online, so that my notes and impressions of each session are kept.
+- s111: As someone tracking how hard I train, I want to see the volume, intensity and number of sets I have logged in a routine, so that I can judge whether my training load matches my goals.
+- s112: As someone missing an exercise in the database, I want to submit a new exercise with all its details in one step, so that I do not have to add it piece by piece.
+- s113: As someone who wants to notice patterns in my training, I want to rate how a session went, so that I can spot good and bad days over time.
+- s114: As someone who noticed a misspelt alternative name, I want to rename it, so that searches for the correctly spelled name find the exercise.
+- s115: As someone tracking several kinds of measurements, I want value frequencies shown separately for each category, so that values from different measurements are not mixed together.
+- s116: As someone reviewing my progress over a block, I want my training figures shown for each day, week and cycle of a routine, so that I can see how my load rises or falls over time.
+- s117: As someone reviewing a new routine, I want to see the rest times I have planned for each exercise across its weeks, so that I can judge how long each session will take.
+- s118: As someone building a training habit, I want to see my total number of workouts and the date of my last one, so that I know how much I have trained and when I last did.

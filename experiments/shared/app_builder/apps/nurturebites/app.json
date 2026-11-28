@@ -1,0 +1,16 @@
+{
+ "name": "nurturebites",
+ "title": "NurtureBites",
+ "what": "a meal log for caregivers: the meals they serve a child and how each food and ingredient was received, including possible reasons for difficulties, alongside family food choices and familiar accepted foods, browsed and searched so that recorded observations inform practical food suggestions",
+ "prefix": "nb",
+ "version": "v1",
+ "work": "/data/users/hyunwoojung/work/app-builder/work/nurturebites/v1",
+ "stories": "stories.md",
+ "criteria_now": "2026-11-27T20:00:00+09:00",
+ "deploy": {
+  "port": 18201,
+  "device_wait": 10,
+  "users": ["alice", "bob"],
+  "cluster": {"own": 55461}
+ }
+}

@@ -1,0 +1,19 @@
+{
+ "v2.5.0": [
+  "GET /api/openapi/specification",
+  "GET /api/system/db-changed-time",
+  "GET /api/system/info",
+  "POST /api/system/log-missing-localization"
+ ],
+ "v3.1.3": [
+  "AuthenticateRequest(Request $request)",
+  "AuthenticateRequest(Request $request) / __invoke",
+  "ProcessLogin(array $postParams)",
+  "static ProcessLogin(array $postParams)",
+  "GET /api/system/config",
+  "GET /api/system/time",
+  "GET /api/system/localization-strings"
+ ],
+ "v4.2.0": [],
+ "v4.7.1": []
+}

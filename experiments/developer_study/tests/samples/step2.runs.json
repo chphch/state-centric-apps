@@ -1,0 +1,252 @@
+{
+ "run": "b7e22ae9",
+ "when": "2026-11-27T20:17:02+09:00",
+ "build": null,
+ "examples": {
+  "profiles.A1#1": {
+   "result": "accepted",
+   "rows": [
+    [
+     "u1",
+     "vegetarian",
+     "Asia/Seoul"
+    ]
+   ]
+  },
+  "profiles.A2#1": {
+   "result": "refused",
+   "refused_by": [
+    "profiles.A2"
+   ],
+   "sqlstate": "42501",
+   "message": "permission denied for table profiles",
+   "detail": null,
+   "at": "statement 1"
+  },
+  "profiles.A2#2": {
+   "result": "accepted",
+   "rows": null,
+   "tables": {
+    "nb.profiles": [
+     {
+      "user_id": "u1",
+      "diet": "other",
+      "diet_note": "no pork, otherwise anything",
+      "time_zone": "Asia/Seoul",
+      "answers_updated_at": "2026-11-24T10:00:00Z"
+     }
+    ]
+   }
+  },
+  "profiles.T1#1": {
+   "result": "accepted",
+   "rows": null,
+   "tables": {
+    "nb.profiles": [
+     {
+      "user_id": "u2",
+      "diet": "vegan",
+      "diet_note": null,
+      "time_zone": null,
+      "answers_updated_at": "2026-11-01T08:00:00Z"
+     },
+     {
+      "user_id": "u1",
+      "diet": null,
+      "diet_note": null,
+      "time_zone": null,
+      "answers_updated_at": "2026-11-24T10:00:00Z"
+     }
+    ],
+    "nb.family_foods": [
+     {
+      "id": "fam1",
+      "user_id": "u1",
+      "kind": "eats",
+      "name": "brown rice",
+      "note": null
+     }
+    ]
+   }
+  },
+  "profiles.T1#2": {
+   "result": "accepted",
+   "rows": null,
+   "tables": {
+    "nb.profiles": [
+     {
+      "user_id": "u1",
+      "diet": "vegetarian",
+      "diet_note": null,
+      "time_zone": null,
+      "answers_updated_at": "2026-11-24T10:00:00Z"
+     }
+    ]
+   }
+  },
+  "profiles.T1#3": {
+   "result": "accepted",
+   "rows": null,
+   "tables": {
+    "nb.profiles": [
+     {
+      "user_id": "u1",
+      "diet": "halal",
+      "diet_note": null,
+      "time_zone": null,
+      "answers_updated_at": "2026-11-24T10:00:00Z"
+     }
+    ],
+    "nb.familiar_foods": []
+   }
+  },
+  "profiles.T1#4": {
+   "result": "accepted",
+   "rows": null,
+   "tables": {
+    "nb.profiles": [
+     {
+      "user_id": "u1",
+      "diet": "vegan",
+      "diet_note": "no honey",
+      "time_zone": "Asia/Seoul",
+      "answers_updated_at": "2026-11-01T08:00:00Z"
+     }
+    ]
+   }
+  },
+  "food_ingredients.A2#1": {
+   "result": "refused",
+   "refused_by": [
+    "food_ingredients.A2"
+   ],
+   "sqlstate": "42501",
+   "message": "food_ingredients.A2: the user may not change food_id of nb.food_ingredients",
+   "detail": "food_ingredients.A2: The user adds ingredients to those foods, changes their name, outcome and outcome_note, and deletes them; food_id is given when an ingredient is added and is not changed afterwards.",
+   "at": "statement 1"
+  },
+  "food_ingredients.A2#2": {
+   "result": "refused",
+   "refused_by": [
+    "food_ingredients.A2"
+   ],
+   "sqlstate": "42501",
+   "message": "food_ingredients.A2: the user may not add this row of nb.food_ingredients",
+   "detail": "food_ingredients.A2: The user adds ingredients to those foods, changes their name, outcome and outcome_note, and deletes them; food_id is given when an ingredient is added and is not changed afterwards.",
+   "at": "statement 1"
+  },
+  "food_ingredients.A2#3": {
+   "result": "error",
+   "refused_by": [],
+   "sqlstate": "23502",
+   "message": "null value in column \"id\" of relation \"food_ingredients\" violates not-null constraint",
+   "detail": null,
+   "at": "statement 1"
+  },
+  "across.S1#1": {
+   "result": "refused",
+   "refused_by": [
+    "across.S1"
+   ],
+   "sqlstate": "23514",
+   "message": "across.S1: A meal in nb.meals whose status is `served` or `reviewed` has at least one food in nb.meal_foods.",
+   "detail": "rows newly breaking it: across.S1: rows m1",
+   "at": "COMMIT"
+  },
+  "across.S1#2": {
+   "result": "accepted",
+   "rows": null,
+   "tables": {
+    "nb.meals": [
+     {
+      "id": "m1",
+      "user_id": "u1",
+      "meal_date": "2026-11-24",
+      "meal_type": "lunch",
+      "setting": null,
+      "status": "served",
+      "saved_at": "2026-11-24T10:00:00Z"
+     }
+    ],
+    "nb.meal_foods": [
+     {
+      "id": "01a21cb9-23ae-70f2-b9dd-b0d11a9cf4f1",
+      "meal_id": "m1",
+      "position": 1,
+      "name": "rice",
+      "form": null,
+      "portion": null,
+      "note": null,
+      "outcome": null,
+      "outcome_note": null
+     }
+    ]
+   }
+  },
+  "nb_food_key#1": {
+   "values": [
+    1
+   ],
+   "value": 1
+  },
+  "nb_food_key#2": {
+   "values": [
+    1
+   ],
+   "value": 1
+  },
+  "nb_food_key#3": {
+   "values": [
+    1
+   ],
+   "value": 1
+  },
+  "nb_food_key#4": {
+   "values": [
+    1
+   ],
+   "value": 1
+  },
+  "nb_food_key#5": {
+   "values": [
+    1
+   ],
+   "value": 1
+  },
+  "nb_food_key#6": {
+   "values": [
+    1
+   ],
+   "value": 1
+  },
+  "nb_food_key#7": {
+   "values": [
+    0
+   ],
+   "value": 0
+  },
+  "nb_food_key#8": {
+   "values": [
+    null
+   ],
+   "value": null
+  },
+  "family_foods.Owner#1": {
+   "result": "error",
+   "refused_by": [],
+   "sqlstate": "23502",
+   "message": "null value in column \"id\" of relation \"family_foods\" violates not-null constraint",
+   "detail": null,
+   "at": "statement 1"
+  }
+ },
+ "rules": {
+  "profiles.A1": "passed",
+  "profiles.A2": "passed",
+  "profiles.T1": "passed",
+  "food_ingredients.A2": "failed",
+  "across.S1": "passed",
+  "nb_food_key": "passed",
+  "family_foods.Owner": "failed"
+ }
+}

@@ -1,0 +1,5970 @@
+{
+ "app": "joplin",
+ "stories": [
+  "v1.0.180#5/4",
+  "v1.0.180#16/3",
+  "v1.0.180#17/1",
+  "v1.0.180#17/3",
+  "v1.0.180#17/5",
+  "v1.0.180#18/1",
+  "v1.0.180#18/2",
+  "v1.0.180#18/3",
+  "v1.0.180#18/4",
+  "v1.0.180#18/5",
+  "v1.0.180#20/1",
+  "v1.0.180#20/4",
+  "v2.8.6#3/3",
+  "v2.8.6#4/5",
+  "v2.8.6#7/1",
+  "v2.8.6#7/5",
+  "v2.8.6#8/4",
+  "v2.8.6#8/5",
+  "v2.8.6#9/4",
+  "v2.8.6#17/1",
+  "v2.8.6#19/3",
+  "v2.8.6#21/1",
+  "v2.8.6#21/4",
+  "v2.8.6#21/5",
+  "v2.8.6#22/3",
+  "v2.8.6#24/3",
+  "v2.8.6#24/5",
+  "v3.0.14#7/5",
+  "v3.0.14#8/1",
+  "v3.0.14#8/2",
+  "v3.0.14#8/3",
+  "v3.0.14#8/4",
+  "v3.0.14#8/5",
+  "v3.0.14#9/1",
+  "v3.0.14#9/3",
+  "v3.0.14#9/4",
+  "v3.0.14#9/5",
+  "v3.7.22#2/1",
+  "v3.7.22#2/3",
+  "v3.7.22#2/4",
+  "v3.7.22#2/5",
+  "v3.7.22#3/1",
+  "v3.7.22#3/2",
+  "v3.7.22#3/3",
+  "v3.7.22#3/4",
+  "v3.7.22#3/5",
+  "v3.7.22#5/1",
+  "v3.7.22#5/2",
+  "v3.7.22#5/4",
+  "v3.7.22#5/5",
+  "v3.7.22#7/4",
+  "v3.7.22#9/1",
+  "v3.7.22#9/2",
+  "v3.7.22#9/3",
+  "v3.7.22#9/4",
+  "v3.7.22#9/5",
+  "v3.7.22#12/1",
+  "v3.7.22#12/3",
+  "v3.7.22#12/4"
+ ],
+ "releases": [
+  {
+   "tag": "v0.10.65",
+   "date": "2017-11-01",
+   "operations": 32,
+   "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b"
+  },
+  {
+   "tag": "v1.0.180",
+   "date": "2020-02-05",
+   "operations": 95,
+   "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b"
+  },
+  {
+   "tag": "v1.4.10",
+   "date": "2020-11-14",
+   "operations": 170,
+   "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b"
+  },
+  {
+   "tag": "v2.8.6",
+   "date": "2022-05-02",
+   "operations": 224,
+   "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b"
+  },
+  {
+   "tag": "v3.0.14",
+   "date": "2024-07-26",
+   "operations": 240,
+   "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b"
+  },
+  {
+   "tag": "v3.7.22",
+   "date": "2026-10-28",
+   "operations": 290,
+   "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b"
+  }
+ ],
+ "support": {
+  "v0.10.65": {
+   "v1.0.180#5/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin_onedrive.fetch",
+      "for": "Downloads the article page's HTML and each image it references (bytes and MIME type)."
+     },
+     {
+      "tool": "import-enex",
+      "for": "Imports an ENEX file built in code from the page: the article HTML as note content, each image as a base64 <resource> referenced by <en-media>, and optional <tag> titles. It creates the note in the chosen notebook with the body converted to Markdown, writes the images as resources with files in <profile>/resources, and links the tags."
+     },
+     {
+      "tool": "export",
+      "for": "Optional check: reads back the new note and its resource rows and files in the target notebook."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.0.180#16/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool reads pictures from the Android gallery or receives Android share intents. The tools work only on the CLI profile, so the gallery images cannot be obtained to attach to a new note.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.0.180#17/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "export",
+      "for": "Writes the note's .md file, whose property lines include latitude and longitude. dump does not include these fields."
+     },
+     {
+      "tool": "joplin_items.geolocation_url",
+      "for": "Builds the OpenStreetMap URL from the note's latitude and longitude."
+     },
+     {
+      "tool": "joplin_effects.open_url",
+      "for": "Opens the map URL in the system browser."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.0.180#17/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "export",
+      "for": "Reads the restaurant or shop note's latitude and longitude from its exported .md file."
+     },
+     {
+      "tool": "joplin_items.geolocation_url",
+      "for": "Builds the OpenStreetMap URL of that position."
+     },
+     {
+      "tool": "joplin_effects.open_url",
+      "for": "Opens the map in the browser."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.0.180#17/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "export",
+      "for": "Reads the meeting note's latitude and longitude, plus its title and created_time to identify it."
+     },
+     {
+      "tool": "joplin_items.geolocation_url",
+      "for": "Builds the map URL of where the note was created."
+     },
+     {
+      "tool": "joplin_effects.open_url",
+      "for": "Opens the map URL."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.0.180#18/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "config",
+      "for": "Reads sync.target, sync.2.path, sync.3.auth and sync.<target>.context. Afterwards it saves the new sync.<target>.context."
+     },
+     {
+      "tool": "joplin_sync.make_file_api",
+      "for": "Builds the file API of the configured sync target."
+     },
+     {
+      "tool": "joplin_sync.synchronize",
+      "for": "Runs one sync of the profile database with the target and returns the new context and report."
+     },
+     {
+      "tool": "joplin_sync.report_to_lines",
+      "for": "Shows the sync report lines."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.0.180#18/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "config",
+      "for": "Reads the target settings, auth and context, and stores the updated sync context."
+     },
+     {
+      "tool": "joplin_sync.make_file_api",
+      "for": "Builds the file API for the configured target."
+     },
+     {
+      "tool": "joplin_sync.synchronize",
+      "for": "Pushes local changes and pulls remote ones so the headless machine matches the other devices."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.0.180#18/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin_sync.run_scheduled_sync",
+      "for": "Called from a script: runs a sync with the stored settings and context, and returns the new context setting (key, value)."
+     },
+     {
+      "tool": "config",
+      "for": "Saves the returned sync.<target>.context. Optionally sets sync.interval."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.0.180#18/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "config",
+      "for": "Reads the already-configured sync.target and its settings (sync.2.path or sync.3.auth) and the stored context, then saves the new context."
+     },
+     {
+      "tool": "joplin_sync.make_file_api",
+      "for": "Builds the file API for that same configured target."
+     },
+     {
+      "tool": "joplin_sync.synchronize",
+      "for": "Syncs with that target."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.0.180#18/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No documented tool or function upgrades a sync target. There is no CLI sync or upgrade command, and the sync functions only run syncs.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.0.180#20/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The tools have no end-to-end encryption. No setting, command or function turns encryption on, and sync always writes plain-text <id>.md files to the sync target.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.0.180#20/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The tools have no encryption or decryption. Nothing decrypts synced items, a piece of text or an attachment file, and no master key or password is stored or accepted.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#3/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool opens an attachment in an external program, watches it for saves, or writes the changes back to the resource. open_url only opens links and map URLs, and store_attachment only writes a file once, when it is attached.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#4/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The tools have no Android share receiver. Nothing accepts several shared files with text and a subject to create one note with all of them attached.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#7/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The tools have no plugin system. Nothing installs plugins or registers Markdown renderer extensions that change how notes are viewed, exported or printed.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#7/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The tools have no plugin system and no way to add Markdown syntax to rendering. Nothing makes imported notes with custom syntax display correctly.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#8/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The tools have no plugin API and no clipboard access. Nothing reads text, HTML or images from the system clipboard.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#8/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The tools have no plugin API and no clipboard access. Nothing lists the formats the clipboard currently holds.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#9/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "command module action(args)",
+      "for": "runs outside code (a command-*.js module) inside the app with the app's own objects, acting as the 'plugin' that triggers the actions"
+     },
+     {
+      "tool": "joplin_sync.synchronize",
+      "for": "starts a sync run to the configured target and returns the new sync context, which covers the 'start a sync' part"
+     }
+    ],
+    "missing": "No tool produces a PDF. export and joplin_export.export_to_directory write only <id>.md files plus copies of attachment files, and no tool renders notes to PDF. So the 'export notes to PDF' part of the story cannot be done.",
+    "check": "",
+    "rejudged": true
+   },
+   "v2.8.6#17/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The tools have no plugin system and no reminder event. Nothing lets code react when a to-do's reminder goes off so it can forward the alert to another place.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#19/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The tools have no way to open an attachment in another program, and nothing tells code that a resource file in <profile>/resources was changed and saved back. A command module only runs when it is invoked. So nothing can react to the save and update the related note.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#21/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "command module action(args)",
+      "for": "A command-<name>.js module dropped into the app directory and run with `joplin <name> <file>`. It reads the old app's export file and creates notebooks and notes, with title, body and times, through the app's own Folder and Note models (or joplin_sync.save_item)."
+     },
+     {
+      "tool": "joplin_sync.save_item",
+      "for": "Inserts the folders and notes rows built from the parsed file."
+     },
+     {
+      "tool": "ls",
+      "for": "Reads the notebook ids, to pick or check the target notebook."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#21/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "dump",
+      "for": "Reads every notebook with the titles and Markdown bodies of its notes, so the chosen notebook's notes can be found."
+     },
+     {
+      "tool": "export",
+      "for": "Writes the chosen notebook (--notebook) with its notes, tags and attachment files to a directory."
+     },
+     {
+      "tool": "command module action(args)",
+      "for": "Runs code in the app that reads the notebook's notes through the Note and Folder models and writes them in the publishing tool's format."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#21/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "command module action(args)",
+      "for": "A command-<name>.js module reads the specialised files and saves each one as a note in a notebook through the app's Note and Folder models."
+     },
+     {
+      "tool": "joplin_sync.save_item",
+      "for": "Inserts the new notes rows (title, body, parent_id)."
+     },
+     {
+      "tool": "mkbook",
+      "for": "Creates the target notebook if one is needed."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#22/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no access to the system keychain or any secure store. Settings, including tokens such as sync.3.auth, are kept as plain text in the settings table, and there are no plugin settings sections.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#24/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "command module action(args)",
+      "for": "Module code running in the app process reads the local files (Node fs) and writes their content into notes through the app's Note model (title and body)."
+     },
+     {
+      "tool": "joplin_sync.save_item",
+      "for": "Saves the updated or new notes rows with the content taken from the files."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#24/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents do not name or expose any bundled archiving tool. Only export to a directory of .md files plus resource files is available, with no way to pack them into one archive.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.0.14#7/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no per-item custom data field for plugins on notebooks, attachments and tags. Only notes have an application_data column, so extra information on all item types cannot be stored, read or removed so that it syncs.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.0.14#8/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool renders PDF pages as images or counts a PDF's pages. image_dimensions and store_attachment only handle PNG, GIF and JPEG images.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.0.14#8/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool renders PDF pages into image files or attachments. There is no PDF rasterising function among the tools or app functions.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.0.14#8/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool opens or parses PDF files, so the page count of a PDF file or attachment cannot be read. The app functions only handle Markdown, ENEX, images (dimensions and a fixed resize) and sync data.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.0.14#8/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool renders PDF pages to images, so there is no way to produce image files of PDF pages.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.0.14#8/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool renders PDF pages to images, so no page images exist to store as new resources and link in a note.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.0.14#9/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin_onedrive.fetch",
+      "for": "Downloads the image bytes from the web address (GET with the app's retries); the response body is written to a temporary file."
+     },
+     {
+      "tool": "joplin_mime.mime_from_path",
+      "for": "Gets the image's MIME type from the downloaded file's extension (or the response content type is used)."
+     },
+     {
+      "tool": "joplin_items.new_id",
+      "for": "Creates the new resource id."
+     },
+     {
+      "tool": "joplin_mime.mime_to_file_extension",
+      "for": "Gets the extension for the resource file name."
+     },
+     {
+      "tool": "joplin_items.resource_file_name",
+      "for": "Builds the <id>.<ext> file name in the profile's resources directory."
+     },
+     {
+      "tool": "joplin_effects.store_attachment",
+      "for": "Writes the downloaded image into <profile>/resources/<id>.<ext> as the app's attach does."
+     },
+     {
+      "tool": "joplin_sync.save_item",
+      "for": "Inserts the resources row (item type 4: id, title, mime, filename). Then updates the target note's body with the appended link (notes.body, updated_time)."
+     },
+     {
+      "tool": "joplin_items.resource_markdown_tag",
+      "for": "Produces the ![title](:/<id>) Markdown link to put in the note body."
+     },
+     {
+      "tool": "dump",
+      "for": "Reads the target note's id and current body so the link can be appended."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.0.14#9/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool resizes an image to a chosen size. store_attachment only re-encodes JPEG/PNG to fit 1920×1920, so images already within that bound stay the same size, and no smaller target size can be requested.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.0.14#9/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool crops an image to an area. The only image operations are reading dimensions (image_dimensions) and the fixed 1920×1920 fit in store_attachment.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.0.14#9/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool edits an image (crop, resize to chosen dimensions, other changes) and saves the result as an image file outside the resources directory. Only dimension reading and the fixed attach-time resize exist.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#2/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The app offers no connection for an outside AI assistant: no assistant/tool server, no list of offered or disabled note tools, and no setting to enable such a connection.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#2/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No search by meaning exists. note_previews and the search-pattern helpers only do SQL LIKE matching on title/body words, and nothing returns passages ranked by semantic relevance or offers strict/normal/loose relevance levels.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#2/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no semantic search for an AI assistant, so there is nothing to scope to a notebook or tag. Only LIKE-based note listing exists, which is not meaning-based search.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#2/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no connection for an outside AI assistant and no meaning-based search, so there is no strict, normal or loose relevance level to set or use. The only search in the documents is a title or body pattern match (note_previews).",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#3/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no plugin API and no meaning-based passage search across notes. Search is limited to SQL LIKE patterns on title or body, and the app keeps no embeddings or semantic index.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#3/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool finds the passages closest in meaning to a given note. There is no plugin API and no semantic similarity search.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#3/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool searches the passages within one note by meaning. There is no plugin API and no semantic passage search.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#3/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no meaning-based search, so there is none to limit to one notebook or one tag. There is no plugin API either.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#3/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No search returns passages with relevance scores. There is no semantic search and no plugin API.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#5/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The app has no AI provider setting, the settings keys listed include no provider, and no tool sends a conversation to an AI provider and returns its reply.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#5/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no AI provider chat feature, so there is no way to get provider replies while keeping the provider credentials hidden. The app stores no AI provider credentials.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#5/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no AI chat call, so there is no creativity (temperature) parameter to set.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#5/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no AI chat call, so there is no reply length (maximum tokens) parameter to set.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#7/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool can ask which note is currently selected in the desktop app or return a link that opens it. The CLI has no current-note concept: no current notebook is set in one-shot mode, and the settings hold only activeFolderId, not a selected note. No tool builds a note link either, and none returns an error when no note is selected.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#9/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool or app function extracts a ZIP archive into a folder. The tools only import ENEX XML files (import-enex) and export to a directory (export). Nothing in the documents reads or unpacks ZIP files.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#9/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No documented tool unpacks a ZIP backup into a folder. There is also no import of exported .md or ZIP backups; only Evernote .enex import exists.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#9/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool extracts ZIP archives of templates or themes. None of the documented commands or app functions handles ZIP files.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#9/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool extracts a ZIP file's contents into a folder on the device.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#9/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No plugin-facing unzip capability exists. Neither the documented CLI commands nor the app functions provide ZIP extraction.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#12/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no publish or share command and no app function that publishes a note as a public web page or returns its public URL. In one-shot mode, notes cannot even be addressed by command, because no current notebook is set.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#12/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no command or function to stop publishing a note, and no stored published or shared state for a note that a tool could read or change.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#12/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool publishes notes to the web or returns their public addresses, so scripts cannot make reports or status pages public.",
+    "check": "",
+    "rejudged": false
+   }
+  },
+  "v1.0.180": {
+   "v1.0.180#5/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /folders",
+      "for": "read the notebook ids so the assistant can pick the destination notebook"
+     },
+     {
+      "tool": "POST /notes",
+      "for": "create the note from the page HTML (body_html, base_url, source_url, parent_id, and optionally tags); every image URL is downloaded into new resources and the body links are rewritten to :/<resource id>"
+     },
+     {
+      "tool": "GET /notes/:id/resources",
+      "for": "check that the article's images were saved as attachments of the new note"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.0.180#16/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "use",
+      "for": "set the current notebook that will hold the new note"
+     },
+     {
+      "tool": "mknote",
+      "for": "create the new note in that notebook"
+     },
+     {
+      "tool": "attach",
+      "for": "copy each gallery photo file into a resource and append its image link to the note body"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.0.180#17/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "ls",
+      "for": "find the diary entry note and its id (with --format json)"
+     },
+     {
+      "tool": "geoloc",
+      "for": "read the note's latitude and longitude and get the OpenStreetMap link to the spot"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.0.180#17/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /search",
+      "for": "find the note about the place and get its id"
+     },
+     {
+      "tool": "geoloc",
+      "for": "get the OpenStreetMap link from the note's stored coordinates"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.0.180#17/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /search",
+      "for": "find the meeting note and get its id"
+     },
+     {
+      "tool": "GET /notes/:id",
+      "for": "read the note's latitude and longitude (fields=latitude,longitude)"
+     },
+     {
+      "tool": "geoloc",
+      "for": "get the OpenStreetMap map link for where the note was created"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.0.180#18/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "sync",
+      "for": "synchronise all notes, notebooks, tags and resources with the configured sync target from the command line"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.0.180#18/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "sync",
+      "for": "run a headless synchronisation of all synced tables with the sync target"
+     },
+     {
+      "tool": "config",
+      "for": "read or set sync.target and its settings on that machine"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.0.180#18/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "sync",
+      "for": "start a synchronisation non-interactively from a script; it reports success or failure through exit code 0/1"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.0.180#18/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "config",
+      "for": "read the sync.target setting that is already configured"
+     },
+     {
+      "tool": "sync",
+      "for": "synchronise with that target (the default when --target is not given)"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.0.180#18/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No documented command or option upgrades a sync target. The sync command takes only --target, and the documents give no upgrade action or argument for an older target's version or format.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.0.180#20/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "e2ee",
+      "for": "'e2ee enable -p <password>' creates a master key from the password and turns encryption on. The confirmation is answered on stdin. 'e2ee status' then reads 'Encryption is: Enabled'."
+     },
+     {
+      "tool": "sync",
+      "for": "Uploads the notes, notebooks, tags and attachments to the sync target in encrypted form, so the sync storage holds only ciphertext."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.0.180#20/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "sync",
+      "for": "Brings the encrypted items and master keys onto the new device."
+     },
+     {
+      "tool": "e2ee",
+      "for": "'e2ee decrypt -p <password>' decrypts all synced items. 'e2ee decrypt <ciphertext> -p <password>' prints the plain text of one string. 'e2ee decrypt-file <path> -o <dir> -p <password>' writes a decrypted file and prints its path."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#3/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "--remote-debugging-port",
+      "for": "Start Joplin desktop with --remote-debugging-port, read GET http://127.0.0.1:<port>/json, and send Runtime.evaluate to the main window (nodeIntegration: true). There the code finds the note's attachment id (the :/<id> links in the note body, read through the loaded models or the open database) and its file <profile>/resources/<id>.<ext> (joplin_resources.resource_filename). It opens the file in the default program with joplin_effects.open_in_external_editor (empty editor command). It then watches the file with require('fs').watch or by polling mtimes. On each save it copies the changed bytes into <profile>/resources/<id>.<ext> and updates the resources row (size, updated_time, user_updated_time), so the note's attachment is always the latest version. It stops watching when asked."
+     },
+     {
+      "tool": "GET /notes/:id/resources",
+      "for": "Optionally lists the attachments linked from the note body (id, title, mime, file_extension, size), to pick the attachment to open and watch."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": true
+   },
+   "v2.8.6#4/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /resources",
+      "for": "Uploads each of the message's files as a new attachment (multipart 'data' plus 'props' with the file's title) and returns the new resource ids."
+     },
+     {
+      "tool": "POST /notes",
+      "for": "Creates one note: title = the message subject, body = the message text followed by a ![title](:/id) or [title](:/id) link for every uploaded file, parent_id = the chosen notebook."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#7/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no plugin system: no tool installs a plugin or adds Markdown syntax to the note renderer.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#7/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no plugin system or renderer extension, so nothing can make the app recognise and display another tool's Markdown flavour.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#8/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no plugin API, and no tool reads text, HTML or images from the system clipboard.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#8/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no plugin API, and no tool reports which formats the system clipboard holds.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#9/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no plugin API for running app commands. No tool exports notes to PDF: the export formats documented are jex, raw and md.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#17/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no plugin API and no event or hook that fires when a to-do's reminder goes off. Nothing can react to the alarm and forward it elsewhere.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#19/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "--remote-debugging-port",
+      "for": "Runtime.evaluate in the main window (nodeIntegration: true) does the plugin's job. It watches <profile>/resources/<id>.<ext> of the attached spreadsheet with require('fs').watch or mtime polling. On each save-back it reads the new file contents and computes the figures, then saves the related note's body through the loaded Note model."
+     },
+     {
+      "tool": "GET /notes/:id/resources",
+      "for": "Finds the spreadsheet attachment (resource id, file_extension) linked from the related note."
+     },
+     {
+      "tool": "GET /resources/:id/file",
+      "for": "Reads the current bytes of the saved-back spreadsheet to compute the figures."
+     },
+     {
+      "tool": "GET /notes/:id",
+      "for": "Reads the related note's current body (fields=body)."
+     },
+     {
+      "tool": "PUT /notes/:id",
+      "for": "Writes the updated body so the note matches the spreadsheet's figures."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": true
+   },
+   "v2.8.6#21/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "--remote-debugging-port",
+      "for": "Runtime.evaluate with require('fs') in the main window (nodeIntegration) reads the old app's export files from disk, which are then parsed in code."
+     },
+     {
+      "tool": "POST /folders",
+      "for": "Creates notebooks matching the old app's structure."
+     },
+     {
+      "tool": "POST /notes",
+      "for": "Creates each converted note with title, body, parent_id, author, source_url, user_created_time/user_updated_time, is_todo and tags. file:// image URLs in the body become attachments."
+     },
+     {
+      "tool": "POST /resources",
+      "for": "Uploads other attached files, which are then linked from the note bodies."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#21/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /folders",
+      "for": "Finds the notebook id and its sub-notebooks."
+     },
+     {
+      "tool": "GET /folders/:id/notes",
+      "for": "Reads every note in the notebook, using fields=id,title,body,user_created_time,user_updated_time,author,source_url."
+     },
+     {
+      "tool": "GET /notes/:id/tags",
+      "for": "Reads each note's tags for the publishing metadata."
+     },
+     {
+      "tool": "GET /notes/:id/resources",
+      "for": "Lists the attachments each note links to."
+     },
+     {
+      "tool": "GET /resources/:id/file",
+      "for": "Downloads the attachment bytes to include in the export."
+     },
+     {
+      "tool": "--remote-debugging-port",
+      "for": "Runtime.evaluate with require('fs') writes the converted files, in the publishing tool's format, to the chosen folder."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#21/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "--remote-debugging-port",
+      "for": "Runtime.evaluate with require('fs') reads the specialised files from disk, which are then parsed and converted to text in code."
+     },
+     {
+      "tool": "POST /folders",
+      "for": "Creates a notebook for the imported data."
+     },
+     {
+      "tool": "POST /notes",
+      "for": "Creates a note per file or record, with the extracted text as body, so the full-text search indexes it."
+     },
+     {
+      "tool": "GET /search",
+      "for": "Confirms the imported content is found by search."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#22/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool stores a value in the operating system's keychain or secure password store. config writes only to the settings table, and config --export prints secure values in clear. No keychain access is documented through the debugging port either.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#24/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "--remote-debugging-port",
+      "for": "Runtime.evaluate with require('fs') reads the contents of any local reference file."
+     },
+     {
+      "tool": "GET /notes/:id",
+      "for": "Reads the target note's current body (fields=body)."
+     },
+     {
+      "tool": "PUT /notes/:id",
+      "for": "Writes the body with the file content added."
+     },
+     {
+      "tool": "attach",
+      "for": "Alternatively copies a local file into the note as an attachment and adds a link to it."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#24/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "export",
+      "for": "joplin export <path> --format jex --notebook/--note packs the chosen notes, their notebooks, tags and attachment files into one tar (.jex) archive with the app's bundled tooling."
+     },
+     {
+      "tool": "import",
+      "for": "Unpacks such a .jex archive back into notes when needed."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.0.14#7/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Only notes have a free field for extra data (application_data, writable via PUT /notes/:id). Notebooks, tags and attachments have no custom-data column, and unknown keys are not stored. So information on those items cannot be kept and synced with them.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.0.14#8/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool renders PDF pages as images or counts PDF pages. GET /resources/:id/file returns only the raw PDF bytes, and no documented function turns them into page images.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.0.14#8/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool renders pages of a local PDF file into image files. The local file can be read and images can be attached via POST /resources, but the step that renders a PDF page to an image is missing.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.0.14#8/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool reads the number of pages of a PDF file or attachment. GET /resources/:id/file returns only the raw bytes, and the resource rows hold only mime, size, file_extension and similar columns. There is no page count.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.0.14#8/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool renders a PDF page as an image, so no page image can be produced to save as a file.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.0.14#8/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool renders PDF pages as images. POST /resources and POST /notes only store files or images that already exist, so page images cannot be created as attachments.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.0.14#9/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /notes/:id",
+      "for": "Reads the target note's current body (fields=body) by its id."
+     },
+     {
+      "tool": "POST /notes",
+      "for": "A temporary note whose body links the web image URL makes the server download the image into a new resource. The link in the returned body is rewritten to :/<resource id>."
+     },
+     {
+      "tool": "PUT /notes/:id",
+      "for": "Appends the image link ![](:/<resource id>) to the target note's body, so the picture is stored in that note."
+     },
+     {
+      "tool": "DELETE /notes/:id",
+      "for": "Deletes the temporary note. The resource row and its file stay."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.0.14#9/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool resizes an image to a chosen size. POST /resources resizes JPEG/PNG automatically, but the documents give no target size and no control, and image_sizes only changes the <img> markup. A smaller version cannot be produced on request.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.0.14#9/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /notes/:id/resources",
+      "for": "Finds the screenshot attachment (id, mime) linked from the note."
+     },
+     {
+      "tool": "GET /resources/:id/file",
+      "for": "Reads the screenshot bytes, which the code turns into a data: URL."
+     },
+     {
+      "tool": "POST /notes",
+      "for": "image_data_url with crop_rect {x,y,width,height} crops the image and stores it as a new resource in a helper note. The returned body gives the resource id."
+     },
+     {
+      "tool": "PUT /notes/:id",
+      "for": "Changes the original note's body to link :/<cropped resource id> instead of the full screenshot."
+     },
+     {
+      "tool": "DELETE /notes/:id",
+      "for": "Removes the helper note."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.0.14#9/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /notes",
+      "for": "First call: a body with a file:// image path makes the server copy the local file into a resource. Second call: image_data_url plus crop_rect produces the edited (cropped) image as a new resource."
+     },
+     {
+      "tool": "GET /resources/:id/file",
+      "for": "Reads the bytes of the imported image to build the data: URL for the crop."
+     },
+     {
+      "tool": "export",
+      "for": "joplin export <dir> --format raw --note <helper note> writes the cropped resource file to <dir>/resources/<id>.<ext>, an image file outside the notes."
+     },
+     {
+      "tool": "DELETE /notes/:id",
+      "for": "Removes the helper notes."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#2/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "config",
+      "for": "Reads api.token (config api.token -v / --export) so the outside assistant can authenticate."
+     },
+     {
+      "tool": "server",
+      "for": "server start runs the local REST API the assistant connects to."
+     },
+     {
+      "tool": "GET /notes",
+      "for": "Reads the user's notes (fields=id,title,body) for the assistant to work with."
+     },
+     {
+      "tool": "GET /search",
+      "for": "Finds notes by full-text query."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#2/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /notes",
+      "for": "Reads every note's id, title, body and parent_id (fields=id,title,body,parent_id). The assistant then splits the bodies into passages and ranks them by meaning against the user's question in its own code."
+     },
+     {
+      "tool": "GET /search",
+      "for": "Optionally narrows the candidate notes with full-text queries built from the question's words and synonyms."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": true
+   },
+   "v3.7.22#2/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /folders",
+      "for": "Reads the notebook tree (id, title) to find the id of the notebook the user chose."
+     },
+     {
+      "tool": "GET /tags",
+      "for": "Reads tag ids and titles to find the id of the tag the user chose."
+     },
+     {
+      "tool": "GET /folders/:id/notes",
+      "for": "Reads id, title and body (fields=id,title,body) of the notes in the chosen notebook. Sub-notebooks found through GET /folders children are read the same way. The assistant ranks passages by meaning within only these notes."
+     },
+     {
+      "tool": "GET /tags/:id/notes",
+      "for": "Reads id, title and body (fields=id,title,body) of every note carrying the chosen tag, which is the scope for the meaning-based passage matching."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": true
+   },
+   "v3.7.22#2/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool connects an outside AI assistant, lists its note tools, or runs a meaning-based search with a strict, normal or loose relevance level. GET /search is only full-text keyword search and has no relevance-level option.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#3/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No plugin API or meaning-based search is documented. No tool returns the passages across all notes closest in meaning to a given text. GET /search only matches keywords with the full-text index.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#3/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No plugin API or meaning-based search returns passages closest in meaning to another note. Only keyword search (GET /search, search_notes) exists.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#3/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No meaning-based search finds passages inside one note. No tool splits a note into passages or ranks them by meaning, and no plugin API is documented.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#3/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No meaning-based search exists to limit to one notebook or one tag. Keyword search has no notebook or tag scope for meaning, and no plugin API is documented.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#3/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No meaning-based search returns passages with a relevance score. The full-text search weight is a keyword-occurrence rank for whole notes, not a meaning score for passages, and no plugin API is documented.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#5/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool or setting connects to a user-configured AI provider or sends a conversation to it and returns its reply. No plugin API is documented.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#5/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No AI provider chat API is documented, so no tool gets provider replies while keeping the credentials hidden from plugins.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#5/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No AI chat API is documented, so no tool sets a creativity (temperature) parameter for AI replies.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#5/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No AI chat API is documented, so no tool sets a maximum reply length for AI provider replies.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#7/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No documented tool reads which note is currently selected in the desktop app. The REST API, the CLI and the app functions expose stored notes and settings, not the UI selection. activeFolderId is only the current notebook. No tool gives a link that opens a note from another app: note_markdown_tag yields ':/id', which only resolves inside Joplin. There is also no 'no note selected' error.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#9/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No plugin API and no ZIP extraction exist in the documents. The import command and the joplin_interop functions handle JEX (tar), RAW, Markdown and ENEX, but not unpacking a ZIP archive into a folder.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#9/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool or plugin capability extracts a ZIP archive into a folder. Import and export cover only JEX (tar), RAW, Markdown and ENEX.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#9/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No plugin mechanism and no ZIP-unpacking function exist in the documents.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#9/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No documented tool extracts a ZIP file's contents into a folder on the device.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#9/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No plugin API with built-in ZIP extraction is documented, so plugins cannot unpack archives through any given tool.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#12/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The terminal app has no publish or share command, so it cannot publish a note as a public web page or return its address. The only sharing function is joplin_crypto-adjacent joplin_sync.nextcloud_share_note, reachable only through the desktop app's remote debugging port and limited to Nextcloud targets, so it is not a command-line publish.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#12/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No command-line tool or documented function stops publishing (unshares) a note. The is_shared column is not documented as controlling a public page, and no unpublish call exists.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#12/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The CLI has no command to publish a note publicly or obtain its public URL, so scripts on a server cannot publish reports or status pages with the documented tools.",
+    "check": "",
+    "rejudged": false
+   }
+  },
+  "v1.4.10": {
+   "v1.0.180#5/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /folders",
+      "for": "reads the notebook ids so the note can be put in the chosen notebook"
+     },
+     {
+      "tool": "POST /notes",
+      "for": "creates the note from the page HTML (body_html, base_url, source_url, title, parent_id). Every image URL in it is fetched and stored as a resource, and the body links point to the saved attachments"
+     },
+     {
+      "tool": "GET /notes/:id/resources",
+      "for": "checks that the article's images were saved as attachments of the note"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.0.180#16/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "android.intent.action.SEND_MULTIPLE",
+      "for": "shares the gallery image Uris (EXTRA_STREAM) to ShareActivity, which creates one note in the selected notebook with every picture saved as an attachment"
+     },
+     {
+      "tool": "android.intent.action.SEND",
+      "for": "shares a single picture (EXTRA_STREAM) into a new note as an attachment"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.0.180#17/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "geoloc",
+      "for": "reads the note's latitude and longitude and prints the OpenStreetMap URL of where it was written"
+     },
+     {
+      "tool": "GET /notes/:id",
+      "for": "alternatively reads the latitude and longitude fields of the diary note"
+     },
+     {
+      "tool": "notes.geolocation_url",
+      "for": "builds the map URL from the latitude and longitude"
+     },
+     {
+      "tool": "effects.open_external",
+      "for": "opens the map URL in the default browser"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.0.180#17/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /search",
+      "for": "finds the note about the place and reads its id"
+     },
+     {
+      "tool": "geoloc",
+      "for": "reads the note's latitude and longitude and prints the map URL of where it was written"
+     },
+     {
+      "tool": "effects.open_external",
+      "for": "opens the map URL"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.0.180#17/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /search",
+      "for": "finds the meeting note and reads its id"
+     },
+     {
+      "tool": "GET /notes/:id",
+      "for": "reads the note's latitude and longitude"
+     },
+     {
+      "tool": "notes.geolocation_url",
+      "for": "builds the OpenStreetMap URL of where the note was created"
+     },
+     {
+      "tool": "geoloc",
+      "for": "alternatively prints the map URL for the note from the command line"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.0.180#18/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The CLI documents no sync command. The only sync trigger is the 'synchronize' command through joplin.commands.execute, which needs the desktop app running. Synchronising from the command line without the desktop app is not possible.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.0.180#18/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no command-line sync command. On a machine without a screen, the CLI can neither run a sync nor bring the notes into step with the sync target.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.0.180#18/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.plugins.register",
+      "for": "load a desktop plugin whose onStart sets up the schedule, for example a timer that fires at a regular interval"
+     },
+     {
+      "tool": "joplin.commands.execute",
+      "for": "run the 'synchronize' command on each tick, which syncs the notes with the configured sync target"
+     },
+     {
+      "tool": "--remote-debugging-port=<port> (Chrome DevTools Protocol)",
+      "for": "an alternative for an outside script or scheduled task: send Runtime.evaluate to the main window to trigger the synchronisation"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": true
+   },
+   "v1.0.180#18/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no command-line sync. The configured sync target (sync.target) can be read with config, but no command syncs the notes with it.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.0.180#18/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool upgrades the sync target. The documents have no sync or target-upgrade command in the CLI or the other APIs.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.0.180#20/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "Terminal CLI e2ee",
+      "for": "joplin e2ee enable -p <password> creates a master key, sets encryption.enabled and encrypts items for sync"
+     },
+     {
+      "tool": "Terminal CLI e2ee",
+      "for": "joplin e2ee status confirms that encryption is on"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.0.180#20/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "Terminal CLI e2ee",
+      "for": "joplin e2ee decrypt -p <password> decrypts all encrypted items (notes, folders, tags, resources) received through sync"
+     },
+     {
+      "tool": "Terminal CLI e2ee",
+      "for": "joplin e2ee decrypt <cipher text> prints the plaintext of a single encrypted string"
+     },
+     {
+      "tool": "Terminal CLI e2ee",
+      "for": "joplin e2ee decrypt-file <path> -o <dir> writes a decrypted copy of a single file"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#3/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /services/resourceEditWatcher openAndWatch",
+      "for": "opens the attachment in the OS default program and copies each saved change back into the resource file, updating size and updated_time"
+     },
+     {
+      "tool": "POST /services/resourceEditWatcher isWatched",
+      "for": "checks that the attachment is still being watched across sessions"
+     },
+     {
+      "tool": "GET /resources/:id",
+      "for": "reads updated_time and size to confirm the latest version was saved"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#4/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "android.intent.action.SEND_MULTIPLE",
+      "for": "sends EXTRA_STREAM (all the files), EXTRA_TEXT (body) and EXTRA_SUBJECT (title); this creates one note with all files attached in the selected notebook"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#7/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.plugins.register",
+      "for": "plugin placed in <profile>/plugins starts and runs onStart"
+     },
+     {
+      "tool": "joplin.plugins.registerContentScript",
+      "for": "registers a markdownItPlugin script"
+     },
+     {
+      "tool": "markdownItPlugin content script",
+      "for": "adds markdown-it rules for the new syntax, applied to every rendered note"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#7/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.plugins.register",
+      "for": "loads the plugin from the profile plugins folder"
+     },
+     {
+      "tool": "joplin.plugins.registerContentScript",
+      "for": "registers a markdownItPlugin for the other tool's Markdown flavour"
+     },
+     {
+      "tool": "markdownItPlugin content script",
+      "for": "parses the extra syntax in imported note bodies when they are rendered"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#8/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.plugins.register",
+      "for": "run the plugin script in the desktop app"
+     },
+     {
+      "tool": "plug-in BrowserWindow nodeIntegration: true (Node.js require, fs, child_process in the plug-in script)",
+      "for": "require Electron's clipboard module, or run a system clipboard command, to read the copied text, HTML or image"
+     },
+     {
+      "tool": "joplin.data.post",
+      "for": "create notes from what was read on the clipboard, or add images as resources"
+     },
+     {
+      "tool": "joplin.data.put",
+      "for": "insert the clipboard content into an existing note body"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": true
+   },
+   "v2.8.6#8/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.plugins.register",
+      "for": "run the plugin script in the desktop app"
+     },
+     {
+      "tool": "plug-in BrowserWindow nodeIntegration: true (Node.js require, fs, child_process in the plug-in script)",
+      "for": "list the formats the clipboard currently holds, through Electron's clipboard module or a system command"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": true
+   },
+   "v2.8.6#9/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.commands.execute",
+      "for": "runs exportPdf to export the note to PDF"
+     },
+     {
+      "tool": "joplin.commands.execute",
+      "for": "runs synchronize to start a sync"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#17/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.workspace.onNoteAlarmTrigger",
+      "for": "callback receives the noteId when a to-do's reminder fires"
+     },
+     {
+      "tool": "joplin.data.get",
+      "for": "reads the to-do's title, body and todo_due by noteId"
+     },
+     {
+      "tool": "plug-in BrowserWindow nodeIntegration: true (Node.js require, fs, child_process in the plug-in script)",
+      "for": "uses Node modules to send the reminder to the user's phone or chat service"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#19/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.plugins.register",
+      "for": "start the plugin that watches the attachment"
+     },
+     {
+      "tool": "joplin.settings.globalValue",
+      "for": "read 'resourceDir' or 'profileDir' to find the attachment file <id>.<ext>"
+     },
+     {
+      "tool": "plug-in BrowserWindow nodeIntegration: true (Node.js require, fs, child_process in the plug-in script)",
+      "for": "watch the attachment file with Node fs, which ResourceEditWatcher overwrites when the edited copy is saved back, then read its new content"
+     },
+     {
+      "tool": "GET /resources/:id/notes",
+      "for": "find the notes that reference the spreadsheet attachment (via joplin.data.get ['resources', id, 'notes'])"
+     },
+     {
+      "tool": "joplin.data.get",
+      "for": "read the related note's body"
+     },
+     {
+      "tool": "joplin.data.put",
+      "for": "write the updated figures into the related note's body"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#21/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.plugins.register",
+      "for": "load the import plugin"
+     },
+     {
+      "tool": "joplin.interop.registerImportModule",
+      "for": "add the old app's format to the Import menu; onExec receives the sourcePath the user picks"
+     },
+     {
+      "tool": "plug-in BrowserWindow nodeIntegration: true (Node.js require, fs, child_process in the plug-in script)",
+      "for": "read and parse the old app's files at sourcePath with Node fs"
+     },
+     {
+      "tool": "joplin.data.post",
+      "for": "create notebooks, notes, tags and attachments (files: [{path}]) from the parsed content"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": true
+   },
+   "v2.8.6#21/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.interop.registerExportModule",
+      "for": "add the publishing tool's format to the Export menu; onProcessItem receives every note and folder row of the exported notebook, and onProcessResource receives each attachment's file path; the module writes the output to destPath"
+     },
+     {
+      "tool": "plug-in BrowserWindow nodeIntegration: true (Node.js require, fs, child_process in the plug-in script)",
+      "for": "write the exported files in the publishing format"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#21/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.plugins.register",
+      "for": "load the import plugin"
+     },
+     {
+      "tool": "joplin.interop.registerImportModule",
+      "for": "register the niche format; onExec receives the sourcePath"
+     },
+     {
+      "tool": "plug-in BrowserWindow nodeIntegration: true (Node.js require, fs, child_process in the plug-in script)",
+      "for": "read and parse the niche-format files with Node fs"
+     },
+     {
+      "tool": "joplin.data.post",
+      "for": "create notes from the parsed data; the app indexes them for search by itself"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": true
+   },
+   "v2.8.6#22/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.views.dialogs.create",
+      "for": "create a dialog where the user enters the password or token"
+     },
+     {
+      "tool": "joplin.views.dialogs.setHtml",
+      "for": "show a form for the credential"
+     },
+     {
+      "tool": "joplin.views.dialogs.open",
+      "for": "read the entered credential from formData"
+     },
+     {
+      "tool": "effects.keychain_set",
+      "for": "store the credential in the OS keychain instead of plain text"
+     },
+     {
+      "tool": "effects.keychain_get",
+      "for": "read the credential back from the keychain when connecting to the service"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#24/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "plug-in BrowserWindow nodeIntegration: true (Node.js require, fs, child_process in the plug-in script)",
+      "for": "read the local reference files with Node fs"
+     },
+     {
+      "tool": "effects.read_text_file",
+      "for": "read UTF-8 text files"
+     },
+     {
+      "tool": "joplin.data.post",
+      "for": "create notes (or attachments via files) with the content read from the files"
+     },
+     {
+      "tool": "joplin.data.put",
+      "for": "update existing notes with the content read from the files"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#24/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No documented plugin interface exposes the app's bundled archiving (tar) tool. Plugins have no call to pack notes and attachments into an archive with it; only the export menu or the CLI jex export creates archives.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.0.14#7/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Only notes have a writable column for plugin data (notes.application_data, via PUT /notes). Folders, tags and resources expose no such column through PUT /folders, /tags or /resources, so plugin data cannot be stored on those items or synced with them.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.0.14#8/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool or app function renders PDF pages to images or counts a PDF's pages. Attachments can be read and created, but there is no PDF rasterisation.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.0.14#8/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool or app function turns pages of a PDF file into images. There is no PDF rendering or page-count capability in the documents.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.0.14#8/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /resources",
+      "for": "reads id, mime and filename of the attachments to find the PDF (mime application/pdf)"
+     },
+     {
+      "tool": "GET /resources/:id/file",
+      "for": "reads the raw bytes of the PDF attachment; the page count is then read in code from the PDF page tree (/Count of the /Pages root, or by counting /Type /Page objects)"
+     },
+     {
+      "tool": "plug-in BrowserWindow nodeIntegration: true (Node.js require, fs, child_process in the plug-in script)",
+      "for": "lets a plugin read a PDF file on disk (fs) and do the same page count in code"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.0.14#8/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool renders a PDF page as an image. The tools only return the raw PDF bytes. No PDF rasterizer or PDF-to-image call is documented, so the page images cannot be made.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.0.14#8/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool renders PDF pages as images. Without a rendered page image there is nothing to store with POST /resources or link into a note.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.0.14#9/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /notes",
+      "for": "creates a note whose body holds ![](https://...). The app fetches the http(s) image, stores it as a new resource and returns the body with :/<resourceId>"
+     },
+     {
+      "tool": "GET /notes/:id",
+      "for": "reads the body of the target note"
+     },
+     {
+      "tool": "PUT /notes/:id",
+      "for": "writes the target note's body with the ![](:/<resourceId>) link to the new attachment added"
+     },
+     {
+      "tool": "DELETE /notes/:id",
+      "for": "removes the temporary note made for the download (optional)"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.0.14#9/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool resizes an image to a size the user chooses. POST /resources only says JPEG/PNG 'may be resized', with no size argument. image_sizes in POST /notes only writes <img width height> attributes. No call returns or stores a smaller version on request.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.0.14#9/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /resources/:id/file",
+      "for": "reads the screenshot attachment's bytes and mime, which are turned into a data: URL in code"
+     },
+     {
+      "tool": "POST /notes",
+      "for": "sends image_data_url plus crop_rect {x,y,width,height}. On desktop the app crops the image and attaches the cropped image as a new resource to the returned note"
+     },
+     {
+      "tool": "GET /notes/:id/resources",
+      "for": "reads the id of the new cropped resource on that note"
+     },
+     {
+      "tool": "PUT /notes/:id",
+      "for": "replaces the original image link in the user's note body with ![](:/<croppedResourceId>)"
+     },
+     {
+      "tool": "DELETE /notes/:id",
+      "for": "removes the temporary note (optional)"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.0.14#9/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "plug-in BrowserWindow nodeIntegration: true (Node.js require, fs, child_process in the plug-in script)",
+      "for": "reads the image file from disk into a data: URL, and later writes the edited image bytes to an image file outside the notes"
+     },
+     {
+      "tool": "POST /notes",
+      "for": "sends image_data_url plus crop_rect so the app crops the image (the edit) and stores the result as a resource"
+     },
+     {
+      "tool": "GET /notes/:id/resources",
+      "for": "reads the id of the cropped resource"
+     },
+     {
+      "tool": "GET /resources/:id/file",
+      "for": "reads the cropped image bytes so they can be saved as a file"
+     },
+     {
+      "tool": "DELETE /notes/:id",
+      "for": "removes the temporary note and resource (optional; also DELETE /resources/:id)"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#2/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "config",
+      "for": "reads api.token (joplin config --export -v), which an outside assistant needs to call the Data REST API"
+     },
+     {
+      "tool": "joplin.settings.globalValue",
+      "for": "other way to read api.token from a plugin"
+     },
+     {
+      "tool": "GET /ping",
+      "for": "finds the port of the running Data REST API"
+     },
+     {
+      "tool": "GET /notes",
+      "for": "reads the titles and bodies of the user's notes for the outside assistant"
+     },
+     {
+      "tool": "GET /search",
+      "for": "lets the outside assistant run full-text searches over the notes"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#2/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool searches by meaning. GET /search is a full-text/keyword search. The tools offer no embeddings, semantic index or relevance levels (strict/normal/loose), so passages that match a question by meaning cannot be found.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#2/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Search by meaning is not available (only full-text GET /search). Notes can be limited to one notebook (GET /folders/:id/notes) or one tag (GET /tags/:id/notes), but no tool searches those notes by meaning.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#2/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool connects an outside AI assistant for meaning-based note search, and none takes a strict, normal or loose relevance level. GET /search and joplin.data.get(['search']) only run full-text keyword search.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#3/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No meaning-based (embedding or semantic) search across all notes is exposed to plugins. joplin.data.get(['search']) and GET /search do only full-text or title-pattern keyword search, and no tool returns passages ranked by closeness in meaning.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#3/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool finds passages closest in meaning to another note. The selected note can be read (joplin.workspace.selectedNote), but no semantic-similarity search is available; only keyword search exists.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#3/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool returns the passages within one note ranked by closeness in meaning to a given text. Search works on whole notes by keywords, with no passage-level semantic matching.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#3/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No meaning-based search exists to limit to one notebook or one tag. Notebook and tag note lists (GET /folders/:id/notes, GET /tags/:id/notes) can be read, but no semantic search is available to run over them.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#3/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No search tool returns a relevance score. GET /search and joplin.data.get(['search']) return only the requested note columns, with no score per passage.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#5/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "This release has no user-configured AI provider setting and no plugin API to send a conversation to it and get a reply. No joplin.* method or setting key covers AI chat.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#5/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No AI-provider chat API exists for plugins, so plugins cannot get replies through the app while credentials stay hidden. In this release joplin.settings.globalValue also returns secure settings in clear.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#5/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No plugin API sends a conversation to an AI provider, so no creativity (temperature) parameter can be set.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#5/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No plugin API sends a conversation to an AI provider, so no maximum reply length parameter can be set.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#7/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.plugins.register",
+      "for": "run the plugin in the desktop app"
+     },
+     {
+      "tool": "plug-in BrowserWindow nodeIntegration: true (Node.js require, fs, child_process in the plug-in script)",
+      "for": "start a local HTTP server that the task app's shortcut can query, and that serves the open-note link"
+     },
+     {
+      "tool": "joplin.workspace.selectedNote",
+      "for": "read the selected note's id and title; when it returns null, the server sends back an error"
+     },
+     {
+      "tool": "joplin.commands.execute",
+      "for": "run 'openNote' with the note id when the served link is visited, so the link opens the note"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": true
+   },
+   "v3.7.22#9/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.plugins.register",
+      "for": "Runs the plugin script that does the extraction."
+     },
+     {
+      "tool": "plug-in BrowserWindow nodeIntegration: true (Node.js require, fs, child_process in the plug-in script)",
+      "for": "Reads the exported ZIP file with fs, inflates each entry with Node's zlib (or runs an unzip command through child_process), and writes the files into a chosen folder on the device."
+     },
+     {
+      "tool": "joplin.data.post",
+      "for": "Optionally creates notes, notebooks and attachments in Joplin from the unpacked files."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#9/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.plugins.register",
+      "for": "Runs the plugin script."
+     },
+     {
+      "tool": "plug-in BrowserWindow nodeIntegration: true (Node.js require, fs, child_process in the plug-in script)",
+      "for": "Reads the backup ZIP and extracts its entries (zlib inflate or a child_process unzip) into a folder with fs."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#9/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.plugins.register",
+      "for": "Runs the plugin script."
+     },
+     {
+      "tool": "plug-in BrowserWindow nodeIntegration: true (Node.js require, fs, child_process in the plug-in script)",
+      "for": "Reads the downloaded template or theme ZIP and writes its extracted files into a folder, such as the profile's templates directory."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#9/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.plugins.register",
+      "for": "Runs the plugin script."
+     },
+     {
+      "tool": "plug-in BrowserWindow nodeIntegration: true (Node.js require, fs, child_process in the plug-in script)",
+      "for": "Reads the received ZIP file and writes each contained file into a chosen folder."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#9/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.plugins.register",
+      "for": "Runs the plugin script (desktop)."
+     },
+     {
+      "tool": "plug-in BrowserWindow nodeIntegration: true (Node.js require, fs, child_process in the plug-in script)",
+      "for": "Parses the ZIP and inflates its entries with Node's built-in zlib, then writes them with fs, so no separate unzip tool is needed."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#12/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No terminal CLI command, and no other documented tool, publishes a note as a public web page or returns its public address. The documented CLI commands contain no publish or share command, and setting notes.is_shared does not create a web page.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#12/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No documented command or endpoint stops publishing a note or removes its public web page. No publishing or share service is reachable through the tools.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#12/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No command-line publishing exists: no CLI command or API call makes a note publicly reachable on the web or returns its URL, so scripts cannot publish reports or status pages.",
+    "check": "",
+    "rejudged": false
+   }
+  },
+  "v2.8.6": {
+   "v1.0.180#5/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /notes",
+      "for": "Creates the note from the page HTML. You pass body_html (with base_url so relative links and images resolve), plus title, source_url and parent_id for the chosen notebook. Every image URL in the body is downloaded and stored as a resource, and the body is rewritten to point at those local :/<resourceId> links."
+     },
+     {
+      "tool": "GET /notes/:id/resources",
+      "for": "Optional check that the article's images were saved as attachments linked from the new note."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.0.180#16/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "android.intent.action.SEND_MULTIPLE",
+      "for": "Shares several gallery image Uris (EXTRA_STREAM) to ShareActivity. This creates a new note in the selected notebook with each picture copied in as an attachment. EXTRA_TEXT and EXTRA_SUBJECT can set the body and title."
+     },
+     {
+      "tool": "android.intent.action.SEND",
+      "for": "Shares a single picture Uri (EXTRA_STREAM), which becomes a new note with that attachment."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.0.180#17/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "geoloc",
+      "for": "Reads the note's latitude and longitude and prints an OpenStreetMap link to where it was written."
+     },
+     {
+      "tool": "openItem",
+      "for": "Opens that map URL through shell.openExternal, so the map is shown."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.0.180#17/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "geoloc",
+      "for": "Prints a map URL built from the place note's stored latitude and longitude."
+     },
+     {
+      "tool": "GET /notes/:id",
+      "for": "Alternative: reads the latitude and longitude fields directly, to build or check the map location."
+     },
+     {
+      "tool": "openItem",
+      "for": "Opens the map URL in the browser."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.0.180#17/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "geoloc",
+      "for": "Gives the map link for the coordinates where the meeting note was created."
+     },
+     {
+      "tool": "cat",
+      "for": "With -v, shows the note's latitude and longitude along with its content, to identify the site."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.0.180#18/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "sync",
+      "for": "Runs `joplin sync` from the terminal to synchronise all items with the configured sync target, printing progress."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.0.180#18/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "sync",
+      "for": "Runs `joplin sync` on the headless machine, reading and writing all synced tables against the sync target."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.0.180#18/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "sync",
+      "for": "Starts a sync with `joplin sync` from a script or scheduled task. Exit status and stdout show the result."
+     },
+     {
+      "tool": "batch",
+      "for": "Optional: runs sync together with other commands from a file in one scripted call."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.0.180#18/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "sync",
+      "for": "Run without --target, `joplin sync` uses the sync target already configured in the profile settings. --target <id> can pick one explicitly."
+     },
+     {
+      "tool": "config",
+      "for": "Reads sync.target to confirm which configured target will be used."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.0.180#18/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "sync",
+      "for": "Runs `joplin sync --upgrade` to migrate the sync target to the current format from the command line."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.0.180#20/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "e2ee (Joplin terminal app command line)",
+      "for": "`joplin e2ee enable -p <password>` creates a master key and turns on encryption (writes encryption.* settings and syncInfoCache master keys); `e2ee status` confirms 'Encryption is: Enabled'"
+     },
+     {
+      "tool": "sync (Terminal app command-line interface)",
+      "for": "Re-synchronises all items so the copies on the sync target are uploaded in encrypted form"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.0.180#20/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "e2ee (Joplin terminal app command line)",
+      "for": "`e2ee decrypt` (with the master password given by -p or on stdin) decrypts all synced items; `e2ee decrypt <string>` prints the plaintext of one encrypted text; `e2ee decrypt-file <path> -o <dir>` decrypts one encrypted resource file and prints the output path"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#3/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /services/resourceEditWatcher openAndWatch",
+      "for": "Opens the attachment in the OS default program and watches the copy. Each later save overwrites the resource blob and updates resources.size and updated_time"
+     },
+     {
+      "tool": "POST /services/resourceEditWatcher isWatched",
+      "for": "Checks that the attachment is still being watched across sessions"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#4/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "android.intent.action.SEND_MULTIPLE",
+      "for": "Sends all of the message's file Uris (EXTRA_STREAM) together with EXTRA_TEXT as the body and EXTRA_SUBJECT as the title. Creates one new note in the selected notebook with every file attached"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#7/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "plugin loading (pluginDir / plugins.devPluginPaths / --dev-plugins)",
+      "for": "Installs the plugin in <profile>/plugins"
+     },
+     {
+      "tool": "joplin.contentScripts.register / onMessage",
+      "for": "Registers a markdownItPlugin content script"
+     },
+     {
+      "tool": "markdownItPlugin content script",
+      "for": "Extends the app's MarkdownIt instance with the new syntax (diagrams, maths), so notes render properly in the viewer and in exports"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#7/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "plugin loading (pluginDir / plugins.devPluginPaths / --dev-plugins)",
+      "for": "Installs the plugin"
+     },
+     {
+      "tool": "joplin.contentScripts.register / onMessage",
+      "for": "Registers a markdownItPlugin content script"
+     },
+     {
+      "tool": "markdownItPlugin content script",
+      "for": "Adds markdown-it rules for the other tool's extra syntax, so imported notes render correctly"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#8/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.clipboard.*",
+      "for": "readText, readHtml and readImage get the copied text, HTML or image (as a data URL)"
+     },
+     {
+      "tool": "joplin.data.post",
+      "for": "Creates notes, or resources from the image, with the transformed content"
+     },
+     {
+      "tool": "joplin.data.put",
+      "for": "Updates an existing note's body with the pasted or transformed content"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#8/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.clipboard.*",
+      "for": "availableFormats() returns the MIME types the clipboard holds; the matching read* call then reads the content"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#9/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.commands.execute",
+      "for": "Runs the built-in 'exportPdf' command to export notes to PDF and the 'synchronize' command to start a sync"
+     },
+     {
+      "tool": "joplin.commands.register",
+      "for": "Optionally registers a single command that runs both steps"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#17/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.workspace event handlers",
+      "for": "onNoteAlarmTrigger(cb) receives {noteId} when a to-do's reminder goes off"
+     },
+     {
+      "tool": "joplin.data.get",
+      "for": "Reads the to-do's title, body and todo_due via ['notes', noteId]"
+     },
+     {
+      "tool": "plugin loading (pluginDir / plugins.devPluginPaths / --dev-plugins)",
+      "for": "Runs the plugin script with full Node require. The plugin uses this to forward the alert to a phone or chat service"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#19/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /services/resourceEditWatcher openAndWatch",
+      "for": "Opens the attached spreadsheet in the OS default program and watches it, so saving it there writes the new blob back to the attachment."
+     },
+     {
+      "tool": "joplin.workspace event handlers",
+      "for": "onResourceChange(cb) gives the plugin the {id} of the attachment that was edited through the resource edit watcher and saved back."
+     },
+     {
+      "tool": "joplin.data.get",
+      "for": "['resources', id, 'file'] reads the new spreadsheet bytes. ['resources', id, 'notes'] finds the notes that link that attachment, and ['notes', noteId] with fields body reads their current text."
+     },
+     {
+      "tool": "joplin.data.put",
+      "for": "['notes', noteId] with a new body writes the figures recomputed from the spreadsheet into the related note."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#21/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "plugin loading (pluginDir / plugins.devPluginPaths / --dev-plugins)",
+      "for": "Installs the plugin that understands the old app's format."
+     },
+     {
+      "tool": "joplin.interop.registerExportModule / registerImportModule",
+      "for": "registerImportModule adds the format to File > Import. When the user runs it, onExec receives the sourcePath."
+     },
+     {
+      "tool": "joplin.require",
+      "for": "fs-extra reads the old app's files at sourcePath so the plugin code can parse them."
+     },
+     {
+      "tool": "joplin.data.post",
+      "for": "Creates the folders, notes, tags and resources ('tags', id, 'notes' links tags to notes) from the parsed content."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#21/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "plugin loading (pluginDir / plugins.devPluginPaths / --dev-plugins)",
+      "for": "Installs the export plugin."
+     },
+     {
+      "tool": "joplin.interop.registerExportModule / registerImportModule",
+      "for": "registerExportModule adds the publishing format to File > Export. onProcessItem and onProcessResource receive every note, folder and attachment of the chosen notebook, and onClose writes the output to destPath."
+     },
+     {
+      "tool": "joplin.data.get",
+      "for": "Can also read ['folders', id, 'notes'] with fields title,body, and ['resources', id, 'file'], to build the export directly."
+     },
+     {
+      "tool": "joplin.require",
+      "for": "fs-extra writes the exported files in the publishing tool's format."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#21/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "plugin loading (pluginDir / plugins.devPluginPaths / --dev-plugins)",
+      "for": "Installs the importer plugin."
+     },
+     {
+      "tool": "joplin.interop.registerExportModule / registerImportModule",
+      "for": "registerImportModule with sources ['file'] and the niche format's fileExtensions. onExec receives the sourcePath."
+     },
+     {
+      "tool": "joplin.require",
+      "for": "fs-extra reads the specialised files for parsing."
+     },
+     {
+      "tool": "joplin.data.post",
+      "for": "['notes'] creates notes with the extracted title and body. The app then indexes them for search by itself."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#22/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.settings.registerSettings / registerSetting / registerSection",
+      "for": "Registers the password and token settings with secure: true, so they are stored in the keychain."
+     },
+     {
+      "tool": "joplin.settings.value / setValue / onChange",
+      "for": "Stores and reads the credential values in those secure settings."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#24/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.require",
+      "for": "fs-extra reads any local file the user can access."
+     },
+     {
+      "tool": "joplin.data.post",
+      "for": "['notes'] creates notes from the file content. ['resources'] with files [{path}] attaches the file."
+     },
+     {
+      "tool": "joplin.data.put",
+      "for": "['notes', id] updates existing notes with the file content."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#24/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No documented tool gives plugins the app's bundled archiving tool. joplin.require accepts only 'sqlite3' and 'fs-extra' and throws 'Module not found' for anything else, and no archive module is exposed anywhere else.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.0.14#7/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool lets plugins store their own data on notes, notebooks, attachments and tags so that it syncs with the items. Only notes have a writable application_data column. Folders, resources and tags have no such field, and there is no per-item plugin data API.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.0.14#8/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool renders PDF pages as images or reports a PDF's page count. The plugin API has no imaging or PDF rendering function, and joplin.require offers only sqlite3 and fs-extra.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.0.14#8/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool turns pages of a PDF file into image files or attachments. There is no PDF rendering in the API or plugin modules.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.0.14#8/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool parses a PDF or reports its page count. GET /resources/:id/file returns only the raw bytes, and there is no PDF or imaging API for plugins.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.0.14#8/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool renders PDF pages as images. Neither the Data API, the plugin API nor the CLI turns a PDF page into an image file.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.0.14#8/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool renders PDF pages as images, so no page image exists to store as a new attachment.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.0.14#9/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /notes",
+      "for": "Create a note whose body holds the image URL. Every http(s) image URL in the body is downloaded, stored as a new resource, and the body is rewritten to :/<resourceId>."
+     },
+     {
+      "tool": "GET /notes/:id/resources",
+      "for": "Read the id of the new image resource."
+     },
+     {
+      "tool": "GET /notes/:id",
+      "for": "Read the body of the user's target note."
+     },
+     {
+      "tool": "PUT /notes/:id",
+      "for": "Write the target note's body with a ![](:/<resourceId>) link, so the stored picture appears in that note."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.0.14#9/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /resources",
+      "for": "Lists all attachments with fields=id,title,mime,size,file_extension, so the assistant can pick the huge JPEG/PNG photos."
+     },
+     {
+      "tool": "GET /resources/:id/notes",
+      "for": "Finds the notes that link to each huge photo."
+     },
+     {
+      "tool": "GET /resources/:id/file",
+      "for": "Downloads the original photo bytes so they can be saved as a local file."
+     },
+     {
+      "tool": "joplin attach",
+      "for": "Attaches the saved file to the note. JPEG/PNG images larger than Resource.IMAGE_MAX_DIMENSION are resized first, so this creates a new, smaller attachment and appends a link to it in the note body."
+     },
+     {
+      "tool": "GET /notes/:id",
+      "for": "Reads the note body (fields=body) to find the old :/<id> link and the newly appended link."
+     },
+     {
+      "tool": "PUT /notes/:id",
+      "for": "Rewrites the body so the original image position points to the new smaller attachment, and removes the duplicate appended link. The CLI `set <note> body` command can do the same."
+     },
+     {
+      "tool": "DELETE /resources/:id",
+      "for": "Optionally deletes the original huge attachment once nothing links to it, so it no longer syncs."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": true
+   },
+   "v3.0.14#9/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /resources/:id/file",
+      "for": "Read the screenshot's bytes and mime type, then build a data: URL in code."
+     },
+     {
+      "tool": "POST /notes",
+      "for": "Pass image_data_url with crop_rect {x,y,width,height}. The image is cropped and attached as a new resource."
+     },
+     {
+      "tool": "GET /notes/:id/resources",
+      "for": "Read the id of the cropped resource."
+     },
+     {
+      "tool": "PUT /notes/:id",
+      "for": "Replace the original image link in the user's note body with :/<croppedResourceId>."
+     },
+     {
+      "tool": "DELETE /notes/:id",
+      "for": "Remove the helper note if it is not wanted."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.0.14#9/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.require",
+      "for": "Use fs-extra to read the local image file and later write the edited image file to disk."
+     },
+     {
+      "tool": "POST /notes",
+      "for": "Pass image_data_url (built from the file bytes) with crop_rect, which produces the cropped image as a resource. Cropping is the only edit the tools offer."
+     },
+     {
+      "tool": "GET /notes/:id/resources",
+      "for": "Read the id of the cropped resource."
+     },
+     {
+      "tool": "GET /resources/:id/file",
+      "for": "Read the edited image bytes so they can be written out as a file."
+     },
+     {
+      "tool": "DELETE /notes/:id",
+      "for": "Remove the helper note afterwards."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#2/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /auth",
+      "for": "Request access. The user accepts the request in the desktop app."
+     },
+     {
+      "tool": "GET /auth/check (auth_token)",
+      "for": "Read the API token once the user has accepted."
+     },
+     {
+      "tool": "GET /notes",
+      "for": "Read note titles and bodies with the token."
+     },
+     {
+      "tool": "GET /search",
+      "for": "Find notes by keyword."
+     },
+     {
+      "tool": "GET /folders",
+      "for": "Read the notebook structure."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#2/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /notes",
+      "for": "Reads every note's id, title, parent_id and body (fields=id,title,parent_id,body), paging until has_more is false. The assistant then picks the passages that match the question by meaning in its own processing."
+     },
+     {
+      "tool": "GET /search",
+      "for": "Optionally narrows the candidate notes with keyword queries before the meaning-based matching."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": true
+   },
+   "v3.7.22#2/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /folders",
+      "for": "Finds the id of the chosen notebook by title (as_tree=1 also shows its sub-notebooks)."
+     },
+     {
+      "tool": "GET /tags",
+      "for": "Finds the id of the chosen tag by title."
+     },
+     {
+      "tool": "GET /folders/:id/notes",
+      "for": "Reads the title and body of the notes in the chosen notebook (fields=id,title,body), paged. The assistant repeats this for sub-notebooks if they are included, then matches passages by meaning over only these notes."
+     },
+     {
+      "tool": "GET /tags/:id/notes",
+      "for": "Reads the title and body of the notes carrying the chosen tag (fields=id,title,body), paged, so the meaning-based matching covers only those notes."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": true
+   },
+   "v3.7.22#2/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool connects an outside AI assistant to a meaning-based note search, and none takes a strict, normal or loose relevance level. GET /search only matches keywords with Joplin's full-text search syntax, and no relevance setting exists in the documents.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#3/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The plugin API has no meaning-based (embedding or semantic) search. joplin.data.get(['search']) only does keyword full-text search and returns whole notes, not the passages closest in meaning to a given text.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#3/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No plugin tool finds passages closest in meaning to a given note. joplin.workspace.selectedNote can read the open note, but no semantic search or passage similarity is available to compare it with other notes.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#3/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No plugin tool does a meaning-based search for passages within one note. Only keyword search over whole notes is documented.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#3/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no meaning-based search to limit to a notebook or tag. GET /folders/:id/notes and GET /tags/:id/notes only list notes and do not rank passages by meaning.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#3/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool returns passages with a relevance score. GET /search returns items in relevance order but gives no score value, and it does no meaning-based passage search.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#5/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The plugin API has no call that sends a conversation to the user's configured AI provider and returns its reply, and no AI provider setting is documented.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#5/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No AI-provider chat tool exists. Plugins also do not have credential isolation: joplin.settings.globalValue exposes secure settings to plugins.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#5/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No AI-provider chat tool exists, so there is no parameter to set how creative the reply is (temperature).",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#5/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No AI-provider chat tool exists, so there is no parameter to set the maximum reply length.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#7/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "plugin loading (pluginDir / plugins.devPluginPaths / --dev-plugins)",
+      "for": "Loads the assistant's plugin script into the desktop app so it can query the current selection"
+     },
+     {
+      "tool": "joplin.plugins.register",
+      "for": "Runs the onStart code that answers the request"
+     },
+     {
+      "tool": "joplin.workspace.selectedNote / selectedFolder / selectedNoteIds",
+      "for": "selectedNote() returns the full note (id, title) when exactly one note is selected, or null otherwise; null gives the 'no note selected' error"
+     },
+     {
+      "tool": "joplin.require",
+      "for": "fs-extra writes the captured title and link (or the error) to a file the other app or the assistant reads back"
+     },
+     {
+      "tool": "openNote",
+      "for": "The returned link joplin://x-callback-url/openNote?id=<note id> opens the note in the desktop app"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#9/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "plugin loading (pluginDir / plugins.devPluginPaths / --dev-plugins)",
+      "for": "Runs the plugin in a window with full Node require (zlib for inflating ZIP entries)"
+     },
+     {
+      "tool": "joplin.require",
+      "for": "fs-extra reads the exported ZIP file and writes each extracted entry into the target folder"
+     },
+     {
+      "tool": "joplin.plugins.dataDir / installationDir",
+      "for": "Gives a plugin-owned destination folder for the extracted files"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#9/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "plugin loading (pluginDir / plugins.devPluginPaths / --dev-plugins)",
+      "for": "Runs the plugin with full Node require (zlib) to decode the backup archive"
+     },
+     {
+      "tool": "joplin.require",
+      "for": "fs-extra reads the backup ZIP and writes its entries into a folder"
+     },
+     {
+      "tool": "joplin.plugins.dataDir / installationDir",
+      "for": "Destination folder path for the extracted backup"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#9/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "plugin loading (pluginDir / plugins.devPluginPaths / --dev-plugins)",
+      "for": "Runs the plugin with full Node require (zlib) to inflate the template/theme archive"
+     },
+     {
+      "tool": "joplin.require",
+      "for": "fs-extra reads the downloaded ZIP and writes the unpacked files to a folder"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#9/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "plugin loading (pluginDir / plugins.devPluginPaths / --dev-plugins)",
+      "for": "Runs the plugin with full Node require (zlib) to decode the received ZIP"
+     },
+     {
+      "tool": "joplin.require",
+      "for": "fs-extra reads the ZIP file and writes each contained file into the chosen folder"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#9/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "plugin loading (pluginDir / plugins.devPluginPaths / --dev-plugins)",
+      "for": "Runs the plugin inside the desktop app with its own Node runtime (zlib), so no OS unzip tool is needed"
+     },
+     {
+      "tool": "joplin.require",
+      "for": "fs-extra reads the archive bytes and writes the extracted files to a folder on the device"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#12/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool publishes a note as a public web page or returns its public address. The terminal CLI has no publish/share command. The Data API only stores the local is_shared/share_id columns and does not create a share on a server or return a URL.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#12/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool stops publishing a note. Unsharing on the server side is not exposed by the CLI, the Data API or any documented command. Changing the local is_shared column does not remove the public page.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#12/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No command-line or API tool publishes notes to the web or returns a public URL, so scripts cannot make reports or status pages public.",
+    "check": "",
+    "rejudged": false
+   }
+  },
+  "v3.0.14": {
+   "v1.0.180#5/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /folders",
+      "for": "find the id of the chosen notebook (parent_id)"
+     },
+     {
+      "tool": "POST /notes",
+      "for": "create the note from the page HTML (body_html, base_url, source_url, title, parent_id, optional tags); image URLs in the HTML are downloaded, stored as attachments and their links rewritten to :/<resource id>"
+     },
+     {
+      "tool": "GET /notes/:id/resources",
+      "for": "confirm that the article's images were saved as attachments of the new note"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.0.180#16/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "Intent.ACTION_SEND_MULTIPLE",
+      "for": "share the gallery pictures (EXTRA_STREAM list of content:// URIs, optional EXTRA_TEXT and EXTRA_SUBJECT) to net.cozic.joplin/.MainActivity, which creates one new note with every picture attached as a resource"
+     },
+     {
+      "tool": "Intent.ACTION_SEND",
+      "for": "share a single picture (EXTRA_STREAM URI) so that it is attached to a new note"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.0.180#17/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /search",
+      "for": "find the diary note's id by its title or text"
+     },
+     {
+      "tool": "geoloc",
+      "for": "read the note's latitude and longitude and get the OpenStreetMap link of the spot where it was written"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.0.180#17/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /search",
+      "for": "find the note about the restaurant or shop"
+     },
+     {
+      "tool": "geoloc",
+      "for": "get the OpenStreetMap URL built from the note's stored latitude and longitude"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.0.180#17/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /search",
+      "for": "find the meeting note's id"
+     },
+     {
+      "tool": "GET /notes/:id",
+      "for": "read the note's latitude and longitude fields"
+     },
+     {
+      "tool": "geoloc",
+      "for": "get the map link of the place where the note was created"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.0.180#18/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "sync",
+      "for": "run 'joplin sync' from the terminal to synchronise all notes, notebooks, tags, attachments and revisions with the configured sync target"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.0.180#18/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "sync",
+      "for": "run 'joplin sync' on the headless machine to bring local data in step with the sync target"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.0.180#18/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "sync",
+      "for": "'joplin sync' is a plain command (exit code 1 on error), so a script or scheduled task can call it"
+     },
+     {
+      "tool": "batch",
+      "for": "optionally run sync together with other commands from a file in one script"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.0.180#18/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "config",
+      "for": "read the sync.target setting to check which sync target is configured"
+     },
+     {
+      "tool": "sync",
+      "for": "'joplin sync' without --target uses the sync target set in the sync.target setting"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.0.180#18/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "sync",
+      "for": "'joplin sync --upgrade' migrates the sync target to the current format"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.0.180#20/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "e2ee (joplin e2ee enable -p <password>)",
+      "for": "Creates a master key from the user's password and turns on end-to-end encryption, so items are encrypted before they reach the sync target."
+     },
+     {
+      "tool": "e2ee (joplin e2ee status)",
+      "for": "Reads 'Encryption is: Enabled' to confirm encryption is on."
+     },
+     {
+      "tool": "sync (joplin sync)",
+      "for": "Uploads the items to the sync target in their encrypted form."
+     },
+     {
+      "tool": "e2ee (joplin e2ee target-status <path>)",
+      "for": "For a local sync folder, counts the encrypted and plain items to confirm the stored notes are encrypted."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.0.180#20/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "sync (joplin sync)",
+      "for": "Downloads the encrypted notes and attachments to the new device."
+     },
+     {
+      "tool": "e2ee (joplin e2ee decrypt -p <password>)",
+      "for": "Decrypts all encrypted items (notes, notebooks, tags, attachments) on the device, with --retry-failed-items when needed."
+     },
+     {
+      "tool": "e2ee (joplin e2ee decrypt <string>)",
+      "for": "Decrypts a single encrypted piece of text and prints the plain text."
+     },
+     {
+      "tool": "e2ee (joplin e2ee decrypt-file <path> -o <dir>)",
+      "for": "Decrypts one encrypted attachment file into an output folder."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#3/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /services/resourceEditWatcher (action openAndWatch)",
+      "for": "Opens the attachment in the default OS program and watches the file, saving each later save back into the resource file and the resources row."
+     },
+     {
+      "tool": "POST /services/resourceEditWatcher (action isWatched)",
+      "for": "Checks that the attachment is still being watched across sessions."
+     },
+     {
+      "tool": "POST /services/resourceEditWatcher (action watch)",
+      "for": "Starts watching the attachment's edit file again without reopening it, if watching has stopped."
+     },
+     {
+      "tool": "GET /notes/:id/resources",
+      "for": "Finds the resource id of the attachment in the note."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#4/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "Intent.ACTION_SEND_MULTIPLE",
+      "for": "Sends all of the message's files (EXTRA_STREAM list), the text (EXTRA_TEXT) and the subject (EXTRA_SUBJECT/EXTRA_TITLE) to MainActivity in one step. Joplin creates one new note with that title and body and every file attached as a resource."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#7/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "loadAndRunPlugins",
+      "for": "Installs the plugin by placing it in <profile>/plugins (or plugins.devPluginPaths); it loads at the next start."
+     },
+     {
+      "tool": "joplin.plugins.register",
+      "for": "Starts the plugin and runs its onStart."
+     },
+     {
+      "tool": "joplin.contentScripts.register / onMessage",
+      "for": "Registers a markdownItPlugin content script that adds the syntax."
+     },
+     {
+      "tool": "markdownItPlugin content script",
+      "for": "Extends the app's markdown-it instance so notes using the diagram or maths syntax render properly in the viewer."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#7/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "loadAndRunPlugins",
+      "for": "Installs the plugin into <profile>/plugins."
+     },
+     {
+      "tool": "joplin.plugins.register",
+      "for": "Starts the plugin."
+     },
+     {
+      "tool": "joplin.contentScripts.register / onMessage",
+      "for": "Registers the markdownItPlugin content script."
+     },
+     {
+      "tool": "markdownItPlugin content script",
+      "for": "Adds markdown-it rules for the other tool's extra syntax, so imported notes render instead of showing raw markup."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#8/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.clipboard.*",
+      "for": "readText, readHtml and readImage read the copied text, HTML or image (as a PNG data URL)."
+     },
+     {
+      "tool": "joplin.data.post",
+      "for": "Creates a note with the clipboard content, for example body, body_html or image_data_url."
+     },
+     {
+      "tool": "joplin.data.put",
+      "for": "Writes the pasted or transformed content into an existing note's body."
+     },
+     {
+      "tool": "joplin.workspace.selectedNote / selectedNoteIds / selectedFolder",
+      "for": "Finds the note to paste into."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#8/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.clipboard.*",
+      "for": "availableFormats returns the MIME types the clipboard holds; readText, readHtml or readImage then reads the chosen format."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#9/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.commands.execute",
+      "for": "Runs 'exportPdf' to export the notes to PDF and 'synchronize' to start a sync."
+     },
+     {
+      "tool": "joplin.commands.register",
+      "for": "Registers a named command that does both in one step."
+     },
+     {
+      "tool": "joplin.workspace.selectedNote / selectedNoteIds / selectedFolder",
+      "for": "Gets the ids of the notes to export."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#17/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.workspace event handlers",
+      "for": "onNoteAlarmTrigger(cb) gives the noteId of the to-do whose reminder went off. The plugin's own code then forwards the alert to the phone or chat app; Joplin provides no tool for that delivery."
+     },
+     {
+      "tool": "joplin.data.get",
+      "for": "Reads the to-do's title, body and todo_due to build the forwarded alert."
+     },
+     {
+      "tool": "loadAndRunPlugins",
+      "for": "Installs the plugin that listens for the reminders."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#19/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.workspace event handlers",
+      "for": "onResourceChange(cb) gives the id of the attachment that was changed when the edited file is saved back."
+     },
+     {
+      "tool": "joplin.data.get",
+      "for": "['resources', id, 'notes'] finds the notes that link the spreadsheet; ['resources', id, 'file'] reads its new bytes; ['notes', id] with fields body reads the note to update."
+     },
+     {
+      "tool": "joplin.data.put",
+      "for": "['notes', id] writes the updated body with the new figures."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#21/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.interop.registerImportModule",
+      "for": "Registers the plugin's import format; onExec receives the source path and the destination notebook."
+     },
+     {
+      "tool": "joplin.require",
+      "for": "'fs-extra' reads the old app's files from the source path."
+     },
+     {
+      "tool": "joplin.data.post",
+      "for": "Creates notebooks (['folders']), notes (['notes'] with title, body, parent_id, tags) and attachments (['resources'] with files) from the parsed content."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#21/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.interop.registerExportModule",
+      "for": "Registers the publishing format; onProcessItem and onProcessResource receive the exported notebook's folders, notes (all columns), tags and attachment file paths."
+     },
+     {
+      "tool": "joplin.data.get",
+      "for": "['folders', id, 'notes'] with fields title, body reads the notebook's notes when extra lookups are needed."
+     },
+     {
+      "tool": "joplin.require",
+      "for": "'fs-extra' writes the output files at context.destPath."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#21/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.interop.registerImportModule",
+      "for": "Registers an importer for the specialised format; onExec gets the source path and the destination notebook."
+     },
+     {
+      "tool": "joplin.require",
+      "for": "'fs-extra' reads the specialised data files."
+     },
+     {
+      "tool": "joplin.data.post",
+      "for": "['notes'] creates notes with title and body from the parsed data, so the notes are indexed for search."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#22/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.settings.registerSettings / registerSetting / registerSection",
+      "for": "Registers the plugin's password and token settings with secure: true, which stores them in the OS keychain."
+     },
+     {
+      "tool": "joplin.settings.value / setValue / onChange",
+      "for": "Reads and writes the secure credential values the user enters."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#24/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.require",
+      "for": "'fs-extra' reads any local reference file the user can access."
+     },
+     {
+      "tool": "joplin.data.post",
+      "for": "['notes'] creates notes from the file content, or ['resources'] with files [{path}] attaches the files."
+     },
+     {
+      "tool": "joplin.data.put",
+      "for": "['notes', id] writes the file content into the body of an existing note."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#24/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.require",
+      "for": "'7zip-bin' returns path7za, the bundled archiver. The plugin window's own Node require runs that binary. 'fs-extra' writes the notes to a staging folder and reads the resulting archive."
+     },
+     {
+      "tool": "joplin.data.get",
+      "for": "['notes'] or ['folders', id, 'notes'] with fields title, body reads the notes; ['notes', id, 'resources'] lists their attachments."
+     },
+     {
+      "tool": "joplin.data.resourcePath",
+      "for": "Gives the on-disk path of each attachment file to include in the archive."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.0.14#7/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.data.userDataGet / userDataSet / userDataDelete",
+      "for": "Stores, reads and removes the plugin's data in the user_data column of notes, notebooks, attachments and tags. The item is saved with updated_time = now, so the data syncs with the item."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.0.14#8/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.imaging.*",
+      "for": "getPdfInfoFromResource gives the page count. createFromPdfResource renders the chosen pages of the attached PDF. toPngResource or toJpgResource saves each page as a new image attachment."
+     },
+     {
+      "tool": "joplin.data.get",
+      "for": "['notes', id, 'resources'] with fields id, mime finds the PDF attachment of the note; ['notes', id] reads its body."
+     },
+     {
+      "tool": "joplin.data.put",
+      "for": "['notes', id] adds ![page](:/<new resource id>) image links to the body so the preview shows in the note."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.0.14#8/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.plugins.register",
+      "for": "Starts the plug-in that does the PDF-to-image work."
+     },
+     {
+      "tool": "joplin.views.dialogs.*",
+      "for": "showOpenDialog returns the path of the PDF file the user picks on the computer."
+     },
+     {
+      "tool": "joplin.imaging.*",
+      "for": "getPdfInfoFromPath reads the PDF's page count. createFromPdfPath(path, {minPage, maxPage, scaleFactor}) renders the chosen pages as image handles. toPngResource or toJpgResource saves each page as a new image attachment, and toPngFile or toJpgFile writes image files. free releases the handles."
+     },
+     {
+      "tool": "joplin.data.get",
+      "for": "['notes', id] with fields body (or joplin.workspace.selectedNote) reads the note's current body, so the page-image links can be added to it."
+     },
+     {
+      "tool": "joplin.data.put",
+      "for": "['notes', id] writes the body with the page images' links (:/<resource id>) added. The PDF itself is never attached."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": true
+   },
+   "v3.0.14#8/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.plugins.register",
+      "for": "starts the plugin so it can make imaging calls"
+     },
+     {
+      "tool": "joplin.imaging.*",
+      "for": "getPdfInfoFromPath(path) or getPdfInfoFromResource(resourceId) reads {pageCount}, which bounds the minPage/maxPage passed to createFromPdfPath/createFromPdfResource"
+     },
+     {
+      "tool": "joplin.views.dialogs.*",
+      "for": "optionally asks the user which pages to use (open returns formData)"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.0.14#8/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.plugins.register",
+      "for": "starts the plugin"
+     },
+     {
+      "tool": "joplin.imaging.*",
+      "for": "createFromPdfPath or createFromPdfResource renders the chosen pages to image handles; toPngFile or toJpgFile writes each page as an image file at a chosen path; free releases the handles"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.0.14#8/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.plugins.register",
+      "for": "starts the plugin"
+     },
+     {
+      "tool": "joplin.imaging.*",
+      "for": "createFromPdfResource or createFromPdfPath renders the pages; toPngResource or toJpgResource saves each page as a new image attachment and returns its resource id"
+     },
+     {
+      "tool": "joplin.data.get",
+      "for": "reads the target note's body (['notes', id] with fields body)"
+     },
+     {
+      "tool": "joplin.data.put",
+      "for": "writes the note body with ![title](:/<resource id>) links appended, so the pages show as pictures"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.0.14#9/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.plugins.register",
+      "for": "starts the plugin"
+     },
+     {
+      "tool": "joplin.imaging.*",
+      "for": "createFromPath(URL) downloads and opens the image; toPngResource or toJpgResource stores it as a new attachment"
+     },
+     {
+      "tool": "joplin.data.get",
+      "for": "reads the note body"
+     },
+     {
+      "tool": "joplin.data.put",
+      "for": "adds the :/<resource id> image link to the note body"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.0.14#9/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.plugins.register",
+      "for": "starts the plugin"
+     },
+     {
+      "tool": "joplin.data.get",
+      "for": "lists the note's attachments (['notes', id, 'resources'] with fields mime, size) and reads the note body"
+     },
+     {
+      "tool": "joplin.imaging.*",
+      "for": "createFromResource opens each image; getSize reads its width and height; resize makes the smaller version; toJpgResource or toPngResource saves it as a new attachment"
+     },
+     {
+      "tool": "joplin.data.put",
+      "for": "rewrites the note body so its links point to the new smaller attachments"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.0.14#9/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.plugins.register",
+      "for": "starts the plugin"
+     },
+     {
+      "tool": "joplin.views.dialogs.*",
+      "for": "optionally asks for the crop rectangle"
+     },
+     {
+      "tool": "joplin.imaging.*",
+      "for": "createFromResource or createFromPath opens the image; getSize reads its dimensions; crop(handle, {x, y, width, height}) cuts it; toPngResource saves the cropped image as an attachment"
+     },
+     {
+      "tool": "joplin.data.get",
+      "for": "reads the note body"
+     },
+     {
+      "tool": "joplin.data.put",
+      "for": "replaces the image link in the note body with the cropped attachment's link"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.0.14#9/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.plugins.register",
+      "for": "starts the plugin"
+     },
+     {
+      "tool": "joplin.views.dialogs.*",
+      "for": "showOpenDialog lets the user pick the image file"
+     },
+     {
+      "tool": "joplin.imaging.*",
+      "for": "createFromPath opens the file; getSize, resize and crop edit it; toPngFile or toJpgFile writes the result as an image file"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#2/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /ping",
+      "for": "finds the port of the running Data API"
+     },
+     {
+      "tool": "POST /auth",
+      "for": "requests access; the app asks the user to grant it"
+     },
+     {
+      "tool": "GET /auth/check",
+      "for": "reads the API token once the user accepts, which the outside assistant then uses"
+     },
+     {
+      "tool": "GET /notes",
+      "for": "the outside assistant reads the notes' titles and bodies with the token"
+     },
+     {
+      "tool": "GET /search",
+      "for": "the outside assistant runs full-text searches over notes"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#2/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /notes",
+      "for": "With fields=id,title,body,parent_id and limit/page until has_more is false, reads the full text of every note. The assistant splits the bodies into passages and picks those that match the question by meaning in its own processing, at whatever strictness the user asks for."
+     },
+     {
+      "tool": "GET /notes/:id",
+      "for": "Re-reads a matching note's title and body by id to quote the passage."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": true
+   },
+   "v3.7.22#2/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /folders",
+      "for": "Reads notebook ids and titles (as_tree=1 for the hierarchy) to find the notebook the user chooses."
+     },
+     {
+      "tool": "GET /tags",
+      "for": "Reads tag ids and titles to find the tag the user chooses."
+     },
+     {
+      "tool": "GET /folders/:id/notes",
+      "for": "With fields=id,title,body and paging, reads the text of only the notes in that notebook. The assistant matches passages by meaning over just these notes."
+     },
+     {
+      "tool": "GET /tags/:id/notes",
+      "for": "With fields=id,title,body and paging, reads the text of only the notes carrying that tag, for the same scoped matching."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": true
+   },
+   "v3.7.22#2/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no meaning-based (semantic) search for an outside AI assistant, and no strict/normal/loose relevance level to choose. GET /search only runs full-text or title LIKE matching and takes no relevance or threshold parameter.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#3/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The plugin API has no meaning-based search across notes. joplin.data.get(['search']) is keyword full-text search only, and no embedding or semantic-similarity function is given.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#3/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No plugin tool finds passages similar in meaning to another note. joplin.workspace.selectedNote gives the open note, but no semantic-similarity search over other notes exists.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#3/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool finds the passages within one note that are closest in meaning to some text. Only whole-note keyword search exists, and nothing works at passage level by meaning.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#3/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No meaning-based search exists, so none can be limited to a notebook or tag. Notebook and tag scoping exists only for keyword search through the notebook: and tag: search syntax.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#3/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No search returns passages with a relevance score. GET /search and joplin.data.get(['search']) return only note fields, with no score value.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#5/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no plugin API for sending a conversation to the user's configured AI provider and getting its reply. No AI chat endpoint or command is documented.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#5/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No credential-hiding AI chat call exists. The only way to reach settings, joplin.settings.globalValue, exposes secure values in clear, which is the opposite of what the story wants.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#5/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No AI provider chat call exists, so there is no creativity (temperature) parameter to set.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#5/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No AI provider chat call exists, so there is no maximum reply length parameter to set.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#7/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.plugins.register",
+      "for": "Starts the plug-in that answers the task app's shortcut. The answer can be returned through a registered command, or put on the clipboard with joplin.clipboard.writeText."
+     },
+     {
+      "tool": "joplin.workspace.selectedNote / selectedNoteIds / selectedFolder",
+      "for": "selectedNote() returns the full note object of the note currently selected in the desktop app, including its id and title. It returns null when no note is selected, which is reported as the error."
+     },
+     {
+      "tool": "joplin.clipboard.*",
+      "for": "writeText puts the note title and the link joplin://x-callback-url/openNote?id=<note id> on the clipboard for the other app to read."
+     },
+     {
+      "tool": "openNote",
+      "for": "The joplin://x-callback-url/openNote?id=<note id> URL (desktop callback URL) is the link that opens the note when the task's link is followed."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#9/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.plugins.register",
+      "for": "Runs the desktop plug-in code."
+     },
+     {
+      "tool": "joplin.require",
+      "for": "'7zip-bin' gives path7za, the bundled 7za binary. 'fs-extra' creates the destination folder. The desktop plug-in also has Node's own require, so it can run 7za to extract the ZIP into the folder."
+     },
+     {
+      "tool": "joplin.plugins.dataDir / joplin.plugins.installationDir",
+      "for": "Gives a folder on the device to extract into."
+     },
+     {
+      "tool": "import",
+      "for": "Optionally brings the extracted files into Joplin, for example as md or enex."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#9/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.plugins.register",
+      "for": "Runs the desktop plug-in code."
+     },
+     {
+      "tool": "joplin.require",
+      "for": "'7zip-bin' gives path7za and 'fs-extra' gives file access. With Node's require the plug-in runs 7za to extract the backup ZIP into a folder."
+     },
+     {
+      "tool": "joplin.views.dialogs.*",
+      "for": "showOpenDialog lets the user pick the backup archive file."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#9/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.plugins.register",
+      "for": "Runs the desktop plug-in code."
+     },
+     {
+      "tool": "joplin.require",
+      "for": "'7zip-bin' gives path7za, used through Node's require to extract the template or theme ZIP. 'fs-extra' writes the folder."
+     },
+     {
+      "tool": "joplin.plugins.dataDir / joplin.plugins.installationDir",
+      "for": "Gives the destination folder for the unpacked bundle."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#9/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.plugins.register",
+      "for": "Runs the desktop plug-in code."
+     },
+     {
+      "tool": "joplin.require",
+      "for": "'7zip-bin' gives path7za and 'fs-extra' gives file access. The plug-in runs 7za to extract the ZIP's files into a folder."
+     },
+     {
+      "tool": "joplin.views.dialogs.*",
+      "for": "showOpenDialog picks the ZIP file."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#9/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "loadAndRunPlugins",
+      "for": "Loads the desktop plug-in. Its window has nodeIntegration, so the plug-in also has Node's own require for running a program."
+     },
+     {
+      "tool": "joplin.require",
+      "for": "'7zip-bin' gives {path7za}, the app's own bundled 7za binary, which the plug-in runs to extract the ZIP with no system unzip tool. 'fs-extra' creates the destination folder and reads or writes the extracted files."
+     },
+     {
+      "tool": "joplin.plugins.dataDir / installationDir",
+      "for": "Gives a folder of the plug-in's own where the archive can be unpacked."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": true
+   },
+   "v3.7.22#12/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The terminal app (and every other documented tool) has no command or endpoint that publishes a note as a public web page and returns its URL. Creating a Joplin Cloud share is not available; only the local share_id and is_shared columns can be written.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#12/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No CLI command or API stops publishing a note, that is, removes its share on the server. Editing share_id or is_shared locally does not unpublish the web page.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#12/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No command-line or scriptable tool publishes a note to the web or returns its public address.",
+    "check": "",
+    "rejudged": false
+   }
+  },
+  "v3.7.22": {
+   "v1.0.180#5/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /folders",
+      "for": "find the id of the chosen notebook (parent_id)"
+     },
+     {
+      "tool": "POST /notes",
+      "for": "create the note from body_html with base_url, title, source_url and parent_id; every image URL in the HTML is downloaded and stored as an attachment, and the body links to it as :/<resourceId>"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.0.180#16/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "android.intent.action.SEND_MULTIPLE",
+      "for": "share the gallery picture URIs as EXTRA_STREAM (with optional EXTRA_SUBJECT/EXTRA_TEXT) to net.cozic.joplin/.MainActivity, which creates a new note in the active notebook with the pictures attached"
+     },
+     {
+      "tool": "android.intent.action.SEND",
+      "for": "share a single picture as EXTRA_STREAM to create a new note with it attached"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.0.180#17/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "geoloc",
+      "for": "print the OpenStreetMap URL built from the diary note's stored latitude/longitude"
+     },
+     {
+      "tool": "GET /notes/:id",
+      "for": "alternatively read the note's latitude and longitude with fields=latitude,longitude to build or check the map location"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.0.180#17/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /search",
+      "for": "find the note about the restaurant or shop by its title or keywords"
+     },
+     {
+      "tool": "geoloc",
+      "for": "get the map URL from the note's stored latitude/longitude"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.0.180#17/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /search",
+      "for": "find the meeting note"
+     },
+     {
+      "tool": "GET /notes/:id",
+      "for": "read the note's latitude, longitude and altitude"
+     },
+     {
+      "tool": "geoloc",
+      "for": "get the map link for where the note was created"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.0.180#18/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "sync",
+      "for": "run 'joplin sync' to synchronise all synced tables with the configured sync target from the terminal"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.0.180#18/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "sync",
+      "for": "run 'joplin [--profile <dir>] sync' on the headless machine to synchronise its notes with the sync target"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.0.180#18/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "sync",
+      "for": "call 'joplin sync' from a script or scheduled task; progress lines are printed and the exit code is 1 on error"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.0.180#18/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "config",
+      "for": "read the setting sync.target to confirm which sync target is already set up"
+     },
+     {
+      "tool": "sync",
+      "for": "run 'joplin sync' without --target, so it uses the configured sync.target by default"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.0.180#18/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "sync",
+      "for": "run 'joplin sync --upgrade' to upgrade the sync target"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.0.180#20/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "e2ee (joplin CLI)",
+      "for": "'joplin e2ee enable -p <password>' creates a master key with the user's password and turns on encryption; 'joplin e2ee status' confirms it is on"
+     },
+     {
+      "tool": "sync (joplin CLI)",
+      "for": "'joplin sync' uploads the notes, notebooks, tags and attachments to the sync target in encrypted form"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.0.180#20/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "sync (joplin CLI)",
+      "for": "brings the encrypted items onto the new device"
+     },
+     {
+      "tool": "e2ee (joplin CLI)",
+      "for": "'e2ee decrypt -p <password>' decrypts all encrypted notes, notebooks, tags and attachments ('--retry-failed-items' retries failures); 'e2ee decrypt <string>' prints one encrypted text as plain text; 'e2ee decrypt-file <path> -o <dir>' writes one decrypted file; 'e2ee status' checks the result"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#3/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /services/resourceEditWatcher",
+      "for": "action 'openAndWatch' with the resourceId opens the attachment in the OS default program and writes every later save back into the attachment's file and row; 'isWatched' confirms it is still being watched across sessions; 'watch' can resume watching"
+     },
+     {
+      "tool": "GET /resources",
+      "for": "finds the attachment's id (title, filename, mime); GET /notes/:id/resources finds it from a note"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#4/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "android.intent.action.SEND_MULTIPLE",
+      "for": "sends the message's file URIs in EXTRA_STREAM, its text in EXTRA_TEXT and its subject in EXTRA_SUBJECT to net.cozic.joplin/.MainActivity; the app saves one new note in the active notebook with that title and body and all files attached, without further editing"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#7/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.plugins.register / dataDir / installationDir",
+      "for": "installs the plugin by placing it in <profile>/plugins, where it is loaded at start-up"
+     },
+     {
+      "tool": "contentScripts.register type markdownItPlugin",
+      "for": "adds the plugin's markdown-it rules for the custom syntax (diagrams, maths, etc.) to the app's renderer, so every viewed, exported or printed note shows it properly"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#7/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.plugins.register / dataDir / installationDir",
+      "for": "installs the plugin in <profile>/plugins"
+     },
+     {
+      "tool": "contentScripts.register type markdownItPlugin",
+      "for": "markdown-it rules that recognise the other tool's Markdown flavour, so imported notes render instead of showing raw markup"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#8/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.clipboard.readText",
+      "for": "readText, readHtml and readImage read what the user copied (text, HTML string, image data URL)"
+     },
+     {
+      "tool": "joplin.data.post",
+      "for": "creates a note from the transformed content (body or body_html, image_data_url for images)"
+     },
+     {
+      "tool": "joplin.data.put",
+      "for": "pastes the content into an existing note's body"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#8/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.clipboard.readText",
+      "for": "availableFormats() returns the MIME types the clipboard currently holds; the plugin then calls readText, readHtml or readImage accordingly"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#9/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.commands.execute / register",
+      "for": "execute('exportPdf') exports notes to PDF and execute('synchronize') starts a sync; register adds a single named command that does both"
+     },
+     {
+      "tool": "joplin.workspace.selectedNote / selectedFolder / selectedNoteIds / selectedNoteHash",
+      "for": "selectedNoteIds gives the notes to export"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#17/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "onNoteAlarmTrigger",
+      "for": "the plugin's handler is called with {noteId} when a to-do's reminder fires"
+     },
+     {
+      "tool": "joplin.data.get",
+      "for": "reads the to-do's title, body and todo_due from ['notes', noteId] to build the alert"
+     },
+     {
+      "tool": "joplin.require / Node access in the plugin window",
+      "for": "the plugin window has full Node, so the plugin can send the alert over the network to a phone or chat service"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#19/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /services/resourceEditWatcher",
+      "for": "opens the spreadsheet attachment in the OS default program (action openAndWatch) and saves edits back into the attachment"
+     },
+     {
+      "tool": "onResourceChange",
+      "for": "plugin callback gets the id of the attachment when its edited file is saved back"
+     },
+     {
+      "tool": "joplin.data.resourcePath",
+      "for": "path of the updated spreadsheet file so the plugin can read its figures"
+     },
+     {
+      "tool": "joplin.require (and deprecated joplin.plugins.require)",
+      "for": "fs-extra reads the spreadsheet file bytes so the plugin can parse the figures"
+     },
+     {
+      "tool": "joplin.data.get",
+      "for": "['resources', id, 'notes'] finds the notes linking the attachment; ['notes', id] with fields body reads their current body"
+     },
+     {
+      "tool": "joplin.data.put",
+      "for": "['notes', id] writes the updated body with the new figures"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#21/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.interop.registerImportModule",
+      "for": "adds the old app's format to the Import menu; onExec receives sourcePath and options"
+     },
+     {
+      "tool": "joplin.require (and deprecated joplin.plugins.require)",
+      "for": "fs-extra reads the source files in the foreign format"
+     },
+     {
+      "tool": "joplin.data.post",
+      "for": "creates the notebooks (['folders']), notes (['notes']), tags (['tags']) and attachments (['resources'] with files) parsed from the old notes"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#21/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.interop.registerExportModule",
+      "for": "adds the publishing format to the Export menu; onProcessItem receives each note, folder and tag of the exported notebook, onProcessResource receives the attachments, and onClose finishes the output"
+     },
+     {
+      "tool": "joplin.require (and deprecated joplin.plugins.require)",
+      "for": "fs-extra writes the files in the publishing tool's format to the export target path"
+     },
+     {
+      "tool": "joplin.data.get",
+      "for": "optional: ['folders', id, 'notes'] with fields title,body reads the notebook's notes directly"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#21/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.interop.registerImportModule",
+      "for": "adds the niche file format to the Import menu; onExec receives the source path"
+     },
+     {
+      "tool": "joplin.require (and deprecated joplin.plugins.require)",
+      "for": "fs-extra reads the specialised files"
+     },
+     {
+      "tool": "joplin.data.post",
+      "for": "creates notes (['notes'] with title and body) holding the information; the app then indexes them for search"
+     },
+     {
+      "tool": "GET /search",
+      "for": "optional check that the imported content can be found"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#22/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.settings.registerSettings / registerSection / registerSetting",
+      "for": "registers the plugin's password and token settings with secure: true, so they are stored in the OS keychain"
+     },
+     {
+      "tool": "joplin.settings.value / values / setValue / onChange",
+      "for": "stores and reads the plugin's own secure credential values"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#24/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.require (and deprecated joplin.plugins.require)",
+      "for": "fs-extra reads any local reference file directly"
+     },
+     {
+      "tool": "joplin.views.dialogs.*",
+      "for": "optional: showOpenDialog lets the user pick which files to read"
+     },
+     {
+      "tool": "joplin.data.post",
+      "for": "creates notes (['notes']) with the file content, or attachments (['resources'] with files)"
+     },
+     {
+      "tool": "joplin.data.put",
+      "for": "['notes', id] updates an existing note's body with the file content"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#24/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.require (and deprecated joplin.plugins.require)",
+      "for": "'7zip-bin' gives path7za, the path of the bundled archiver; fs-extra writes the note files to a staging folder; the plugin window's full Node (window.require) runs path7za"
+     },
+     {
+      "tool": "joplin.data.get",
+      "for": "reads the notes (['notes'] or ['folders', id, 'notes'] with fields title,body) and their attachments (['notes', id, 'resources'])"
+     },
+     {
+      "tool": "joplin.data.resourcePath",
+      "for": "paths of the attachment files to include in the archive"
+     },
+     {
+      "tool": "joplin.plugins.dataDir / installationDir",
+      "for": "a working directory for the staging files and the archive"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.0.14#7/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.data.userDataGet / userDataSet / userDataDelete",
+      "for": "stores, reads and removes plugin data in the user_data column of notes, folders, resources and tags; this column is synced with the item"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.0.14#8/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.imaging.createFrom* / getPdfInfo*",
+      "for": "getPdfInfoFromResource gives the attached PDF's page count; createFromPdfResource renders the chosen pages as image handles"
+     },
+     {
+      "tool": "joplin.imaging.getSize / resize / crop / free",
+      "for": "optionally resizes the page images to preview size, then frees the handles"
+     },
+     {
+      "tool": "joplin.imaging.toPngFile / toJpgFile / toPngResource / toJpgResource",
+      "for": "saves each page image as a new image attachment"
+     },
+     {
+      "tool": "joplin.data.get",
+      "for": "['resources', id, 'notes'] or ['notes', id] reads the note holding the PDF and its body"
+     },
+     {
+      "tool": "joplin.data.put",
+      "for": "['notes', id] inserts ![](:/<imageId>) links so the preview pages show in the note"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.0.14#8/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.views.dialogs.*",
+      "for": "optional: showOpenDialog lets the user pick the local PDF"
+     },
+     {
+      "tool": "joplin.imaging.createFrom* / getPdfInfo*",
+      "for": "getPdfInfoFromPath gives the page count; createFromPdfPath renders the chosen pages of the local PDF as images"
+     },
+     {
+      "tool": "joplin.imaging.toPngFile / toJpgFile / toPngResource / toJpgResource",
+      "for": "saves the page images as new attachments (not the whole PDF)"
+     },
+     {
+      "tool": "joplin.data.put",
+      "for": "['notes', id] inserts the image links into the note body"
+     },
+     {
+      "tool": "joplin.imaging.getSize / resize / crop / free",
+      "for": "frees the image handles"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.0.14#8/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.data.get",
+      "for": "finds PDF attachments and their ids (['resources'] with mime, or ['notes', id, 'resources'])"
+     },
+     {
+      "tool": "joplin.imaging.createFrom* / getPdfInfo*",
+      "for": "getPdfInfoFromResource(id) or getPdfInfoFromPath(path) reads pageCount; createFromPdfResource/createFromPdfPath with minPage/maxPage then renders every page or a chosen range"
+     },
+     {
+      "tool": "joplin.views.dialogs.*",
+      "for": "optionally shows the page count and lets the user pick the pages through a dialog form"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.0.14#8/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.imaging.createFrom* / getPdfInfo*",
+      "for": "createFromPdfPath or createFromPdfResource with minPage, maxPage and scaleFactor renders the pages as image handles; getPdfInfo* gives the page count"
+     },
+     {
+      "tool": "joplin.imaging.toPngFile / toJpgFile / toPngResource / toJpgResource",
+      "for": "toPngFile or toJpgFile writes each page handle to a local image file"
+     },
+     {
+      "tool": "joplin.imaging.getSize / resize / crop / free",
+      "for": "free releases the page handles"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.0.14#8/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.imaging.createFrom* / getPdfInfo*",
+      "for": "renders the PDF attachment's pages (createFromPdfResource) and gets the page count"
+     },
+     {
+      "tool": "joplin.imaging.toPngFile / toJpgFile / toPngResource / toJpgResource",
+      "for": "toPngResource or toJpgResource creates a new image attachment per page and returns its id"
+     },
+     {
+      "tool": "joplin.data.get",
+      "for": "reads the target note's body (['notes', id], fields body)"
+     },
+     {
+      "tool": "joplin.data.put",
+      "for": "writes the note body with ![](:/<resourceId>) links added, so the pages show in the note"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.0.14#9/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.imaging.createFrom* / getPdfInfo*",
+      "for": "createFromPath(url) downloads the web image into a handle"
+     },
+     {
+      "tool": "joplin.imaging.toPngFile / toJpgFile / toPngResource / toJpgResource",
+      "for": "toJpgResource or toPngResource saves it as a new attachment"
+     },
+     {
+      "tool": "joplin.data.get",
+      "for": "reads the note body"
+     },
+     {
+      "tool": "joplin.data.put",
+      "for": "adds the :/<resourceId> image link to the note body"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.0.14#9/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.data.get",
+      "for": "lists image attachments with their size and mime (['resources']) and the notes that use them (['resources', id, 'notes'] with body)"
+     },
+     {
+      "tool": "joplin.imaging.createFrom* / getPdfInfo*",
+      "for": "createFromResource(id) opens each image"
+     },
+     {
+      "tool": "joplin.imaging.getSize / resize / crop / free",
+      "for": "getSize reads the dimensions; resize makes the smaller version; free releases the handles"
+     },
+     {
+      "tool": "joplin.imaging.toPngFile / toJpgFile / toPngResource / toJpgResource",
+      "for": "toJpgResource or toPngResource saves the smaller image as a new attachment"
+     },
+     {
+      "tool": "joplin.data.put",
+      "for": "replaces the old resource id with the new one in each note body"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.0.14#9/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.imaging.createFrom* / getPdfInfo*",
+      "for": "createFromResource or createFromPath opens the screenshot"
+     },
+     {
+      "tool": "joplin.imaging.getSize / resize / crop / free",
+      "for": "getSize reads the dimensions; crop(h, {x, y, width, height}) keeps the chosen area"
+     },
+     {
+      "tool": "joplin.imaging.toPngFile / toJpgFile / toPngResource / toJpgResource",
+      "for": "toPngResource saves the cropped image as an attachment"
+     },
+     {
+      "tool": "joplin.data.get",
+      "for": "reads the note body"
+     },
+     {
+      "tool": "joplin.data.put",
+      "for": "puts the cropped image's link in the note body"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.0.14#9/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.views.dialogs.*",
+      "for": "showOpenDialog lets the user pick the local image file"
+     },
+     {
+      "tool": "joplin.imaging.createFrom* / getPdfInfo*",
+      "for": "createFromPath(path) opens the image file"
+     },
+     {
+      "tool": "joplin.imaging.getSize / resize / crop / free",
+      "for": "getSize, resize and crop edit the image"
+     },
+     {
+      "tool": "joplin.imaging.toPngFile / toJpgFile / toPngResource / toJpgResource",
+      "for": "toPngFile or toJpgFile writes the result to a local file"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#2/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "config",
+      "for": "joplin config sets mcp.enabled and the ai.tool.<id>.enabled settings; config -v --export reads api.token"
+     },
+     {
+      "tool": "server",
+      "for": "joplin server start runs the Data API and MCP endpoint"
+     },
+     {
+      "tool": "initialize",
+      "for": "starts the MCP session with the joplin-mcp server"
+     },
+     {
+      "tool": "tools/list",
+      "for": "lists the note tools offered and marks the disabled ones '(Disabled tool)'"
+     },
+     {
+      "tool": "tools/call search_notes",
+      "for": "lets the assistant search note text"
+     },
+     {
+      "tool": "tools/call read_note",
+      "for": "lets the assistant read note bodies"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#2/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "tools/call semantic_search_notes",
+      "for": "query returns note passages that match by meaning (chunk_text, note_id, title, score), at strict, normal or loose relevance"
+     },
+     {
+      "tool": "tools/call read_note",
+      "for": "optionally reads the full matching note"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#2/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "tools/call list_notebooks",
+      "for": "reads notebook ids and titles to pick the scope"
+     },
+     {
+      "tool": "tools/call list_tags",
+      "for": "reads tag ids and titles to pick the scope"
+     },
+     {
+      "tool": "tools/call semantic_search_notes",
+      "for": "searches with notebook_id or tag_id so only that notebook's or tag's notes are searched"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#2/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "tools/call semantic_search_notes",
+      "for": "runs the meaning-based search over notes with the relevance argument set to 'strict', 'normal' or 'loose' (optionally limited by notebook_id or tag_id); returns the matching passages (chunk_text) with their score"
+     },
+     {
+      "tool": "tools/list",
+      "for": "shows the assistant which note tools are offered and which are marked disabled"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#3/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.ai.search",
+      "for": "called with query {text} and scope {type:'all'}; returns the closest passages across all indexed notes as noteId, chunkIndex, chunkText and score"
+     },
+     {
+      "tool": "joplin.data.get",
+      "for": "reads the titles of the result notes, e.g. ['notes', noteId] with fields id,title"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#3/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.workspace.selectedNote",
+      "for": "reads the id of the note the user is reading"
+     },
+     {
+      "tool": "joplin.ai.search",
+      "for": "called with query {noteId: <that note>}; returns the closest passages (noteId, chunkText, score) from other notes"
+     },
+     {
+      "tool": "joplin.data.get",
+      "for": "reads the titles of the result notes"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#3/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.workspace.selectedNote",
+      "for": "gives the id of the long note (alternatively found with joplin.data.get ['search'])"
+     },
+     {
+      "tool": "joplin.ai.search",
+      "for": "called with query {text} and scope {type:'note', noteId}; returns that note's closest passages with chunkIndex, chunkText and score"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#3/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.data.get",
+      "for": "reads ['folders'] or ['tags'] to find the id of the chosen notebook or tag"
+     },
+     {
+      "tool": "joplin.ai.search",
+      "for": "called with scope {type:'folder', folderId} or {type:'tag', tagId}; returns the closest passages within that notebook or tag"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#3/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.ai.search",
+      "for": "each result includes a score (cosine similarity, 0-1); results can be sorted or filtered by score in code"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#5/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.ai.chat",
+      "for": "sends the messages array (system/user/assistant) to the user's configured AI provider and returns the reply {text}"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#5/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.ai.chat",
+      "for": "gets the reply from the user's provider; the provider credentials are used by the app and are not returned to the plugin"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#5/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.ai.chat",
+      "for": "the options.temperature value (0-1) sets how creative the reply is"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#5/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.ai.chat",
+      "for": "the options.maxTokens value limits how long the reply can be"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#7/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin:// x-callback-url handler (desktop) getCurrentNote",
+      "for": "Opened with x-success set to the task app's callback URL (an x-callback-url host or a known scheme such as things:, todoist: or omnifocus:). It sends the selected note's title and a joplin://x-callback-url/openNote?id=<noteId> link back to that app, or calls x-error with errorMessage when no note is selected."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#9/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.fs.archiveExtract",
+      "for": "Extracts the exported ZIP from sourcePath into a destination directory on the device and returns the extracted entries [{entryName, name}]."
+     },
+     {
+      "tool": "joplin.data.post",
+      "for": "Optionally creates notes, notebooks and resources from the extracted files, so the plugin can bring the contents into Joplin."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#9/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.fs.archiveExtract",
+      "for": "Extracts the backup ZIP into a chosen folder and returns the list of extracted entries."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#9/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.fs.archiveExtract",
+      "for": "Unpacks the template or theme bundle ZIP into a destination directory and returns the extracted entries."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#9/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.fs.archiveExtract",
+      "for": "Extracts the received ZIP's contents into a folder and returns each entry's entryName and name."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#9/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "joplin.fs.archiveExtract",
+      "for": "The plugin unpacks the ZIP itself through the app's API into a destination directory, so no external unzip tool is needed."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#12/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "Terminal app command-line interface (joplin CLI) publish",
+      "for": "joplin publish <note> -f sets notes.is_shared, creates the share on Joplin Server or Cloud, syncs and prints 'Published at URL: <url>'. The command is enabled only when sync.target is Joplin Server or Joplin Cloud."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#12/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "Terminal app command-line interface (joplin CLI) unpublish",
+      "for": "joplin unpublish <note> clears notes.is_shared, removes the share on the sync server and syncs, so the note is no longer public."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#12/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "Terminal app command-line interface (joplin CLI) publish",
+      "for": "In scripts, joplin publish <note> -f publishes without a confirmation prompt and prints the public URL."
+     },
+     {
+      "tool": "Terminal app command-line interface (joplin CLI) batch",
+      "for": "Optionally runs several publish commands in one scripted call."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   }
+  }
+ }
+}

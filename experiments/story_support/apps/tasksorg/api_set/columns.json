@@ -1,0 +1,1310 @@
+{
+ "version": "15.13",
+ "commit": "76c19e1b1b5441009ad1766e40b6cca712eac457",
+ "source": "experiments/release_coverage/apps/tasksorg/releases/15.13/exoapp/state_schema/15.13.md",
+ "tables": {
+  "tasks": {
+   "kind": "stored",
+   "desc": "One task: its title and notes, priority, due and start dates, completion and deletion times, recurrence, ring mode, time tracking, calendar event, parent task and manual position."
+  },
+  "alarms": {
+   "kind": "stored",
+   "desc": "One reminder of a task: its kind, its time or offset, and how often it repeats."
+  },
+  "tagdata": {
+   "kind": "stored",
+   "desc": "One tag: its name, colour, icon and position in the drawer."
+  },
+  "tags": {
+   "kind": "stored",
+   "desc": "One tag on one task: the task, the tag, and the tag's name copied for search."
+  },
+  "caldav_accounts": {
+   "kind": "stored",
+   "desc": "One account that holds lists: here the local account, its name and whether its drawer section is folded."
+  },
+  "caldav_lists": {
+   "kind": "stored",
+   "desc": "One list of tasks: its account, name, colour, icon and drawer position."
+  },
+  "caldav_tasks": {
+   "kind": "stored",
+   "desc": "One membership of a task in a list: the task, the list, the id the task has in the list, its parent's id there, and when it was moved out."
+  },
+  "places": {
+   "kind": "stored",
+   "desc": "One saved place: name, address, phone, web address, coordinates, colour, icon, drawer position and the radius of its geofence."
+  },
+  "geofences": {
+   "kind": "stored",
+   "desc": "One location reminder setting of a task: the task, the place, and whether to remind on arrival and on departure."
+  },
+  "filters": {
+   "kind": "stored",
+   "desc": "One custom filter: its title, the query it runs, the values it gives new tasks, its criteria, colour, icon and drawer position."
+  },
+  "notification": {
+   "kind": "stored",
+   "desc": "One reminder notification on screen: the task, when it was posted, the kind of reminder and the place for a location reminder."
+  },
+  "userActivity": {
+   "kind": "stored",
+   "desc": "One comment on a task: its text, an optional picture, the task and when it was written."
+  },
+  "attachment_file": {
+   "kind": "stored",
+   "desc": "One attached file: its uuid, file name and location."
+  },
+  "attachment": {
+   "kind": "stored",
+   "desc": "One file attached to one task: the task, the file, and the file's uuid."
+  },
+  "task_list_metadata": {
+   "kind": "stored",
+   "desc": "One manual (\"Astrid\") ordering of a tag list or of My Tasks / Today: whose order it is and the tree of tasks in it."
+  },
+  "app_settings": {
+   "kind": "stored",
+   "desc": "One setting the Android app keeps in its SharedPreferences file `org.tasks_preferences`: the key and its value."
+  },
+  "app_datastore": {
+   "kind": "stored",
+   "desc": "One setting the app keeps in its DataStore `TasksPreferences`: here the per-list sort settings."
+  },
+  "posted_notifications": {
+   "kind": "runtime",
+   "desc": "One notification the app has posted in this run: the task id it was posted under, in the order posted."
+  },
+  "completion_snackbar": {
+   "kind": "runtime",
+   "desc": "One task of the completion the list screen last offered to undo: the task and, for a recurring task, its due date before it advanced."
+  }
+ },
+ "items": [
+  {
+   "id": "tasks._id",
+   "table": "tasks",
+   "kind": "stored",
+   "name": "_id",
+   "desc": "row id, autoincrement"
+  },
+  {
+   "id": "tasks.title",
+   "table": "tasks",
+   "kind": "stored",
+   "name": "title",
+   "desc": "the title; NULL only for rows written outside these paths. The edit screen saves the localized \"(No title)\" when the task's title is blank, and the subtasks added there as typed (not when empty); quick add stores it trimmed after parsing, possibly ''; the API stores it trimmed and not empty …"
+  },
+  {
+   "id": "tasks.importance",
+   "table": "tasks",
+   "kind": "stored",
+   "name": "importance",
+   "desc": "priority: 0 high, 1 medium, 2 low, 3 none. A new task gets the `p_def_imp` setting when defaults apply (quick add, edit screen), 3 when created through the API without a priority. Ascending value is highest priority first; shown as the checkbox colour"
+  },
+  {
+   "id": "tasks.dueDate",
+   "table": "tasks",
+   "kind": "stored",
+   "name": "dueDate",
+   "desc": "the due date. A value with `dueDate % 60000 = 0` has no time (the app writes 12:00, or 00:00 when the API adds a recurrence to a task without due date); a value with time has second 1 and millisecond 0. 0 = no due date, sorts after dated tasks in due-date sort. Overdue when it is before now (with …"
+  },
+  {
+   "id": "tasks.hideUntil",
+   "table": "tasks",
+   "kind": "stored",
+   "name": "hideUntil",
+   "desc": "the start date; the task is hidden from lists (unless \"show hidden\") while it is after now. 0 = no start date. Relative-to-start reminders count from it as for `dueDate`. Geofence reminders do not fire before it"
+  },
+  {
+   "id": "tasks.created",
+   "table": "tasks",
+   "kind": "stored",
+   "name": "created",
+   "desc": "when the task was created; base of the manual order when `order` is NULL and of a random reminder that never fired"
+  },
+  {
+   "id": "tasks.modified",
+   "table": "tasks",
+   "kind": "stored",
+   "name": "modified",
+   "desc": "last significant change (tasks.C2); \"Recently modified\" lists and sorts by it; base of a random reminder of a recurring task"
+  },
+  {
+   "id": "tasks.completed",
+   "table": "tasks",
+   "kind": "stored",
+   "name": "completed",
+   "desc": "when the task was completed; 0 = not completed. Completed tasks are hidden unless \"show completed\" and are listed after active ones when `completed_tasks_at_bottom`"
+  },
+  {
+   "id": "tasks.deleted",
+   "table": "tasks",
+   "kind": "stored",
+   "name": "deleted",
+   "desc": "when the task was deleted, in whole seconds; a task with `deleted > 0` that belongs to a list is removed right after (tasks.C8), so a live row with it set is only one in no list"
+  },
+  {
+   "id": "tasks.notes",
+   "table": "tasks",
+   "kind": "stored",
+   "name": "notes",
+   "desc": "the description; markdown rendered when `markdown` is on; NULL or '' = none"
+  },
+  {
+   "id": "tasks.estimatedSeconds",
+   "table": "tasks",
+   "kind": "stored",
+   "name": "estimatedSeconds",
+   "desc": "estimated duration in seconds, 0 = none; length of the calendar event when > 0"
+  },
+  {
+   "id": "tasks.elapsedSeconds",
+   "table": "tasks",
+   "kind": "stored",
+   "name": "elapsedSeconds",
+   "desc": "time spent in seconds; the timer adds to it"
+  },
+  {
+   "id": "tasks.timerStart",
+   "table": "tasks",
+   "kind": "stored",
+   "name": "timerStart",
+   "desc": "when the running timer started; 0 = no timer running. Tasks with a running timer are listed by the timer filter and counted in the timer notification"
+  },
+  {
+   "id": "tasks.notificationFlags",
+   "table": "tasks",
+   "kind": "stored",
+   "name": "notificationFlags",
+   "desc": "ring mode of the task's reminders: 0 ring once, 16 ring five times, 8 ring nonstop (insistent). A new task gets `rmd_default_reminder_mode` when defaults apply"
+  },
+  {
+   "id": "tasks.lastNotified",
+   "table": "tasks",
+   "kind": "stored",
+   "name": "lastNotified",
+   "desc": "the last minute (its 59.999 s) in which a reminder of this task was posted; a reminder whose trigger is not after it fires again only through its repeat (alarms.C3)"
+  },
+  {
+   "id": "tasks.recurrence",
+   "table": "tasks",
+   "kind": "stored",
+   "name": "recurrence",
+   "desc": "the repeat rule, an RFC 5545 RRULE value without `RRULE:` in the app's part order (`FREQ`, `WKST`, `UNTIL`, `COUNT`, `INTERVAL`, `BYMONTH`, `BYWEEKNO`, `BYYEARDAY`, `BYMONTHDAY`, `BYDAY`, `BYHOUR`, `BYMINUTE`, `BYSECOND`, `BYSETPOS`, unknown parts kept); NULL or '' = not recurring"
+  },
+  {
+   "id": "tasks.repeat_from",
+   "table": "tasks",
+   "kind": "stored",
+   "name": "repeat_from",
+   "desc": "where the next occurrence counts from: 0 the due date, 1 the completion date; default 0. Only has effect when `recurrence` is set"
+  },
+  {
+   "id": "tasks.calendarUri",
+   "table": "tasks",
+   "kind": "stored",
+   "name": "calendarUri",
+   "desc": "URI of the device calendar event made for the task (`content://com.android.calendar/events/<id>`); NULL or '' = none. The app updates the event when the task is saved"
+  },
+  {
+   "id": "tasks.remoteId",
+   "table": "tasks",
+   "kind": "stored",
+   "name": "remoteId",
+   "desc": "a uuid naming the task; unique. Comments (`userActivity.target_id`) and the Astrid order (`task_list_metadata.task_ids`) refer to it"
+  },
+  {
+   "id": "tasks.collapsed",
+   "table": "tasks",
+   "kind": "stored",
+   "name": "collapsed",
+   "desc": "1 when the task's subtasks are folded in lists; default 0"
+  },
+  {
+   "id": "tasks.parent",
+   "table": "tasks",
+   "kind": "stored",
+   "name": "parent",
+   "desc": "`_id` of the parent task, 0 for a top-level task. For a list task it is derived from `caldav_tasks.cd_remote_parent` when the task moves (caldav_tasks.C2)"
+  },
+  {
+   "id": "tasks.order",
+   "table": "tasks",
+   "kind": "stored",
+   "name": "order",
+   "desc": "manual position among its siblings in the list, in seconds since 2001-01-01 UTC by default; NULL = the task's `(created - 978307200000) / 1000`. Smaller is higher. Used when the list is sorted manually. Reserved word in SQL"
+  },
+  {
+   "id": "alarms._id",
+   "table": "alarms",
+   "kind": "stored",
+   "name": "_id",
+   "desc": "row id"
+  },
+  {
+   "id": "alarms.task",
+   "table": "alarms",
+   "kind": "stored",
+   "name": "task",
+   "desc": "the task; links to tasksorg.tasks `_id`, deleted with it"
+  },
+  {
+   "id": "alarms.time",
+   "table": "alarms",
+   "kind": "stored",
+   "name": "time",
+   "desc": "Reserved word in SQL. For type 0 (date and time) and 4 (snooze): when it fires. For type 1 and 2: signed offset in ms from the start or due date (negative = before), and when that date has no time, from that day at `reminder_time_new`. For type 3 (random): the average period in ms; it fires once at …"
+  },
+  {
+   "id": "alarms.type",
+   "table": "alarms",
+   "kind": "stored",
+   "name": "type",
+   "desc": "0 date and time, 1 relative to start, 2 relative to due, 3 random, 4 snooze (added by snoozing)"
+  },
+  {
+   "id": "alarms.repeat",
+   "table": "alarms",
+   "kind": "stored",
+   "name": "repeat",
+   "desc": "how many more times it fires after the first, `interval` apart; 0 = once. Reserved word in some SQL dialects"
+  },
+  {
+   "id": "alarms.interval",
+   "table": "alarms",
+   "kind": "stored",
+   "name": "interval",
+   "desc": "ms between repeats; 0 = none. Reserved word in SQL"
+  },
+  {
+   "id": "tagdata._id",
+   "table": "tagdata",
+   "kind": "stored",
+   "name": "_id",
+   "desc": "row id"
+  },
+  {
+   "id": "tagdata.remoteId",
+   "table": "tagdata",
+   "kind": "stored",
+   "name": "remoteId",
+   "desc": "a uuid naming the tag; tasksorg.tags `tag_uid` and the setting `default_tags` refer to it"
+  },
+  {
+   "id": "tagdata.name",
+   "table": "tagdata",
+   "kind": "stored",
+   "name": "name",
+   "desc": "the tag name as typed, trimmed; listed sorted case-insensitively"
+  },
+  {
+   "id": "tagdata.color",
+   "table": "tagdata",
+   "kind": "stored",
+   "name": "color",
+   "desc": "ARGB colour, 0 = no colour"
+  },
+  {
+   "id": "tagdata.td_icon",
+   "table": "tagdata",
+   "kind": "stored",
+   "name": "td_icon",
+   "desc": "Material Symbols icon name; NULL = the default \"label\" icon"
+  },
+  {
+   "id": "tagdata.td_order",
+   "table": "tagdata",
+   "kind": "stored",
+   "name": "td_order",
+   "desc": "position in the drawer when it is customised, -1 = none (sorted by name)"
+  },
+  {
+   "id": "tagdata.normalized_name",
+   "table": "tagdata",
+   "kind": "stored",
+   "name": "normalized_name",
+   "desc": "`lower(trim(name))` (library `filters.normalize_tag_name`); the case-insensitive identity of the tag"
+  },
+  {
+   "id": "tags._id",
+   "table": "tags",
+   "kind": "stored",
+   "name": "_id",
+   "desc": "row id"
+  },
+  {
+   "id": "tags.task",
+   "table": "tags",
+   "kind": "stored",
+   "name": "task",
+   "desc": "the task; links to tasksorg.tasks `_id`, deleted with it"
+  },
+  {
+   "id": "tags.name",
+   "table": "tags",
+   "kind": "stored",
+   "name": "name",
+   "desc": "copy of the tag's `tagdata.name`; search and custom-filter criteria match on it"
+  },
+  {
+   "id": "tags.tag_uid",
+   "table": "tags",
+   "kind": "stored",
+   "name": "tag_uid",
+   "desc": "the tag; links to tasksorg.tagdata `remoteId`"
+  },
+  {
+   "id": "caldav_accounts.cda_id",
+   "table": "caldav_accounts",
+   "kind": "stored",
+   "name": "cda_id",
+   "desc": "row id"
+  },
+  {
+   "id": "caldav_accounts.cda_uuid",
+   "table": "caldav_accounts",
+   "kind": "stored",
+   "name": "cda_uuid",
+   "desc": "a uuid naming the account; `caldav_lists.cdl_account` refers to it"
+  },
+  {
+   "id": "caldav_accounts.cda_name",
+   "table": "caldav_accounts",
+   "kind": "stored",
+   "name": "cda_name",
+   "desc": "display name; '' for a new local account (shown as the app's local-lists label)"
+  },
+  {
+   "id": "caldav_accounts.cda_account_type",
+   "table": "caldav_accounts",
+   "kind": "stored",
+   "name": "cda_account_type",
+   "desc": "account kind; 2 = local (the only kind in scope)"
+  },
+  {
+   "id": "caldav_accounts.cda_collapsed",
+   "table": "caldav_accounts",
+   "kind": "stored",
+   "name": "cda_collapsed",
+   "desc": "1 when the account's section in the drawer is folded; default 0"
+  },
+  {
+   "id": "caldav_lists.cdl_id",
+   "table": "caldav_lists",
+   "kind": "stored",
+   "name": "cdl_id",
+   "desc": "row id"
+  },
+  {
+   "id": "caldav_lists.cdl_account",
+   "table": "caldav_lists",
+   "kind": "stored",
+   "name": "cdl_account",
+   "desc": "the account; links to tasksorg.caldav_accounts `cda_uuid`"
+  },
+  {
+   "id": "caldav_lists.cdl_uuid",
+   "table": "caldav_lists",
+   "kind": "stored",
+   "name": "cdl_uuid",
+   "desc": "a uuid naming the list; `caldav_tasks.cd_calendar`, filter codes `4:<uuid>` and the keys `filter_sort_list_<account>_<uuid>_*` refer to it"
+  },
+  {
+   "id": "caldav_lists.cdl_name",
+   "table": "caldav_lists",
+   "kind": "stored",
+   "name": "cdl_name",
+   "desc": "the list name, trimmed; lists are sorted by it case-insensitively"
+  },
+  {
+   "id": "caldav_lists.cdl_color",
+   "table": "caldav_lists",
+   "kind": "stored",
+   "name": "cdl_color",
+   "desc": "ARGB colour, 0 = none"
+  },
+  {
+   "id": "caldav_lists.cdl_icon",
+   "table": "caldav_lists",
+   "kind": "stored",
+   "name": "cdl_icon",
+   "desc": "Material Symbols icon name; NULL or '' = default"
+  },
+  {
+   "id": "caldav_lists.cdl_order",
+   "table": "caldav_lists",
+   "kind": "stored",
+   "name": "cdl_order",
+   "desc": "position in the drawer when customised, -1 = none (tagdata.C4)"
+  },
+  {
+   "id": "caldav_tasks.cd_id",
+   "table": "caldav_tasks",
+   "kind": "stored",
+   "name": "cd_id",
+   "desc": "row id"
+  },
+  {
+   "id": "caldav_tasks.cd_task",
+   "table": "caldav_tasks",
+   "kind": "stored",
+   "name": "cd_task",
+   "desc": "the task; links to tasksorg.tasks `_id`, deleted with it"
+  },
+  {
+   "id": "caldav_tasks.cd_calendar",
+   "table": "caldav_tasks",
+   "kind": "stored",
+   "name": "cd_calendar",
+   "desc": "the list; links to tasksorg.caldav_lists `cdl_uuid`"
+  },
+  {
+   "id": "caldav_tasks.cd_remote_id",
+   "table": "caldav_tasks",
+   "kind": "stored",
+   "name": "cd_remote_id",
+   "desc": "a uuid naming the task within the list; subtasks' `cd_remote_parent` refers to it"
+  },
+  {
+   "id": "caldav_tasks.cd_deleted",
+   "table": "caldav_tasks",
+   "kind": "stored",
+   "name": "cd_deleted",
+   "desc": "0 while the task is in this list; the time the task was moved to another list. Only the row with 0 counts as the task's list"
+  },
+  {
+   "id": "caldav_tasks.cd_remote_parent",
+   "table": "caldav_tasks",
+   "kind": "stored",
+   "name": "cd_remote_parent",
+   "desc": "`cd_remote_id` of the parent task's row in the same list; NULL or '' for a top-level task"
+  },
+  {
+   "id": "places.place_id",
+   "table": "places",
+   "kind": "stored",
+   "name": "place_id",
+   "desc": "row id; `notification.location` refers to it"
+  },
+  {
+   "id": "places.uid",
+   "table": "places",
+   "kind": "stored",
+   "name": "uid",
+   "desc": "a uuid naming the place; unique; geofences, filter codes `5:<uid>`, `default_location` refer to it"
+  },
+  {
+   "id": "places.name",
+   "table": "places",
+   "kind": "stored",
+   "name": "name",
+   "desc": "the name; NULL or coordinates text = shown as the address, else the coordinates"
+  },
+  {
+   "id": "places.address",
+   "table": "places",
+   "kind": "stored",
+   "name": "address",
+   "desc": "street address; NULL = none"
+  },
+  {
+   "id": "places.phone",
+   "table": "places",
+   "kind": "stored",
+   "name": "phone",
+   "desc": "phone number; NULL = none"
+  },
+  {
+   "id": "places.url",
+   "table": "places",
+   "kind": "stored",
+   "name": "url",
+   "desc": "web address; NULL = none"
+  },
+  {
+   "id": "places.latitude",
+   "table": "places",
+   "kind": "stored",
+   "name": "latitude",
+   "desc": "degrees, -90 to 90"
+  },
+  {
+   "id": "places.longitude",
+   "table": "places",
+   "kind": "stored",
+   "name": "longitude",
+   "desc": "degrees, -180 to 180"
+  },
+  {
+   "id": "places.place_color",
+   "table": "places",
+   "kind": "stored",
+   "name": "place_color",
+   "desc": "ARGB colour, 0 = none"
+  },
+  {
+   "id": "places.place_icon",
+   "table": "places",
+   "kind": "stored",
+   "name": "place_icon",
+   "desc": "Material Symbols icon name; NULL = default \"place\""
+  },
+  {
+   "id": "places.place_order",
+   "table": "places",
+   "kind": "stored",
+   "name": "place_order",
+   "desc": "drawer position, -1 = none (tagdata.C4)"
+  },
+  {
+   "id": "places.radius",
+   "table": "places",
+   "kind": "stored",
+   "name": "radius",
+   "desc": "geofence radius in metres; default 250"
+  },
+  {
+   "id": "geofences.geofence_id",
+   "table": "geofences",
+   "kind": "stored",
+   "name": "geofence_id",
+   "desc": "row id"
+  },
+  {
+   "id": "geofences.task",
+   "table": "geofences",
+   "kind": "stored",
+   "name": "task",
+   "desc": "the task; links to tasksorg.tasks `_id`, deleted with it"
+  },
+  {
+   "id": "geofences.place",
+   "table": "geofences",
+   "kind": "stored",
+   "name": "place",
+   "desc": "the place; links to tasksorg.places `uid`"
+  },
+  {
+   "id": "geofences.arrival",
+   "table": "geofences",
+   "kind": "stored",
+   "name": "arrival",
+   "desc": "1 = remind when arriving at the place"
+  },
+  {
+   "id": "geofences.departure",
+   "table": "geofences",
+   "kind": "stored",
+   "name": "departure",
+   "desc": "1 = remind when leaving it. With both 0 the task is only filed at the place (place filter)"
+  },
+  {
+   "id": "filters._id",
+   "table": "filters",
+   "kind": "stored",
+   "name": "_id",
+   "desc": "row id; filter codes `1:<_id>` and keys `filter_sort_custom_<_id>_*` refer to it"
+  },
+  {
+   "id": "filters.title",
+   "table": "filters",
+   "kind": "stored",
+   "name": "title",
+   "desc": "the name, trimmed"
+  },
+  {
+   "id": "filters.sql",
+   "table": "filters",
+   "kind": "stored",
+   "name": "sql",
+   "desc": "the query the filter runs, a `WHERE …` clause over tasksorg.tasks (joins allowed) with placeholders `NOW()`, `EOD()`, `EODY()`, `EODT()`, `EODTT()`, `EODW()`, `EODM()`, `NOON()`, `NOONY()`, `NOONT()`, `NOONTT()`, `NOONW()`, `NOONM()` replaced when it runs (library `filters.replace_perma_sql`); …"
+  },
+  {
+   "id": "filters.values",
+   "table": "filters",
+   "kind": "stored",
+   "name": "values",
+   "desc": "values given to tasks created while the filter is shown: for each value its key, then a type letter (`i` int, `l` long, `d` double, `s` string, `b` boolean) followed by the value, each of the two ended by a pipe character, and a pipe inside a key or a string written as `!PIPE!` (library …"
+  },
+  {
+   "id": "filters.criterion",
+   "table": "filters",
+   "kind": "stored",
+   "name": "criterion",
+   "desc": "the criteria the user built, serialized by the app; the filter editor reads it back"
+  },
+  {
+   "id": "filters.f_color",
+   "table": "filters",
+   "kind": "stored",
+   "name": "f_color",
+   "desc": "ARGB colour, 0 = none"
+  },
+  {
+   "id": "filters.f_icon",
+   "table": "filters",
+   "kind": "stored",
+   "name": "f_icon",
+   "desc": "icon name; NULL = default"
+  },
+  {
+   "id": "filters.f_order",
+   "table": "filters",
+   "kind": "stored",
+   "name": "f_order",
+   "desc": "drawer position, -1 = none (tagdata.C4)"
+  },
+  {
+   "id": "notification.uid",
+   "table": "notification",
+   "kind": "stored",
+   "name": "uid",
+   "desc": "row id"
+  },
+  {
+   "id": "notification.task",
+   "table": "notification",
+   "kind": "stored",
+   "name": "task",
+   "desc": "the task; links to tasksorg.tasks `_id`, deleted with it; unique"
+  },
+  {
+   "id": "notification.timestamp",
+   "table": "notification",
+   "kind": "stored",
+   "name": "timestamp",
+   "desc": "when it was posted; shown as its time; the \"Notifications\" filter lists tasks with a row. Reserved word in SQL"
+  },
+  {
+   "id": "notification.type",
+   "table": "notification",
+   "kind": "stored",
+   "name": "type",
+   "desc": "the kind of reminder that fired: an alarm type 0–4, or 5 arrival / 6 departure"
+  },
+  {
+   "id": "notification.location",
+   "table": "notification",
+   "kind": "stored",
+   "name": "location",
+   "desc": "`places.place_id` for type 5 or 6; NULL otherwise. Shown as \"Arrived at / Departed <place>\""
+  },
+  {
+   "id": "userActivity._id",
+   "table": "userActivity",
+   "kind": "stored",
+   "name": "_id",
+   "desc": "row id"
+  },
+  {
+   "id": "userActivity.message",
+   "table": "userActivity",
+   "kind": "stored",
+   "name": "message",
+   "desc": "the comment text; '' = none"
+  },
+  {
+   "id": "userActivity.picture",
+   "table": "userActivity",
+   "kind": "stored",
+   "name": "picture",
+   "desc": "URI of the picture file copied into the attachments directory (`custom_files_dir`); '' = none"
+  },
+  {
+   "id": "userActivity.target_id",
+   "table": "userActivity",
+   "kind": "stored",
+   "name": "target_id",
+   "desc": "the task; links to tasksorg.tasks `remoteId`"
+  },
+  {
+   "id": "userActivity.created_at",
+   "table": "userActivity",
+   "kind": "stored",
+   "name": "created_at",
+   "desc": "when it was written; comments are listed newest first"
+  },
+  {
+   "id": "attachment_file.file_id",
+   "table": "attachment_file",
+   "kind": "stored",
+   "name": "file_id",
+   "desc": "row id"
+  },
+  {
+   "id": "attachment_file.file_uuid",
+   "table": "attachment_file",
+   "kind": "stored",
+   "name": "file_uuid",
+   "desc": "a uuid naming the file"
+  },
+  {
+   "id": "attachment_file.filename",
+   "table": "attachment_file",
+   "kind": "stored",
+   "name": "filename",
+   "desc": "the file's display name"
+  },
+  {
+   "id": "attachment_file.uri",
+   "table": "attachment_file",
+   "kind": "stored",
+   "name": "uri",
+   "desc": "the file's URI (in the attachments directory, or a document the user picked)"
+  },
+  {
+   "id": "attachment.attachment_id",
+   "table": "attachment",
+   "kind": "stored",
+   "name": "attachment_id",
+   "desc": "row id"
+  },
+  {
+   "id": "attachment.task",
+   "table": "attachment",
+   "kind": "stored",
+   "name": "task",
+   "desc": "the task; links to tasksorg.tasks `_id`, deleted with it"
+  },
+  {
+   "id": "attachment.file",
+   "table": "attachment",
+   "kind": "stored",
+   "name": "file",
+   "desc": "the file; links to tasksorg.attachment_file `file_id`, deleted with it"
+  },
+  {
+   "id": "attachment.file_uuid",
+   "table": "attachment",
+   "kind": "stored",
+   "name": "file_uuid",
+   "desc": "copy of the file's `attachment_file.file_uuid`; the task's attachments are found by it"
+  },
+  {
+   "id": "task_list_metadata._id",
+   "table": "task_list_metadata",
+   "kind": "stored",
+   "name": "_id",
+   "desc": "row id"
+  },
+  {
+   "id": "task_list_metadata.tag_uuid",
+   "table": "task_list_metadata",
+   "kind": "stored",
+   "name": "tag_uuid",
+   "desc": "the tag (tagdata `remoteId`) for a tag list; '0' otherwise"
+  },
+  {
+   "id": "task_list_metadata.filter",
+   "table": "task_list_metadata",
+   "kind": "stored",
+   "name": "filter",
+   "desc": "'all' (My Tasks) or 'today' for those lists; '' otherwise. Reserved word in SQL"
+  },
+  {
+   "id": "task_list_metadata.task_ids",
+   "table": "task_list_metadata",
+   "kind": "stored",
+   "name": "task_ids",
+   "desc": "the order as a tree: `[\"-1\", <child>, …]` where a child is a task `remoteId` or `[<remoteId>, <child>, …]` for a task with children (library `astrid_tree.parse_tree`)"
+  },
+  {
+   "id": "app_settings.key",
+   "table": "app_settings",
+   "kind": "stored",
+   "name": "key",
+   "desc": "the preference key (Keys below). Reserved word in some SQL dialects"
+  },
+  {
+   "id": "app_settings.value",
+   "table": "app_settings",
+   "kind": "stored",
+   "name": "value",
+   "desc": "the stored value: JSON `true`/`false` for booleans, a number for int/long, a string for strings (numbers kept as strings are noted \"string int\"), an array of strings for string sets. A missing row reads as the key's default"
+  },
+  {
+   "id": "app_settings.google_tasks_add_to_top",
+   "table": "app_settings",
+   "kind": "setting",
+   "name": "google_tasks_add_to_top",
+   "desc": "new and moved tasks go first (else last) among their siblings in a list (caldav_tasks.C1) (values: boolean; default `true`)"
+  },
+  {
+   "id": "app_settings.p_def_imp",
+   "table": "app_settings",
+   "kind": "setting",
+   "name": "p_def_imp",
+   "desc": "importance of new tasks (tasks.C1) (values: string int 0–3; default `\"2\"`)"
+  },
+  {
+   "id": "app_settings.p_def_urg",
+   "table": "app_settings",
+   "kind": "setting",
+   "name": "p_def_urg",
+   "desc": "due date of new tasks, a date without time (library `dates.create_due_date`) (values: string int: 0 none, 1 today, 2 tomorrow, 3 day after tomorrow, 4 next week; default `\"0\"`)"
+  },
+  {
+   "id": "app_settings.p_def_hide",
+   "table": "app_settings",
+   "kind": "setting",
+   "name": "p_def_hide",
+   "desc": "start date of new tasks (library `dates.create_hide_until`) (values: string int: 0 none, 1 due date, 6 due time, 2 day before due, 3 week before due; default `\"0\"`)"
+  },
+  {
+   "id": "app_settings.default_recurrence",
+   "table": "app_settings",
+   "kind": "setting",
+   "name": "default_recurrence",
+   "desc": "repeat rule of new tasks; blank = none (values: string RRULE; default `none`)"
+  },
+  {
+   "id": "app_settings.default_recurrence_from",
+   "table": "app_settings",
+   "kind": "setting",
+   "name": "default_recurrence_from",
+   "desc": "`repeat_from` of new tasks with the default rule (values: string int 0 or 1; default `\"0\"`)"
+  },
+  {
+   "id": "app_settings.p_default_alarms",
+   "table": "app_settings",
+   "kind": "setting",
+   "name": "p_default_alarms",
+   "desc": "reminders given to new tasks (library `reminders.default_alarms_for_task`); also added in the edit screen when a due or start date is first set (values: array of JSON reminders (`{\"time\":…,\"type\":…,\"repeat\":…,\"interval\":…}`, default fields omitted); default `none` (reads as …"
+  },
+  {
+   "id": "app_settings.rmd_default_reminder_mode",
+   "table": "app_settings",
+   "kind": "setting",
+   "name": "rmd_default_reminder_mode",
+   "desc": "`notificationFlags` of new tasks (values: string int 0, 16 or 8; default `\"0\"`)"
+  },
+  {
+   "id": "app_settings.default_location",
+   "table": "app_settings",
+   "kind": "setting",
+   "name": "default_location",
+   "desc": "place of new tasks (values: string place `uid`; default `none`)"
+  },
+  {
+   "id": "app_settings.p_def_location_reminders",
+   "table": "app_settings",
+   "kind": "setting",
+   "name": "p_def_location_reminders",
+   "desc": "arrival/departure of the geofence of new tasks and of a place set in the edit screen (values: string int 0 none, 1 arrival, 2 departure, 3 both; default `\"0\"`)"
+  },
+  {
+   "id": "app_settings.p_location_update_interval",
+   "table": "app_settings",
+   "kind": "setting",
+   "name": "p_location_update_interval",
+   "desc": "background location update interval while geofences are active; 0 = off (values: string int minutes: 0, 15, 30, 60, 120; default `\"15\"`)"
+  },
+  {
+   "id": "app_settings.default_remote_list",
+   "table": "app_settings",
+   "kind": "setting",
+   "name": "default_remote_list",
+   "desc": "list of new tasks; when missing or gone the first list is used and written here (values: string `4:<caldav_lists.cdl_uuid>`; default `none`)"
+  },
+  {
+   "id": "app_settings.default_tags",
+   "table": "app_settings",
+   "kind": "setting",
+   "name": "default_tags",
+   "desc": "tags of new tasks (values: string, comma-separated tag `remoteId`s; default `none`)"
+  },
+  {
+   "id": "app_settings.default_calendar_id",
+   "table": "app_settings",
+   "kind": "setting",
+   "name": "default_calendar_id",
+   "desc": "when set (not \"-1\"/\"0\") new tasks with a due date get a calendar event there (values: string device calendar id; default `none`)"
+  },
+  {
+   "id": "app_settings.p_end_at_deadline",
+   "table": "app_settings",
+   "kind": "setting",
+   "name": "p_end_at_deadline",
+   "desc": "calendar events end at the due time (else start at it); length `estimatedSeconds` or 1 h (values: boolean; default `true`)"
+  },
+  {
+   "id": "app_settings.reminder_time_new_enabled",
+   "table": "app_settings",
+   "kind": "setting",
+   "name": "reminder_time_new_enabled",
+   "desc": "default reminders relative to a date without time are added; relative reminders on dates without time count from `reminder_time_new` (values: boolean; default `true`)"
+  },
+  {
+   "id": "app_settings.reminder_time_new",
+   "table": "app_settings",
+   "kind": "setting",
+   "name": "reminder_time_new",
+   "desc": "time of day used for reminders relative to a date without time (18:00) (values: int ms of day; default `64800000`)"
+  },
+  {
+   "id": "app_settings.enable_qhours",
+   "table": "app_settings",
+   "kind": "setting",
+   "name": "enable_qhours",
+   "desc": "quiet hours: no reminder fires between start and end; they fire at the end (values: boolean; default `false`)"
+  },
+  {
+   "id": "app_settings.notif_qstart_new",
+   "table": "app_settings",
+   "kind": "setting",
+   "name": "notif_qstart_new",
+   "desc": "quiet hours start (22:00) (values: int ms of day; default `79200000`)"
+  },
+  {
+   "id": "app_settings.notif_qend_new",
+   "table": "app_settings",
+   "kind": "setting",
+   "name": "notif_qend_new",
+   "desc": "quiet hours end (10:00) (values: int ms of day; default `36000000`)"
+  },
+  {
+   "id": "app_settings.notif_annoy",
+   "table": "app_settings",
+   "kind": "setting",
+   "name": "notif_annoy",
+   "desc": "notifications cannot be swiped away (before Android 14) (values: boolean; default `true`)"
+  },
+  {
+   "id": "app_settings.wearable_notifications",
+   "table": "app_settings",
+   "kind": "setting",
+   "name": "wearable_notifications",
+   "desc": "notifications also show on watches (before Android 14) (values: boolean; default `true`)"
+  },
+  {
+   "id": "app_settings.bundle_notifications",
+   "table": "app_settings",
+   "kind": "setting",
+   "name": "bundle_notifications",
+   "desc": "several notifications are grouped under a summary (values: boolean; default `true`)"
+  },
+  {
+   "id": "app_settings.voiceRemindersEnabled",
+   "table": "app_settings",
+   "kind": "setting",
+   "name": "voiceRemindersEnabled",
+   "desc": "reminder titles are spoken (values: boolean; default `false`)"
+  },
+  {
+   "id": "app_settings.notif_swipe_to_snooze_enabled",
+   "table": "app_settings",
+   "kind": "setting",
+   "name": "notif_swipe_to_snooze_enabled",
+   "desc": "swiping a notification away snoozes it (alarms.C2) instead of dismissing, except a location reminder's (values: boolean; default `false`)"
+  },
+  {
+   "id": "app_settings.notif_swipe_to_snooze_time_minutes",
+   "table": "app_settings",
+   "kind": "setting",
+   "name": "notif_swipe_to_snooze_time_minutes",
+   "desc": "snooze length for swipe-to-snooze (values: string int minutes; default `\"15\"`)"
+  },
+  {
+   "id": "app_settings.completion_ringtone",
+   "table": "app_settings",
+   "kind": "setting",
+   "name": "completion_ringtone",
+   "desc": "sound played when a task is completed (values: string sound URI; '' = silent; default `none` (built-in rising tone))"
+  },
+  {
+   "id": "app_settings.date_shortcut_morning",
+   "table": "app_settings",
+   "kind": "setting",
+   "name": "date_shortcut_morning",
+   "desc": "\"morning\" in date pickers and snooze choices (09:00) (values: int ms of day; default `32400000`)"
+  },
+  {
+   "id": "app_settings.date_shortcut_afternoon",
+   "table": "app_settings",
+   "kind": "setting",
+   "name": "date_shortcut_afternoon",
+   "desc": "\"afternoon\" (13:00) (values: int ms of day; default `46800000`)"
+  },
+  {
+   "id": "app_settings.date_shortcut_evening",
+   "table": "app_settings",
+   "kind": "setting",
+   "name": "date_shortcut_evening",
+   "desc": "\"evening\" (17:00) (values: int ms of day; default `61200000`)"
+  },
+  {
+   "id": "app_settings.date_shortcut_night",
+   "table": "app_settings",
+   "kind": "setting",
+   "name": "date_shortcut_night",
+   "desc": "\"night\" (20:00) (values: int ms of day; default `72000000`)"
+  },
+  {
+   "id": "app_settings.sort_mode",
+   "table": "app_settings",
+   "kind": "setting",
+   "name": "sort_mode",
+   "desc": "sort of task lists (all lists unless `per_list_sort`) (values: int: 0 auto, 1 alphabetical, 2 due, 3 importance, 4 modified, 5 created, 8 start, 9 list, 11 manual; default `2`)"
+  },
+  {
+   "id": "app_settings.group_mode",
+   "table": "app_settings",
+   "kind": "setting",
+   "name": "group_mode",
+   "desc": "grouping headers of task lists (values: int: -1 none, or a sort mode; default `2`)"
+  },
+  {
+   "id": "app_settings.completed_mode",
+   "table": "app_settings",
+   "kind": "setting",
+   "name": "completed_mode",
+   "desc": "sort of completed tasks (10 completion date) (values: int sort mode; default `10`)"
+  },
+  {
+   "id": "app_settings.subtask_mode",
+   "table": "app_settings",
+   "kind": "setting",
+   "name": "subtask_mode",
+   "desc": "sort of subtasks (11 manual) (values: int sort mode; default `11`)"
+  },
+  {
+   "id": "app_settings.sort_ascending",
+   "table": "app_settings",
+   "kind": "setting",
+   "name": "sort_ascending",
+   "desc": "ascending sort (values: boolean; default `true`)"
+  },
+  {
+   "id": "app_settings.group_ascending",
+   "table": "app_settings",
+   "kind": "setting",
+   "name": "group_ascending",
+   "desc": "ascending groups (values: boolean; default `true`)"
+  },
+  {
+   "id": "app_settings.completed_ascending",
+   "table": "app_settings",
+   "kind": "setting",
+   "name": "completed_ascending",
+   "desc": "ascending completed sort (values: boolean; default `false`)"
+  },
+  {
+   "id": "app_settings.subtask_ascending",
+   "table": "app_settings",
+   "kind": "setting",
+   "name": "subtask_ascending",
+   "desc": "ascending subtask sort (values: boolean; default `false`)"
+  },
+  {
+   "id": "app_settings.show_hidden_tasks",
+   "table": "app_settings",
+   "kind": "setting",
+   "name": "show_hidden_tasks",
+   "desc": "tasks with a future start date are shown (values: boolean; default `true`)"
+  },
+  {
+   "id": "app_settings.show_completed_tasks",
+   "table": "app_settings",
+   "kind": "setting",
+   "name": "show_completed_tasks",
+   "desc": "completed tasks are shown (values: boolean; default `true`)"
+  },
+  {
+   "id": "app_settings.show_completed_subtasks",
+   "table": "app_settings",
+   "kind": "setting",
+   "name": "show_completed_subtasks",
+   "desc": "completed subtasks are shown (values: boolean; default `true`)"
+  },
+  {
+   "id": "app_settings.completed_tasks_at_bottom",
+   "table": "app_settings",
+   "kind": "setting",
+   "name": "completed_tasks_at_bottom",
+   "desc": "completed tasks are listed after active ones (values: boolean; default `true`)"
+  },
+  {
+   "id": "app_settings.manual_sort",
+   "table": "app_settings",
+   "kind": "setting",
+   "name": "manual_sort",
+   "desc": "lists that support it are sorted by `order` (caldav_tasks.C4) (values: boolean; default `false`)"
+  },
+  {
+   "id": "app_settings.astrid_sort_enabled",
+   "table": "app_settings",
+   "kind": "setting",
+   "name": "astrid_sort_enabled",
+   "desc": "allows the Astrid manual order (task_list_metadata) (values: boolean; default `false`)"
+  },
+  {
+   "id": "app_settings.astrid_sort",
+   "table": "app_settings",
+   "kind": "setting",
+   "name": "astrid_sort",
+   "desc": "uses the Astrid manual order in tag lists, My Tasks and Today when allowed (values: boolean; default `false`)"
+  },
+  {
+   "id": "app_settings.per_list_sort",
+   "table": "app_settings",
+   "kind": "setting",
+   "name": "per_list_sort",
+   "desc": "sort settings are kept per list in tasksorg.app_datastore (values: boolean; default `false`)"
+  },
+  {
+   "id": "app_settings.open_last_viewed_list",
+   "table": "app_settings",
+   "kind": "setting",
+   "name": "open_last_viewed_list",
+   "desc": "at start the app opens `last_viewed_list`, else `default_list` (values: boolean; default `true`)"
+  },
+  {
+   "id": "app_settings.last_viewed_list",
+   "table": "app_settings",
+   "kind": "setting",
+   "name": "last_viewed_list",
+   "desc": "the list last opened (values: string filter code (`0:<0 my tasks, 1 today, 3 recently modified, 4 snoozed, 5 notifications>`, `1:<filters._id>`, `2:<tagdata.remoteId>`, `4:<caldav_lists.cdl_uuid>`, `5:<places.uid>`); default `none` (My Tasks))"
+  },
+  {
+   "id": "app_settings.default_list",
+   "table": "app_settings",
+   "kind": "setting",
+   "name": "default_list",
+   "desc": "the list opened at start when `open_last_viewed_list` is off (values: string filter code; default `none` (My Tasks))"
+  },
+  {
+   "id": "app_settings.badges_enabled",
+   "table": "app_settings",
+   "kind": "setting",
+   "name": "badges_enabled",
+   "desc": "the launcher icon shows a count (values: boolean; default `false`)"
+  },
+  {
+   "id": "app_settings.badge_list",
+   "table": "app_settings",
+   "kind": "setting",
+   "name": "badge_list",
+   "desc": "the list whose task count the badge shows (values: string filter code; default `none` (My Tasks))"
+  },
+  {
+   "id": "app_settings.drawer_filters_enabled",
+   "table": "app_settings",
+   "kind": "setting",
+   "name": "drawer_filters_enabled",
+   "desc": "custom filters are shown in the drawer (values: boolean; default `true`)"
+  },
+  {
+   "id": "app_settings.p_show_today_f",
+   "table": "app_settings",
+   "kind": "setting",
+   "name": "p_show_today_f",
+   "desc": "Today is shown in the drawer (values: boolean; default `true`)"
+  },
+  {
+   "id": "app_settings.p_show_recently_modified_f",
+   "table": "app_settings",
+   "kind": "setting",
+   "name": "p_show_recently_modified_f",
+   "desc": "Recently modified is shown in the drawer (values: boolean; default `true`)"
+  },
+  {
+   "id": "app_settings.drawer_tags_enabled",
+   "table": "app_settings",
+   "kind": "setting",
+   "name": "drawer_tags_enabled",
+   "desc": "tags are shown in the drawer (values: boolean; default `true`)"
+  },
+  {
+   "id": "app_settings.drawer_tags_hide_unused",
+   "table": "app_settings",
+   "kind": "setting",
+   "name": "drawer_tags_hide_unused",
+   "desc": "tags without active tasks are hidden from the drawer (values: boolean; default `false`)"
+  },
+  {
+   "id": "app_settings.drawer_places_enabled",
+   "table": "app_settings",
+   "kind": "setting",
+   "name": "drawer_places_enabled",
+   "desc": "places are shown in the drawer (values: boolean; default `true`)"
+  },
+  {
+   "id": "app_settings.drawer_places_hide_unused",
+   "table": "app_settings",
+   "kind": "setting",
+   "name": "drawer_places_hide_unused",
+   "desc": "places without active tasks are hidden from the drawer (values: boolean; default `false`)"
+  },
+  {
+   "id": "app_settings.custom_files_dir",
+   "table": "app_settings",
+   "kind": "setting",
+   "name": "custom_files_dir",
+   "desc": "where attachments and comment pictures are copied (values: string directory URI; default `none` (`<app external files>/attachments`))"
+  },
+  {
+   "id": "app_settings.back_button_saves_task",
+   "table": "app_settings",
+   "kind": "setting",
+   "name": "back_button_saves_task",
+   "desc": "the back button in the edit screen saves instead of asking to discard (values: boolean; default `false`)"
+  },
+  {
+   "id": "app_datastore.key",
+   "table": "app_datastore",
+   "kind": "stored",
+   "name": "key",
+   "desc": "the key (Keys below). Reserved word in some SQL dialects"
+  },
+  {
+   "id": "app_datastore.value",
+   "table": "app_datastore",
+   "kind": "stored",
+   "name": "value",
+   "desc": "JSON number for int keys, `true`/`false` for boolean keys. A missing row reads as the matching key in tasksorg.app_settings"
+  },
+  {
+   "id": "app_datastore.filter_sort_list_*_*_sort_mode",
+   "table": "app_datastore",
+   "kind": "setting",
+   "name": "filter_sort_list_*_*_sort_mode",
+   "desc": "that list's sort, group, completed or subtask sort when `per_list_sort` is on (values: int sort mode; default none)"
+  },
+  {
+   "id": "app_datastore.filter_sort_list_*_*_manual_sort",
+   "table": "app_datastore",
+   "kind": "setting",
+   "name": "filter_sort_list_*_*_manual_sort",
+   "desc": "that list's manual sort, Astrid sort, directions, completed-at-bottom and completed-subtasks settings when `per_list_sort` is on (values: boolean; default none)"
+  },
+  {
+   "id": "posted_notifications.position",
+   "table": "posted_notifications",
+   "kind": "runtime",
+   "name": "position",
+   "desc": "order of posting, oldest smallest"
+  },
+  {
+   "id": "posted_notifications.task",
+   "table": "posted_notifications",
+   "kind": "runtime",
+   "name": "task",
+   "desc": "task `_id` used as the Android notification id (the summary is not a row)"
+  },
+  {
+   "id": "completion_snackbar.task",
+   "table": "completion_snackbar",
+   "kind": "runtime",
+   "name": "task",
+   "desc": "the completed task's `_id`"
+  },
+  {
+   "id": "completion_snackbar.old_due_date",
+   "table": "completion_snackbar",
+   "kind": "runtime",
+   "name": "old_due_date",
+   "desc": "the due date before the repeat advanced it (for a single recurring task); 0 otherwise"
+  }
+ ]
+}

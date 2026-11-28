@@ -1,0 +1,94 @@
+{
+ "interfaces": [
+  {
+   "name": "ListenBrainz REST API v1",
+   "kind": "REST API",
+   "code": "app/listenbrainz/webserver/__init__.py",
+   "open_basis": "app/listenbrainz/webserver/__init__.py _register_blueprints(): api_bp, follow_api_bp, stats_api_bp, status_api_bp, feedback_api_bp, recommendation_feedback_api_bp, recommendations_cf_recording_api_bp, missing_musicbrainz_data_api_bp, playlist_api_bp mounted under API_PREFIX='/1'; served by uWSGI (app/docker/services/uwsgi/uwsgi.ini: module listenbrainz.server, socket 0.0.0.0:3031). Read endpoints need no credentials; write endpoints only need 'Authorization: Token <user token>' (validate_auth_header in app/listenbrainz/webserver/views/api_tools.py), a token every user can copy from /profile. CORS Access-Control-Allow-Origin '*' via @crossdomain (app/listenbrainz/webserver/decorators.py). The before_request GDPR redirect skips paths starting with '/1'.",
+   "how_to_call": "HTTP(S) to <API_URL>/1/... (config.py.sample API_URL='https://api.listenbrainz.org'; the same blueprints are also reachable on the website host, e.g. https://listenbrainz.org/1/...). JSON request/response bodies. Errors are JSON {\"code\": <HTTP status>, \"error\": \"<message>\"}. Rate limited by @ratelimit (app/listenbrainz/webserver/rate_limiter.py): per token 50 requests / per IP 30 requests per 10 s window by default (values from Redis), X-RateLimit-Remaining/-Limit/-Reset/-Reset-In response headers, 429 when exceeded.",
+   "hands_app_objects": false,
+   "hands_basis": "app/listenbrainz/webserver/views/api.py (and the other *_api.py views) return jsonify()'d dicts built for the API; no module or function object crosses the HTTP boundary.",
+   "note": "Not counted as open (and not listed): /admin (Flask-Admin, AuthMixin in app/listenbrainz/webserver/admin/__init__.py limits it to config ADMINS); /user/<name>/follow|unfollow|followers|following JSON routes (flask_login session cookie of the website, @login_required); /delete-user/<id> (only the MusicBrainz 'UserDeleter' account, row id 2007538); /api/auth/ token-approval page (a screen the user must complete); manage.py / msb_manage.py / spark_manage.py CLIs (operator tools needing the server's config and DB credentials); config.py is loaded with app.config.from_pyfile but only by the operator and is not handed app objects. The /1/user/<name>/feed/listens route has no @ratelimit and no @crossdomain."
+  },
+  {
+   "name": "Last.fm-compatible API 2.0",
+   "kind": "a protocol the app serves to other programs",
+   "code": "app/listenbrainz/webserver/views/api_compat.py",
+   "open_basis": "api_bp ('api_compat') route '/2.0/' methods GET,POST registered without prefix both in create_app() (_register_blueprints, app/listenbrainz/webserver/__init__.py) and in create_api_compat_app(); the compat app is served by uWSGI (app/docker/services/api_compat/uwsgi-api-compat.ini: module listenbrainz.api_compat, socket 0.0.0.0:3031) behind nginx server_name proxy.listenbrainz.org (app/docker/prod/nginx/nginx.conf). Token.is_valid_api_key() always returns True (app/listenbrainz/db/lastfm_token.py), so any api_key string is accepted; a session key is obtained after the user approves a token at /api/auth/.",
+   "how_to_call": "HTTP GET (query string) or POST (application/x-www-form-urlencoded) to http(s)://proxy.listenbrainz.org/2.0/ (or <site>/2.0/ on the main app) with 'method' = track.scrobble | track.updateNowPlaying | auth.getToken | auth.getSession | user.getInfo | auth.getSessionInfo (case-insensitive dispatch). Responses are Last.fm-style XML (<lfm status=\"ok\">) or, with format=json, a JSON translation. Errors are returned with HTTP 200 and body <lfm status=\"failed\"><error code=\"N\">message</error></lfm> or JSON {\"error\": N, \"message\": \"...\"} (InvalidAPIUsage.render_error in app/listenbrainz/webserver/errors.py). Rate limited per IP (@ratelimit).",
+   "hands_app_objects": false,
+   "hands_basis": "app/listenbrainz/webserver/views/api_compat.py builds XML strings with yattag and format_response(); only data leaves the process.",
+   "note": "Last.fm desktop/mobile scrobblers that allow a custom API root call this. Flow: auth.getToken -> user opens https://<site>/api/auth/?token=<token> while logged in and approves -> auth.getSession returns the session key 'sk' used by track.scrobble/updateNowPlaying. Code quirks documented per operation."
+  },
+  {
+   "name": "AudioScrobbler 1.2 submission protocol",
+   "kind": "a protocol the app serves to other programs",
+   "code": "app/listenbrainz/webserver/views/api_compat_deprecated.py",
+   "open_basis": "api_compat_old_bp routes '/', '/np_1.2', '/protocol_1.2' registered only in create_api_compat_app() (app/listenbrainz/webserver/__init__.py), served by app/docker/services/api_compat/uwsgi-api-compat.ini (module listenbrainz.api_compat) behind proxy.listenbrainz.org (app/docker/prod/nginx/nginx.conf); local dev: manage.py run_api_compat_server default port 8080. Authentication is md5(md5(<user's ListenBrainz token>) + t), i.e. the user's own token used as password.",
+   "how_to_call": "Handshake GET/POST http(s)://proxy.listenbrainz.org/?hs=true&u=<user>&t=<unix ts>&a=<md5 hex>; then POST form data to the returned URLs <LASTFM_PROXY_URL>/np_1.2 and <LASTFM_PROXY_URL>/protocol_1.2 with s=<session id>. Plain-text responses (OK / BADAUTH / BADSESSION / FAILED ...).",
+   "hands_app_objects": false,
+   "hands_basis": "app/listenbrainz/webserver/views/api_compat_deprecated.py returns plain text lines only.",
+   "note": "No @ratelimit on these routes. No freshness check on the handshake timestamp 't'."
+  },
+  {
+   "name": "ListenBrainz Socket.IO live server",
+   "kind": "a protocol the app serves to other programs",
+   "code": "app/listenbrainz/websockets/websockets.py",
+   "open_basis": "app/listenbrainz/websockets/websockets.py: SocketIO(app, cors_allowed_origins='*') with handlers @socketio.on('json'), 'change_playlist', 'joined' and no authentication of any kind; started by manage.py run_websockets (default host 0.0.0.0 port 8082; production app/docker/services/websockets/consul-template-websockets.conf runs it on -h 0.0.0.0 -p 3031); public URL is config WEBSOCKETS_SERVER_URL (config.py.sample 'http://localhost:8082'), handed to browsers in page props.",
+   "how_to_call": "Socket.IO client (Flask-SocketIO 4.3.2 / python-socketio, Engine.IO path /socket.io/, e.g. socket.io-client 2.x io.connect(WEBSOCKETS_SERVER_URL)); emit events 'json', 'joined', 'change_playlist'; listen for 'listen', 'playing_now', 'playlist_changed', 'joined'.",
+   "hands_app_objects": false,
+   "hands_basis": "app/listenbrainz/websockets/follow_server_dispatcher.py emits json.dumps() of listen data pulled from RabbitMQ; websockets.py re-emits client data.",
+   "note": "Anyone can subscribe to any user's live listens/playing-now without a token, and anyone can broadcast arbitrary 'playlist_changed' payloads to everyone viewing a playlist."
+  },
+  {
+   "name": "ListenBrainz Labs dataset API",
+   "kind": "REST API",
+   "code": "app/listenbrainz/labs_api/labs/main.py",
+   "open_basis": "app/listenbrainz/labs_api/labs/main.py register_query() of 7 Query classes on datasethoster.main.create_app(); served by uWSGI app/docker/services/labs_api/uwsgi-labs-api.ini (module listenbrainz.labs_api.labs.main, callable app, socket 0.0.0.0:3031); public at LISTENBRAINZ_LABS_API_URL='https://labs.api.listenbrainz.org' (config.py.sample). No authentication in the query classes.",
+   "how_to_call": "HTTP to https://labs.api.listenbrainz.org/<query slug>/json. As the app itself calls it (stats_api.py, playlist_api.py): POST with a JSON array of objects keyed by the query's input names and ?count=<n>. URL routing, GET form and HTML pages are provided by the external datasethoster package (pinned v-2021-02-10.0 in requirements.txt, not in this folder).",
+   "hands_app_objects": false,
+   "hands_basis": "Each Query.fetch() in app/listenbrainz/labs_api/labs/api/*.py returns a list of plain dicts.",
+   "note": "Reads the MusicBrainz database (MB_DATABASE_URI), the mapping schema (DB_CONNECT_MAPPING) and a Typesense index; no ListenBrainz per-user data. Exact URL/query-string handling is datasethoster's and could not be verified from this folder."
+  },
+  {
+   "name": "MessyBrainz REST API",
+   "kind": "REST API",
+   "code": "app/messybrainz/webserver/views/api.py",
+   "open_basis": "app/messybrainz/webserver/__init__.py create_app() registers api_bp at the root ('/submit', '/<uuid>', '/<uuid>/aka'); @ip_filter only enforces IP_WHITELIST when IP_FILTER_ON is true, and app/messybrainz/default_config.py sets IP_FILTER_ON = False; GET routes have no filter; CORS '*' via @crossdomain. Run with msb_manage.py runserver (default port 8080) or uWSGI (app/docker/messybrainz/prod/uwsgi).",
+   "how_to_call": "HTTP to the MessyBrainz host: POST /submit with a JSON array; GET /<recording msid>.",
+   "hands_app_objects": false,
+   "hands_basis": "app/messybrainz/webserver/views/api.py returns ujson.dumps() of dicts.",
+   "note": "ListenBrainz itself uses the messybrainz package in-process (app/listenbrainz/webserver/external/messybrainz.py), not this HTTP API. MessyBrainz stores no user ids."
+  },
+  {
+   "name": "manage.py command line",
+   "kind": "command-line API",
+   "code": "app/manage.py",
+   "open_basis": "app/manage.py defines a click.Group 'cli' with commands runserver, init_db, init_test_db, init_msb_db, init_influx; executed when run as a script (if __name__ == '__main__': cli()). Docker images run it (docker/docker-compose.yml web: 'python3 /code/listenbrainz/manage.py runserver -h 0.0.0.0 -p 80 -d').",
+   "how_to_call": "python3 manage.py <command> [options] from the code directory on a host that has listenbrainz/config.py (DB admin URI, Influx/Redis/RabbitMQ hosts).",
+   "hands_app_objects": false,
+   "hands_basis": "app/manage.py commands run fixed SQL scripts (admin/sql/*.sql) and Influx setup; they take only flags and do not load or hand app objects to caller code.",
+   "note": "Click 4.1 keeps underscores in command names (init_db, not init-db). Operator-level tool: whoever can run it with the server's config gets admin access to PostgreSQL and InfluxDB. runserver -d turns on the Werkzeug interactive debugger (use_debugger=True), which is a developer setting and not counted as a separate interface."
+  },
+  {
+   "name": "Follow list API",
+   "kind": "REST API",
+   "code": "app/listenbrainz/webserver/views/follow_api.py",
+   "open_basis": "app/listenbrainz/webserver/__init__.py _register_blueprints: app.register_blueprint(follow_api_bp, url_prefix=API_PREFIX+'/follow'); route '/save' methods POST, OPTIONS with @crossdomain(headers='Authorization, Content-Type') and @ratelimit; authorised by the caller's own user token via _validate_auth_header (api.py).",
+   "how_to_call": "POST {API_URL}/1/follow/save on the main webserver with header 'Authorization: Token <user token>' and a JSON body.",
+   "hands_app_objects": false,
+   "hands_basis": "app/listenbrainz/webserver/views/follow_api.py returns only a jsonify()'d dict {code, message, list_id}.",
+   "note": "Part of the same /1 API host as 'ListenBrainz API v1', listed separately because it is a separate blueprint and file. There is no API to read follow lists back; they are shown only on the /follow screen."
+  },
+  {
+   "name": "Follow server (Socket.IO live listens)",
+   "kind": "protocol the app serves to other programs",
+   "code": "app/listenbrainz/follow_server/follow_server.py",
+   "open_basis": "follow_server.py: CORS(app) for every origin, SocketIO(app) with handler @socketio.on('json') and no authentication; run_follow_server binds host '0.0.0.0', port 8081 (manage.py run_follow_server). follow_server/dispatcher.py pushes every new unique listen and playing-now listen to a Socket.IO room named after the listener's user name.",
+   "how_to_call": "Socket.IO client (Flask-SocketIO 3.3.1 server, default path /socket.io/) connecting to config WEBSOCKETS_SERVER_URL (sample: http://localhost:8081); emit event 'json' with {\"user\": <any>, \"follow\": [<user names>]}; then listen for server events 'listen' and 'playing_now'.",
+   "hands_app_objects": false,
+   "hands_basis": "app/listenbrainz/follow_server/dispatcher.py send_listens emits json.dumps(listen) strings, i.e. data only.",
+   "note": "Anyone can subscribe to any user's live listens; no token or login is checked."
+  }
+ ]
+}

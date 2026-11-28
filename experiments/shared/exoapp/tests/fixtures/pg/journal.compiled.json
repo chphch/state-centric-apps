@@ -1,0 +1,26 @@
+{"format": "exoapp-compiled/2", "me_type": "text",
+ "rules": {
+  "entries.A1": {"read": {"visible": "owner_id = me() AND deleted_at IS NULL", "hidden": []}},
+  "entries.A2": {"write": {"insert": {"rows": "true", "columns": ["id", "title", "pinned"]},
+                           "update": {"rows": "true", "columns": ["title", "pinned"]}}},
+  "entries.A3": {"write": {"delete": {"rows": "OLD.pinned = 0"}}},
+  "entries.T1": {"trigger": [{"timing": "commit",
+     "units": [{"table": "journal.entries", "events": ["insert", "update"], "key": "NEW.id"},
+               {"table": "journal.lines", "events": ["insert", "update", "delete"],
+                "key": "coalesce(NEW.entry_id, OLD.entry_id)"}],
+     "body": "UPDATE journal.entries e SET line_count = (SELECT count(*) FROM journal.lines l WHERE l.entry_id = e.id), total = (SELECT coalesce(sum(l.amount), 0) FROM journal.lines l WHERE l.entry_id = e.id) WHERE e.id = exoapp_unit;"}]},
+  "entries.T2": {"trigger": [{"timing": "after", "events": ["update"], "of": ["deleted_at"],
+                              "when": "OLD.deleted_at IS NULL AND NEW.deleted_at IS NOT NULL",
+                              "body": "DELETE FROM journal.lines WHERE entry_id = NEW.id;"}]},
+  "entries.S1": {"constraint": {"violations": "SELECT id AS ident FROM journal.entries WHERE total > 100"}},
+  "lines.A1": {"read": {"visible": "EXISTS (SELECT 1 FROM journal.entries e WHERE e.id = lines.entry_id AND e.owner_id = me())", "hidden": []}},
+  "lines.A2": {"write": {
+     "insert": {"rows": "EXISTS (SELECT 1 FROM journal.entries e WHERE e.id = NEW.entry_id AND e.owner_id = me() AND e.deleted_at IS NULL)"},
+     "update": {"rows": "EXISTS (SELECT 1 FROM journal.entries e WHERE e.id = OLD.entry_id AND e.owner_id = me() AND e.deleted_at IS NULL)"},
+     "delete": {"rows": "EXISTS (SELECT 1 FROM journal.entries e WHERE e.id = OLD.entry_id AND e.owner_id = me() AND e.deleted_at IS NULL)"}}},
+  "lines.T1": {"trigger": [{"timing": "commit",
+     "units": [{"table": "journal.lines", "events": ["insert", "update"], "key": "NEW.entry_id"}],
+     "body": "INSERT INTO journal.focus (user_id, entry_id) SELECT e.owner_id, e.id FROM journal.entries e WHERE e.id = exoapp_unit ON CONFLICT (user_id) DO UPDATE SET entry_id = EXCLUDED.entry_id;"}]},
+  "focus.A1": {"read": {"visible": "user_id = me()", "hidden": []}}
+ },
+ "functions": {}}

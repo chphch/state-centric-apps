@@ -1,0 +1,153 @@
+{
+ "app": "grocy",
+ "stories": [
+  "v2.5.0#2/1",
+  "v2.5.0#4/2",
+  "v2.5.0#10/1",
+  "v2.5.0#10/2",
+  "v2.5.0#10/3",
+  "v2.5.0#10/4",
+  "v2.5.0#10/5",
+  "v2.5.0#11/5"
+ ],
+ "releases": [
+  {
+   "tag": "v0.1.0",
+   "date": "2017-04-15",
+   "operations": 29,
+   "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b"
+  }
+ ],
+ "support": {
+  "v0.1.0": {
+   "v2.5.0#2/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "reads the grocy.products row whose barcode equals the scanned code, taking its id and qu_factor_purchase_to_stock (products.R2 makes it unique); then inserts the grocy.stock row for the purchase (stock.C1) with product_id, the computed amount, the best_before_date and purchased_date as local now"
+     },
+     {
+      "tool": "../library/stock.py#purchase_stock_amount",
+      "for": "computes the stock amount to store from the purchase amount and the product's qu_factor_purchase_to_stock; if it returns None, nothing is added"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false,
+    "paired": {
+     "control": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "Reads the product whose barcode matches the scanned code with SELECT id, name, qu_factor_purchase_to_stock, qu_id_purchase FROM grocy.products WHERE barcode = ?. This gives the product_id and its purchase-to-stock factor. The app itself does not look products up by barcode, but the barcode column can be read, so the assistant does the matching in its own code."
+       },
+       {
+        "tool": "../library/stock.py#purchase_stock_amount",
+        "for": "Works out the stock amount the purchase stores, from the entered purchase amount and the product's qu_factor_purchase_to_stock, as stock.C1 describes. If it returns None, nothing is added."
+       },
+       {
+        "tool": "apis.sql.execute",
+        "for": "Records the purchase with INSERT INTO grocy.stock (product_id, amount, best_before_date, purchased_date). It writes the matched product_id, the computed amount, the best-before date the user gives (today by default) and the local current time as purchased_date, as stock.C1 describes."
+       }
+      ],
+      "missing": ""
+     },
+     "state_only": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "Looks up the product from the scanned barcode: SELECT id, name, qu_factor_purchase_to_stock, qu_id_purchase, qu_id_stock FROM grocy.products WHERE barcode = the scanned code. The barcode column is stored and readable, and unique per products.R2."
+       },
+       {
+        "tool": "apis.sql.execute",
+        "for": "Records the purchase as in stock.C1. It inserts a grocy.stock row with that product_id, the best_before_date the user gives, and the amount computed by purchase_stock_amount (below). The app fills id and purchased_date (local now)."
+       },
+       {
+        "tool": "purchase_stock_amount",
+        "for": "Called inside the insert to get the stored stock amount. It is the entered purchase amount times the product's qu_factor_purchase_to_stock, giving NULL when the result is not a number; in that case nothing is added."
+       }
+      ],
+      "missing": ""
+     },
+     "design_effect": false
+    }
+   },
+   "v2.5.0#4/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no opened state anywhere in the schema. grocy.stock and grocy.consumptions have no opened flag or opened amount, so marking a package as opened cannot be recorded.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.5.0#10/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool reaches an external product database. The only tools are SQL on the app's own tables and the local library, so an unknown barcode cannot be looked up to learn what the product is.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.5.0#10/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool reaches an external barcode database, so the product's name and details cannot be fetched to create the product automatically. Only a product the user types in by hand could be added.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.5.0#10/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No external lookup gives unit data, so qu_id_purchase, qu_id_stock and qu_factor_purchase_to_stock cannot be filled in from a barcode lookup.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.5.0#10/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "grocy.products has no picture column, and no tool reaches an external database that could supply a picture.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.5.0#10/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool performs an external barcode lookup, so what the external database says about an unknown barcode cannot be read.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.5.0#11/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Shopping lists are not in this release, and products have no minimum stock amount. So there is no shopping list to add to, and no stored value says which products are running low.",
+    "check": "",
+    "rejudged": false
+   }
+  }
+ },
+ "state_only": {
+  "rejudged": [
+   "v2.5.0#2/1"
+  ],
+  "control_differs_from_first": [],
+  "design_effect": [],
+  "changed": []
+ }
+}

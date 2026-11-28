@@ -1,0 +1,7 @@
+{
+ "seeds": [100],
+ "resamples": 10000,
+ "bootstrap_seed": 20261127,
+ "conditions": {"c1": "api", "c2": "same", "c3": "random"},
+ "note": "Fixed before any agent runs (../../REQUIREMENTS.md principle 3), a later change recorded in results.md; read by scripts/story_grade.py (the seeds graded) and scripts/story_aggregate.py."
+}

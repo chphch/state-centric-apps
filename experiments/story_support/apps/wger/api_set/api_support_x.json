@@ -1,0 +1,625 @@
+{
+ "app": "wger",
+ "stories": [
+  "1.7#5/3",
+  "1.7#14/2",
+  "2.1#15/2",
+  "2.7#19/1",
+  "2.7#19/2",
+  "2.7#19/3",
+  "2.7#19/4",
+  "2.7#19/5"
+ ],
+ "releases": [
+  {
+   "tag": "1.0",
+   "date": "2012-10-16",
+   "operations": 14,
+   "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b"
+  },
+  {
+   "tag": "1.7",
+   "date": "2016-02-28",
+   "operations": 236,
+   "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b"
+  },
+  {
+   "tag": "1.9",
+   "date": "2020-06-29",
+   "operations": 290,
+   "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b"
+  },
+  {
+   "tag": "2.0",
+   "date": "2021-05-01",
+   "operations": 241,
+   "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b"
+  },
+  {
+   "tag": "2.1",
+   "date": "2022-10-11",
+   "operations": 247,
+   "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b"
+  },
+  {
+   "tag": "2.7",
+   "date": "2026-09-03",
+   "operations": 279,
+   "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b"
+  }
+ ],
+ "support": {
+  "1.0": {
+   "1.7#5/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no calendar export and no calendar tool. Workouts store only weekday names per day (manager_day_day), with no training dates. No tool produces a calendar file or adds events to a shared calendar.",
+    "check": "",
+    "rejudged": false
+   },
+   "1.7#14/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Ingredients have no barcode field: the ingredient search matches by name only. No tool or app function fetches missing products from Open Food Facts.",
+    "check": "",
+    "rejudged": false
+   },
+   "2.1#15/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no body-measurement table and no source field. The only health data is weight_weightentry (date, weight), which the HTTP tools can only read. No tool imports from Google or Apple or records where a value came from.",
+    "check": "",
+    "rejudged": false
+   },
+   "2.7#19/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool or app function detects the language of a text. language.* only picks the request or content language from Accept-Language and the language rows.",
+    "check": "",
+    "rejudged": false
+   },
+   "2.7#19/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No language-detection tool or function exists to confirm that a translation is in the target language.",
+    "check": "",
+    "rejudged": false
+   },
+   "2.7#19/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No language-detection tool or function exists to report that a text does not match the chosen language.",
+    "check": "",
+    "rejudged": false
+   },
+   "2.7#19/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No language-detection tool or function exists for short texts such as exercise names, nor for longer descriptions.",
+    "check": "",
+    "rejudged": false
+   },
+   "2.7#19/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No API endpoint checks the language of a text, so a third-party app has nothing to call before submitting.",
+    "check": "",
+    "rejudged": false
+   }
+  },
+  "1.7": {
+   "1.7#5/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /api/v2/workout/",
+      "for": "List the user's own workouts to find the id of the routine to export."
+     },
+     {
+      "tool": "GET /<lang>/workout/{pk}/ical",
+      "for": "Download the signed-in owner's workout as a text/calendar .ics file. It holds one weekly recurring event per training day and weekday, with the day description and exercise names. The user can import it into the shared family calendar."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "1.7#14/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool can look up an ingredient by barcode. The ingredient endpoints and search only match on name and nutrient fields, and no barcode field exists. No tool fetches products from Open Food Facts or adds missing products to the database; ingredient endpoints are read-only.",
+    "check": "",
+    "rejudged": false
+   },
+   "2.1#15/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool handles body measurements with a source or notes. The only body metric is weightentry, which stores just date and weight. No source field exists, so imported Google/Apple values cannot be recorded with their source noted.",
+    "check": "",
+    "rejudged": false
+   },
+   "2.7#19/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool detects or checks the language of a text. Exercise POST takes a language id but does not verify the text, and the language is overwritten by the request language.",
+    "check": "",
+    "rejudged": false
+   },
+   "2.7#19/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool checks whether a translation's text is recognised as the target language.",
+    "check": "",
+    "rejudged": false
+   },
+   "2.7#19/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool compares a text against the chosen language and reports a mismatch.",
+    "check": "",
+    "rejudged": false
+   },
+   "2.7#19/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool checks the language of short texts such as exercise names, or of descriptions.",
+    "check": "",
+    "rejudged": false
+   },
+   "2.7#19/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No API endpoint or exported function offers a language-check service that a third-party app could call before submitting text to wger.",
+    "check": "",
+    "rejudged": false
+   }
+  },
+  "1.9": {
+   "1.7#5/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /api/v2/workout/",
+      "for": "read the user's routines (id, comment, creation_date) to pick the one to export"
+     },
+     {
+      "tool": "GET /<lang>/workout/{id}/ical",
+      "for": "download, as the signed-in user, the routine's training dates as an iCalendar file (one weekly event per training day and weekday, until creation date + workout_duration weeks) to import into the shared family calendar"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "1.7#14/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool looks up an ingredient by barcode: ingredient rows have no barcode field and search matches names only. No tool fetches a missing product from Open Food Facts.",
+    "check": "",
+    "rejudged": false
+   },
+   "2.1#15/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No body-measurement records exist. Only weight entries (date, weight) can be stored, with no notes or source field, so a value's Google or Apple source cannot be recorded.",
+    "check": "",
+    "rejudged": false
+   },
+   "2.7#19/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool checks or detects the language of a text such as an exercise description.",
+    "check": "",
+    "rejudged": false
+   },
+   "2.7#19/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool checks whether a translation is recognised as the target language.",
+    "check": "",
+    "rejudged": false
+   },
+   "2.7#19/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool compares a text's detected language with the chosen language and reports a mismatch.",
+    "check": "",
+    "rejudged": false
+   },
+   "2.7#19/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool checks the language of any text, short names included.",
+    "check": "",
+    "rejudged": false
+   },
+   "2.7#19/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The API has no language-check endpoint that a third-party app could call before submitting text.",
+    "check": "",
+    "rejudged": false
+   }
+  },
+  "2.0": {
+   "1.7#5/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /api/v2/workout/",
+      "for": "read the ids and comments of the user's workouts to pick the routine"
+     },
+     {
+      "tool": "GET /api/v2/schedule/",
+      "for": "read the user's schedules, if the routine is a schedule of workouts"
+     },
+     {
+      "tool": "GET /<lang>/workout/<pk>/ical",
+      "for": "download the routine's .ics file with one weekly-recurring event per training day and weekday (summary = day description, description = exercise names), using the user's logged-in session; the user then imports it into the shared family calendar"
+     },
+     {
+      "tool": "GET /<lang>/workout/schedule/<pk>/ical",
+      "for": "or download the .ics file of a schedule's workouts over its step durations, using the user's logged-in session"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "1.7#14/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Ingredients have no barcode field, and no search takes a barcode: ingredient/search matches names only. No tool fetches or imports a missing product from Open Food Facts.",
+    "check": "",
+    "rejudged": false
+   },
+   "2.1#15/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no body-measurement endpoint, so no value with notes and a source (Google/Apple) can be recorded. The weightentry endpoint stores only a date and a weight, with no source field.",
+    "check": "",
+    "rejudged": false
+   },
+   "2.7#19/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool detects or checks the language of a text. The language endpoints only list language codes and names.",
+    "check": "",
+    "rejudged": false
+   },
+   "2.7#19/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool checks whether a translated text is recognised as the target language.",
+    "check": "",
+    "rejudged": false
+   },
+   "2.7#19/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool compares a text with a chosen language or reports a mismatch.",
+    "check": "",
+    "rejudged": false
+   },
+   "2.7#19/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool checks the language of any text, short exercise names included.",
+    "check": "",
+    "rejudged": false
+   },
+   "2.7#19/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No language-check endpoint exists for a third-party app to call before sending text to wger.",
+    "check": "",
+    "rejudged": false
+   }
+  },
+  "2.1": {
+   "1.7#5/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /api/v2/workout/ and GET /api/v2/workout/{id}/",
+      "for": "find the id of the user's routine (workout) whose training dates are wanted"
+     },
+     {
+      "tool": "GET /api/v2/schedule/ and GET /api/v2/schedule/{id}/",
+      "for": "find the id of the user's schedule if the routine is a schedule of several workouts"
+     },
+     {
+      "tool": "GET /<lang>/workout/<workout_id>/ical/<uidb64>/<token> (and /<lang>/workout/<workout_id>/ical)",
+      "for": "download the routine's weekly training days as an .ics calendar file (short form with the user's logged-in session), which the user then imports into the shared family calendar"
+     },
+     {
+      "tool": "GET /<lang>/workout/schedule/<schedule_id>/ical/<uidb64>/<token> (and /<lang>/workout/schedule/<schedule_id>/ical)",
+      "for": "alternatively download the schedule's training dates as an .ics calendar file"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "1.7#14/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "GET /api/v2/ingredient/?code=<barcode> only finds ingredients already in the local database. No tool fetches a missing product from Open Food Facts or adds an ingredient.",
+    "check": "",
+    "rejudged": false
+   },
+   "2.1#15/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Measurements have only category, date, value and notes. There is no source field for marking values as imported from Google or Apple, and no import from those services.",
+    "check": "",
+    "rejudged": false
+   },
+   "2.7#19/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool checks or detects the language of a text; the API offers no language-detection endpoint.",
+    "check": "",
+    "rejudged": false
+   },
+   "2.7#19/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool checks or detects the language of a text, so a translation cannot be confirmed as the target language.",
+    "check": "",
+    "rejudged": false
+   },
+   "2.7#19/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool compares a text with its chosen language or reports a mismatch.",
+    "check": "",
+    "rejudged": false
+   },
+   "2.7#19/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No language-check tool exists for short texts such as exercise names, or for any text.",
+    "check": "",
+    "rejudged": false
+   },
+   "2.7#19/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no language-check endpoint that a third-party app could call before submitting text.",
+    "check": "",
+    "rejudged": false
+   }
+  },
+  "2.7": {
+   "1.7#5/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /api/v2/routine/",
+      "for": "Find the id of the user's routine."
+     },
+     {
+      "tool": "GET /<lang>/routine/{id}/ical",
+      "for": "Download the routine's training dates as an iCalendar file, one event per non-rest training date with the day name and description, ready to import into the shared family calendar."
+     },
+     {
+      "tool": "GET /api/v2/routine/{id}/date-sequence-display/",
+      "for": "Alternative source when no session cookie is available: read each calendar date and its day (name, is_rest) so the assistant can build the calendar file in code."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "1.7#14/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /api/v2/ingredient/",
+      "for": "Filter with code=<barcode>. If the product is not in the local database, the server fetches it from Open Food Facts, stores it and returns the ingredient (name, brand, nutrients, weight_units)."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "2.1#15/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /api/v2/measurement-category/",
+      "for": "Find the user's category (UUID) for each imported metric, for example body_weight, steps or heart_rate."
+     },
+     {
+      "tool": "POST /api/v2/measurement-category/",
+      "for": "Create a category for a metric type the user does not have yet."
+     },
+     {
+      "tool": "POST /api/v2/measurement/",
+      "for": "Store each imported value with its category, date and value, with source 'google' or 'apple' and optionally external_id so the origin is recorded."
+     },
+     {
+      "tool": "GET /api/v2/measurement/",
+      "for": "Read the entries back, filtered by source, to see where each value came from."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "2.7#19/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /api/v2/language/",
+      "for": "Look up the id or short code of the language the user claims."
+     },
+     {
+      "tool": "POST /api/v2/check-language/",
+      "for": "Send the description as input with language or language_code. The answer is {result: true} when it matches, or a 400 with detected_language and a message when it does not."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "2.7#19/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /api/v2/language/",
+      "for": "Look up the id or code of the target language."
+     },
+     {
+      "tool": "POST /api/v2/check-language/",
+      "for": "Check that the translated text is detected as the target language; a mismatch returns the detected language, for example the original one."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "2.7#19/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /api/v2/language/",
+      "for": "Find the id or code of the language the user picked."
+     },
+     {
+      "tool": "POST /api/v2/check-language/",
+      "for": "When the text does not match, the 400 answer gives detected_language and a message, so the user can fix either the text or the chosen language."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "2.7#19/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /api/v2/check-language/",
+      "for": "Checks the language of texts of at least 10 characters."
+     }
+    ],
+    "missing": "The check-language input must be at least 10 characters, so short texts such as most exercise names (e.g. 'Squats') cannot be checked. No other tool checks the language of a short text.",
+    "check": "",
+    "rejudged": false
+   },
+   "2.7#19/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /api/v2/language/",
+      "for": "Read the list of languages (id, short_name) the app can offer its users."
+     },
+     {
+      "tool": "POST /api/v2/check-language/",
+      "for": "Anonymous call the third-party app can make to check its users' text against the claimed language before submitting."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   }
+  }
+ }
+}

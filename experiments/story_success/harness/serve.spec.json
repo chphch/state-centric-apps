@@ -1,0 +1,9 @@
+{
+ "about": "What shared/eval/stage_app.sh stages on b200 for the model serve of experiment 1's agent runs (b200_serve_job.sh). Stage with: SCR=/NHNHOME/WORKSPACE/26moe001_A/hyunwoo/scratch/story_success bash experiments/shared/eval/stage_app.sh story_success/harness/serve.spec.json",
+ "stage": [
+  "shared/eval/b200_serve_job.sh",
+  "shared/eval/b200_serve_wait.sh",
+  "shared/eval/serve_record.py",
+  "shared/eval/runner.py"
+ ]
+}

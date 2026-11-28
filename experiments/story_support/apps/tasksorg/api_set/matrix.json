@@ -1,0 +1,3146 @@
+{
+ "app": "tasksorg",
+ "version": "15.13",
+ "items": [
+  "tasks._id",
+  "tasks.title",
+  "tasks.importance",
+  "tasks.dueDate",
+  "tasks.hideUntil",
+  "tasks.created",
+  "tasks.modified",
+  "tasks.completed",
+  "tasks.deleted",
+  "tasks.notes",
+  "tasks.estimatedSeconds",
+  "tasks.elapsedSeconds",
+  "tasks.timerStart",
+  "tasks.notificationFlags",
+  "tasks.lastNotified",
+  "tasks.recurrence",
+  "tasks.repeat_from",
+  "tasks.calendarUri",
+  "tasks.remoteId",
+  "tasks.collapsed",
+  "tasks.parent",
+  "tasks.order",
+  "alarms._id",
+  "alarms.task",
+  "alarms.time",
+  "alarms.type",
+  "alarms.repeat",
+  "alarms.interval",
+  "tagdata._id",
+  "tagdata.remoteId",
+  "tagdata.name",
+  "tagdata.color",
+  "tagdata.td_icon",
+  "tagdata.td_order",
+  "tagdata.normalized_name",
+  "tags._id",
+  "tags.task",
+  "tags.name",
+  "tags.tag_uid",
+  "caldav_accounts.cda_id",
+  "caldav_accounts.cda_uuid",
+  "caldav_accounts.cda_name",
+  "caldav_accounts.cda_account_type",
+  "caldav_accounts.cda_collapsed",
+  "caldav_lists.cdl_id",
+  "caldav_lists.cdl_account",
+  "caldav_lists.cdl_uuid",
+  "caldav_lists.cdl_name",
+  "caldav_lists.cdl_color",
+  "caldav_lists.cdl_icon",
+  "caldav_lists.cdl_order",
+  "caldav_tasks.cd_id",
+  "caldav_tasks.cd_task",
+  "caldav_tasks.cd_calendar",
+  "caldav_tasks.cd_remote_id",
+  "caldav_tasks.cd_deleted",
+  "caldav_tasks.cd_remote_parent",
+  "places.place_id",
+  "places.uid",
+  "places.name",
+  "places.address",
+  "places.phone",
+  "places.url",
+  "places.latitude",
+  "places.longitude",
+  "places.place_color",
+  "places.place_icon",
+  "places.place_order",
+  "places.radius",
+  "geofences.geofence_id",
+  "geofences.task",
+  "geofences.place",
+  "geofences.arrival",
+  "geofences.departure",
+  "filters._id",
+  "filters.title",
+  "filters.sql",
+  "filters.values",
+  "filters.criterion",
+  "filters.f_color",
+  "filters.f_icon",
+  "filters.f_order",
+  "notification.uid",
+  "notification.task",
+  "notification.timestamp",
+  "notification.type",
+  "notification.location",
+  "userActivity._id",
+  "userActivity.message",
+  "userActivity.picture",
+  "userActivity.target_id",
+  "userActivity.created_at",
+  "attachment_file.file_id",
+  "attachment_file.file_uuid",
+  "attachment_file.filename",
+  "attachment_file.uri",
+  "attachment.attachment_id",
+  "attachment.task",
+  "attachment.file",
+  "attachment.file_uuid",
+  "task_list_metadata._id",
+  "task_list_metadata.tag_uuid",
+  "task_list_metadata.filter",
+  "task_list_metadata.task_ids",
+  "app_settings.key",
+  "app_settings.value",
+  "app_settings.google_tasks_add_to_top",
+  "app_settings.p_def_imp",
+  "app_settings.p_def_urg",
+  "app_settings.p_def_hide",
+  "app_settings.default_recurrence",
+  "app_settings.default_recurrence_from",
+  "app_settings.p_default_alarms",
+  "app_settings.rmd_default_reminder_mode",
+  "app_settings.default_location",
+  "app_settings.p_def_location_reminders",
+  "app_settings.p_location_update_interval",
+  "app_settings.default_remote_list",
+  "app_settings.default_tags",
+  "app_settings.default_calendar_id",
+  "app_settings.p_end_at_deadline",
+  "app_settings.reminder_time_new_enabled",
+  "app_settings.reminder_time_new",
+  "app_settings.enable_qhours",
+  "app_settings.notif_qstart_new",
+  "app_settings.notif_qend_new",
+  "app_settings.notif_annoy",
+  "app_settings.wearable_notifications",
+  "app_settings.bundle_notifications",
+  "app_settings.voiceRemindersEnabled",
+  "app_settings.notif_swipe_to_snooze_enabled",
+  "app_settings.notif_swipe_to_snooze_time_minutes",
+  "app_settings.completion_ringtone",
+  "app_settings.date_shortcut_morning",
+  "app_settings.date_shortcut_afternoon",
+  "app_settings.date_shortcut_evening",
+  "app_settings.date_shortcut_night",
+  "app_settings.sort_mode",
+  "app_settings.group_mode",
+  "app_settings.completed_mode",
+  "app_settings.subtask_mode",
+  "app_settings.sort_ascending",
+  "app_settings.group_ascending",
+  "app_settings.completed_ascending",
+  "app_settings.subtask_ascending",
+  "app_settings.show_hidden_tasks",
+  "app_settings.show_completed_tasks",
+  "app_settings.show_completed_subtasks",
+  "app_settings.completed_tasks_at_bottom",
+  "app_settings.manual_sort",
+  "app_settings.astrid_sort_enabled",
+  "app_settings.astrid_sort",
+  "app_settings.per_list_sort",
+  "app_settings.open_last_viewed_list",
+  "app_settings.last_viewed_list",
+  "app_settings.default_list",
+  "app_settings.badges_enabled",
+  "app_settings.badge_list",
+  "app_settings.drawer_filters_enabled",
+  "app_settings.p_show_today_f",
+  "app_settings.p_show_recently_modified_f",
+  "app_settings.drawer_tags_enabled",
+  "app_settings.drawer_tags_hide_unused",
+  "app_settings.drawer_places_enabled",
+  "app_settings.drawer_places_hide_unused",
+  "app_settings.custom_files_dir",
+  "app_settings.back_button_saves_task",
+  "app_datastore.key",
+  "app_datastore.value",
+  "app_datastore.filter_sort_list_*_*_sort_mode",
+  "app_datastore.filter_sort_list_*_*_manual_sort",
+  "posted_notifications.position",
+  "posted_notifications.task",
+  "completion_snackbar.task",
+  "completion_snackbar.old_due_date"
+ ],
+ "stories": [
+  "4.9.8#1/1",
+  "4.9.8#1/2",
+  "4.9.8#1/3",
+  "4.9.8#1/4",
+  "4.9.8#2/1",
+  "4.9.8#2/2",
+  "4.9.8#2/3",
+  "4.9.8#2/4",
+  "4.9.8#2/5",
+  "4.9.8#3/1",
+  "4.9.8#3/2",
+  "4.9.8#3/3",
+  "4.9.8#3/4",
+  "4.9.8#3/5",
+  "4.9.8#4/1",
+  "4.9.8#4/2",
+  "4.9.8#4/3",
+  "4.9.8#4/4",
+  "4.9.8#4/5",
+  "4.9.8#5/1",
+  "4.9.8#5/2",
+  "4.9.8#5/3",
+  "4.9.8#5/4",
+  "4.9.8#5/5",
+  "6.3.1#1/1",
+  "6.3.1#1/3",
+  "6.3.1#1/4",
+  "6.3.1#1/5",
+  "6.3.1#2/1",
+  "6.3.1#2/2",
+  "6.3.1#2/3",
+  "6.3.1#2/5",
+  "11.2#2/1",
+  "11.2#2/2",
+  "11.2#2/3",
+  "11.2#2/4",
+  "11.2#3/1",
+  "11.2#3/2",
+  "11.2#3/3",
+  "11.2#3/4",
+  "11.2#3/5",
+  "11.2#4/1",
+  "11.2#4/2",
+  "11.2#4/3",
+  "11.2#4/4",
+  "11.2#4/5",
+  "11.2#5/1",
+  "11.2#5/2",
+  "11.2#5/3",
+  "11.2#5/4",
+  "11.2#5/5",
+  "13.4#1/1",
+  "13.4#1/2",
+  "13.4#1/3",
+  "13.4#1/4",
+  "13.4#1/5",
+  "13.4#2/1",
+  "13.4#2/2",
+  "13.4#2/3",
+  "13.4#2/4",
+  "13.4#2/5",
+  "13.4#3/1",
+  "13.4#3/2",
+  "13.4#3/3",
+  "13.4#3/4",
+  "13.4#3/5",
+  "13.4#4/1",
+  "13.4#4/2",
+  "13.4#4/3",
+  "13.4#4/4",
+  "13.4#4/5",
+  "15.13#1/2",
+  "15.13#1/3",
+  "15.13#1/4",
+  "15.13#2/1",
+  "15.13#2/2",
+  "15.13#2/3",
+  "15.13#2/4",
+  "15.13#2/5",
+  "15.13#3/2",
+  "15.13#3/3",
+  "15.13#3/4",
+  "15.13#3/5",
+  "15.13#4/2",
+  "15.13#4/3",
+  "15.13#4/4",
+  "15.13#4/5",
+  "15.13#5/1",
+  "15.13#5/2",
+  "15.13#5/3",
+  "15.13#5/5",
+  "15.13#6/1",
+  "15.13#6/2",
+  "15.13#6/3",
+  "15.13#6/4",
+  "15.13#6/5",
+  "15.13#7/2",
+  "15.13#8/1",
+  "15.13#8/2",
+  "15.13#8/3",
+  "15.13#8/4",
+  "15.13#8/5",
+  "15.13#9/1",
+  "15.13#9/2",
+  "15.13#9/3",
+  "15.13#9/4",
+  "15.13#10/1",
+  "15.13#10/2",
+  "15.13#10/3",
+  "15.13#10/4",
+  "15.13#10/5",
+  "15.13#11/1",
+  "15.13#11/2",
+  "15.13#11/3",
+  "15.13#11/4",
+  "15.13#11/5",
+  "15.13#12/1",
+  "15.13#12/2",
+  "15.13#12/3",
+  "15.13#12/4",
+  "15.13#12/5",
+  "15.13#13/1",
+  "15.13#13/2",
+  "15.13#13/3",
+  "15.13#13/4",
+  "15.13#13/5",
+  "15.13#14/1",
+  "15.13#14/2",
+  "15.13#14/3",
+  "15.13#14/4",
+  "15.13#15/1",
+  "15.13#15/2",
+  "15.13#15/3",
+  "15.13#15/4",
+  "15.13#15/5",
+  "15.13#16/1",
+  "15.13#16/2",
+  "15.13#16/3",
+  "15.13#16/4",
+  "15.13#16/5",
+  "15.13#17/1",
+  "15.13#17/2",
+  "15.13#17/3",
+  "15.13#17/4",
+  "15.13#17/5",
+  "15.13#18/1",
+  "15.13#18/2",
+  "15.13#18/3",
+  "15.13#18/4",
+  "15.13#19/1",
+  "15.13#19/2",
+  "15.13#19/3",
+  "15.13#19/4",
+  "15.13#19/5",
+  "15.13#20/1",
+  "15.13#20/2",
+  "15.13#20/3",
+  "15.13#20/4",
+  "15.13#20/5",
+  "15.13#21/1",
+  "15.13#21/2",
+  "15.13#21/3",
+  "15.13#21/4",
+  "15.13#21/5"
+ ],
+ "marks": {
+  "4.9.8#1/1": [
+   "tasks._id",
+   "tasks.completed",
+   "tasks.deleted",
+   "tasks.hideUntil"
+  ],
+  "4.9.8#1/2": [
+   "tasks._id",
+   "tasks.completed",
+   "tasks.deleted",
+   "tasks.hideUntil"
+  ],
+  "4.9.8#1/3": [
+   "caldav_lists.cdl_name",
+   "caldav_lists.cdl_uuid",
+   "caldav_tasks.cd_calendar",
+   "caldav_tasks.cd_deleted",
+   "caldav_tasks.cd_task",
+   "filters._id",
+   "filters.sql",
+   "filters.title",
+   "geofences.place",
+   "geofences.task",
+   "places.name",
+   "places.uid",
+   "tagdata.name",
+   "tagdata.remoteId",
+   "tags.tag_uid",
+   "tags.task",
+   "tasks._id",
+   "tasks.completed",
+   "tasks.deleted",
+   "tasks.dueDate",
+   "tasks.hideUntil"
+  ],
+  "4.9.8#1/4": [
+   "tasks._id",
+   "tasks.completed",
+   "tasks.deleted",
+   "tasks.hideUntil",
+   "tasks.title"
+  ],
+  "4.9.8#2/1": [
+   "tasks.deleted",
+   "tasks.notes",
+   "tasks.title"
+  ],
+  "4.9.8#2/2": [
+   "caldav_lists.cdl_uuid",
+   "caldav_tasks.cd_calendar",
+   "caldav_tasks.cd_deleted",
+   "caldav_tasks.cd_task",
+   "geofences.place",
+   "geofences.task",
+   "places.uid",
+   "tagdata.remoteId",
+   "tags.tag_uid",
+   "tags.task",
+   "tasks._id",
+   "tasks.deleted",
+   "tasks.parent"
+  ],
+  "4.9.8#2/3": [
+   "tasks.completed",
+   "tasks.deleted",
+   "tasks.dueDate",
+   "tasks.importance"
+  ],
+  "4.9.8#2/4": [
+   "tasks.completed",
+   "tasks.created",
+   "tasks.deleted",
+   "tasks.dueDate",
+   "tasks.hideUntil",
+   "tasks.modified"
+  ],
+  "4.9.8#2/5": [
+   "tasks._id",
+   "tasks.completed",
+   "tasks.created",
+   "tasks.deleted",
+   "tasks.dueDate",
+   "tasks.hideUntil",
+   "tasks.importance",
+   "tasks.modified",
+   "tasks.title"
+  ],
+  "4.9.8#3/1": [
+   "tasks._id",
+   "tasks.notes",
+   "tasks.title"
+  ],
+  "4.9.8#3/2": [
+   "tasks._id",
+   "tasks.dueDate",
+   "tasks.hideUntil",
+   "tasks.importance"
+  ],
+  "4.9.8#3/3": [
+   "tasks._id",
+   "tasks.completed",
+   "tasks.recurrence",
+   "tasks.repeat_from"
+  ],
+  "4.9.8#3/4": [
+   "caldav_lists.cdl_name",
+   "caldav_lists.cdl_uuid",
+   "caldav_tasks.cd_calendar",
+   "caldav_tasks.cd_deleted",
+   "caldav_tasks.cd_task",
+   "geofences.place",
+   "geofences.task",
+   "places.name",
+   "places.uid",
+   "tagdata.name",
+   "tagdata.remoteId",
+   "tags.tag_uid",
+   "tags.task",
+   "tasks._id"
+  ],
+  "4.9.8#3/5": [
+   "tasks._id",
+   "tasks.parent",
+   "tasks.title"
+  ],
+  "4.9.8#4/1": [
+   "tasks._id",
+   "tasks.completed",
+   "tasks.deleted",
+   "tasks.hideUntil",
+   "tasks.title"
+  ],
+  "4.9.8#4/2": [
+   "tasks._id",
+   "tasks.completed",
+   "tasks.deleted",
+   "tasks.dueDate",
+   "tasks.hideUntil",
+   "tasks.importance"
+  ],
+  "4.9.8#4/3": [
+   "tags.name",
+   "tags.task",
+   "tasks._id"
+  ],
+  "4.9.8#4/4": [
+   "tasks._id",
+   "tasks.calendarUri",
+   "tasks.collapsed",
+   "tasks.completed",
+   "tasks.created",
+   "tasks.deleted",
+   "tasks.dueDate",
+   "tasks.elapsedSeconds",
+   "tasks.estimatedSeconds",
+   "tasks.hideUntil",
+   "tasks.importance",
+   "tasks.lastNotified",
+   "tasks.modified",
+   "tasks.notes",
+   "tasks.notificationFlags",
+   "tasks.order",
+   "tasks.parent",
+   "tasks.recurrence",
+   "tasks.remoteId",
+   "tasks.repeat_from",
+   "tasks.timerStart",
+   "tasks.title"
+  ],
+  "4.9.8#4/5": [
+   "tasks._id",
+   "tasks.completed",
+   "tasks.deleted",
+   "tasks.dueDate",
+   "tasks.hideUntil",
+   "tasks.importance",
+   "tasks.title"
+  ],
+  "4.9.8#5/1": [
+   "tagdata.name"
+  ],
+  "4.9.8#5/2": [
+   "tagdata.color"
+  ],
+  "4.9.8#5/3": [
+   "tagdata.td_icon"
+  ],
+  "4.9.8#5/4": [
+   "tagdata.name",
+   "tagdata.remoteId"
+  ],
+  "4.9.8#5/5": [
+   "tagdata.color",
+   "tagdata.name",
+   "tagdata.remoteId",
+   "tagdata.td_icon"
+  ],
+  "6.3.1#1/1": [
+   "tasks.title"
+  ],
+  "6.3.1#1/3": [
+   "tasks.dueDate"
+  ],
+  "6.3.1#1/4": [
+   "tasks.importance",
+   "tasks.notes"
+  ],
+  "6.3.1#1/5": [
+   "alarms.interval",
+   "alarms.repeat",
+   "alarms.task",
+   "alarms.time",
+   "alarms.type",
+   "app_settings.default_calendar_id",
+   "app_settings.default_location",
+   "app_settings.default_remote_list",
+   "app_settings.p_def_location_reminders",
+   "app_settings.p_default_alarms",
+   "app_settings.p_end_at_deadline",
+   "app_settings.reminder_time_new_enabled",
+   "caldav_lists.cdl_uuid",
+   "caldav_tasks.cd_calendar",
+   "caldav_tasks.cd_task",
+   "geofences.arrival",
+   "geofences.departure",
+   "geofences.place",
+   "geofences.task",
+   "places.uid",
+   "tasks.calendarUri",
+   "tasks.dueDate",
+   "tasks.estimatedSeconds",
+   "tasks.title"
+  ],
+  "6.3.1#2/1": [
+   "tasks.importance",
+   "tasks.notes",
+   "tasks.title"
+  ],
+  "6.3.1#2/2": [
+   "tasks.dueDate",
+   "tasks.hideUntil"
+  ],
+  "6.3.1#2/3": [
+   "tasks.dueDate",
+   "tasks.recurrence",
+   "tasks.repeat_from"
+  ],
+  "6.3.1#2/5": [
+   "app_settings.p_def_location_reminders",
+   "geofences.arrival",
+   "geofences.departure",
+   "geofences.place",
+   "geofences.task",
+   "places.uid",
+   "tasks.completed"
+  ],
+  "11.2#2/1": [
+   "caldav_lists.cdl_uuid",
+   "caldav_tasks.cd_calendar",
+   "caldav_tasks.cd_remote_id",
+   "caldav_tasks.cd_task",
+   "tasks.completed",
+   "tasks.dueDate",
+   "tasks.hideUntil",
+   "tasks.importance",
+   "tasks.notes",
+   "tasks.recurrence",
+   "tasks.title"
+  ],
+  "11.2#2/2": [
+   "caldav_lists.cdl_uuid",
+   "caldav_tasks.cd_calendar",
+   "caldav_tasks.cd_remote_id",
+   "caldav_tasks.cd_task",
+   "tasks.completed",
+   "tasks.dueDate",
+   "tasks.hideUntil",
+   "tasks.importance",
+   "tasks.notes",
+   "tasks.title"
+  ],
+  "11.2#2/3": [
+   "caldav_lists.cdl_uuid",
+   "caldav_tasks.cd_calendar",
+   "caldav_tasks.cd_remote_id",
+   "caldav_tasks.cd_task",
+   "tasks.deleted"
+  ],
+  "11.2#2/4": [
+   "alarms.interval",
+   "alarms.repeat",
+   "alarms.task",
+   "alarms.time",
+   "alarms.type",
+   "caldav_lists.cdl_uuid",
+   "caldav_tasks.cd_calendar",
+   "caldav_tasks.cd_remote_id",
+   "caldav_tasks.cd_task",
+   "tagdata.name",
+   "tagdata.normalized_name",
+   "tagdata.remoteId",
+   "tags.name",
+   "tags.tag_uid",
+   "tags.task",
+   "tasks.recurrence",
+   "tasks.repeat_from"
+  ],
+  "11.2#3/1": [
+   "caldav_lists.cdl_color",
+   "caldav_lists.cdl_icon",
+   "caldav_lists.cdl_name",
+   "caldav_lists.cdl_uuid"
+  ],
+  "11.2#3/2": [
+   "caldav_lists.cdl_name",
+   "caldav_lists.cdl_order",
+   "caldav_lists.cdl_uuid"
+  ],
+  "11.2#3/3": [
+   "caldav_accounts.cda_name",
+   "caldav_accounts.cda_uuid",
+   "caldav_lists.cdl_account",
+   "caldav_lists.cdl_name",
+   "caldav_lists.cdl_uuid"
+  ],
+  "11.2#3/4": [
+   "caldav_lists.cdl_name",
+   "caldav_lists.cdl_uuid"
+  ],
+  "11.2#3/5": [
+   "caldav_accounts.cda_account_type",
+   "caldav_accounts.cda_name",
+   "caldav_accounts.cda_uuid",
+   "caldav_lists.cdl_account",
+   "caldav_lists.cdl_color",
+   "caldav_lists.cdl_icon",
+   "caldav_lists.cdl_id",
+   "caldav_lists.cdl_name",
+   "caldav_lists.cdl_order",
+   "caldav_lists.cdl_uuid"
+  ],
+  "11.2#4/1": [
+   "caldav_lists.cdl_name",
+   "caldav_lists.cdl_uuid"
+  ],
+  "11.2#4/2": [
+   "caldav_lists.cdl_color",
+   "caldav_lists.cdl_icon",
+   "caldav_lists.cdl_uuid"
+  ],
+  "11.2#4/3": [
+   "caldav_lists.cdl_order",
+   "caldav_lists.cdl_uuid"
+  ],
+  "11.2#4/4": [
+   "caldav_lists.cdl_uuid"
+  ],
+  "11.2#4/5": [
+   "caldav_accounts.cda_account_type",
+   "caldav_accounts.cda_name",
+   "caldav_accounts.cda_uuid",
+   "caldav_lists.cdl_account",
+   "caldav_lists.cdl_uuid"
+  ],
+  "11.2#5/1": [
+   "caldav_lists.cdl_name",
+   "caldav_lists.cdl_uuid",
+   "caldav_tasks.cd_calendar",
+   "caldav_tasks.cd_deleted",
+   "caldav_tasks.cd_task",
+   "tasks._id",
+   "tasks.completed",
+   "tasks.deleted",
+   "tasks.dueDate",
+   "tasks.title"
+  ],
+  "11.2#5/2": [
+   "tasks._id",
+   "tasks.completed",
+   "tasks.deleted",
+   "tasks.dueDate",
+   "tasks.title"
+  ],
+  "11.2#5/3": [
+   "tasks.completed"
+  ],
+  "11.2#5/4": [
+   "caldav_lists.cdl_name",
+   "caldav_lists.cdl_uuid",
+   "caldav_tasks.cd_calendar",
+   "caldav_tasks.cd_deleted",
+   "caldav_tasks.cd_task",
+   "tasks._id"
+  ],
+  "11.2#5/5": [
+   "caldav_accounts.cda_account_type",
+   "caldav_accounts.cda_name",
+   "caldav_accounts.cda_uuid",
+   "caldav_lists.cdl_account",
+   "caldav_lists.cdl_uuid",
+   "caldav_tasks.cd_calendar",
+   "caldav_tasks.cd_deleted",
+   "caldav_tasks.cd_task",
+   "tasks._id"
+  ],
+  "13.4#1/1": [
+   "alarms.task",
+   "alarms.time",
+   "alarms.type",
+   "tasks._id"
+  ],
+  "13.4#1/2": [
+   "alarms.task",
+   "alarms.time",
+   "alarms.type",
+   "tasks._id"
+  ],
+  "13.4#1/3": [
+   "alarms.task",
+   "alarms.time",
+   "alarms.type",
+   "tasks._id"
+  ],
+  "13.4#1/4": [
+   "alarms.task",
+   "tasks._id"
+  ],
+  "13.4#1/5": [
+   "alarms._id",
+   "alarms.task",
+   "alarms.time",
+   "alarms.type",
+   "tasks._id"
+  ],
+  "13.4#2/1": [
+   "tagdata.name",
+   "tagdata.remoteId",
+   "tags.tag_uid",
+   "tags.task",
+   "tasks._id"
+  ],
+  "13.4#2/2": [
+   "tagdata.name",
+   "tagdata.normalized_name",
+   "tagdata.remoteId",
+   "tags.name",
+   "tags.tag_uid",
+   "tags.task",
+   "tasks._id"
+  ],
+  "13.4#2/3": [
+   "tagdata.name",
+   "tagdata.normalized_name",
+   "tagdata.remoteId",
+   "tags.name",
+   "tags.tag_uid",
+   "tags.task",
+   "tasks._id"
+  ],
+  "13.4#2/4": [
+   "tagdata.normalized_name",
+   "tagdata.remoteId",
+   "tags.tag_uid",
+   "tags.task",
+   "tasks._id"
+  ],
+  "13.4#2/5": [
+   "tagdata.name",
+   "tagdata.remoteId",
+   "tags.tag_uid",
+   "tags.task",
+   "tasks._id"
+  ],
+  "13.4#3/1": [
+   "tasks._id",
+   "tasks.parent"
+  ],
+  "13.4#3/2": [
+   "caldav_tasks.cd_calendar",
+   "caldav_tasks.cd_deleted",
+   "caldav_tasks.cd_remote_id",
+   "caldav_tasks.cd_remote_parent",
+   "caldav_tasks.cd_task",
+   "tasks._id",
+   "tasks.parent"
+  ],
+  "13.4#3/3": [
+   "tasks._id",
+   "tasks.parent"
+  ],
+  "13.4#3/4": [
+   "caldav_tasks.cd_calendar",
+   "caldav_tasks.cd_deleted",
+   "caldav_tasks.cd_remote_id",
+   "caldav_tasks.cd_remote_parent",
+   "caldav_tasks.cd_task",
+   "tasks._id",
+   "tasks.parent"
+  ],
+  "13.4#3/5": [
+   "caldav_tasks.cd_calendar",
+   "caldav_tasks.cd_deleted",
+   "caldav_tasks.cd_remote_id",
+   "caldav_tasks.cd_remote_parent",
+   "caldav_tasks.cd_task",
+   "tasks._id",
+   "tasks.parent"
+  ],
+  "13.4#4/1": [
+   "tasks._id"
+  ],
+  "13.4#4/2": [
+   "tasks._id"
+  ],
+  "13.4#4/3": [
+   "tasks._id"
+  ],
+  "13.4#4/4": [
+   "tasks._id"
+  ],
+  "13.4#4/5": [
+   "tasks._id"
+  ],
+  "15.13#1/2": [
+   "app_settings.default_remote_list",
+   "caldav_lists.cdl_uuid",
+   "caldav_tasks.cd_calendar",
+   "caldav_tasks.cd_remote_id",
+   "caldav_tasks.cd_task",
+   "tasks._id",
+   "tasks.importance",
+   "tasks.remoteId",
+   "tasks.title"
+  ],
+  "15.13#1/3": [
+   "tasks.dueDate",
+   "tasks.hideUntil",
+   "tasks.importance",
+   "tasks.recurrence",
+   "tasks.repeat_from",
+   "tasks.title"
+  ],
+  "15.13#1/4": [
+   "caldav_lists.cdl_uuid",
+   "caldav_tasks.cd_calendar",
+   "caldav_tasks.cd_remote_id",
+   "caldav_tasks.cd_remote_parent",
+   "caldav_tasks.cd_task",
+   "tagdata.name",
+   "tagdata.normalized_name",
+   "tagdata.remoteId",
+   "tags.name",
+   "tags.tag_uid",
+   "tags.task",
+   "tasks._id",
+   "tasks.parent",
+   "tasks.title"
+  ],
+  "15.13#2/1": [
+   "tasks.notes",
+   "tasks.title"
+  ],
+  "15.13#2/2": [
+   "tasks.dueDate",
+   "tasks.hideUntil"
+  ],
+  "15.13#2/3": [
+   "tasks.dueDate",
+   "tasks.importance",
+   "tasks.recurrence"
+  ],
+  "15.13#2/4": [
+   "caldav_lists.cdl_uuid",
+   "caldav_tasks.cd_calendar",
+   "caldav_tasks.cd_deleted",
+   "caldav_tasks.cd_remote_id",
+   "caldav_tasks.cd_remote_parent",
+   "caldav_tasks.cd_task",
+   "tasks._id",
+   "tasks.parent"
+  ],
+  "15.13#2/5": [
+   "geofences.place",
+   "geofences.task",
+   "places.uid",
+   "tasks._id"
+  ],
+  "15.13#3/2": [
+   "tasks.completed"
+  ],
+  "15.13#3/3": [
+   "tasks._id",
+   "tasks.completed"
+  ],
+  "15.13#3/4": [
+   "tasks._id",
+   "tasks.completed",
+   "tasks.parent"
+  ],
+  "15.13#3/5": [
+   "tasks._id",
+   "tasks.completed",
+   "tasks.dueDate",
+   "tasks.hideUntil",
+   "tasks.recurrence",
+   "tasks.repeat_from"
+  ],
+  "15.13#4/2": [
+   "tasks._id",
+   "tasks.deleted"
+  ],
+  "15.13#4/3": [
+   "tasks._id",
+   "tasks.deleted",
+   "tasks.parent"
+  ],
+  "15.13#4/4": [
+   "tasks._id",
+   "tasks.deleted"
+  ],
+  "15.13#4/5": [
+   "tasks._id",
+   "tasks.deleted"
+  ],
+  "15.13#5/1": [
+   "tasks._id",
+   "tasks.completed",
+   "tasks.deleted",
+   "tasks.title"
+  ],
+  "15.13#5/2": [
+   "tasks._id",
+   "tasks.completed",
+   "tasks.deleted",
+   "tasks.title"
+  ],
+  "15.13#5/3": [
+   "tasks._id",
+   "tasks.completed",
+   "tasks.deleted",
+   "tasks.dueDate",
+   "tasks.title"
+  ],
+  "15.13#5/5": [
+   "tasks._id",
+   "tasks.completed",
+   "tasks.deleted",
+   "tasks.title"
+  ],
+  "15.13#6/1": [
+   "caldav_accounts.cda_name",
+   "caldav_accounts.cda_uuid",
+   "caldav_lists.cdl_account",
+   "caldav_lists.cdl_name",
+   "caldav_lists.cdl_uuid"
+  ],
+  "15.13#6/2": [
+   "caldav_lists.cdl_name",
+   "caldav_lists.cdl_uuid"
+  ],
+  "15.13#6/3": [
+   "caldav_lists.cdl_color",
+   "caldav_lists.cdl_icon",
+   "caldav_lists.cdl_uuid"
+  ],
+  "15.13#6/4": [
+   "caldav_lists.cdl_uuid",
+   "caldav_tasks.cd_calendar",
+   "caldav_tasks.cd_task",
+   "tasks._id"
+  ],
+  "15.13#6/5": [
+   "app_settings.default_remote_list",
+   "caldav_lists.cdl_name",
+   "caldav_lists.cdl_uuid"
+  ],
+  "15.13#7/2": [
+   "caldav_accounts.cda_account_type",
+   "caldav_accounts.cda_name"
+  ],
+  "15.13#8/1": [
+   "tagdata.name",
+   "tagdata.normalized_name",
+   "tagdata.remoteId"
+  ],
+  "15.13#8/2": [
+   "tagdata.name",
+   "tagdata.normalized_name",
+   "tagdata.remoteId",
+   "tags.name",
+   "tags.tag_uid"
+  ],
+  "15.13#8/3": [
+   "tagdata.color",
+   "tagdata.name"
+  ],
+  "15.13#8/4": [
+   "tagdata.name",
+   "tagdata.td_icon"
+  ],
+  "15.13#8/5": [
+   "tagdata.name",
+   "tagdata.remoteId",
+   "tags.tag_uid"
+  ],
+  "15.13#9/1": [
+   "tagdata.name",
+   "tagdata.normalized_name",
+   "tagdata.remoteId",
+   "tags.name",
+   "tags.tag_uid",
+   "tags.task",
+   "tasks._id",
+   "tasks.title"
+  ],
+  "15.13#9/2": [
+   "tagdata.name",
+   "tagdata.remoteId",
+   "tags.tag_uid",
+   "tags.task",
+   "tasks._id",
+   "tasks.title"
+  ],
+  "15.13#9/3": [
+   "tagdata.name",
+   "tagdata.normalized_name",
+   "tagdata.remoteId",
+   "tags.name",
+   "tags.tag_uid",
+   "tags.task",
+   "tasks._id"
+  ],
+  "15.13#9/4": [
+   "tagdata.normalized_name",
+   "tagdata.remoteId",
+   "tags.tag_uid",
+   "tags.task",
+   "tasks._id"
+  ],
+  "15.13#10/1": [
+   "tagdata.name",
+   "tagdata.remoteId",
+   "tags.tag_uid",
+   "tags.task",
+   "tasks._id",
+   "tasks.deleted",
+   "tasks.title"
+  ],
+  "15.13#10/2": [
+   "tagdata.name",
+   "tagdata.remoteId",
+   "tags.tag_uid",
+   "tags.task",
+   "tasks._id",
+   "tasks.deleted",
+   "tasks.title"
+  ],
+  "15.13#10/3": [
+   "tagdata.name",
+   "tagdata.remoteId",
+   "tags.tag_uid",
+   "tags.task",
+   "tasks._id",
+   "tasks.deleted"
+  ],
+  "15.13#10/4": [
+   "tagdata.name",
+   "tagdata.remoteId",
+   "tags.tag_uid",
+   "tags.task",
+   "tasks._id",
+   "tasks.deleted",
+   "tasks.title"
+  ],
+  "15.13#10/5": [
+   "tagdata.name",
+   "tagdata.remoteId",
+   "tags.tag_uid",
+   "tags.task",
+   "tasks._id",
+   "tasks.deleted",
+   "tasks.title"
+  ],
+  "15.13#11/1": [
+   "places.address",
+   "places.latitude",
+   "places.longitude",
+   "places.name",
+   "places.phone",
+   "places.radius",
+   "places.url"
+  ],
+  "15.13#11/2": [
+   "places.address",
+   "places.name"
+  ],
+  "15.13#11/3": [
+   "places.name",
+   "places.phone",
+   "places.url"
+  ],
+  "15.13#11/4": [
+   "places.latitude",
+   "places.longitude",
+   "places.name"
+  ],
+  "15.13#11/5": [
+   "places.name",
+   "places.radius"
+  ],
+  "15.13#12/1": [
+   "places.latitude",
+   "places.longitude",
+   "places.uid"
+  ],
+  "15.13#12/2": [
+   "places.address",
+   "places.name",
+   "places.phone",
+   "places.uid",
+   "places.url"
+  ],
+  "15.13#12/3": [
+   "places.radius",
+   "places.uid"
+  ],
+  "15.13#12/4": [
+   "places.place_color",
+   "places.place_icon",
+   "places.uid"
+  ],
+  "15.13#12/5": [
+   "geofences.place",
+   "places.uid"
+  ],
+  "15.13#13/1": [
+   "alarms.task",
+   "alarms.time",
+   "alarms.type",
+   "app_settings.reminder_time_new",
+   "geofences.arrival",
+   "geofences.departure",
+   "geofences.place",
+   "geofences.task",
+   "tasks._id",
+   "tasks.dueDate",
+   "tasks.hideUntil"
+  ],
+  "15.13#13/2": [
+   "alarms.task",
+   "alarms.time",
+   "alarms.type",
+   "geofences.arrival",
+   "geofences.departure",
+   "geofences.place",
+   "geofences.task",
+   "places.name",
+   "places.uid"
+  ],
+  "15.13#13/3": [
+   "geofences.arrival",
+   "geofences.departure",
+   "geofences.place",
+   "geofences.task",
+   "places.name",
+   "places.uid",
+   "tasks._id",
+   "tasks.title"
+  ],
+  "15.13#13/4": [
+   "alarms.task",
+   "alarms.time",
+   "alarms.type"
+  ],
+  "15.13#13/5": [
+   "alarms.interval",
+   "alarms.repeat",
+   "alarms.task"
+  ],
+  "15.13#14/1": [
+   "alarms.task",
+   "alarms.time",
+   "alarms.type",
+   "tasks._id"
+  ],
+  "15.13#14/2": [
+   "alarms.task",
+   "alarms.time",
+   "alarms.type",
+   "tasks._id"
+  ],
+  "15.13#14/3": [
+   "alarms.task",
+   "alarms.time",
+   "alarms.type"
+  ],
+  "15.13#14/4": [
+   "alarms.task",
+   "alarms.time",
+   "alarms.type"
+  ],
+  "15.13#15/1": [
+   "alarms.interval",
+   "alarms.repeat",
+   "alarms.task",
+   "alarms.time",
+   "alarms.type",
+   "tagdata.name",
+   "tagdata.remoteId",
+   "tags.name",
+   "tags.tag_uid",
+   "tags.task",
+   "tasks.title"
+  ],
+  "15.13#15/2": [
+   "geofences.arrival",
+   "geofences.departure",
+   "geofences.place",
+   "geofences.task",
+   "places.latitude",
+   "places.longitude",
+   "places.name",
+   "places.uid"
+  ],
+  "15.13#15/3": [
+   "tagdata.name",
+   "tagdata.remoteId",
+   "tags.name",
+   "tags.tag_uid",
+   "tags.task"
+  ],
+  "15.13#15/4": [
+   "alarms.task",
+   "alarms.time",
+   "alarms.type",
+   "tasks.dueDate",
+   "tasks.hideUntil"
+  ],
+  "15.13#15/5": [],
+  "15.13#16/1": [],
+  "15.13#16/2": [
+   "alarms.interval",
+   "alarms.repeat",
+   "alarms.task",
+   "alarms.time",
+   "alarms.type"
+  ],
+  "15.13#16/3": [
+   "caldav_lists.cdl_color",
+   "caldav_lists.cdl_icon",
+   "caldav_lists.cdl_name",
+   "tagdata.color",
+   "tagdata.name",
+   "tagdata.td_icon"
+  ],
+  "15.13#16/4": [
+   "places.address",
+   "places.latitude",
+   "places.longitude",
+   "places.name",
+   "places.radius"
+  ],
+  "15.13#16/5": [
+   "caldav_accounts.cda_account_type",
+   "caldav_accounts.cda_name",
+   "caldav_accounts.cda_uuid"
+  ],
+  "15.13#17/1": [
+   "tagdata.name",
+   "tagdata.normalized_name",
+   "tagdata.remoteId",
+   "tags.name",
+   "tags.tag_uid"
+  ],
+  "15.13#17/2": [
+   "tagdata.color"
+  ],
+  "15.13#17/3": [
+   "tagdata.color"
+  ],
+  "15.13#17/4": [
+   "tagdata.td_icon"
+  ],
+  "15.13#17/5": [
+   "tagdata.remoteId",
+   "tagdata.td_icon"
+  ],
+  "15.13#18/1": [
+   "caldav_lists.cdl_name"
+  ],
+  "15.13#18/2": [
+   "caldav_lists.cdl_color"
+  ],
+  "15.13#18/3": [
+   "caldav_lists.cdl_icon"
+  ],
+  "15.13#18/4": [
+   "caldav_lists.cdl_color",
+   "caldav_lists.cdl_icon"
+  ],
+  "15.13#19/1": [
+   "tasks.title"
+  ],
+  "15.13#19/2": [
+   "tasks.notes"
+  ],
+  "15.13#19/3": [
+   "tasks.importance"
+  ],
+  "15.13#19/4": [
+   "tasks._id",
+   "tasks.dueDate",
+   "tasks.hideUntil"
+  ],
+  "15.13#19/5": [
+   "tasks._id",
+   "tasks.dueDate",
+   "tasks.recurrence",
+   "tasks.repeat_from"
+  ],
+  "15.13#20/1": [
+   "app_settings.google_tasks_add_to_top",
+   "caldav_lists.cdl_name",
+   "caldav_lists.cdl_uuid",
+   "caldav_tasks.cd_calendar",
+   "caldav_tasks.cd_deleted",
+   "caldav_tasks.cd_remote_id",
+   "caldav_tasks.cd_remote_parent",
+   "caldav_tasks.cd_task",
+   "tasks._id",
+   "tasks.order",
+   "tasks.parent"
+  ],
+  "15.13#20/2": [
+   "app_settings.google_tasks_add_to_top",
+   "caldav_tasks.cd_calendar",
+   "caldav_tasks.cd_deleted",
+   "caldav_tasks.cd_remote_id",
+   "caldav_tasks.cd_remote_parent",
+   "caldav_tasks.cd_task",
+   "tasks._id",
+   "tasks.order",
+   "tasks.parent"
+  ],
+  "15.13#20/3": [
+   "app_settings.google_tasks_add_to_top",
+   "caldav_tasks.cd_calendar",
+   "caldav_tasks.cd_deleted",
+   "caldav_tasks.cd_remote_parent",
+   "caldav_tasks.cd_task",
+   "tasks._id",
+   "tasks.order",
+   "tasks.parent"
+  ],
+  "15.13#20/4": [
+   "app_settings.google_tasks_add_to_top",
+   "caldav_tasks.cd_calendar",
+   "caldav_tasks.cd_deleted",
+   "caldav_tasks.cd_remote_id",
+   "caldav_tasks.cd_remote_parent",
+   "caldav_tasks.cd_task",
+   "tasks._id",
+   "tasks.order",
+   "tasks.parent"
+  ],
+  "15.13#20/5": [
+   "app_settings.google_tasks_add_to_top",
+   "caldav_lists.cdl_name",
+   "caldav_lists.cdl_uuid",
+   "caldav_tasks.cd_calendar",
+   "caldav_tasks.cd_deleted",
+   "caldav_tasks.cd_remote_id",
+   "caldav_tasks.cd_remote_parent",
+   "caldav_tasks.cd_task",
+   "tasks._id",
+   "tasks.order",
+   "tasks.parent"
+  ],
+  "15.13#21/1": [
+   "app_settings.p_def_location_reminders",
+   "geofences.arrival",
+   "geofences.departure",
+   "geofences.place",
+   "geofences.task",
+   "places.name",
+   "places.uid",
+   "tasks._id"
+  ],
+  "15.13#21/2": [
+   "app_settings.p_def_location_reminders",
+   "geofences.arrival",
+   "geofences.departure",
+   "geofences.place",
+   "geofences.task",
+   "places.name",
+   "places.uid",
+   "tasks._id"
+  ],
+  "15.13#21/3": [
+   "geofences.place",
+   "geofences.task",
+   "tasks._id"
+  ],
+  "15.13#21/4": [
+   "geofences.place",
+   "geofences.task",
+   "tasks._id"
+  ],
+  "15.13#21/5": [
+   "app_settings.p_def_location_reminders",
+   "geofences.arrival",
+   "geofences.departure",
+   "geofences.place",
+   "geofences.task",
+   "places.name",
+   "places.uid",
+   "tasks._id"
+  ]
+ },
+ "missing": {
+  "4.9.8#1/1": "Which list the DashClock extension counts: no setting holds the list chosen for it (badge_list is only for the launcher badge).",
+  "4.9.8#1/2": "Which list the DashClock home-screen widget counts: no setting holds the list chosen for it.",
+  "4.9.8#1/3": "the list chosen for the DashClock extension (no setting holds it; badge_list is only for the launcher badge)",
+  "4.9.8#1/4": "Which list the DashClock extension counts: no setting holds the list chosen for it.",
+  "11.2#2/3": "No item holds the task's identity on the sync server needed to know which local task was deleted remotely",
+  "11.2#3/4": "No item holds a list's access level (whether it is read-only or can be changed)",
+  "11.2#3/5": "each list's access level (e.g. owner, read-only), needed to filter lists by access level",
+  "11.2#4/4": "the list's access level (whether its tasks can be added or edited, e.g. read-only shared lists)",
+  "13.4#1/4": "No item holds a reminder's own message text or its alert method (sound, notification, email or none).",
+  "13.4#1/5": "No item holds a reminder's alert method (sound, notification, email or none), so changing the alert cannot be stored.",
+  "13.4#4/1": "A place to store, for each task, extra details from another app that this app does not understand (for example unknown properties as key/value pairs).",
+  "13.4#4/2": "The extra details another app stored on a task (unknown task properties as key/value pairs), to read back.",
+  "13.4#4/3": "the extra task details (unrecognised properties) that other apps store with a task",
+  "13.4#4/4": "the extra task details (unrecognised properties) from the server that are kept with a task",
+  "13.4#4/5": "The extra details another app stored on a task (unknown task properties as key/value pairs), which it would change or remove.",
+  "15.13#16/1": "which other apps are registered to be told when data changes",
+  "15.13#16/2": "which other apps (observers) are registered to be told about changes, and the mechanism for notifying them",
+  "15.13#16/3": "sync accounts and data synced from other devices (only local accounts are held), and which other apps are registered to be told about changes",
+  "15.13#16/4": "which other apps (observers) are registered to be told about changes",
+  "15.13#16/5": "sync accounts that are connected or disconnected (only the local account kind is held), and which other apps are registered to be told about changes"
+ },
+ "open_checks": {
+  "6.3.1#1/1": {
+   "not_needed": [],
+   "unmarked": [
+    "app_settings.default_remote_list",
+    "caldav_lists.cdl_uuid",
+    "caldav_tasks.cd_task",
+    "caldav_tasks.cd_calendar"
+   ],
+   "why": "Every new task is filed in a list. The automation's task goes to the default list, so the app reads default_remote_list, resolves it to a list, and writes the membership row."
+  },
+  "11.2#3/5": {
+   "not_needed": [
+    "caldav_lists.cdl_color",
+    "caldav_lists.cdl_icon",
+    "caldav_accounts.cda_name"
+   ],
+   "unmarked": [],
+   "why": "Paging and filtering by list, account or access level need the list identity, its account link and the order keys (name, order). Color, icon and account display name are only shown; this story does not page or filter by them."
+  },
+  "15.13#2/3": {
+   "not_needed": [],
+   "unmarked": [
+    "tasks._id"
+   ],
+   "why": "The task being changed has to be identified by its _id. dueDate is rightly marked because the API sets a 00:00 due date when it adds a recurrence to a task that has none."
+  }
+ },
+ "first_marks": {
+  "4.9.8#1/1": [
+   "tasks._id",
+   "tasks.completed",
+   "tasks.deleted",
+   "tasks.hideUntil"
+  ],
+  "4.9.8#1/2": [
+   "tasks._id",
+   "tasks.completed",
+   "tasks.deleted",
+   "tasks.hideUntil"
+  ],
+  "4.9.8#1/3": [
+   "caldav_lists.cdl_name",
+   "caldav_lists.cdl_uuid",
+   "caldav_tasks.cd_calendar",
+   "caldav_tasks.cd_deleted",
+   "caldav_tasks.cd_task",
+   "filters._id",
+   "filters.sql",
+   "filters.title",
+   "geofences.place",
+   "geofences.task",
+   "places.name",
+   "places.uid",
+   "tagdata.name",
+   "tagdata.remoteId",
+   "tags.tag_uid",
+   "tags.task",
+   "tasks._id",
+   "tasks.completed",
+   "tasks.deleted",
+   "tasks.hideUntil"
+  ],
+  "4.9.8#1/4": [
+   "tasks._id",
+   "tasks.completed",
+   "tasks.deleted",
+   "tasks.hideUntil",
+   "tasks.title"
+  ],
+  "4.9.8#2/1": [
+   "tasks.deleted",
+   "tasks.notes",
+   "tasks.title"
+  ],
+  "4.9.8#2/2": [
+   "caldav_lists.cdl_uuid",
+   "caldav_tasks.cd_calendar",
+   "caldav_tasks.cd_deleted",
+   "caldav_tasks.cd_task",
+   "geofences.place",
+   "geofences.task",
+   "places.uid",
+   "tagdata.remoteId",
+   "tags.tag_uid",
+   "tags.task",
+   "tasks._id",
+   "tasks.deleted",
+   "tasks.parent"
+  ],
+  "4.9.8#2/3": [
+   "tasks.completed",
+   "tasks.deleted",
+   "tasks.dueDate",
+   "tasks.importance"
+  ],
+  "4.9.8#2/4": [
+   "tasks.completed",
+   "tasks.created",
+   "tasks.deleted",
+   "tasks.dueDate",
+   "tasks.hideUntil",
+   "tasks.modified"
+  ],
+  "4.9.8#2/5": [
+   "tasks._id",
+   "tasks.completed",
+   "tasks.created",
+   "tasks.deleted",
+   "tasks.dueDate",
+   "tasks.hideUntil",
+   "tasks.importance",
+   "tasks.modified",
+   "tasks.title"
+  ],
+  "4.9.8#3/1": [
+   "tasks._id",
+   "tasks.notes",
+   "tasks.title"
+  ],
+  "4.9.8#3/2": [
+   "tasks._id",
+   "tasks.dueDate",
+   "tasks.hideUntil",
+   "tasks.importance"
+  ],
+  "4.9.8#3/3": [
+   "tasks._id",
+   "tasks.completed",
+   "tasks.recurrence",
+   "tasks.repeat_from"
+  ],
+  "4.9.8#3/4": [
+   "caldav_lists.cdl_name",
+   "caldav_lists.cdl_uuid",
+   "caldav_tasks.cd_calendar",
+   "caldav_tasks.cd_deleted",
+   "caldav_tasks.cd_task",
+   "geofences.place",
+   "geofences.task",
+   "places.name",
+   "places.uid",
+   "tagdata.name",
+   "tagdata.remoteId",
+   "tags.tag_uid",
+   "tags.task",
+   "tasks._id"
+  ],
+  "4.9.8#3/5": [
+   "tasks._id",
+   "tasks.parent",
+   "tasks.title"
+  ],
+  "4.9.8#4/1": [
+   "tasks._id",
+   "tasks.title"
+  ],
+  "4.9.8#4/2": [
+   "tasks._id",
+   "tasks.dueDate",
+   "tasks.importance"
+  ],
+  "4.9.8#4/3": [
+   "tags.name",
+   "tags.task",
+   "tasks._id"
+  ],
+  "4.9.8#4/4": [
+   "tasks._id",
+   "tasks.calendarUri",
+   "tasks.collapsed",
+   "tasks.completed",
+   "tasks.created",
+   "tasks.deleted",
+   "tasks.dueDate",
+   "tasks.elapsedSeconds",
+   "tasks.estimatedSeconds",
+   "tasks.hideUntil",
+   "tasks.importance",
+   "tasks.lastNotified",
+   "tasks.modified",
+   "tasks.notes",
+   "tasks.notificationFlags",
+   "tasks.order",
+   "tasks.parent",
+   "tasks.recurrence",
+   "tasks.remoteId",
+   "tasks.repeat_from",
+   "tasks.timerStart",
+   "tasks.title"
+  ],
+  "4.9.8#4/5": [
+   "tasks._id",
+   "tasks.dueDate",
+   "tasks.importance",
+   "tasks.title"
+  ],
+  "4.9.8#5/1": [
+   "tagdata.name"
+  ],
+  "4.9.8#5/2": [
+   "tagdata.color"
+  ],
+  "4.9.8#5/3": [
+   "tagdata.td_icon"
+  ],
+  "4.9.8#5/4": [
+   "tagdata.name",
+   "tagdata.remoteId"
+  ],
+  "4.9.8#5/5": [
+   "tagdata.color",
+   "tagdata.name",
+   "tagdata.remoteId",
+   "tagdata.td_icon"
+  ],
+  "6.3.1#1/1": [
+   "tagdata.name",
+   "tagdata.normalized_name",
+   "tagdata.remoteId",
+   "tags.name",
+   "tags.tag_uid",
+   "tags.task",
+   "tasks.dueDate",
+   "tasks.importance",
+   "tasks.title"
+  ],
+  "6.3.1#1/3": [
+   "tasks.dueDate"
+  ],
+  "6.3.1#1/4": [
+   "tasks.importance",
+   "tasks.notes"
+  ],
+  "6.3.1#1/5": [
+   "alarms.interval",
+   "alarms.repeat",
+   "alarms.task",
+   "alarms.time",
+   "alarms.type",
+   "app_settings.default_calendar_id",
+   "app_settings.default_location",
+   "app_settings.default_remote_list",
+   "app_settings.p_def_location_reminders",
+   "app_settings.p_default_alarms",
+   "app_settings.p_end_at_deadline",
+   "app_settings.reminder_time_new_enabled",
+   "caldav_lists.cdl_uuid",
+   "caldav_tasks.cd_calendar",
+   "caldav_tasks.cd_task",
+   "geofences.arrival",
+   "geofences.departure",
+   "geofences.place",
+   "geofences.task",
+   "places.uid",
+   "tasks.calendarUri",
+   "tasks.dueDate",
+   "tasks.estimatedSeconds",
+   "tasks.title"
+  ],
+  "6.3.1#2/1": [
+   "tasks.importance",
+   "tasks.notes",
+   "tasks.title"
+  ],
+  "6.3.1#2/2": [
+   "tasks.dueDate",
+   "tasks.hideUntil"
+  ],
+  "6.3.1#2/3": [
+   "tasks.dueDate",
+   "tasks.recurrence",
+   "tasks.repeat_from"
+  ],
+  "6.3.1#2/5": [
+   "app_settings.p_def_location_reminders",
+   "geofences.arrival",
+   "geofences.departure",
+   "geofences.place",
+   "geofences.task",
+   "places.uid",
+   "tasks.completed"
+  ],
+  "11.2#2/1": [
+   "caldav_lists.cdl_uuid",
+   "caldav_tasks.cd_calendar",
+   "caldav_tasks.cd_remote_id",
+   "caldav_tasks.cd_remote_parent",
+   "caldav_tasks.cd_task",
+   "tasks.completed",
+   "tasks.dueDate",
+   "tasks.hideUntil",
+   "tasks.importance",
+   "tasks.notes",
+   "tasks.recurrence",
+   "tasks.title"
+  ],
+  "11.2#2/2": [
+   "caldav_lists.cdl_uuid",
+   "caldav_tasks.cd_calendar",
+   "caldav_tasks.cd_remote_id",
+   "caldav_tasks.cd_task",
+   "tasks.completed",
+   "tasks.dueDate",
+   "tasks.hideUntil",
+   "tasks.importance",
+   "tasks.modified",
+   "tasks.notes",
+   "tasks.title"
+  ],
+  "11.2#2/3": [
+   "caldav_lists.cdl_uuid",
+   "caldav_tasks.cd_calendar",
+   "caldav_tasks.cd_remote_id",
+   "caldav_tasks.cd_task",
+   "tasks.deleted"
+  ],
+  "11.2#2/4": [
+   "alarms.interval",
+   "alarms.repeat",
+   "alarms.task",
+   "alarms.time",
+   "alarms.type",
+   "caldav_tasks.cd_calendar",
+   "caldav_tasks.cd_remote_id",
+   "caldav_tasks.cd_task",
+   "tagdata.name",
+   "tagdata.remoteId",
+   "tags.name",
+   "tags.tag_uid",
+   "tags.task",
+   "tasks.recurrence",
+   "tasks.repeat_from"
+  ],
+  "11.2#3/1": [
+   "caldav_lists.cdl_color",
+   "caldav_lists.cdl_icon",
+   "caldav_lists.cdl_name",
+   "caldav_lists.cdl_uuid"
+  ],
+  "11.2#3/2": [
+   "caldav_lists.cdl_name",
+   "caldav_lists.cdl_order",
+   "caldav_lists.cdl_uuid"
+  ],
+  "11.2#3/3": [
+   "caldav_accounts.cda_name",
+   "caldav_accounts.cda_uuid",
+   "caldav_lists.cdl_account",
+   "caldav_lists.cdl_name",
+   "caldav_lists.cdl_uuid"
+  ],
+  "11.2#3/4": [
+   "caldav_lists.cdl_name",
+   "caldav_lists.cdl_uuid"
+  ],
+  "11.2#3/5": [
+   "caldav_accounts.cda_uuid",
+   "caldav_lists.cdl_account",
+   "caldav_lists.cdl_color",
+   "caldav_lists.cdl_icon",
+   "caldav_lists.cdl_id",
+   "caldav_lists.cdl_name",
+   "caldav_lists.cdl_order",
+   "caldav_lists.cdl_uuid"
+  ],
+  "11.2#4/1": [
+   "caldav_lists.cdl_name",
+   "caldav_lists.cdl_uuid"
+  ],
+  "11.2#4/2": [
+   "caldav_lists.cdl_color",
+   "caldav_lists.cdl_icon",
+   "caldav_lists.cdl_uuid"
+  ],
+  "11.2#4/3": [
+   "caldav_lists.cdl_order",
+   "caldav_lists.cdl_uuid"
+  ],
+  "11.2#4/4": [
+   "caldav_lists.cdl_uuid"
+  ],
+  "11.2#4/5": [
+   "caldav_accounts.cda_account_type",
+   "caldav_accounts.cda_name",
+   "caldav_accounts.cda_uuid",
+   "caldav_lists.cdl_account",
+   "caldav_lists.cdl_uuid"
+  ],
+  "11.2#5/1": [
+   "caldav_lists.cdl_name",
+   "caldav_lists.cdl_uuid",
+   "caldav_tasks.cd_calendar",
+   "caldav_tasks.cd_deleted",
+   "caldav_tasks.cd_task",
+   "tasks._id",
+   "tasks.completed",
+   "tasks.deleted",
+   "tasks.dueDate",
+   "tasks.title"
+  ],
+  "11.2#5/2": [
+   "tasks._id",
+   "tasks.completed",
+   "tasks.deleted",
+   "tasks.dueDate",
+   "tasks.title"
+  ],
+  "11.2#5/3": [
+   "tasks.completed"
+  ],
+  "11.2#5/4": [
+   "caldav_lists.cdl_name",
+   "caldav_lists.cdl_uuid",
+   "caldav_tasks.cd_calendar",
+   "caldav_tasks.cd_deleted",
+   "caldav_tasks.cd_task",
+   "tasks._id"
+  ],
+  "11.2#5/5": [
+   "caldav_accounts.cda_account_type",
+   "caldav_accounts.cda_name",
+   "caldav_accounts.cda_uuid",
+   "caldav_lists.cdl_account",
+   "caldav_lists.cdl_uuid",
+   "caldav_tasks.cd_calendar",
+   "caldav_tasks.cd_deleted",
+   "caldav_tasks.cd_task",
+   "tasks._id"
+  ],
+  "13.4#1/1": [
+   "alarms.task",
+   "alarms.time",
+   "alarms.type",
+   "app_settings.reminder_time_new",
+   "tasks._id",
+   "tasks.dueDate",
+   "tasks.hideUntil"
+  ],
+  "13.4#1/2": [
+   "alarms.task",
+   "alarms.time",
+   "alarms.type",
+   "tasks._id",
+   "tasks.dueDate"
+  ],
+  "13.4#1/3": [
+   "alarms.task",
+   "alarms.time",
+   "alarms.type",
+   "tasks._id",
+   "tasks.hideUntil"
+  ],
+  "13.4#1/4": [
+   "alarms.task",
+   "tasks._id"
+  ],
+  "13.4#1/5": [
+   "alarms._id",
+   "alarms.task",
+   "alarms.time",
+   "alarms.type",
+   "tasks._id"
+  ],
+  "13.4#2/1": [
+   "tagdata.name",
+   "tagdata.remoteId",
+   "tags.tag_uid",
+   "tags.task",
+   "tasks._id"
+  ],
+  "13.4#2/2": [
+   "tagdata.name",
+   "tagdata.normalized_name",
+   "tagdata.remoteId",
+   "tags.name",
+   "tags.tag_uid",
+   "tags.task",
+   "tasks._id"
+  ],
+  "13.4#2/3": [
+   "tagdata.name",
+   "tagdata.normalized_name",
+   "tagdata.remoteId",
+   "tags.name",
+   "tags.tag_uid",
+   "tags.task",
+   "tasks._id"
+  ],
+  "13.4#2/4": [
+   "tagdata.normalized_name",
+   "tagdata.remoteId",
+   "tags.tag_uid",
+   "tags.task",
+   "tasks._id"
+  ],
+  "13.4#2/5": [
+   "tagdata.name",
+   "tagdata.remoteId",
+   "tags.tag_uid",
+   "tags.task",
+   "tasks._id"
+  ],
+  "13.4#3/1": [
+   "tasks._id",
+   "tasks.parent"
+  ],
+  "13.4#3/2": [
+   "caldav_tasks.cd_calendar",
+   "caldav_tasks.cd_deleted",
+   "caldav_tasks.cd_remote_id",
+   "caldav_tasks.cd_remote_parent",
+   "caldav_tasks.cd_task",
+   "tasks._id",
+   "tasks.parent"
+  ],
+  "13.4#3/3": [
+   "tasks._id",
+   "tasks.parent"
+  ],
+  "13.4#3/4": [
+   "caldav_tasks.cd_deleted",
+   "caldav_tasks.cd_remote_id",
+   "caldav_tasks.cd_remote_parent",
+   "caldav_tasks.cd_task",
+   "tasks._id",
+   "tasks.parent"
+  ],
+  "13.4#3/5": [
+   "caldav_tasks.cd_deleted",
+   "caldav_tasks.cd_remote_id",
+   "caldav_tasks.cd_remote_parent",
+   "caldav_tasks.cd_task",
+   "tasks._id",
+   "tasks.parent"
+  ],
+  "13.4#4/1": [
+   "tasks._id"
+  ],
+  "13.4#4/2": [
+   "tasks._id"
+  ],
+  "13.4#4/3": [
+   "tasks._id",
+   "tasks.dueDate",
+   "tasks.title"
+  ],
+  "13.4#4/4": [
+   "caldav_tasks.cd_remote_id",
+   "caldav_tasks.cd_task",
+   "tasks._id"
+  ],
+  "13.4#4/5": [
+   "tasks._id"
+  ],
+  "15.13#1/2": [
+   "app_settings.default_remote_list",
+   "caldav_lists.cdl_uuid",
+   "caldav_tasks.cd_calendar",
+   "caldav_tasks.cd_remote_id",
+   "caldav_tasks.cd_task",
+   "tasks._id",
+   "tasks.dueDate",
+   "tasks.hideUntil",
+   "tasks.importance",
+   "tasks.notes",
+   "tasks.parent",
+   "tasks.recurrence",
+   "tasks.remoteId",
+   "tasks.title"
+  ],
+  "15.13#1/3": [
+   "tasks.dueDate",
+   "tasks.hideUntil",
+   "tasks.importance",
+   "tasks.recurrence",
+   "tasks.repeat_from",
+   "tasks.title"
+  ],
+  "15.13#1/4": [
+   "caldav_lists.cdl_uuid",
+   "caldav_tasks.cd_calendar",
+   "caldav_tasks.cd_remote_id",
+   "caldav_tasks.cd_remote_parent",
+   "caldav_tasks.cd_task",
+   "tagdata.name",
+   "tagdata.remoteId",
+   "tags.name",
+   "tags.tag_uid",
+   "tags.task",
+   "tasks._id",
+   "tasks.parent",
+   "tasks.title"
+  ],
+  "15.13#2/1": [
+   "tasks.notes",
+   "tasks.title"
+  ],
+  "15.13#2/2": [
+   "tasks.dueDate",
+   "tasks.hideUntil"
+  ],
+  "15.13#2/3": [
+   "tasks.importance",
+   "tasks.recurrence"
+  ],
+  "15.13#2/4": [
+   "caldav_lists.cdl_uuid",
+   "caldav_tasks.cd_calendar",
+   "caldav_tasks.cd_deleted",
+   "caldav_tasks.cd_remote_id",
+   "caldav_tasks.cd_remote_parent",
+   "caldav_tasks.cd_task",
+   "tasks._id",
+   "tasks.parent"
+  ],
+  "15.13#2/5": [
+   "geofences.place",
+   "geofences.task",
+   "places.uid",
+   "tasks._id"
+  ],
+  "15.13#3/2": [
+   "tasks.completed"
+  ],
+  "15.13#3/3": [
+   "tasks._id",
+   "tasks.completed"
+  ],
+  "15.13#3/4": [
+   "tasks._id",
+   "tasks.completed",
+   "tasks.parent"
+  ],
+  "15.13#3/5": [
+   "tasks._id",
+   "tasks.completed",
+   "tasks.dueDate",
+   "tasks.hideUntil",
+   "tasks.recurrence",
+   "tasks.repeat_from"
+  ],
+  "15.13#4/2": [
+   "tasks._id",
+   "tasks.deleted"
+  ],
+  "15.13#4/3": [
+   "tasks._id",
+   "tasks.deleted",
+   "tasks.parent"
+  ],
+  "15.13#4/4": [
+   "tasks._id",
+   "tasks.deleted"
+  ],
+  "15.13#4/5": [
+   "tasks._id",
+   "tasks.deleted"
+  ],
+  "15.13#5/1": [
+   "tasks._id",
+   "tasks.completed",
+   "tasks.deleted",
+   "tasks.title"
+  ],
+  "15.13#5/2": [
+   "tasks._id",
+   "tasks.completed",
+   "tasks.deleted",
+   "tasks.title"
+  ],
+  "15.13#5/3": [
+   "tasks._id",
+   "tasks.completed",
+   "tasks.deleted",
+   "tasks.dueDate",
+   "tasks.title"
+  ],
+  "15.13#5/5": [
+   "tasks._id",
+   "tasks.completed",
+   "tasks.deleted",
+   "tasks.title"
+  ],
+  "15.13#6/1": [
+   "caldav_accounts.cda_name",
+   "caldav_accounts.cda_uuid",
+   "caldav_lists.cdl_account",
+   "caldav_lists.cdl_name",
+   "caldav_lists.cdl_uuid"
+  ],
+  "15.13#6/2": [
+   "caldav_lists.cdl_name",
+   "caldav_lists.cdl_uuid"
+  ],
+  "15.13#6/3": [
+   "caldav_lists.cdl_color",
+   "caldav_lists.cdl_icon",
+   "caldav_lists.cdl_uuid"
+  ],
+  "15.13#6/4": [
+   "caldav_lists.cdl_uuid",
+   "caldav_tasks.cd_calendar",
+   "caldav_tasks.cd_task",
+   "tasks._id"
+  ],
+  "15.13#6/5": [
+   "app_settings.default_remote_list",
+   "caldav_lists.cdl_name",
+   "caldav_lists.cdl_uuid"
+  ],
+  "15.13#7/2": [
+   "caldav_accounts.cda_account_type",
+   "caldav_accounts.cda_name"
+  ],
+  "15.13#8/1": [
+   "tagdata.name",
+   "tagdata.normalized_name",
+   "tagdata.remoteId"
+  ],
+  "15.13#8/2": [
+   "tagdata.name",
+   "tagdata.normalized_name",
+   "tagdata.remoteId",
+   "tags.name",
+   "tags.tag_uid"
+  ],
+  "15.13#8/3": [
+   "tagdata.color",
+   "tagdata.name"
+  ],
+  "15.13#8/4": [
+   "tagdata.name",
+   "tagdata.td_icon"
+  ],
+  "15.13#8/5": [
+   "tagdata.name",
+   "tagdata.remoteId",
+   "tags.tag_uid"
+  ],
+  "15.13#9/1": [
+   "tagdata.name",
+   "tagdata.normalized_name",
+   "tagdata.remoteId",
+   "tags.name",
+   "tags.tag_uid",
+   "tags.task",
+   "tasks._id",
+   "tasks.title"
+  ],
+  "15.13#9/2": [
+   "tagdata.name",
+   "tagdata.remoteId",
+   "tags.tag_uid",
+   "tags.task",
+   "tasks._id",
+   "tasks.title"
+  ],
+  "15.13#9/3": [
+   "tagdata.name",
+   "tagdata.normalized_name",
+   "tagdata.remoteId",
+   "tags.name",
+   "tags.tag_uid",
+   "tags.task",
+   "tasks._id"
+  ],
+  "15.13#9/4": [
+   "tagdata.name",
+   "tagdata.normalized_name",
+   "tagdata.remoteId",
+   "tags.tag_uid",
+   "tags.task",
+   "tasks._id"
+  ],
+  "15.13#10/1": [
+   "tagdata.name",
+   "tagdata.remoteId",
+   "tags.tag_uid",
+   "tags.task",
+   "tasks._id",
+   "tasks.deleted",
+   "tasks.title"
+  ],
+  "15.13#10/2": [
+   "tagdata.name",
+   "tagdata.remoteId",
+   "tags.tag_uid",
+   "tags.task",
+   "tasks._id",
+   "tasks.deleted",
+   "tasks.title"
+  ],
+  "15.13#10/3": [
+   "tagdata.name",
+   "tagdata.remoteId",
+   "tags.tag_uid",
+   "tags.task",
+   "tasks._id",
+   "tasks.deleted"
+  ],
+  "15.13#10/4": [
+   "tagdata.name",
+   "tagdata.remoteId",
+   "tags.tag_uid",
+   "tags.task",
+   "tasks._id",
+   "tasks.deleted",
+   "tasks.title"
+  ],
+  "15.13#10/5": [
+   "tagdata.name",
+   "tagdata.remoteId",
+   "tags.tag_uid",
+   "tags.task",
+   "tasks._id",
+   "tasks.deleted",
+   "tasks.title"
+  ],
+  "15.13#11/1": [
+   "places.address",
+   "places.latitude",
+   "places.longitude",
+   "places.name",
+   "places.phone",
+   "places.radius",
+   "places.url"
+  ],
+  "15.13#11/2": [
+   "places.address",
+   "places.name"
+  ],
+  "15.13#11/3": [
+   "places.name",
+   "places.phone",
+   "places.url"
+  ],
+  "15.13#11/4": [
+   "places.latitude",
+   "places.longitude",
+   "places.name"
+  ],
+  "15.13#11/5": [
+   "places.name",
+   "places.radius"
+  ],
+  "15.13#12/1": [
+   "places.latitude",
+   "places.longitude",
+   "places.uid"
+  ],
+  "15.13#12/2": [
+   "places.address",
+   "places.name",
+   "places.phone",
+   "places.uid",
+   "places.url"
+  ],
+  "15.13#12/3": [
+   "places.radius",
+   "places.uid"
+  ],
+  "15.13#12/4": [
+   "places.place_color",
+   "places.place_icon",
+   "places.uid"
+  ],
+  "15.13#12/5": [
+   "geofences.place",
+   "places.uid"
+  ],
+  "15.13#13/1": [
+   "alarms.task",
+   "alarms.time",
+   "alarms.type",
+   "app_settings.reminder_time_new",
+   "geofences.arrival",
+   "geofences.departure",
+   "geofences.task",
+   "tasks._id",
+   "tasks.dueDate",
+   "tasks.hideUntil"
+  ],
+  "15.13#13/2": [
+   "alarms.task",
+   "alarms.time",
+   "alarms.type",
+   "geofences.arrival",
+   "geofences.departure",
+   "geofences.place",
+   "geofences.task",
+   "places.name",
+   "places.uid"
+  ],
+  "15.13#13/3": [
+   "geofences.arrival",
+   "geofences.departure",
+   "geofences.place",
+   "geofences.task",
+   "places.name",
+   "places.uid",
+   "tasks._id",
+   "tasks.title"
+  ],
+  "15.13#13/4": [
+   "alarms.task",
+   "alarms.time",
+   "alarms.type"
+  ],
+  "15.13#13/5": [
+   "alarms.interval",
+   "alarms.repeat",
+   "alarms.task"
+  ],
+  "15.13#14/1": [
+   "alarms.task",
+   "alarms.time",
+   "alarms.type",
+   "tasks._id"
+  ],
+  "15.13#14/2": [
+   "alarms.task",
+   "alarms.time",
+   "alarms.type",
+   "tasks._id"
+  ],
+  "15.13#14/3": [
+   "alarms.task",
+   "alarms.time",
+   "alarms.type"
+  ],
+  "15.13#14/4": [
+   "alarms.task",
+   "alarms.time",
+   "alarms.type"
+  ],
+  "15.13#15/1": [
+   "alarms.interval",
+   "alarms.repeat",
+   "alarms.task",
+   "alarms.time",
+   "alarms.type",
+   "tagdata.name",
+   "tagdata.remoteId",
+   "tags.name",
+   "tags.tag_uid",
+   "tags.task",
+   "tasks.title"
+  ],
+  "15.13#15/2": [
+   "geofences.arrival",
+   "geofences.departure",
+   "geofences.place",
+   "geofences.task",
+   "places.latitude",
+   "places.longitude",
+   "places.name",
+   "places.uid"
+  ],
+  "15.13#15/3": [
+   "tagdata.name",
+   "tagdata.remoteId",
+   "tags.name",
+   "tags.tag_uid",
+   "tags.task"
+  ],
+  "15.13#15/4": [
+   "alarms.task",
+   "alarms.time",
+   "alarms.type",
+   "tasks.dueDate",
+   "tasks.hideUntil"
+  ],
+  "15.13#15/5": [],
+  "15.13#16/1": [],
+  "15.13#16/2": [
+   "alarms.interval",
+   "alarms.repeat",
+   "alarms.task",
+   "alarms.time",
+   "alarms.type"
+  ],
+  "15.13#16/3": [
+   "caldav_lists.cdl_color",
+   "caldav_lists.cdl_icon",
+   "caldav_lists.cdl_name",
+   "tagdata.color",
+   "tagdata.name",
+   "tagdata.td_icon"
+  ],
+  "15.13#16/4": [
+   "places.address",
+   "places.latitude",
+   "places.longitude",
+   "places.name",
+   "places.radius"
+  ],
+  "15.13#16/5": [
+   "caldav_accounts.cda_account_type",
+   "caldav_accounts.cda_name",
+   "caldav_accounts.cda_uuid"
+  ],
+  "15.13#17/1": [
+   "tagdata.name",
+   "tagdata.normalized_name",
+   "tagdata.remoteId",
+   "tags.name",
+   "tags.tag_uid"
+  ],
+  "15.13#17/2": [
+   "tagdata.color"
+  ],
+  "15.13#17/3": [
+   "tagdata.color"
+  ],
+  "15.13#17/4": [
+   "tagdata.td_icon"
+  ],
+  "15.13#17/5": [
+   "tagdata.remoteId",
+   "tagdata.td_icon"
+  ],
+  "15.13#18/1": [
+   "caldav_lists.cdl_name"
+  ],
+  "15.13#18/2": [
+   "caldav_lists.cdl_color"
+  ],
+  "15.13#18/3": [
+   "caldav_lists.cdl_icon"
+  ],
+  "15.13#18/4": [
+   "caldav_lists.cdl_color",
+   "caldav_lists.cdl_icon"
+  ],
+  "15.13#19/1": [
+   "tasks.title"
+  ],
+  "15.13#19/2": [
+   "tasks.notes"
+  ],
+  "15.13#19/3": [
+   "tasks.importance"
+  ],
+  "15.13#19/4": [
+   "tasks._id",
+   "tasks.dueDate",
+   "tasks.hideUntil"
+  ],
+  "15.13#19/5": [
+   "tasks._id",
+   "tasks.dueDate",
+   "tasks.recurrence",
+   "tasks.repeat_from"
+  ],
+  "15.13#20/1": [
+   "app_settings.google_tasks_add_to_top",
+   "caldav_lists.cdl_name",
+   "caldav_lists.cdl_uuid",
+   "caldav_tasks.cd_calendar",
+   "caldav_tasks.cd_deleted",
+   "caldav_tasks.cd_remote_parent",
+   "caldav_tasks.cd_task",
+   "tasks._id",
+   "tasks.order",
+   "tasks.parent"
+  ],
+  "15.13#20/2": [
+   "app_settings.google_tasks_add_to_top",
+   "caldav_tasks.cd_calendar",
+   "caldav_tasks.cd_deleted",
+   "caldav_tasks.cd_remote_id",
+   "caldav_tasks.cd_remote_parent",
+   "caldav_tasks.cd_task",
+   "tasks._id",
+   "tasks.order",
+   "tasks.parent"
+  ],
+  "15.13#20/3": [
+   "app_settings.google_tasks_add_to_top",
+   "caldav_tasks.cd_deleted",
+   "caldav_tasks.cd_remote_parent",
+   "caldav_tasks.cd_task",
+   "tasks._id",
+   "tasks.order",
+   "tasks.parent"
+  ],
+  "15.13#20/4": [
+   "app_settings.google_tasks_add_to_top",
+   "caldav_tasks.cd_calendar",
+   "caldav_tasks.cd_deleted",
+   "caldav_tasks.cd_remote_id",
+   "caldav_tasks.cd_remote_parent",
+   "caldav_tasks.cd_task",
+   "tasks._id",
+   "tasks.order",
+   "tasks.parent"
+  ],
+  "15.13#20/5": [
+   "app_settings.google_tasks_add_to_top",
+   "caldav_lists.cdl_name",
+   "caldav_lists.cdl_uuid",
+   "caldav_tasks.cd_calendar",
+   "caldav_tasks.cd_deleted",
+   "caldav_tasks.cd_remote_id",
+   "caldav_tasks.cd_remote_parent",
+   "caldav_tasks.cd_task",
+   "tasks._id",
+   "tasks.order",
+   "tasks.parent"
+  ],
+  "15.13#21/1": [
+   "app_settings.p_def_location_reminders",
+   "geofences.arrival",
+   "geofences.departure",
+   "geofences.place",
+   "geofences.task",
+   "places.name",
+   "places.uid",
+   "tasks._id"
+  ],
+  "15.13#21/2": [
+   "app_settings.p_def_location_reminders",
+   "geofences.arrival",
+   "geofences.departure",
+   "geofences.place",
+   "geofences.task",
+   "places.name",
+   "places.uid",
+   "tasks._id"
+  ],
+  "15.13#21/3": [
+   "geofences.place",
+   "geofences.task",
+   "tasks._id"
+  ],
+  "15.13#21/4": [
+   "geofences.place",
+   "geofences.task",
+   "tasks._id"
+  ],
+  "15.13#21/5": [
+   "app_settings.p_def_location_reminders",
+   "geofences.arrival",
+   "geofences.departure",
+   "geofences.place",
+   "geofences.task",
+   "places.name",
+   "places.uid",
+   "tasks._id"
+  ]
+ },
+ "first_checks": {
+  "4.9.8#1/3": {
+   "not_needed": [],
+   "unmarked": [
+    "tasks.dueDate"
+   ],
+   "why": "The story names today's work as a list to pick, and the Today list matches tasks by their due date."
+  },
+  "4.9.8#4/1": {
+   "not_needed": [],
+   "unmarked": [
+    "tasks.completed",
+    "tasks.deleted",
+    "tasks.hideUntil"
+   ],
+   "why": "The legacy task provider returns only active tasks: not completed, not deleted, and already started. Choosing which titles to show needs these columns."
+  },
+  "4.9.8#4/2": {
+   "not_needed": [],
+   "unmarked": [
+    "tasks.completed",
+    "tasks.deleted",
+    "tasks.hideUntil"
+   ],
+   "why": "The legacy provider applies the same active-task selection (not completed, not deleted, start date passed) to the rows the widget reads."
+  },
+  "4.9.8#4/5": {
+   "not_needed": [],
+   "unmarked": [
+    "tasks.completed",
+    "tasks.deleted",
+    "tasks.hideUntil"
+   ],
+   "why": "With no filter chosen, the legacy provider still returns only active tasks: not completed, not deleted, and already started. Those three columns decide which tasks come back."
+  },
+  "6.3.1#1/1": {
+   "not_needed": [
+    "tagdata.name",
+    "tagdata.normalized_name",
+    "tagdata.remoteId",
+    "tags.name",
+    "tags.tag_uid",
+    "tags.task",
+    "tasks.dueDate",
+    "tasks.importance"
+   ],
+   "unmarked": [],
+   "why": "This story only asks for a new task with the title the automation sets. Applying tags, dates and priority words from the title is a separate story in the same feature."
+  },
+  "11.2#2/1": {
+   "not_needed": [
+    "caldav_tasks.cd_remote_parent"
+   ],
+   "unmarked": [],
+   "why": "The story only asks for new tasks with their fields to be added to lists. Subtask hierarchy is not part of it, so the remote parent link is not needed."
+  },
+  "11.2#2/2": {
+   "not_needed": [
+    "tasks.modified"
+   ],
+   "unmarked": [],
+   "why": "The modified time is the app's own bookkeeping of the last change. Applying the edited title, notes, dates, priority or completion does not depend on it."
+  },
+  "11.2#2/4": {
+   "not_needed": [],
+   "unmarked": [
+    "caldav_lists.cdl_uuid",
+    "tagdata.normalized_name"
+   ],
+   "why": "The sync app must find the task's list through cd_calendar, which links to cdl_uuid. Tags arriving by name must be matched to existing tags by their case-insensitive identity, normalized_name."
+  },
+  "11.2#3/5": {
+   "not_needed": [],
+   "unmarked": [
+    "caldav_accounts.cda_name",
+    "caldav_accounts.cda_account_type"
+   ],
+   "why": "Filtering by account, and showing each list's account, reads the account's name and type through the cdl_account→cda_uuid join that is already marked."
+  },
+  "13.4#1/1": {
+   "not_needed": [
+    "tasks.dueDate",
+    "tasks.hideUntil",
+    "app_settings.reminder_time_new"
+   ],
+   "unmarked": [],
+   "why": "The other app reads each reminder as an offset in minutes from the start or due date, which comes from alarms.time and alarms.type alone. The dates themselves and the default reminder time are not read."
+  },
+  "13.4#1/2": {
+   "not_needed": [
+    "tasks.dueDate"
+   ],
+   "unmarked": [],
+   "why": "A due-relative reminder is stored as a type-2 alarm with an offset. The task's due date does not need to be read or changed."
+  },
+  "13.4#1/3": {
+   "not_needed": [
+    "tasks.hideUntil"
+   ],
+   "unmarked": [],
+   "why": "A start-relative reminder is stored as a type-1 alarm with an offset. The start date itself is not read or changed."
+  },
+  "13.4#3/4": {
+   "not_needed": [],
+   "unmarked": [
+    "caldav_tasks.cd_calendar"
+   ],
+   "why": "A task's parent in a list is the parent's row in the same list. Making a task a sibling may mean finding or moving the task into the other task's list, which needs cd_calendar."
+  },
+  "13.4#3/5": {
+   "not_needed": [],
+   "unmarked": [
+    "caldav_tasks.cd_calendar"
+   ],
+   "why": "A child's cd_remote_parent must point to the parent's row in the same list. Children from another list must be moved into the parent's list, which needs cd_calendar."
+  },
+  "13.4#4/3": {
+   "not_needed": [
+    "tasks.dueDate",
+    "tasks.title"
+   ],
+   "unmarked": [],
+   "why": "The story is about keeping the extra details after an edit. Title and due date are only examples of what might be edited, not state the story needs."
+  },
+  "13.4#4/4": {
+   "not_needed": [
+    "caldav_tasks.cd_remote_id",
+    "caldav_tasks.cd_task"
+   ],
+   "unmarked": [],
+   "why": "Keeping the server's extra details does not depend on list membership or the in-list id. Only the task's identity applies."
+  },
+  "15.13#1/2": {
+   "not_needed": [
+    "tasks.dueDate",
+    "tasks.hideUntil",
+    "tasks.notes",
+    "tasks.parent",
+    "tasks.recurrence"
+   ],
+   "unmarked": [],
+   "why": "The story is about creating many tasks at once. Dates, notes, repeat rules and a parent are optional fields this story does not ask for; the title, priority default and list membership are what bulk creation needs."
+  },
+  "15.13#1/4": {
+   "not_needed": [],
+   "unmarked": [
+    "tagdata.normalized_name"
+   ],
+   "why": "Giving a new task a tag by name means finding an existing tag by its case-insensitive identity, normalized_name, before creating a new tagdata row."
+  },
+  "15.13#2/3": {
+   "not_needed": [],
+   "unmarked": [
+    "tasks.dueDate"
+   ],
+   "why": "When the API adds a repeat rule to a task with no due date, it also writes dueDate (00:00), so changing the rule can change dueDate."
+  },
+  "15.13#9/4": {
+   "not_needed": [
+    "tagdata.name"
+   ],
+   "unmarked": [],
+   "why": "Removing a tag only needs to find it by its case-insensitive identity (normalized_name) and delete the tags rows by tag_uid and task. The display name is never read or changed."
+  },
+  "15.13#13/1": {
+   "not_needed": [],
+   "unmarked": [
+    "geofences.place"
+   ],
+   "why": "A location reminder on the task cannot be listed without the place it is tied to."
+  },
+  "15.13#20/1": {
+   "not_needed": [],
+   "unmarked": [
+    "caldav_tasks.cd_remote_id"
+   ],
+   "why": "The task's new membership row in the target list gets its own cd_remote_id. Moved subtasks' cd_remote_parent must refer to it to keep the hierarchy."
+  },
+  "15.13#20/3": {
+   "not_needed": [],
+   "unmarked": [
+    "caldav_tasks.cd_calendar"
+   ],
+   "why": "Placing the task first or last among the list's top-level tasks means finding its siblings in the same list, so the app needs cd_calendar."
+  }
+ },
+ "remarked": [
+  "4.9.8#1/3",
+  "4.9.8#4/1",
+  "4.9.8#4/2",
+  "4.9.8#4/5",
+  "6.3.1#1/1",
+  "11.2#2/1",
+  "11.2#2/2",
+  "11.2#2/4",
+  "11.2#3/5",
+  "13.4#1/1",
+  "13.4#1/2",
+  "13.4#1/3",
+  "13.4#3/4",
+  "13.4#3/5",
+  "13.4#4/3",
+  "13.4#4/4",
+  "15.13#1/2",
+  "15.13#1/4",
+  "15.13#2/3",
+  "15.13#9/4",
+  "15.13#13/1",
+  "15.13#20/1",
+  "15.13#20/3"
+ ],
+ "x": {
+  "stories": [
+   "6.3.1#1/2",
+   "6.3.1#2/4",
+   "11.2#1/1",
+   "11.2#1/2",
+   "11.2#1/3",
+   "11.2#1/4",
+   "11.2#1/5",
+   "11.2#2/5",
+   "15.13#1/1",
+   "15.13#1/5",
+   "15.13#3/1",
+   "15.13#4/1",
+   "15.13#5/4",
+   "15.13#9/5",
+   "15.13#14/5",
+   "15.13#18/5"
+  ],
+  "marks": {
+   "6.3.1#1/2": [
+    "tagdata.name",
+    "tagdata.normalized_name",
+    "tagdata.remoteId",
+    "tags.name",
+    "tags.tag_uid",
+    "tags.task",
+    "tasks._id",
+    "tasks.dueDate",
+    "tasks.importance",
+    "tasks.title"
+   ],
+   "6.3.1#2/4": [
+    "caldav_accounts.cda_uuid",
+    "caldav_lists.cdl_account",
+    "caldav_lists.cdl_uuid",
+    "caldav_tasks.cd_calendar",
+    "caldav_tasks.cd_deleted",
+    "caldav_tasks.cd_remote_id",
+    "caldav_tasks.cd_remote_parent",
+    "caldav_tasks.cd_task",
+    "tasks._id",
+    "tasks.parent"
+   ],
+   "11.2#1/1": [
+    "caldav_accounts.cda_account_type",
+    "caldav_accounts.cda_name",
+    "caldav_accounts.cda_uuid",
+    "caldav_lists.cdl_account",
+    "caldav_lists.cdl_name",
+    "caldav_lists.cdl_uuid"
+   ],
+   "11.2#1/2": [
+    "caldav_lists.cdl_name",
+    "caldav_lists.cdl_uuid"
+   ],
+   "11.2#1/3": [
+    "caldav_lists.cdl_color",
+    "caldav_lists.cdl_uuid"
+   ],
+   "11.2#1/4": [
+    "caldav_lists.cdl_uuid"
+   ],
+   "11.2#1/5": [
+    "caldav_lists.cdl_account",
+    "caldav_lists.cdl_uuid",
+    "caldav_tasks.cd_calendar",
+    "caldav_tasks.cd_task",
+    "tasks._id"
+   ],
+   "11.2#2/5": [
+    "alarms.interval",
+    "alarms.repeat",
+    "alarms.task",
+    "alarms.time",
+    "alarms.type",
+    "caldav_lists.cdl_uuid",
+    "caldav_tasks.cd_calendar",
+    "caldav_tasks.cd_deleted",
+    "caldav_tasks.cd_remote_id",
+    "caldav_tasks.cd_task",
+    "tags.name",
+    "tags.task",
+    "tasks._id",
+    "tasks.completed",
+    "tasks.deleted",
+    "tasks.dueDate",
+    "tasks.hideUntil",
+    "tasks.importance",
+    "tasks.modified",
+    "tasks.notes",
+    "tasks.recurrence",
+    "tasks.repeat_from",
+    "tasks.title"
+   ],
+   "15.13#1/1": [
+    "tasks.notes",
+    "tasks.title"
+   ],
+   "15.13#1/5": [
+    "geofences.arrival",
+    "geofences.place",
+    "geofences.task",
+    "places.name",
+    "places.uid",
+    "tasks.title"
+   ],
+   "15.13#3/1": [
+    "tasks.completed",
+    "tasks.title"
+   ],
+   "15.13#4/1": [
+    "tasks.deleted",
+    "tasks.title"
+   ],
+   "15.13#5/4": [
+    "tasks.completed",
+    "tasks.title"
+   ],
+   "15.13#9/5": [
+    "tagdata.name",
+    "tagdata.remoteId",
+    "tags.name",
+    "tags.tag_uid",
+    "tags.task",
+    "tasks.title"
+   ],
+   "15.13#14/5": [
+    "geofences.arrival",
+    "geofences.departure",
+    "geofences.place",
+    "geofences.task",
+    "places.name",
+    "places.uid"
+   ],
+   "15.13#18/5": [
+    "caldav_accounts.cda_uuid",
+    "caldav_lists.cdl_account",
+    "caldav_lists.cdl_color",
+    "caldav_lists.cdl_icon",
+    "caldav_lists.cdl_name"
+   ]
+  },
+  "missing": {
+   "11.2#1/1": "Pro subscription status; an account kind for DAVx5/EteSync/DecSync/Infomaniak accounts (only the local kind exists); each list's identity in the sync app",
+   "11.2#1/2": "Pro subscription status; each list's identity in the sync app",
+   "11.2#1/3": "Pro subscription status; each list's identity in the sync app",
+   "11.2#1/4": "Pro subscription status; the list's access rights (read-only or writable)",
+   "11.2#2/5": "Pro subscription status; which local changes have not yet been sent to the sync app (dirty or last-synced markers); a record of tasks deleted from a list, since their rows are removed right away"
+  },
+  "open_checks": {},
+  "first_marks": {
+   "6.3.1#1/2": [
+    "tagdata.name",
+    "tagdata.normalized_name",
+    "tagdata.remoteId",
+    "tags.name",
+    "tags.tag_uid",
+    "tags.task",
+    "tasks.dueDate",
+    "tasks.importance",
+    "tasks.title"
+   ],
+   "6.3.1#2/4": [
+    "caldav_accounts.cda_uuid",
+    "caldav_lists.cdl_account",
+    "caldav_lists.cdl_uuid",
+    "caldav_tasks.cd_calendar",
+    "caldav_tasks.cd_deleted",
+    "caldav_tasks.cd_remote_id",
+    "caldav_tasks.cd_remote_parent",
+    "caldav_tasks.cd_task",
+    "tasks._id",
+    "tasks.parent"
+   ],
+   "11.2#1/1": [
+    "caldav_accounts.cda_account_type",
+    "caldav_accounts.cda_name",
+    "caldav_accounts.cda_uuid",
+    "caldav_lists.cdl_account",
+    "caldav_lists.cdl_name",
+    "caldav_lists.cdl_uuid"
+   ],
+   "11.2#1/2": [
+    "caldav_lists.cdl_name",
+    "caldav_lists.cdl_uuid"
+   ],
+   "11.2#1/3": [
+    "caldav_lists.cdl_color",
+    "caldav_lists.cdl_uuid"
+   ],
+   "11.2#1/4": [
+    "caldav_lists.cdl_uuid"
+   ],
+   "11.2#1/5": [
+    "caldav_lists.cdl_uuid",
+    "caldav_tasks.cd_calendar",
+    "caldav_tasks.cd_task",
+    "tasks._id"
+   ],
+   "11.2#2/5": [
+    "alarms.interval",
+    "alarms.repeat",
+    "alarms.task",
+    "alarms.time",
+    "alarms.type",
+    "caldav_lists.cdl_uuid",
+    "caldav_tasks.cd_calendar",
+    "caldav_tasks.cd_deleted",
+    "caldav_tasks.cd_remote_id",
+    "caldav_tasks.cd_task",
+    "tags.name",
+    "tags.task",
+    "tasks._id",
+    "tasks.completed",
+    "tasks.deleted",
+    "tasks.dueDate",
+    "tasks.hideUntil",
+    "tasks.importance",
+    "tasks.modified",
+    "tasks.notes",
+    "tasks.recurrence",
+    "tasks.repeat_from",
+    "tasks.title"
+   ],
+   "15.13#1/1": [
+    "tasks.notes",
+    "tasks.title"
+   ],
+   "15.13#1/5": [
+    "geofences.arrival",
+    "geofences.place",
+    "geofences.task",
+    "places.name",
+    "places.uid",
+    "tasks.title"
+   ],
+   "15.13#3/1": [
+    "tasks.completed",
+    "tasks.title"
+   ],
+   "15.13#4/1": [
+    "tasks.deleted",
+    "tasks.title"
+   ],
+   "15.13#5/4": [
+    "tasks.completed",
+    "tasks.title"
+   ],
+   "15.13#9/5": [
+    "tagdata.name",
+    "tagdata.remoteId",
+    "tags.name",
+    "tags.tag_uid",
+    "tags.task",
+    "tasks.title"
+   ],
+   "15.13#14/5": [
+    "geofences.arrival",
+    "geofences.departure",
+    "geofences.place",
+    "geofences.task",
+    "places.name",
+    "places.uid"
+   ],
+   "15.13#18/5": [
+    "caldav_accounts.cda_uuid",
+    "caldav_lists.cdl_account",
+    "caldav_lists.cdl_color",
+    "caldav_lists.cdl_icon",
+    "caldav_lists.cdl_name"
+   ]
+  },
+  "first_checks": {
+   "6.3.1#1/2": {
+    "not_needed": [],
+    "unmarked": [
+     "tasks._id"
+    ],
+    "why": "The tag rows the parsed title adds link to the new task through tags.task, which points to tasks._id, so the story follows that link."
+   },
+   "11.2#1/5": {
+    "not_needed": [],
+    "unmarked": [
+     "caldav_lists.cdl_account"
+    ],
+    "why": "To find lists that are gone, the app compares the account's own lists against the sync app's lists. It selects those lists through cdl_account."
+   }
+  },
+  "remarked": [
+   "6.3.1#1/2",
+   "11.2#1/5"
+  ]
+ }
+}

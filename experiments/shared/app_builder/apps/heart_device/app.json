@@ -1,0 +1,16 @@
+{
+ "name": "heart",
+ "title": "Heart device test app",
+ "what": "a rest timer whose device follows the running rest, and an outbox to a coach",
+ "prefix": "heart",
+ "version": "pg-1",
+ "deploy": {
+  "schema": "../../../exoapp/tests/fixtures/pg/heart_device.md",
+  "rules": "../../../exoapp/tests/fixtures/pg/heart_device.compiled.json",
+  "port": 18182,
+  "device_wait": 10,
+  "users": ["alice"],
+  "cluster": {"own": 55441},
+  "bodies": "server"
+ }
+}

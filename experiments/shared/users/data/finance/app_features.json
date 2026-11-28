@@ -1,0 +1,1144 @@
+{
+ "criterion": "Features for keeping track of one's own money (what the app keeps and what people do with those records) that the official help centers of at least two of the apps below document in full (free or paid); each plain text says only what two apps document. Apps: Google Play apps whose title names budgeting, expenses or money management, whose Play page showed the 10M+ install badge on 2026-11-02, that have a full official help center, and that do not themselves give a spending account or debit card, cash advances, credit or loans, or investing. Firefly III, payment, banking, cash-advance, credit and investing apps, and apps only for splitting costs within a group are not apps here. Services the company performs on real money (bank accounts, cards, cash advances, investing, bill negotiation, cancelling subscriptions for the user, credit or identity monitoring, moving money into a savings product), what only an AI assistant does on request, input and editing methods (bank or card connection, SMS or notification reading, receipt scanning, voice, templates, cloning, import and export, bulk edit) and app settings are not features here.",
+ "surveyed": "2026-11-02",
+ "read": "Rocket Money's 146 and Wallet's 88 English help articles were read live on 2026-11-02. The help centers of Money Manager (help.realbyteapps.com) and Mobills (ajuda.mobills.com.br, served from mobills.zendesk.com) answer this machine with a Cloudflare human check, so they were read only from Internet Archive copies (web.archive.org); archive_copies gives the copy each counted cell rests on. A cell that no readable copy shows is unv and does not count.",
+ "apps": [
+  {
+   "code": "MM",
+   "title": "Money Manager Expense & Budget",
+   "package": "com.realbyteapps.moneymanagerfree",
+   "badge": "10M+",
+   "help_center": "https://help.realbyteapps.com/hc/en-us",
+   "read_from": "Internet Archive copies"
+  },
+  {
+   "code": "MB",
+   "title": "Mobills: Budget Planner",
+   "package": "br.com.gerenciadorfinanceiro.controller",
+   "badge": "10M+",
+   "help_center": "https://ajuda.mobills.com.br/hc/pt-br",
+   "read_from": "Internet Archive copies"
+  },
+  {
+   "code": "RM",
+   "title": "Rocket Money - Bills & Budgets",
+   "package": "com.truebill",
+   "badge": "10M+",
+   "help_center": "https://help.rocketmoney.com/en",
+   "read_from": "live pages"
+  },
+  {
+   "code": "WL",
+   "title": "Wallet: Budget Expense Tracker",
+   "package": "com.droid4you.application.wallet",
+   "badge": "10M+",
+   "help_center": "https://help.budgetbakers.com/wallet",
+   "read_from": "live pages"
+  }
+ ],
+ "apps_note": "Rocket Money also sells services (finding and cancelling subscriptions, negotiating bills, automatic saving into a savings account, credit score monitoring, the AI assistant Rowan) but gives no spending account, cash advance, credit or investing, so it is counted and those services are not features.",
+ "not_counted": "Albert: Budgeting and Banking (com.meetalbert, 10M+) is not counted: its Play page sells an Albert Mastercard debit card and Albert Cash account (Stride Bank), Instant Advances, an Instant line of credit and Instant Loans (FinWise Bank) and investing in stocks and ETFs, so it is a banking, cash-advance, credit and investing app here although its title names budgeting. Monefy (com.monefy.app.lite) and Money manager & expenses (ru.innim.my_finance) also show 10M+ but have no official help center for the app (Monefy's site 'Help Center' is general money advice; Innim has a contact form). axio, formerly Walnut (com.daamitt.walnut.app, 10M+), has one FAQ page whose money-management part is about 16 answers, mostly on splitting with others and SMS reading. Splitwise (com.Splitwise.SplitwiseMobile) and tricount (com.tribab.tricount.android) show 10M+ but are for splitting costs within a group. Cash Book (cashbook.cashbook, 10M+) is in Play's Business category.",
+ "status_meaning": {
+  "yes": "documented in full, not marked paid-only",
+  "paid": "documented in full, needs a paid plan",
+  "part": "the page shows only part of the feature (not counted)",
+  "svc": "the page describes a company service on real money or an AI assistant doing it on request, not a record the user keeps (not counted)",
+  "no": "not found in the help center as read: every live article (Rocket Money, Wallet) or every archived article (Money Manager, Mobills)",
+  "no!": "the help center says it is not supported",
+  "unv": "no readable copy shows it (Money Manager and Mobills: no archive copy read documents it)"
+ },
+ "features": [
+  {
+   "id": "accounts",
+   "plain": "keep several accounts, such as cash, a bank account and a card, each with its own balance",
+   "apps": {
+    "MM": "yes",
+    "MB": "yes",
+    "RM": "part",
+    "WL": "yes"
+   },
+   "sources": {
+    "MM": "https://help.realbyteapps.com/hc/en-us/articles/360043221593-How-to-register-hide-edit-delete-accounts",
+    "MB": "https://mobills.zendesk.com/hc/pt-br/articles/360050765353-Como-criar-uma-conta-manual",
+    "RM": "https://help.rocketmoney.com/en/articles/4918001-your-account-connection-status",
+    "WL": "https://help.budgetbakers.com/wallet/a/adding-an-account-34453128217618"
+   },
+   "archive_copies": {
+    "MM": "https://web.archive.org/web/20250719090935/https://help.realbyteapps.com/hc/en-us/articles/360043221593-How-to-register-hide-edit-delete-accounts",
+    "MB": "https://web.archive.org/web/20250804035200/https://mobills.zendesk.com/hc/pt-br/articles/360050765353-Como-criar-uma-conta-manual"
+   },
+   "evidence": {
+    "MM": "Insert details such as name, amount of the account, and then save.",
+    "MB": "Saldo inicial: Esse é o saldo da sua conta real no momento em que você está cadastrando-a no Mobills.",
+    "WL": "For every new user, at least one cash account is created by default after setting the currency. Now it's time to add your other accounts and have all your finances under control in one single place!"
+   },
+   "notes": {
+    "RM": "The page is about sync status"
+   },
+   "n_apps": 3
+  },
+  {
+   "id": "account_types",
+   "plain": "give each account a type, such as cash, checking, savings, credit card or loan",
+   "apps": {
+    "MM": "yes",
+    "MB": "yes",
+    "RM": "part",
+    "WL": "yes"
+   },
+   "sources": {
+    "MM": "https://help.realbyteapps.com/hc/en-us/articles/360042844574-How-to-register-edit-delete-rearrange-an-account",
+    "MB": "https://mobills.zendesk.com/hc/pt-br/articles/360050765353-Como-criar-uma-conta-manual",
+    "RM": "https://help.rocketmoney.com/en/articles/5181366-connection-status",
+    "WL": "https://help.budgetbakers.com/wallet/a/overdraft-account-types-7148318384530"
+   },
+   "archive_copies": {
+    "MM": "https://web.archive.org/web/20251018113253/https://help.realbyteapps.com/hc/en-us/articles/360042844574-How-to-register-edit-delete-rearrange-an-account",
+    "MB": "https://web.archive.org/web/20250804035200/https://mobills.zendesk.com/hc/pt-br/articles/360050765353-Como-criar-uma-conta-manual"
+   },
+   "evidence": {
+    "MM": "Choose the accounts group. For example, you want to add \"Loan\".",
+    "MB": "Tipo de conta: Isso ajuda a identificar o tipo de conta. Seja ela um investimento, dinheiro, poupança, etc.",
+    "WL": "Customize your account type to mirror your real life financial setup. Whether it's an insurance, investment, or loan account, you can categorize it accordingly."
+   },
+   "notes": {
+    "RM": "Accounts appear grouped by type on the Dashboard, but the page never says the user gives or changes an account's type, and it lists no cash or loan type"
+   },
+   "n_apps": 3
+  },
+  {
+   "id": "transfer",
+   "plain": "record money moved between their own accounts, which does not count as spending or income",
+   "apps": {
+    "MM": "yes",
+    "MB": "yes",
+    "RM": "yes",
+    "WL": "yes"
+   },
+   "sources": {
+    "MM": "https://help.realbyteapps.com/hc/en-us/articles/360042702534-How-to-record-a-transfer",
+    "MB": "https://mobills.zendesk.com/hc/pt-br/articles/360050819754-Como-registrar-transfer%C3%AAncia-entre-contas",
+    "RM": "https://help.rocketmoney.com/en/articles/3584527-working-with-credit-card-payments-transfers",
+    "WL": "https://help.budgetbakers.com/wallet/a/how-to-exclude-an-account-records-or-transfers-from-your-sta-36544649033618"
+   },
+   "archive_copies": {
+    "MM": "https://web.archive.org/web/20250805131323/https://help.realbyteapps.com/hc/en-us/articles/360042702534-How-to-record-a-transfer",
+    "MB": "https://web.archive.org/web/20251010082833/https://mobills.zendesk.com/hc/pt-br/articles/360050819754-Como-registrar-transfer%C3%AAncia-entre-contas"
+   },
+   "evidence": {
+    "MM": "The concept of “Transfer” in Money Manager is a transaction between your own accounts.\nWhen you make transfers to other people, or when they make transfers to you, it is considered as income/expense.",
+    "MB": "pra conta de uma outra pessoa, e não pra uma conta já cadastrada no Mobills (como quando voce faz um pix ou realiza um pagamento com boleto) você deve considerar que, na verdade, essa transferência foi uma despesa e cadastrá-la como tal normalmente.",
+    "RM": "When you move money between your own accounts, the system will mark these as Internal Transfers so they don't affect your spending or income totals.",
+    "WL": "By design, Transfers are excluded from your Income, Expense and Cash Flow totals so that moving money between your own accounts doesn't inflate your numbers."
+   },
+   "n_apps": 4
+  },
+  {
+   "id": "adjust_balance",
+   "plain": "correct an account's balance to match the real one",
+   "apps": {
+    "MM": "unv",
+    "MB": "yes",
+    "RM": "paid",
+    "WL": "yes"
+   },
+   "sources": {
+    "MB": "https://mobills.zendesk.com/hc/pt-br/articles/360051071313-Como-ajustar-meu-saldo",
+    "RM": "https://help.rocketmoney.com/en/articles/5350313-how-do-i-update-the-balance-of-an-asset-or-loan",
+    "WL": "https://help.budgetbakers.com/wallet/a/adjust-incorrect-balance-7149497597970"
+   },
+   "archive_copies": {
+    "MB": "https://web.archive.org/web/20250804030047/https://mobills.zendesk.com/hc/pt-br/articles/360051071313-Como-ajustar-meu-saldo"
+   },
+   "evidence": {
+    "MB": "Caso você esqueça de adicionar alguma transação e em seguida perceber que o saldo está divergente, é só fazer o Reajuste de Saldo.",
+    "RM": "If your asset or loan was added manually (not linked to Rocket Money), you can update the balance anytime.",
+    "WL": "If the displayed balance is incorrect, consider checking for any false records or duplicate transactions if you do not find any you can manually adjust the balance to resolve the issue."
+   },
+   "n_apps": 3
+  },
+  {
+   "id": "exclude_account",
+   "plain": "leave an account out of the totals or hide its balance",
+   "apps": {
+    "MM": "yes",
+    "MB": "yes",
+    "RM": "yes",
+    "WL": "yes"
+   },
+   "sources": {
+    "MM": "https://help.realbyteapps.com/hc/en-us/articles/360046152154-How-to-exclude-balance-of-certain-accounts-from-totals",
+    "MB": "https://mobills.zendesk.com/hc/pt-br/articles/360051208834-Como-selecionar-contas-para-n%C3%A3o-somarem-ao-saldo-da-tela-inicial",
+    "RM": "https://help.rocketmoney.com/en/articles/10770751-excluding-a-bank-account-or-credit-card-from-being-tracked-in-your-budget",
+    "WL": "https://help.budgetbakers.com/wallet/a/how-to-exclude-an-account-records-or-transfers-from-your-sta-36544649033618"
+   },
+   "archive_copies": {
+    "MM": "https://web.archive.org/web/20250918022504/https://help.realbyteapps.com/hc/en-us/articles/360046152154-How-to-exclude-balance-of-certain-accounts-from-totals",
+    "MB": "https://web.archive.org/web/20250913083318/https://mobills.zendesk.com/hc/pt-br/articles/360051208834-Como-selecionar-contas-para-n%C3%A3o-somarem-ao-saldo-da-tela-inicial"
+   },
+   "evidence": {
+    "MM": "Users may set the balance of certain accounts not to be reflected in their total amount in the 'Accounts' tab.",
+    "MB": "Existem alguns motivos que você pode querer não contabilizar o saldo de uma conta na sua tela inicial, por exemplo, se você tiver uma conta poupança ou uma conta de investimento.",
+    "RM": "If you would prefer to not include a connected bank account or credit card from being tracked within your budget, you will have the option to hide that account within Rocket Money.",
+    "WL": "The account stays visible and usable, but its balance and transactions no longer count towards your Statistics, Reports, cash flow or overall balance."
+   },
+   "n_apps": 4
+  },
+  {
+   "id": "archive_account",
+   "plain": "close an account and keep its past entries",
+   "apps": {
+    "MM": "yes",
+    "MB": "yes",
+    "RM": "part",
+    "WL": "yes"
+   },
+   "sources": {
+    "MM": "https://help.realbyteapps.com/hc/en-us/articles/360042889574-How-to-manage-deleted-accounts",
+    "MB": "https://mobills.zendesk.com/hc/pt-br/articles/360050781854-Como-arquivar-uma-conta",
+    "RM": "https://help.rocketmoney.com/en/articles/10770751-excluding-a-bank-account-or-credit-card-from-being-tracked-in-your-budget",
+    "WL": "https://help.budgetbakers.com/wallet/a/archiving-an-account-vs-exclude-from-statistics-what-s-the-d-36544201479186"
+   },
+   "archive_copies": {
+    "MM": "https://web.archive.org/web/20250918032255/https://help.realbyteapps.com/hc/en-us/articles/360042889574-How-to-manage-deleted-accounts",
+    "MB": "https://web.archive.org/web/20250804033752/https://mobills.zendesk.com/hc/pt-br/articles/360050781854-Como-arquivar-uma-conta"
+   },
+   "evidence": {
+    "MM": "Even if you delete it permanently, your previous transactions of that account are not removed.",
+    "MB": "Arquivar uma conta é a melhor opção quando não a movimentamos mais e desejamos tirá-la da relação de contas do Mobills, mas queremos manter os lançamentos vinculados a ela.",
+    "WL": "Archiving removes the account from your main account list and from the selectors you see when adding a new record, so your app stays clean and uncluttered. The account and its history are not deleted — you can unarchive it whenever you like."
+   },
+   "notes": {
+    "RM": "hiding an account while keeping its past data, which the list counts as exclude_account; no page closes or archives an account"
+   },
+   "n_apps": 3
+  },
+  {
+   "id": "credit_card",
+   "plain": "keep a credit card with its statement closing date and payment due date",
+   "apps": {
+    "MM": "yes",
+    "MB": "yes",
+    "RM": "part",
+    "WL": "no"
+   },
+   "sources": {
+    "MM": "https://help.realbyteapps.com/hc/en-us/articles/360046340034-How-to-add-debit-credit-card-accounts",
+    "MB": "https://mobills.zendesk.com/hc/pt-br/articles/360049719974-Como-criar-um-cart%C3%A3o-de-cr%C3%A9dito-manual",
+    "RM": "https://help.rocketmoney.com/en/articles/14326165-customize-your-card-payment-preferences"
+   },
+   "archive_copies": {
+    "MM": "https://web.archive.org/web/20250918024919/https://help.realbyteapps.com/hc/en-us/articles/360046340034-How-to-add-debit-credit-card-accounts",
+    "MB": "https://web.archive.org/web/20250804040634/https://mobills.zendesk.com/hc/pt-br/articles/360049719974-Como-criar-um-cart%C3%A3o-de-cr%C3%A9dito-manual"
+   },
+   "evidence": {
+    "MM": "A Credit Card account requires 1) a billing account 2) the settlement date and 3) the payment date.",
+    "MB": "Ao criar um cartão é obrigatório inserir as informações de Descrição, Limite, Data do Fechamento, Data do Pagamento e Conta associada."
+   },
+   "notes": {
+    "MM": "statement (settlement) date and payment date on the page",
+    "MB": "closing (statement) date and due date on the page",
+    "RM": "a due date for scheduling the card payment; no statement date"
+   },
+   "n_apps": 2
+  },
+  {
+   "id": "credit_limit",
+   "plain": "see a card's credit limit and how much of it is left",
+   "apps": {
+    "MM": "unv",
+    "MB": "yes",
+    "RM": "part",
+    "WL": "yes"
+   },
+   "sources": {
+    "MB": "https://mobills.zendesk.com/hc/pt-br/articles/360051954994-Como-funciona-o-limite-do-cart%C3%A3o-de-cr%C3%A9dito",
+    "RM": "https://help.rocketmoney.com/en/articles/934328-connecting-bank-accounts-and-credit-cards",
+    "WL": "https://help.budgetbakers.com/wallet/a/adding-a-credit-card-6950259945362"
+   },
+   "archive_copies": {
+    "MB": "https://web.archive.org/web/20250524123210/https://mobills.zendesk.com/hc/pt-br/articles/360051954994-Como-funciona-o-limite-do-cart%C3%A3o-de-cr%C3%A9dito"
+   },
+   "evidence": {
+    "MB": "Com essa funcionalidade do Mobills, você saberá sempre quanto de limite terá disponível em seu cartão de crédito!",
+    "WL": "Wallet enables you to input your credit limit when adding a credit card, helping you in tracking your spending against the limit to prevent overspending."
+   },
+   "notes": {
+    "RM": "Available balance covers how much is left, and credit utilization implies a limit, but the credit limit itself is never mentioned"
+   },
+   "n_apps": 2
+  },
+  {
+   "id": "card_payment",
+   "plain": "pay off a card's statement from one of their accounts",
+   "apps": {
+    "MM": "yes",
+    "MB": "yes",
+    "RM": "no",
+    "WL": "no"
+   },
+   "sources": {
+    "MM": "https://help.realbyteapps.com/hc/en-us/articles/360043392253-How-to-settle-credit-card-payments",
+    "MB": "https://mobills.zendesk.com/hc/pt-br/articles/360053310333-Como-escolher-a-conta-que-usarei-para-fazer-o-pagamento-das-faturas-do-cart%C3%A3o"
+   },
+   "archive_copies": {
+    "MM": "https://web.archive.org/web/20250805132932/https://help.realbyteapps.com/hc/en-us/articles/360043392253-How-to-settle-credit-card-payments",
+    "MB": "https://web.archive.org/web/20250714151322/https://mobills.zendesk.com/hc/pt-br/articles/360053310333-Como-escolher-a-conta-que-usarei-para-fazer-o-pagamento-das-faturas-do-cart%C3%A3o"
+   },
+   "evidence": {
+    "MM": "Money Manager automatically enables the billing cycle, and on every settlement day, the amount that you need to pay will be deducted from your billing account.",
+    "MB": "O Mobills sempre lhe pergunta qual conta você está usando para realizar o pagamento da fatura na plataforma. Essa conta pode ser escolhida durante o pagamento dessa fatura."
+   },
+   "n_apps": 2
+  },
+  {
+   "id": "installments",
+   "plain": "record a purchase paid in installments over several months",
+   "apps": {
+    "MM": "yes",
+    "MB": "yes",
+    "RM": "no",
+    "WL": "no"
+   },
+   "sources": {
+    "MM": "https://help.realbyteapps.com/hc/en-us/articles/360046668993-How-to-set-up-a-repeat-schedule-installment",
+    "MB": "https://mobills.zendesk.com/hc/pt-br/articles/360052676093-Como-criar-uma-despesa-no-cart%C3%A3o-de-cr%C3%A9dito-manual"
+   },
+   "archive_copies": {
+    "MM": "https://web.archive.org/web/20250805143253/https://help.realbyteapps.com/hc/en-us/articles/360046668993-How-to-set-up-a-repeat-schedule-installment",
+    "MB": "https://web.archive.org/web/20250119143509/https://mobills.zendesk.com/hc/pt-br/articles/360052676093-Como-criar-uma-despesa-no-cart%C3%A3o-de-cr%C3%A9dito-manual"
+   },
+   "evidence": {
+    "MM": "When you start your installment plan of 3 months on $300 purchases on the 12th of Feb,\nMoney Manager indicates $100 each on every 12th of Feb, Mar, and Apr.",
+    "MB": "Parcelada: Se a despesa foi feita de forma parcelada."
+   },
+   "more_evidence": {
+    "MB": [
+     {
+      "url": "https://mobills.zendesk.com/hc/pt-br/articles/4405267061787-Como-antecipar-parcelas-no-cart%C3%A3o-de-cr%C3%A9dito",
+      "copy": "https://web.archive.org/web/20250913082424/https://mobills.zendesk.com/hc/pt-br/articles/4405267061787-Como-antecipar-parcelas-no-cart%C3%A3o-de-cr%C3%A9dito",
+      "evidence": "Se você fez uma compra parcelada e pagou alguma parcela adiantada e está com dúvida sobre como atualizar o seu mobills"
+     }
+    ]
+   },
+   "notes": {
+    "MB": "an option when a card expense is created; the cited page (44243003508123) has no archive copy"
+   },
+   "n_apps": 2
+  },
+  {
+   "id": "loans_debts",
+   "plain": "keep a loan or a debt and its repayments",
+   "apps": {
+    "MM": "yes",
+    "MB": "unv",
+    "RM": "part",
+    "WL": "yes"
+   },
+   "sources": {
+    "MM": "https://help.realbyteapps.com/hc/en-us/articles/360016071873-How-to-add-loans-overdrafts",
+    "RM": "https://help.rocketmoney.com/en/articles/9184597-what-is-included-in-my-debts",
+    "WL": "https://help.budgetbakers.com/wallet/a/setting-up-debts-and-loans-7149520322706"
+   },
+   "archive_copies": {
+    "MM": "https://web.archive.org/web/20250805145314/https://help.realbyteapps.com/hc/en-us/articles/360016071873-How-to-add-loans-overdrafts"
+   },
+   "evidence": {
+    "MM": "In the case of recording of Principal Amount or Principal Amount with Interest. We recommend recording as a transfer; withdraw from the bank and to your loan account.",
+    "WL": "The Debts feature enables you to track loan repayments efficiently. Record each payment to monitor the amount repaid and the remaining balance."
+   },
+   "notes": {
+    "RM": "Premium (\"Managing Net Worth is currently available for Premium users.\")"
+   },
+   "n_apps": 2
+  },
+  {
+   "id": "investments",
+   "plain": "keep investments and what they are worth",
+   "apps": {
+    "MM": "part",
+    "MB": "unv",
+    "RM": "paid",
+    "WL": "paid"
+   },
+   "sources": {
+    "MM": "https://help.realbyteapps.com/hc/en-us/articles/360043267253-How-to-add-sub-currencies",
+    "RM": "https://help.rocketmoney.com/en/articles/5350243-how-is-net-worth-calculated",
+    "WL": "https://help.budgetbakers.com/wallet/a/investments-stocks-etf-14785418453522"
+   },
+   "archive_copies": {
+    "MM": "https://web.archive.org/web/20250918035251/https://help.realbyteapps.com/hc/en-us/articles/360043267253-How-to-add-sub-currencies"
+   },
+   "evidence": {
+    "RM": "If you have a checking account, savings account, or an investment account - these will make up your assets.",
+    "WL": "Add stocks and ETFs you own, and the balance of your manually added portfolio will be automatically updated on a daily basis."
+   },
+   "notes": {
+    "MM": "an investment is a custom sub-currency (Bitcoin, gold, stock units) with a rate set by hand",
+    "MB": "an investments module is documented only on 2020-2022 copies and is missing from the 2025-09-13 list of all features",
+    "RM": "investment accounts with their balances in Net Worth: 'Managing Net Worth is currently available for Premium users.'"
+   },
+   "n_apps": 2
+  },
+  {
+   "id": "categories",
+   "plain": "put each entry in a category",
+   "apps": {
+    "MM": "yes",
+    "MB": "yes",
+    "RM": "yes",
+    "WL": "yes"
+   },
+   "sources": {
+    "MM": "https://help.realbyteapps.com/hc/en-us/articles/360042701994-How-to-add-an-income-expense",
+    "MB": "https://mobills.zendesk.com/hc/pt-br/articles/360052868553-O-que-s%C3%A3o-categorias",
+    "RM": "https://help.rocketmoney.com/en/articles/3332081-editing-and-creating-transaction-categories",
+    "WL": "https://help.budgetbakers.com/wallet/a/all-about-categories-and-subcategories-7077082048146"
+   },
+   "archive_copies": {
+    "MM": "https://web.archive.org/web/20250805144954/https://help.realbyteapps.com/hc/en-us/articles/360042701994-How-to-add-an-income-expense",
+    "MB": "https://web.archive.org/web/20250804034959/https://mobills.zendesk.com/hc/pt-br/articles/360052868553-O-que-s%C3%A3o-categorias"
+   },
+   "evidence": {
+    "MM": "It is mandatory to specify the account, category, and amount.",
+    "MB": "Categorizar suas despesas e receitas é uma forma simples de identificar como o seu dinheiro tem sido gasto e também para conhecer a origem de suas receitas.",
+    "RM": "Rocket Money will automatically categorize your transactions into our predefined categories once you have linked your bank accounts and credit cards to the app.",
+    "WL": "When adding or editing a record, you must assign a category to it."
+   },
+   "n_apps": 4
+  },
+  {
+   "id": "subcategories",
+   "plain": "put categories under other categories",
+   "apps": {
+    "MM": "yes",
+    "MB": "yes",
+    "RM": "no",
+    "WL": "yes"
+   },
+   "sources": {
+    "MM": "https://help.realbyteapps.com/hc/en-us/articles/360042891194-How-to-add-a-subcategory-item-under-main-category",
+    "MB": "https://mobills.zendesk.com/hc/pt-br/articles/360051312013-Como-criar-uma-subcategoria",
+    "WL": "https://help.budgetbakers.com/wallet/a/all-about-categories-and-subcategories-7077082048146"
+   },
+   "archive_copies": {
+    "MM": "https://web.archive.org/web/20250918035215/https://help.realbyteapps.com/hc/en-us/articles/360042891194-How-to-add-a-subcategory-item-under-main-category",
+    "MB": "https://web.archive.org/web/20251010090231/https://mobills.zendesk.com/hc/pt-br/articles/360051312013-Como-criar-uma-subcategoria"
+   },
+   "evidence": {
+    "MM": "Users may add their own subcategories under each main category and manage their transactions in a more specific manner.",
+    "MB": "Após criar uma categoria, será possível criar uma subcategoria de sua preferência. Por exemplo, Categoria: Alimentação e Subcategorias: Lanche do trabalho, Supermercado, Fast Food, entre outros.",
+    "WL": "You can rename the main categories or add your own sub-subcategory."
+   },
+   "n_apps": 3
+  },
+  {
+   "id": "custom_categories",
+   "plain": "make or delete their own categories",
+   "apps": {
+    "MM": "part",
+    "MB": "yes",
+    "RM": "paid",
+    "WL": "part"
+   },
+   "sources": {
+    "MM": "https://help.realbyteapps.com/hc/en-us/articles/360015963394-How-to-add-a-subcategory-under-main-category",
+    "MB": "https://mobills.zendesk.com/hc/pt-br/articles/360051317613-Como-criar-categorias-para-despesas-e-receitas",
+    "RM": "https://help.rocketmoney.com/en/articles/3332081-editing-and-creating-transaction-categories",
+    "WL": "https://help.budgetbakers.com/wallet/a/all-about-categories-and-subcategories-7077082048146"
+   },
+   "archive_copies": {
+    "MM": "https://web.archive.org/web/20251018104943/https://help.realbyteapps.com/hc/en-us/articles/360015963394-How-to-add-a-subcategory-under-main-category",
+    "MB": "https://web.archive.org/web/20250804034321/https://mobills.zendesk.com/hc/pt-br/articles/360051317613-Como-criar-categorias-para-despesas-e-receitas"
+   },
+   "evidence": {
+    "MB": "Para CRIAR uma categoria clique no botão '+Nova categoria' que fica no canto direito da barra superior.",
+    "RM": "Creating custom categories is currently available to Premium members."
+   },
+   "more_evidence": {
+    "MB": [
+     {
+      "url": "https://mobills.zendesk.com/hc/pt-br/articles/360051318853-Como-editar-uma-categoria",
+      "copy": "https://web.archive.org/web/20251010095125/https://mobills.zendesk.com/hc/pt-br/articles/360051318853-Como-editar-uma-categoria",
+      "evidence": "Nesse menu, é possível escolher dentre as seguintes opções: Editar ícone, Editar texto, Arquivar e Mover transações."
+     },
+     {
+      "url": "https://ajuda.mobills.com.br/hc/pt-br/articles/360050708814-Como-ARQUIVAR-DESARQUIVAR-ou-EXCLUIR-uma-categoria-",
+      "copy": "https://web.archive.org/web/20220704032350/https://ajuda.mobills.com.br/hc/pt-br/articles/360050708814-Como-ARQUIVAR-DESARQUIVAR-ou-EXCLUIR-uma-categoria-",
+      "evidence": "É muito fácil fazer alterações e você pode arquivar, desarquivar ou deletar a categoria a qualquer momento."
+     }
+    ]
+   },
+   "notes": {
+    "MM": "Missing: renaming and deleting categories, and making a new main category",
+    "MB": "making on the cited page; renaming and deleting on two other archived pages",
+    "RM": "making is Premium; deleting is on the same page (\"Finally, tap on Remove Category\"); renaming is not documented (the last check, 2026-11-02)",
+    "WL": "new categories cannot be added; only sub-subcategories can be made or deleted (the second check, 2026-11-02)"
+   },
+   "n_apps": 2
+  },
+  {
+   "id": "archive_category",
+   "plain": "hide or archive a category without deleting its entries",
+   "apps": {
+    "MM": "no",
+    "MB": "yes",
+    "RM": "no",
+    "WL": "yes"
+   },
+   "sources": {
+    "MB": "https://mobills.zendesk.com/hc/pt-br/articles/360051410573-Como-mover-lan%C3%A7amentos-entre-categorias-e-subcategorias",
+    "WL": "https://help.budgetbakers.com/wallet/a/how-to-exclude-an-account-records-or-transfers-from-your-sta-36544649033618"
+   },
+   "archive_copies": {
+    "MB": "https://web.archive.org/web/20250913074111/https://mobills.zendesk.com/hc/pt-br/articles/360051410573-Como-mover-lan%C3%A7amentos-entre-categorias-e-subcategorias"
+   },
+   "evidence": {
+    "MB": "Ao excluir uma categoria, todas as transações associadas a ela serão excluídas! Para garantir, sempre verifique, antes de confirmar a exclusão de uma categoria, se as transações foram movidas corretamente. Você também pode somente arquivar a categoria antiga.",
+    "WL": "Every record filed under that category now disappears from your charts, while the transaction itself stays in your records."
+   },
+   "more_evidence": {
+    "MB": [
+     {
+      "url": "https://ajuda.mobills.com.br/hc/pt-br/articles/115004248474-Gerenciar-Categorias-Android-",
+      "copy": "https://web.archive.org/web/20200807102028/https://ajuda.mobills.com.br/hc/pt-br/articles/115004248474-Gerenciar-Categorias-Android-",
+      "evidence": "O que pode acontecer se houver transações vinculadas a uma categoria que desejo apagar ou arquivar? Elas serão apagadas ou arquivadas!"
+     }
+    ]
+   },
+   "notes": {
+    "MB": "a whole category is archived instead of deleted, which keeps its transactions; a 2020 page says they are archived with it"
+   },
+   "n_apps": 2
+  },
+  {
+   "id": "tags",
+   "plain": "add tags or labels to entries, across categories",
+   "apps": {
+    "MM": "unv",
+    "MB": "yes",
+    "RM": "paid",
+    "WL": "yes"
+   },
+   "sources": {
+    "MB": "https://mobills.zendesk.com/hc/pt-br/articles/360052433453-O-que-s%C3%A3o-as-tags-e-como-utiliz%C3%A1-las",
+    "RM": "https://help.rocketmoney.com/en/articles/12461821-create-and-apply-tags-for-transactions",
+    "WL": "https://help.budgetbakers.com/wallet/a/utilising-labels-7076564578066"
+   },
+   "archive_copies": {
+    "MB": "https://web.archive.org/web/20250804033113/https://mobills.zendesk.com/hc/pt-br/articles/360052433453-O-que-s%C3%A3o-as-tags-e-como-utiliz%C3%A1-las"
+   },
+   "evidence": {
+    "MB": "Diferente das categorias que só podem ser usadas uma única em cada despesa/receita, mais de uma tag pode ser aplicada em uma única transação, o que comprova o fato dela ser mais dinâmica que as categorias em si.",
+    "RM": "Creating tags for transactions is currently available to Premium and Premium+ members.",
+    "WL": "Create labels for shopping or people, offering valuable insights into individual spending habits when applying these labels to your statistics. You can include up to five labels in every record you create."
+   },
+   "notes": {
+    "MM": "the release note cited for tags (Android 4.13.x, October 2026) has no archive copy, and no archived article mentions tags"
+   },
+   "n_apps": 3
+  },
+  {
+   "id": "notes",
+   "plain": "write a note on an entry",
+   "apps": {
+    "MM": "yes",
+    "MB": "yes",
+    "RM": "paid",
+    "WL": "yes"
+   },
+   "sources": {
+    "MM": "https://help.realbyteapps.com/hc/en-us/articles/360042701994-How-to-add-an-income-expense",
+    "MB": "https://mobills.zendesk.com/hc/pt-br/articles/360049489133-Como-criar-uma-despesa-ou-receita-comum",
+    "RM": "https://help.rocketmoney.com/en/articles/2677184-premium-membership-features",
+    "WL": "https://help.budgetbakers.com/wallet/a/everything-about-transactions-add-edit-clone-split-duplicate-7149271363090"
+   },
+   "archive_copies": {
+    "MM": "https://web.archive.org/web/20250805144954/https://help.realbyteapps.com/hc/en-us/articles/360042701994-How-to-add-an-income-expense",
+    "MB": "https://web.archive.org/web/20250913065346/https://mobills.zendesk.com/hc/pt-br/articles/360049489133-Como-criar-uma-despesa-ou-receita-comum"
+   },
+   "evidence": {
+    "MM": "Recording the note is optional.",
+    "MB": "Observação: Há algo mais que deseja lembrar dessa receita/despesa? Escreva mais informações sobre ela nesse campo!;",
+    "RM": "Transaction management: Take full control of your spending data to make it work best for you with advanced features like transaction splitting, custom tags for your transactions, transaction notes",
+    "WL": "Here you add even more details such as Note, Labels, Payee, Date, Payment Type, Warranty, Status, Location, Receipts."
+   },
+   "n_apps": 4
+  },
+  {
+   "id": "payee",
+   "plain": "record who was paid or who paid",
+   "apps": {
+    "MM": "yes",
+    "MB": "unv",
+    "RM": "part",
+    "WL": "yes"
+   },
+   "sources": {
+    "MM": "https://help.realbyteapps.com/hc/en-us/articles/360042701994-How-to-add-an-income-expense",
+    "RM": "https://help.rocketmoney.com/en/articles/10770688-searching-my-transactions",
+    "WL": "https://help.budgetbakers.com/wallet/a/everything-about-transactions-add-edit-clone-split-duplicate-7149271363090"
+   },
+   "archive_copies": {
+    "MM": "https://web.archive.org/web/20250805144954/https://help.realbyteapps.com/hc/en-us/articles/360042701994-How-to-add-an-income-expense"
+   },
+   "evidence": {
+    "MM": "Recording the name of Seller/Retailer/Store/Recipient is optional.",
+    "WL": "Here you add even more details such as Note, Labels, Payee, Date, Payment Type, Warranty, Status, Location, Receipts."
+   },
+   "notes": {
+    "RM": "a transaction's name can be edited, but no page says the name records who was paid or who paid"
+   },
+   "n_apps": 2
+  },
+  {
+   "id": "attachments",
+   "plain": "attach a photo of a receipt or another file to an entry",
+   "apps": {
+    "MM": "yes",
+    "MB": "yes",
+    "RM": "no",
+    "WL": "yes"
+   },
+   "sources": {
+    "MM": "https://help.realbyteapps.com/hc/en-us/articles/360043267453-How-to-insert-receipts-or-photos",
+    "MB": "https://mobills.zendesk.com/hc/pt-br/articles/360051192233-Como-anexar-um-arquivo-em-um-lan%C3%A7amento",
+    "WL": "https://help.budgetbakers.com/wallet/a/everything-about-transactions-add-edit-clone-split-duplicate-7149271363090"
+   },
+   "archive_copies": {
+    "MM": "https://web.archive.org/web/20250805140052/https://help.realbyteapps.com/hc/en-us/articles/360043267453-How-to-insert-receipts-or-photos",
+    "MB": "https://web.archive.org/web/20250804030932/https://mobills.zendesk.com/hc/pt-br/articles/360051192233-Como-anexar-um-arquivo-em-um-lan%C3%A7amento"
+   },
+   "evidence": {
+    "MM": "When you are adding record; income, expense or transfer, you can attach add up to 3 pictures, such as receipts or photos of the food or etc.",
+    "MB": "Na sua tela de transações, escolha “anexos” no momento da criação da despesa ou receita, ou escolhê-la diretamente da tela de transações, e selecionar se deseja tirar uma foto diretamente da câmera, ou escolher uma da galeria.",
+    "WL": "Additional details can be entered such as Note, Labels, Payee, Date, Payment Type, Warranty, Status, Location, Receipts."
+   },
+   "n_apps": 3
+  },
+  {
+   "id": "split",
+   "plain": "split one payment into parts in different categories",
+   "apps": {
+    "MM": "unv",
+    "MB": "unv",
+    "RM": "paid",
+    "WL": "yes"
+   },
+   "sources": {
+    "RM": "https://help.rocketmoney.com/en/articles/4363893-how-to-split-transactions",
+    "WL": "https://help.budgetbakers.com/wallet/a/everything-about-transactions-add-edit-clone-split-duplicate-7149271363090"
+   },
+   "evidence": {
+    "RM": "Tap on the category icon to the left of each split title to change which category they're assigned to.",
+    "WL": "Enter the category, note, and amount, it will create a new record."
+   },
+   "n_apps": 2
+  },
+  {
+   "id": "refunds",
+   "plain": "record a refund that offsets earlier spending",
+   "apps": {
+    "MM": "yes",
+    "MB": "yes",
+    "RM": "yes",
+    "WL": "no!"
+   },
+   "sources": {
+    "MM": "https://help.realbyteapps.com/hc/en-us/articles/360043394393-How-to-track-rebates-and-cashflows",
+    "MB": "https://mobills.zendesk.com/hc/pt-br/articles/360051795334-Como-lan%C3%A7ar-um-estorno-na-fatura-do-cart%C3%A3o",
+    "RM": "https://help.rocketmoney.com/en/articles/3584530-tracking-refunds",
+    "WL": "https://help.budgetbakers.com/wallet/a/how-to-exclude-an-account-records-or-transfers-from-your-sta-36544649033618"
+   },
+   "archive_copies": {
+    "MM": "https://web.archive.org/web/20251018105923/https://help.realbyteapps.com/hc/en-us/articles/360043394393-How-to-track-rebates-and-cashflows",
+    "MB": "https://web.archive.org/web/20250524131549/https://mobills.zendesk.com/hc/pt-br/articles/360051795334-Como-lan%C3%A7ar-um-estorno-na-fatura-do-cart%C3%A3o"
+   },
+   "evidence": {
+    "MM": "If you received $25 from your friend, record expense transaction with a negative(-) amount in the “Amount” field.",
+    "MB": "Sabe aquele estorno lançado na fatura como crédito? Que tal aprender a como registrá-lo no Mobills?",
+    "RM": "Transactions that are refunds from a prior purchase should correspond to the category the initial purchase was in. This will then properly subtract the total amount from that spending category and not count in your spending or income.",
+    "WL": "Wallet doesn't have a per-record \"hide from statistics\" switch, and it doesn't support negative expenses."
+   },
+   "notes": {
+    "WL": "a refund is to be recorded as income, so the original spending stays"
+   },
+   "n_apps": 3
+  },
+  {
+   "id": "exclude_transaction",
+   "plain": "leave an entry out of spending limits and reports without deleting it",
+   "apps": {
+    "MM": "unv",
+    "MB": "yes",
+    "RM": "yes",
+    "WL": "no!"
+   },
+   "sources": {
+    "MB": "https://mobills.zendesk.com/hc/pt-br/articles/1260805890729-Perguntas-frequentes-sobre-a-op%C3%A7%C3%A3o-de-Ignorar-Transa%C3%A7%C3%A3o",
+    "RM": "https://help.rocketmoney.com/en/articles/3584535-ignoring-transactions",
+    "WL": "https://help.budgetbakers.com/wallet/a/how-to-exclude-an-account-records-or-transfers-from-your-sta-36544649033618"
+   },
+   "archive_copies": {
+    "MB": "https://web.archive.org/web/20250524122536/https://mobills.zendesk.com/hc/pt-br/articles/1260805890729-Perguntas-frequentes-sobre-a-op%C3%A7%C3%A3o-de-Ignorar-Transa%C3%A7%C3%A3o"
+   },
+   "evidence": {
+    "MB": "As transações ignoradas não são consideradas nos gráficos de despesas/receitas por categorias, balanços mensais e planejamentos.",
+    "RM": "This will ignore the transaction from all budget, spending and other reports. The transaction will still show up in your Transactions tab.",
+    "WL": "Wallet doesn't have a per-record \"hide from statistics\" switch, and it doesn't support negative expenses."
+   },
+   "notes": {
+    "WL": "no per-record switch"
+   },
+   "n_apps": 2
+  },
+  {
+   "id": "cleared",
+   "plain": "mark whether an entry has gone through or is still pending",
+   "apps": {
+    "MM": "unv",
+    "MB": "yes",
+    "RM": "no",
+    "WL": "yes"
+   },
+   "sources": {
+    "MB": "https://mobills.zendesk.com/hc/pt-br/articles/360049489133-Como-criar-uma-despesa-ou-receita-comum",
+    "WL": "https://help.budgetbakers.com/wallet/a/everything-about-transactions-add-edit-clone-split-duplicate-7149271363090"
+   },
+   "archive_copies": {
+    "MB": "https://web.archive.org/web/20250913065346/https://mobills.zendesk.com/hc/pt-br/articles/360049489133-Como-criar-uma-despesa-ou-receita-comum"
+   },
+   "evidence": {
+    "MB": "Recebido/Pago: Esse lançamento já foi efetivado ou ainda está pendente? Se já estiver efetivado, deixe a opção marcada.",
+    "WL": "Additional details can be entered such as Note, Labels, Payee, Date, Payment Type, Payment Status, Location."
+   },
+   "notes": {
+    "WL": "the record's Payment Status; the filters page (working-with-filters-7076754432146) names its values: 'Status - Filter by Reconciled, Cleared, Uncleared or Voided records'"
+   },
+   "n_apps": 2
+  },
+  {
+   "id": "multi_currency",
+   "plain": "record entries or accounts in another currency",
+   "apps": {
+    "MM": "yes",
+    "MB": "no!",
+    "RM": "no",
+    "WL": "yes"
+   },
+   "sources": {
+    "MM": "https://help.realbyteapps.com/hc/en-us/articles/360043267253-How-to-add-sub-currencies",
+    "MB": "https://mobills.zendesk.com/hc/pt-br/articles/1260804433110-Posso-usar-mais-de-uma-moeda-ao-mesmo-tempo-no-Mobills",
+    "WL": "https://help.budgetbakers.com/wallet/a/multiple-currencies-exchange-rates-7149418777746"
+   },
+   "archive_copies": {
+    "MM": "https://web.archive.org/web/20250918035251/https://help.realbyteapps.com/hc/en-us/articles/360043267253-How-to-add-sub-currencies",
+    "MB": "https://web.archive.org/web/20250913080326/https://mobills.zendesk.com/hc/pt-br/articles/1260804433110-Posso-usar-mais-de-uma-moeda-ao-mesmo-tempo-no-Mobills"
+   },
+   "evidence": {
+    "MM": "After setting up the currency, users will be able to see the sub-currencies added, in the amount field.",
+    "MB": "No entanto, ainda não é possível fazer esse tipo de controle no Mobills, sendo necessário escolher uma moeda padrão e controlar suas contas tendo como base essa moeda.",
+    "WL": "If you have multiple bank accounts in different currencies, you can easily track each currency separately by adding them to your Wallet. You must create a separate account for each currency, as a single account cannot support multiple currencies."
+   },
+   "notes": {
+    "MB": "one default currency only"
+   },
+   "n_apps": 2
+  },
+  {
+   "id": "time_of_day",
+   "plain": "record the time of day of an entry, not only the date",
+   "apps": {
+    "MM": "yes",
+    "MB": "unv",
+    "RM": "no",
+    "WL": "yes"
+   },
+   "sources": {
+    "MM": "https://help.realbyteapps.com/hc/en-us/articles/360042989094-How-to-add-time-input",
+    "WL": "https://help.budgetbakers.com/wallet/a/inaccurate-transaction-times-13383533482130"
+   },
+   "archive_copies": {
+    "MM": "https://web.archive.org/web/20251018110148/https://help.realbyteapps.com/hc/en-us/articles/360042989094-How-to-add-time-input"
+   },
+   "evidence": {
+    "MM": "Using the time input feature, you can present the time of the transactions by ascending or descending.",
+    "WL": "To empower you in managing timestamp accuracy, we provide the ability to manually correct transaction times"
+   },
+   "n_apps": 2
+  },
+  {
+   "id": "rules",
+   "plain": "have entries put into categories by rules they set",
+   "apps": {
+    "MM": "unv",
+    "MB": "unv",
+    "RM": "paid",
+    "WL": "yes"
+   },
+   "sources": {
+    "RM": "https://help.rocketmoney.com/en/articles/10328100-creating-transaction-rules",
+    "WL": "https://help.budgetbakers.com/wallet/a/automatic-rules-7149319175826"
+   },
+   "evidence": {
+    "RM": "You can create rules that apply when specific transaction amount or descriptions occur, the rules can then change the category, assign the charge to a bill, ignore it from your budget, and so on.",
+    "WL": "Enhance your record and financial tracking by applying automatic rules to both expense and income entries. Categories will be assigned based on your predefined rules, overriding the automatic AI categorization."
+   },
+   "notes": {
+    "MB": "the archived page cited for 'not supported' says nothing about rules"
+   },
+   "n_apps": 2
+  },
+  {
+   "id": "recurring",
+   "plain": "make an entry repeat on a schedule",
+   "apps": {
+    "MM": "yes",
+    "MB": "yes",
+    "RM": "part",
+    "WL": "yes"
+   },
+   "sources": {
+    "MM": "https://help.realbyteapps.com/hc/en-us/articles/360046668993-How-to-set-up-a-repeat-schedule-installment",
+    "MB": "https://mobills.zendesk.com/hc/pt-br/articles/360049589033-Como-criar-uma-receita-despesa-fixa-ou-repetida",
+    "RM": "https://help.rocketmoney.com/en/articles/2185531-managing-your-bills-and-subscriptions",
+    "WL": "https://help.budgetbakers.com/wallet/a/setup-planned-payments-7149523920786"
+   },
+   "archive_copies": {
+    "MM": "https://web.archive.org/web/20250805143253/https://help.realbyteapps.com/hc/en-us/articles/360046668993-How-to-set-up-a-repeat-schedule-installment",
+    "MB": "https://web.archive.org/web/20250619085207/https://mobills.zendesk.com/hc/pt-br/articles/360049589033-Como-criar-uma-receita-despesa-fixa-ou-repetida"
+   },
+   "evidence": {
+    "MM": "If you have regular income/expenses, you can let Money Manager automatically record by setting this feature.",
+    "MB": "Receita/Despesa Repetida: A transação também se repetirá, porém você deve determinar quantas vezes e qual o período que essa repetição deve acontecer.",
+    "WL": "Planned Payments function like regular Records but with a key distinction, they repeat at fixed intervals."
+   },
+   "notes": {
+    "RM": "The user can add a bill or subscription to the Recurring tab with its next due date and amount and link it to past transactions, but the page never says how often it repeats or that the app repeats an"
+   },
+   "n_apps": 3
+  },
+  {
+   "id": "scheduled_future",
+   "plain": "enter a payment or income planned for a future date",
+   "apps": {
+    "MM": "part",
+    "MB": "yes",
+    "RM": "no",
+    "WL": "yes"
+   },
+   "sources": {
+    "MM": "https://help.realbyteapps.com/hc/en-us/articles/360046668993-How-to-set-up-a-repeat-schedule-installment",
+    "MB": "https://mobills.zendesk.com/hc/pt-br/articles/360049489133-Como-criar-uma-despesa-ou-receita-comum",
+    "WL": "https://help.budgetbakers.com/wallet/a/setup-planned-payments-7149523920786"
+   },
+   "archive_copies": {
+    "MM": "https://web.archive.org/web/20250805143253/https://help.realbyteapps.com/hc/en-us/articles/360046668993-How-to-set-up-a-repeat-schedule-installment",
+    "MB": "https://web.archive.org/web/20250913065346/https://mobills.zendesk.com/hc/pt-br/articles/360049489133-Como-criar-uma-despesa-ou-receita-comum"
+   },
+   "evidence": {
+    "MB": "Data: Defina a data que recebeu/pagou ou a que estiver programada para receber/pagar a receita/despesa;",
+    "WL": "You can track upcoming Planned Payments by adding a card on the home page, offering insights into confirmation dates and the total amount of plans."
+   },
+   "notes": {
+    "MM": "Missing: entering a single (non-repeating) entry for a future date"
+   },
+   "n_apps": 2
+  },
+  {
+   "id": "bills",
+   "plain": "keep bills with their due dates and see which are due when",
+   "apps": {
+    "MM": "unv",
+    "MB": "part",
+    "RM": "paid",
+    "WL": "yes"
+   },
+   "sources": {
+    "MB": "https://mobills.zendesk.com/hc/pt-br/articles/360051910393-Como-ativar-um-lembrete-de-despesa-receita",
+    "RM": "https://help.rocketmoney.com/en/articles/2185531-managing-your-bills-and-subscriptions",
+    "WL": "https://help.budgetbakers.com/wallet/a/setup-planned-payments-7149523920786"
+   },
+   "archive_copies": {
+    "MB": "https://web.archive.org/web/20250421044406/https://mobills.zendesk.com/hc/pt-br/articles/360051910393-Como-ativar-um-lembrete-de-despesa-receita"
+   },
+   "evidence": {
+    "RM": "The first page, Upcoming will show your subscriptions and bills in a calendar format with what you have upcoming in the next two weeks.",
+    "WL": "Once approved, these transactions appear as standard Records. You can track upcoming Planned Payments by adding a card on the home page, offering insights into confirmation dates and the total amount of plans."
+   },
+   "notes": {
+    "MB": "The page is about reminders: a registered transaction that must be 'effected' (marked done) when its day comes, with a notification",
+    "RM": "bills kept in the Recurring tab with a next due date; the Upcoming view of when each is due is Premium"
+   },
+   "n_apps": 2
+  },
+  {
+   "id": "bill_reminder",
+   "plain": "be reminded before a bill or a planned payment is due",
+   "apps": {
+    "MM": "unv",
+    "MB": "yes",
+    "RM": "yes",
+    "WL": "yes"
+   },
+   "sources": {
+    "MB": "https://mobills.zendesk.com/hc/pt-br/articles/360051910393-Como-ativar-um-lembrete-de-despesa-receita",
+    "RM": "https://help.rocketmoney.com/en/articles/2217739-how-much-does-rocket-money-cost",
+    "WL": "https://help.budgetbakers.com/wallet/a/setup-planned-payments-7149523920786"
+   },
+   "archive_copies": {
+    "MB": "https://web.archive.org/web/20250421044406/https://mobills.zendesk.com/hc/pt-br/articles/360051910393-Como-ativar-um-lembrete-de-despesa-receita"
+   },
+   "evidence": {
+    "MB": "Cadastre a sua transação e toque em 'Mais detalhes' e depois em 'Lembrar-me'. Então, escolha os detalhes do lembrete, como a data e a hora que deseja ser lembrado e salve.",
+    "RM": "The free plan gives you access to core tools like subscription tracking, spend reviews, and bill reminders.",
+    "WL": "3 Days before due date: Notification system to be notified three days before the due date"
+   },
+   "n_apps": 3
+  },
+  {
+   "id": "budget",
+   "plain": "set a spending limit for a period, overall or for a category, and see how much is left",
+   "apps": {
+    "MM": "yes",
+    "MB": "yes",
+    "RM": "part",
+    "WL": "yes"
+   },
+   "sources": {
+    "MM": "https://help.realbyteapps.com/hc/en-us/articles/360042743774-How-to-set-up-modify-delete-a-budget",
+    "MB": "https://mobills.zendesk.com/hc/pt-br/articles/16741635393563-Como-criar-um-Planejamento-Mensal",
+    "RM": "https://help.rocketmoney.com/en/articles/2649810-creating-a-budget",
+    "WL": "https://help.budgetbakers.com/wallet/a/setup-budgets-7076953735314"
+   },
+   "archive_copies": {
+    "MM": "https://web.archive.org/web/20250918033637/https://help.realbyteapps.com/hc/en-us/articles/360042743774-How-to-set-up-modify-delete-a-budget",
+    "MB": "https://web.archive.org/web/20250804040841/https://mobills.zendesk.com/hc/pt-br/articles/16741635393563-Como-criar-um-Planejamento-Mensal"
+   },
+   "evidence": {
+    "MM": "You will see the budget bar is filling up as you record your expenses. The line on the bar indicates your current recommended spending limit based on the amount of the budget and the current date.",
+    "MB": "Isso porque o planejamento mensal no Mobills trabalha especificamente com suas categorias, evidenciando onde você está gastando e onde você ainda pode gastar.",
+    "WL": "Remaining (in default currency) = Budget - Spent. I.e., how much money we have left that we can use in the given budget (for planned or other expenses)"
+   },
+   "notes": {
+    "RM": "Paid: \"Budgets are currently available to Premium and Premium+ members.\" The user sets a monthly amount overall and per category, but the page never says the user sees how much of a budget is left; \"A"
+   },
+   "n_apps": 3
+  },
+  {
+   "id": "budget_alert",
+   "plain": "be warned when a spending limit is nearly or fully used",
+   "apps": {
+    "MM": "unv",
+    "MB": "yes",
+    "RM": "svc",
+    "WL": "yes"
+   },
+   "sources": {
+    "MB": "https://mobills.zendesk.com/hc/pt-br/articles/16741635393563-Como-criar-um-Planejamento-Mensal",
+    "RM": "https://help.rocketmoney.com/en/articles/16760832-what-can-i-ask-rowan",
+    "WL": "https://help.budgetbakers.com/wallet/a/setup-budgets-7076953735314"
+   },
+   "archive_copies": {
+    "MB": "https://web.archive.org/web/20250804040841/https://mobills.zendesk.com/hc/pt-br/articles/16741635393563-Como-criar-um-Planejamento-Mensal"
+   },
+   "evidence": {
+    "MB": "Definindo um alerta em 80%, por exemplo, você será alertado quando atingir esse percentual de gastos de seu orçamento definido anteriormente.",
+    "WL": "Notifications – Get an alert if you overspend or are close to it."
+   },
+   "notes": {
+    "RM": "only an example request to Rowan, the Premium+ AI assistant that works by text message"
+   },
+   "n_apps": 2
+  },
+  {
+   "id": "period_start",
+   "plain": "choose the day their month starts",
+   "apps": {
+    "MM": "yes",
+    "MB": "unv",
+    "RM": "no",
+    "WL": "yes"
+   },
+   "sources": {
+    "MM": "https://help.realbyteapps.com/hc/en-us/articles/360046346554-How-to-customize-monthly-weekly-period",
+    "WL": "https://help.budgetbakers.com/wallet/a/setup-initial-day-of-the-month-12212663489298"
+   },
+   "archive_copies": {
+    "MM": "https://web.archive.org/web/20250805131539/https://help.realbyteapps.com/hc/en-us/articles/360046346554-How-to-customize-monthly-weekly-period"
+   },
+   "evidence": {
+    "MM": "You can configure the beginning of each calendar month and week.",
+    "WL": "Customize Wallet to your preferred start day for displaying budget information and other data."
+   },
+   "n_apps": 2
+  },
+  {
+   "id": "goals",
+   "plain": "set a savings goal with a target amount or date",
+   "apps": {
+    "MM": "unv",
+    "MB": "yes",
+    "RM": "svc",
+    "WL": "yes"
+   },
+   "sources": {
+    "MB": "https://mobills.zendesk.com/hc/pt-br/articles/360051179373-Como-criar-um-Objetivo",
+    "RM": "https://help.rocketmoney.com/en/articles/2621011-creating-a-financial-goal",
+    "WL": "https://help.budgetbakers.com/wallet/a/setting-up-goals-7181571852690"
+   },
+   "archive_copies": {
+    "MB": "https://web.archive.org/web/20250913072129/https://mobills.zendesk.com/hc/pt-br/articles/360051179373-Como-criar-um-Objetivo"
+   },
+   "evidence": {
+    "MB": "Defina o nome do seu objetivo, o valor que você precisa ter para concluir aquele objetivo",
+    "WL": "Target Amount: Set the amount to reach your Goal"
+   },
+   "notes": {
+    "MB": "a target amount; progress is shown as the percentage reached",
+    "RM": "the goal moves real money from checking into a custodial account; no target date or progress on the page",
+    "WL": "target amount and desired date; no progress view on the page"
+   },
+   "n_apps": 2
+  },
+  {
+   "id": "reports",
+   "plain": "see charts of spending and income by category and over time",
+   "apps": {
+    "MM": "yes",
+    "MB": "yes",
+    "RM": "part",
+    "WL": "part"
+   },
+   "sources": {
+    "MM": "https://help.realbyteapps.com/hc/en-us/articles/360045310273-Stats-Tab",
+    "MB": "https://mobills.zendesk.com/hc/pt-br/articles/360049912794-Como-analisar-minhas-despesas-receitas-por-Gr%C3%A1ficos-e-Relat%C3%B3rios",
+    "RM": "https://help.rocketmoney.com/en/articles/1940551-how-to-get-the-most-out-of-rocket-money",
+    "WL": "https://help.budgetbakers.com/wallet/a/what-does-the-percentage-next-to-income-expenses-mean-36546774821778"
+   },
+   "archive_copies": {
+    "MM": "https://web.archive.org/web/20250805144630/https://help.realbyteapps.com/hc/en-us/articles/360045310273-Stats-Tab",
+    "MB": "https://web.archive.org/web/20250804030619/https://mobills.zendesk.com/hc/pt-br/articles/360049912794-Como-analisar-minhas-despesas-receitas-por-Gr%C3%A1ficos-e-Relat%C3%B3rios"
+   },
+   "evidence": {
+    "MM": "Tab the category from the pie chart to see the total amount and the monthly pattern.",
+    "MB": "Gráfico de pizza: Nesse formato você encontrará: Despesas e Receitas por categoria; Despesas, Receitas e Saldos por conta; Despesas Fixas x Variáveis; Receitas Fixas x Variáveis;"
+   },
+   "notes": {
+    "RM": "Spending only: \"Use the Spending tab to see where your money goes and how it changes over time\", and a \"Spend pie chart\" is mentioned; income charts or reports are never mentioned.",
+    "WL": "Page is about the vs-previous-period percentage"
+   },
+   "n_apps": 2
+  },
+  {
+   "id": "calendar_view",
+   "plain": "see entries on a calendar, day by day",
+   "apps": {
+    "MM": "yes",
+    "MB": "yes",
+    "RM": "no",
+    "WL": "unv"
+   },
+   "sources": {
+    "MM": "https://help.realbyteapps.com/hc/en-us/articles/360046150874-Home-tab",
+    "MB": "https://mobills.zendesk.com/hc/pt-br/articles/360052467653-Calend%C3%A1rio-de-transa%C3%A7%C3%B5es-visualizando-minhas-transa%C3%A7%C3%B5es-por-dias-do-m%C3%AAs"
+   },
+   "archive_copies": {
+    "MM": "https://web.archive.org/web/20250918031830/https://help.realbyteapps.com/hc/en-us/articles/360046150874-Home-tab",
+    "MB": "https://web.archive.org/web/20251010081353/https://mobills.zendesk.com/hc/pt-br/articles/360052467653-Calend%C3%A1rio-de-transa%C3%A7%C3%B5es-visualizando-minhas-transa%C3%A7%C3%B5es-por-dias-do-m%C3%AAs"
+   },
+   "evidence": {
+    "MM": "If you tap on the date, you can see transaction entries of the day.",
+    "MB": "Nessa tela, você pode selecionar o dia e verificar as despesas e receitas daquele dia do mês."
+   },
+   "n_apps": 2
+  },
+  {
+   "id": "search",
+   "plain": "search entries by words",
+   "apps": {
+    "MM": "yes",
+    "MB": "unv",
+    "RM": "yes",
+    "WL": "yes"
+   },
+   "sources": {
+    "MM": "https://help.realbyteapps.com/hc/en-us/articles/360046151974-How-to-search",
+    "RM": "https://help.rocketmoney.com/en/articles/10770688-searching-my-transactions",
+    "WL": "https://help.budgetbakers.com/wallet/a/working-with-filters-7076754432146"
+   },
+   "archive_copies": {
+    "MM": "https://web.archive.org/web/20250805144555/https://help.realbyteapps.com/hc/en-us/articles/360046151974-How-to-search"
+   },
+   "evidence": {
+    "MM": "When you want to find the data for “Coffee machine”, type “Coffee” then you can review all the related records regarding the search keywords.",
+    "RM": "To search for a specific transaction within your connected accounts to Rocket Money, you can search for any transaction in the Transaction tab.",
+    "WL": "Text search - Can search for a keyword to find your selected filters each time"
+   },
+   "n_apps": 3
+  },
+  {
+   "id": "filter",
+   "plain": "show only the entries of chosen accounts or of a chosen period",
+   "apps": {
+    "MM": "yes",
+    "MB": "part",
+    "RM": "no",
+    "WL": "yes"
+   },
+   "sources": {
+    "MM": "https://help.realbyteapps.com/hc/en-us/articles/360043267433-How-to-use-filter",
+    "MB": "https://mobills.zendesk.com/hc/pt-br/articles/4402702604955-Como-filtrar-minhas-transa%C3%A7%C3%B5es",
+    "RM": "https://help.rocketmoney.com/en/articles/3584528-fixing-your-income-transactions",
+    "WL": "https://help.budgetbakers.com/wallet/a/working-with-filters-7076754432146"
+   },
+   "archive_copies": {
+    "MM": "https://web.archive.org/web/20251018103639/https://help.realbyteapps.com/hc/en-us/articles/360043267433-How-to-use-filter",
+    "MB": "https://web.archive.org/web/20250421053908/https://mobills.zendesk.com/hc/pt-br/articles/4402702604955-Como-filtrar-minhas-transa%C3%A7%C3%B5es"
+   },
+   "evidence": {
+    "MM": "2. Choose the time period and the filter criteria; income, expenses, and account, on the top field.",
+    "WL": "Selecting 'Accounts' allows you to include or exclude accounts."
+   },
+   "notes": {
+    "MM": "filters by time period and account",
+    "MB": "a date period is the only criterion named",
+    "RM": "no article documents filtering the transaction list by account or period; the cited page lists income transactions",
+    "WL": "accounts and a date range, also categories and labels"
+   },
+   "n_apps": 2
+  },
+  {
+   "id": "sharing",
+   "plain": "share accounts or their whole record with a partner or family",
+   "apps": {
+    "MM": "unv",
+    "MB": "no!",
+    "RM": "paid",
+    "WL": "paid"
+   },
+   "sources": {
+    "MB": "https://mobills.zendesk.com/hc/pt-br/articles/1260805031729-Posso-compartilhar-minha-conta-com-outra-pessoa",
+    "RM": "https://help.rocketmoney.com/en/articles/4562634-account-sharing-in-rocket-money",
+    "WL": "https://help.budgetbakers.com/wallet/a/everything-about-group-sharing-7149394922002"
+   },
+   "archive_copies": {
+    "MB": "https://web.archive.org/web/20251010082427/https://mobills.zendesk.com/hc/pt-br/articles/1260805031729-Posso-compartilhar-minha-conta-com-outra-pessoa"
+   },
+   "evidence": {
+    "MB": "Da mesma forma, não é possível adicionar membros na conta, com qualquer tipo de permissão no uso da plataforma.",
+    "RM": "With a Premium Membership, Rocket Money users can share their account with a partner.",
+    "WL": "Group Sharing is a premium feature and simplifies sharing specific Wallet accounts with multiple people."
+   },
+   "notes": {
+    "MB": "no members can be added to an account"
+   },
+   "n_apps": 2
+  }
+ ],
+ "found_in_one_app": {
+  "net_worth": "see the total of what they have minus what they owe: Rocket Money shows it (paid). Money Manager shows the totals of assets and of liabilities, entering liabilities as negative amounts, and Wallet keeps debts as negative balances, but neither names a net figure; Mobills' current balance sums its accounts",
+  "subscriptions": "see the subscriptions and other charges that come back regularly, found among their records: Rocket Money lists them (free). Money Manager's repeat-management page (with a month's total) and Mobills' list of a card's fixed charges show the repeats the user set up, which the list counts as recurring; Wallet has the user's planned payments",
+  "forecast": "see what their balance will be on coming days from planned and regular payments: Mobills projects each coming month's balance per account, Rocket Money gives one safe-to-spend figure until payday and a list of upcoming bills, Wallet gives what will be left of a budget, and Money Manager shows a repeat entry only on its date; none shows the balance on coming days"
+ }
+}

@@ -1,0 +1,2588 @@
+{
+ "version": "10.0.7",
+ "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b",
+ "source": "experiments/release_coverage/apps/zotero/releases/10.0.7/exoapp/state_schema/10.0.7.md",
+ "tables": {
+  "libraries": {
+   "kind": "stored",
+   "desc": "One library: its id, its kind (the user's own library, a group library or a feed), whether the user may edit its data and its files, its sync versions and last sync time, and whether it is archived."
+  },
+  "groups": {
+   "kind": "stored",
+   "desc": "One zotero.org group the user belongs to: its group id, its library, its name and description, and its version on the server."
+  },
+  "users": {
+   "kind": "stored",
+   "desc": "One zotero.org user whose name Zotero shows in group libraries: the user id and the name."
+  },
+  "feeds": {
+   "kind": "stored",
+   "desc": "One feed the user subscribes to: its library, its name and URL, when it was last checked and updated and the last error, and how long read and unread entries are kept and how often it is refreshed."
+  },
+  "items": {
+   "kind": "stored",
+   "desc": "One item in a library — a reference (book, article, …), a note, an attachment or an annotation: its type, when it was added and last modified, its library and key, and its sync state."
+  },
+  "itemDataValues": {
+   "kind": "stored",
+   "desc": "One distinct field value used by some item field: the value and its normalized search form."
+  },
+  "itemData": {
+   "kind": "stored",
+   "desc": "One field of one item: the item, the field and the value it holds."
+  },
+  "itemNotes": {
+   "kind": "stored",
+   "desc": "The note text of a note item, or the embedded note of an attachment: the item, the note's parent item (for child notes), the note HTML and its title."
+  },
+  "itemAttachments": {
+   "kind": "stored",
+   "desc": "The attachment data of an attachment item: its parent item, how it is linked (stored file, linked file, web link, embedded image), its content type and charset, its path, its file-sync state, and when it was last read."
+  },
+  "itemAnnotations": {
+   "kind": "stored",
+   "desc": "One annotation on a PDF, EPUB or web-page snapshot: the annotation item, the attachment it is on, its type, author name, text, comment, color, page label, sort position, position data, and whether it came from the file."
+  },
+  "creators": {
+   "kind": "stored",
+   "desc": "One distinct creator name shared by all items that use it: the first and last name, whether it is a single-field name, and their normalized search forms."
+  },
+  "itemCreators": {
+   "kind": "stored",
+   "desc": "One creator of one item: the item, the name, the creator's role (author, editor, …) and its place in the item's creator list."
+  },
+  "tags": {
+   "kind": "stored",
+   "desc": "One distinct tag name, shared by all libraries: the name and its normalized search form."
+  },
+  "itemTags": {
+   "kind": "stored",
+   "desc": "One tag on one item: the item, the tag and whether the user added it or it came in automatically."
+  },
+  "relationPredicates": {
+   "kind": "stored",
+   "desc": "One relation predicate name used by item or collection relations."
+  },
+  "itemRelations": {
+   "kind": "stored",
+   "desc": "One relation from an item to another object identified by URI: the item, the predicate and the object URI."
+  },
+  "collections": {
+   "kind": "stored",
+   "desc": "One collection (folder) in a library: its name, its parent collection, its library and key, and its sync state."
+  },
+  "collectionItems": {
+   "kind": "stored",
+   "desc": "One item filed in one collection: the collection, the item and its place in the collection."
+  },
+  "collectionRelations": {
+   "kind": "stored",
+   "desc": "One relation from a collection to another object identified by URI: the collection, the predicate and the object URI."
+  },
+  "deletedItems": {
+   "kind": "stored",
+   "desc": "One item in the trash: the item and when it was trashed."
+  },
+  "deletedCollections": {
+   "kind": "stored",
+   "desc": "One collection in the trash: the collection and when it was trashed."
+  },
+  "deletedSearches": {
+   "kind": "stored",
+   "desc": "One saved search in the trash: the search and when it was trashed."
+  },
+  "savedSearches": {
+   "kind": "stored",
+   "desc": "One saved search in a library: its name, its library and key, and its sync state."
+  },
+  "savedSearchConditions": {
+   "kind": "stored",
+   "desc": "One condition of a saved search: the search, the condition's position, the condition name (with an optional mode), the operator and the value."
+  },
+  "publicationsItems": {
+   "kind": "stored",
+   "desc": "One item the user shows in My Publications (their public list on zotero.org)."
+  },
+  "groupItems": {
+   "kind": "stored",
+   "desc": "Who created and who last modified an item in a group library."
+  },
+  "feedItems": {
+   "kind": "stored",
+   "desc": "One feed entry: the item it is stored as, its guid in the feed, when the user read it, and when it was translated into full metadata."
+  },
+  "retractedItems": {
+   "kind": "stored",
+   "desc": "One item the retraction service reports as retracted: the item, the retraction data and how the user wants it flagged."
+  },
+  "fulltextItems": {
+   "kind": "stored",
+   "desc": "The full-text indexing state of one attachment: how many pages or characters were indexed out of how many, and its full-text sync state."
+  },
+  "storageFiles": {
+   "kind": "stored",
+   "desc": "One file in an attachment's folder `storage/<key>/` of the data directory: the attachment key, the file name, its contents and modification time. Besides the attachment's own files, the folder holds `.zotero-ft-cache` (extracted full text), `.zotero-ft-unprocessed` (full text downloaded by the sync, waiting to be indexed) and `.zotero-reader-state` (the reader's view state as JSON: page, scroll, …"
+  },
+  "syncedSettings": {
+   "kind": "stored",
+   "desc": "One setting of a library that is synced with zotero.org: its name, its library, its JSON value, and its sync version and state."
+  },
+  "settings": {
+   "kind": "stored",
+   "desc": "One setting of this database that is not synced: a setting group, a key within it, and the value."
+  },
+  "syncDeleteLog": {
+   "kind": "stored",
+   "desc": "One object erased locally that the next sync must delete on the server: the object type, the library and the key, and when it was erased."
+  },
+  "storageDeleteLog": {
+   "kind": "stored",
+   "desc": "One stored attachment file erased locally that the next WebDAV file sync must delete on the server: the library, the key and when."
+  },
+  "proxies": {
+   "kind": "stored",
+   "desc": "One URL-rewriting library proxy the user saved: whether it serves many hosts, whether new hosts are associated automatically, and its URL scheme."
+  },
+  "proxyHosts": {
+   "kind": "stored",
+   "desc": "One host name served by a saved proxy."
+  },
+  "itemTypesCombined": {
+   "kind": "stored",
+   "desc": "One item type: its id, its name, how it is offered in the New Item menu, and whether it is a custom type."
+  },
+  "fieldsCombined": {
+   "kind": "stored",
+   "desc": "One item field: its id, its name, its label (custom fields) and whether it is custom."
+  },
+  "itemTypeFieldsCombined": {
+   "kind": "stored",
+   "desc": "One field of one item type: the type, the field, whether it is hidden by default and its place in the item pane."
+  },
+  "baseFieldMappingsCombined": {
+   "kind": "stored",
+   "desc": "One mapping of a base field to the field an item type uses for it (e.g. `publisher` → `label` for `audioRecording`)."
+  },
+  "creatorTypes": {
+   "kind": "stored",
+   "desc": "One creator role: its id and name."
+  },
+  "itemTypeCreatorTypes": {
+   "kind": "stored",
+   "desc": "One creator role allowed for one item type, and whether it is the type's primary role."
+  },
+  "charsets": {
+   "kind": "stored",
+   "desc": "One text character set an attachment can be marked with."
+  },
+  "prefs": {
+   "kind": "stored",
+   "desc": "One Zotero preference set by the user or the app (stored by the platform in the profile's `prefs.js` under `extensions.zotero.`): its name and value. A preference without a row has its default."
+  },
+  "session": {
+   "kind": "stored",
+   "desc": "The open windows and tabs at the end of the last session (the profile's `session.json`), reopened at the next start: one row."
+  },
+  "undoEntries": {
+   "kind": "runtime",
+   "desc": "One step the user can undo or redo: which stack it is on, its place there, the action label, and the field values each object had before and after."
+  },
+  "libraryRuntime": {
+   "kind": "runtime",
+   "desc": "What the app remembers about each library while it runs: the attachment read last in this session and the frozen Recently Read cutoff."
+  },
+  "recentCollections": {
+   "kind": "runtime",
+   "desc": "The collections most recently used as a drop or save target in this session, newest first."
+  }
+ },
+ "items": [
+  {
+   "id": "libraries.libraryID",
+   "table": "libraries",
+   "kind": "stored",
+   "name": "libraryID",
+   "desc": "the library's id, a new positive integer; every item, collection, saved search and synced setting belongs to one library"
+  },
+  {
+   "id": "libraries.type",
+   "table": "libraries",
+   "kind": "stored",
+   "name": "type",
+   "desc": "`user` (My Library, exactly one row), `group` (a zotero.org group, see zotero.groups) or `feed` (an RSS/Atom feed, see zotero.feeds); not an SQL reserved word"
+  },
+  {
+   "id": "libraries.editable",
+   "table": "libraries",
+   "kind": "stored",
+   "name": "editable",
+   "desc": "1 when the user may add, change and erase objects in the library; the user library is always 1; a feed library is 0 (feed contents are written only by the app)"
+  },
+  {
+   "id": "libraries.filesEditable",
+   "table": "libraries",
+   "kind": "stored",
+   "name": "filesEditable",
+   "desc": "1 when the user may add or change stored attachment files in the library; 0 whenever `editable` is 0"
+  },
+  {
+   "id": "libraries.version",
+   "table": "libraries",
+   "kind": "stored",
+   "name": "version",
+   "desc": "last library version received from the sync server; 0 before the first sync; -1 asks the next sync to do a full sync"
+  },
+  {
+   "id": "libraries.clientVersion",
+   "table": "libraries",
+   "kind": "stored",
+   "name": "clientVersion",
+   "desc": "local change counter: raised by 1 once per transaction that writes an item, collection or saved search of the library; 0 for a new library"
+  },
+  {
+   "id": "libraries.storageVersion",
+   "table": "libraries",
+   "kind": "stored",
+   "name": "storageVersion",
+   "desc": "last file-sync version; 0 before the first file sync; -1 after \"Reset File Sync History\""
+  },
+  {
+   "id": "libraries.lastSync",
+   "table": "libraries",
+   "kind": "stored",
+   "name": "lastSync",
+   "desc": "when the library was last synced; 0 before the first sync"
+  },
+  {
+   "id": "libraries.archived",
+   "table": "libraries",
+   "kind": "stored",
+   "name": "archived",
+   "desc": "1 for a group library the user can no longer access on the server and that is kept read-only; 0 otherwise"
+  },
+  {
+   "id": "libraries.isAdmin",
+   "table": "libraries",
+   "kind": "stored",
+   "name": "isAdmin",
+   "desc": "1 when the current user is an admin of the group; 0 otherwise and for the user and feed libraries"
+  },
+  {
+   "id": "groups.groupID",
+   "table": "groups",
+   "kind": "stored",
+   "name": "groupID",
+   "desc": "the group's id on zotero.org"
+  },
+  {
+   "id": "groups.libraryID",
+   "table": "groups",
+   "kind": "stored",
+   "name": "libraryID",
+   "desc": "the group's library; links to zotero.libraries (one group per library)"
+  },
+  {
+   "id": "groups.name",
+   "table": "groups",
+   "kind": "stored",
+   "name": "name",
+   "desc": "the group's name"
+  },
+  {
+   "id": "groups.description",
+   "table": "groups",
+   "kind": "stored",
+   "name": "description",
+   "desc": "the group's description, possibly ''"
+  },
+  {
+   "id": "groups.version",
+   "table": "groups",
+   "kind": "stored",
+   "name": "version",
+   "desc": "the group's metadata version on the server; ≥ 0"
+  },
+  {
+   "id": "users.userID",
+   "table": "users",
+   "kind": "stored",
+   "name": "userID",
+   "desc": "the user's zotero.org id; group items and annotations point to it (zotero.groupItems)"
+  },
+  {
+   "id": "users.name",
+   "table": "users",
+   "kind": "stored",
+   "name": "name",
+   "desc": "the user's name, shown as the creator of group items and as the author of annotations by other users"
+  },
+  {
+   "id": "feeds.libraryID",
+   "table": "feeds",
+   "kind": "stored",
+   "name": "libraryID",
+   "desc": "the feed's own library (zotero.libraries row of `type` feed); its entries are items in that library"
+  },
+  {
+   "id": "feeds.name",
+   "table": "feeds",
+   "kind": "stored",
+   "name": "name",
+   "desc": "the name shown in the collections pane"
+  },
+  {
+   "id": "feeds.url",
+   "table": "feeds",
+   "kind": "stored",
+   "name": "url",
+   "desc": "the feed's address, an absolute http or https URL as normalized by the URL parser"
+  },
+  {
+   "id": "feeds.lastUpdate",
+   "table": "feeds",
+   "kind": "stored",
+   "name": "lastUpdate",
+   "desc": "when a refresh last saved a new or changed entry, written `YYYY-MM-DD HH:MM:SS` (UTC, a space between date and time, no zone designator); NULL until then"
+  },
+  {
+   "id": "feeds.lastCheck",
+   "table": "feeds",
+   "kind": "stored",
+   "name": "lastCheck",
+   "desc": "when the feed was last fetched, written `YYYY-MM-DD HH:MM:SS` (UTC); NULL until the first fetch, which makes it due at once"
+  },
+  {
+   "id": "feeds.lastCheckError",
+   "table": "feeds",
+   "kind": "stored",
+   "name": "lastCheckError",
+   "desc": "the error message of the last fetch; NULL when the last fetch succeeded"
+  },
+  {
+   "id": "feeds.cleanupReadAfter",
+   "table": "feeds",
+   "kind": "stored",
+   "name": "cleanupReadAfter",
+   "desc": "days a read entry is kept after it was read; a save without a value stores the default (feeds.C1)"
+  },
+  {
+   "id": "feeds.cleanupUnreadAfter",
+   "table": "feeds",
+   "kind": "stored",
+   "name": "cleanupUnreadAfter",
+   "desc": "days an unread entry is kept after it was last modified; a save without a value stores the default (feeds.C1)"
+  },
+  {
+   "id": "feeds.refreshInterval",
+   "table": "feeds",
+   "kind": "stored",
+   "name": "refreshInterval",
+   "desc": "minutes between automatic fetches; a save without a value stores the default (feeds.C1); a NULL left by an older version is never fetched automatically"
+  },
+  {
+   "id": "items.itemID",
+   "table": "items",
+   "kind": "stored",
+   "name": "itemID",
+   "desc": "the item's local id, a new positive integer"
+  },
+  {
+   "id": "items.itemTypeID",
+   "table": "items",
+   "kind": "stored",
+   "name": "itemTypeID",
+   "desc": "the item's type; links to zotero.itemTypesCombined. The types named `note`, `attachment` and `annotation` are the special types; every other type is a regular item"
+  },
+  {
+   "id": "items.dateAdded",
+   "table": "items",
+   "kind": "stored",
+   "name": "dateAdded",
+   "desc": "when the item was added, written `YYYY-MM-DD HH:MM:SS` (UTC; items.R4); now for a new item unless an import, the sync or a merge gives it"
+  },
+  {
+   "id": "items.dateModified",
+   "table": "items",
+   "kind": "stored",
+   "name": "dateModified",
+   "desc": "when the item's data was last modified (items.C4), written `YYYY-MM-DD HH:MM:SS` (UTC; items.R4); shown and sortable in the items list"
+  },
+  {
+   "id": "items.clientDateModified",
+   "table": "items",
+   "kind": "stored",
+   "name": "clientDateModified",
+   "desc": "when the row was last written locally for any reason (items.C3), written `YYYY-MM-DD HH:MM:SS` (UTC; items.R4)"
+  },
+  {
+   "id": "items.libraryID",
+   "table": "items",
+   "kind": "stored",
+   "name": "libraryID",
+   "desc": "the library the item belongs to; links to zotero.libraries; the user library when not given"
+  },
+  {
+   "id": "items.key",
+   "table": "items",
+   "kind": "stored",
+   "name": "key",
+   "desc": "the item's key, 8 characters from `23456789ABCDEFGHIJKLMNPQRSTUVWXYZ`, unique in its library; names the item in URIs (`http://zotero.org/users/<userID or local/<localUserKey>>/items/<key>`, `http://zotero.org/groups/<groupID>/items/<key>`) and its file folder (zotero.storageFiles); `KEY` is …"
+  },
+  {
+   "id": "items.version",
+   "table": "items",
+   "kind": "stored",
+   "name": "version",
+   "desc": "the item's version on the sync server; 0 until first synced"
+  },
+  {
+   "id": "items.clientVersion",
+   "table": "items",
+   "kind": "stored",
+   "name": "clientVersion",
+   "desc": "the library's `clientVersion` at the item's last local write (libraries.C4)"
+  },
+  {
+   "id": "items.synced",
+   "table": "items",
+   "kind": "stored",
+   "name": "synced",
+   "desc": "1 when the item is unchanged since the last sync; local writes set it to 0 (items.C3)"
+  },
+  {
+   "id": "itemDataValues.valueID",
+   "table": "itemDataValues",
+   "kind": "stored",
+   "name": "valueID",
+   "desc": "the value's id"
+  },
+  {
+   "id": "itemDataValues.value",
+   "table": "itemDataValues",
+   "kind": "stored",
+   "name": "value",
+   "desc": "the value as stored in a field (zotero.itemData), unique; date fields hold the multipart form (itemData.R5); `VALUE` is a reserved word in standard SQL"
+  },
+  {
+   "id": "itemDataValues.valueNormalized",
+   "table": "itemDataValues",
+   "kind": "stored",
+   "name": "valueNormalized",
+   "desc": "`../library/zotero_text.py#normalize_for_search_storage(value)`: the case- and accent-folded form when it differs from the value with ASCII letters lower-cased, else NULL; searches compare it (or `value` when NULL)"
+  },
+  {
+   "id": "itemData.itemID",
+   "table": "itemData",
+   "kind": "stored",
+   "name": "itemID",
+   "desc": "the item; links to zotero.items"
+  },
+  {
+   "id": "itemData.fieldID",
+   "table": "itemData",
+   "kind": "stored",
+   "name": "fieldID",
+   "desc": "the field; links to zotero.fieldsCombined. For a field that the item's type maps from a base field (e.g. `publisher` → `label`), the type-specific field is stored"
+  },
+  {
+   "id": "itemData.valueID",
+   "table": "itemData",
+   "kind": "stored",
+   "name": "valueID",
+   "desc": "the value; links to zotero.itemDataValues. An absent row means the field is empty; reads show it as ''"
+  },
+  {
+   "id": "itemNotes.itemID",
+   "table": "itemNotes",
+   "kind": "stored",
+   "name": "itemID",
+   "desc": "the note or attachment item; links to zotero.items"
+  },
+  {
+   "id": "itemNotes.parentItemID",
+   "table": "itemNotes",
+   "kind": "stored",
+   "name": "parentItemID",
+   "desc": "for a note, the regular item it is attached to; NULL for a standalone note and always NULL for an attachment's embedded note (an attachment's parent is in zotero.itemAttachments); links to zotero.items"
+  },
+  {
+   "id": "itemNotes.note",
+   "table": "itemNotes",
+   "kind": "stored",
+   "name": "note",
+   "desc": "the note HTML wrapped in `<div class=\"zotero-note znv1\">…</div>`; an attachment's empty embedded note is `<div class=\"zotero-note znv1\"></div>`"
+  },
+  {
+   "id": "itemNotes.title",
+   "table": "itemNotes",
+   "kind": "stored",
+   "name": "title",
+   "desc": "the note's title: `../library/zotero_text.py#note_to_title(note)`; '' when the note is empty; shown as the note's title in the items list and sorted by it unless zotero.prefs `sortNotesChronologically`"
+  },
+  {
+   "id": "itemAttachments.itemID",
+   "table": "itemAttachments",
+   "kind": "stored",
+   "name": "itemID",
+   "desc": "the attachment item; links to zotero.items"
+  },
+  {
+   "id": "itemAttachments.parentItemID",
+   "table": "itemAttachments",
+   "kind": "stored",
+   "name": "parentItemID",
+   "desc": "the regular item (or, for an embedded image, the note) it is attached to; NULL for a standalone attachment; links to zotero.items"
+  },
+  {
+   "id": "itemAttachments.linkMode",
+   "table": "itemAttachments",
+   "kind": "stored",
+   "name": "linkMode",
+   "desc": "0 imported file (stored copy of a local file), 1 imported URL (stored copy of a web page or file), 2 linked file (a file elsewhere on disk), 3 linked URL (a web link, no file), 4 embedded image (an image inside a note); names in JSON: `imported_file`, `imported_url`, `linked_file`, `linked_url`, …"
+  },
+  {
+   "id": "itemAttachments.contentType",
+   "table": "itemAttachments",
+   "kind": "stored",
+   "name": "contentType",
+   "desc": "MIME type, '' when unknown; detected from the file when not given (`../library/zotero_files.py#mime_type_of_file`); decides the reader (`application/pdf` → pdf, `application/epub+zip` → epub, `text/html` → snapshot) and the icon"
+  },
+  {
+   "id": "itemAttachments.charsetID",
+   "table": "itemAttachments",
+   "kind": "stored",
+   "name": "charsetID",
+   "desc": "the text charset; links to zotero.charsets; NULL when none"
+  },
+  {
+   "id": "itemAttachments.path",
+   "table": "itemAttachments",
+   "kind": "stored",
+   "name": "path",
+   "desc": "stored files (linkMode 0, 1, 4): `storage:<filename>`, the file in zotero.storageFiles under the item's key; linked files (linkMode 2): an absolute path, or `attachments:<relative path>` relative to zotero.prefs `baseAttachmentPath`; NULL for linked URLs"
+  },
+  {
+   "id": "itemAttachments.syncState",
+   "table": "itemAttachments",
+   "kind": "stored",
+   "name": "syncState",
+   "desc": "file-sync state of a stored file: 0 to upload, 1 to download, 2 in sync, 3 force upload, 4 force download, 5 in conflict; 0 for a new attachment"
+  },
+  {
+   "id": "itemAttachments.storageModTime",
+   "table": "itemAttachments",
+   "kind": "stored",
+   "name": "storageModTime",
+   "desc": "the file's modification time as last synced; NULL until synced"
+  },
+  {
+   "id": "itemAttachments.storageHash",
+   "table": "itemAttachments",
+   "kind": "stored",
+   "name": "storageHash",
+   "desc": "the file's MD5 (32 hex characters) as last synced; NULL until synced"
+  },
+  {
+   "id": "itemAttachments.lastProcessedModificationTime",
+   "table": "itemAttachments",
+   "kind": "stored",
+   "name": "lastProcessedModificationTime",
+   "desc": "the file's modification time when its embedded annotations were last imported; NULL until then"
+  },
+  {
+   "id": "itemAttachments.lastRead",
+   "table": "itemAttachments",
+   "kind": "stored",
+   "name": "lastRead",
+   "desc": "when the user last opened, closed or turned a page of the attachment in the reader; NULL when never or after \"Clear Recently Read\"; drives the Recently Read view (items read within 14 days of the library's latest read)"
+  },
+  {
+   "id": "itemAnnotations.itemID",
+   "table": "itemAnnotations",
+   "kind": "stored",
+   "name": "itemID",
+   "desc": "the annotation item; links to zotero.items"
+  },
+  {
+   "id": "itemAnnotations.parentItemID",
+   "table": "itemAnnotations",
+   "kind": "stored",
+   "name": "parentItemID",
+   "desc": "the file attachment the annotation is on; links to zotero.itemAttachments"
+  },
+  {
+   "id": "itemAnnotations.type",
+   "table": "itemAnnotations",
+   "kind": "stored",
+   "name": "type",
+   "desc": "1 highlight, 2 note, 3 image, 4 ink, 5 underline, 6 text; names `highlight`, `note`, `image`, `ink`, `underline`, `text`"
+  },
+  {
+   "id": "itemAnnotations.authorName",
+   "table": "itemAnnotations",
+   "kind": "stored",
+   "name": "authorName",
+   "desc": "the author name shown instead of the account name (e.g. imported from the file); NULL when none"
+  },
+  {
+   "id": "itemAnnotations.text",
+   "table": "itemAnnotations",
+   "kind": "stored",
+   "name": "text",
+   "desc": "the highlighted or underlined text; NULL for other types"
+  },
+  {
+   "id": "itemAnnotations.textNormalized",
+   "table": "itemAnnotations",
+   "kind": "stored",
+   "name": "textNormalized",
+   "desc": "`normalize_for_search_storage(text)`"
+  },
+  {
+   "id": "itemAnnotations.comment",
+   "table": "itemAnnotations",
+   "kind": "stored",
+   "name": "comment",
+   "desc": "the user's comment (HTML); NULL when none; `COMMENT` is a keyword in MySQL and Oracle"
+  },
+  {
+   "id": "itemAnnotations.commentNormalized",
+   "table": "itemAnnotations",
+   "kind": "stored",
+   "name": "commentNormalized",
+   "desc": "`normalize_for_search_storage(comment)`"
+  },
+  {
+   "id": "itemAnnotations.color",
+   "table": "itemAnnotations",
+   "kind": "stored",
+   "name": "color",
+   "desc": "`#rrggbb`, lower-case hex; `#ffd400` (yellow) when not given; palette: `#ffd400`, `#ff6666`, `#5fb236`, `#2ea8e5`, `#a28ae5`, `#e56eee`, `#f19837`, `#aaaaaa`"
+  },
+  {
+   "id": "itemAnnotations.pageLabel",
+   "table": "itemAnnotations",
+   "kind": "stored",
+   "name": "pageLabel",
+   "desc": "the page label shown for it; NULL when none"
+  },
+  {
+   "id": "itemAnnotations.sortIndex",
+   "table": "itemAnnotations",
+   "kind": "stored",
+   "name": "sortIndex",
+   "desc": "its place in reading order: PDF `ppppp\\|oooooo\\|ttttt` (page, offset, top), EPUB `sssss\\|oooooooo`, HTML 7–8 digits; annotations are listed in this order"
+  },
+  {
+   "id": "itemAnnotations.position",
+   "table": "itemAnnotations",
+   "kind": "stored",
+   "name": "position",
+   "desc": "JSON of where the annotation is (page index and rects, or paths for ink, or a selector for EPUB/HTML); `POSITION` is a reserved word in standard SQL"
+  },
+  {
+   "id": "itemAnnotations.isExternal",
+   "table": "itemAnnotations",
+   "kind": "stored",
+   "name": "isExternal",
+   "desc": "1 when imported from the PDF file itself and left in the file (read-only in Zotero, not copied with the item); 0 for annotations made in Zotero and for those transferred out of the file (itemAnnotations.C2)"
+  },
+  {
+   "id": "creators.creatorID",
+   "table": "creators",
+   "kind": "stored",
+   "name": "creatorID",
+   "desc": "the name's id"
+  },
+  {
+   "id": "creators.firstName",
+   "table": "creators",
+   "kind": "stored",
+   "name": "firstName",
+   "desc": "the given name, trimmed and NFC-normalized; '' when none and always '' for a single-field name"
+  },
+  {
+   "id": "creators.lastName",
+   "table": "creators",
+   "kind": "stored",
+   "name": "lastName",
+   "desc": "the family name, or the whole name when `fieldMode` is 1; trimmed and NFC-normalized"
+  },
+  {
+   "id": "creators.fieldMode",
+   "table": "creators",
+   "kind": "stored",
+   "name": "fieldMode",
+   "desc": "0 two-field name (first/last), 1 single-field name (e.g. an institution); `name` in JSON"
+  },
+  {
+   "id": "creators.firstNameNormalized",
+   "table": "creators",
+   "kind": "stored",
+   "name": "firstNameNormalized",
+   "desc": "`normalize_for_search_storage(firstName)`"
+  },
+  {
+   "id": "creators.lastNameNormalized",
+   "table": "creators",
+   "kind": "stored",
+   "name": "lastNameNormalized",
+   "desc": "`normalize_for_search_storage(lastName)`"
+  },
+  {
+   "id": "itemCreators.itemID",
+   "table": "itemCreators",
+   "kind": "stored",
+   "name": "itemID",
+   "desc": "the item; links to zotero.items"
+  },
+  {
+   "id": "itemCreators.creatorID",
+   "table": "itemCreators",
+   "kind": "stored",
+   "name": "creatorID",
+   "desc": "the name; links to zotero.creators"
+  },
+  {
+   "id": "itemCreators.creatorTypeID",
+   "table": "itemCreators",
+   "kind": "stored",
+   "name": "creatorTypeID",
+   "desc": "the role; links to zotero.creatorTypes"
+  },
+  {
+   "id": "itemCreators.orderIndex",
+   "table": "itemCreators",
+   "kind": "stored",
+   "name": "orderIndex",
+   "desc": "0-based position in the item's creator list; the first creators of the primary role (else editors, directors, contributors) make the item's \"Creator\" column and sort key"
+  },
+  {
+   "id": "tags.tagID",
+   "table": "tags",
+   "kind": "stored",
+   "name": "tagID",
+   "desc": "the name's id"
+  },
+  {
+   "id": "tags.name",
+   "table": "tags",
+   "kind": "stored",
+   "name": "name",
+   "desc": "the tag, trimmed and NFC-normalized"
+  },
+  {
+   "id": "tags.nameNormalized",
+   "table": "tags",
+   "kind": "stored",
+   "name": "nameNormalized",
+   "desc": "`normalize_for_search_storage(name)`"
+  },
+  {
+   "id": "itemTags.itemID",
+   "table": "itemTags",
+   "kind": "stored",
+   "name": "itemID",
+   "desc": "the item; links to zotero.items"
+  },
+  {
+   "id": "itemTags.tagID",
+   "table": "itemTags",
+   "kind": "stored",
+   "name": "tagID",
+   "desc": "the tag; links to zotero.tags"
+  },
+  {
+   "id": "itemTags.type",
+   "table": "itemTags",
+   "kind": "stored",
+   "name": "type",
+   "desc": "0 manual (added by the user), 1 automatic (added by an import, translator or metadata retrieval); the tag selector hides automatic tags when zotero.prefs `tagSelector.showAutomatic` is false"
+  },
+  {
+   "id": "relationPredicates.predicateID",
+   "table": "relationPredicates",
+   "kind": "stored",
+   "name": "predicateID",
+   "desc": "the predicate's id"
+  },
+  {
+   "id": "relationPredicates.predicate",
+   "table": "relationPredicates",
+   "kind": "stored",
+   "name": "predicate",
+   "desc": "`prefix:name`; in use: `dc:relation` (related items), `owl:sameAs` (linked copy in another library), `dc:replaces` (merged-away item), `mendeleyDB:…` (Mendeley import ids)"
+  },
+  {
+   "id": "itemRelations.itemID",
+   "table": "itemRelations",
+   "kind": "stored",
+   "name": "itemID",
+   "desc": "the subject item; links to zotero.items"
+  },
+  {
+   "id": "itemRelations.predicateID",
+   "table": "itemRelations",
+   "kind": "stored",
+   "name": "predicateID",
+   "desc": "links to zotero.relationPredicates"
+  },
+  {
+   "id": "itemRelations.object",
+   "table": "itemRelations",
+   "kind": "stored",
+   "name": "object",
+   "desc": "the object's URI, e.g. `http://zotero.org/users/local/<localUserKey>/items/<key>`, `http://zotero.org/users/<userID>/items/<key>` or `http://zotero.org/groups/<groupID>/items/<key>`"
+  },
+  {
+   "id": "collections.collectionID",
+   "table": "collections",
+   "kind": "stored",
+   "name": "collectionID",
+   "desc": "the collection's id"
+  },
+  {
+   "id": "collections.collectionName",
+   "table": "collections",
+   "kind": "stored",
+   "name": "collectionName",
+   "desc": "the name, trimmed and NFC-normalized; collections are listed by name"
+  },
+  {
+   "id": "collections.parentCollectionID",
+   "table": "collections",
+   "kind": "stored",
+   "name": "parentCollectionID",
+   "desc": "the parent collection; NULL for a top-level collection; links to zotero.collections"
+  },
+  {
+   "id": "collections.clientDateModified",
+   "table": "collections",
+   "kind": "stored",
+   "name": "clientDateModified",
+   "desc": "when the row was last written locally, written `YYYY-MM-DD HH:MM:SS` (UTC)"
+  },
+  {
+   "id": "collections.libraryID",
+   "table": "collections",
+   "kind": "stored",
+   "name": "libraryID",
+   "desc": "links to zotero.libraries"
+  },
+  {
+   "id": "collections.key",
+   "table": "collections",
+   "kind": "stored",
+   "name": "key",
+   "desc": "8 characters from `23456789ABCDEFGHIJKLMNPQRSTUVWXYZ`, unique in its library; `KEY` is reserved in MySQL"
+  },
+  {
+   "id": "collections.version",
+   "table": "collections",
+   "kind": "stored",
+   "name": "version",
+   "desc": "version on the sync server; 0 until synced"
+  },
+  {
+   "id": "collections.clientVersion",
+   "table": "collections",
+   "kind": "stored",
+   "name": "clientVersion",
+   "desc": "the library's `clientVersion` at the last local write (libraries.C4)"
+  },
+  {
+   "id": "collections.synced",
+   "table": "collections",
+   "kind": "stored",
+   "name": "synced",
+   "desc": "1 when unchanged since the last sync; local writes set 0"
+  },
+  {
+   "id": "collectionItems.collectionID",
+   "table": "collectionItems",
+   "kind": "stored",
+   "name": "collectionID",
+   "desc": "links to zotero.collections"
+  },
+  {
+   "id": "collectionItems.itemID",
+   "table": "collectionItems",
+   "kind": "stored",
+   "name": "itemID",
+   "desc": "links to zotero.items"
+  },
+  {
+   "id": "collectionItems.orderIndex",
+   "table": "collectionItems",
+   "kind": "stored",
+   "name": "orderIndex",
+   "desc": "one more than the highest `orderIndex` in the collection when added (0 for the first)"
+  },
+  {
+   "id": "collectionRelations.collectionID",
+   "table": "collectionRelations",
+   "kind": "stored",
+   "name": "collectionID",
+   "desc": "links to zotero.collections"
+  },
+  {
+   "id": "collectionRelations.predicateID",
+   "table": "collectionRelations",
+   "kind": "stored",
+   "name": "predicateID",
+   "desc": "links to zotero.relationPredicates; in practice `owl:sameAs`"
+  },
+  {
+   "id": "collectionRelations.object",
+   "table": "collectionRelations",
+   "kind": "stored",
+   "name": "object",
+   "desc": "the linked collection's URI, e.g. `http://zotero.org/groups/<groupID>/collections/<key>`"
+  },
+  {
+   "id": "deletedItems.itemID",
+   "table": "deletedItems",
+   "kind": "stored",
+   "name": "itemID",
+   "desc": "links to zotero.items; a child of a trashed item is shown in the trash only when it is trashed itself"
+  },
+  {
+   "id": "deletedItems.dateDeleted",
+   "table": "deletedItems",
+   "kind": "stored",
+   "name": "dateDeleted",
+   "desc": "when it was trashed, written `YYYY-MM-DD HH:MM:SS` (UTC); now on insert"
+  },
+  {
+   "id": "deletedCollections.collectionID",
+   "table": "deletedCollections",
+   "kind": "stored",
+   "name": "collectionID",
+   "desc": "links to zotero.collections"
+  },
+  {
+   "id": "deletedCollections.dateDeleted",
+   "table": "deletedCollections",
+   "kind": "stored",
+   "name": "dateDeleted",
+   "desc": "when it was trashed, written `YYYY-MM-DD HH:MM:SS` (UTC); now on insert"
+  },
+  {
+   "id": "deletedSearches.savedSearchID",
+   "table": "deletedSearches",
+   "kind": "stored",
+   "name": "savedSearchID",
+   "desc": "links to zotero.savedSearches"
+  },
+  {
+   "id": "deletedSearches.dateDeleted",
+   "table": "deletedSearches",
+   "kind": "stored",
+   "name": "dateDeleted",
+   "desc": "when it was trashed, written `YYYY-MM-DD HH:MM:SS` (UTC); now on insert"
+  },
+  {
+   "id": "savedSearches.savedSearchID",
+   "table": "savedSearches",
+   "kind": "stored",
+   "name": "savedSearchID",
+   "desc": "the search's id"
+  },
+  {
+   "id": "savedSearches.savedSearchName",
+   "table": "savedSearches",
+   "kind": "stored",
+   "name": "savedSearchName",
+   "desc": "the name, trimmed and NFC-normalized"
+  },
+  {
+   "id": "savedSearches.clientDateModified",
+   "table": "savedSearches",
+   "kind": "stored",
+   "name": "clientDateModified",
+   "desc": "when the row was last written locally, written `YYYY-MM-DD HH:MM:SS` (UTC)"
+  },
+  {
+   "id": "savedSearches.libraryID",
+   "table": "savedSearches",
+   "kind": "stored",
+   "name": "libraryID",
+   "desc": "links to zotero.libraries"
+  },
+  {
+   "id": "savedSearches.key",
+   "table": "savedSearches",
+   "kind": "stored",
+   "name": "key",
+   "desc": "8 characters from `23456789ABCDEFGHIJKLMNPQRSTUVWXYZ`, unique in its library; `KEY` is reserved in MySQL"
+  },
+  {
+   "id": "savedSearches.version",
+   "table": "savedSearches",
+   "kind": "stored",
+   "name": "version",
+   "desc": "version on the sync server; 0 until synced"
+  },
+  {
+   "id": "savedSearches.clientVersion",
+   "table": "savedSearches",
+   "kind": "stored",
+   "name": "clientVersion",
+   "desc": "the library's `clientVersion` at the last local write"
+  },
+  {
+   "id": "savedSearches.synced",
+   "table": "savedSearches",
+   "kind": "stored",
+   "name": "synced",
+   "desc": "1 when unchanged since the last sync; local writes set 0"
+  },
+  {
+   "id": "savedSearchConditions.savedSearchID",
+   "table": "savedSearchConditions",
+   "kind": "stored",
+   "name": "savedSearchID",
+   "desc": "links to zotero.savedSearches"
+  },
+  {
+   "id": "savedSearchConditions.searchConditionID",
+   "table": "savedSearchConditions",
+   "kind": "stored",
+   "name": "searchConditionID",
+   "desc": "the condition's position in the search, 0, 1, … in order"
+  },
+  {
+   "id": "savedSearchConditions.condition",
+   "table": "savedSearchConditions",
+   "kind": "stored",
+   "name": "condition",
+   "desc": "the condition name, or `name/mode` when it has a mode; names include fields (`title`, …), `creator`, `tag`, `collection`, `savedSearch`, `itemType`, `dateAdded`, `note`, `fulltextContent`, the flags `deleted`, `noChildren`, `includeParentsAndChildren`, `recursive`, … and the structure markers …"
+  },
+  {
+   "id": "savedSearchConditions.operator",
+   "table": "savedSearchConditions",
+   "kind": "stored",
+   "name": "operator",
+   "desc": "`is`, `isNot`, `contains`, `doesNotContain`, `beginsWith`, `isLessThan`, `isGreaterThan`, `isBefore`, `isAfter`, `isInTheLast`, `isEmpty`, `isNotEmpty`; `true`/`false` for flags; `any`/`all` for `joinMode`; `item`/`attachment`/`note`/`annotation` for `resultLevel`; NULL when none"
+  },
+  {
+   "id": "savedSearchConditions.value",
+   "table": "savedSearchConditions",
+   "kind": "stored",
+   "name": "value",
+   "desc": "the value, NFC-normalized; a collection or saved-search key for `collection`/`savedSearch`; NULL when empty; `VALUE` is reserved in standard SQL"
+  },
+  {
+   "id": "publicationsItems.itemID",
+   "table": "publicationsItems",
+   "kind": "stored",
+   "name": "itemID",
+   "desc": "links to zotero.items (no foreign key in the database)"
+  },
+  {
+   "id": "groupItems.itemID",
+   "table": "groupItems",
+   "kind": "stored",
+   "name": "itemID",
+   "desc": "links to zotero.items"
+  },
+  {
+   "id": "groupItems.createdByUserID",
+   "table": "groupItems",
+   "kind": "stored",
+   "name": "createdByUserID",
+   "desc": "the zotero.org user who added the item; links to zotero.users; NULL when unknown"
+  },
+  {
+   "id": "groupItems.lastModifiedByUserID",
+   "table": "groupItems",
+   "kind": "stored",
+   "name": "lastModifiedByUserID",
+   "desc": "the user who last modified it; links to zotero.users; NULL when unknown"
+  },
+  {
+   "id": "feedItems.itemID",
+   "table": "feedItems",
+   "kind": "stored",
+   "name": "itemID",
+   "desc": "the entry's item in the feed's library; links to zotero.items"
+  },
+  {
+   "id": "feedItems.guid",
+   "table": "feedItems",
+   "kind": "stored",
+   "name": "guid",
+   "desc": "the entry's id in the feed (guid, id or link), unique across all feeds"
+  },
+  {
+   "id": "feedItems.readTime",
+   "table": "feedItems",
+   "kind": "stored",
+   "name": "readTime",
+   "desc": "when it was marked read, written `YYYY-MM-DD HH:MM:SS` (UTC); NULL when unread; unread entries are counted in the feed's unread count"
+  },
+  {
+   "id": "feedItems.translatedTime",
+   "table": "feedItems",
+   "kind": "stored",
+   "name": "translatedTime",
+   "desc": "when its page was translated into full metadata in place, written `YYYY-MM-DD HH:MM:SS` (UTC); NULL when not; a translated entry is no longer updated by refreshes"
+  },
+  {
+   "id": "retractedItems.itemID",
+   "table": "retractedItems",
+   "kind": "stored",
+   "name": "itemID",
+   "desc": "links to zotero.items"
+  },
+  {
+   "id": "retractedItems.data",
+   "table": "retractedItems",
+   "kind": "stored",
+   "name": "data",
+   "desc": "the service's record for the item: retraction `doi`/`pmid`, `date` (SQL date), `reasons`, `urls`; shown in the retraction banner and item pane"
+  },
+  {
+   "id": "retractedItems.flag",
+   "table": "retractedItems",
+   "kind": "stored",
+   "name": "flag",
+   "desc": "0 show (banner, \"Retracted Items\" view, citation warning), 1 hidden by the user, 2 shown but no citation warning; 0 for a new row"
+  },
+  {
+   "id": "fulltextItems.itemID",
+   "table": "fulltextItems",
+   "kind": "stored",
+   "name": "itemID",
+   "desc": "the attachment; links to zotero.items"
+  },
+  {
+   "id": "fulltextItems.indexedPages",
+   "table": "fulltextItems",
+   "kind": "stored",
+   "name": "indexedPages",
+   "desc": "PDF pages indexed; NULL for other types"
+  },
+  {
+   "id": "fulltextItems.totalPages",
+   "table": "fulltextItems",
+   "kind": "stored",
+   "name": "totalPages",
+   "desc": "PDF pages in the file; NULL for other types"
+  },
+  {
+   "id": "fulltextItems.indexedChars",
+   "table": "fulltextItems",
+   "kind": "stored",
+   "name": "indexedChars",
+   "desc": "characters indexed (non-PDF); NULL for PDFs"
+  },
+  {
+   "id": "fulltextItems.totalChars",
+   "table": "fulltextItems",
+   "kind": "stored",
+   "name": "totalChars",
+   "desc": "characters in the extracted text (non-PDF); NULL for PDFs"
+  },
+  {
+   "id": "fulltextItems.version",
+   "table": "fulltextItems",
+   "kind": "stored",
+   "name": "version",
+   "desc": "full-text version on the sync server; 0 until synced"
+  },
+  {
+   "id": "fulltextItems.synced",
+   "table": "fulltextItems",
+   "kind": "stored",
+   "name": "synced",
+   "desc": "0 unsynced, 1 in sync, 2 downloaded and waiting to be processed, 3 to download, 4 missing on the server; 0 after local indexing"
+  },
+  {
+   "id": "storageFiles.key",
+   "table": "storageFiles",
+   "kind": "stored",
+   "name": "key",
+   "desc": "the folder name: the attachment item's key (zotero.items `key`), 8 characters; the folder is found by key alone, whatever the library; `KEY` is reserved in MySQL"
+  },
+  {
+   "id": "storageFiles.name",
+   "table": "storageFiles",
+   "kind": "stored",
+   "name": "name",
+   "desc": "the file name within the folder (a web snapshot may have several files)"
+  },
+  {
+   "id": "storageFiles.content",
+   "table": "storageFiles",
+   "kind": "stored",
+   "name": "content",
+   "desc": "the file's bytes"
+  },
+  {
+   "id": "storageFiles.modTime",
+   "table": "storageFiles",
+   "kind": "stored",
+   "name": "modTime",
+   "desc": "the file's modification time; compared with zotero.itemAttachments `storageModTime` by the file sync"
+  },
+  {
+   "id": "syncedSettings.key",
+   "table": "syncedSettings",
+   "kind": "stored",
+   "name": "key",
+   "desc": "the setting's name (see **Keys**); the column `setting` of the app's database; `KEY` is reserved in MySQL"
+  },
+  {
+   "id": "syncedSettings.libraryID",
+   "table": "syncedSettings",
+   "kind": "stored",
+   "name": "libraryID",
+   "desc": "links to zotero.libraries; per-item reader settings are kept in the user library even for group items"
+  },
+  {
+   "id": "syncedSettings.value",
+   "table": "syncedSettings",
+   "kind": "stored",
+   "name": "value",
+   "desc": "the value as JSON text; `VALUE` is reserved in standard SQL"
+  },
+  {
+   "id": "syncedSettings.version",
+   "table": "syncedSettings",
+   "kind": "stored",
+   "name": "version",
+   "desc": "version on the sync server; 0 until synced"
+  },
+  {
+   "id": "syncedSettings.synced",
+   "table": "syncedSettings",
+   "kind": "stored",
+   "name": "synced",
+   "desc": "1 when unchanged since the last sync; local writes set 0"
+  },
+  {
+   "id": "syncedSettings.tagColors",
+   "table": "syncedSettings",
+   "kind": "setting",
+   "name": "tagColors",
+   "desc": "colors these tags in the tag selector and as dots in the items list, ordered by position; number key n toggles the tag at position n−1 on the selected items; at most 9 entries (the chooser refuses a 10th) (values: JSON array of `{\"name\": text, \"color\": text}` (the color as chosen in the color …"
+  },
+  {
+   "id": "syncedSettings.feeds",
+   "table": "syncedSettings",
+   "kind": "setting",
+   "name": "feeds",
+   "desc": "mirror of zotero.feeds for the sync; a downloaded value adds, updates and erases local feeds to match (values: JSON object `{url: [name, cleanupReadAfter, cleanupUnreadAfter, refreshInterval]}` (older values may have 3 elements without cleanupUnreadAfter); user library only; default none)"
+  },
+  {
+   "id": "syncedSettings.attachmentRenameTemplate",
+   "table": "syncedSettings",
+   "kind": "setting",
+   "name": "attachmentRenameTemplate",
+   "desc": "the template that names renamed files in the library; none, empty or invalid means `{{ firstCreator suffix=\" - \" }}{{ year suffix=\" - \" }}{{ title truncate=\"100\" }}` (values: JSON string, a rename template (`../library/zotero_templates.py`); default none)"
+  },
+  {
+   "id": "syncedSettings.autoRenameFiles",
+   "table": "syncedSettings",
+   "kind": "setting",
+   "name": "autoRenameFiles",
+   "desc": "whether files are renamed automatically in that group library; none means true (the user library uses zotero.prefs `autoRenameFiles`) (values: JSON `true` or `false`; non-user libraries; default none)"
+  },
+  {
+   "id": "syncedSettings.autoRenameFilesFileTypes",
+   "table": "syncedSettings",
+   "kind": "setting",
+   "name": "autoRenameFilesFileTypes",
+   "desc": "which content types are renamed in that group library; none means `application/pdf,application/epub+zip` (values: JSON string, comma-separated MIME types or prefixes; non-user libraries; default none)"
+  },
+  {
+   "id": "syncedSettings.readerCustomThemes",
+   "table": "syncedSettings",
+   "kind": "setting",
+   "name": "readerCustomThemes",
+   "desc": "custom reader color themes; a value that is not an array is read as none (values: JSON array of theme objects with an `id` starting `custom`; user library only; default none)"
+  },
+  {
+   "id": "syncedSettings.lastPageIndex_u_*",
+   "table": "syncedSettings",
+   "kind": "setting",
+   "name": "lastPageIndex_u_*",
+   "desc": "where the reader reopens the attachment (values: JSON integer page index (PDF), CFI string (EPUB) or number scroll percentage (snapshot); default none)"
+  },
+  {
+   "id": "syncedSettings.lastReadAloudPosition_u_*",
+   "table": "syncedSettings",
+   "kind": "setting",
+   "name": "lastReadAloudPosition_u_*",
+   "desc": "where read-aloud resumes (values: JSON object from the reader's read-aloud; default none)"
+  },
+  {
+   "id": "syncedSettings.lastRead_g*_*",
+   "table": "syncedSettings",
+   "kind": "setting",
+   "name": "lastRead_g*_*",
+   "desc": "`lastRead` of a group attachment, synced through the user's own library (itemAttachments.C6) (values: JSON integer epoch seconds; default none)"
+  },
+  {
+   "id": "settings.setting",
+   "table": "settings",
+   "kind": "stored",
+   "name": "setting",
+   "desc": "the group, written with `key` as `setting/key` in **Keys**"
+  },
+  {
+   "id": "settings.key",
+   "table": "settings",
+   "kind": "stored",
+   "name": "key",
+   "desc": "the key within the group; `KEY` is reserved in MySQL"
+  },
+  {
+   "id": "settings.value",
+   "table": "settings",
+   "kind": "stored",
+   "name": "value",
+   "desc": "the value as stored: text or integer; `VALUE` is reserved in standard SQL"
+  },
+  {
+   "id": "settings.account/localUserKey",
+   "table": "settings",
+   "kind": "setting",
+   "name": "account/localUserKey",
+   "desc": "names the local user in URIs (`http://zotero.org/users/local/<localUserKey>/…`) when no account is linked; stamps the full-text index (values: 8 random characters; default none)"
+  },
+  {
+   "id": "settings.account/userID",
+   "table": "settings",
+   "kind": "setting",
+   "name": "account/userID",
+   "desc": "the linked zotero.org user; group items' creator; URIs use it once set (values: integer; default none)"
+  },
+  {
+   "id": "settings.account/username",
+   "table": "settings",
+   "kind": "setting",
+   "name": "account/username",
+   "desc": "the linked account's name (values: text; default none)"
+  },
+  {
+   "id": "settings.account/emails",
+   "table": "settings",
+   "kind": "setting",
+   "name": "account/emails",
+   "desc": "the account's e-mail addresses (values: JSON array of text; default none)"
+  },
+  {
+   "id": "syncDeleteLog.syncObjectTypeID",
+   "table": "syncDeleteLog",
+   "kind": "stored",
+   "name": "syncObjectTypeID",
+   "desc": "1 collection, 3 item, 4 search, 7 setting"
+  },
+  {
+   "id": "syncDeleteLog.libraryID",
+   "table": "syncDeleteLog",
+   "kind": "stored",
+   "name": "libraryID",
+   "desc": "links to zotero.libraries"
+  },
+  {
+   "id": "syncDeleteLog.key",
+   "table": "syncDeleteLog",
+   "kind": "stored",
+   "name": "key",
+   "desc": "the erased object's key, or the setting name for a setting; `KEY` is reserved in MySQL"
+  },
+  {
+   "id": "syncDeleteLog.dateDeleted",
+   "table": "syncDeleteLog",
+   "kind": "stored",
+   "name": "dateDeleted",
+   "desc": "when it was erased, written `YYYY-MM-DD HH:MM:SS` (UTC)"
+  },
+  {
+   "id": "storageDeleteLog.libraryID",
+   "table": "storageDeleteLog",
+   "kind": "stored",
+   "name": "libraryID",
+   "desc": "links to zotero.libraries"
+  },
+  {
+   "id": "storageDeleteLog.key",
+   "table": "storageDeleteLog",
+   "kind": "stored",
+   "name": "key",
+   "desc": "the erased attachment's key; `KEY` is reserved in MySQL"
+  },
+  {
+   "id": "storageDeleteLog.dateDeleted",
+   "table": "storageDeleteLog",
+   "kind": "stored",
+   "name": "dateDeleted",
+   "desc": "when it was erased, written `YYYY-MM-DD HH:MM:SS` (UTC)"
+  },
+  {
+   "id": "proxies.proxyID",
+   "table": "proxies",
+   "kind": "stored",
+   "name": "proxyID",
+   "desc": "the proxy's id"
+  },
+  {
+   "id": "proxies.multiHost",
+   "table": "proxies",
+   "kind": "stored",
+   "name": "multiHost",
+   "desc": "1 when the scheme contains `%h` and the proxy serves many sites; read as 1 whenever the scheme contains `%h`"
+  },
+  {
+   "id": "proxies.autoAssociate",
+   "table": "proxies",
+   "kind": "stored",
+   "name": "autoAssociate",
+   "desc": "1 to add newly seen hosts to this proxy automatically; stored as 0 unless `multiHost`"
+  },
+  {
+   "id": "proxies.scheme",
+   "table": "proxies",
+   "kind": "stored",
+   "name": "scheme",
+   "desc": "the proxied URL pattern, e.g. `https://%h.ezproxy.example.edu/%p`; `%h` host, `%p` path, `%d` directory, `%f` file, `%a` anything; `%%` escapes"
+  },
+  {
+   "id": "proxyHosts.hostID",
+   "table": "proxyHosts",
+   "kind": "stored",
+   "name": "hostID",
+   "desc": "the row's id"
+  },
+  {
+   "id": "proxyHosts.proxyID",
+   "table": "proxyHosts",
+   "kind": "stored",
+   "name": "proxyID",
+   "desc": "links to zotero.proxies"
+  },
+  {
+   "id": "proxyHosts.hostname",
+   "table": "proxyHosts",
+   "kind": "stored",
+   "name": "hostname",
+   "desc": "the host (and port), lower-case"
+  },
+  {
+   "id": "itemTypesCombined.itemTypeID",
+   "table": "itemTypesCombined",
+   "kind": "stored",
+   "name": "itemTypeID",
+   "desc": "the type's id; custom types are offset by a fixed amount"
+  },
+  {
+   "id": "itemTypesCombined.typeName",
+   "table": "itemTypesCombined",
+   "kind": "stored",
+   "name": "typeName",
+   "desc": "the type's name, e.g. `book`, `journalArticle`, `note`, `attachment`, `annotation`"
+  },
+  {
+   "id": "itemTypesCombined.display",
+   "table": "itemTypesCombined",
+   "kind": "stored",
+   "name": "display",
+   "desc": "0 hidden from the New Item menu, 1 shown, 2 shown among the primary types"
+  },
+  {
+   "id": "itemTypesCombined.custom",
+   "table": "itemTypesCombined",
+   "kind": "stored",
+   "name": "custom",
+   "desc": "1 for a custom type (from `customItemTypes`), 0 for a type of the global schema"
+  },
+  {
+   "id": "fieldsCombined.fieldID",
+   "table": "fieldsCombined",
+   "kind": "stored",
+   "name": "fieldID",
+   "desc": "the field's id"
+  },
+  {
+   "id": "fieldsCombined.fieldName",
+   "table": "fieldsCombined",
+   "kind": "stored",
+   "name": "fieldName",
+   "desc": "the field's name, e.g. `title`, `date`, `ISBN`, `DOI`, `extra`, `accessDate`, `abstractNote`; date fields are `date` and the fields mapped from it"
+  },
+  {
+   "id": "fieldsCombined.label",
+   "table": "fieldsCombined",
+   "kind": "stored",
+   "name": "label",
+   "desc": "the label of a custom field; NULL for global-schema fields (labels come from the locale)"
+  },
+  {
+   "id": "fieldsCombined.fieldFormatID",
+   "table": "fieldsCombined",
+   "kind": "stored",
+   "name": "fieldFormatID",
+   "desc": "unused format id; NULL for custom fields"
+  },
+  {
+   "id": "fieldsCombined.custom",
+   "table": "fieldsCombined",
+   "kind": "stored",
+   "name": "custom",
+   "desc": "1 for a custom field"
+  },
+  {
+   "id": "itemTypeFieldsCombined.itemTypeID",
+   "table": "itemTypeFieldsCombined",
+   "kind": "stored",
+   "name": "itemTypeID",
+   "desc": "links to zotero.itemTypesCombined"
+  },
+  {
+   "id": "itemTypeFieldsCombined.fieldID",
+   "table": "itemTypeFieldsCombined",
+   "kind": "stored",
+   "name": "fieldID",
+   "desc": "links to zotero.fieldsCombined"
+  },
+  {
+   "id": "itemTypeFieldsCombined.hide",
+   "table": "itemTypeFieldsCombined",
+   "kind": "stored",
+   "name": "hide",
+   "desc": "1 when hidden by default; NULL or 0 otherwise"
+  },
+  {
+   "id": "itemTypeFieldsCombined.orderIndex",
+   "table": "itemTypeFieldsCombined",
+   "kind": "stored",
+   "name": "orderIndex",
+   "desc": "the field's position in the item pane for that type"
+  },
+  {
+   "id": "baseFieldMappingsCombined.itemTypeID",
+   "table": "baseFieldMappingsCombined",
+   "kind": "stored",
+   "name": "itemTypeID",
+   "desc": "links to zotero.itemTypesCombined"
+  },
+  {
+   "id": "baseFieldMappingsCombined.baseFieldID",
+   "table": "baseFieldMappingsCombined",
+   "kind": "stored",
+   "name": "baseFieldID",
+   "desc": "the base field; links to zotero.fieldsCombined"
+  },
+  {
+   "id": "baseFieldMappingsCombined.fieldID",
+   "table": "baseFieldMappingsCombined",
+   "kind": "stored",
+   "name": "fieldID",
+   "desc": "the field the type uses instead; links to zotero.fieldsCombined"
+  },
+  {
+   "id": "creatorTypes.creatorTypeID",
+   "table": "creatorTypes",
+   "kind": "stored",
+   "name": "creatorTypeID",
+   "desc": "the role's id; 2 is `contributor` [unverified: the id comes from the global schema, not in this checkout; `item.js#setType` assumes 2]"
+  },
+  {
+   "id": "creatorTypes.creatorType",
+   "table": "creatorTypes",
+   "kind": "stored",
+   "name": "creatorType",
+   "desc": "the role's name, e.g. `author`, `editor`, `bookAuthor`, `contributor`, `director`, `seriesEditor`, `recipient`, `interviewer`, `interviewee`"
+  },
+  {
+   "id": "itemTypeCreatorTypes.itemTypeID",
+   "table": "itemTypeCreatorTypes",
+   "kind": "stored",
+   "name": "itemTypeID",
+   "desc": "links to zotero.itemTypesCombined"
+  },
+  {
+   "id": "itemTypeCreatorTypes.creatorTypeID",
+   "table": "itemTypeCreatorTypes",
+   "kind": "stored",
+   "name": "creatorTypeID",
+   "desc": "links to zotero.creatorTypes"
+  },
+  {
+   "id": "itemTypeCreatorTypes.primaryField",
+   "table": "itemTypeCreatorTypes",
+   "kind": "stored",
+   "name": "primaryField",
+   "desc": "1 for the type's primary role (e.g. `author` for `book`); the primary role makes the item's \"Creator\" column"
+  },
+  {
+   "id": "charsets.charsetID",
+   "table": "charsets",
+   "kind": "stored",
+   "name": "charsetID",
+   "desc": "the charset's id, 1–40"
+  },
+  {
+   "id": "charsets.charset",
+   "table": "charsets",
+   "kind": "stored",
+   "name": "charset",
+   "desc": "the canonical name: `utf-8`, `big5`, `euc-jp`, `euc-kr`, `gb18030`, `gbk`, `ibm866`, `iso-2022-jp`, `iso-8859-2` … `iso-8859-16`, `iso-8859-8-i`, `koi8-r`, `koi8-u`, `macintosh`, `replacement`, `shift_jis`, `utf-16be`, `utf-16le`, `windows-874`, `windows-1250` … `windows-1258`, `x-mac-cyrillic`, …"
+  },
+  {
+   "id": "prefs.key",
+   "table": "prefs",
+   "kind": "stored",
+   "name": "key",
+   "desc": "the preference name without the `extensions.zotero.` prefix (see **Keys**); `KEY` is reserved in MySQL"
+  },
+  {
+   "id": "prefs.value",
+   "table": "prefs",
+   "kind": "stored",
+   "name": "value",
+   "desc": "a JSON boolean, integer or string, of the preference's type; `VALUE` is reserved in standard SQL"
+  },
+  {
+   "id": "prefs.saveRelativeAttachmentPath",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "saveRelativeAttachmentPath",
+   "desc": "store linked files inside `baseAttachmentPath` as relative `attachments:` paths (itemAttachments.R5) (values: boolean; default `false`)"
+  },
+  {
+   "id": "prefs.baseAttachmentPath",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "baseAttachmentPath",
+   "desc": "the Linked Attachment Base Directory (values: string, absolute directory path; default `\"\"`)"
+  },
+  {
+   "id": "prefs.trashAutoEmptyDays",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "trashAutoEmptyDays",
+   "desc": "items trashed longer ago are erased automatically (deletedItems.C4) (values: integer days; 0 off; default `30`)"
+  },
+  {
+   "id": "prefs.autoRenameFiles",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "autoRenameFiles",
+   "desc": "rename stored and linked files in My Library from parent metadata (itemAttachments.R8) (values: boolean; default `true`)"
+  },
+  {
+   "id": "prefs.autoRenameFiles.linked",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "autoRenameFiles.linked",
+   "desc": "also rename linked files in My Library (values: boolean; default `false`)"
+  },
+  {
+   "id": "prefs.autoRenameFiles.fileTypes",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "autoRenameFiles.fileTypes",
+   "desc": "content types renamed in My Library (values: string, comma-separated MIME types or prefixes; default `\"application/pdf,application/epub+zip\"`)"
+  },
+  {
+   "id": "prefs.autoRenameFiles.onMetadataChange",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "autoRenameFiles.onMetadataChange",
+   "desc": "rename when the parent's data change (itemAttachments.C3) (values: boolean; default `true`)"
+  },
+  {
+   "id": "prefs.autoRenameFiles.done",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "autoRenameFiles.done",
+   "desc": "false enables \"Rename Files Now\" in the file-renaming settings; set true after renaming all files of My Library (values: boolean; default `true`)"
+  },
+  {
+   "id": "prefs.autoRenameFiles.bannerShown",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "autoRenameFiles.bannerShown",
+   "desc": "false shows the file-renaming banner once (values: boolean; default `true`)"
+  },
+  {
+   "id": "prefs.autoRenameFiles.bannerDisplayTime",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "autoRenameFiles.bannerDisplayTime",
+   "desc": "when the banner was first shown; hidden for good a week later (values: string, epoch ms; default none)"
+  },
+  {
+   "id": "prefs.groups.copyChildLinks",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "groups.copyChildLinks",
+   "desc": "copy child links when copying items to another library (items.C9) (values: boolean; default `true`)"
+  },
+  {
+   "id": "prefs.groups.copyChildFileAttachments",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "groups.copyChildFileAttachments",
+   "desc": "copy child file attachments when copying items (values: boolean; default `true`)"
+  },
+  {
+   "id": "prefs.groups.copyAnnotations",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "groups.copyAnnotations",
+   "desc": "copy annotations when copying items (values: boolean; default `true`)"
+  },
+  {
+   "id": "prefs.groups.copyChildNotes",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "groups.copyChildNotes",
+   "desc": "copy child notes when copying items (values: boolean; default `true`)"
+  },
+  {
+   "id": "prefs.groups.copyTags",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "groups.copyTags",
+   "desc": "copy tags when copying items (values: boolean; default `true`)"
+  },
+  {
+   "id": "prefs.feeds.defaultTTL",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "feeds.defaultTTL",
+   "desc": "default refresh interval of a new feed (×60 minutes) (values: integer hours; default `1`)"
+  },
+  {
+   "id": "prefs.feeds.defaultCleanupReadAfter",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "feeds.defaultCleanupReadAfter",
+   "desc": "default `cleanupReadAfter` of a new feed (values: integer days; default `3`)"
+  },
+  {
+   "id": "prefs.feeds.defaultCleanupUnreadAfter",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "feeds.defaultCleanupUnreadAfter",
+   "desc": "default `cleanupUnreadAfter` of a new feed (values: integer days; default `30`)"
+  },
+  {
+   "id": "prefs.feeds.sortAscending",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "feeds.sortAscending",
+   "desc": "list feed entries oldest first (values: boolean; default `false`)"
+  },
+  {
+   "id": "prefs.feeds.lastTranslationTarget",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "feeds.lastTranslationTarget",
+   "desc": "default target of \"Add to My Library\" for feed entries (values: string, tree row id (`L<libraryID>` or `C<collectionID>`); default none)"
+  },
+  {
+   "id": "prefs.fulltext.textMaxLength",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "fulltext.textMaxLength",
+   "desc": "characters indexed per non-PDF attachment (values: integer characters; 0 turns indexing off; default `500000`)"
+  },
+  {
+   "id": "prefs.fulltext.pdfMaxPages",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "fulltext.pdfMaxPages",
+   "desc": "pages indexed per PDF (values: integer pages; 0 turns PDF indexing off; default `100`)"
+  },
+  {
+   "id": "prefs.retractions.enabled",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "retractions.enabled",
+   "desc": "check items against the retraction service (retractedItems.C1) (values: boolean; default `true`)"
+  },
+  {
+   "id": "prefs.retractions.recentItems",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "retractions.recentItems",
+   "desc": "newly found retracted items for the banner; cleared when the banner is dismissed (values: string, JSON array of item ids; default `\"[]\"`)"
+  },
+  {
+   "id": "prefs.automaticScraperUpdates",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "automaticScraperUpdates",
+   "desc": "daily repository check, which also refreshes the retraction list (values: boolean; default `true`)"
+  },
+  {
+   "id": "prefs.undoHistory.steps",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "undoHistory.steps",
+   "desc": "most undo entries kept (zotero.undoEntries) (values: integer; 0 or less turns undo off; default `100`)"
+  },
+  {
+   "id": "prefs.sortNotesChronologically",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "sortNotesChronologically",
+   "desc": "order child notes by date added instead of title (values: boolean; default `false`)"
+  },
+  {
+   "id": "prefs.sortNotesChronologically.reader",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "sortNotesChronologically.reader",
+   "desc": "same, in the reader's notes pane (values: boolean; default `true`)"
+  },
+  {
+   "id": "prefs.sortAttachmentsChronologically",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "sortAttachmentsChronologically",
+   "desc": "order child attachments by date added instead of title (values: boolean; default `false`)"
+  },
+  {
+   "id": "prefs.recursiveCollections",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "recursiveCollections",
+   "desc": "a collection shows (and \"Remove from Collection\" covers) the items of its subcollections (values: boolean; default `false`)"
+  },
+  {
+   "id": "prefs.showTrashWhenEmpty",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "showTrashWhenEmpty",
+   "desc": "show the Trash row when the trash is empty (values: boolean; default `true`)"
+  },
+  {
+   "id": "prefs.duplicateLibraries",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "duplicateLibraries",
+   "desc": "libraries where Duplicate Items is hidden (prefs.C3) (values: string, JSON object `{\"<libraryID>\": false}`; default none)"
+  },
+  {
+   "id": "prefs.unfiledLibraries",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "unfiledLibraries",
+   "desc": "libraries where Unfiled Items is hidden (prefs.C3) (values: string, JSON object `{\"<libraryID>\": false}`; default none)"
+  },
+  {
+   "id": "prefs.recentlyReadLibraries",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "recentlyReadLibraries",
+   "desc": "libraries where Recently Read is hidden (prefs.C3) (values: string, JSON object `{\"<libraryID>\": false}`; default none)"
+  },
+  {
+   "id": "prefs.retractedLibraries",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "retractedLibraries",
+   "desc": "libraries where Retracted Items is hidden (prefs.C3) (values: string, JSON object `{\"<libraryID>\": false}`; default none)"
+  },
+  {
+   "id": "prefs.publications",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "publications",
+   "desc": "libraries where My Publications is hidden (prefs.C3) (values: string, JSON object `{\"<libraryID>\": false}`; default none)"
+  },
+  {
+   "id": "prefs.sourceList.persist",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "sourceList.persist",
+   "desc": "which libraries and collections are expanded in the collections pane (values: string, JSON object `{\"<tree row id>\": open}`; default none)"
+  },
+  {
+   "id": "prefs.lastViewedFolder",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "lastViewedFolder",
+   "desc": "the row selected at the next start and the default save target (values: string, tree row id (`L<libraryID>`, `C<collectionID>`, `S<savedSearchID>`, or a virtual row such as `D<libraryID>`); default none)"
+  },
+  {
+   "id": "prefs.recentSaveTargets",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "recentSaveTargets",
+   "desc": "recent save targets offered by the browser connector (values: string, JSON array of `{id, sessionID}`, at most 7; default none)"
+  },
+  {
+   "id": "prefs.fallbackSort",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "fallbackSort",
+   "desc": "tie-break order of the items list (values: string, comma-separated column names; default `\"firstCreator,date,title,dateAdded\"`)"
+  },
+  {
+   "id": "prefs.secondarySort.*",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "secondarySort.*",
+   "desc": "secondary sort when the items list is sorted by that column; cleared when sorting fails (values: string, one of `title`, `firstCreator`, `itemType`, `date`, `year`, `publisher`, `publicationTitle`, `dateAdded`, `dateModified`, other than the primary column; default none)"
+  },
+  {
+   "id": "prefs.sortCreatorAsString",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "sortCreatorAsString",
+   "desc": "sort the Creator column by its displayed text instead of by last names (values: boolean; default `false`)"
+  },
+  {
+   "id": "prefs.naturalSorting",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "naturalSorting",
+   "desc": "compare numbers in text by value when sorting (values: boolean; default `true`)"
+  },
+  {
+   "id": "prefs.tagSelector.showAutomatic",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "tagSelector.showAutomatic",
+   "desc": "show automatic tags (type 1) in the tag selector (values: boolean; default `true`)"
+  },
+  {
+   "id": "prefs.tagSelector.displayAllTags",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "tagSelector.displayAllTags",
+   "desc": "show all tags of the library, not only those of the shown items (values: boolean; default `false`)"
+  },
+  {
+   "id": "prefs.search.quicksearch-mode",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "search.quicksearch-mode",
+   "desc": "quick-search mode: `titleCreatorYear`, `fields` (All Fields & Tags), `everything` (values: string; default `\"fields\"`)"
+  },
+  {
+   "id": "prefs.search.useLeftBound",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "search.useLeftBound",
+   "desc": "full-text words match by prefix (values: boolean; default `true`)"
+  },
+  {
+   "id": "prefs.sync.storage.protocol",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "sync.storage.protocol",
+   "desc": "file-sync service; `webdav` makes erasures add zotero.storageDeleteLog rows (values: string `zotero` or `webdav`; default `\"zotero\"`)"
+  },
+  {
+   "id": "prefs.purge.creators",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "purge.creators",
+   "desc": "set when zotero.creators rows may have become unused; the next purge of creators (creators.C3) runs only when set and clears it (values: boolean; default `false`)"
+  },
+  {
+   "id": "prefs.purge.items",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "purge.items",
+   "desc": "set when zotero.itemDataValues rows may have become unused; the next purge of values (itemDataValues.C2) runs only when set and clears it (values: boolean; default `false`)"
+  },
+  {
+   "id": "prefs.purge.tags",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "purge.tags",
+   "desc": "set when zotero.tags rows may have become unused; the next purge of tags (tags.C5) runs only when set and clears it (values: boolean; default `false`)"
+  },
+  {
+   "id": "prefs.fontSize",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "fontSize",
+   "desc": "UI font size (values: string, scale such as `\"1.00\"`; default `\"1.00\"`)"
+  },
+  {
+   "id": "prefs.uiDensity",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "uiDensity",
+   "desc": "UI density (values: string `compact` or `comfortable`; default `\"comfortable\"`)"
+  },
+  {
+   "id": "prefs.layout",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "layout",
+   "desc": "item pane beside or below the items list (values: string `standard` or `stacked`; default `\"standard\"`)"
+  },
+  {
+   "id": "prefs.itemPaneHeader",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "itemPaneHeader",
+   "desc": "what the item pane header shows (attachments always show the title; `bibEntry` falls back to `titleCreatorYear` when the style is missing) (values: string `title`, `titleCreatorYear` or `bibEntry`; default `\"title\"`)"
+  },
+  {
+   "id": "prefs.itemPaneHeader.bibEntry.style",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "itemPaneHeader.bibEntry.style",
+   "desc": "style of the header's bibliography entry (values: string, CSL style id; default `\"http://www.zotero.org/styles/apa\"`)"
+  },
+  {
+   "id": "prefs.itemPaneHeader.bibEntry.locale",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "itemPaneHeader.bibEntry.locale",
+   "desc": "locale of the header's bibliography entry (values: string, locale code; default `\"\"`)"
+  },
+  {
+   "id": "prefs.showAttachmentFilenames",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "showAttachmentFilenames",
+   "desc": "show file names instead of titles for attachments in the items list (values: boolean; default `false`)"
+  },
+  {
+   "id": "prefs.showAttachmentPreview",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "showAttachmentPreview",
+   "desc": "show the attachment preview in the item pane (values: boolean; default `true`)"
+  },
+  {
+   "id": "prefs.hideContextAnnotationRows",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "hideContextAnnotationRows",
+   "desc": "hide annotation rows that only give context in search results (values: boolean; default `true`)"
+  },
+  {
+   "id": "prefs.viewOnDoubleClick",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "viewOnDoubleClick",
+   "desc": "double-click opens the item's best attachment (values: boolean; default `true`)"
+  },
+  {
+   "id": "prefs.openReaderInNewWindow",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "openReaderInNewWindow",
+   "desc": "open the reader in a window instead of a tab (values: boolean; default `false`)"
+  },
+  {
+   "id": "prefs.openNoteInNewWindow",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "openNoteInNewWindow",
+   "desc": "open notes in a window (values: boolean; default `false`)"
+  },
+  {
+   "id": "prefs.launchNonNativeFiles",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "launchNonNativeFiles",
+   "desc": "open non-PDF/EPUB/HTML files with the system application (values: boolean; default `false`)"
+  },
+  {
+   "id": "prefs.fileHandler.pdf",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "fileHandler.pdf",
+   "desc": "application used to open PDF files; '' means Zotero's reader, `system` the system default (values: string, application path or `system`; default `\"\"`)"
+  },
+  {
+   "id": "prefs.fileHandler.epub",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "fileHandler.epub",
+   "desc": "application used to open EPUB files; '' means Zotero's reader, `system` the system default (values: string, application path or `system`; default `\"\"`)"
+  },
+  {
+   "id": "prefs.fileHandler.snapshot",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "fileHandler.snapshot",
+   "desc": "application used to open web-page snapshots; '' means Zotero's reader, `system` the system default (values: string, application path or `system`; default `\"\"`)"
+  },
+  {
+   "id": "prefs.tabs.title.reader",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "tabs.title.reader",
+   "desc": "reader tab title format (`titleCreatorYear`, `creatorYearTitle`, `title`, `filename`) (values: string; default `\"titleCreatorYear\"`)"
+  },
+  {
+   "id": "prefs.note.fontFamily",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "note.fontFamily",
+   "desc": "note editor font (values: string, CSS font family; default `\"-apple-system, BlinkMacSystemFont, \\\"Segoe UI\\\", \\\"Helvetica Neue\\\", Helvetica, Arial, sans-serif\"`)"
+  },
+  {
+   "id": "prefs.note.fontSize",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "note.fontSize",
+   "desc": "note editor font size in the item pane (prefs.C2) (values: string, pixels; default `\"14\"`)"
+  },
+  {
+   "id": "prefs.note.tabFontSize",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "note.tabFontSize",
+   "desc": "note editor font size in a tab or window (prefs.C2) (values: string, pixels; default `\"16\"`)"
+  },
+  {
+   "id": "prefs.note.css",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "note.css",
+   "desc": "extra CSS for the note editor (values: string, CSS; default `\"\"`)"
+  },
+  {
+   "id": "prefs.note.smartQuotes",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "note.smartQuotes",
+   "desc": "typographic quotes in the note editor (values: boolean; default `true`)"
+  },
+  {
+   "id": "prefs.reader.textSelectionAnnotationMode",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "reader.textSelectionAnnotationMode",
+   "desc": "annotation made by selecting text (values: string `highlight` or `underline`; default `\"highlight\"`)"
+  },
+  {
+   "id": "prefs.reader.lightTheme",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "reader.lightTheme",
+   "desc": "reader theme in light mode (values: string, theme id or `false`; default `\"\"`)"
+  },
+  {
+   "id": "prefs.reader.darkTheme",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "reader.darkTheme",
+   "desc": "reader theme in dark mode (values: string, theme id or `false`; default `\"dark\"`)"
+  },
+  {
+   "id": "prefs.reader.ebookFontFamily",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "reader.ebookFontFamily",
+   "desc": "EPUB font (values: string; default `\"Georgia, serif\"`)"
+  },
+  {
+   "id": "prefs.reader.ebookHyphenate",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "reader.ebookHyphenate",
+   "desc": "hyphenate EPUB text (values: boolean; default `true`)"
+  },
+  {
+   "id": "prefs.reader.autoDisableTool.note",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "reader.autoDisableTool.note",
+   "desc": "turn the note tool off after one use (values: boolean; default `true`)"
+  },
+  {
+   "id": "prefs.reader.autoDisableTool.text",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "reader.autoDisableTool.text",
+   "desc": "turn the text tool off after one use (values: boolean; default `true`)"
+  },
+  {
+   "id": "prefs.reader.autoDisableTool.image",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "reader.autoDisableTool.image",
+   "desc": "turn the image tool off after one use (values: boolean; default `true`)"
+  },
+  {
+   "id": "prefs.reader.lastSidebarTab",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "reader.lastSidebarTab",
+   "desc": "reader sidebar tab shown on open (values: string; default `\"annotations\"`)"
+  },
+  {
+   "id": "prefs.reader.popupPositions",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "reader.popupPositions",
+   "desc": "remembered reader popup positions (values: string, JSON object; default `\"{}\"`)"
+  },
+  {
+   "id": "prefs.reader.readAloud.highlightGranularity",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "reader.readAloud.highlightGranularity",
+   "desc": "what read-aloud highlights (values: string; default `\"sentence\"`)"
+  },
+  {
+   "id": "prefs.reader.readAloudVoices",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "reader.readAloudVoices",
+   "desc": "chosen read-aloud voices; cleared when the account is unlinked (values: string, JSON; default none)"
+  },
+  {
+   "id": "prefs.lastCreatorFieldMode",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "lastCreatorFieldMode",
+   "desc": "field mode of the next new creator in the item pane (values: integer 0 or 1; default `0`)"
+  },
+  {
+   "id": "prefs.lastAbstractExpand",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "lastAbstractExpand",
+   "desc": "abstract section open (values: boolean; default `true`)"
+  },
+  {
+   "id": "prefs.lastRenameAssociatedFile",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "lastRenameAssociatedFile",
+   "desc": "last choice of \"rename associated file\" when editing an attachment title (values: boolean; default `false`)"
+  },
+  {
+   "id": "prefs.lastLongTagMode",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "lastLongTagMode",
+   "desc": "last mode chosen in the long-tag fixer (values: integer; default `0`)"
+  },
+  {
+   "id": "prefs.lastLongTagDelimiter",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "lastLongTagDelimiter",
+   "desc": "last delimiter chosen in the long-tag fixer (values: string; default `\";\"`)"
+  },
+  {
+   "id": "prefs.newItemTypeMRU",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "newItemTypeMRU",
+   "desc": "recent item types in the New Item menu (prefs.C4) (values: string, comma-separated type names, at most 5; default none)"
+  },
+  {
+   "id": "prefs.panes.*.open",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "panes.*.open",
+   "desc": "whether that item pane section is open; none reads as open (values: boolean; default none)"
+  },
+  {
+   "id": "prefs.pinnedPane",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "pinnedPane",
+   "desc": "item pane section pinned to the top (values: string, section id; default none)"
+  },
+  {
+   "id": "prefs.sidenav.order",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "sidenav.order",
+   "desc": "order of the item pane side navigation (values: string, comma-separated pane ids; default none)"
+  },
+  {
+   "id": "prefs.sidebarState",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "sidebarState",
+   "desc": "context pane state of reader and note tabs (values: string, JSON object keyed by tab type; default none)"
+  },
+  {
+   "id": "prefs.pane.persist",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "pane.persist",
+   "desc": "pane sizes and collapsed states (values: string, JSON object `{element id: {attribute: value}}`; default `\"\"`)"
+  },
+  {
+   "id": "prefs.tempStackedMode",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "tempStackedMode",
+   "desc": "stacked layout forced by a narrow window (values: boolean; default none)"
+  },
+  {
+   "id": "prefs.ui.tagsAfterTitle",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "ui.tagsAfterTitle",
+   "desc": "show colored tags after the title (values: boolean; default none)"
+  },
+  {
+   "id": "prefs.lastSelectedPrefPane",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "lastSelectedPrefPane",
+   "desc": "preference pane opened next (values: string; default none)"
+  },
+  {
+   "id": "prefs.keys.saveToZotero",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "keys.saveToZotero",
+   "desc": "keyboard shortcut: save to Zotero (values: string, one key; default `\"S\"`)"
+  },
+  {
+   "id": "prefs.keys.newItem",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "keys.newItem",
+   "desc": "keyboard shortcut: new item (values: string, one key; default `\"N\"`)"
+  },
+  {
+   "id": "prefs.keys.newNote",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "keys.newNote",
+   "desc": "keyboard shortcut: new note (values: string, one key; default `\"O\"`)"
+  },
+  {
+   "id": "prefs.keys.library",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "keys.library",
+   "desc": "keyboard shortcut: focus the collections pane (values: string, one key; default `\"L\"`)"
+  },
+  {
+   "id": "prefs.keys.quicksearch",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "keys.quicksearch",
+   "desc": "keyboard shortcut: focus the quick search (values: string, one key; default `\"K\"`)"
+  },
+  {
+   "id": "prefs.keys.copySelectedItemCitationsToClipboard",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "keys.copySelectedItemCitationsToClipboard",
+   "desc": "keyboard shortcut: copy citations of the selected items (values: string, one key; default `\"A\"`)"
+  },
+  {
+   "id": "prefs.keys.copySelectedItemsToClipboard",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "keys.copySelectedItemsToClipboard",
+   "desc": "keyboard shortcut: copy bibliography of the selected items (values: string, one key; default `\"C\"`)"
+  },
+  {
+   "id": "prefs.keys.sync",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "keys.sync",
+   "desc": "keyboard shortcut: sync (values: string, one key; default `\"Y\"`)"
+  },
+  {
+   "id": "prefs.keys.toggleAllRead",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "keys.toggleAllRead",
+   "desc": "keyboard shortcut: mark all feed entries read (values: string, one key; default `\"R\"`)"
+  },
+  {
+   "id": "prefs.keys.toggleRead",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "keys.toggleRead",
+   "desc": "keyboard shortcut: toggle the selected feed entry read (values: string, one key; default `` \"`\" ``)"
+  },
+  {
+   "id": "prefs.keys.showTabsMenu",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "keys.showTabsMenu",
+   "desc": "keyboard shortcut: show the tabs menu (values: string, one key; default `\";\"`)"
+  },
+  {
+   "id": "prefs.firstRun2",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "firstRun2",
+   "desc": "first-run welcome; set false after the first start (values: boolean; default `true`)"
+  },
+  {
+   "id": "prefs.firstRunGuidance",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "firstRunGuidance",
+   "desc": "show guidance popups (values: boolean; default `true`)"
+  },
+  {
+   "id": "prefs.firstRunGuidanceShown.readAloud",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "firstRunGuidanceShown.readAloud",
+   "desc": "whether the read-aloud guidance popup was shown (values: boolean; default `true`)"
+  },
+  {
+   "id": "prefs.firstRunGuidanceShown.*",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "firstRunGuidanceShown.*",
+   "desc": "whether that guidance popup was shown (values: boolean; default none)"
+  },
+  {
+   "id": "prefs.showPostUpgradeBanner",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "showPostUpgradeBanner",
+   "desc": "show the post-upgrade banner after a major upgrade (values: boolean; default `true`)"
+  },
+  {
+   "id": "prefs.postUpgradeBannerVersionShown",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "postUpgradeBannerVersionShown",
+   "desc": "the major version whose post-upgrade banner was dismissed; no banner for it or a lower version (values: integer, major version; default none)"
+  },
+  {
+   "id": "prefs.hiddenNotices",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "hiddenNotices",
+   "desc": "dismissed repository notices (values: string, JSON `{notice id: epoch s until hidden}`; default none)"
+  },
+  {
+   "id": "prefs.useDataDir",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "useDataDir",
+   "desc": "use the custom data directory `dataDir`; read at startup (values: boolean; default `false`)"
+  },
+  {
+   "id": "prefs.dataDir",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "dataDir",
+   "desc": "the custom data directory; read at startup (values: string, directory path; default `\"\"`)"
+  },
+  {
+   "id": "prefs.lastDataDir",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "lastDataDir",
+   "desc": "the custom data directory as recorded by older versions; when set at startup, `dataDir` is converted to a plain path and this key is cleared (values: string, directory path; default none)"
+  },
+  {
+   "id": "prefs.warnOnUnsafeDataDir",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "warnOnUnsafeDataDir",
+   "desc": "warn when the data directory is in a cloud-synced folder (values: boolean; default `true`)"
+  },
+  {
+   "id": "prefs.prefVersion",
+   "table": "prefs",
+   "kind": "setting",
+   "name": "prefVersion",
+   "desc": "preference migration level (prefs.C5) (values: integer; default none)"
+  },
+  {
+   "id": "session.id",
+   "table": "session",
+   "kind": "stored",
+   "name": "id",
+   "desc": "always 1"
+  },
+  {
+   "id": "session.state",
+   "table": "session",
+   "kind": "stored",
+   "name": "state",
+   "desc": "`{\"windows\": [...]}`: the main window as `{\"type\": \"pane\", \"tabs\": [{\"type\", \"title\", \"data\": {\"itemID\", …}, \"selected\"}, …]}` and reader windows as `{\"type\": \"reader\", …}`; `{\"windows\": []}` when no file exists"
+  },
+  {
+   "id": "undoEntries.stack",
+   "table": "undoEntries",
+   "kind": "runtime",
+   "name": "stack",
+   "desc": "`undo` or `redo`"
+  },
+  {
+   "id": "undoEntries.position",
+   "table": "undoEntries",
+   "kind": "runtime",
+   "name": "position",
+   "desc": "place on the stack, 0 = oldest; the highest is undone or redone next"
+  },
+  {
+   "id": "undoEntries.action",
+   "table": "undoEntries",
+   "kind": "runtime",
+   "name": "action",
+   "desc": "the label id, e.g. `undo-action-edit-field`, `undo-action-trash`, `undo-action-add-tag`, `undo-action-merge-items`, `undo-action-move-collection`"
+  },
+  {
+   "id": "undoEntries.actionArgs",
+   "table": "undoEntries",
+   "kind": "runtime",
+   "name": "actionArgs",
+   "desc": "label arguments such as `{\"count\": 3}`; NULL when none"
+  },
+  {
+   "id": "undoEntries.changes",
+   "table": "undoEntries",
+   "kind": "runtime",
+   "name": "changes",
+   "desc": "array of `{objectType, id, libraryID, key, fields: {field: {old, new}}, skipDateModified}` for each changed item, collection or saved search; fields include item fields, `itemTypeID`, `creators`, `tags`, `collections`, `relations`, `note`, `parentKey`, `deleted`, `name` (not `version`, `synced`, …"
+  },
+  {
+   "id": "libraryRuntime.libraryID",
+   "table": "libraryRuntime",
+   "kind": "runtime",
+   "name": "libraryID",
+   "desc": "links to zotero.libraries"
+  },
+  {
+   "id": "libraryRuntime.lastReadItemInSession",
+   "table": "libraryRuntime",
+   "kind": "runtime",
+   "name": "lastReadItemInSession",
+   "desc": "the attachment with the latest `lastRead` set in this session; NULL at start"
+  },
+  {
+   "id": "libraryRuntime.lastReadCutoff",
+   "table": "libraryRuntime",
+   "kind": "runtime",
+   "name": "lastReadCutoff",
+   "desc": "the Recently Read cutoff: the library's latest non-trashed `lastRead` minus 14 days, computed when Recently Read is first shown and kept for the session; NULL until then or while nothing has been read"
+  },
+  {
+   "id": "recentCollections.position",
+   "table": "recentCollections",
+   "kind": "runtime",
+   "name": "position",
+   "desc": "0 = most recent"
+  },
+  {
+   "id": "recentCollections.collectionID",
+   "table": "recentCollections",
+   "kind": "runtime",
+   "name": "collectionID",
+   "desc": "links to zotero.collections"
+  }
+ ]
+}

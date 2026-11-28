@@ -1,0 +1,32 @@
+{
+  "format": "exoapp-compiled/2",
+  "me_type": "text",
+  "rules": {
+    "users.A1": {"read": {"visible": "true", "hidden": ["password_hash"]}},
+    "users.A2": {"write": {"update": {"rows": "OLD.id = me()", "columns": ["name"]}}},
+
+    "user_contacts.A1": {"read": {"visible": "user_id = me()"}},
+    "user_contacts.A2": {"write": {"update": {"rows": "OLD.user_id = me()", "columns": ["email"]}}},
+
+    "follows.A1": {"read": {"visible": "follower_id = me()"}},
+    "follows.A2": {"write": {"insert": {"rows": "true", "columns": ["followee_id"]},
+                             "delete": {"rows": "OLD.follower_id = me()"}}},
+    "follows.T1": {"trigger": [{"timing": "before", "events": ["insert"], "body": "NEW.follower_id := me();"}]},
+
+    "posts.A1": {"read": {"visible": "visibility = 'public' OR author_id = me() OR (visibility = 'followers' AND EXISTS (SELECT 1 FROM sns.follows f WHERE f.follower_id = me() AND f.followee_id = posts.author_id))"}},
+    "posts.A2": {"write": {"insert": {"rows": "true", "columns": ["visibility", "body"]}}},
+    "posts.A3": {"write": {"update": {"rows": "OLD.author_id = me()", "columns": ["visibility", "body"]},
+                           "delete": {"rows": "OLD.author_id = me()"}}},
+    "posts.T1": {"trigger": [{"timing": "before", "events": ["insert"],
+      "body": "SELECT coalesce(max(p.id), 0) + 1 INTO NEW.id FROM sns.posts p;\nNEW.author_id := me();\nNEW.like_count := 0;"}]},
+
+    "likes.A1": {"read": {"visible": "user_id = me()"}},
+    "likes.A2": {"write": {"insert": {"rows": "EXISTS (SELECT 1 FROM sns.posts p WHERE p.id = NEW.post_id AND (p.visibility = 'public' OR p.author_id = me() OR (p.visibility = 'followers' AND EXISTS (SELECT 1 FROM sns.follows f WHERE f.follower_id = me() AND f.followee_id = p.author_id))))", "columns": ["post_id"]},
+                           "delete": {"rows": "OLD.user_id = me()"}}},
+    "likes.T1": {"trigger": [
+      {"timing": "before", "events": ["insert"], "body": "NEW.user_id := me();"},
+      {"timing": "after", "events": ["insert"], "body": "UPDATE sns.posts SET like_count = like_count + 1 WHERE id = NEW.post_id;"}]},
+    "likes.T2": {"trigger": [
+      {"timing": "after", "events": ["delete"], "body": "UPDATE sns.posts SET like_count = like_count - 1 WHERE id = OLD.post_id;"}]}
+  }
+}

@@ -1,0 +1,746 @@
+{
+  "about": "app builder 의 전체 workflow. 이 파일이 원본이고, webapp(research-radar webapp/app_builder, /app-builder/)이 이것을 그림으로 그리며, 논문 Figure 5(paper/figures/fig_process.tex)는 이 가운데 paper 이름표가 있는 부분만 보인다. 이름이 맞는지는 scripts/check_paper.py 가 본다. 설계의 이유는 README.md. 부분 사이의 화살표는 in·out 에서 계산한다: 같은 단계에서 B 가 A 의 out 을 읽으면 A→B 이고, 다른 화살표로 이미 이어지는 것은 그리지 않는다. consists_of 는 여러 산출물을 합친 산출물이다(state spec 을 읽는 부분은 그 셋을 내는 부분 뒤에 온다). lane 은 한 단계 안에서 부분을 나눠 위아래로 쌓는 줄이다(3단계의 서버, client app, state documentation). artifacts 는 부분 사이에 오가는 산출물과 그 형식이고, 부분의 in·out 과 단계의 outputs 는 그 key 다. artifacts 의 example 은 감을 잡게 하려는 설명용 예시(Heart of yours 를 본뜸)이고, 긴 것은 … 로 줄였다.",
+  "figure": "paper/figures/fig_process.tex",
+  "who": {
+    "llm": "LLM 호출",
+    "framework": "framework (코드)",
+    "developer": "개발자",
+    "agent": "사용자의 agent"
+  },
+  "status": {
+    "built": "shared 에 코드가 있음",
+    "partial": "일부만 코드가 있음",
+    "design": "설계만 있음 (코드 없음)"
+  },
+  "artifacts": {
+    "stories": {
+      "name": "User stories",
+      "short": "Connextra 문장 목록",
+      "format": "story 마다 한 줄: As a <role>, I want <capability>, so that <benefit>.",
+      "example": "As a lifter, I want to tick a set with its weight and reps, so that my log is complete.\nAs a lifter, I want a rest timer to start when I tick a set, so that I rest the right time.\nAs a lifter, I want a longer rest after a set heavier than last week's, so that I recover.\n…"
+    },
+    "app_code": {
+      "name": "앱의 코드",
+      "short": "소스 코드와 DB",
+      "format": "옮기기에서만. 옮길 앱의 소스 코드, API, 앱의 SQLite DB.",
+      "example": "android/.../FunctionPlans.kt\n  fun startRest(seconds: Int) { require(seconds > 0) … }\nshared/heart_models/.../exercise_set.dart\n  bool canBeCompleted() => weight != null && reps != null …\nheart.db (SQLite): workouts, exercises, sets, …"
+    },
+    "criteria": {
+      "name": "Acceptance criteria",
+      "short": "story 마다 Given–When–Then",
+      "format": "4a 가 story 마다 하나 이상 쓴다. Given = 그 사용자의 처음 state 를 말로 쓴 것(다른 사용자의 row 도 담을 수 있다), When = agent 가 받는 request 문장, Then = 기대 결과(짧은 값 하나, 또는 확인 질문과 그 전·후 값).",
+      "example": "story: \"tick a set with its weight and reps\"\n  Given  a workout today with one squat set, 80 kg, 5 reps, not ticked\n  When   \"체크해 줘, 오늘 스쿼트 첫 세트\"\n  Then   Is the first squat set ticked?  before: no → after: yes\nstory: \"a rest timer starts when I tick a set\"\n  Given  the squat's rest is 120 seconds; no rest running\n  When   \"스쿼트 첫 세트 끝났어\"\n  Then   How long is the running rest?  before: none → after: 120 s\n…"
+    },
+    "story_state": {
+      "name": "story × state 표",
+      "short": "행 story, 열 state",
+      "format": "행은 story, 열은 state(stored·runtime·UI state 로 나눔), 칸은 그 story 가 그 state 를 읽거나 쓰면 표시.",
+      "example": "                         sets  rest  screen\ntick a set w/ weight      ●     \nrest starts on tick       ●     ●\nlonger rest if heavier    ●     ●\nopen today's workout                 ●\n…   (sets = stored, rest = runtime, screen = UI state)"
+    },
+    "state_schema": {
+      "name": "State schema",
+      "short": "표와 column 의 설명",
+      "format": "state spec 의 `## <앱>.<표> · stored`(또는 `· runtime`, `· runtime, ui`) 항목 가운데 표를 설명하는 부분: 표의 한 줄 설명과 column 표(뜻, 저장 모양, 없음과 기본값, 누가 쓰는지). 옮기기면 문장마다 근거 코드의 자리(basis).",
+      "example": "## heart.sets · stored\nOne set of an exercise in a workout: its weight, its reps, and whether it is ticked.\n\n| column | meaning | stored as | none / default | written by |\n|---|---|---|---|---|\n| id | the set | integer, key | — | app |\n| exercise_id | its exercise; links to heart.exercises | integer | — | user |\n| weight | kilograms lifted | real ≥ 0 | none | user |\n| reps | repetitions | integer ≥ 1 | none | user |\n| ticked | done | 0 / 1 | 0 | user |"
+    },
+    "state_rules": {
+      "name": "State rules",
+      "short": "Access·Triggers·State constraints 문장",
+      "format": "표 항목 안의 `**Access**`·`**Triggers**`·`**State constraints**` 문장 목록. 문장마다 id(`<표>.A<n>`, `<표>.T<n>`, `<표>.S<n>`). 다른 표를 읽는 상태 제약은 `## State constraints across tables` 에 한 번(`across.S<n>`).",
+      "example": "**Access** sees the sets in the user's own workouts; adds, changes and deletes them.\n**Triggers**\n- heart.sets.T1 Ticking a set starts a rest: the app writes heart.rest with the end time\n  now + the exercise's rest seconds.\n**State constraints**\n- heart.sets.S1 reps is at least 1.\n## State constraints across tables\n- across.S1 A ticked set of a barbell exercise (heart.exercises.kind = barbell)\n  has a weight and reps."
+    },
+    "library": {
+      "name": "Minimal code library",
+      "short": "함수마다 interface",
+      "format": "state spec 의 `## App code` 절: 함수마다 갈래(SQL 함수 / state 를 따르는 서버 쪽·기기 쪽 코드), 인자, 하는 일, 무엇이 부르는지(SQL 함수면 부르는 규칙과 statement, 따르는 코드면 따르는 표와 그 변화: 행이 생김·바뀜·지워짐), 결과를 다시 쓰는 column. 몸통은 담지 않는다: SQL 함수의 몸통은 2a 가, 서버 쪽·기기 쪽 코드의 몸통은 3e·3h 가 쓴다. agent 는 이 함수들을 따로 부르지 않는다.",
+      "example": "## App code\n- `estimate_1rm(weight, reps)` · sql: one-rep max (Epley); statements and rules call it.\n- `send_message` · server: follows heart.outbox (row added); sends `text` to `to_user`,\n  writes `sent_at` or `error` back into the row.\n- `play_rest_sound()` · device: follows heart.rest (row removed at its end time);\n  plays the end-of-rest sound."
+    },
+    "state_spec": {
+      "name": "State spec",
+      "short": "자연어 Markdown 파일 하나",
+      "format": "`<버전>.md` 하나: 표 항목들(표마다 state schema 와 상태 규칙), 표 사이 상태 제약, App code(minimal code library 의 interface), Skills, Out of scope. 모두 자연어로 쓴다. 형식은 shared/state_schema/README.md §파일 모양.",
+      "consists_of": [
+        "state_schema",
+        "state_rules",
+        "library"
+      ],
+      "file": "<버전>.md",
+      "example": "# Heart of yours state schema — 1.0\n## heart.workouts · stored      … (columns, Access, Triggers, State constraints)\n## heart.exercises · stored     …\n## heart.sets · stored          … (위 'State schema', 'State rules')\n## heart.rest · runtime         …\n## heart.screen · runtime, ui   …\n## State constraints across tables   - across.S1 …\n## App code     - play_rest_sound() …\n## Skills       (사용자의 agent 가 더한다)\n## Out of scope - syncing with a watch: needs a device API …"
+    },
+    "answers": {
+      "name": "개발자의 답",
+      "short": "고친 문장",
+      "format": "개발자가 답한 것과, 그 답으로 고친 state spec 의 문장.",
+      "example": "Q (1f): can a barbell set be ticked with no weight, for a warm-up with the empty bar?\nA (developer): no; a warm-up set of the empty bar has weight 20.\n→ across.S1 stays; heart.sets.weight: \"the empty bar counts as 20 kg\""
+    },
+    "basis_verdicts": {
+      "name": "근거 판정",
+      "short": "문장마다 판정·반박",
+      "format": "옮기기에서만. 문장마다 근거 코드와 맞는지의 판정과, 맞지 않으면 반박.",
+      "example": "{\"id\": \"heart.sets.R1\", \"verdict\": \"agree\",\n \"reason\": \"exercise_set.dart validates reps >= 1 before save\"}\n{\"id\": \"heart.rest.R1\", \"verdict\": \"refute\",\n \"reason\": \"startRest requires seconds > 0, not >= 30 as the sentence says\"}"
+    },
+    "sql": {
+      "name": "Draft SQL",
+      "short": "규칙·SQL 함수마다, 시험 전",
+      "format": "translated rules 의 형식(`exoapp-compiled/2`)으로 상태 규칙마다 SQL 한 벌. 규칙의 종류에 따른 JSON: 접근 범위 = 읽기 정책(보이는 row 의 SQL 조건)·쓰기 검사(쓸 수 있는 row 의 SQL 조건; 거절할 때는 문장 id 를 댄다)·감추는 column, 트리거 = 쓰기와 함께 도는 PL/pgSQL 몸통, 상태 제약 = 그 제약을 깬 row 를 찾는 query(commit 때 돎). 그리고 SQL 함수마다 interface 대로 쓴 몸통(SQL, 또는 DB 가 받는 다른 언어).",
+      "file": "<버전>.compiled.json",
+      "example": "{\"across.S1\": {\"constraint\": {\"violations\": \"SELECT s.id AS ident FROM heart.sets s\n   JOIN heart.exercises e ON e.id = s.exercise_id\n   WHERE s.ticked = 1 AND e.kind = 'barbell' AND (s.weight IS NULL OR s.reps IS NULL)\"}},\n \"heart.sets.T1\": {\"trigger\": [{\"timing\": \"after\", \"events\": [\"update\"], \"of\": [\"ticked\"],\n   \"body\": \"INSERT INTO heart.rest(set_id, ends_at) SELECT NEW.id, now() + … ;\"}]}}\n…"
+    },
+    "examples": {
+      "name": "SQL 예시",
+      "short": "규칙마다 지키는 예시·어기는 예시, 읽기, 함수 입출력",
+      "format": "`<버전>.examples.jsonl`: 한 줄에 예시 하나. 보내는 사용자(as), 처음 row(given; 다른 사용자의 row 도 넣는다), 쓰기 transaction(statement 하나 이상과 COMMIT) 또는 읽기 SQL, 기대(거절과 그 문장 id / 받음 / 남는 row / 돌아오는 row). 상태 규칙마다 그 규칙을 지키는 쓰기(받아야 함) 하나와 어기는 쓰기(거절되어야 함) 하나를, 접근 범위의 읽기 문장마다 보일 row 와 안 보일 row 를 담은 읽기 하나를 쓴다. 남의 row 가 보이는 표면 볼 수 있지만 쓸 수 없는 row 에 오는 쓰기를 어기는 예시로 넣는다. 트리거는 지키는 쓰기 하나와 그 뒤에 남는 row 를 쓴다. 예시 하나는 그 사용자의 transaction 하나(statement 하나 이상과 COMMIT)이고, 여러 statement 로 된 지키는 쓰기는 도중의 state 가 상태 제약을 깨도 끝난 state 가 지키면 받아야 한다. SQL 함수마다 interface 의 설명만 보고 입력과 기대 출력 몇 쌍을 쓴다(예: estimate_1rm(80, 5) → 93.3; 반복 규칙처럼 계산이 복잡하면 월말·윤년 같은 경우를 넣는다).",
+      "file": "<버전>.examples.jsonl",
+      "example": "{\"id\": \"across.S1#1\", \"given\": {\"heart.exercises\": [{\"id\": 1, \"kind\": \"barbell\"}],\n   \"heart.sets\": [{\"id\": 7, \"exercise_id\": 1, \"weight\": null, \"reps\": 5, \"ticked\": 0}]},\n \"write\": \"UPDATE sets SET ticked = 1 WHERE id = 7\", \"expect\": \"refuse\"}\n{\"id\": \"across.S1#2\", \"given\": {… \"weight\": 80, \"reps\": 5 …},\n \"write\": \"UPDATE sets SET ticked = 1 WHERE id = 7\", \"expect\": \"accept\",\n \"after\": {\"heart.sets\": [{\"id\": 7, \"ticked\": 1}]}}\n{\"id\": \"posts.A1#1\", \"as\": \"alice\", \"given\": {\"sns.follows\": [{\"follower_id\": \"alice\", \"followee_id\": \"bob\"}],\n   \"sns.posts\": [{\"id\": 1, \"author_id\": \"bob\", \"visibility\": \"public\"}, {\"id\": 3, \"author_id\": \"carol\", \"visibility\": \"followers\"}]},\n \"read\": \"SELECT id FROM sns.posts\", \"expect\": {\"rows\": [1], \"not\": [3]}}\n{\"id\": \"posts.A3#2\", \"as\": \"alice\", \"given\": {…},\n \"write\": \"UPDATE sns.posts SET body = 'x' WHERE id = 1\", \"expect\": \"refuse by posts.A3\"}"
+    },
+    "compiled": {
+      "name": "Translated rules",
+      "short": "규칙마다 SQL + 코드와 예시 결과",
+      "format": "`<버전>.compiled.json`(format `exoapp-compiled/2`, `../exoapp/README.md` §translated rules): 상태 규칙마다 그 id 와 SQL 로 옮긴 것 한 벌(접근 범위는 row 의 SQL 조건, 트리거는 PL/pgSQL 몸통, 상태 제약은 깬 row 를 찾는 query), 그 규칙의 예시 결과(모든 규칙을 켠 DB 에서 다 통과한 것만 담는다), 상태 제약이면 그 검사가 걸리는 표(tables_read: 그 제약을 옮긴 SQL 이 읽는 표로, 예시를 돌린 DB 에서 PostgreSQL 의 의존 기록으로 얻는다). SQL 함수마다 그 몸통(CREATE FUNCTION 문)과 함수 예시의 결과. 그래서 SQL 과 DB 가 돌리는 코드로 이뤄진다. 표·column·key 같은 표의 구조는 담지 않는다. 3단계가 state schema 로 표를 만들고 이 SQL 을 검사·트리거·접근으로 붙이며, SQL 함수를 DB 에 등록한다.",
+      "file": "<버전>.compiled.json",
+      "example": "{\"format\": \"exoapp-compiled/2\", \"schema_sha256\": \"3f9a…\", \"me_type\": \"integer\",\n \"rules\": {\n   \"across.S1\": {\"constraint\": {\"violations\": \"SELECT s.id AS ident FROM heart.sets s … WHERE …\"},\n     \"tables_read\": [\"heart.exercises\", \"heart.sets\"],\n     \"examples\": {\"across.S1#1\": \"violates → refused by across.S1: pass\",\n                  \"across.S1#2\": \"meets → accepted, rows as in after: pass\"}},\n   \"heart.sets.T1\": {\"trigger\": [{\"timing\": \"after\", \"events\": [\"update\"], \"body\": \"INSERT INTO heart.rest …;\"}],\n     \"examples\": {\"heart.sets.T1#1\": \"meets → accepted, rest row as in after: pass\"}},\n   … },\n \"functions\": {\"estimate_1rm\": \"CREATE FUNCTION heart.estimate_1rm(weight real, reps integer) RETURNS real …\"}}\n(across.S1#1 = the first example of rule across.S1 in SQL 예시)"
+    },
+    "verdicts": {
+      "name": "고칠 곳",
+      "short": "실패한 예시마다 SQL·함수의 몸통·예시",
+      "format": "실패한 예시마다 어디를 고칠지와 그 이유: SQL 이 틀림 → 2a 가 그 예시를 받아 다시 SQL 로 옮김, 함수의 몸통이 틀림 → 2a 가 다시 씀, 예시가 틀림 → 2b 가 다시 씀. 고친 뒤 2c 가 예시를 다시 돌린다. 문장이 두 가지로 읽혀 한쪽을 고른 경우에는 고른 읽기를 이유에 적는다.",
+      "example": "across.S1#3 failed: expected accept (a plank set ticked without weight), got refuse\n→ fix: SQL — the query leaves out e.kind = 'barbell'; translate again with this example\nheart.rest.S1#1 failed: expected refuse, got accept\n→ fix: example — the write sets a 30 s rest, which \"a rest is at least 30 s\" allows; the violating write needs a rest under 30 s"
+    },
+    "app_state": {
+      "name": "App state",
+      "short": "앱 전체의 DB 표와 상태 규칙",
+      "format": "서버 DB 의 원본 표(새 앱이면 schema `<앱 접두어>_app` 에 만들고, 옮기기면 앱의 원래 표): 모든 사용자의 stored·runtime·UI state 와 감춘 column 을 담는다. trigger·상태 제약 검사·SQL 함수·쓰기 기록도 같은 DB 에 둔다. 3b 가 이 표 위에 만드는 agent table views 는 사용자에게 허용된 row·column 만 보이며, 별도 사본이 아니다. DB 는 서버 앱이면 PostgreSQL, local-only 앱이면 기기의 SQLite(상태 규칙을 지킬 수 없으면 PGlite)다 (`../../../REQUIREMENTS.md` §목표). 지금 구현은 PostgreSQL 서버 앱의 것(`../exoapp/pg.py`)이고, local-only 앱의 기기 DB 는 아직 없다.",
+      "example": "heart_app.sets, heart_app.rest, …   full app tables (stored, runtime, UI)\n  triggers t_sets_t1_1, …            the app's triggers, run as the tables' owner\n  exoapp_sys.v_across_s1, …          the rows breaking each state constraint, checked at commit\n  exoapp_sys.users                   each login role's app user (me())\n  exoapp_sys.clock                   the clock an experiment freezes\n\n3b adds the agent table views in this same database."
+    },
+    "agent_views": {
+      "name": "Agent table views",
+      "short": "허용된 row·column, 쓰기 검사",
+      "format": "App state 의 원본 표 위에 둔 SQL view `<표>` 와 접근 정책. 로그인한 사용자가 볼 수 있는 row 만 닿고, 감춘 column 은 view 정의에서 빠진다. 볼 수 있지만 쓸 수 없는 row 의 쓰기는 접근 범위 문장 id 와 함께 거절한다. 같은 DB 를 읽고 쓰며 state 를 복사하지 않는다. Agent interface 는 이 view 만 열고 원본 표의 직접 접근을 막는다. 앱의 trigger·library 는 원본 표에 쓴다.",
+      "example": "App state: sns_app.users(id, name, password_hash)\nAgent table view: sns.users(id, name)\n\nApp state: sns_app.posts — all users' posts\nAgent table view: sns.posts — rows visible to the signed-in user\n  SELECT * works; password_hash is absent from sns.users\n  UPDATE a visible post owned by bob as alice → refused by posts.A3\n  writes update the same base rows; no separate copy"
+    },
+    "agent_desc": {
+      "name": "State documentation",
+      "short": "JSON",
+      "format": "{app, title, version, tables}: 표마다 한 줄 설명, column(뜻, agent 가 쓰는 type, primary key, references), 트리거·상태 제약 문장과 id, 그 사용자가 할 수 있는 쓰기. statement 안에서 쓸 수 있는 SQL 함수와 skill. 코드가 따르는 표는 그 행에 코드가 하는 일까지 적는다(예: heart.outbox 의 새 행은 보내진다).",
+      "example": "{\"app\": \"heart\", \"title\": \"Heart of yours\", \"version\": \"1.0\",\n \"tables\": [{\"name\": \"heart.sets\",\n   \"about\": \"One set of an exercise in a workout: its weight, its reps, and whether it is ticked.\",\n   \"columns\": {\"id\": \"integer (primary key)\", \"weight\": \"real, kilograms\",\n               \"exercise_id\": {\"type\": \"integer\", \"references\": \"heart.exercises.id\"}, …},\n   \"writes\": \"adds, changes and deletes the sets\",\n   \"triggers\": [\"heart.sets.T1 Ticking a set starts a rest …\"],\n   \"constraints\": [\"heart.sets.S1 reps is at least 1.\", \"across.S1 …\"]}, …],\n \"sql_functions\": [\"estimate_1rm(weight, reps)\"]}"
+    },
+    "agent_interface": {
+      "name": "Agent interface",
+      "short": "apis.sql.execute 하나",
+      "format": "`apis.sql.execute(statement)`: SQL statement 를 받아 결과 row 또는 거절 메시지를 돌려준다. statement 안에서 SQL 함수와 skill 을 쓸 수 있다. 앱 밖의 일은 queue 표에 행을 쓰는 statement 로 한다. agent 가 따로 부르는 tool 은 없다.",
+      "example": "apis.sql.execute(\"UPDATE sets SET ticked = 1 WHERE id = 7\")\n  → {\"changed\": 1}\napis.sql.execute(\"SELECT estimate_1rm(80, 5)\")\n  → 93.3\napis.sql.execute(\"INSERT INTO heart.outbox (to_user, text) VALUES (12, 'Beat last week')\")\n  → {\"changed\": 1}   (sent after commit; sent_at is written back into the row)\napis.sql.execute(\"UPDATE sets SET ticked = 1 WHERE id = 9\")\n  → refused: across.S1 A ticked set of a barbell exercise has a weight and reps."
+    },
+    "server_lib": {
+      "name": "서버 쪽 코드",
+      "short": "queue 행을 따르는 코드",
+      "format": "앱 밖으로 나가는 되돌릴 수 없는 일(결제, 메시지, 파일 내보내기)을 하는 서버의 코드. 따르는 queue 표에 새 행이 COMMIT 되면 그 행대로 실행하고 결과(보냄, 실패와 그 이유)를 같은 행에 쓴다. agent 는 부르지 않는다.",
+      "example": "on row added (heart.outbox):\n    push(row.to_user, row.text)          # Firebase queue\n    UPDATE heart.outbox SET sent_at = now() WHERE id = row.id\non failure:\n    UPDATE heart.outbox SET error = <reason> WHERE id = row.id"
+    },
+    "server": {
+      "name": "Server",
+      "short": "cloud 에 배포한 서버",
+      "format": "App state, 그 위의 Agent table views, Agent interface, library 서버 쪽을 담아 개발자가 빌린 cloud resources 에 배포한 서버.",
+      "example": "https://heart.example.app  (cloud resources of the developer)\n  App state (DB + policies + checks; SQL function estimate_1rm)\n  Agent interface: apis.sql.execute only\n  Minimal code library (server part): send_message, follows heart.outbox"
+    },
+    "device_code": {
+      "name": "기기 쪽 코드",
+      "short": "client app 의 함수",
+      "format": "client app 에 든 기기 쪽 함수. runtime 행을 따른다.",
+      "example": "on row removed (heart.rest):   play_rest_sound()\non rest started (heart.rest):  schedule notification at ends_at"
+    },
+    "client_app": {
+      "name": "Client app",
+      "short": "앱 store 에 올린 앱",
+      "format": "기기 쪽 코드를 build 해 앱 store 에 올린 앱. 화면은 담지 않는다: GUI 는 사용자의 agent 가 그때그때 만들어 agent app 에 보인다.",
+      "example": "Heart of yours 1.0 (Android, iOS) on the app stores\n  the library's device part only; no screens — the user's agent draws the GUI\n  all state lives on the server"
+    },
+    "registered": {
+      "name": "등록한 state documentation",
+      "short": "사용자의 agent 에 등록",
+      "format": "사용자의 agent 에 등록한 state documentation 과, agent 가 statement 를 보낼 서버 주소.",
+      "example": "user's agent ← Heart of yours state documentation 1.0, statements to https://heart.example.app\n  (tables, columns, writes, triggers, state constraints, SQL functions, skills) —\n  no other user's rows, no hidden columns, no code that follows rows"
+    },
+    "test_code": {
+      "name": "test code",
+      "short": "criteria 마다 test 하나",
+      "format": "criteria 마다 test 하나: Given 을 바꾼 처음 row, When 의 request 문장, Then 을 확인하는 코드.",
+      "example": "def test_rest_starts_on_tick(app):\n    app.load({\"heart.exercises\": [{\"id\": 1, \"kind\": \"barbell\", \"rest_s\": 120}],\n              \"heart.sets\": [{\"id\": 7, \"exercise_id\": 1, \"weight\": 80, \"reps\": 5, \"ticked\": 0}]})\n    app.agent(\"스쿼트 첫 세트 끝났어\")\n    assert app.rows(\"heart.rest\") == [{\"set_id\": 7, \"seconds_left\": 120}]"
+    },
+    "initial_state": {
+      "name": "처음 state",
+      "short": "Given 의 row 를 넣은 앱",
+      "format": "Given 의 row 를 넣은 배포한 앱의 app state.",
+      "example": "heart.exercises: {id 1, Squat, barbell, rest 120 s}\nheart.sets:      {id 7, exercise 1, 80 kg, 5 reps, not ticked}\nheart.rest:      (empty)"
+    },
+    "final_state": {
+      "name": "끝난 state 또는 답",
+      "short": "바뀐 row 또는 답",
+      "format": "request 를 해낸 뒤의 바뀐 row, 또는 agent 의 답. agent 가 보낸 statement 도 차례대로 남긴다(4e 가 agent 없이 다시 돌린다).",
+      "example": "changed rows:\n  heart.sets  id 7  ticked 0 → 1\n  heart.rest  + {set 7, ends 10:42:00}\nor, for a question: the agent's answer \"93.3 kg\" \nstatements: UPDATE sets SET ticked = 1 WHERE id = 7"
+    },
+    "test_results": {
+      "name": "Test results",
+      "short": "criteria 마다 통과 / 실패",
+      "format": "criteria 마다 통과 또는 실패와 그 이유.",
+      "example": "PASS  tick a set with its weight and reps          (2/2 criteria)\nFAIL  longer rest after a heavier set                (1/2)\n      expected rest 180 s, got 120 s  → back to step 1"
+    },
+    "test_verdicts": {
+      "name": "고칠 곳 (test)",
+      "short": "원인과 돌아갈 단계",
+      "format": "실패한 criteria 마다 원인 하나와 돌아갈 단계: agent 가 statement 를 잘못 짬 → 3c(state documentation) 또는 4a(모호한 criteria), 규칙이 story 와 맞지 않음 → 1단계, 서버 쪽·기기 쪽 코드의 버그 → 3e·3h, 2단계가 놓친 SQL 번역 실수 → 2단계(그 쓰기를 예시로 더함).",
+      "example": "FAIL longer rest after a heavier set\n  replay without the agent: the agent's UPDATE leaves rest 120 s; the criterion expects 180 s\n  → the statement is right and the app is wrong: heart.sets.T1's SQL compares with today's sets, not last week's\n  → step 2: add this write as an example of heart.sets.T1 and translate it again"
+    },
+    "twin_diff": {
+      "name": "쌍둥이 차이",
+      "short": "남은 row 의 차이",
+      "format": "옮기기에서만. 같은 변경을 앱의 API 와 옮긴 앱에 넣고 남은 row 의 차이.",
+      "example": "case 4: complete task 12 (API: complete_task(12); port: UPDATE tasks SET completed = …)\n  API side   tasks 12: completed = 1730000000000, modified = …\n  port side  tasks 12: completed = 1730000000000\n  differs:   recurring task — the API made the next occurrence (task 31), the port did not"
+    }
+  },
+  "start": {
+    "artifact": "stories",
+    "paper": "As a",
+    "does": "개발자가 주는 유일한 입력이다. 옮기기에서는 앱의 코드가 입력이다."
+  },
+  "steps": [
+    {
+      "n": 1,
+      "name": "State spec writer",
+      "paper": "State spec writer",
+      "review": "개발자가 state spec(minimal code library 의 interface 포함)을 검토하고, story 가 정해 주지 않는 질문에 답한다.",
+      "parts": [
+        {
+          "id": "1b",
+          "title": "Identify state",
+          "paper": "Identify state",
+          "who": "llm",
+          "status": "partial",
+          "code": [
+            "port.py"
+          ],
+          "in": [
+            "stories"
+          ],
+          "does": "story 마다 읽고 쓰는 state 를 찾고, 그것이 stored(껐다 켜도 남음)·runtime(앱이 도는 동안만)·UI state(화면이 기억함) 가운데 어느 것인지 정한다. 결과는 story × state 표다.",
+          "out": [
+            "story_state"
+          ],
+          "port": "앱의 코드에서 읽는다: 앱의 표는 표 항목, runtime state 를 담던 객체는 runtime 표가 된다."
+        },
+        {
+          "id": "1c",
+          "title": "Write tables and columns",
+          "paper": null,
+          "who": "llm",
+          "status": "partial",
+          "code": [
+            "port.py"
+          ],
+          "in": [
+            "story_state"
+          ],
+          "does": "state 마다 표 항목의 state schema 를 쓴다: 표의 한 줄 설명, column 마다 뜻·저장 모양·없음과 기본값·누가 쓰는지. story 가 말하는 사실은 모두 row 로, story 가 묻거나 바꾸는 값은 모두 column 이나 column 에서 계산되는 값으로 나타낼 수 있어야 한다. row 를 보는 사용자 가운데 일부에게만 보여야 하는 column(이메일은 본인만)은 그 row 를 가리키는 표로 따로 둔다 (state schema 안내문 §표와 column, 2026-11-24).",
+          "out": [
+            "state_schema"
+          ],
+          "port": "문장마다 근거 코드의 자리(basis)를 적는다."
+        },
+        {
+          "id": "1d",
+          "title": "Write state rules",
+          "paper": "Write state rules",
+          "who": "llm",
+          "status": "partial",
+          "code": [
+            "port.py"
+          ],
+          "in": [
+            "stories",
+            "state_schema"
+          ],
+          "does": "story 에서 표마다 접근 범위(Access: 누가 어느 row·column 을 읽고 쓰는지), 트리거(Triggers: 쓰기가 오면 앱이 함께 하는 일), 상태 제약(State constraints: 쓰기를 마친 state 가 지킬 조건)을 쓴다. 다른 표를 읽는 상태 제약은 표 사이 상태 제약으로 한 번만 쓴다. 접근 범위의 읽기는 볼 수 있는 row 를 정하고(볼 수 없는 row 는 없는 것과 같다; 다른 표를 보고 정하면 그 표의 이름을 쓴다), 쓰기는 볼 수 있는 row 가운데 쓸 수 있는 row 를 정한다(그 밖의 쓰기는 거절된다).",
+          "out": [
+            "state_rules"
+          ],
+          "port": "쓰기 전 검사는 상태 제약이 된다."
+        },
+        {
+          "id": "1e",
+          "title": "Write the library functions' interfaces",
+          "paper": "Beyond state",
+          "who": "llm",
+          "status": "partial",
+          "code": [
+            "port.py"
+          ],
+          "in": [
+            "stories",
+            "story_state",
+            "state_schema"
+          ],
+          "does": "state spec 으로 나타낼 수 없는 일을 minimal code library 함수로 정하고, 함수마다 interface 만 쓴다: 인자, 하는 일, 무엇이 부르는지 또는 무엇을 따르는지, 결과를 다시 쓰는 column. 몸통은 쓰지 않는다 (@user 2026-11-23): SQL 함수는 2a 가, 서버 쪽·기기 쪽 코드는 3e·3h 가 쓴다. 부작용 없는 계산은 DB 안의 SQL 함수로 두어 트리거·상태 제약·agent 의 statement 가 부른다. 나머지는 state 를 따르는 코드다: 서버 쪽은 앱 밖으로 나가는 일(결제, 메시지 보내기)을 queue 표의 새 행을 따라 하고 결과를 그 행에 쓰며, 기기 쪽은 음악 재생·알람·카메라처럼 기기 OS 기능을 runtime 행을 따라 한다. 함수마다 따르는 표와 그 변화(생김·바뀜·지워짐)를 적는다. agent 는 이 함수들을 부르지 않는다.",
+          "out": [
+            "library"
+          ],
+          "port": "기존 앱의 특수 로직과 external tool 코드가 library 가 된다."
+        },
+        {
+          "id": "1f",
+          "title": "Ask what the stories leave open",
+          "paper": null,
+          "who": "developer",
+          "status": "partial",
+          "code": [
+            "port.py"
+          ],
+          "in": [
+            "state_spec"
+          ],
+          "does": "story 가 정해 주지 않는 것(예: 바벨 세트를 무게 없이 체크할 수 있는지)만 개발자에게 묻고, 답을 state spec 에 반영한다.",
+          "out": [
+            "answers"
+          ]
+        },
+        {
+          "id": "1p",
+          "title": "Check sentences against code",
+          "paper": null,
+          "who": "llm",
+          "status": "built",
+          "code": [
+            "../exoapp/basis.py",
+            "port.py"
+          ],
+          "in": [
+            "state_spec",
+            "app_code"
+          ],
+          "does": "옮기기에서만. state spec 을 쓰지 않은 호출이 문장마다 새로 불려 그 문장과 근거 코드만 보고 맞는지 판정한다. 무엇을 만들기 전에 한다.",
+          "out": [
+            "basis_verdicts"
+          ]
+        }
+      ],
+      "outputs": [
+        "state_spec",
+        "library"
+      ]
+    },
+    {
+      "n": 2,
+      "name": "Translation checker",
+      "paper": "Translation checker",
+      "review": "2단계 안의 반복이 끝나도 통과하지 못한 규칙은 개발자가 확인한다: 개발자는 SQL 을 보지 않고, 실패한 예시마다 어떤 상황에서 무엇을 썼고 문장대로라면 어떻게 되어야 했으며 실제로는 어떤 규칙 때문에 어떻게 됐는지를 자연어로 쓴 설명을 본다 (@user 2026-11-28). 검사가 실패해도 1단계로 돌아가지 않는다 (@user 2026-11-25).",
+      "parts": [
+        {
+          "id": "2a",
+          "title": "Translate into SQL",
+          "paper": "Translate into SQL",
+          "who": "llm",
+          "status": "partial",
+          "code": [
+            "rule_checker.py",
+            "../exoapp/pg.py"
+          ],
+          "in": [
+            "state_spec"
+          ],
+          "out": [
+            "sql"
+          ],
+          "does": "state spec 을 읽고(필요한 부분이 빠진 항목은 오류로 알린다) 상태 규칙마다 문장을 SQL 로 한 번 옮기고(translate), SQL 함수마다 interface 대로 몸통을 쓴다. 트리거와 상태 제약이 SQL 함수를 부르므로 2c 의 예시 시험 전에 몸통이 있어야 한다. 옮기기에서는 원래 앱의 계산 코드를 SQL 함수로 옮긴다. 규칙 하나를 SQL 로 옮기는 일은 compile 이라 부르지 않는다. 상태 제약은 그 제약을 깬 row 를 찾는 query 가 되고, 그 query 가 읽는 표를 DB 가 알려 주어 commit 때마다 돈다. 그래서 어느 쓰기도 상태 제약을 우회하지 못한다는 것은 시험 없이 구조로 보장된다. 고칠 곳 찾기(2d)가 SQL 을 가리키면 그 예시를 받아 다시 쓴다. 접근 범위의 읽기는 DB 의 row-level security 정책으로 옮겨 그 사용자의 연결에서 보이는 row 만 닿게 하고(바꾸기·지우기도 그 row 에만 닿는다), 쓰기는 사용자 쪽 statement 의 row 마다 도는 검사로 옮겨 접근 범위 밖의 쓰기를 그 문장의 id 와 함께 거절한다. 앱의 쓰기(트리거와 library)는 이 검사를 거치지 않는다. 지금 구현은 PostgreSQL 서버 앱의 SQL 을 쓴다."
+        },
+        {
+          "id": "2b",
+          "title": "Write SQL examples",
+          "paper": null,
+          "who": "llm",
+          "status": "built",
+          "code": [
+            "rule_checker.py"
+          ],
+          "in": [
+            "state_spec"
+          ],
+          "out": [
+            "examples"
+          ],
+          "does": "SQL 을 보지 않은 호출이 상태 규칙의 문장만 보고 규칙마다 그 규칙을 지키는 쓰기(받아야 함) 하나와 어기는 쓰기(거절되어야 함) 하나를 쓰고, 접근 범위의 읽기 문장마다 보일 row 와 안 보일 row 를 담은 읽기 하나를 쓴다. 예시마다 그것을 보내는 사용자를 정하고 처음 row 에 다른 사용자의 row 도 넣으며, 남의 row 가 보이는 표면 볼 수 있지만 쓸 수 없는 row 에 오는 쓰기를 어기는 예시로 넣는다. 트리거는 지키는 쓰기 하나와 그 뒤에 남는 row 를 쓴다. 예시 하나는 그 사용자의 transaction 하나(statement 하나 이상과 COMMIT)이고, 여러 statement 로 된 지키는 쓰기는 도중의 state 가 상태 제약을 깨도 끝난 state 가 지키면 받아야 한다. SQL 함수마다 interface 의 설명만 보고 입력과 기대 출력 몇 쌍을 쓴다. 고칠 곳 찾기(2d)가 예시를 가리키면 그 이유를 받아 그 규칙의 예시를 다시 쓴다.",
+          "group": "Test with SQL examples"
+        },
+        {
+          "id": "2c",
+          "title": "Run SQL examples",
+          "paper": null,
+          "who": "framework",
+          "status": "partial",
+          "code": [
+            "rule_checker.py",
+            "../exoapp/pg.py"
+          ],
+          "in": [
+            "sql",
+            "examples"
+          ],
+          "out": [
+            "compiled"
+          ],
+          "does": "예시마다 그 given row 만 담은, 앱이 도는 것과 같은 DB 와 접근 장치(서버 앱은 PostgreSQL 의 row-level security, local-only 앱은 기기의 DB)에서 모든 상태 규칙을 켜고 예시의 사용자의 연결로 쓰기나 읽기를 COMMIT 까지 돌려, 지키는 예시는 받아들여지고 어기는 예시는 그 규칙의 id 와 함께 거절되는지 기대와 맞댄다. 규칙은 제 예시가 모두 통과해야 지난다. 모든 규칙을 켜 두므로, 한 규칙이 다른 규칙의 지키는 쓰기를 막으면 그 예시가 실패해 규칙끼리의 충돌도 여기서 드러난다. 함수 예시도 같은 DB 에서 그 함수를 불러 기대 출력과 맞댄다. 지금 구현은 PostgreSQL 서버 앱의 것이고, local-only 앱의 기기 DB 에서는 아직 돌지 않는다.",
+          "group": "Test with SQL examples"
+        },
+        {
+          "id": "2d",
+          "title": "Find what to fix",
+          "paper": null,
+          "who": "llm",
+          "status": "built",
+          "code": [
+            "rule_checker.py"
+          ],
+          "in": [
+            "compiled",
+            "examples"
+          ],
+          "out": [
+            "verdicts"
+          ],
+          "does": "SQL 도 예시도 쓰지 않은 호출이 실패한 예시마다 문장과 비교해, SQL·함수의 몸통·예시 가운데 어디를 고쳐야 하는지 찾는다. 통과한 예시는 보지 않는다. 문장은 고칠 곳으로 고르지 않는다: 2단계는 옮긴 것이 문장대로 하는지를 검사하고, 문장이 story 에 맞는지는 4단계가 본다. 문장이 두 가지로 읽히면 state spec 의 나머지와 맞는 읽기를 골라 그 읽기를 따르지 않은 쪽(SQL 이나 예시)을 고치게 하고, 고른 읽기를 이유에 적는다 (agent 기본값 2026-11-25, 사용자 확인 전). 찾은 곳은 2a(SQL·함수의 몸통)나 2b(예시)가 다시 쓰고 2c 가 예시를 다시 돌린다. 이 반복은 모든 규칙이 통과하거나 정한 횟수를 다 돌 때까지 2단계 안에서 이어지고, Figure 5 에는 그리지 않는다 (@user 2026-11-25)."
+        }
+      ],
+      "outputs": [
+        "compiled"
+      ]
+    },
+    {
+      "n": 3,
+      "name": "App generator",
+      "paper": "App generator",
+      "lanes": {
+        "server": "Server — deployed on cloud resources",
+        "client": "Client app — uploaded to app stores",
+        "agent": "State documentation — registered with the user's agent"
+      },
+      "parts": [
+        {
+          "id": "3a",
+          "title": "Build the app state",
+          "paper": "App state",
+          "who": "framework",
+          "status": "partial",
+          "lane": "server",
+          "code": [
+            "../exoapp/pg.py"
+          ],
+          "in": [
+            "compiled",
+            "state_spec"
+          ],
+          "does": "서버 DB 의 원본 표를 만든다(새 앱이면 schema `<앱 접두어>_app` 에, 옮기기면 앱의 원래 표를 쓴다). state spec 의 state schema 로 모든 사용자의 stored·runtime·UI state 와 감춘 column 을 담고, translated rules 의 trigger·COMMIT 때의 상태 제약 검사·SQL 함수·앱이 채우는 값을 붙인다. 상태 제약은 그 제약을 깬 row 를 돌려주는 view 가 되고, 그 view 가 읽는 표(PostgreSQL 의 의존 기록에서 얻는다)에 쓴 transaction 을 COMMIT 때 새로 깬 row 로 검사한다. 상태 제약은 앱의 쓰기까지 검사한다. agent 에게 여는 표는 3b 가 이 원본 표 위에 따로 만드는 view 다. 지금 구현은 PostgreSQL 서버 앱의 것이고, local-only 앱의 기기 DB 는 아직 없다.",
+          "out": [
+            "app_state"
+          ]
+        },
+        {
+          "id": "3b",
+          "title": "Build the agent table views",
+          "paper": "Agent table views",
+          "who": "framework",
+          "status": "partial",
+          "lane": "server",
+          "code": [
+            "../exoapp/pg.py"
+          ],
+          "in": [
+            "app_state",
+            "compiled",
+            "state_spec"
+          ],
+          "out": [
+            "agent_views"
+          ],
+          "does": "App state 의 원본 표 위에 agent table views 를 만든다. 접근 범위의 읽기는 row-level security 로 로그인한 사용자가 볼 수 있는 row 만 닿게 하고, 감추는 column 은 view 정의에서 뺀다. 볼 수 있지만 쓸 수 없는 row 의 쓰기는 그 접근 범위 문장 id 와 함께 거절하는 검사를 붙인다. view 는 같은 DB 의 원본 row 를 읽고 쓰며, agent 는 원본 표에 직접 접근하지 못한다. 앱의 trigger·library 는 원본 표에 쓴다. 사용자마다 login role 이 있고 `me()` 가 그 사용자를 돌려준다. 지금 구현은 PostgreSQL 서버 앱의 것이다."
+        },
+        {
+          "id": "3c",
+          "title": "Generate the state documentation",
+          "paper": "State documentation",
+          "who": "framework",
+          "status": "built",
+          "lane": "agent",
+          "code": [
+            "../exoapp/agent_description.py"
+          ],
+          "in": [
+            "state_spec",
+            "compiled"
+          ],
+          "does": "agent 가 statement 를 짜는 데 필요한 것만 남긴다: 표와 column 의 뜻(코드가 따르는 표면 그 행에 코드가 하는 일까지), 앱이 채우는 column, 할 수 있는 쓰기, 트리거, 상태 제약, statement 안에서 쓸 수 있는 SQL 함수, skill, 그리고 transaction 을 쓰는 법(여러 표를 함께 바꾸는 쓰기는 BEGIN·COMMIT 으로 묶는다, 상태 제약은 COMMIT 때 검사된다, runtime 변경이 든 COMMIT 은 기기가 반영할 때까지 기다리고 거절되면 전체가 되돌려진다). 사용자마다 보이는 row(접근 범위의 읽기)와 감추는 column, state 를 따르는 library 코드(서버 쪽·기기 쪽)는 뺀다. 감추는 column 은 translated rules 의 hidden 에서 읽는다. 남의 row 도 보이는 표면 row 의 주인 column 을 적어, agent 가 me() 와 견주어 자기 row 를 가린다. 표마다 그 표에 쓰는 statement 가 COMMIT 때 걸릴 수 있는 상태 제약을 모두 적는다: 그 표의 상태 제약과, 다른 표의 상태 제약이나 표 사이 상태 제약 가운데 SQL 로 옮긴 것이 이 표를 읽는 것(translated rules 의 tables_read). 그래서 문장이 이름을 적지 않은 표라도 검사가 걸리면 그 표에 나온다 (@user 2026-11-27).",
+          "out": [
+            "agent_desc"
+          ]
+        },
+        {
+          "id": "3d",
+          "title": "Build the agent interface",
+          "paper": "Agent interface",
+          "who": "framework",
+          "status": "partial",
+          "lane": "server",
+          "code": [
+            "../exoapp/agent_interface.py",
+            "../exoapp/pg.py"
+          ],
+          "in": [
+            "agent_views"
+          ],
+          "does": "agent 가 앱에 들어오는 유일한 길. SQL statement(apis.sql.execute)를 로그인한 사용자의 연결에서 Agent table views 에 실행한다. 원본 표의 직접 접근을 막는다. statement 안에서 SQL 함수를 쓸 수 있고, 앱 밖의 일도 queue 표의 view 에 행을 쓰는 statement 로 들어온다. BEGIN·COMMIT·ROLLBACK 도 statement 로 받아 agent 가 transaction 을 정하고, BEGIN 없이 온 statement 는 그 하나로 transaction 이 된다(agent 기본값, 사용자 확인 전). COMMIT 때 상태 제약을 검사하고, 지나면 그 transaction 의 runtime 변경을 기기에 보내 기기가 반영했다고 답한 뒤에 COMMIT 하며, 거절되면 되돌리고 이유를 돌려준다. 기기의 답을 기다리는 시간은 정하지 않아 기본값이 없다(SP.108.8). 기기는 callback 으로 받고, 실제 기기로 가는 길과 local-only 앱의 입구는 아직 없다. state documentation 은 내주지 않으므로(3j 가 등록한다) 만드는 데 그것이 필요 없다.",
+          "out": [
+            "agent_interface"
+          ]
+        },
+        {
+          "id": "3e",
+          "title": "Write and connect the server part",
+          "paper": "Minimal code library",
+          "who": "framework",
+          "status": "partial",
+          "lane": "server",
+          "code": [
+            "../exoapp/server_worker.py",
+            "../exoapp/pg.py"
+          ],
+          "in": [
+            "library",
+            "app_state"
+          ],
+          "does": "library 서버 쪽 함수마다 interface 대로 몸통을 짜고 (@user 2026-11-23), 그 코드를 서버에 올리고 따르는 queue 표에 새 행이 COMMIT 되면 그 코드가 실행되게 잇는다. 실패하면 정해진 횟수까지 다시 하고, 결과(보냄, 실패와 그 이유)는 그 행에 다시 쓴다. 옮기기에서는 몸통을 새로 짜지 않고 원래 앱의 코드를 interface 에 맞춰 넣는다. 지금은 잇는 쪽만 있다: server_worker.py 가 COMMIT 된 queue 행을 lease 로 하나씩 맡아 몸통(PENDING·run·failed)을 돌리고 결과를 쓴다. 몸통을 짜는 일과 서버에 올리는 일은 아직 없다.",
+          "out": [
+            "server_lib"
+          ]
+        },
+        {
+          "id": "3f",
+          "title": "Deploy the server",
+          "paper": "deployed on cloud resources",
+          "who": "framework",
+          "status": "design",
+          "lane": "server",
+          "in": [
+            "app_state",
+            "agent_views",
+            "agent_interface",
+            "server_lib"
+          ],
+          "does": "서버를 개발자가 빌린 cloud resources 에 배포한다. 모든 app state 는 서버에 있고 기기에 캐시를 두지 않는다.",
+          "out": [
+            "server"
+          ]
+        },
+        {
+          "id": "3h",
+          "title": "Write and connect the device part",
+          "paper": "Minimal code",
+          "who": "framework",
+          "status": "design",
+          "lane": "client",
+          "in": [
+            "library",
+            "app_state"
+          ],
+          "does": "library 기기 쪽 함수마다 interface 대로 몸통을 짜고 (@user 2026-11-23), 그 코드를 client app 에 넣고 따르는 runtime 행이 바뀌면 그 코드가 불리게 잇는다. agent 의 transaction 이 runtime 행을 바꾸면 서버는 COMMIT 전에 그 변경을 기기에 보내고, 기기는 반영한 뒤 반영했는지 또는 거절한 이유를 답한다. 결과(곡이 끝남 등)는 같은 행에 다시 쓴다. 옮기기에서는 몸통을 새로 짜지 않고 원래 앱의 코드를 interface 에 맞춰 넣는다.",
+          "out": [
+            "device_code"
+          ]
+        },
+        {
+          "id": "3i",
+          "title": "Upload the client app",
+          "paper": "uploaded to app stores",
+          "who": "framework",
+          "status": "design",
+          "lane": "client",
+          "in": [
+            "device_code"
+          ],
+          "does": "client app(기기 쪽 코드만 담고 화면은 담지 않는다)을 build 해 앱 store 에 올린다.",
+          "out": [
+            "client_app"
+          ]
+        },
+        {
+          "id": "3j",
+          "title": "Register the state documentation",
+          "paper": "registered",
+          "who": "framework",
+          "status": "design",
+          "lane": "agent",
+          "in": [
+            "agent_desc"
+          ],
+          "does": "state documentation 을, agent 가 statement 를 보낼 서버 주소와 함께 사용자의 agent 에 등록한다. 주소는 개발자가 빌린 cloud resources 의 도메인으로 미리 정해져 있어 배포(3f)를 기다리지 않는다. agent 는 state spec 을 그대로 받지 않는다.",
+          "out": [
+            "registered"
+          ]
+        }
+      ],
+      "outputs": [
+        "server",
+        "client_app",
+        "registered"
+      ]
+    },
+    {
+      "n": 4,
+      "name": "Runtime tester",
+      "paper": "Runtime tester",
+      "review": "개발자가 4a 가 쓴 criteria 와 4e 가 가린 원인을 확인하고, 1단계로 돌아가는 것(규칙이 story 와 맞지 않음)에 답한다.",
+      "parts": [
+        {
+          "id": "4a",
+          "title": "Write acceptance criteria",
+          "paper": null,
+          "who": "llm",
+          "status": "design",
+          "in": [
+            "stories"
+          ],
+          "does": "state spec 과 앱을 보지 않은 별도 호출이 story 만 보고 story 마다 Given–When–Then 꼴 criteria 를 하나 이상 쓴다. Given 은 처음 state 를 말로, When 은 agent 가 받는 request, Then 은 기대 결과(짧은 값, 또는 확인 질문과 전·후 값). state spec 을 쓴 호출이 criteria 까지 쓰면 같은 오해로 둘 다 틀려도 시험이 통과하고, 앱을 보고 쓰면 기대 결과를 앱이 하는 대로 맞추게 되므로 둘 다 보지 않는다.",
+          "out": [
+            "criteria"
+          ],
+          "then": "개발자가 criteria 를 검토하고 고친다.",
+          "port": "옮기기에서는 쓰지 않는다: request 와 test code 는 앱의 API 에서 만든다(4p).",
+          "group": "Test the user story"
+        },
+        {
+          "id": "4t",
+          "title": "Turn criteria into test code",
+          "paper": null,
+          "who": "llm",
+          "status": "design",
+          "in": [
+            "criteria",
+            "state_spec"
+          ],
+          "does": "criteria 를 test code 로 바꾼다. 말로 쓴 Given 은 state spec 을 보고 row 로 바꾼다. Given 은 여러 사용자의 row 를 담을 수 있다(팔로우 관계, 남의 글).",
+          "out": [
+            "test_code"
+          ],
+          "group": "Test the user story"
+        },
+        {
+          "id": "4b",
+          "title": "Given: load the state",
+          "paper": "Given",
+          "who": "framework",
+          "status": "design",
+          "in": [
+            "test_code",
+            "server"
+          ],
+          "does": "Given 의 row 를 앱의 state 에 넣는다.",
+          "out": [
+            "initial_state"
+          ],
+          "group": "Test the user story"
+        },
+        {
+          "id": "4c",
+          "title": "When: send the request to the agent",
+          "paper": "When",
+          "who": "agent",
+          "status": "design",
+          "in": [
+            "test_code",
+            "registered",
+            "initial_state"
+          ],
+          "does": "사용자의 agent 가 Agent interface 로 request 를 해낸다. request 는 그 사용자의 연결에서 돌아, 그 사용자의 접근 범위를 받는다. agent 는 함께 바꿀 statement 를 transaction 으로 묶어 COMMIT 한다.",
+          "out": [
+            "final_state"
+          ],
+          "group": "Test the user story"
+        },
+        {
+          "id": "4d",
+          "title": "Then: check the outcome",
+          "paper": "Then",
+          "who": "framework",
+          "status": "design",
+          "in": [
+            "final_state",
+            "test_code"
+          ],
+          "does": "test code 가 기대 결과를 확인한다. 답의 뜻을 알아야 할 때만 LLM 이 판정한다. Then 은 그 사용자가 보면 안 되는 row 가 답에 없는지도 확인한다. story 는 그 criteria 가 모두 통과해야 지난다.",
+          "out": [
+            "test_results"
+          ],
+          "group": "Test the user story"
+        },
+        {
+          "id": "4e",
+          "title": "Find what to fix",
+          "paper": "Find what to fix",
+          "who": "llm",
+          "status": "partial",
+          "code": [
+            "runtime_tester.py"
+          ],
+          "in": [
+            "test_results",
+            "final_state",
+            "initial_state",
+            "test_code"
+          ],
+          "does": "실패한 criteria 마다 원인을 가려 그 원인을 맡은 단계로 돌려보낸다 (@user 2026-11-24). 먼저 framework 가 agent 가 보낸 statement 를 agent 없이 같은 처음 state 에 다시 돌린다: 그 statement 로도 기대 결과가 나오지 않으면 앱 쪽(규칙이나 코드)의 문제이고, 맞는 statement 가 아니면 agent 쪽의 문제다. 그다음 앱도 test 도 쓰지 않은 호출이 원인을 정한다: agent 가 statement 를 잘못 짬(state documentation 이 부족하거나 criteria 가 모호함), 규칙이 story 와 맞지 않음, 서버 쪽·기기 쪽 코드의 버그, 2단계가 놓친 SQL 번역 실수. 마지막 것은 그 쓰기를 2단계의 예시로 더해, 번역이 맞는지는 끝까지 2단계가 맡게 한다. 옮기기에서는 쌍둥이 사본의 차이(4p)도 같은 방식으로 가린다. 지금 코드는 옮기기의 쌍둥이 사본에서만 돈다(새 앱의 criteria 는 아직 없다).",
+          "out": [
+            "test_verdicts"
+          ]
+        },
+        {
+          "id": "4p",
+          "title": "Compare twin copies",
+          "paper": null,
+          "who": "framework",
+          "status": "partial",
+          "code": [
+            "runtime_tester.py",
+            "apps/fireflyiii/pg_env.py"
+          ],
+          "in": [
+            "app_code",
+            "server"
+          ],
+          "does": "옮기기에서만. request 와 test code 를 앱의 API 에서 만들고, 같은 변경을 앱의 API 와 옮긴 앱에 쌍둥이 사본으로 넣어 남은 state 를 맞댄다. 경우마다 저장된 표의 row 를 맞대 차이마다 처음 나타난 경우를 남기고, 개발자의 답이 일부러 만든 차이는 기대한 차이로 따로 보인다. 지금 코드는 PostgreSQL 16 에서 돌고, 앱마다 adapter 가 앱의 API 를 부른다(Firefly III 의 것은 아직 없다).",
+          "out": [
+            "twin_diff"
+          ]
+        }
+      ],
+      "outputs": [
+        "test_results",
+        "test_verdicts"
+      ]
+    }
+  ],
+  "loops": [
+    {
+      "from": 4,
+      "to": 1,
+      "paper": "a test fails",
+      "label": "규칙이 story 와 맞지 않음"
+    },
+    {
+      "from": 4,
+      "to": 2,
+      "paper": null,
+      "label": "SQL 번역 실수 (그 쓰기를 예시로 더함)"
+    },
+    {
+      "from": 4,
+      "to": 3,
+      "paper": null,
+      "label": "코드 버그 또는 state documentation 부족"
+    }
+  ]
+}

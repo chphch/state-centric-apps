@@ -1,0 +1,74 @@
+{
+ "interfaces": [
+  {
+   "name": "ListenBrainz REST API v1",
+   "kind": "REST API",
+   "code": "app/listenbrainz/webserver/views/api.py",
+   "open_basis": "app/listenbrainz/webserver/__init__.py _register_blueprints() mounts api_bp at API_PREFIX '/1' and feedback_api (/1/feedback), missing_musicbrainz_data_api (/1/missing/musicbrainz), playlist_api (/1/playlist), recommendation feedback (/1/recommendation/feedback), recommendations_cf_recording_api (/1/cf/recommendation), social_api (/1), stats_api (/1/stats), status_api (/1/status), user_timeline_event_api (/1), pinned_recording_api (/1), color_api (/1/color); the routes use @crossdomain() (decorators.py: Access-Control-Allow-Origin '*', Authorization/Content-Type headers allowed) and are exempt from the GDPR redirect for paths starting with '/1'. Reads need no auth; writes take 'Authorization: Token <user token>' (validate_auth_header in api_tools.py), a token any registered user gets from their profile page. Only rate-limited (brainzutils ratelimit).",
+   "how_to_call": "HTTPS to the web app host (listenbrainz.server:application / create_web_app(); docker 'web' service port 8100) under /1/..., e.g. GET https://listenbrainz.org/1/user/<name>/listens, POST /1/submit-listens with JSON and 'Authorization: Token <token>'.",
+   "hands_app_objects": false,
+   "hands_basis": "app/listenbrainz/webserver/views/api.py (and the other *_api.py views) return JSON built with jsonify from DB rows; callers receive serialized data only, never Python objects or modules.",
+   "note": "Covers 59 operations in api.py, feedback_api.py, playlist_api.py, social_api.py, color_api.py, missing_musicbrainz_data_api.py, status_api.py, recommendations_cf_recording_api.py, recommendations_cf_recording_feedback_api.py, user_timeline_event_api.py, pinned_recording_api.py and stats_api.py. Pin routes are /1/pin... and /1/<user_name>/pins (no '/user/' segment). /1/stats/user/<name>/year-in-music/ has no CORS headers and no rate limit. /1/user/<name>/playlists/createdfor applies no public filter. Not counted: /delete-user/<id> (index.py) is limited to the MusicBrainz 'UserDeleter' account (row 2007538) via MusicBrainz OAuth; the /admin Flask-Admin views require a username in config ADMINS; /profile/export and export-feedback are whole-account exports; the other HTML/JSON pages under /user, /profile, /player, /search and /feed need a logged-in browser session and belong to the app's own screens."
+  },
+  {
+   "name": "Last.fm-compatible API (/2.0/)",
+   "kind": "protocol the app serves to other programs",
+   "code": "app/listenbrainz/webserver/views/api_compat.py",
+   "open_basis": "api_compat.py route '/2.0/' (GET, POST) registered without prefix by both _register_blueprints() (main web app) and create_api_compat_app() in app/listenbrainz/webserver/__init__.py. api_key is never checked (lastfm_token.Token.is_valid_api_key returns True) and api_sig is ignored; writes need a session key, which a client gets after the user approves a token at /api/auth/ (login screen).",
+   "how_to_call": "GET or POST https://<host>/2.0/?method=<auth.getToken|auth.getSession|auth.getSessionInfo|user.getInfo|track.scrobble|track.updateNowPlaying>&api_key=...&format=xml|json; scrobble and updateNowPlaying need POST form fields. Available on the main web host and on the api_compat host (listenbrainz.api_compat:application, docker port 8101).",
+   "hands_app_objects": false,
+   "hands_basis": "app/listenbrainz/webserver/views/api_compat.py builds XML with yattag (optionally converted to JSON by format_response); only data is returned.",
+   "note": "Emulates Last.fm scrobbling API 2.0. The /api/auth/ GET/POST pages that approve a token are a screen the user must complete and are not counted as operations. Because of a type mismatch, updateNowPlaying is stored as a normal listen."
+  },
+  {
+   "name": "AudioScrobbler 1.2 submission protocol",
+   "kind": "protocol the app serves to other programs",
+   "code": "app/listenbrainz/webserver/views/api_compat_deprecated.py",
+   "open_basis": "create_api_compat_app() in app/listenbrainz/webserver/__init__.py registers api_compat_old_bp with routes '/', '/np_1.2', '/protocol_1.2'; app/listenbrainz/api_compat.py exposes it as a WSGI application (docker-compose.yml service api_compat, port 8101). Authentication is md5(md5(user auth token)+t), i.e. the user's own API token used as a password.",
+   "how_to_call": "Handshake GET http://<api_compat host>/?hs=true&p=1.2&u=<user>&t=<ts>&a=<md5(md5(token)+ts)>, then POST form data to <LASTFM_PROXY_URL>/np_1.2 and <LASTFM_PROXY_URL>/protocol_1.2 with s=<session id>.",
+   "hands_app_objects": false,
+   "hands_basis": "app/listenbrainz/webserver/views/api_compat_deprecated.py returns plain-text 'OK'/'BADAUTH'/'BADSESSION' lines only.",
+   "note": "For legacy scrobbler clients (e.g. old media players). Only served by the api_compat app, not by the main web app."
+  },
+  {
+   "name": "Listens websocket (Socket.IO)",
+   "kind": "protocol the app serves to other programs",
+   "code": "app/listenbrainz/websockets/websockets.py",
+   "open_basis": "websockets.py: SocketIO(app, cors_allowed_origins='*') with handlers socketio.on('json'), ('change_playlist'), ('joined'); run_websockets() binds host 0.0.0.0 (manage.py run_websockets; docker-compose.yml websockets service exposes 8102). 'json' and 'change_playlist' do no authentication; 'joined' checks a Flask-Login session.",
+   "how_to_call": "Socket.IO client to ws(s)://<websockets host>:<port> (default 7082, 8102 in docker); emit 'json' {user: '<username>'} to receive 'listen' and 'playing_now' events for that user.",
+   "hands_app_objects": false,
+   "hands_basis": "app/listenbrainz/websockets/listens_dispatcher.py emits json.dumps(listen.to_api()) strings; no objects are shared.",
+   "note": "Lets anyone follow any user's new listens in real time. change_playlist relays arbitrary data to a playlist room without checking the sender."
+  },
+  {
+   "name": "ListenBrainz Labs API (datasethoster)",
+   "kind": "REST API",
+   "code": "app/listenbrainz/labs_api/labs/main.py",
+   "open_basis": "main.py calls datasethoster register_query() for 9 Query classes and create_app(); served by uwsgi module listenbrainz.labs_api.labs.main (docker/services/labs_api/uwsgi-labs-api.ini, docker-compose.labs.api.yml). No authentication in the query classes.",
+   "how_to_call": "https://labs.api.listenbrainz.org/<query slug>/json - POST a JSON array of input objects (with ?count=) as app/listenbrainz/webserver/views/playlist_api.py and stats_api.py do, or GET with the input names as query parameters; slugs: artist-country-code-from-artist-mbid, artist-credit-from-artist-mbid, artist-credit-from-artist-msid, recording-mbid-lookup, mbid-mapping, explain-mbid-mapping, year-artist-recording-year-lookup, recording-search, acr-lookup.",
+   "hands_app_objects": false,
+   "hands_basis": "app/listenbrainz/labs_api/labs/api/*.py fetch() methods return lists of plain dicts that datasethoster serializes.",
+   "note": "Serves MusicBrainz catalogue and MBID-mapping data only, no user records. The routing (URL /<slug>/json, the GET/POST forms) lives in the external datasethoster package (requirements.txt v-2021-02-10.0), which is not in this folder; the call form above comes from how this app's own code calls the API."
+  },
+  {
+   "name": "manage.py command line",
+   "kind": "command-line API",
+   "code": "app/manage.py",
+   "open_basis": "app/manage.py defines a click.Group 'cli' with commands runserver, init_db, init_test_db, init_msb_db, init_influx; executed when run as a script (if __name__ == '__main__': cli()). Docker images run it (docker/docker-compose.yml web: 'python3 /code/listenbrainz/manage.py runserver -h 0.0.0.0 -p 80 -d').",
+   "how_to_call": "python3 manage.py <command> [options] from the code directory on a host that has listenbrainz/config.py (DB admin URI, Influx/Redis/RabbitMQ hosts).",
+   "hands_app_objects": false,
+   "hands_basis": "app/manage.py commands run fixed SQL scripts (admin/sql/*.sql) and Influx setup; they take only flags and do not load or hand app objects to caller code.",
+   "note": "Click 4.1 keeps underscores in command names (init_db, not init-db). Operator-level tool: whoever can run it with the server's config gets admin access to PostgreSQL and InfluxDB. runserver -d turns on the Werkzeug interactive debugger (use_debugger=True), which is a developer setting and not counted as a separate interface."
+  },
+  {
+   "name": "Follow server (Socket.IO live listens)",
+   "kind": "protocol the app serves to other programs",
+   "code": "app/listenbrainz/follow_server/follow_server.py",
+   "open_basis": "follow_server.py: CORS(app) for every origin, SocketIO(app) with handler @socketio.on('json') and no authentication; run_follow_server binds host '0.0.0.0', port 8081 (manage.py run_follow_server). follow_server/dispatcher.py pushes every new unique listen and playing-now listen to a Socket.IO room named after the listener's user name.",
+   "how_to_call": "Socket.IO client (Flask-SocketIO 3.3.1 server, default path /socket.io/) connecting to config WEBSOCKETS_SERVER_URL (sample: http://localhost:8081); emit event 'json' with {\"user\": <any>, \"follow\": [<user names>]}; then listen for server events 'listen' and 'playing_now'.",
+   "hands_app_objects": false,
+   "hands_basis": "app/listenbrainz/follow_server/dispatcher.py send_listens emits json.dumps(listen) strings, i.e. data only.",
+   "note": "Anyone can subscribe to any user's live listens; no token or login is checked."
+  }
+ ]
+}

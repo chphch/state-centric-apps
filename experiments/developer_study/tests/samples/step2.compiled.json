@@ -1,0 +1,167 @@
+{
+ "format": "exoapp-compiled/2",
+ "schema_sha256": "cb0846ba55a7a5da905ce100ef1b49081d78c2c27793b4e4cd194f779a6a0bea",
+ "me_type": "text",
+ "rules": {
+  "profiles.A1": {
+   "read": {
+    "visible": "user_id = me()",
+    "hidden": []
+   },
+   "sentence": "The user's own row.",
+   "sentence_sha256": "10998181b6af9d22290796d22ec11deb956ee13f6821b5cfceb36644719853d6",
+   "status": "passed",
+   "examples": {
+    "profiles.A1#1": "pass"
+   }
+  },
+  "profiles.A2": {
+   "write": {
+    "insert": {
+     "rows": "true"
+    },
+    "update": {
+     "rows": "OLD.user_id = me()",
+     "columns": [
+      "diet",
+      "diet_note",
+      "time_zone"
+     ]
+    }
+   },
+   "sentence": "The user adds the user's own row and changes its diet, diet_note and time_zone.",
+   "sentence_sha256": "6c9fc6c614bf6b025f855a950805a33840f75bf91bca4c0076ad4ece1defcad9",
+   "status": "passed",
+   "examples": {
+    "profiles.A2#1": "pass",
+    "profiles.A2#2": "pass"
+   }
+  },
+  "profiles.T1": {
+   "trigger": [
+    {
+     "timing": "commit",
+     "units": [
+      {
+       "table": "nb.family_foods",
+       "events": [
+        "insert",
+        "update",
+        "delete"
+       ],
+       "key": "coalesce(NEW.user_id, OLD.user_id)"
+      },
+      {
+       "table": "nb.familiar_foods",
+       "events": [
+        "insert",
+        "update",
+        "delete"
+       ],
+       "key": "coalesce(NEW.user_id, OLD.user_id)"
+      },
+      {
+       "table": "nb.profiles",
+       "events": [
+        "insert"
+       ],
+       "key": "CASE WHEN NEW.diet IS NOT NULL OR NEW.diet_note IS NOT NULL THEN NEW.user_id END"
+      },
+      {
+       "table": "nb.profiles",
+       "events": [
+        "update"
+       ],
+       "of": [
+        "diet",
+        "diet_note"
+       ],
+       "when": "OLD.diet IS DISTINCT FROM NEW.diet OR OLD.diet_note IS DISTINCT FROM NEW.diet_note",
+       "key": "NEW.user_id"
+      }
+     ],
+     "body": "INSERT INTO nb.profiles (user_id, answers_updated_at) VALUES (exoapp_unit, to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"')) ON CONFLICT (user_id) DO UPDATE SET answers_updated_at = EXCLUDED.answers_updated_at;"
+    }
+   ],
+   "sentence": "At COMMIT, once for each user whose rows in nb.family_foods or nb.familiar_foods, or whose diet or diet_note in nb.profiles, changed, the app sets answers_updated_at of that user's row in nb.profiles to now, first adding the row (with every answer empty) when the user has none. A row added to nb.profiles with a diet or diet_note counts as a change of them; a write to nb.profiles that changes only time_zone does not, and leaves answers_updated_at as it is.",
+   "sentence_sha256": "cd46e255c10d2c3ff8cb1095301b9f2f7e0cd29961908d567102d163c4ce64cd",
+   "status": "passed",
+   "examples": {
+    "profiles.T1#1": "pass",
+    "profiles.T1#2": "pass",
+    "profiles.T1#3": "pass",
+    "profiles.T1#4": "pass"
+   }
+  },
+  "food_ingredients.A2": {
+   "write": {
+    "insert": {
+     "rows": "EXISTS (SELECT 1 FROM nb.meal_foods f JOIN nb.meals m ON m.id = f.meal_id WHERE f.id = NEW.food_id AND m.user_id = me())"
+    },
+    "update": {
+     "rows": "EXISTS (SELECT 1 FROM nb.meal_foods f JOIN nb.meals m ON m.id = f.meal_id WHERE f.id = OLD.food_id AND m.user_id = me())",
+     "columns": [
+      "name",
+      "outcome",
+      "outcome_note"
+     ]
+    },
+    "delete": {
+     "rows": "EXISTS (SELECT 1 FROM nb.meal_foods f JOIN nb.meals m ON m.id = f.meal_id WHERE f.id = OLD.food_id AND m.user_id = me())"
+    }
+   },
+   "sentence": "The user adds ingredients to those foods, changes their name, outcome and outcome_note, and deletes them; food_id is given when an ingredient is added and is not changed afterwards.",
+   "sentence_sha256": "f99e7dbd143d531731b73ea9b1b42c63dd742dafd3f837a03e791f00b4b31e8e",
+   "status": "failed",
+   "examples": {
+    "food_ingredients.A2#1": "pass",
+    "food_ingredients.A2#2": "pass",
+    "food_ingredients.A2#3": "failed with an error that is not a refusal: 23502 null value in column \"id\" of relation \"food_ingredients\" violates not-null constraint"
+   }
+  },
+  "across.S1": {
+   "constraint": {
+    "violations": "SELECT m.id AS ident FROM nb.meals m WHERE m.status IN ('served', 'reviewed') AND NOT EXISTS (SELECT 1 FROM nb.meal_foods f WHERE f.meal_id = m.id)"
+   },
+   "sentence": "A meal in nb.meals whose status is `served` or `reviewed` has at least one food in nb.meal_foods.",
+   "sentence_sha256": "79758545d6b5c415cca7235a54917790c21c81897e15b7fdf9aaa1114c6d4fe0",
+   "status": "passed",
+   "tables_read": [
+    "nb.meals",
+    "nb.meal_foods"
+   ],
+   "examples": {
+    "across.S1#1": "pass",
+    "across.S1#2": "pass"
+   }
+  }
+ },
+ "functions": {
+  "nb_food_key": "CREATE FUNCTION nb.nb_food_key(name text) RETURNS text\nLANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE\nAS $fn$\nSELECT nullif(string_agg(\n  CASE\n    WHEN length(t.w) < 3 OR t.w ~ '(ss|us)$' THEN t.w\n    WHEN t.w ~ 'ies$' AND length(t.w) >= 4 THEN left(t.w, -3) || 'y'\n    WHEN t.w ~ 'ie$' THEN left(t.w, -2) || 'y'\n    WHEN t.w ~ '(ch|sh|x|z)es$' THEN left(t.w, -2)\n    WHEN t.w ~ 'oes$' AND length(t.w) >= 5 THEN left(t.w, -2)\n    WHEN t.w ~ 's$' AND length(t.w) > 3 THEN left(t.w, -1)\n    ELSE t.w\n  END, ' ' ORDER BY t.n), '')\nFROM regexp_split_to_table(\n  btrim(regexp_replace(regexp_replace(regexp_replace(\n    lower(replace(replace(replace(replace(replace(\n      translate(normalize(regexp_replace(normalize($1, NFD), '[\\u0300-\\u036f]', '', 'g'), NFC), 'łŁøØđĐı', 'lLoOdDi'),\n      'ß', 'ss'), 'æ', 'ae'), 'Æ', 'ae'), 'œ', 'oe'), 'Œ', 'oe')),\n    '[''’‘`´]', '', 'g'),\n    '[[:punct:]“”„«»‹›–—…·•¿¡]', ' ', 'g'),\n    '[[:space:]\\u00a0\\u3000]+', ' ', 'g')),\n  ' ') WITH ORDINALITY AS t(w, n)\n$fn$;"
+ },
+ "function_notes": {
+  "nb_food_key": {
+   "text": "turns a food or ingredient name into the key the app uses to tell when two names mean the same food. It lowercases the name, strips accents, punctuation and extra spaces, and reduces a plural to its singular (so \"Carrots \", \"carrot\" and \"CARROT\" have the same key). It returns NULL for an empty name. `family_foods.S2` and `familiar_foods.S2` call it. nb_suggest_foods and the agent's statements call it to match names across nb.meal_foods, nb.food_ingredients, nb.family_foods and nb.familiar_foods, for example in a history search for one food. It has no side effects.",
+   "text_sha256": "0b5dba3cce61ebbfb42be309ef173f2ffdb201421eccc4cc0f1a92429213af95",
+   "status": "passed",
+   "examples": {
+    "nb_food_key#1": "pass",
+    "nb_food_key#2": "pass",
+    "nb_food_key#3": "pass",
+    "nb_food_key#4": "pass",
+    "nb_food_key#5": "pass",
+    "nb_food_key#6": "pass",
+    "nb_food_key#7": "pass",
+    "nb_food_key#8": "pass"
+   }
+  }
+ },
+ "declarations": {
+  "family_foods.Owner": {
+   "examples": {
+    "family_foods.Owner#1": "failed with an error that is not a refusal: 23502 null value in column \"id\" of relation \"family_foods\" violates not-null constraint"
+   },
+   "status": "failed"
+  }
+ }
+}

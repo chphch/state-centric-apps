@@ -1,0 +1,38 @@
+--- a/src/api-v1/device-info/device-info.service.ts
++++ b/src/api-v1/device-info/device-info.service.ts
+@@ -41,6 +41,10 @@
+   }
+ 
+   async update(userId: string, updateDeviceInfoDto: UpdateDeviceInfoDto) {
++    // Patched (experiment): without a deviceId the release looked up an undefined device.
++    if (!updateDeviceInfoDto.deviceId) {
++      throw new BadRequestException('Device Not Found');
++    }
+     const deviceInfo = await this.deviceRepository.findOne({
+       where: { deviceId: updateDeviceInfoDto.deviceId, userId: userId },
+     });
+@@ -49,11 +53,23 @@
+       throw new BadRequestException('Device Not Found');
+     }
+ 
++    // Patched (experiment): the release passed the whole body, so fields its DTO does not declare (userId, id,
++    // notificationToken, createdAt) were written too; only the DTO's own fields are written now.
++    const changes: Partial<DeviceInfoEntity> = {};
++    if (updateDeviceInfoDto.deviceType !== undefined) {
++      changes.deviceType = updateDeviceInfoDto.deviceType;
++    }
++    if (updateDeviceInfoDto.isAutoBackup !== undefined) {
++      changes.isAutoBackup = updateDeviceInfoDto.isAutoBackup;
++    }
++    if (Object.keys(changes).length == 0) {
++      return deviceInfo;
++    }
+     const res = await this.deviceRepository.update(
+       {
+         id: deviceInfo.id,
+       },
+-      updateDeviceInfoDto,
++      changes,
+     );
+ 
+     if (res.affected == 1) {

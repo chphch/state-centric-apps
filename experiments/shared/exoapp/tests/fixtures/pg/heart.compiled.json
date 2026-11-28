@@ -1,0 +1,46 @@
+{
+  "format": "exoapp-compiled/2",
+  "me_type": "text",
+  "rules": {
+    "exercises.A1": {"read": {"visible": "user_id = me()", "hidden": []}},
+    "exercises.A2": {"write": {
+      "insert": {"rows": "true", "columns": ["name", "kind"]},
+      "update": {"rows": "true", "columns": ["name", "kind"]}}},
+    "exercises.T1": {"trigger": [
+      {"timing": "before", "events": ["insert"], "body": "NEW.id := coalesce(NEW.id, gen_random_uuid()::text);\nNEW.user_id := me();"}]},
+
+    "workouts.A1": {"read": {"visible": "user_id = me()"}},
+    "workouts.A2": {"write": {"insert": {"rows": "true", "columns": ["name"]}}},
+    "workouts.T1": {"trigger": [
+      {"timing": "before", "events": ["insert"], "body": "NEW.id := coalesce(NEW.id, gen_random_uuid()::text);\nNEW.user_id := me();"}]},
+
+    "workout_exercises.A1": {"read": {"visible": "EXISTS (SELECT 1 FROM heart.workouts w WHERE w.id = workout_exercises.workout_id AND w.user_id = me())"}},
+    "workout_exercises.A2": {"write": {"insert": {
+      "rows": "EXISTS (SELECT 1 FROM heart.workouts w WHERE w.id = NEW.workout_id AND w.user_id = me()) AND EXISTS (SELECT 1 FROM heart.exercises e WHERE e.id = NEW.exercise_id AND e.user_id = me())",
+      "columns": ["workout_id", "exercise_id"]}}},
+    "workout_exercises.T1": {"trigger": [
+      {"timing": "before", "events": ["insert"], "body": "NEW.id := coalesce(NEW.id, gen_random_uuid()::text);"}]},
+
+    "sets.A1": {"read": {"visible": "EXISTS (SELECT 1 FROM heart.workout_exercises we JOIN heart.workouts w ON w.id = we.workout_id WHERE we.id = sets.exercise_id AND w.user_id = me())"}},
+    "sets.A2": {"write": {
+      "insert": {"rows": "EXISTS (SELECT 1 FROM heart.workout_exercises we JOIN heart.workouts w ON w.id = we.workout_id WHERE we.id = NEW.exercise_id AND w.user_id = me())",
+                 "columns": ["exercise_id", "weight", "reps", "completed"]},
+      "update": {"rows": "true", "columns": ["exercise_id", "weight", "reps", "completed"],
+                 "check": "EXISTS (SELECT 1 FROM heart.workout_exercises we JOIN heart.workouts w ON w.id = we.workout_id WHERE we.id = NEW.exercise_id AND w.user_id = me())"},
+      "delete": {"rows": "true"}}},
+    "sets.T1": {"trigger": [
+      {"timing": "before", "events": ["update"], "of": ["completed"], "when": "OLD.completed = 0 AND NEW.completed = 1",
+       "body": "NEW.completed_at := to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"');"}]},
+    "sets.T2": {"trigger": [
+      {"timing": "before", "events": ["insert"], "body": "NEW.id := coalesce(NEW.id, gen_random_uuid()::text);\nNEW.completed := coalesce(NEW.completed, 0);"}]},
+    "sets.S1": {"constraint": {"violations": "SELECT id AS ident FROM heart.sets WHERE weight < 0 OR reps < 0"}},
+
+    "rest.A1": {"read": {"visible": "user_id = me()"}},
+    "rest.A2": {"write": {"insert": {"rows": "true", "columns": ["ends_at"]}, "delete": {"rows": "true"}}},
+    "rest.T1": {"trigger": [
+      {"timing": "before", "events": ["insert"], "body": "NEW.id := coalesce(NEW.id, gen_random_uuid()::text);\nNEW.user_id := me();"}]},
+    "rest.S1": {"constraint": {"violations": "SELECT user_id AS ident FROM heart.rest GROUP BY user_id HAVING count(*) > 1"}},
+
+    "across.S1": {"constraint": {"violations": "SELECT s.id AS ident FROM heart.sets s JOIN heart.workout_exercises we ON we.id = s.exercise_id JOIN heart.exercises e ON e.id = we.exercise_id WHERE s.completed = 1 AND e.kind = 'barbell' AND (s.weight IS NULL OR s.reps IS NULL)"}}
+  }
+}

@@ -1,0 +1,283 @@
+{
+ "activity": [
+  "id",
+  "createdAt",
+  "updatedAt",
+  "albumId",
+  "userId",
+  "assetId",
+  "comment",
+  "isLiked"
+ ],
+ "albums": [
+  "id",
+  "ownerId",
+  "albumName",
+  "createdAt",
+  "albumThumbnailAssetId",
+  "updatedAt",
+  "description",
+  "deletedAt",
+  "isActivityEnabled",
+  "order"
+ ],
+ "albums_assets_assets": [
+  "albumsId",
+  "assetsId"
+ ],
+ "albums_shared_users_users": [
+  "albumsId",
+  "usersId",
+  "role"
+ ],
+ "api_keys": [
+  "name",
+  "key",
+  "userId",
+  "createdAt",
+  "updatedAt",
+  "id"
+ ],
+ "asset_faces": [
+  "assetId",
+  "personId",
+  "embedding",
+  "imageWidth",
+  "imageHeight",
+  "boundingBoxX1",
+  "boundingBoxY1",
+  "boundingBoxX2",
+  "boundingBoxY2",
+  "id"
+ ],
+ "asset_job_status": [
+  "assetId",
+  "facesRecognizedAt",
+  "metadataExtractedAt"
+ ],
+ "asset_stack": [
+  "id",
+  "primaryAssetId"
+ ],
+ "assets": [
+  "id",
+  "deviceAssetId",
+  "ownerId",
+  "deviceId",
+  "type",
+  "originalPath",
+  "previewPath",
+  "fileCreatedAt",
+  "fileModifiedAt",
+  "isFavorite",
+  "duration",
+  "thumbnailPath",
+  "encodedVideoPath",
+  "checksum",
+  "isVisible",
+  "livePhotoVideoId",
+  "updatedAt",
+  "createdAt",
+  "isArchived",
+  "originalFileName",
+  "sidecarPath",
+  "thumbhash",
+  "isOffline",
+  "libraryId",
+  "isExternal",
+  "deletedAt",
+  "localDateTime",
+  "stackId"
+ ],
+ "audit": [
+  "id",
+  "entityType",
+  "entityId",
+  "action",
+  "ownerId",
+  "createdAt"
+ ],
+ "exif": [
+  "assetId",
+  "make",
+  "model",
+  "exifImageWidth",
+  "exifImageHeight",
+  "fileSizeInByte",
+  "orientation",
+  "dateTimeOriginal",
+  "modifyDate",
+  "lensModel",
+  "fNumber",
+  "focalLength",
+  "iso",
+  "latitude",
+  "longitude",
+  "city",
+  "state",
+  "country",
+  "description",
+  "fps",
+  "exposureTime",
+  "livePhotoCID",
+  "timeZone",
+  "projectionType",
+  "profileDescription",
+  "colorspace",
+  "bitsPerSample",
+  "autoStackId"
+ ],
+ "geodata_places": [
+  "id",
+  "name",
+  "longitude",
+  "latitude",
+  "countryCode",
+  "admin1Code",
+  "admin2Code",
+  "modificationDate",
+  "earthCoord",
+  "admin1Name",
+  "admin2Name",
+  "alternateNames"
+ ],
+ "libraries": [
+  "id",
+  "name",
+  "ownerId",
+  "type",
+  "importPaths",
+  "exclusionPatterns",
+  "createdAt",
+  "updatedAt",
+  "deletedAt",
+  "refreshedAt",
+  "isVisible"
+ ],
+ "memories": [
+  "id",
+  "createdAt",
+  "updatedAt",
+  "deletedAt",
+  "ownerId",
+  "type",
+  "data",
+  "isSaved",
+  "memoryAt",
+  "seenAt"
+ ],
+ "memories_assets_assets": [
+  "memoriesId",
+  "assetsId"
+ ],
+ "migrations": [
+  "id",
+  "timestamp",
+  "name"
+ ],
+ "move_history": [
+  "id",
+  "entityId",
+  "pathType",
+  "oldPath",
+  "newPath"
+ ],
+ "partners": [
+  "sharedById",
+  "sharedWithId",
+  "createdAt",
+  "updatedAt",
+  "inTimeline"
+ ],
+ "person": [
+  "id",
+  "createdAt",
+  "updatedAt",
+  "ownerId",
+  "name",
+  "thumbnailPath",
+  "isHidden",
+  "birthDate",
+  "faceAssetId"
+ ],
+ "sessions": [
+  "id",
+  "token",
+  "createdAt",
+  "updatedAt",
+  "userId",
+  "deviceType",
+  "deviceOS"
+ ],
+ "shared_link__asset": [
+  "assetsId",
+  "sharedLinksId"
+ ],
+ "shared_links": [
+  "id",
+  "description",
+  "userId",
+  "key",
+  "type",
+  "createdAt",
+  "expiresAt",
+  "allowUpload",
+  "albumId",
+  "allowDownload",
+  "showExif",
+  "password"
+ ],
+ "smart_info": [
+  "assetId",
+  "tags",
+  "objects",
+  "smartInfoTextSearchableColumn"
+ ],
+ "smart_search": [
+  "assetId",
+  "embedding"
+ ],
+ "socket_io_attachments": [
+  "id",
+  "created_at",
+  "payload"
+ ],
+ "system_config": [
+  "key",
+  "value"
+ ],
+ "system_metadata": [
+  "key",
+  "value"
+ ],
+ "tag_asset": [
+  "assetsId",
+  "tagsId"
+ ],
+ "tags": [
+  "id",
+  "type",
+  "name",
+  "userId",
+  "renameTagId"
+ ],
+ "users": [
+  "id",
+  "email",
+  "password",
+  "createdAt",
+  "profileImagePath",
+  "isAdmin",
+  "shouldChangePassword",
+  "deletedAt",
+  "oauthId",
+  "updatedAt",
+  "storageLabel",
+  "memoriesEnabled",
+  "name",
+  "avatarColor",
+  "quotaSizeInBytes",
+  "quotaUsageInBytes",
+  "status"
+ ]
+}

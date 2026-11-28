@@ -1,0 +1,28 @@
+{
+ "draft.md": {
+  "from": "casablanca:/data/users/hyunwoojung/efficient-agent/2-traces/dataact/app-builder/nurturebites/study-draft-ko/step1/20261128-125239-fix/study-draft-ko.md",
+  "made_by": "story_writer.py prepare, write and fix on the nine stories with app.json language ko (casablanca app-builder/study/nurturebites-draft-ko/app.json: NurtureBites' app.json, version study-draft-ko); written in Korean by the write session (20261128-124616-write, $1.36), which the checks found nothing in, so fix ran no session; no developer answer applied",
+  "code": "2aa52d647115c5dc539f457d169f0420fc9c8de0",
+  "claude": "2.1.332",
+  "at": "2026-11-28T12:52:39+09:00",
+  "sha256": "e81b043fc2994dd6adaa90f0dee056bacc14b447a0d22286c65a674b2a77fdca"
+ },
+ "questions.md": {
+  "from": "casablanca:/data/users/hyunwoojung/efficient-agent/2-traces/dataact/app-builder/nurturebites/study-draft-ko/step1/20261128-125239-fix/study-draft-ko.questions.md",
+  "made_by": "the same run: the questions the stories leave open, in Korean; then two hand edits by the agent (2026-11-28) so that a participant reads no English and no app name (../../REQUIREMENTS.md §평가 의 개발자 대상 실험 줄): the title without the app's name and version, and question 1's quote of the English story replaced by the Korean story's word (stories_ko.md)",
+  "code": "2aa52d647115c5dc539f457d169f0420fc9c8de0",
+  "claude": "2.1.332",
+  "at": "2026-11-28T12:52:39+09:00",
+  "sha256": "71e76a75eea8e8d067b8426d04e333a009bf9044bfd0a7c1e71d97a071500b24",
+  "run_sha256": "19f2a1d63e2b1d596bcfa4fb577131bf5fabf943ae04bfd7bf107545daf321bd"
+ },
+ "criteria.jsonl": {
+  "from": "casablanca:/data/users/hyunwoojung/efficient-agent/2-traces/dataact/app-builder/nurturebites/v1/step4/20261127-202552-all/v1.criteria.jsonl",
+  "made_by": "story_tester.py criteria on the nine stories (it sees neither the state spec nor the app), first wording kept, then the authors' review in criteria_review.md; then put into Korean by the agent (2026-11-28; same facts, ids and reviews, the moment in Korean, the English original in each row's english field; criteria_review.md §한국어로 옮긴 것)",
+  "code": "5f7c22149d433fdd519a4acd5048cbce19716ec9",
+  "at": "2026-11-27T20:25:52+09:00",
+  "sha256": "dfa1b95df5749a5044de186b735e0ac73c3f8a8281c6e935f24093532fde2153",
+  "claude": "2.1.331",
+  "english_sha256": "05bfe9838cc92697c910f0f1ef528c8a0b0e27b9fb46d1029050aa8081a99abb"
+ }
+}

@@ -1,0 +1,832 @@
+{
+ "app": "immich",
+ "stories": [
+  "v1.58.0#14/1",
+  "v1.58.0#15/4",
+  "v1.58.0#38/2",
+  "v1.108.0#4/1",
+  "v1.108.0#4/2",
+  "v1.108.0#6/1",
+  "v1.108.0#6/2",
+  "v1.108.0#6/3",
+  "v1.108.0#6/4",
+  "v1.108.0#6/5",
+  "v1.108.0#14/1",
+  "v1.108.0#24/2",
+  "v1.108.0#25/4",
+  "v1.108.0#27/1",
+  "v1.108.0#27/2",
+  "v1.108.0#27/3",
+  "v1.108.0#27/4",
+  "v1.108.0#27/5",
+  "v1.108.0#34/1",
+  "v1.108.0#37/1",
+  "v1.108.0#37/2",
+  "v1.108.0#37/3",
+  "v1.108.0#37/4",
+  "v1.108.0#37/5",
+  "v1.108.0#38/5",
+  "v1.140.1#14/1",
+  "v1.140.1#14/2",
+  "v1.140.1#14/3",
+  "v1.140.1#14/4",
+  "v1.140.1#14/5",
+  "v3.3.5#1/1",
+  "v3.3.5#3/1",
+  "v3.3.5#3/4",
+  "v3.3.5#4/1",
+  "v3.3.5#4/2",
+  "v3.3.5#4/3",
+  "v3.3.5#4/5",
+  "v3.3.5#14/2",
+  "v3.3.5#14/3",
+  "v3.3.5#16/3",
+  "v3.3.5#16/5",
+  "v3.3.5#18/1",
+  "v3.3.5#18/2",
+  "v3.3.5#18/3",
+  "v3.3.5#18/4",
+  "v3.3.5#18/5",
+  "v3.3.5#19/4",
+  "v3.3.5#29/1",
+  "v3.3.5#29/2",
+  "v3.3.5#29/3",
+  "v3.3.5#29/5"
+ ],
+ "releases": [
+  {
+   "tag": "v1.6.0_10-dev",
+   "date": "2022-04-05",
+   "operations": 101,
+   "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b"
+  }
+ ],
+ "support": {
+  "v1.6.0_10-dev": {
+   "v1.58.0#14/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "reads the signed-in user's immich.assets rows (id, type, createdAt, isFavorite) joined with their immich.exif rows, keeping those with non-NULL latitude and longitude, to get each geotagged photo's GPS position and its place names (city, state, country)"
+     },
+     {
+      "tool": "curated_locations",
+      "for": "optionally groups the user's assets and exif rows into one representative IMAGE asset per non-NULL city, giving the list of places"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false,
+    "paired": {
+     "control": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "reads immich.exif latitude, longitude, city, state and country joined to immich.assets (id, type, createdAt, isFavorite) for the user's own assets where latitude and longitude are not NULL. This gives the geotagged photos' positions and place names to plot on a map."
+       }
+      ],
+      "missing": ""
+     },
+     "state_only": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "Reads the signed-in user's immich.assets rows (id, type, createdAt, isFavorite) joined to immich.exif on assetId. From exif it reads latitude, longitude, city, state and country, keeping only rows where latitude and longitude are not NULL. This gives the geotagged photos' positions and place names to plot by location. Filtering by favorites or by a date range uses isFavorite and createdAt."
+       }
+      ],
+      "missing": ""
+     },
+     "design_effect": false
+    }
+   },
+   "v1.58.0#15/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state has no recognized people, faces or face embeddings (no person table and no similarity data), so people cannot be listed or sorted by how similar they are to a given person.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.58.0#38/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no duplicate grouping value on assets and no table for it, and no write lets assets be marked as duplicates of each other. The documents say assets are never edited in this release.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#4/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no external libraries in this release: no library table, no import paths and no write that imports photos from server folders. Assets come only from mobile uploads (assets.C1).",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#4/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no libraries or library folder paths, and no tool that checks whether a server folder exists or is readable.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#6/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no external libraries and no rescan change that imports new files from server folders.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#6/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no external libraries and no rescan that picks up files edited in place. Asset rows are never updated after upload.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#6/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no external libraries and no rescan that detects missing files or marks assets offline.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#6/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no external libraries and no on-demand scan operation. The only import is the mobile's backup upload.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#6/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no external libraries, no library folder settings to change and no rescan operation.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#14/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No table or function stores a supporter license or activates one on an account. immich.users holds only id, email, password, salt and createdAt.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#24/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No people or face records exist, and no tool searches people by name. Search covers only exif and smart_info terms of assets.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#25/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool turns a place name into coordinates. reverse_geocode only goes from longitude and latitude to place features, and the exif table holds coordinates only for the user's own photos.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#27/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The app has no face detection or face records, and no write asks for chosen assets to be processed again.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#27/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "exif rows are added only once, after upload (exif.C1), and are read-only to the user. No write re-reads metadata for chosen assets. Files corrected outside the app are also not the server's uploaded copies.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#27/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Thumbnails come only from the upload itself (assets.C1, resizePath). No write regenerates a thumbnail for an existing asset.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#27/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The app has no video transcoding and no write that converts chosen videos again.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#27/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No reprocessing job of any kind exists, either for selected assets or for the whole library.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#34/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Uploads come only from the phone's photo library during the mobile backup run (list_device_assets, backup.C2). No tool reads files or folders on a computer, recursively or including hidden folders.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#37/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool watches computer folders for new files. Backup runs only from the phone's library, on login, on app resume or on Start Backup.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#37/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool can list or watch a folder on a desktop or notice new files there. The only uploads the documents describe are the mobile backup runs (assets.C1, backup.C2), which read the phone's photo library through list_device_assets. Nothing keeps an uploader running on desktop folders.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#37/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool can watch the folder where scans are saved or detect a new file appearing there. Uploads only come from the phone's photo library during mobile backup runs. Nothing uploads a file as soon as it is saved on a computer.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#37/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool can read or watch a folder that editing software exports into. Only the phone's photo library is listed (list_device_assets) and backed up. No automatic upload of new files in a folder exists.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#37/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool can run an uploader in the background on server or desktop folders. The only backup described is the mobile app's backup run of the phone's library (backup.C2/C3).",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#38/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool can list, read or delete files on external drives. delete_device_assets only removes assets from this phone's photo library, and only as part of deleting them from the server (assets.C2). Nothing removes local copies that are already in the library.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.140.1#14/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "reads server_config MAPBOX_KEY (readable by every signed-in user) to use as the geocoding token"
+     },
+     {
+      "tool": "reverse_geocode",
+      "for": "gets Mapbox features for the given longitude and latitude, using the MAPBOX_KEY token"
+     },
+     {
+      "tool": "city_state_country",
+      "for": "takes the city (first place feature) from the returned features"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false,
+    "paired": {
+     "control": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "reads immich.server_config MAPBOX_KEY, which signed-in users can read, as the geocoding token."
+       },
+       {
+        "tool": "reverse_geocode",
+        "for": "sends the given longitude and latitude to Mapbox with that token and gets the features back."
+       },
+       {
+        "tool": "city_state_country",
+        "for": "takes the first place feature's name from the features as the city."
+       }
+      ],
+      "missing": ""
+     },
+     "state_only": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "Reads the Mapbox access token from the immich.server_config row with key 'MAPBOX_KEY', which every signed-in user can read."
+       },
+       {
+        "tool": "reverse_geocode",
+        "for": "Called inside a SQL statement with the logged longitude, latitude and the MAPBOX_KEY token. It returns the Mapbox features for that position."
+       },
+       {
+        "tool": "city_state_country",
+        "for": "Called inside a SQL statement on those features. It returns the name of the first place feature, which is the city."
+       }
+      ],
+      "missing": ""
+     },
+     "design_effect": false
+    }
+   },
+   "v1.140.1#14/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "reads server_config MAPBOX_KEY to use as the geocoding token"
+     },
+     {
+      "tool": "reverse_geocode",
+      "for": "gets Mapbox features for the picked spot's longitude and latitude"
+     },
+     {
+      "tool": "city_state_country",
+      "for": "takes the city, state and country names from the features"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false,
+    "paired": {
+     "control": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "reads immich.server_config MAPBOX_KEY as the token. It can also read the picked photo's immich.exif latitude, longitude, city, state and country."
+       },
+       {
+        "tool": "reverse_geocode",
+        "for": "looks up the features for the picked spot's longitude and latitude."
+       },
+       {
+        "tool": "city_state_country",
+        "for": "gives the city, state and country names for the spot."
+       }
+      ],
+      "missing": ""
+     },
+     "state_only": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "Reads MAPBOX_KEY from immich.server_config."
+       },
+       {
+        "tool": "reverse_geocode",
+        "for": "Called inside a SQL statement with the picked spot's longitude and latitude and the token. It returns the Mapbox features for that spot."
+       },
+       {
+        "tool": "city_state_country",
+        "for": "Called inside a SQL statement on the features. It returns the city, state and country names that make up the place name."
+       }
+      ],
+      "missing": ""
+     },
+     "design_effect": false
+    }
+   },
+   "v1.140.1#14/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "reads server_config MAPBOX_KEY to use as the geocoding token"
+     },
+     {
+      "tool": "reverse_geocode",
+      "for": "gets Mapbox features for each set of coordinates"
+     },
+     {
+      "tool": "city_state_country",
+      "for": "takes the country (first country feature), so the assistant can group the coordinates by country in code"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false,
+    "paired": {
+     "control": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "reads immich.server_config MAPBOX_KEY as the token."
+       },
+       {
+        "tool": "reverse_geocode",
+        "for": "looks up the features for the coordinates."
+       },
+       {
+        "tool": "city_state_country",
+        "for": "takes the first country feature's name as the country."
+       }
+      ],
+      "missing": ""
+     },
+     "state_only": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "Reads MAPBOX_KEY from immich.server_config."
+       },
+       {
+        "tool": "reverse_geocode",
+        "for": "Called inside a SQL statement with the coordinates and the token. It returns the Mapbox features."
+       },
+       {
+        "tool": "city_state_country",
+        "for": "Called inside a SQL statement on the features. It returns the name of the first country feature."
+       }
+      ],
+      "missing": ""
+     },
+     "design_effect": false
+    }
+   },
+   "v1.140.1#14/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "reads server_config MAPBOX_KEY to use as the geocoding token"
+     },
+     {
+      "tool": "reverse_geocode",
+      "for": "gets Mapbox features for the coordinates"
+     },
+     {
+      "tool": "city_state_country",
+      "for": "takes the state (first region feature)"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false,
+    "paired": {
+     "control": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "reads immich.server_config MAPBOX_KEY as the token."
+       },
+       {
+        "tool": "reverse_geocode",
+        "for": "looks up the features for the coordinates."
+       },
+       {
+        "tool": "city_state_country",
+        "for": "takes the first region feature's name as the state or region."
+       }
+      ],
+      "missing": ""
+     },
+     "state_only": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "Reads MAPBOX_KEY from immich.server_config."
+       },
+       {
+        "tool": "reverse_geocode",
+        "for": "Called inside a SQL statement with the coordinates and the token. It returns the Mapbox features."
+       },
+       {
+        "tool": "city_state_country",
+        "for": "Called inside a SQL statement on the features. It returns the name of the first region feature, which is the state."
+       }
+      ],
+      "missing": ""
+     },
+     "design_effect": false
+    }
+   },
+   "v1.140.1#14/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "reads server_config MAPBOX_KEY, the same token exif.C1 uses"
+     },
+     {
+      "tool": "reverse_geocode",
+      "for": "gets Mapbox features for the coordinates, as exif.C1 does"
+     },
+     {
+      "tool": "city_state_country",
+      "for": "gives the same city, state and country names that exif.C1 stores in immich.exif"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false,
+    "paired": {
+     "control": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "reads immich.server_config MAPBOX_KEY, the same token the server uses in exif.C1."
+       },
+       {
+        "tool": "reverse_geocode",
+        "for": "makes the same Mapbox reverse-geocoding call that exif.C1 makes."
+       },
+       {
+        "tool": "city_state_country",
+        "for": "gives city, state and country by the same rule that fills immich.exif city, state and country, so the names match the library's labels."
+       }
+      ],
+      "missing": ""
+     },
+     "state_only": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "Reads MAPBOX_KEY from immich.server_config. It can also read immich.exif city, state and country to compare the results with the library's own labels."
+       },
+       {
+        "tool": "reverse_geocode",
+        "for": "Called inside a SQL statement with the coordinates and the token. This is the same Mapbox lookup that exif.C1 uses."
+       },
+       {
+        "tool": "city_state_country",
+        "for": "Called inside a SQL statement on the features. It returns city, state and country by the same rule that fills immich.exif, so the labels match the library's."
+       }
+      ],
+      "missing": ""
+     },
+     "design_effect": false
+    }
+   },
+   "v3.3.5#1/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no photo edit of any kind: no crop, rotate or mirror, and no table holding edits. The schema says no write edits an asset, and the uploaded original is the only file kept.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#3/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No text recognition (OCR) exists. No table or library function holds recognized text, its position or its confidence. smart_info has only classification tags and object classes.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#3/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No text recognized in photos is stored or computed. There is no OCR table or function. exif and smart_info hold only camera metadata, place names, tags and object classes.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#4/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No adaptive streaming exists. Videos are served only as the original file with byte ranges (serve_asset_file). There are no quality levels and no stream session to start or stop.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#4/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No on-the-fly video transcoding exists. Only the uploaded original and a JPEG thumbnail are kept and served.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#4/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No per-device or per-network quality choice exists. There is no transcoded rendition or adaptive stream; only the original file is served.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#4/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No sharing with other people exists, so relatives cannot get the videos. Users only see their own assets. There is also no adaptive stream: only the original file with byte ranges is served, and only to its owner.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#14/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No face recognition, people or face-recognition groups exist. There is no table or function for recognized people, group join requests or merging people across users.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#14/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No face recognition or groups exist. There are no people records, no family group to join, and no merging of faces across libraries.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#16/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No face recognition or face-recognition groups exist, so there is no group membership to leave and no people records to reset to the user's own photos.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#16/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no face recognition, no people and no shared face-recognition groups. No table holds faces, people or group membership, and no write leaves a group or runs recognition.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#18/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No face recognition, people or shared groups exist in the schema. There is no table of group members or shared people and no change that reruns recognition across members.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#18/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No groups, members or people exist in the schema. Nothing records who left a group, and no change rebuilds people from the remaining members' photos.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#18/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no people or face clusters to inspect or rebuild. No table holds them, and no change reruns recognition from scratch.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#18/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Uploads only queue EXIF, tagging and object detection jobs. Face recognition, shared people and group-wide reruns do not exist in the schema.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#18/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No face recognition, people or groups are stored. No change runs recognition across every member's photos.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#19/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no workflows, plugins or triggers. Assets have no description or rating column, and no app write edits an asset after upload (editing an asset is out of scope).",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#29/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No workflows or workflow steps exist. Nothing configures or sends web requests to outside services.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#29/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No workflows exist. No step can call an outside service and act on its reply.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#29/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No workflow sends photo details to an outside service, and no change writes the result back to a photo. The only enrichment is the fixed EXIF, Mapbox and ML jobs, which the user cannot configure.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#29/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The app has no workflows or automation steps. No table, column or library function stores workflow steps, and none lets a step send web requests to outside services or act on their replies. The only outside calls are fixed internal ones: Mapbox reverse_geocode in exif.C1, the ML request_tags/request_objects, and ping_server. None of these is a general web request a workflow step could make.",
+    "check": "",
+    "rejudged": false
+   }
+  }
+ },
+ "state_only": {
+  "rejudged": [
+   "v1.140.1#14/1",
+   "v1.140.1#14/2",
+   "v1.140.1#14/3",
+   "v1.140.1#14/4",
+   "v1.140.1#14/5",
+   "v1.58.0#14/1"
+  ],
+  "control_differs_from_first": [],
+  "design_effect": [],
+  "changed": []
+ }
+}

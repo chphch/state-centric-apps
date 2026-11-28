@@ -1,0 +1,1783 @@
+{
+ "version": "v-2026-10-28.0",
+ "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b",
+ "source": "experiments/release_coverage/apps/listenbrainz/releases/v-2026-10-28.0/exoapp/state_schema/v-2026-10-28.0.md",
+ "tables": {
+  "user": {
+   "kind": "stored",
+   "desc": "One ListenBrainz account (the table name `user` is an SQL reserved word): its MusicBrainz name and row id, API token, login-session id, email, creation time, last login, terms-agreement time and paused flag."
+  },
+  "user_setting": {
+   "kind": "stored",
+   "desc": "One user's preferences: time zone, troi export preference, BrainzPlayer preferences and profile flair."
+  },
+  "listen": {
+   "kind": "stored",
+   "desc": "One listen: who listened, when, when it was stored, its MessyBrainz id and the submitted track metadata."
+  },
+  "listen_user_metadata": {
+   "kind": "stored",
+   "desc": "One user's listen totals: number of listens and the earliest and latest listened_at."
+  },
+  "listen_delete_metadata": {
+   "kind": "stored",
+   "desc": "One request to delete one listen: user, listen time, MessyBrainz id, status, and the created time of the listen it deleted."
+  },
+  "deleted_user_listen_history": {
+   "kind": "stored",
+   "desc": "One deletion of a user's listen history: the user and the created time up to which listens were deleted."
+  },
+  "playing_now": {
+   "kind": "runtime",
+   "desc": "The track one user is playing now: the user, its metadata and when it lapses."
+  },
+  "recording_feedback": {
+   "kind": "stored",
+   "desc": "One love or hate a user gave a recording: the recording by MessyBrainz and/or MusicBrainz id, the score and when."
+  },
+  "recommendation_feedback": {
+   "kind": "stored",
+   "desc": "One rating a user gave a recommended recording: recording MBID, rating and when."
+  },
+  "pinned_recording": {
+   "kind": "stored",
+   "desc": "One recording a user pinned on their profile: the recording ids, a short text, until when it stays pinned and when it was pinned."
+  },
+  "user_relationship": {
+   "kind": "stored",
+   "desc": "One follow: who follows whom, and since when."
+  },
+  "user_timeline_event": {
+   "kind": "stored",
+   "desc": "One event a user posted or received on the timeline: its type, its content and when."
+  },
+  "hide_user_timeline_event": {
+   "kind": "stored",
+   "desc": "One event a user hid from their feed: the event type and id."
+  },
+  "reported_users": {
+   "kind": "stored",
+   "desc": "One report of a user by another user: who reported whom, when and why."
+  },
+  "do_not_recommend": {
+   "kind": "stored",
+   "desc": "One artist, release, release group or recording a user does not want recommended: the entity, its MBID and until when."
+  },
+  "mbid_manual_mapping": {
+   "kind": "stored",
+   "desc": "One link a user made from a MessyBrainz recording to a MusicBrainz recording, and when."
+  },
+  "playlist": {
+   "kind": "stored",
+   "desc": "One playlist: public id, creator, name, description, visibility, times, the playlist it was copied from, the user it was made for and extra metadata."
+  },
+  "playlist_recording": {
+   "kind": "stored",
+   "desc": "One item of a playlist: the recording MBID, its position, who added it and when."
+  },
+  "playlist_collaborator": {
+   "kind": "stored",
+   "desc": "One user allowed to edit a playlist's items."
+  },
+  "external_service_oauth": {
+   "kind": "stored",
+   "desc": "One link between the user and an external service: the service, the user's id there, tokens and their expiry, scopes, and the Spotify refresh-token expiry and last expiry notice."
+  },
+  "listens_importer": {
+   "kind": "stored",
+   "desc": "One importer of the user's listens from a service: its link, the newest imported listen time, the last run, the status and the last error."
+  },
+  "funkwhale_servers": {
+   "kind": "stored",
+   "desc": "One Funkwhale host registered as an OAuth client: host URL, client id and secret, scopes, creation time."
+  },
+  "funkwhale_tokens": {
+   "kind": "stored",
+   "desc": "One user's OAuth token for one Funkwhale host: tokens and their expiry."
+  },
+  "navidrome_servers": {
+   "kind": "stored",
+   "desc": "One Navidrome host a user connected to: host URL and creation time."
+  },
+  "navidrome_tokens": {
+   "kind": "stored",
+   "desc": "One user's Navidrome credentials for a host: user name and encrypted password."
+  },
+  "api_compat_token": {
+   "kind": "stored",
+   "desc": "One Last.fm-compatible API token: the token, the client api_key, the approving user and when it was issued."
+  },
+  "api_compat_session": {
+   "kind": "stored",
+   "desc": "One Last.fm-compatible or Audioscrobbler 1.2 session: user, session key, client api_key and creation time."
+  },
+  "background_tasks": {
+   "kind": "stored",
+   "desc": "One queued background job for a user: the job type, when it was queued, its parameters and when a worker claimed it."
+  },
+  "user_data_export": {
+   "kind": "stored",
+   "desc": "One export of a user's data: status, progress text, archive name, optional time range, availability and creation time."
+  },
+  "user_data_import": {
+   "kind": "stored",
+   "desc": "One import of a listening-history file: the service it comes from, its status record, the uploaded file, the date range and creation time."
+  },
+  "export_archive": {
+   "kind": "stored",
+   "desc": "One export archive in the export bucket: its name and zip content."
+  },
+  "import_upload": {
+   "kind": "stored",
+   "desc": "One uploaded import file in the import bucket: its name and bytes."
+  },
+  "user_stats": {
+   "kind": "stored",
+   "desc": "One statistic of one user for one time range: the stat type, the range, the period it covers, its data and when it was computed."
+  },
+  "fresh_releases": {
+   "kind": "stored",
+   "desc": "One user's list of new releases by artists they listen to, as Spark computed it."
+  },
+  "similar_user": {
+   "kind": "stored",
+   "desc": "One user's similar users as Spark computed them, and when."
+  },
+  "cf_recording": {
+   "kind": "stored",
+   "desc": "One user's collaborative-filtering recording recommendations and when they were stored."
+  },
+  "missing_musicbrainz_data": {
+   "kind": "stored",
+   "desc": "One user's listens that MusicBrainz lacks, as Spark computed them: the data, its source and when."
+  },
+  "year_in_music": {
+   "kind": "stored",
+   "desc": "One user's Year-in-Music report for one year: the year, the user and the report data."
+  },
+  "year_in_music_cover": {
+   "kind": "stored",
+   "desc": "One user's Year-in-Music cover for one year: the cover art of the top release group that has one."
+  },
+  "web_session": {
+   "kind": "runtime",
+   "desc": "One browser's signed session cookie: one key and its value."
+  },
+  "connect_ticket": {
+   "kind": "runtime",
+   "desc": "One single-use partner-app connection ticket or its return record: the ticket, the stored request, the result and when it lapses."
+  }
+ },
+ "items": [
+  {
+   "id": "user.id",
+   "table": "user",
+   "kind": "stored",
+   "name": "id",
+   "desc": "serial row id; every per-user table links to it"
+  },
+  {
+   "id": "user.created",
+   "table": "user",
+   "kind": "stored",
+   "name": "created",
+   "desc": "when the row was added (now); shown as the \"registered\" time by the Last.fm-compatible `user.getinfo` and counted per month in the user-growth chart"
+  },
+  {
+   "id": "user.musicbrainz_id",
+   "table": "user",
+   "kind": "stored",
+   "name": "musicbrainz_id",
+   "desc": "the MetaBrainz user name, copied at sign-up and replaced by the MetaBrainz `user.updated` webhook; the user's public name in URLs and APIs; looked up ignoring case everywhere except the Last.fm-compatible API, which compares it exactly"
+  },
+  {
+   "id": "user.auth_token",
+   "table": "user",
+   "kind": "stored",
+   "name": "auth_token",
+   "desc": "the API token: a random UUID v4 as lowercase text; accepted as `Authorization: Token <auth_token>`, as the Audioscrobbler 1.2 password (see `audioscrobbler12_auth_token`) and used by the app's own playlist bots"
+  },
+  {
+   "id": "user.last_login",
+   "table": "user",
+   "kind": "stored",
+   "name": "last_login",
+   "desc": "when the user last signed in through MetaBrainz; 0 (the epoch) when none: a row added by the webhook holds it until the user signs in; the app only shows it in the admin console"
+  },
+  {
+   "id": "user.gdpr_agreed",
+   "table": "user",
+   "kind": "stored",
+   "name": "gdpr_agreed",
+   "desc": "when the user last agreed to the terms; NULL until then; while NULL every web page fetched with GET redirects to the terms page, and the public user count counts only rows where it is set"
+  },
+  {
+   "id": "user.musicbrainz_row_id",
+   "table": "user",
+   "kind": "stored",
+   "name": "musicbrainz_row_id",
+   "desc": "the MetaBrainz account row id (introspection `sub`); sign-in, webhooks and the MusicBrainz user-deleter find the account by it; donor flair eligibility is looked up by it"
+  },
+  {
+   "id": "user.login_id",
+   "table": "user",
+   "kind": "stored",
+   "name": "login_id",
+   "desc": "random UUID text that the login cookie carries (flask-login user id); a new row gets `new_login_id()`; changing it signs the user out everywhere"
+  },
+  {
+   "id": "user.email",
+   "table": "user",
+   "kind": "stored",
+   "name": "email",
+   "desc": "the MetaBrainz email: set at sign-up only when MetaBrainz reports it verified, replaced by the `user.updated` webhook (NULL allowed), filled from MetaBrainz by the `update_user_emails` command when NULL; NULL when none; when the deployment setting `REJECT_LISTENS_WITHOUT_USER_EMAIL` is on, NULL …"
+  },
+  {
+   "id": "user.is_paused",
+   "table": "user",
+   "kind": "stored",
+   "name": "is_paused",
+   "desc": "1 while an administrator has paused the account; a new row is 0; a paused account cannot submit listens through the API, the Last.fm-compatible API or Audioscrobbler 1.2 scrobbling, cannot create import tasks, and the Spotify / Last.fm / Libre.fm pollers skip it"
+  },
+  {
+   "id": "user_setting.id",
+   "table": "user_setting",
+   "kind": "stored",
+   "name": "id",
+   "desc": "serial row id"
+  },
+  {
+   "id": "user_setting.user_id",
+   "table": "user_setting",
+   "kind": "stored",
+   "name": "user_id",
+   "desc": "its user; links to listenbrainz.user"
+  },
+  {
+   "id": "user_setting.timezone_name",
+   "table": "user_setting",
+   "kind": "stored",
+   "name": "timezone_name",
+   "desc": "a time zone name PostgreSQL accepts (e.g. `Europe/Berlin`); NULL when never set, read as `UTC`; the hourly daily-jams run reads NULL as `GMT` and picks users whose local hour is 0 (`local_hour`); Audioscrobbler `.log` imports read local timestamps in it unless the import names its own time zone"
+  },
+  {
+   "id": "user_setting.troi",
+   "table": "user_setting",
+   "kind": "stored",
+   "name": "troi",
+   "desc": "`{\"export_to_spotify\": <bool>}`; NULL when never set, read as false; when true, daily-jams playlists are also exported to the user's Spotify account, and Spark-made weekly / Year-in-Music playlists too when the Spotify link has scope `playlist-modify-public`"
+  },
+  {
+   "id": "user_setting.brainzplayer",
+   "table": "user_setting",
+   "kind": "stored",
+   "name": "brainzplayer",
+   "desc": "BrainzPlayer preferences object; NULL when never set; sent to the user's web pages as `user_preferences`"
+  },
+  {
+   "id": "user_setting.flair",
+   "table": "user_setting",
+   "kind": "stored",
+   "name": "flair",
+   "desc": "the profile flair as a JSON string (e.g. `\"shake\"`), or JSON `null` after the user removed it; SQL NULL when never set; shown on the user's name only while `is_eligible_donor` holds for the user's MetaBrainz donations"
+  },
+  {
+   "id": "listen.listened_at",
+   "table": "listen",
+   "kind": "stored",
+   "name": "listened_at",
+   "desc": "when the user listened, from the submitted epoch seconds (whole seconds except for some imports); listens are listed newest first; `max_ts` / `min_ts` filters are exclusive"
+  },
+  {
+   "id": "listen.created",
+   "table": "listen",
+   "kind": "stored",
+   "name": "created",
+   "desc": "when the writer stored the batch (one now per batch); shown as `inserted_at`; history deletion removes listens created up to the deletion request"
+  },
+  {
+   "id": "listen.user_id",
+   "table": "listen",
+   "kind": "stored",
+   "name": "user_id",
+   "desc": "its user"
+  },
+  {
+   "id": "listen.recording_msid",
+   "table": "listen",
+   "kind": "stored",
+   "name": "recording_msid",
+   "desc": "the MessyBrainz recording id (UUID text) from `get_or_create_msids` for the listen's (title, artist, release, track number, duration in ms), matched ignoring case"
+  },
+  {
+   "id": "listen.data",
+   "table": "listen",
+   "kind": "stored",
+   "name": "data",
+   "desc": "the submitted `track_metadata` in the form `listen_storage_data` gives: `artist_name`, `track_name`, optional `release_name`, `additional_info` object flattened to one level (nested keys joined with `.`) without `recording_msid`, and any other submitted keys. When reading, the recording is resolved …"
+  },
+  {
+   "id": "listen_user_metadata.user_id",
+   "table": "listen_user_metadata",
+   "kind": "stored",
+   "name": "user_id",
+   "desc": "its user; the key"
+  },
+  {
+   "id": "listen_user_metadata.count",
+   "table": "listen_user_metadata",
+   "kind": "stored",
+   "name": "count",
+   "desc": "number of the user's listens kept by deltas on insert and delete; shown as the listen count (no row reads as 0); may be served up to 5 minutes stale from a cache"
+  },
+  {
+   "id": "listen_user_metadata.min_listened_at",
+   "table": "listen_user_metadata",
+   "kind": "stored",
+   "name": "min_listened_at",
+   "desc": "the earliest listened_at; NULL when none, read as the epoch (`oldest_listen_ts`)"
+  },
+  {
+   "id": "listen_user_metadata.max_listened_at",
+   "table": "listen_user_metadata",
+   "kind": "stored",
+   "name": "max_listened_at",
+   "desc": "the latest listened_at; NULL when none, read as the epoch (`latest_listen_ts`)"
+  },
+  {
+   "id": "listen_delete_metadata.id",
+   "table": "listen_delete_metadata",
+   "kind": "stored",
+   "name": "id",
+   "desc": "serial row id; requests are processed in one batch"
+  },
+  {
+   "id": "listen_delete_metadata.user_id",
+   "table": "listen_delete_metadata",
+   "kind": "stored",
+   "name": "user_id",
+   "desc": "its user"
+  },
+  {
+   "id": "listen_delete_metadata.listened_at",
+   "table": "listen_delete_metadata",
+   "kind": "stored",
+   "name": "listened_at",
+   "desc": "listened_at of the listen to delete, from the given epoch seconds"
+  },
+  {
+   "id": "listen_delete_metadata.recording_msid",
+   "table": "listen_delete_metadata",
+   "kind": "stored",
+   "name": "recording_msid",
+   "desc": "recording_msid of the listen to delete (UUID text)"
+  },
+  {
+   "id": "listen_delete_metadata.status",
+   "table": "listen_delete_metadata",
+   "kind": "stored",
+   "name": "status",
+   "desc": "`pending` until the hourly run, then `complete` (a listen was deleted, or the request already had listen_created) or `invalid` (no such listen)"
+  },
+  {
+   "id": "listen_delete_metadata.listen_created",
+   "table": "listen_delete_metadata",
+   "kind": "stored",
+   "name": "listen_created",
+   "desc": "created of the deleted listen; NULL until complete"
+  },
+  {
+   "id": "deleted_user_listen_history.id",
+   "table": "deleted_user_listen_history",
+   "kind": "stored",
+   "name": "id",
+   "desc": "identity row id"
+  },
+  {
+   "id": "deleted_user_listen_history.user_id",
+   "table": "deleted_user_listen_history",
+   "kind": "stored",
+   "name": "user_id",
+   "desc": "the user whose history was deleted"
+  },
+  {
+   "id": "deleted_user_listen_history.max_created",
+   "table": "deleted_user_listen_history",
+   "kind": "stored",
+   "name": "max_created",
+   "desc": "listens created up to this time were deleted"
+  },
+  {
+   "id": "playing_now.user_id",
+   "table": "playing_now",
+   "kind": "runtime",
+   "name": "user_id",
+   "desc": "its user; one row per user"
+  },
+  {
+   "id": "playing_now.user_name",
+   "table": "playing_now",
+   "kind": "runtime",
+   "name": "user_name",
+   "desc": "the user's musicbrainz_id at submission"
+  },
+  {
+   "id": "playing_now.track_metadata",
+   "table": "playing_now",
+   "kind": "runtime",
+   "name": "track_metadata",
+   "desc": "the submitted track_metadata as validated (additional_info flattened when read); may carry `listened_at` from the Last.fm-compatible API"
+  },
+  {
+   "id": "playing_now.expires_at",
+   "table": "playing_now",
+   "kind": "runtime",
+   "name": "expires_at",
+   "desc": "when the row disappears: submission time + `playing_now_ttl(listen, PLAYING_NOW_MAX_DURATION)`"
+  },
+  {
+   "id": "recording_feedback.id",
+   "table": "recording_feedback",
+   "kind": "stored",
+   "name": "id",
+   "desc": "serial row id"
+  },
+  {
+   "id": "recording_feedback.user_id",
+   "table": "recording_feedback",
+   "kind": "stored",
+   "name": "user_id",
+   "desc": "its user"
+  },
+  {
+   "id": "recording_feedback.recording_msid",
+   "table": "recording_feedback",
+   "kind": "stored",
+   "name": "recording_msid",
+   "desc": "MessyBrainz id (UUID text); NULL when given only by MBID"
+  },
+  {
+   "id": "recording_feedback.recording_mbid",
+   "table": "recording_feedback",
+   "kind": "stored",
+   "name": "recording_mbid",
+   "desc": "MusicBrainz recording id (UUID text); NULL when given only by MSID until the daily MSID updater fills it from the MBID mapping"
+  },
+  {
+   "id": "recording_feedback.score",
+   "table": "recording_feedback",
+   "kind": "stored",
+   "name": "score",
+   "desc": "1 love, -1 hate; a recording without a row reads as score 0"
+  },
+  {
+   "id": "recording_feedback.created",
+   "table": "recording_feedback",
+   "kind": "stored",
+   "name": "created",
+   "desc": "now at insert; for imported loved tracks, the time the track was loved on the other service; lists are newest first"
+  },
+  {
+   "id": "recommendation_feedback.id",
+   "table": "recommendation_feedback",
+   "kind": "stored",
+   "name": "id",
+   "desc": "serial row id"
+  },
+  {
+   "id": "recommendation_feedback.user_id",
+   "table": "recommendation_feedback",
+   "kind": "stored",
+   "name": "user_id",
+   "desc": "its user"
+  },
+  {
+   "id": "recommendation_feedback.recording_mbid",
+   "table": "recommendation_feedback",
+   "kind": "stored",
+   "name": "recording_mbid",
+   "desc": "MusicBrainz recording id (UUID text)"
+  },
+  {
+   "id": "recommendation_feedback.rating",
+   "table": "recommendation_feedback",
+   "kind": "stored",
+   "name": "rating",
+   "desc": "one of `like`, `love`, `dislike`, `hate`, `bad_recommendation`"
+  },
+  {
+   "id": "recommendation_feedback.created",
+   "table": "recommendation_feedback",
+   "kind": "stored",
+   "name": "created",
+   "desc": "when the rating was last set; lists are newest first"
+  },
+  {
+   "id": "pinned_recording.id",
+   "table": "pinned_recording",
+   "kind": "stored",
+   "name": "id",
+   "desc": "serial row id; also the event id of the pin in feeds, hides and thanks"
+  },
+  {
+   "id": "pinned_recording.user_id",
+   "table": "pinned_recording",
+   "kind": "stored",
+   "name": "user_id",
+   "desc": "its user"
+  },
+  {
+   "id": "pinned_recording.recording_msid",
+   "table": "pinned_recording",
+   "kind": "stored",
+   "name": "recording_msid",
+   "desc": "MessyBrainz id (UUID text); NULL when none"
+  },
+  {
+   "id": "pinned_recording.recording_mbid",
+   "table": "pinned_recording",
+   "kind": "stored",
+   "name": "recording_mbid",
+   "desc": "MusicBrainz id (UUID text); NULL when none; set by manual mapping and the daily MSID updater"
+  },
+  {
+   "id": "pinned_recording.blurb_content",
+   "table": "pinned_recording",
+   "kind": "stored",
+   "name": "blurb_content",
+   "desc": "the user's text; NULL when none"
+  },
+  {
+   "id": "pinned_recording.pinned_until",
+   "table": "pinned_recording",
+   "kind": "stored",
+   "name": "pinned_until",
+   "desc": "the pin is current while now ≤ pinned_until; given by the user or created + 7 days; set to now by unpinning or a new pin"
+  },
+  {
+   "id": "pinned_recording.created",
+   "table": "pinned_recording",
+   "kind": "stored",
+   "name": "created",
+   "desc": "when it was pinned (now); history and feeds are newest first"
+  },
+  {
+   "id": "user_relationship.user_0",
+   "table": "user_relationship",
+   "kind": "stored",
+   "name": "user_0",
+   "desc": "the follower"
+  },
+  {
+   "id": "user_relationship.user_1",
+   "table": "user_relationship",
+   "kind": "stored",
+   "name": "user_1",
+   "desc": "the followed user"
+  },
+  {
+   "id": "user_relationship.relationship_type",
+   "table": "user_relationship",
+   "kind": "stored",
+   "name": "relationship_type",
+   "desc": "always `follow`"
+  },
+  {
+   "id": "user_relationship.created",
+   "table": "user_relationship",
+   "kind": "stored",
+   "name": "created",
+   "desc": "when the follow was made; shown as a feed event"
+  },
+  {
+   "id": "user_timeline_event.id",
+   "table": "user_timeline_event",
+   "kind": "stored",
+   "name": "id",
+   "desc": "serial row id"
+  },
+  {
+   "id": "user_timeline_event.user_id",
+   "table": "user_timeline_event",
+   "kind": "stored",
+   "name": "user_id",
+   "desc": "the author (recommendation, review, personal recommendation, thanks) or the recipient (notification)"
+  },
+  {
+   "id": "user_timeline_event.event_type",
+   "table": "user_timeline_event",
+   "kind": "stored",
+   "name": "event_type",
+   "desc": "`recording_recommendation`, `notification`, `critiquebrainz_review`, `personal_recording_recommendation` or `thanks`"
+  },
+  {
+   "id": "user_timeline_event.metadata",
+   "table": "user_timeline_event",
+   "kind": "stored",
+   "name": "metadata",
+   "desc": "by type: recording_recommendation `{\"recording_msid\", \"recording_mbid\", \"track_metadata\": null}`; notification `{\"creator\", \"message\"}` (message is HTML shown as is); critiquebrainz_review `{\"entity_name\", \"review_id\", \"entity_id\"}`; personal_recording_recommendation `{\"recording_mbid\", …"
+  },
+  {
+   "id": "user_timeline_event.created",
+   "table": "user_timeline_event",
+   "kind": "stored",
+   "name": "created",
+   "desc": "when it was added; feeds are newest first"
+  },
+  {
+   "id": "hide_user_timeline_event.id",
+   "table": "hide_user_timeline_event",
+   "kind": "stored",
+   "name": "id",
+   "desc": "identity row id"
+  },
+  {
+   "id": "hide_user_timeline_event.user_id",
+   "table": "hide_user_timeline_event",
+   "kind": "stored",
+   "name": "user_id",
+   "desc": "the user who hid it"
+  },
+  {
+   "id": "hide_user_timeline_event.event_type",
+   "table": "hide_user_timeline_event",
+   "kind": "stored",
+   "name": "event_type",
+   "desc": "`recording_recommendation`, `notification`, `critiquebrainz_review`, `personal_recording_recommendation`, `thanks` or `recording_pin`"
+  },
+  {
+   "id": "hide_user_timeline_event.event_id",
+   "table": "hide_user_timeline_event",
+   "kind": "stored",
+   "name": "event_id",
+   "desc": "id of the listenbrainz.user_timeline_event row, or of the listenbrainz.pinned_recording row for `recording_pin`"
+  },
+  {
+   "id": "hide_user_timeline_event.created",
+   "table": "hide_user_timeline_event",
+   "kind": "stored",
+   "name": "created",
+   "desc": "when it was hidden; the feed takes the newest `count` rows and marks hidden every event whose id is among their event_id, whatever its type"
+  },
+  {
+   "id": "reported_users.id",
+   "table": "reported_users",
+   "kind": "stored",
+   "name": "id",
+   "desc": "serial row id"
+  },
+  {
+   "id": "reported_users.reporter_user_id",
+   "table": "reported_users",
+   "kind": "stored",
+   "name": "reporter_user_id",
+   "desc": "the reporting user"
+  },
+  {
+   "id": "reported_users.reported_user_id",
+   "table": "reported_users",
+   "kind": "stored",
+   "name": "reported_user_id",
+   "desc": "the reported user"
+  },
+  {
+   "id": "reported_users.reported_at",
+   "table": "reported_users",
+   "kind": "stored",
+   "name": "reported_at",
+   "desc": "now at insert"
+  },
+  {
+   "id": "reported_users.reason",
+   "table": "reported_users",
+   "kind": "stored",
+   "name": "reason",
+   "desc": "free text; NULL when none"
+  },
+  {
+   "id": "do_not_recommend.id",
+   "table": "do_not_recommend",
+   "kind": "stored",
+   "name": "id",
+   "desc": "identity row id"
+  },
+  {
+   "id": "do_not_recommend.user_id",
+   "table": "do_not_recommend",
+   "kind": "stored",
+   "name": "user_id",
+   "desc": "its user"
+  },
+  {
+   "id": "do_not_recommend.entity",
+   "table": "do_not_recommend",
+   "kind": "stored",
+   "name": "entity",
+   "desc": "`artist`, `release`, `release_group` or `recording`"
+  },
+  {
+   "id": "do_not_recommend.entity_mbid",
+   "table": "do_not_recommend",
+   "kind": "stored",
+   "name": "entity_mbid",
+   "desc": "the entity's MBID (UUID text)"
+  },
+  {
+   "id": "do_not_recommend.until",
+   "table": "do_not_recommend",
+   "kind": "stored",
+   "name": "until",
+   "desc": "from the given epoch seconds read as server-local time; NULL means forever; rows with until ≤ now are not listed and are deleted weekly"
+  },
+  {
+   "id": "do_not_recommend.created",
+   "table": "do_not_recommend",
+   "kind": "stored",
+   "name": "created",
+   "desc": "now at insert; lists are oldest first"
+  },
+  {
+   "id": "mbid_manual_mapping.id",
+   "table": "mbid_manual_mapping",
+   "kind": "stored",
+   "name": "id",
+   "desc": "identity row id"
+  },
+  {
+   "id": "mbid_manual_mapping.recording_msid",
+   "table": "mbid_manual_mapping",
+   "kind": "stored",
+   "name": "recording_msid",
+   "desc": "MessyBrainz id (UUID text)"
+  },
+  {
+   "id": "mbid_manual_mapping.recording_mbid",
+   "table": "mbid_manual_mapping",
+   "kind": "stored",
+   "name": "recording_mbid",
+   "desc": "MusicBrainz recording id (UUID text)"
+  },
+  {
+   "id": "mbid_manual_mapping.user_id",
+   "table": "mbid_manual_mapping",
+   "kind": "stored",
+   "name": "user_id",
+   "desc": "its user (no link to listenbrainz.user; rows outlive the account)"
+  },
+  {
+   "id": "mbid_manual_mapping.created",
+   "table": "mbid_manual_mapping",
+   "kind": "stored",
+   "name": "created",
+   "desc": "when the row was first added (kept on replace)"
+  },
+  {
+   "id": "playlist.id",
+   "table": "playlist",
+   "kind": "stored",
+   "name": "id",
+   "desc": "serial row id"
+  },
+  {
+   "id": "playlist.mbid",
+   "table": "playlist",
+   "kind": "stored",
+   "name": "mbid",
+   "desc": "public UUID (`gen_random_uuid()`), used in URLs as `https://listenbrainz.org/playlist/<mbid>`"
+  },
+  {
+   "id": "playlist.creator_id",
+   "table": "playlist",
+   "kind": "stored",
+   "name": "creator_id",
+   "desc": "the creating user (the caller, or user 23944 `listenbrainz` for Spark-made playlists)"
+  },
+  {
+   "id": "playlist.name",
+   "table": "playlist",
+   "kind": "stored",
+   "name": "name",
+   "desc": "the title; copies are named `Copy of <name>`"
+  },
+  {
+   "id": "playlist.description",
+   "table": "playlist",
+   "kind": "stored",
+   "name": "description",
+   "desc": "HTML annotation; NULL when none"
+  },
+  {
+   "id": "playlist.public",
+   "table": "playlist",
+   "kind": "stored",
+   "name": "public",
+   "desc": "1 when anyone may see it; else only the creator and collaborators"
+  },
+  {
+   "id": "playlist.created",
+   "table": "playlist",
+   "kind": "stored",
+   "name": "created",
+   "desc": "now at insert; lists are newest first"
+  },
+  {
+   "id": "playlist.last_updated",
+   "table": "playlist",
+   "kind": "stored",
+   "name": "last_updated",
+   "desc": "now at insert and at every edit or item change"
+  },
+  {
+   "id": "playlist.copied_from_id",
+   "table": "playlist",
+   "kind": "stored",
+   "name": "copied_from_id",
+   "desc": "id of the playlist it was copied from; NULL when not a copy; stays when the original is deleted (shown as `copied_from_deleted`)"
+  },
+  {
+   "id": "playlist.created_for_id",
+   "table": "playlist",
+   "kind": "stored",
+   "name": "created_for_id",
+   "desc": "the user a bot made it for; NULL otherwise"
+  },
+  {
+   "id": "playlist.additional_metadata",
+   "table": "playlist",
+   "kind": "stored",
+   "name": "additional_metadata",
+   "desc": "an object at creation; `{}` when none (a null or other empty value given is stored as `{}`); an edit by the creator, bot or not, stores any other given JSON value as is, object or not; bots put `algorithm_metadata.source_patch` (e.g. `daily-jams`, `weekly-jams`, `weekly-exploration`, …"
+  },
+  {
+   "id": "playlist_recording.id",
+   "table": "playlist_recording",
+   "kind": "stored",
+   "name": "id",
+   "desc": "serial row id"
+  },
+  {
+   "id": "playlist_recording.playlist_id",
+   "table": "playlist_recording",
+   "kind": "stored",
+   "name": "playlist_id",
+   "desc": "its playlist"
+  },
+  {
+   "id": "playlist_recording.position",
+   "table": "playlist_recording",
+   "kind": "stored",
+   "name": "position",
+   "desc": "0-based place in the playlist; items are listed by position. `position` is a reserved word in standard SQL (non-reserved in PostgreSQL)"
+  },
+  {
+   "id": "playlist_recording.mbid",
+   "table": "playlist_recording",
+   "kind": "stored",
+   "name": "mbid",
+   "desc": "MusicBrainz recording id (UUID text) taken from the track identifier `https://musicbrainz.org/recording/<mbid>`"
+  },
+  {
+   "id": "playlist_recording.added_by_id",
+   "table": "playlist_recording",
+   "kind": "stored",
+   "name": "added_by_id",
+   "desc": "the user who added it (shown as `deleted_lb_user` if absent)"
+  },
+  {
+   "id": "playlist_recording.created",
+   "table": "playlist_recording",
+   "kind": "stored",
+   "name": "created",
+   "desc": "when it was added (one time per call); shown as `added_at`"
+  },
+  {
+   "id": "playlist_collaborator.playlist_id",
+   "table": "playlist_collaborator",
+   "kind": "stored",
+   "name": "playlist_id",
+   "desc": "its playlist"
+  },
+  {
+   "id": "playlist_collaborator.collaborator_id",
+   "table": "playlist_collaborator",
+   "kind": "stored",
+   "name": "collaborator_id",
+   "desc": "the collaborating user, chosen by name (names compared ignoring case); collaborators are listed by name in alphabetical order"
+  },
+  {
+   "id": "external_service_oauth.id",
+   "table": "external_service_oauth",
+   "kind": "stored",
+   "name": "id",
+   "desc": "serial row id"
+  },
+  {
+   "id": "external_service_oauth.user_id",
+   "table": "external_service_oauth",
+   "kind": "stored",
+   "name": "user_id",
+   "desc": "its user"
+  },
+  {
+   "id": "external_service_oauth.external_user_id",
+   "table": "external_service_oauth",
+   "kind": "stored",
+   "name": "external_user_id",
+   "desc": "the Spotify user id (from `spotify_current_user_id`), or the Last.fm / Libre.fm user name the user typed; NULL for other services"
+  },
+  {
+   "id": "external_service_oauth.service",
+   "table": "external_service_oauth",
+   "kind": "stored",
+   "name": "service",
+   "desc": "`spotify`, `critiquebrainz`, `lastfm`, `librefm`, `soundcloud`, `apple`, `musicbrainz-prod`, `musicbrainz-beta` or `musicbrainz-test` (the type also allows `youtube` and `musicbrainz`, which no write produces)"
+  },
+  {
+   "id": "external_service_oauth.access_token",
+   "table": "external_service_oauth",
+   "kind": "stored",
+   "name": "access_token",
+   "desc": "the OAuth access token (Apple: the developer token from `apple_developer_token`); NULL for Last.fm / Libre.fm; sent to the user's browser for playback"
+  },
+  {
+   "id": "external_service_oauth.refresh_token",
+   "table": "external_service_oauth",
+   "kind": "stored",
+   "name": "refresh_token",
+   "desc": "the OAuth refresh token (Apple: the MusicKit user token); NULL when none; Apple Music counts as connected only when it is set"
+  },
+  {
+   "id": "external_service_oauth.token_expires",
+   "table": "external_service_oauth",
+   "kind": "stored",
+   "name": "token_expires",
+   "desc": "when access_token expires; NULL for Last.fm / Libre.fm; a token used within 5 minutes of it is refreshed first"
+  },
+  {
+   "id": "external_service_oauth.refresh_token_expires",
+   "table": "external_service_oauth",
+   "kind": "stored",
+   "name": "refresh_token_expires",
+   "desc": "Spotify: `spotify_refresh_token_expires(issue time)`; NULL otherwise"
+  },
+  {
+   "id": "external_service_oauth.refresh_token_expiry_last_notified",
+   "table": "external_service_oauth",
+   "kind": "stored",
+   "name": "refresh_token_expiry_last_notified",
+   "desc": "when the last refresh-token expiry mail was sent; NULL when none since the refresh token was issued"
+  },
+  {
+   "id": "external_service_oauth.last_updated",
+   "table": "external_service_oauth",
+   "kind": "stored",
+   "name": "last_updated",
+   "desc": "now at insert and at every token update"
+  },
+  {
+   "id": "external_service_oauth.scopes",
+   "table": "external_service_oauth",
+   "kind": "stored",
+   "name": "scopes",
+   "desc": "granted scopes; the Spotify permission shown (`import`, `listen`, `both`) is `spotify_permission_label(scopes)`"
+  },
+  {
+   "id": "listens_importer.id",
+   "table": "listens_importer",
+   "kind": "stored",
+   "name": "id",
+   "desc": "serial row id"
+  },
+  {
+   "id": "listens_importer.external_service_oauth_id",
+   "table": "listens_importer",
+   "kind": "stored",
+   "name": "external_service_oauth_id",
+   "desc": "its link in listenbrainz.external_service_oauth; NULL after `external_service_oauth.C4` or when added by `listens_importer.C2` / `C4`; only linked rows are polled"
+  },
+  {
+   "id": "listens_importer.user_id",
+   "table": "listens_importer",
+   "kind": "stored",
+   "name": "user_id",
+   "desc": "its user"
+  },
+  {
+   "id": "listens_importer.service",
+   "table": "listens_importer",
+   "kind": "stored",
+   "name": "service",
+   "desc": "a listenbrainz.external_service_oauth service value"
+  },
+  {
+   "id": "listens_importer.last_updated",
+   "table": "listens_importer",
+   "kind": "stored",
+   "name": "last_updated",
+   "desc": "when the importer last wrote this row; NULL after (re)connecting"
+  },
+  {
+   "id": "listens_importer.latest_listened_at",
+   "table": "listens_importer",
+   "kind": "stored",
+   "name": "latest_listened_at",
+   "desc": "listened_at of the newest imported listen; NULL when none, read as 0; Spotify asks for plays after it, Last.fm / Libre.fm for scrobbles from it + 1 s (NULL as 2002-10-01)"
+  },
+  {
+   "id": "listens_importer.status",
+   "table": "listens_importer",
+   "kind": "stored",
+   "name": "status",
+   "desc": "`{\"state\": \"Importing\" or \"Synced\" or \"Error\", \"count\": <listens imported so far>}`; NULL before the first run"
+  },
+  {
+   "id": "listens_importer.error",
+   "table": "listens_importer",
+   "kind": "stored",
+   "name": "error",
+   "desc": "`{\"retry\": <bool>, \"message\"?: <text>, \"reason\"?: <text>}`; NULL when none; rows with retry false are no longer polled until reconnected"
+  },
+  {
+   "id": "funkwhale_servers.id",
+   "table": "funkwhale_servers",
+   "kind": "stored",
+   "name": "id",
+   "desc": "identity row id"
+  },
+  {
+   "id": "funkwhale_servers.host_url",
+   "table": "funkwhale_servers",
+   "kind": "stored",
+   "name": "host_url",
+   "desc": "the host as `funkwhale_normalize_host_url` gives it (`scheme://netloc`)"
+  },
+  {
+   "id": "funkwhale_servers.client_id",
+   "table": "funkwhale_servers",
+   "kind": "stored",
+   "name": "client_id",
+   "desc": "OAuth client id from `funkwhale_register_app`"
+  },
+  {
+   "id": "funkwhale_servers.client_secret",
+   "table": "funkwhale_servers",
+   "kind": "stored",
+   "name": "client_secret",
+   "desc": "OAuth client secret from `funkwhale_register_app`"
+  },
+  {
+   "id": "funkwhale_servers.scopes",
+   "table": "funkwhale_servers",
+   "kind": "stored",
+   "name": "scopes",
+   "desc": "space-separated scopes asked at registration (`read`)"
+  },
+  {
+   "id": "funkwhale_servers.created",
+   "table": "funkwhale_servers",
+   "kind": "stored",
+   "name": "created",
+   "desc": "now at insert"
+  },
+  {
+   "id": "funkwhale_tokens.id",
+   "table": "funkwhale_tokens",
+   "kind": "stored",
+   "name": "id",
+   "desc": "identity row id; the user's lowest-id row is the one used for playback"
+  },
+  {
+   "id": "funkwhale_tokens.user_id",
+   "table": "funkwhale_tokens",
+   "kind": "stored",
+   "name": "user_id",
+   "desc": "its user"
+  },
+  {
+   "id": "funkwhale_tokens.funkwhale_server_id",
+   "table": "funkwhale_tokens",
+   "kind": "stored",
+   "name": "funkwhale_server_id",
+   "desc": "its host in listenbrainz.funkwhale_servers"
+  },
+  {
+   "id": "funkwhale_tokens.access_token",
+   "table": "funkwhale_tokens",
+   "kind": "stored",
+   "name": "access_token",
+   "desc": "OAuth access token"
+  },
+  {
+   "id": "funkwhale_tokens.refresh_token",
+   "table": "funkwhale_tokens",
+   "kind": "stored",
+   "name": "refresh_token",
+   "desc": "OAuth refresh token"
+  },
+  {
+   "id": "funkwhale_tokens.token_expiry",
+   "table": "funkwhale_tokens",
+   "kind": "stored",
+   "name": "token_expiry",
+   "desc": "when access_token expires; refreshed on use when `funkwhale_token_expired` holds (now ≥ expiry − 30 s)"
+  },
+  {
+   "id": "navidrome_servers.id",
+   "table": "navidrome_servers",
+   "kind": "stored",
+   "name": "id",
+   "desc": "identity row id"
+  },
+  {
+   "id": "navidrome_servers.host_url",
+   "table": "navidrome_servers",
+   "kind": "stored",
+   "name": "host_url",
+   "desc": "the URL the user typed with trailing `/` removed"
+  },
+  {
+   "id": "navidrome_servers.created",
+   "table": "navidrome_servers",
+   "kind": "stored",
+   "name": "created",
+   "desc": "now at insert"
+  },
+  {
+   "id": "navidrome_tokens.id",
+   "table": "navidrome_tokens",
+   "kind": "stored",
+   "name": "id",
+   "desc": "identity row id"
+  },
+  {
+   "id": "navidrome_tokens.user_id",
+   "table": "navidrome_tokens",
+   "kind": "stored",
+   "name": "user_id",
+   "desc": "its user"
+  },
+  {
+   "id": "navidrome_tokens.navidrome_server_id",
+   "table": "navidrome_tokens",
+   "kind": "stored",
+   "name": "navidrome_server_id",
+   "desc": "its host in listenbrainz.navidrome_servers"
+  },
+  {
+   "id": "navidrome_tokens.username",
+   "table": "navidrome_tokens",
+   "kind": "stored",
+   "name": "username",
+   "desc": "the Navidrome user name"
+  },
+  {
+   "id": "navidrome_tokens.encrypted_password",
+   "table": "navidrome_tokens",
+   "kind": "stored",
+   "name": "encrypted_password",
+   "desc": "the password encrypted with `navidrome_encrypt_password` (deployment key `NAVIDROME_ENCRYPTION_KEY`); each page load derives a Subsonic token and salt from it (`navidrome_subsonic_token`)"
+  },
+  {
+   "id": "navidrome_tokens.created",
+   "table": "navidrome_tokens",
+   "kind": "stored",
+   "name": "created",
+   "desc": "now at insert"
+  },
+  {
+   "id": "api_compat_token.id",
+   "table": "api_compat_token",
+   "kind": "stored",
+   "name": "id",
+   "desc": "serial row id"
+  },
+  {
+   "id": "api_compat_token.user_id",
+   "table": "api_compat_token",
+   "kind": "stored",
+   "name": "user_id",
+   "desc": "the user who approved it; NULL until approved"
+  },
+  {
+   "id": "api_compat_token.token",
+   "table": "api_compat_token",
+   "kind": "stored",
+   "name": "token",
+   "desc": "40 hex characters from `api_compat_new_token`"
+  },
+  {
+   "id": "api_compat_token.api_key",
+   "table": "api_compat_token",
+   "kind": "stored",
+   "name": "api_key",
+   "desc": "the client's api_key (any string)"
+  },
+  {
+   "id": "api_compat_token.ts",
+   "table": "api_compat_token",
+   "kind": "stored",
+   "name": "ts",
+   "desc": "when it was issued; it expires 60 minutes later"
+  },
+  {
+   "id": "api_compat_session.id",
+   "table": "api_compat_session",
+   "kind": "stored",
+   "name": "id",
+   "desc": "serial row id; returned as the key by `auth.getsessioninfo`"
+  },
+  {
+   "id": "api_compat_session.user_id",
+   "table": "api_compat_session",
+   "kind": "stored",
+   "name": "user_id",
+   "desc": "the session's user"
+  },
+  {
+   "id": "api_compat_session.sid",
+   "table": "api_compat_session",
+   "kind": "stored",
+   "name": "sid",
+   "desc": "the session key: 40 hex characters (`api_compat_new_session_key`) or 32 letters/digits for Audioscrobbler 1.2 (`audioscrobbler12_session_key`); sessions never expire"
+  },
+  {
+   "id": "api_compat_session.api_key",
+   "table": "api_compat_session",
+   "kind": "stored",
+   "name": "api_key",
+   "desc": "the token's api_key, or a random UUID for Audioscrobbler 1.2"
+  },
+  {
+   "id": "api_compat_session.ts",
+   "table": "api_compat_session",
+   "kind": "stored",
+   "name": "ts",
+   "desc": "when it was created"
+  },
+  {
+   "id": "background_tasks.id",
+   "table": "background_tasks",
+   "kind": "stored",
+   "name": "id",
+   "desc": "identity row id"
+  },
+  {
+   "id": "background_tasks.user_id",
+   "table": "background_tasks",
+   "kind": "stored",
+   "name": "user_id",
+   "desc": "its user"
+  },
+  {
+   "id": "background_tasks.task",
+   "table": "background_tasks",
+   "kind": "stored",
+   "name": "task",
+   "desc": "`delete_listens`, `delete_user`, `export_all_user_data` or `import_listens`"
+  },
+  {
+   "id": "background_tasks.created",
+   "table": "background_tasks",
+   "kind": "stored",
+   "name": "created",
+   "desc": "when it was queued; tasks run oldest first; deletions remove listens created up to it"
+  },
+  {
+   "id": "background_tasks.metadata",
+   "table": "background_tasks",
+   "kind": "stored",
+   "name": "metadata",
+   "desc": "`{\"export_id\": n, \"start_time\"?: s, \"end_time\"?: s}` for exports, `{\"import_id\": n}` for imports, NULL for deletions"
+  },
+  {
+   "id": "background_tasks.claimed_at",
+   "table": "background_tasks",
+   "kind": "stored",
+   "name": "claimed_at",
+   "desc": "when a worker took it; NULL while waiting; a claim older than 6 hours is taken again"
+  },
+  {
+   "id": "user_data_export.id",
+   "table": "user_data_export",
+   "kind": "stored",
+   "name": "id",
+   "desc": "identity row id"
+  },
+  {
+   "id": "user_data_export.user_id",
+   "table": "user_data_export",
+   "kind": "stored",
+   "name": "user_id",
+   "desc": "its user"
+  },
+  {
+   "id": "user_data_export.type",
+   "table": "user_data_export",
+   "kind": "stored",
+   "name": "type",
+   "desc": "always `export_all_user_data`"
+  },
+  {
+   "id": "user_data_export.status",
+   "table": "user_data_export",
+   "kind": "stored",
+   "name": "status",
+   "desc": "`waiting`, `in_progress`, `completed` or `failed`"
+  },
+  {
+   "id": "user_data_export.progress",
+   "table": "user_data_export",
+   "kind": "stored",
+   "name": "progress",
+   "desc": "a human-readable step, e.g. `Your data export will start soon.`, `Exporting listens for the period …`, `Export completed`, `Export failed, please try again.`"
+  },
+  {
+   "id": "user_data_export.filename",
+   "table": "user_data_export",
+   "kind": "stored",
+   "name": "filename",
+   "desc": "the listenbrainz.export_archive name `export_archive_name(musicbrainz_id, now)`; NULL until the export starts"
+  },
+  {
+   "id": "user_data_export.start_time",
+   "table": "user_data_export",
+   "kind": "stored",
+   "name": "start_time",
+   "desc": "inclusive lower bound on listened_at, epoch seconds; NULL for none"
+  },
+  {
+   "id": "user_data_export.end_time",
+   "table": "user_data_export",
+   "kind": "stored",
+   "name": "end_time",
+   "desc": "inclusive upper bound on listened_at, epoch seconds; NULL for none"
+  },
+  {
+   "id": "user_data_export.available_until",
+   "table": "user_data_export",
+   "kind": "stored",
+   "name": "available_until",
+   "desc": "completion time + 30 days, the completion time taken from the server's local clock; NULL until completed"
+  },
+  {
+   "id": "user_data_export.created",
+   "table": "user_data_export",
+   "kind": "stored",
+   "name": "created",
+   "desc": "now at insert; lists are newest first"
+  },
+  {
+   "id": "user_data_import.id",
+   "table": "user_data_import",
+   "kind": "stored",
+   "name": "id",
+   "desc": "identity row id"
+  },
+  {
+   "id": "user_data_import.user_id",
+   "table": "user_data_import",
+   "kind": "stored",
+   "name": "user_id",
+   "desc": "its user"
+  },
+  {
+   "id": "user_data_import.service",
+   "table": "user_data_import",
+   "kind": "stored",
+   "name": "service",
+   "desc": "`spotify`, `listenbrainz`, `librefm`, `maloja`, `panoscrobbler`, `audioscrobbler` or `spinitron` (the type also allows `applemusic`, which no write produces)"
+  },
+  {
+   "id": "user_data_import.metadata",
+   "table": "user_data_import",
+   "kind": "stored",
+   "name": "metadata",
+   "desc": "`{\"status\": \"waiting\" or \"in_progress\" or \"completed\" or \"failed\", \"progress\": <text>, \"filename\": <the uploaded name>, \"attempted_count\": n, \"success_count\": n, \"user_timezone\"?: <name>, \"detailed_message\"?: <text>}`; counts read as 0 when absent"
+  },
+  {
+   "id": "user_data_import.file_path",
+   "table": "user_data_import",
+   "kind": "stored",
+   "name": "file_path",
+   "desc": "the listenbrainz.import_upload name: `import_object_name(filename)`"
+  },
+  {
+   "id": "user_data_import.from_date",
+   "table": "user_data_import",
+   "kind": "stored",
+   "name": "from_date",
+   "desc": "only listens at or after it are imported; default the epoch"
+  },
+  {
+   "id": "user_data_import.to_date",
+   "table": "user_data_import",
+   "kind": "stored",
+   "name": "to_date",
+   "desc": "only listens at or before it are imported; default the request time"
+  },
+  {
+   "id": "user_data_import.created",
+   "table": "user_data_import",
+   "kind": "stored",
+   "name": "created",
+   "desc": "now at insert; lists are newest first"
+  },
+  {
+   "id": "export_archive.name",
+   "table": "export_archive",
+   "kind": "stored",
+   "name": "name",
+   "desc": "the object name, `listenbrainz_<musicbrainz_id>_<epoch seconds>.zip`"
+  },
+  {
+   "id": "export_archive.content",
+   "table": "export_archive",
+   "kind": "stored",
+   "name": "content",
+   "desc": "the zip archive from `build_export_archive`"
+  },
+  {
+   "id": "import_upload.name",
+   "table": "import_upload",
+   "kind": "stored",
+   "name": "name",
+   "desc": "the object name, a UUID v4, `-` and the secured upload file name"
+  },
+  {
+   "id": "import_upload.content",
+   "table": "import_upload",
+   "kind": "stored",
+   "name": "content",
+   "desc": "the uploaded file"
+  },
+  {
+   "id": "user_stats.user_id",
+   "table": "user_stats",
+   "kind": "stored",
+   "name": "user_id",
+   "desc": "its user"
+  },
+  {
+   "id": "user_stats.stats_type",
+   "table": "user_stats",
+   "kind": "stored",
+   "name": "stats_type",
+   "desc": "`artists`, `releases`, `release_groups`, `recordings`, `listening_activity`, `daily_activity`, `artist_map`, `era_activity`, `genre_activity` or `artist_evolution_activity`"
+  },
+  {
+   "id": "user_stats.stats_range",
+   "table": "user_stats",
+   "kind": "stored",
+   "name": "stats_range",
+   "desc": "`this_week`, `this_month`, `this_year`, `week`, `month`, `quarter`, `year`, `half_yearly` or `all_time`"
+  },
+  {
+   "id": "user_stats.from_ts",
+   "table": "user_stats",
+   "kind": "stored",
+   "name": "from_ts",
+   "desc": "start of the covered period, epoch seconds"
+  },
+  {
+   "id": "user_stats.to_ts",
+   "table": "user_stats",
+   "kind": "stored",
+   "name": "to_ts",
+   "desc": "end of the covered period, epoch seconds"
+  },
+  {
+   "id": "user_stats.count",
+   "table": "user_stats",
+   "kind": "stored",
+   "name": "count",
+   "desc": "total number of entities for entity stats; NULL otherwise"
+  },
+  {
+   "id": "user_stats.data",
+   "table": "user_stats",
+   "kind": "stored",
+   "name": "data",
+   "desc": "the statistic as Spark computed it"
+  },
+  {
+   "id": "user_stats.last_updated",
+   "table": "user_stats",
+   "kind": "stored",
+   "name": "last_updated",
+   "desc": "when it was stored, epoch seconds"
+  },
+  {
+   "id": "fresh_releases.user_id",
+   "table": "fresh_releases",
+   "kind": "stored",
+   "name": "user_id",
+   "desc": "its user"
+  },
+  {
+   "id": "fresh_releases.data",
+   "table": "fresh_releases",
+   "kind": "stored",
+   "name": "data",
+   "desc": "the releases document from Spark"
+  },
+  {
+   "id": "similar_user.user_id",
+   "table": "similar_user",
+   "kind": "stored",
+   "name": "user_id",
+   "desc": "its user"
+  },
+  {
+   "id": "similar_user.similar_users",
+   "table": "similar_user",
+   "kind": "stored",
+   "name": "similar_users",
+   "desc": "object from other user id (as text) to its similarity score; ordered by score when read; drives the \"similar users\" list, user search ranking and the similar-users listen feed"
+  },
+  {
+   "id": "similar_user.last_updated",
+   "table": "similar_user",
+   "kind": "stored",
+   "name": "last_updated",
+   "desc": "when the dataset was stored"
+  },
+  {
+   "id": "cf_recording.id",
+   "table": "cf_recording",
+   "kind": "stored",
+   "name": "id",
+   "desc": "serial row id"
+  },
+  {
+   "id": "cf_recording.user_id",
+   "table": "cf_recording",
+   "kind": "stored",
+   "name": "user_id",
+   "desc": "its user"
+  },
+  {
+   "id": "cf_recording.recording_mbid",
+   "table": "cf_recording",
+   "kind": "stored",
+   "name": "recording_mbid",
+   "desc": "the recommendations object from Spark (lists of recording MBIDs with scores)"
+  },
+  {
+   "id": "cf_recording.created",
+   "table": "cf_recording",
+   "kind": "stored",
+   "name": "created",
+   "desc": "when they were stored"
+  },
+  {
+   "id": "missing_musicbrainz_data.id",
+   "table": "missing_musicbrainz_data",
+   "kind": "stored",
+   "name": "id",
+   "desc": "serial row id"
+  },
+  {
+   "id": "missing_musicbrainz_data.user_id",
+   "table": "missing_musicbrainz_data",
+   "kind": "stored",
+   "name": "user_id",
+   "desc": "its user"
+  },
+  {
+   "id": "missing_musicbrainz_data.data",
+   "table": "missing_musicbrainz_data",
+   "kind": "stored",
+   "name": "data",
+   "desc": "`{\"missing_musicbrainz_data\": [{artist_name, listened_at, recording_msid, release_name, track_name}, …]}`; items whose recording_msid the user mapped manually are hidden when read"
+  },
+  {
+   "id": "missing_musicbrainz_data.source",
+   "table": "missing_musicbrainz_data",
+   "kind": "stored",
+   "name": "source",
+   "desc": "`cf` or `artist_map`; reads ask for `cf`"
+  },
+  {
+   "id": "missing_musicbrainz_data.created",
+   "table": "missing_musicbrainz_data",
+   "kind": "stored",
+   "name": "created",
+   "desc": "when it was stored"
+  },
+  {
+   "id": "year_in_music.year",
+   "table": "year_in_music",
+   "kind": "stored",
+   "name": "year",
+   "desc": "the report year; reports are read for 2002–2025, legacy reports for 2021–2024"
+  },
+  {
+   "id": "year_in_music.legacy",
+   "table": "year_in_music",
+   "kind": "stored",
+   "name": "legacy",
+   "desc": "1 for the earlier report kept for 2021–2024"
+  },
+  {
+   "id": "year_in_music.user_id",
+   "table": "year_in_music",
+   "kind": "stored",
+   "name": "user_id",
+   "desc": "its user"
+  },
+  {
+   "id": "year_in_music.data",
+   "table": "year_in_music",
+   "kind": "stored",
+   "name": "data",
+   "desc": "object with keys such as `day_of_week`, `listens_per_day`, `most_listened_year`, `top_artists`, `top_releases`, `top_recordings`, `top_release_groups`, `total_listen_count`, `similar_users` (by name), `top_genres`, `playlist-*`"
+  },
+  {
+   "id": "year_in_music_cover.id",
+   "table": "year_in_music_cover",
+   "kind": "stored",
+   "name": "id",
+   "desc": "identity row id"
+  },
+  {
+   "id": "year_in_music_cover.user_id",
+   "table": "year_in_music_cover",
+   "kind": "stored",
+   "name": "user_id",
+   "desc": "its user"
+  },
+  {
+   "id": "year_in_music_cover.year",
+   "table": "year_in_music_cover",
+   "kind": "stored",
+   "name": "year",
+   "desc": "the report year; listed newest first"
+  },
+  {
+   "id": "year_in_music_cover.caa_id",
+   "table": "year_in_music_cover",
+   "kind": "stored",
+   "name": "caa_id",
+   "desc": "Cover Art Archive image id; NULL when no top release group has cover art"
+  },
+  {
+   "id": "year_in_music_cover.caa_release_mbid",
+   "table": "year_in_music_cover",
+   "kind": "stored",
+   "name": "caa_release_mbid",
+   "desc": "release MBID of that image (UUID text); NULL likewise"
+  },
+  {
+   "id": "web_session.key",
+   "table": "web_session",
+   "kind": "runtime",
+   "name": "key",
+   "desc": "the session key (see Keys)"
+  },
+  {
+   "id": "web_session.value",
+   "table": "web_session",
+   "kind": "runtime",
+   "name": "value",
+   "desc": "the key's value"
+  },
+  {
+   "id": "web_session._user_id",
+   "table": "web_session",
+   "kind": "setting",
+   "name": "_user_id",
+   "desc": "the signed-in user; a value matching no login_id reads as signed out (values: text: a listenbrainz.user login_id; default none)"
+  },
+  {
+   "id": "web_session.next",
+   "table": "web_session",
+   "kind": "setting",
+   "name": "next",
+   "desc": "where the MetaBrainz sign-in callback redirects (values: text: a same-site URL or path; default none)"
+  },
+  {
+   "id": "web_session.musicbrainz",
+   "table": "web_session",
+   "kind": "setting",
+   "name": "musicbrainz",
+   "desc": "MetaBrainz sign-in state and code (values: json `{\"csrf\": <20 letters/digits>, \"code\"?: <text>}`; default none)"
+  },
+  {
+   "id": "web_session.music_service_oauth_state_*",
+   "table": "web_session",
+   "kind": "setting",
+   "name": "music_service_oauth_state_*",
+   "desc": "expected state of a settings-page authorization of that service (values: text: base64 of 32 random bytes; default none)"
+  },
+  {
+   "id": "web_session.state",
+   "table": "web_session",
+   "kind": "setting",
+   "name": "state",
+   "desc": "expected state of a Funkwhale authorization (values: text: base64 of 32 random bytes; default none)"
+  },
+  {
+   "id": "web_session.funkwhale_host_url",
+   "table": "web_session",
+   "kind": "setting",
+   "name": "funkwhale_host_url",
+   "desc": "the Funkwhale host being connected (values: text: a normalized host URL; default none)"
+  },
+  {
+   "id": "web_session.soundcloud_code_verifier",
+   "table": "web_session",
+   "kind": "setting",
+   "name": "soundcloud_code_verifier",
+   "desc": "PKCE verifier of the SoundCloud authorization in flight (values: text; default none)"
+  },
+  {
+   "id": "web_session.external_connect_confirm",
+   "table": "web_session",
+   "kind": "setting",
+   "name": "external_connect_confirm",
+   "desc": "the partner-app confirmation page this browser was shown (values: json `{\"ticket\", \"nonce\"}`; default none)"
+  },
+  {
+   "id": "web_session.external_connect_request",
+   "table": "web_session",
+   "kind": "setting",
+   "name": "external_connect_request",
+   "desc": "the partner-app authorization in flight; older than 30 minutes at callback reads as expired (values: json: a partner request (redirect_uri, service, permission, oauth_state, client_state, client_name, user_id, force, ticket, created_at); default none)"
+  },
+  {
+   "id": "connect_ticket.ticket",
+   "table": "connect_ticket",
+   "kind": "runtime",
+   "name": "ticket",
+   "desc": "32 random URL-safe bytes, base64"
+  },
+  {
+   "id": "connect_ticket.kind",
+   "table": "connect_ticket",
+   "kind": "runtime",
+   "name": "kind",
+   "desc": "`ticket` (can start an authorization) or `return` (only sends the browser back)"
+  },
+  {
+   "id": "connect_ticket.request",
+   "table": "connect_ticket",
+   "kind": "runtime",
+   "name": "request",
+   "desc": "the partner request (see listenbrainz.web_session `external_connect_request`); a `return` record has oauth_state \"\" and no user_id"
+  },
+  {
+   "id": "connect_ticket.result",
+   "table": "connect_ticket",
+   "kind": "runtime",
+   "name": "result",
+   "desc": "`{\"error\", \"error_description\"}` once the flow finished; NULL before"
+  },
+  {
+   "id": "connect_ticket.expires_at",
+   "table": "connect_ticket",
+   "kind": "runtime",
+   "name": "expires_at",
+   "desc": "creation + 10 minutes for `ticket`, + 40 minutes for `return`"
+  }
+ ]
+}

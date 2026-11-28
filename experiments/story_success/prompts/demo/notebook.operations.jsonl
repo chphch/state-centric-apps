@@ -1,0 +1,7 @@
+{"id": "N01", "interface": "notebook REST API", "name": "GET /api/folders/", "arguments": "none", "returns": "a JSON list of the user's folders, each {id, name}"}
+{"id": "N02", "interface": "notebook REST API", "name": "POST /api/folders/", "arguments": "name (string, required)", "returns": "the new folder {id, name}"}
+{"id": "N03", "interface": "notebook REST API", "name": "GET /api/notes/", "arguments": "folder (a folder id, optional query: only that folder's notes)", "returns": "a JSON list of the user's notes, each {id, folder, title, body, changed_at}, changed_at in UTC"}
+{"id": "N04", "interface": "notebook REST API", "name": "GET /api/notes/{id}/", "arguments": "none", "returns": "the note {id, folder, title, body, changed_at}"}
+{"id": "N05", "interface": "notebook REST API", "name": "POST /api/notes/", "arguments": "folder (a folder id, required), title (string, required), body (string, optional)", "returns": "the new note {id, folder, title, body, changed_at}"}
+{"id": "N06", "interface": "notebook REST API", "name": "PATCH /api/notes/{id}/", "arguments": "any of folder, title and body", "returns": "the changed note"}
+{"id": "N07", "interface": "notebook REST API", "name": "DELETE /api/notes/{id}/", "arguments": "none", "returns": "nothing (204)"}

@@ -1,0 +1,3888 @@
+{
+ "app": "tasksorg",
+ "stories": [
+  "4.9.8#1/1",
+  "4.9.8#1/2",
+  "4.9.8#1/3",
+  "4.9.8#1/4",
+  "4.9.8#2/1",
+  "4.9.8#2/2",
+  "4.9.8#2/3",
+  "4.9.8#2/4",
+  "4.9.8#2/5",
+  "4.9.8#3/1",
+  "4.9.8#3/2",
+  "4.9.8#3/3",
+  "4.9.8#3/4",
+  "4.9.8#3/5",
+  "4.9.8#4/1",
+  "4.9.8#4/2",
+  "4.9.8#4/3",
+  "4.9.8#4/4",
+  "4.9.8#4/5",
+  "4.9.8#5/1",
+  "4.9.8#5/2",
+  "4.9.8#5/3",
+  "4.9.8#5/4",
+  "4.9.8#5/5",
+  "6.3.1#1/1",
+  "6.3.1#1/3",
+  "6.3.1#1/4",
+  "6.3.1#1/5",
+  "6.3.1#2/1",
+  "6.3.1#2/2",
+  "6.3.1#2/3",
+  "6.3.1#2/5",
+  "11.2#2/1",
+  "11.2#2/2",
+  "11.2#2/3",
+  "11.2#2/4",
+  "11.2#3/1",
+  "11.2#3/2",
+  "11.2#3/3",
+  "11.2#3/4",
+  "11.2#3/5",
+  "11.2#4/1",
+  "11.2#4/2",
+  "11.2#4/3",
+  "11.2#4/4",
+  "11.2#4/5",
+  "11.2#5/1",
+  "11.2#5/2",
+  "11.2#5/3",
+  "11.2#5/4",
+  "11.2#5/5",
+  "13.4#1/1",
+  "13.4#1/2",
+  "13.4#1/3",
+  "13.4#1/4",
+  "13.4#1/5",
+  "13.4#2/1",
+  "13.4#2/2",
+  "13.4#2/3",
+  "13.4#2/4",
+  "13.4#2/5",
+  "13.4#3/1",
+  "13.4#3/2",
+  "13.4#3/3",
+  "13.4#3/4",
+  "13.4#3/5",
+  "13.4#4/1",
+  "13.4#4/2",
+  "13.4#4/3",
+  "13.4#4/4",
+  "13.4#4/5",
+  "15.13#1/2",
+  "15.13#1/3",
+  "15.13#1/4",
+  "15.13#2/1",
+  "15.13#2/2",
+  "15.13#2/3",
+  "15.13#2/4",
+  "15.13#2/5",
+  "15.13#3/2",
+  "15.13#3/3",
+  "15.13#3/4",
+  "15.13#3/5",
+  "15.13#4/2",
+  "15.13#4/3",
+  "15.13#4/4",
+  "15.13#4/5",
+  "15.13#5/1",
+  "15.13#5/2",
+  "15.13#5/3",
+  "15.13#5/5",
+  "15.13#6/1",
+  "15.13#6/2",
+  "15.13#6/3",
+  "15.13#6/4",
+  "15.13#6/5",
+  "15.13#7/2",
+  "15.13#8/1",
+  "15.13#8/2",
+  "15.13#8/3",
+  "15.13#8/4",
+  "15.13#8/5",
+  "15.13#9/1",
+  "15.13#9/2",
+  "15.13#9/3",
+  "15.13#9/4",
+  "15.13#10/1",
+  "15.13#10/2",
+  "15.13#10/3",
+  "15.13#10/4",
+  "15.13#10/5",
+  "15.13#11/1",
+  "15.13#11/2",
+  "15.13#11/3",
+  "15.13#11/4",
+  "15.13#11/5",
+  "15.13#12/1",
+  "15.13#12/2",
+  "15.13#12/3",
+  "15.13#12/4",
+  "15.13#12/5",
+  "15.13#13/1",
+  "15.13#13/2",
+  "15.13#13/3",
+  "15.13#13/4",
+  "15.13#13/5",
+  "15.13#14/1",
+  "15.13#14/2",
+  "15.13#14/3",
+  "15.13#14/4",
+  "15.13#15/1",
+  "15.13#15/2",
+  "15.13#15/3",
+  "15.13#15/4",
+  "15.13#16/2",
+  "15.13#16/3",
+  "15.13#16/4",
+  "15.13#16/5",
+  "15.13#17/1",
+  "15.13#17/2",
+  "15.13#17/3",
+  "15.13#17/4",
+  "15.13#17/5",
+  "15.13#18/1",
+  "15.13#18/2",
+  "15.13#18/3",
+  "15.13#18/4",
+  "15.13#19/1",
+  "15.13#19/2",
+  "15.13#19/3",
+  "15.13#19/4",
+  "15.13#19/5",
+  "15.13#20/1",
+  "15.13#20/2",
+  "15.13#20/3",
+  "15.13#20/4",
+  "15.13#20/5",
+  "15.13#21/1",
+  "15.13#21/2",
+  "15.13#21/3",
+  "15.13#21/4",
+  "15.13#21/5"
+ ],
+ "releases": [
+  {
+   "tag": "4.6.8",
+   "date": "2013-09-15",
+   "operations": 189,
+   "commit": "76c19e1b1b5441009ad1766e40b6cca712eac457"
+  }
+ ],
+ "support": {
+  "4.6.8": {
+   "4.9.8#1/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no DashClock extension or lock-screen display in the state, and no stored value for one. The home-screen widget is out of scope. No tool can put a task count on the lock screen, or keep one there.",
+    "check": "",
+    "rejudged": false
+   },
+   "4.9.8#1/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The home-screen widget and its per-widget settings are out of scope, and there is no DashClock state. No tool can show a task count on the home screen.",
+    "check": "",
+    "rejudged": false
+   },
+   "4.9.8#1/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No stored setting picks the list a lock-screen or home-screen count reads from. The documents have no DashClock or widget list choice.",
+    "check": "",
+    "rejudged": false
+   },
+   "4.9.8#1/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no lock-screen or home-screen widget state where a single matching task's title could be shown. The documents do not give that display.",
+    "check": "",
+    "rejudged": false
+   },
+   "4.9.8#2/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "SELECT from tasksorg.tasks where title or notes match the words (LIKE), reading _id, title and notes of the matching tasks."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "4.9.8#2/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Narrows by list or tag (tasksorg.metadata tags-tag rows: value2 = tagdata.remoteId, value3 = task remoteId; gtasks rows: value2 = list id). Narrows by parent task (gtasks value3 parent _id, or the tree in task_list_metadata.task_ids)."
+     },
+     {
+      "tool": "../library/ordering.py#parse_tree",
+      "for": "Reads the children of a parent task from the manual-order tree."
+     }
+    ],
+    "missing": "Tasks have no place or location in the state: no table or column links a task to a place, so tasks cannot be narrowed by place.",
+    "check": "",
+    "rejudged": false
+   },
+   "4.9.8#2/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "SELECT from tasksorg.tasks filtered by importance (0–3), completed (0 = open, > 0 = completed), deleted = 0, and dueDate for overdue."
+     },
+     {
+      "tool": "../library/dates.py#is_overdue",
+      "for": "Decides overdue from dueDate and now: with a time, before now; date-only, before the start of today."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false,
+    "paired": {
+     "control": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "SELECT from tasksorg.tasks filtered by `importance` (0–3) and by `completed` = 0 or > 0, with `deleted` = 0. Overdue is tested on `dueDate`: when `dueDate % 60000 > 0` the task has a time and is overdue if `dueDate` < now; otherwise it is overdue if `dueDate` < start of today."
+       },
+       {
+        "tool": "../library/dates.py#is_overdue",
+        "for": "Tests whether a returned task is overdue, or gives the cutoff logic (with has_due_time and start_of_day) for the overdue condition."
+       }
+      ],
+      "missing": ""
+     },
+     "state_only": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "SELECT from tasksorg.tasks for the user's tasks, filtered by importance (0–3), by completed (0 = open, >0 = completed, with deleted = 0), and to overdue ones by dueDate against now (with a time: before now; date-only: before the start of today)."
+       },
+       {
+        "tool": "../library/dates.py#is_overdue",
+        "for": "Called inside the SELECT to test whether each task's dueDate is overdue, following the has-time / date-only rule."
+       },
+       {
+        "tool": "../library/dates.py#start_of_day",
+        "for": "Gives the start of today, which the overdue test uses for date-only due dates."
+       }
+      ],
+      "missing": ""
+     },
+     "design_effect": false
+    }
+   },
+   "4.9.8#2/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "SELECT from tasksorg.tasks filtered by dueDate, hideUntil (start date), completed, created and modified ranges."
+     },
+     {
+      "tool": "../library/dates.py#start_of_day",
+      "for": "Computes the start of a date range, such as this week or recently."
+     },
+     {
+      "tool": "../library/dates.py#end_of_day",
+      "for": "Computes the end of a date range."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false,
+    "paired": {
+     "control": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "SELECT from tasksorg.tasks with range conditions on `dueDate` (due), `hideUntil` (start), `completed` (completion), `created` (creation) and `modified` (change), all in epoch ms."
+       },
+       {
+        "tool": "../library/dates.py#start_of_day / end_of_day",
+        "for": "Computes the epoch-ms bounds for ranges such as 'this week' or 'recently'."
+       }
+      ],
+      "missing": ""
+     },
+     "state_only": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "SELECT from tasksorg.tasks with ranges on dueDate (due), hideUntil (start), completed (completion), created (creation) and modified (change)."
+       },
+       {
+        "tool": "../library/dates.py#start_of_day",
+        "for": "Computes range bounds such as 'this week' or 'recently' inside the SQL."
+       },
+       {
+        "tool": "../library/dates.py#end_of_day",
+        "for": "Computes the closing bound of such ranges inside the SQL."
+       }
+      ],
+      "missing": ""
+     },
+     "design_effect": false
+    }
+   },
+   "4.9.8#2/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Sorts matching tasks with ORDER BY on any column, pages with LIMIT/OFFSET, or counts them with SELECT COUNT(*)."
+     },
+     {
+      "tool": "../library/filters.py#sort_key",
+      "for": "Sorts the way the app does (automatic, due date, importance, modified) when needed."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false,
+    "paired": {
+     "control": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "Runs the matching SELECT with ORDER BY (for example `importance`, `dueDate`, `UPPER(title)`, `modified`) and LIMIT/OFFSET to return one page at a time, or SELECT COUNT(*) to return only the number of matches."
+       },
+       {
+        "tool": "../library/filters.py#sort_key",
+        "for": "Optionally sorts results in the app's own orders, such as automatic or due date."
+       }
+      ],
+      "missing": ""
+     },
+     "state_only": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "SELECT on tasksorg.tasks with ORDER BY (title, dueDate, importance, modified, created …) and LIMIT/OFFSET to return a page, or SELECT COUNT(*) to return only how many match."
+       }
+      ],
+      "missing": ""
+     },
+     "design_effect": false
+    }
+   },
+   "4.9.8#3/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "SELECT title and notes from tasksorg.tasks for the known task, by _id or remoteId."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "4.9.8#3/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "SELECT importance (priority), dueDate (due date) and hideUntil (start/hide-until date) from tasksorg.tasks for the tasks pointed to, by _id or remoteId"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "4.9.8#3/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "SELECT completed, recurrence and repeatUntil from tasksorg.tasks for the given task"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "4.9.8#3/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "read the task's list/tag links: tasksorg.metadata rows with key 'tags-tag' and deleted = 0, joined to tasksorg.tagdata names, plus its Google Tasks list from the 'gtasks' metadata value2 and tasksorg.store"
+     }
+    ],
+    "missing": "There is no place or location data for tasks anywhere in the state, so the task's place cannot be read.",
+    "check": "",
+    "rejudged": false
+   },
+   "4.9.8#3/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "read the task's children from the manual-order trees in tasksorg.task_list_metadata.task_ids (by the task's remoteId), and Google Tasks children from 'gtasks' metadata rows whose value3 is the task's _id; then read those child tasks' rows in tasksorg.tasks"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "4.9.8#4/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "SELECT title from tasksorg.tasks"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "4.9.8#4/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "SELECT importance and dueDate from tasksorg.tasks"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "4.9.8#4/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "read each task's live 'tags-tag' rows in tasksorg.metadata (value = tag name, value2 = list uuid) and the names in tasksorg.tagdata"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "4.9.8#4/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "SELECT * from tasksorg.tasks, with the tasks' tasksorg.metadata rows"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "4.9.8#4/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "SELECT all rows of tasksorg.tasks directly, with no filter needed"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "4.9.8#5/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "SELECT name from tasksorg.tagdata where deleted = 0"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "4.9.8#5/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "tasksorg.tagdata has no color column for a tag (only name, picture, flags, description and similar), so there is no tag color to read.",
+    "check": "",
+    "rejudged": false
+   },
+   "4.9.8#5/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "tasksorg.tagdata stores no chosen icon. It has only `picture`, which is a stock picture or a photo taken or picked, not an icon picked from an icon set.",
+    "check": "",
+    "rejudged": false
+   },
+   "4.9.8#5/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads the user's live lists from tasksorg.tagdata (deleted = 0, isFolder <> 1, non-empty name), ordered by UPPER(name), one page at a time with LIMIT/OFFSET. Returns remoteId, name, picture and tagDescription."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "4.9.8#5/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads a single tasksorg.tagdata row selected by its remoteId (or by name), returning that tag's name, picture, description and other columns."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "6.3.1#1/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "../library/quickadd.py#parse_quick_add",
+      "for": "Parses the given title as quick add does: strips the markup and extracts list names, due date, repeat rule and importance."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "for": "Inserts the new row into tasksorg.tasks with the parsed title and values (tasks.C1 fills the defaults). Adds tags-tag rows in tasksorg.metadata, plus tasksorg.tagdata rows for list names that do not exist yet."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false,
+    "paired": {
+     "control": {
+      "supported": false,
+      "tools": [],
+      "missing": "Nothing in the state or tools sets up or stores a Tasker/Locale automation that adds a task whenever it runs. The Locale plug-in is out of scope, and no table holds such triggers, so the assistant can only insert a task now, not make one appear each time an automation runs."
+     },
+     "state_only": {
+      "supported": false,
+      "tools": [],
+      "missing": "No stored automation or trigger exists that the app runs to create a task when a Tasker/Locale automation fires. The Locale plug-in is out of scope, and scheduled_jobs has no job that creates tasks. The assistant can insert a single task now, but it cannot set up an automation that adds one each time it runs."
+     },
+     "design_effect": false
+    }
+   },
+   "6.3.1#1/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "../library/dates.py#picker_date",
+      "for": "Encodes the given due date and time as the dueDate value (moment at :01, or day at 12:00)."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "for": "Inserts the new task into tasksorg.tasks with that dueDate."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false,
+    "paired": {
+     "control": {
+      "supported": false,
+      "tools": [],
+      "missing": "No Tasker/Locale automation can be defined or stored through the tools (the Locale plug-in is out of scope), so the assistant cannot make an automation create a task with a given due date and time when it runs."
+     },
+     "state_only": {
+      "supported": false,
+      "tools": [],
+      "missing": "As with 6.3.1#1/1, no automation or trigger state lets an automation create a task with a due date when it runs. The Locale plug-in is out of scope, and no scheduled job creates tasks."
+     },
+     "design_effect": false
+    }
+   },
+   "6.3.1#1/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Inserts the new task into tasksorg.tasks with importance (0–3) and notes set to the given text."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "6.3.1#1/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Nothing in the state stores a location for a task or a default location, so the user's default location cannot be applied to the new task.",
+    "check": "",
+    "rejudged": false
+   },
+   "6.3.1#2/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Inserts the new task into tasksorg.tasks with title, notes and importance (0–3)."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "6.3.1#2/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "../library/dates.py#picker_date",
+      "for": "Encodes dueDate either as a moment with a time (at :01) or as an all-day date (at 12:00), and the start date as a hideUntil value."
+     },
+     {
+      "tool": "../library/dates.py#create_hide_until",
+      "for": "Computes hideUntil from a picked date or from a choice relative to the due date."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "for": "Inserts the new task into tasksorg.tasks with those dueDate and hideUntil values."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false,
+    "paired": {
+     "control": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "../library/dates.py#picker_date",
+        "for": "Computes `dueDate` either as a moment at :01 (with time) or as a day at 12:00 (all-day)."
+       },
+       {
+        "tool": "../library/dates.py#create_hide_until",
+        "for": "Computes `hideUntil` (the start date) from a chosen date or from a choice relative to the due date."
+       },
+       {
+        "tool": "../library/ids.py#new_uuid",
+        "for": "Generates the `remoteId` for the new task."
+       },
+       {
+        "tool": "apis.sql.execute",
+        "for": "INSERT into tasksorg.tasks with `title`, `dueDate` and `hideUntil` (the other columns take their defaults per tasks.C1)."
+       }
+      ],
+      "missing": ""
+     },
+     "state_only": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "INSERT into tasksorg.tasks with title, dueDate (a moment at :01 for a timed task, or a day at 12:00 for all-day) and hideUntil (the start date). C1 fills the defaults and schedules reminders."
+       },
+       {
+        "tool": "../library/dates.py#picker_date",
+        "for": "Encodes the due date as a timed moment or an all-day date inside the INSERT."
+       },
+       {
+        "tool": "../library/dates.py#create_hide_until",
+        "for": "Computes the hideUntil value from a picked start date or a choice relative to the due date."
+       }
+      ],
+      "missing": ""
+     },
+     "design_effect": false
+    }
+   },
+   "6.3.1#2/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "INSERT into tasksorg.tasks a row with title, notes, importance, dueDate (with or without a time), hideUntil, and recurrence as an RRULE, with ';FROM=COMPLETION' appended to repeat from completion or left off to repeat from the due date; then read the row back to check it"
+     },
+     {
+      "tool": "../library/repeats.py#format_rrule",
+      "for": "builds the RRULE text written to recurrence (rule_from_edit_screen with from_completion is an alternative)"
+     },
+     {
+      "tool": "../library/dates.py#create_due_date",
+      "for": "computes the dueDate encoding: day at 12:00, or a moment at :01"
+     },
+     {
+      "tool": "../library/ids.py#new_uuid",
+      "for": "remoteId of the new task"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false,
+    "paired": {
+     "control": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "../library/repeats.py#rule_from_edit_screen",
+        "for": "Builds the `recurrence` RRULE text, adding `;FROM=COMPLETION` when the task should repeat from completion."
+       },
+       {
+        "tool": "apis.sql.execute",
+        "for": "INSERT into tasksorg.tasks with `title`, `dueDate`, `recurrence` (and optionally `repeatUntil`)."
+       }
+      ],
+      "missing": ""
+     },
+     "state_only": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "INSERT into tasksorg.tasks with title, dueDate and recurrence: an RRULE, with ';FROM=COMPLETION' appended to repeat from completion, or without it to repeat from the due date."
+       },
+       {
+        "tool": "../library/repeats.py#rule_from_edit_screen",
+        "for": "Builds the RRULE text, including the from-completion flag, inside the INSERT."
+       }
+      ],
+      "missing": ""
+     },
+     "design_effect": false
+    }
+   },
+   "6.3.1#2/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents have no saved places and no location for a task, so a task cannot be added at a saved place. Adding a task already completed (completed > 0) is possible, but the place part of the story is not.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#2/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The tasks on the sync server or other devices cannot be read. The only remote library is Google Tasks, and its gtasks_token is hidden. Writes by other sync apps through the content providers are out of scope, so no tool lets a sync app add its tasks.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#2/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Edits made on the other device or sync server cannot be read through any tool. The remote calls need the hidden gtasks_token, and third-party sync-app writes through the content providers are out of scope.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#2/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Which tasks were deleted on the other device cannot be read from the sync server. There is no tool for a sync app and no readable token for remote access.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#2/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The remote task's recurrence, tags and reminders cannot be read from the sync server or other device. The Google Tasks body carries only the title, notes, due date and completion, and its token is hidden.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#3/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Lists (tasksorg.tagdata) have a name and a picture but no color or icon value.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#3/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No order of lists arranged by the user is stored. Lists are shown sorted by UPPER(name); only Google Tasks lists have a server position.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#3/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No account per list is stored and there is no way to have several accounts. Local lists have no account, and there is only one Google account (gtasks_user).",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#3/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No access level (read-only or writable) is stored for a list, so lists cannot be told apart or filtered by whether the user may change them.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#3/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads the user's lists a page at a time with LIMIT/OFFSET, or only the lists the user wants with a WHERE clause. These are the `tasksorg.tagdata` rows (live ones have `deleted` = 0, `isFolder` ≠ 1 and a non-empty name; `name`, `userId`, `memberCount`) ordered by `UPPER(name)`, and the Google Tasks lists in `tasksorg.store` with `type` = 'gtasks-list' (`item`, `value`, `value2`)."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#4/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads the current `name` of one list. That is the `tasksorg.tagdata` row with the list's `remoteId`, which a rename updates (tagdata.C2), or `value` of the matching `tasksorg.store` 'gtasks-list' row for a Google Tasks list."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#4/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Lists have no color in the state: neither `tasksorg.tagdata` nor the `tasksorg.store` 'gtasks-list' rows store a color. The only image is `tagdata.picture`, which is a stock or taken photo, not a chosen color and icon.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#4/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state stores no user-arranged order of lists. The lists menu is always ordered by `UPPER(name)`. The only order kept for Google Tasks lists is the server position (`store.value2`), which the user does not set in the app.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#4/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Lists have no access level or edit permission. `tasksorg.tagdata` has only an owner (`userId`) and `memberCount`. Read-only status exists only per task (`tasks.is_readonly`), not per list, so whether tasks in a list may be changed cannot be read.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#4/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Finds which account a list belongs to. A list that is a `tasksorg.store` 'gtasks-list' row belongs to the signed-in Google account (`gtasks_user` in `tasksorg.preferences`). A `tasksorg.tagdata` list is a local list that is not synced."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#5/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool can make tasks appear in an agenda app or widget next to calendar events. Other apps and widgets read tasks through content providers and widgets, which are outside the documented state and tools.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#5/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool lets an external agenda app query tasks by due date. Access for other apps (content providers) is out of scope; the SQL tool serves only the assistant.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#5/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool lets an external agenda app filter tasks by completion or other conditions. Content-provider access by other apps is out of scope.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#5/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool gives an external agenda app each task together with its list. Showing tasks in another app's agenda goes through content providers and widgets, which are out of scope.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#5/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state does not record which account a task comes from. The only sync service is Google Tasks, and it has a single signed-in account (the `gtasks_user` preference). A task's `gtasks` metadata row holds only a remote task id and a list id, with no account. Tasks from several accounts therefore cannot be told apart, and whole accounts cannot be shown or hidden.",
+    "check": "",
+    "rejudged": false
+   },
+   "13.4#1/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads each task's reminders: `tasksorg.tasks.notificationFlags` (remind at due date or while overdue, and the ring mode), `notifications` (the random-reminder period), `snoozeTime` and `dueDate`. Also reads the task's `alarm` rows in `tasksorg.metadata` (`value` = alarm time) and the scheduled firings in `tasksorg.reminder_alarms` (`type`, `fire_at`)."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "13.4#1/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads the task's `dueDate` from `tasksorg.tasks`. Inserts a `tasksorg.metadata` row with `key` = `alarm`, `value` = dueDate − N×60000, `value2` = \"1\" and `created` = now. Inserts the matching `tasksorg.reminder_alarms` row (`type` 4, `alarm` = the new metadata `_id`, `fire_at` = that time) so the reminder is scheduled, as metadata.C1 would."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "13.4#1/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Tasks have no start date in this release. The schema has only `dueDate` and `hideUntil`, which is a hide-until time and not a start date. So no reminder can be set relative to a task's start date.",
+    "check": "",
+    "rejudged": false
+   },
+   "13.4#1/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "A reminder cannot carry its own message: an `alarm` metadata row stores only a time, and the notification text is built by the app. There is also no per-reminder choice of sound, notification, email or no alert. No email alert exists at all; `notificationFlags` sets only the ring count, per task.",
+    "check": "",
+    "rejudged": false
+   },
+   "13.4#1/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Changes the timing by updating an `alarm` row's `value` in `tasksorg.metadata` and its `tasksorg.reminder_alarms` `fire_at`. Changes the alert by updating `tasksorg.tasks.notificationFlags` (due/overdue bits; ring once, five times or non-stop) or `notifications`. Removes a reminder by deleting the `alarm` metadata row and its `reminder_alarms` row, or by clearing the relevant flag bits."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "13.4#2/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads each task's live list links: `tasksorg.metadata` rows with `key` = `tags-tag` and `deleted` = 0 (`value` = the list name, `value2` = the list uuid, `value3` = the task's `remoteId`), joined to `tasksorg.tagdata` for the list names."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "13.4#2/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Finds a `tasksorg.tagdata` row whose `name` matches ignoring case, or inserts one with a new `remoteId`. Reads the task's `remoteId`. Then revives an existing `tags-tag` metadata row for that task and list (`deleted` = 0) or inserts a new one with `value` = name, `value2` = the list's `remoteId` and `value3` = the task's `remoteId`."
+     },
+     {
+      "tool": "../library/ids.py#new_uuid",
+      "for": "Gives the `remoteId` of a newly created list."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false,
+    "paired": {
+     "control": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "Reads the task's `remoteId` and the tasksorg.tagdata row whose `name` matches ignoring case, inserting a new tagdata row if there is none. Then inserts a tasksorg.metadata row with `key`='tags-tag', `task`=_id, `value`=the list name, `value2`=the list's remoteId, `value3`=the task's remoteId and `deleted`=0, or revives an existing removed link."
+       },
+       {
+        "tool": "../library/tags.py#create_link",
+        "for": "Computes the link row and the list row to write, following metadata.C3."
+       },
+       {
+        "tool": "../library/ids.py#new_uuid",
+        "for": "Generates the `remoteId` for a newly created list."
+       }
+      ],
+      "missing": ""
+     },
+     "state_only": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "Reads the task's remoteId and the tasksorg.tagdata row whose name matches the tag ignoring case, INSERTing a tagdata row when none exists. Then inserts, or revives, a tasksorg.metadata 'tags-tag' row with value = name, value2 = the list's remoteId, value3 = the task's remoteId and deleted = 0."
+       },
+       {
+        "tool": "../library/tags.py#create_link",
+        "for": "Computes the link row and the list spelling or creation the app would make."
+       }
+      ],
+      "missing": ""
+     },
+     "design_effect": false
+    }
+   },
+   "13.4#2/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads the task's existing live `tags-tag` rows. Finds or creates the extra list in `tasksorg.tagdata`. Inserts or revives one more `tags-tag` metadata row for the task and that list, keeping the existing links."
+     },
+     {
+      "tool": "../library/ids.py#new_uuid",
+      "for": "Gives the `remoteId` when the extra list must be created."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false,
+    "paired": {
+     "control": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "Reads the task's live `tags-tag` metadata rows and the target tasksorg.tagdata row, then inserts another live `tags-tag` link for the extra list, keeping the existing links."
+       },
+       {
+        "tool": "../library/tags.py#create_link",
+        "for": "Builds the additional link row, or the revival of a removed link, without duplicating a live link (metadata.R4)."
+       }
+      ],
+      "missing": ""
+     },
+     "state_only": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "Reads the task's existing live 'tags-tag' metadata rows and the matching tagdata row, creating it if needed. Then adds one more 'tags-tag' row for the new list without changing the existing links."
+       },
+       {
+        "tool": "../library/tags.py#create_link",
+        "for": "Computes the added link row for the extra tag."
+       }
+      ],
+      "missing": ""
+     },
+     "design_effect": false
+    }
+   },
+   "13.4#2/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Sets `deleted` = now on the task's live `tags-tag` row in `tasksorg.metadata` for that list (matched by `value3` = the task's `remoteId` and `value2` = the list's `remoteId`), as the app removes links."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "13.4#2/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "reads the task's live list links (tasksorg.metadata rows with key 'tags-tag', task = the task's _id, deleted = 0), using value (list name) and value2 (list remoteId), joined to tasksorg.tagdata for live lists, so tasks carrying a given tag can be found"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "13.4#3/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "reads the parent/child structure: tasksorg.task_list_metadata.task_ids (the manual-order tree of task remoteIds for My Tasks, Today and lists), and for Google Tasks lists the gtasks metadata rows (value3 = parent _id, value4 = indent, value5 = order)"
+     },
+     {
+      "tool": "../library/ordering.py#parse_tree",
+      "for": "turns the task_ids JSON into a tree so each task's parent and children can be listed"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false,
+    "paired": {
+     "control": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "Reads tasksorg.task_list_metadata.`task_ids` (the manual-order trees of task remoteIds), the tasksorg.metadata `gtasks` rows (`value3` = parent task _id, `value4` = indent) and tasksorg.tasks to map ids to titles."
+       },
+       {
+        "tool": "../library/ordering.py#parse_tree",
+        "for": "Parses the `task_ids` tree to derive the parent and child relations."
+       }
+      ],
+      "missing": ""
+     },
+     "state_only": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "Reads tasksorg.task_list_metadata.task_ids, the manual-order trees of task uuids, and the tasksorg.metadata 'gtasks' rows: value3 = parent task _id, value4 = indent. Joins them to tasks to show which tasks are children of which."
+       },
+       {
+        "tool": "../library/ordering.py#parse_tree",
+        "for": "Parses a task_ids tree to get the parent and child relations."
+       }
+      ],
+      "missing": ""
+     },
+     "design_effect": false
+    }
+   },
+   "13.4#3/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "reads the list's task_ids tree and task remoteIds, then updates tasksorg.task_list_metadata.task_ids with the new tree"
+     },
+     {
+      "tool": "../library/ordering.py#move_to",
+      "for": "moves the task right after the chosen parent (or after its last child)"
+     },
+     {
+      "tool": "../library/ordering.py#indent",
+      "for": "makes the task the last child of its previous sibling, the chosen parent"
+     },
+     {
+      "tool": "../library/ordering.py#is_valid_tree",
+      "for": "checks that the new tree keeps task_list_metadata.R3"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false,
+    "paired": {
+     "control": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "read the two tasks' remoteId from tasksorg.tasks and the list's order tree (task_ids) from tasksorg.task_list_metadata (filter 'all'/'today' or the list's tag_uuid); then update task_ids with the new tree. For a Google Tasks list, instead update the gtasks metadata row's value3 (parent), value4 (indent) and value5 (order)"
+       },
+       {
+        "tool": "../library/ordering.py",
+        "for": "parse_tree, move_to and indent (or gtasks_indent / gtasks_move_to) place the task as a child of the chosen parent; serialize_tree / is_valid_tree build a valid tree"
+       }
+      ],
+      "missing": ""
+     },
+     "state_only": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "reads tasksorg.tasks (_id, title, remoteId) to find the project task and the step task; reads and rewrites tasksorg.task_list_metadata.task_ids, the manual-order tree for My Tasks, Today or a list, so the step's uuid is nested under the project's uuid; or, in a Google Tasks list, rewrites the gtasks metadata rows (value3 parent, value4 indent, value5 order)"
+       },
+       {
+        "tool": "../library/ordering.py (parse_tree, move_to, indent, serialize_tree, is_valid_tree, gtasks_indent) via apis.sql.execute",
+        "for": "computes the new tree text, or the new gtasks rows, that put the task under its parent, and checks the tree is valid before it is written"
+       }
+      ],
+      "missing": ""
+     },
+     "design_effect": false
+    }
+   },
+   "13.4#3/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "reads tasksorg.task_list_metadata.task_ids, or the gtasks metadata rows (value3 parent, value4 indent, value5 order) for Google Tasks lists"
+     },
+     {
+      "tool": "../library/ordering.py#parse_tree",
+      "for": "finds the children of each parent node, which are the subtasks sharing that parent"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false,
+    "paired": {
+     "control": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "read task_ids from tasksorg.task_list_metadata (or the gtasks metadata rows' value3 parents), and the titles of those remoteIds from tasksorg.tasks"
+       },
+       {
+        "tool": "../library/ordering.py",
+        "for": "parse_tree gives each parent's children, which are the subtasks that share a parent"
+       }
+      ],
+      "missing": ""
+     },
+     "state_only": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "reads tasksorg.task_list_metadata.task_ids (and, in Google Tasks lists, the gtasks metadata rows' value3 parent and value4 indent), plus tasksorg.tasks titles and remoteIds, to list the children that share a parent"
+       },
+       {
+        "tool": "../library/ordering.py (parse_tree, ordered_ids) via apis.sql.execute",
+        "for": "parses the order tree to find the sibling subtasks under each parent"
+       }
+      ],
+      "missing": ""
+     },
+     "design_effect": false
+    }
+   },
+   "13.4#3/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "reads the list's task_ids tree and writes back the updated task_ids"
+     },
+     {
+      "tool": "../library/ordering.py#move_to",
+      "for": "moves the task with its children before the sibling's next node (or to the end), so it sits under the same parent"
+     },
+     {
+      "tool": "../library/ordering.py#move_to_parent_of",
+      "for": "puts the task at the parent level of the other task"
+     },
+     {
+      "tool": "../library/ordering.py#is_valid_tree",
+      "for": "validates the resulting tree"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false,
+    "paired": {
+     "control": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "read and then update task_ids in tasksorg.task_list_metadata (or the gtasks rows' value3/value4/value5) so the task is placed beside the other task"
+       },
+       {
+        "tool": "../library/ordering.py",
+        "for": "move_to puts the task before or next to its sibling under the same parent; serialize_tree writes the result"
+       }
+      ],
+      "missing": ""
+     },
+     "state_only": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "reads the task uuids from tasksorg.tasks and the tree from tasksorg.task_list_metadata.task_ids, then writes the rewritten tree (or the gtasks metadata parent, indent and order) so the task sits beside the other task under the same parent"
+       },
+       {
+        "tool": "../library/ordering.py (move_to, serialize_tree, is_valid_tree, gtasks_move_to) via apis.sql.execute",
+        "for": "computes the tree that moves the task next to its sibling"
+       }
+      ],
+      "missing": ""
+     },
+     "design_effect": false
+    }
+   },
+   "13.4#3/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "reads the task_ids tree and the remoteIds of the parent and the existing tasks, then writes the updated tasksorg.task_list_metadata.task_ids"
+     },
+     {
+      "tool": "../library/ordering.py#move_to",
+      "for": "moves each existing task right after the new parent"
+     },
+     {
+      "tool": "../library/ordering.py#indent",
+      "for": "indents each moved task under the parent"
+     },
+     {
+      "tool": "../library/ordering.py#is_valid_tree",
+      "for": "checks the tree stays valid"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false,
+    "paired": {
+     "control": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "read the existing tasks' remoteIds and the order tree, then update task_ids (or the gtasks rows' parent and indent) so the chosen tasks sit under the parent task"
+       },
+       {
+        "tool": "../library/ordering.py",
+        "for": "move_to and indent (or gtasks_move_to / gtasks_indent) make each existing task a child of the parent"
+       }
+      ],
+      "missing": ""
+     },
+     "state_only": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "reads the remoteIds of the parent task and the existing tasks from tasksorg.tasks; reads and writes tasksorg.task_list_metadata.task_ids (or the gtasks metadata value3, value4 and value5) so the existing tasks become children of the chosen task"
+       },
+       {
+        "tool": "../library/ordering.py (parse_tree, move_to, indent, serialize_tree) via apis.sql.execute",
+        "for": "builds the new tree with the existing tasks nested under the parent"
+       }
+      ],
+      "missing": ""
+     },
+     "design_effect": false
+    }
+   },
+   "13.4#4/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state has no column or metadata key for storing arbitrary extra task details from other apps. The tasks columns are fixed, and the metadata keys are only alarm, tags-tag, gtasks, a read-only note key and legacy keys that nothing reads.",
+    "check": "",
+    "rejudged": false
+   },
+   "13.4#4/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No stored field holds extra details from another app, so there is nothing such an app could read back.",
+    "check": "",
+    "rejudged": false
+   },
+   "13.4#4/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No stored field holds another app's extra task details, so they cannot be kept across edits.",
+    "check": "",
+    "rejudged": false
+   },
+   "13.4#4/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Sync (Google Tasks, tasks.C16) carries only title, notes, due date and completion. No field stores unknown extra properties from the server for the round trip.",
+    "check": "",
+    "rejudged": false
+   },
+   "13.4#4/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "reads the task's tasksorg.metadata rows by task and key, such as the note rows other apps stored, then updates their value columns or deletes the rows"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#1/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "../library/ids.py#new_uuid",
+      "for": "makes a remoteId for each new task"
+     },
+     {
+      "tool": "apis.sql.execute",
+      "for": "inserts the many rows into tasksorg.tasks with title, notes and the other columns"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false,
+    "paired": {
+     "control": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "read the default settings from tasksorg.preferences; insert many rows into tasksorg.tasks with title and notes plus the default columns (created, modified, importance, dueDate, hideUntil, notificationFlags, notifications, remoteId)"
+       },
+       {
+        "tool": "../library/ids.py",
+        "for": "new_uuid gives each new task's remoteId"
+       },
+       {
+        "tool": "../library/dates.py",
+        "for": "create_due_date and create_hide_until compute the default dates"
+       }
+      ],
+      "missing": ""
+     },
+     "state_only": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "inserts many rows into tasksorg.tasks (title, notes and the other columns; C1 fills the defaults and remoteId) in one statement or a loop"
+       },
+       {
+        "tool": "../library/quickadd.py (parse_quick_add) via apis.sql.execute",
+        "for": "optionally parses each line of the meeting notes into a title, due date, priority, repeat rule and list names"
+       }
+      ],
+      "missing": ""
+     },
+     "design_effect": false
+    }
+   },
+   "15.13#1/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "../library/dates.py#picker_date",
+      "for": "encodes the due date and the start (hide-until) date"
+     },
+     {
+      "tool": "../library/repeats.py#format_rrule",
+      "for": "builds the recurrence RRULE text"
+     },
+     {
+      "tool": "apis.sql.execute",
+      "for": "inserts the task with importance, dueDate, hideUntil and recurrence"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false,
+    "paired": {
+     "control": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "insert the task with importance (priority), hideUntil (start date), dueDate and recurrence (RRULE); optionally insert its next reminder into tasksorg.reminder_alarms"
+       },
+       {
+        "tool": "../library/dates.py",
+        "for": "picker_date and create_hide_until encode the due and start dates"
+       },
+       {
+        "tool": "../library/repeats.py",
+        "for": "rule_from_edit_screen / format_rrule build the repeat rule text"
+       },
+       {
+        "tool": "../library/reminders.py",
+        "for": "next_reminder computes the reminder row"
+       }
+      ],
+      "missing": ""
+     },
+     "state_only": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "inserts the task into tasksorg.tasks with importance (the priority), hideUntil (the start date), dueDate and recurrence (an RRULE)"
+       },
+       {
+        "tool": "../library/dates.py (create_due_date, picker_date, create_hide_until) and ../library/repeats.py (format_rrule, rule_from_edit_screen) via apis.sql.execute",
+        "for": "computes the dueDate and hideUntil encodings and the RRULE text"
+       }
+      ],
+      "missing": ""
+     },
+     "design_effect": false
+    }
+   },
+   "15.13#1/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "reads tasksorg.tagdata lists and task_list_metadata or gtasks rows; inserts the task, its tags-tag metadata links (value2 = list remoteId, value3 = task remoteId) and gtasks rows, and writes the updated task_ids tree"
+     },
+     {
+      "tool": "../library/ordering.py#move_to",
+      "for": "places the new task's uuid under the parent in the manual-order tree (with indent as needed)"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false,
+    "paired": {
+     "control": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "insert the task; read tasksorg.tagdata (inserting a list when its name is missing); insert tags-tag rows into tasksorg.metadata (value = name, value2 = list remoteId, value3 = task remoteId) for the list and its tags, or a gtasks row for a Google Tasks list; update task_ids in tasksorg.task_list_metadata to put the task under its parent"
+       },
+       {
+        "tool": "../library/tags.py",
+        "for": "find_list and create_link build the list links"
+       },
+       {
+        "tool": "../library/ordering.py",
+        "for": "on_create, move_to and indent place the task under its parent in the order tree"
+       },
+       {
+        "tool": "../library/ids.py",
+        "for": "new_uuid gives the task's remoteId and a new list's remoteId"
+       }
+      ],
+      "missing": ""
+     },
+     "state_only": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "inserts the task into tasksorg.tasks; reads the lists from tasksorg.tagdata and inserts tags-tag rows into tasksorg.metadata (value = the list name, value2 = the list's remoteId, value3 = the task's remoteId), creating any missing tagdata row; or adds a gtasks metadata row for a Google Tasks list; writes tasksorg.task_list_metadata.task_ids to place the task under its parent"
+       },
+       {
+        "tool": "../library/tags.py (create_link, find_list) and ../library/ordering.py (on_create, indent, move_to) via apis.sql.execute",
+        "for": "computes the list-link rows and the tree that puts the new task under its parent"
+       }
+      ],
+      "missing": ""
+     },
+     "design_effect": false
+    }
+   },
+   "15.13#2/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "finds the task and updates its title and notes in tasksorg.tasks"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#2/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "reads the chosen tasks' dueDate and hideUntil and updates them on all of those rows"
+     },
+     {
+      "tool": "../library/dates.py#picker_date",
+      "for": "computes the new date encodings"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false,
+    "paired": {
+     "control": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "select the tasks, then update hideUntil and dueDate on each, with modified = now and details = NULL; set snoozeTime = 0 and replace their rows in tasksorg.reminder_alarms"
+       },
+       {
+        "tool": "../library/dates.py",
+        "for": "compute the shifted due and start dates (picker_date, create_hide_until)"
+       },
+       {
+        "tool": "../library/reminders.py",
+        "for": "next_reminder recomputes each task's reminder"
+       }
+      ],
+      "missing": ""
+     },
+     "state_only": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "reads dueDate and hideUntil of the chosen tasks in tasksorg.tasks and updates both columns in one UPDATE (C3 reschedules the reminders)"
+       },
+       {
+        "tool": "../library/dates.py (picker_date, create_hide_until) via apis.sql.execute",
+        "for": "computes the shifted date encodings"
+       }
+      ],
+      "missing": ""
+     },
+     "design_effect": false
+    }
+   },
+   "15.13#2/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "../library/repeats.py#format_rrule",
+      "for": "builds the new recurrence text"
+     },
+     {
+      "tool": "apis.sql.execute",
+      "for": "updates importance and recurrence of the task"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false,
+    "paired": {
+     "control": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "update importance and/or recurrence (and repeatUntil) of the task in tasksorg.tasks, with modified = now and details = NULL"
+       },
+       {
+        "tool": "../library/repeats.py",
+        "for": "rule_from_edit_screen / format_rrule build a valid RRULE"
+       }
+      ],
+      "missing": ""
+     },
+     "state_only": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "updates importance (0-3) and recurrence (an RRULE, or \"\" for no repeat) of the task in tasksorg.tasks"
+       },
+       {
+        "tool": "../library/repeats.py (format_rrule, rule_from_edit_screen) via apis.sql.execute",
+        "for": "builds a valid RRULE text"
+       }
+      ],
+      "missing": ""
+     },
+     "design_effect": false
+    }
+   },
+   "15.13#2/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "reads and writes the task's tags-tag metadata links (sets deleted on the old link, adds or revives the new one), gtasks rows, and task_list_metadata.task_ids"
+     },
+     {
+      "tool": "../library/ordering.py#move_to",
+      "for": "computes the new tree with the task under its new parent (with indent)"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false,
+    "paired": {
+     "control": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "update the task's tags-tag rows in tasksorg.metadata (set deleted = now on the old list link, add or revive a link to the new list; or update the gtasks row's value2 list); update task_ids in tasksorg.task_list_metadata (or the gtasks rows' value3 parent) to change its parent"
+       },
+       {
+        "tool": "../library/tags.py",
+        "for": "synchronize_tags computes the link changes"
+       },
+       {
+        "tool": "../library/ordering.py",
+        "for": "move_to, indent and move_to_parent_of rewrite the tree under the new parent"
+       }
+      ],
+      "missing": ""
+     },
+     "state_only": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "sets deleted = now on the task's old tags-tag rows in tasksorg.metadata and adds or revives the link to the new list (value, value2 = the tagdata remoteId, value3 = the task's remoteId); rewrites tasksorg.task_list_metadata.task_ids (or the gtasks metadata parent and indent) to place the task under its new parent"
+       },
+       {
+        "tool": "../library/tags.py (synchronize_tags, create_link) and ../library/ordering.py (move_to, indent) via apis.sql.execute",
+        "for": "computes the link changes and the new tree"
+       }
+      ],
+      "missing": ""
+     },
+     "design_effect": false
+    }
+   },
+   "15.13#2/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state has no place or location for a task, so there is no place to read or change.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#3/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "finds the completed task and sets completed = 0 in tasksorg.tasks; also reads tasksorg.chained_completions to reopen recorded children"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#3/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "SELECT from tasksorg.tasks to find the tasks to finish (by _id, title or list link in tasksorg.metadata)"
+     },
+     {
+      "tool": "apis.sql.execute",
+      "for": "one UPDATE on tasksorg.tasks setting completed = now, modified = now and details = NULL on all of them together"
+     },
+     {
+      "tool": "apis.sql.execute",
+      "for": "DELETE their rows from tasksorg.reminder_alarms and tasksorg.notifications, as tasks.C4 does when a task is completed"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#3/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "read the order tree in tasksorg.task_list_metadata.task_ids, or the gtasks rows in tasksorg.metadata (value3 = parent _id, value4 = indent), to find the task's subtasks"
+     },
+     {
+      "tool": "../library/ordering.py#parse_tree",
+      "for": "parse the manual-order tree to collect the descendants' remoteIds"
+     },
+     {
+      "tool": "apis.sql.execute",
+      "for": "UPDATE tasksorg.tasks setting completed = now on the task and every descendant; DELETE their tasksorg.reminder_alarms and tasksorg.notifications rows"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false,
+    "paired": {
+     "control": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "Read the task, its remoteId and _id, and the order trees in tasksorg.task_list_metadata.task_ids or the task's gtasks rows in tasksorg.metadata (parent value3, indent value4). Then UPDATE tasksorg.tasks to set completed = now on the task and on each descendant, and INSERT the parent/child pairs into tasksorg.chained_completions."
+       },
+       {
+        "tool": "../library/ordering.py#parse_tree / ordered_ids",
+        "for": "Parse the manual-order tree and work out the task's descendant uuids (or use gtasks_parent_and_sibling for Google Tasks lists)."
+       }
+      ],
+      "missing": ""
+     },
+     "state_only": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "Read the task's descendants. In manual order these are the uuids under the task in tasksorg.task_list_metadata.task_ids; in a Google Tasks list they are the tasksorg.metadata gtasks rows whose value3 names the task as parent, followed down through each level. Then set completed = now on the task and on every open descendant in tasksorg.tasks (tasks.C4, C3)."
+       },
+       {
+        "tool": "../library/ordering.py#ordered_ids / parse_tree (called inside a statement)",
+        "for": "Parse the order tree to find the task's subtree."
+       }
+      ],
+      "missing": ""
+     },
+     "design_effect": false
+    }
+   },
+   "15.13#3/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "read the task's recurrence, repeatUntil, dueDate, hideUntil and its alarm rows in tasksorg.metadata"
+     },
+     {
+      "tool": "../library/repeats.py#reschedule_on_complete",
+      "for": "compute the next due date (or none, or past repeatUntil) and the shifted hideUntil, as tasks.C5 does"
+     },
+     {
+      "tool": "../library/repeats.py#shift_alarms",
+      "for": "compute the moved alarm times"
+     },
+     {
+      "tool": "apis.sql.execute",
+      "for": "UPDATE tasksorg.tasks with the new dueDate and hideUntil, completed = 0 and modified = now (or completed = now when the repeat ends); rewrite the alarm metadata rows with the moved times"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false,
+    "paired": {
+     "control": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "Read the task's recurrence, repeatUntil, dueDate and hideUntil, and its alarm rows in tasksorg.metadata. Then UPDATE tasksorg.tasks to the next dueDate with completed = 0, the shifted hideUntil, and modified = now with details = NULL. Also replace the alarm rows with their shifted times."
+       },
+       {
+        "tool": "../library/repeats.py#reschedule_on_complete / compute_next_due_date / shift_alarms",
+        "for": "Compute the next due date and hide-until, whether the repeat has ended (in which case the task stays completed), and the moved alarm times."
+       }
+      ],
+      "missing": ""
+     },
+     "state_only": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "Read the task's recurrence, repeatUntil, dueDate, hideUntil and alarm metadata rows. Then update tasksorg.tasks: completed stays 0, dueDate = the next due date, and hideUntil moves by the same amount. Move the alarm rows by the same amount (tasks.C5, metadata.C2). If there is no next date, or it is at or after repeatUntil, set completed = now instead."
+       },
+       {
+        "tool": "../library/repeats.py#reschedule_on_complete / compute_next_due_date / shift_alarms (called inside a statement)",
+        "for": "Compute the next due date and the shifted alarm times."
+       },
+       {
+        "tool": "../library/gcal.py#reschedule_event (via a row holding its arguments)",
+        "for": "Create the calendar event for the new date and write the new calendarUri, when calendarUri was set."
+       }
+      ],
+      "missing": ""
+     },
+     "design_effect": false
+    }
+   },
+   "15.13#4/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "SELECT the tasks to delete from tasksorg.tasks"
+     },
+     {
+      "tool": "apis.sql.execute",
+      "for": "one UPDATE setting deleted = now and modified = now on all of them (moving them to trash, as tasks.C7 does)"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#4/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "read the order tree in tasksorg.task_list_metadata.task_ids, or the gtasks parent/indent rows in tasksorg.metadata, to find the task's subtasks"
+     },
+     {
+      "tool": "../library/ordering.py#parse_tree",
+      "for": "collect the descendants' remoteIds from the tree"
+     },
+     {
+      "tool": "apis.sql.execute",
+      "for": "UPDATE tasksorg.tasks setting deleted = now on the task and all its descendants"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false,
+    "paired": {
+     "control": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "Read the order tree in tasksorg.task_list_metadata (or the gtasks parent rows in tasksorg.metadata) to find the task's subtasks. Then UPDATE tasksorg.tasks to set deleted = now and modified = now on the task and every descendant, and rewrite task_ids without them."
+       },
+       {
+        "tool": "../library/ordering.py#parse_tree / ordered_ids / on_delete / serialize_tree",
+        "for": "Find the descendants and write the tree back without the deleted subtree."
+       }
+      ],
+      "missing": ""
+     },
+     "state_only": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "Read the task's subtasks from the tasksorg.task_list_metadata tree or from the gtasks metadata parent/indent rows. Then set deleted = now on the task and each descendant in tasksorg.tasks (tasks.C7)."
+       },
+       {
+        "tool": "../library/ordering.py#on_delete / ordered_ids (called inside a statement)",
+        "for": "Find the subtree and rewrite the order tree without the deleted tasks."
+       },
+       {
+        "tool": "../library/gcal.py#delete_event (via a row holding its arguments)",
+        "for": "Delete the calendar events of the deleted tasks that have a calendarUri."
+       }
+      ],
+      "missing": ""
+     },
+     "design_effect": false
+    }
+   },
+   "15.13#4/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "SELECT the tasks the automation added (by title, notes, created or list link)"
+     },
+     {
+      "tool": "apis.sql.execute",
+      "for": "UPDATE tasksorg.tasks setting deleted = now on those tasks"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#4/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "SELECT tasks with the same title (UPPER(title)) to find the newest duplicate by created"
+     },
+     {
+      "tool": "apis.sql.execute",
+      "for": "UPDATE that row setting deleted = now, or DELETE it together with its tasksorg.metadata rows"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#5/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "SELECT _id, title, dueDate FROM tasksorg.tasks WHERE title LIKE '%word%' (case-insensitive)"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#5/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "add completed = 0 AND deleted = 0 to the title lookup in tasksorg.tasks so only open tasks are returned"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#5/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "SELECT open tasks (completed = 0, deleted = 0, hideUntil < now, userId = '0') from tasksorg.tasks"
+     },
+     {
+      "tool": "../library/filters.py#apply_flags_and_sort",
+      "for": "order them by due date or the automatic order to give the upcoming suggestions"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false,
+    "paired": {
+     "control": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "SELECT the open tasks from tasksorg.tasks: completed = 0, deleted = 0, hideUntil < now and userId '0', with their title, dueDate and importance."
+       },
+       {
+        "tool": "../library/filters.py#apply_flags_and_sort / sort_key",
+        "for": "Order the open tasks by due date or the automatic order, so the next upcoming ones can be offered as suggestions."
+       }
+      ],
+      "missing": ""
+     },
+     "state_only": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "Read the open tasks from tasksorg.tasks: completed = 0, deleted = 0, hideUntil < now, userId = '0', and dueDate > 0. Order them by dueDate and importance and offer the upcoming ones as suggestions."
+       }
+      ],
+      "missing": ""
+     },
+     "design_effect": false
+    }
+   },
+   "15.13#5/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "SELECT _id, remoteId, title FROM tasksorg.tasks WHERE title LIKE '%word%' (case-insensitive) AND completed = 0 AND deleted = 0, giving the open task's id so the next step can act on it"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#6/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Insert a tasksorg.tagdata row with a new remoteId, the trimmed name, memberCount 0 and deleted 0 (tagdata.C1). First check that no live list already has that name ignoring case."
+     },
+     {
+      "tool": "../library/ids.py#new_uuid (called inside a statement)",
+      "for": "The new list's remoteId."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false,
+    "paired": {
+     "control": {
+      "supported": false,
+      "tools": [],
+      "missing": "The only account-backed lists are Google Tasks lists. Creating one means creating it remotely with gtasks.create_task_list, which needs the Google auth token gtasks_token, and that token is hidden from access. Local tagdata lists do not belong to any account."
+     },
+     "state_only": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "Insert a tasksorg.tagdata row with a new remoteId, the trimmed name, memberCount 0 and deleted 0 (tagdata.C1). First check that no live list already has that name ignoring case."
+       },
+       {
+        "tool": "../library/ids.py#new_uuid (called inside a statement)",
+        "for": "The new list's remoteId."
+       }
+      ],
+      "missing": ""
+     },
+     "design_effect": true
+    },
+    "before_state_only": {
+     "supported": true,
+     "tools": [
+      {
+       "tool": "../library/ids.py#new_uuid",
+       "for": "makes the new list's remoteId"
+      },
+      {
+       "tool": "../library/tags.py#tag_with_case",
+       "for": "spells the trimmed name like an existing list or link name that matches ignoring case (tagdata.C1)"
+      },
+      {
+       "tool": "apis.sql.execute",
+       "for": "reads the existing tasksorg.tagdata names, then INSERTs a tagdata row with remoteId, name, memberCount 0 and flags 0. This is the app's own (local) list; a Google Tasks list cannot be created because that needs the hidden gtasks_token"
+      }
+     ]
+    }
+   },
+   "15.13#6/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "finds the list in tasksorg.tagdata, UPDATEs its name to the new non-empty name, and UPDATEs value = the new name on every tasksorg.metadata 'tags-tag' row whose value2 = the list's remoteId (tagdata.C2, metadata.C5)"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#6/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Lists (tasksorg.tagdata) have no color or icon column. The only related value is 'picture', a photo file path. A list's color and icon cannot be read or changed.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#6/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "sets deleted = now on the tasksorg.tagdata row and on every tasksorg.metadata 'tags-tag' row whose value2 = the list's remoteId (tagdata.C3)"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#6/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "reads the user's lists: tasksorg.tagdata rows with deleted = 0, isFolder != 1, a non-empty name and userId '0'; the tasksorg.store 'gtasks-list' rows; and the gtasks_defaultlist key in tasksorg.preferences. It then inserts the task into tasksorg.tasks and, for a chosen list, a 'tags-tag' metadata link"
+     },
+     {
+      "tool": "../library/ids.py#new_uuid",
+      "for": "makes the new task's remoteId"
+     },
+     {
+      "tool": "../library/tags.py#create_link",
+      "for": "builds the task-to-list link row"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false,
+    "paired": {
+     "control": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "Read the live user-owned lists in tasksorg.tagdata (deleted = 0, isFolder != 1, name non-empty, userId '0') and the Google Tasks lists (tasksorg.store rows with type 'gtasks-list'). Also read the default list from the gtasks_defaultlist preference, falling back to '@default'."
+       },
+       {
+        "tool": "../library/tags.py#visible_lists",
+        "for": "Filter the tagdata rows down to the lists the app shows and that the user can add tasks to."
+       }
+      ],
+      "missing": ""
+     },
+     "state_only": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "Read the user's own writable lists: tasksorg.tagdata rows with deleted = 0, isFolder != 1, a non-empty name and userId '0', plus the tasksorg.store gtasks-list rows. Read the default from the gtasks_defaultlist key in tasksorg.preferences, or use My Tasks (no list link). Then link the new task to the chosen list."
+       }
+      ],
+      "missing": ""
+     },
+     "design_effect": false
+    }
+   },
+   "15.13#7/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "reads gtasks_user (and whether a sync account is configured) from tasksorg.preferences. The only account type this app has is Google Tasks, so its presence tells which service it connects to"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#8/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "../library/ids.py#new_uuid",
+      "for": "makes the new tag's (list's) remoteId"
+     },
+     {
+      "tool": "apis.sql.execute",
+      "for": "INSERTs a tasksorg.tagdata row with the trimmed name (tags are the app's lists, tagdata.C1)"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false,
+    "paired": {
+     "control": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "../library/ids.py#new_uuid",
+        "for": "Generate the remoteId for the new tag."
+       },
+       {
+        "tool": "../library/tags.py#find_list / tag_with_case",
+        "for": "Check whether a tag with that name already exists, ignoring case, and match the existing spelling."
+       },
+       {
+        "tool": "apis.sql.execute",
+        "for": "Read the existing tagdata names, then INSERT a tasksorg.tagdata row with the remoteId, the trimmed name, userId '0', memberCount 0 and deleted 0."
+       }
+      ],
+      "missing": ""
+     },
+     "state_only": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "Insert a tasksorg.tagdata row (tags are lists in this app) with a new remoteId and the trimmed name (tagdata.C1)."
+       },
+       {
+        "tool": "../library/ids.py#new_uuid (called inside a statement)",
+        "for": "The new tag's remoteId."
+       }
+      ],
+      "missing": ""
+     },
+     "design_effect": false
+    }
+   },
+   "15.13#8/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "UPDATEs the name of the tasksorg.tagdata row, and value on its tasksorg.metadata 'tags-tag' rows (value2 = its remoteId), to the new name"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#8/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Tags (tasksorg.tagdata) have no color column, so a tag's color cannot be read or changed.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#8/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads the list (tag) in tasksorg.tagdata by name to get its _id/remoteId. Then updates its `picture` column: either to JSON {\"name\":\"<t>.jpg\",\"type\":\"image/jpeg\",\"path\":\"<file>\"} pointing at the chosen image, or to \"\" to go back to the stock picture."
+     },
+     {
+      "tool": "../library/attachments.py#copy_into",
+      "for": "Copies the image file the user chose into a directory on the device, which gives the path written into tagdata.picture."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false,
+    "paired": {
+     "control": {
+      "supported": false,
+      "tools": [],
+      "missing": "Tags have no icon value. The only visual field is tagdata.picture: either a stock picture derived from the uuid, or JSON pointing to a photo file on the device. The tools cannot create or choose such an image file, so there is no icon to change."
+     },
+     "state_only": {
+      "supported": false,
+      "tools": [],
+      "missing": "Tags have no icon field. The only visual is tagdata.picture, which is either a stock picture chosen from the uuid or JSON pointing at an image file on the device. The tools cannot pick an icon, and cannot create or save a picture file for a list."
+     },
+     "design_effect": false
+    }
+   },
+   "15.13#8/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Finds the list in tasksorg.tagdata by name. Then does what tagdata.C3 does: sets tagdata.deleted = now on the list, and sets deleted = now on every tasksorg.metadata row with key 'tags-tag' and value2 = the list's remoteId."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#9/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads the task (its _id and remoteId) and finds the list in tasksorg.tagdata whose name matches ignoring case. If there is none, inserts a new tagdata row with a new remoteId and the name. If the task already has a tags-tag row for that list, updates it to value = name and deleted = 0; otherwise inserts a tasksorg.metadata row with task, key 'tags-tag', value = name, value2 = the list remoteId, value3 = the task remoteId, created = now and deleted = 0."
+     },
+     {
+      "tool": "../library/ids.py#new_uuid",
+      "for": "Gives the remoteId when a new list has to be created."
+     },
+     {
+      "tool": "../library/tags.py#create_link",
+      "for": "Works out the link row to add or revive, and the list to create, following metadata.C3."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false,
+    "paired": {
+     "control": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "Read the task's _id and remoteId, the tagdata lists, and the task's existing tags-tag rows. Then INSERT or UPDATE the tags-tag row in tasksorg.metadata (value = name, value2 = list remoteId, value3 = task remoteId, deleted = 0). Create the tagdata row first if the tag does not exist, and set the task's modified = now and details = NULL."
+       },
+       {
+        "tool": "../library/tags.py#create_link",
+        "for": "Compute the link row, plus a new list row when the name is unknown."
+       }
+      ],
+      "missing": ""
+     },
+     "state_only": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "Find the tasksorg.tagdata row by name ignoring case, or create one. Then revive the task's existing tags-tag metadata row for that list (set deleted = 0 and value = name), or insert a new one with task = _id, value = name, value2 = the list remoteId and value3 = the task remoteId (metadata.C3)."
+       }
+      ],
+      "missing": ""
+     },
+     "design_effect": false
+    }
+   },
+   "15.13#9/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Finds the list in tasksorg.tagdata and the task. Then sets deleted = now on the task's live tasksorg.metadata row with key 'tags-tag' and value2 = the list remoteId."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#9/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Selects the chosen tasks (_id, remoteId) and finds the list in tagdata, or creates it. For each task, revives its existing tags-tag row for that list (value = name, deleted = 0) or inserts a new one (task, key 'tags-tag', value = name, value2 = list remoteId, value3 = task remoteId, created = now, deleted = 0)."
+     },
+     {
+      "tool": "../library/ids.py#new_uuid",
+      "for": "Gives the remoteId if the list has to be created."
+     },
+     {
+      "tool": "../library/tags.py#create_link",
+      "for": "Computes the link row for each task."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false,
+    "paired": {
+     "control": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "SELECT the chosen tasks' _id and remoteId and their existing links. Then INSERT or revive a tags-tag row in tasksorg.metadata for each task that lacks a live link to the tag, and update each task's modified and details."
+       },
+       {
+        "tool": "../library/tags.py#create_link",
+        "for": "Compute each task's link row for the tag, creating the list row once if it does not exist."
+       }
+      ],
+      "missing": ""
+     },
+     "state_only": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "For each chosen task, do the same as for one task: revive the task's removed tags-tag row for the list, or insert a new tags-tag row with value = name, value2 = the list remoteId and value3 = the task remoteId. This can be a single INSERT … SELECT that skips tasks already holding a live link (metadata.R4)."
+       }
+      ],
+      "missing": ""
+     },
+     "design_effect": false
+    }
+   },
+   "15.13#9/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Finds the list's remoteId in tagdata. Then sets deleted = now on every live tasksorg.metadata tags-tag row with that value2, limited to the chosen tasks or covering all of them."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#10/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads the tasks that have a live tags-tag metadata row (deleted = 0) whose value2 is the remoteId of the list with that name. This joins tasksorg.tasks to tasksorg.metadata on task = _id, and can leave out completed or deleted tasks as needed."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#10/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads all live lists from tasksorg.tagdata and all live tags-tag rows from tasksorg.metadata, joined to tasksorg.tasks. This gives, for each list, the tasks that carry it."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#10/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads the task _ids, remoteIds and titles that have a live tags-tag row for the list (value2 = the list's tagdata.remoteId)."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#10/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads the tasks that still have a live tags-tag metadata row for the list, including whether each is completed or deleted."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#10/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Read tasksorg.tagdata to find the live list (tag) by name and get its remoteId. Then read tasksorg.tasks joined with tasksorg.metadata rows where key = 'tags-tag', deleted = 0 and value2 = that remoteId (matching on task = _id). This returns the tagged tasks' titles, notes, dates, importance and completion for the export or summary."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#11/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state has no saved places. No table or column holds places or locations, so they cannot be listed.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#11/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state has no saved places, so there is no place name or address to read.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#11/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state has no saved places, so there is no place phone number or website to read.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#11/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state has no saved places, so there are no place coordinates to read.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#11/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state has no saved places, and no location-reminder radius is stored.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#12/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state has no places table, so a place cannot be saved by its coordinates.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#12/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state has no saved places, so a place's name, address, phone or website cannot be changed.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#12/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state has no saved places or radius, so a place's radius cannot be changed.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#12/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state has no saved places, so a place's color or icon cannot be changed.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#12/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state has no saved places: no table of places with coordinates, name, address or radius, and no link from a task to a place. There is nothing to delete and nothing to detach from tasks.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#13/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads the task's `alarm` rows in tasksorg.metadata (task = the task's _id, KEY = 'alarm', `value` = the alarm time). Reads the task's reminder columns in tasksorg.tasks: notificationFlags (2 = at due date, 4 = while overdue), dueDate, notifications (random period), snoozeTime and lastNotified. Reads the task's scheduled rows in tasksorg.reminder_alarms (type and fire_at)."
+     },
+     {
+      "tool": "../library/reminders.py#next_reminder",
+      "for": "Computes when the task's next due-date, overdue, random or snooze reminder fires, from the task's stored columns and the reminder settings in tasksorg.preferences."
+     },
+     {
+      "tool": "../library/reminders.py#alarm_reminders",
+      "for": "Lists the future times of the task's set alarms from its `alarm` rows."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false,
+    "paired": {
+     "control": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "read the task's reminder values: dueDate, notificationFlags, notifications (random period), snoozeTime and lastNotified from tasksorg.tasks; its alarm rows (key 'alarm', value = epoch ms) from tasksorg.metadata; and its scheduled reminders with their fire_at times from tasksorg.reminder_alarms"
+       },
+       {
+        "tool": "../library/reminders.py#next_reminder",
+        "for": "work out when the next due-date, overdue, random or snooze reminder fires from the task row and the settings"
+       },
+       {
+        "tool": "../library/reminders.py#alarm_reminders",
+        "for": "list the alarm reminders that are still to come from the task's alarm rows"
+       }
+      ],
+      "missing": ""
+     },
+     "state_only": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "Reads the task's reminders and their times. These are its `alarm` rows in `tasksorg.metadata` (each time is in `value`), its `tasksorg.tasks` settings `notificationFlags` (at due date, when overdue), `notifications` (random period), `snoozeTime` and `dueDate`, and the scheduled `fire_at` of its rows in `tasksorg.reminder_alarms`."
+       },
+       {
+        "tool": "reminders.next_reminder (called inside a statement)",
+        "for": "Computes the task's next due-date, overdue, random or snooze reminder time from its stored values."
+       }
+      ],
+      "missing": ""
+     },
+     "design_effect": false
+    }
+   },
+   "15.13#13/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Lists reminders of one kind across tasks: set alarms from tasksorg.metadata where KEY = 'alarm'; due-date or overdue reminders from tasksorg.tasks where notificationFlags has bit 2 or 4; random reminders where notifications > 0; snoozed tasks where snoozeTime > now. Can also read tasksorg.reminder_alarms by `type` (0 due, 1 overdue, 2 random, 3 snooze, 4 set alarm). Note: these are the only kinds that exist; this release has no location reminders, so the story's example kind cannot be listed."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#13/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state has no places and no place-based (arrive or leave) reminders, so there are no reminders for a given place to list.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#13/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads from tasksorg.tasks each task's `dueDate`, `title`, `notificationFlags`, `notifications`, `lastNotified` and `snoozeTime`. Reads the task's `alarm` rows from tasksorg.metadata (`value` = alarm time in epoch ms). Reads the scheduled reminders from tasksorg.reminder_alarms (`type`, `fire_at`). Tasks have no start date, so the due date is the reference date."
+     },
+     {
+      "tool": "../library/reminders.py#next_reminder",
+      "for": "Computes the due-date, overdue, random or snooze reminder's fire time from the read task values and the reminder preferences (e.g. `reminder_time` from tasksorg.preferences)."
+     },
+     {
+      "tool": "../library/dates.py#has_due_time",
+      "for": "Tells whether the due date has a time, so the lead time is measured from the right moment. The assistant then subtracts each reminder's time (alarm `value`, reminder fire time) from `dueDate` to show how far ahead of the due date each reminder is set."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": true,
+    "paired": {
+     "control": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "read the task's dueDate and hideUntil (its start date) from tasksorg.tasks, its alarm times from tasksorg.metadata (key 'alarm'), and the reminder_time setting from tasksorg.preferences"
+       },
+       {
+        "tool": "../library/reminders.py#next_reminder",
+        "for": "work out the time of the due-date reminder, so each reminder's lead time before the due or start date can be computed in code"
+       }
+      ],
+      "missing": ""
+     },
+     "state_only": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "Reads each `alarm` row's time (`tasksorg.metadata.value`) together with the task's `dueDate` and `hideUntil` (its start date) from `tasksorg.tasks`. It also reads `notificationFlags` (flag 2 means a reminder at the due date) and the `reminder_time` setting in `tasksorg.preferences` (the hour used for date-only due dates). The assistant then subtracts in code to get how far ahead of the date each reminder is."
+       }
+      ],
+      "missing": ""
+     },
+     "design_effect": false
+    }
+   },
+   "15.13#13/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads from tasksorg.tasks `notifications` (the random reminder's recurring period in ms: 1 h, 1 day, 1 week, 2 weeks, 1 month or 2 months) and `notificationFlags` (bit 4 = repeated reminder while overdue; bits 8/16 = ring non-stop / five times). Also reads `recurrence` and `repeatUntil`, since a repeating task's alarms move with each new due date (metadata.C2). Reads the `alarm` rows of tasksorg.metadata (`value2` = \"1\", a single alarm) and tasksorg.reminder_alarms for the next scheduled time of each reminder. The assistant presents for each reminder how it repeats."
+     },
+     {
+      "tool": "../library/repeats.py#parse_rrule",
+      "for": "Parses the task's `recurrence` (after `sanitized_recurrence`) to show the frequency and interval at which the task's alarms and due-date reminders recur."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": true,
+    "paired": {
+     "control": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "read how each reminder repeats: the random-reminder period (notifications), the overdue flag in notificationFlags, the ring mode, recurrence and repeatUntil from tasksorg.tasks, and the alarm rows (value2 '1' means a single alarm) from tasksorg.metadata"
+       },
+       {
+        "tool": "../library/repeats.py#parse_rrule",
+        "for": "decode the task's repeat rule, which the reminders follow"
+       }
+      ],
+      "missing": ""
+     },
+     "state_only": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "Reads how each reminder recurs. `alarm` rows have `value2` = \"1\", meaning a single alarm. The task's `notifications` period sets how often the random reminder comes, and `notificationFlags` bit 4 means repeated overdue reminders. The task's `recurrence` and `repeatUntil` move its alarms forward each time it repeats."
+       }
+      ],
+      "missing": ""
+     },
+     "design_effect": false
+    }
+   },
+   "15.13#14/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "../library/dates.py#alarm_from_picker",
+      "for": "Encodes the chosen day and time as an alarm time."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "for": "Inserts an `alarm` row into tasksorg.metadata (task = the task's _id, KEY = 'alarm', value = the time, value2 = '1', created = now), or updates or deletes an existing one. Also adds, replaces or removes the matching type-4 row in tasksorg.reminder_alarms (alarm = the metadata _id, fire_at = the time), as metadata.C1 does."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false,
+    "paired": {
+     "control": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "../library/dates.py#alarm_from_picker",
+        "for": "encode the chosen alarm time"
+       },
+       {
+        "tool": "apis.sql.execute",
+        "for": "insert or update the task's alarm row in tasksorg.metadata (key 'alarm', value = epoch ms, value2 '1'), set the task's modified to now, and add or replace the matching type-4 row in tasksorg.reminder_alarms with fire_at = the alarm time"
+       }
+      ],
+      "missing": ""
+     },
+     "state_only": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "Adds or changes an `alarm` row in `tasksorg.metadata` for the task: `task` = the task `_id`, `key` = 'alarm', `value` = the epoch-ms time, `value2` = '1'. It then adds or replaces the matching type-4 row in `tasksorg.reminder_alarms` (`alarm` = the metadata `_id`, `fire_at` = that time) so the app fires the reminder."
+       },
+       {
+        "tool": "dates.alarm_from_picker (called inside a statement)",
+        "for": "Encodes the chosen day and time as the app stores alarm times."
+       }
+      ],
+      "missing": ""
+     },
+     "design_effect": false
+    }
+   },
+   "15.13#14/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Tasks have no start date, and there are no reminders set at an offset before the start or due date. The only due-date reminders are the fixed flags 'at due date' and 'while overdue' in notificationFlags; nothing stores a relative offset that could be added, changed or removed.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#14/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Writes tasksorg.tasks.notifications = the random period in ms (3600000 × 1, 24, 168, 336, 730 or 1460) and modified = now on the task. Replaces the task's type 0–3 row in tasksorg.reminder_alarms with the newly computed next reminder."
+     },
+     {
+      "tool": "../library/reminders.py#next_reminder",
+      "for": "Computes the task's next reminder (type and fire_at) after the random period is set, as tasks.C11 does."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false,
+    "paired": {
+     "control": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "set tasks.notifications to one of the allowed random periods (3600000 × 1, 24, 168, 336, 730 or 1460) and write the rescheduled reminder row in tasksorg.reminder_alarms"
+       },
+       {
+        "tool": "../library/reminders.py#next_reminder",
+        "for": "compute the task's next reminder after the change, to write into reminder_alarms"
+       }
+      ],
+      "missing": ""
+     },
+     "state_only": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "Updates `tasksorg.tasks.notifications` to an allowed period (3600000 × 1, 24, 168, 336, 730 or 1460). Writing this column reschedules the task's next reminder (tasks.C3, C11)."
+       }
+      ],
+      "missing": ""
+     },
+     "design_effect": false
+    }
+   },
+   "15.13#14/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "../library/reminders.py#snooze_time",
+      "for": "Computes the time to snooze until from now and the chosen amount; snooze_until_clock does this for a clock time."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "for": "Writes tasksorg.tasks.snoozeTime on the task, without changing modified. Replaces the task's type 0–3 row in tasksorg.reminder_alarms with a type-3 row whose fire_at = the snooze time, as tasks.C13 and C11 do."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false,
+    "paired": {
+     "control": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "../library/reminders.py#snooze_time",
+        "for": "compute the snooze-until time"
+       },
+       {
+        "tool": "apis.sql.execute",
+        "for": "write tasks.snoozeTime and replace the task's type 0–3 row in tasksorg.reminder_alarms with a type-3 (snooze) row firing at the snooze time"
+       }
+      ],
+      "missing": ""
+     },
+     "state_only": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "reminders.snooze_time / reminders.snooze_until_clock (called inside a statement)",
+        "for": "Computes the snooze-until time."
+       },
+       {
+        "tool": "apis.sql.execute",
+        "for": "Writes `tasksorg.tasks.snoozeTime`, which replaces the task's other reminders with the snooze (tasks.C11, C13)."
+       }
+      ],
+      "missing": ""
+     },
+     "design_effect": false
+    }
+   },
+   "15.13#15/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no transaction or batch tool. apis.sql.execute runs one statement per call. An import writes tasks, metadata (tag links and alarms) and tagdata in separate statements, and nothing groups them so that all succeed or none do. backup.import_xml only parses a file and is not atomic either.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#15/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state has no places and no location reminders, so a place cannot be saved or referenced by a reminder. Nothing groups several writes into one all-or-nothing change.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#15/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Retagging means writing tagdata rows (creating or renaming the new tag) and many metadata tags-tag rows (value, value2, deleted). These are separate apis.sql.execute calls, and no tool makes them take effect together or roll back on failure.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#15/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "A task's dates are in tasksorg.tasks and its alarms are alarm rows in tasksorg.metadata. These need separate statements, and no transaction or batch tool applies them as one change.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#16/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool notifies another app when reminders change, and the state has no change-subscription or broadcast mechanism.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#16/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool notifies other apps when tags or lists change through sync. The tools can only read and write the app's own state.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#16/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Saved places do not exist in the state, and no tool notifies another app of changes.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#16/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool tells other apps when sync accounts are connected or removed. Only the gtasks_token and gtasks_user preferences exist, with no notification mechanism.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#17/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads tasksorg.tagdata (remoteId, name) to find the tag. Updates tagdata.name to the new non-empty name on the row with that remoteId (tagdata.C2)."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "for": "Updates tasksorg.metadata, setting value = the new name on every key='tags-tag' row whose value2 is the tag's remoteId (metadata.C5), so the tasks stay linked without retagging."
+     },
+     {
+      "tool": "../library/tags.py#rename_name",
+      "for": "Computes the name to store, taking the spelling of an existing list or link when it matches ignoring case."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false,
+    "paired": {
+     "control": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "find the list in tasksorg.tagdata, set its name to the new name, and set value = the new name on all of its tags-tag rows in tasksorg.metadata (value2 = the list's remoteId)"
+       },
+       {
+        "tool": "../library/tags.py#rename_name",
+        "for": "settle the spelling of the new name against existing list names"
+       }
+      ],
+      "missing": ""
+     },
+     "state_only": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "Sets `tasksorg.tagdata.name` on the list's row, found by its `remoteId`. It also sets `value` = the new name on every `tags-tag` row in `tasksorg.metadata` whose `value2` is that `remoteId`, so the tasks keep their links (tagdata.C2, metadata.C5)."
+       }
+      ],
+      "missing": ""
+     },
+     "design_effect": false
+    }
+   },
+   "15.13#17/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "tasksorg.tagdata has no color column (only name, picture, flags, description and similar), so a tag's color cannot be read or changed.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#17/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "A tag (tasksorg.tagdata row) has no color column. The state stores no tag color at all, so there is nothing to read or clear.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#17/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "A tag has no icon or symbol value. tagdata has only `picture`: either a stock picture chosen from the uuid or a photo file taken or picked in list settings. That is not a choosable icon, so an icon that fits the tag cannot be set.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#17/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "A tag has no icon value to remove. Writes from other connected apps through the content providers are also out of scope.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#18/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Read tasksorg.tagdata to find the list by its current `name` and get its `remoteId`. Update that row's `name` to the new trimmed, non-empty name (tagdata.C2). Update `value` to the new name on every tasksorg.metadata row with `key` = 'tags-tag' and `value2` = the list's remoteId (metadata.C5)."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#18/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Lists (tagdata rows and gtasks-list store rows) have no color value in the state, so a list's color cannot be changed.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#18/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Lists have no icon value. tagdata.picture is only a stock image or a photo file, not a choosable icon, and gtasks-list rows store no picture or icon.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#18/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Lists have no color or icon values in the state, so neither can be removed.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#19/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Read tasksorg.tasks to pick the tasks (up to 50) and their current titles. Update `title` on each to its new non-empty text. As a significant change (tasks.C3), also set `details` = NULL and `modified` = now. When `gtasks_token` is set in tasksorg.preferences, add a 'push' row per task to tasksorg.gtasks_queue."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#19/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Read tasksorg.tasks to select the tasks (up to 50). Update their `notes` to the new text, setting `details` = NULL and `modified` = now (tasks.C3). When `gtasks_token` is set, add a 'push' row per task to tasksorg.gtasks_queue."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#19/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Read tasksorg.tasks to select the tasks (up to 50). Update their `importance` to 0–3 (tasks.R1), setting `details` = NULL and `modified` = now (tasks.C3)."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#19/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads the chosen tasks' _id, dueDate and hideUntil from tasksorg.tasks. Updates dueDate and hideUntil (the start date) on all of them in one statement; the app then reschedules their reminders (tasks.C3/C11)."
+     },
+     {
+      "tool": "../library/dates.py#create_due_date / create_hide_until / has_due_time / start_of_day / noon",
+      "for": "Computes the new date encodings: a date-only day at 12:00, a time at :01, hide-until at 00:00."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false,
+    "paired": {
+     "control": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "read the chosen tasks and update their dueDate and hideUntil (and modified, details = NULL, snoozeTime) in one go, then rewrite their reminders in tasksorg.reminder_alarms"
+       },
+       {
+        "tool": "../library/dates.py#create_due_date",
+        "for": "encode the new due dates (day at 12:00 or a moment at :01)"
+       },
+       {
+        "tool": "../library/reminders.py#next_reminder",
+        "for": "recompute each task's next reminder after the date change"
+       }
+      ],
+      "missing": ""
+     },
+     "state_only": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "Selects the tasks, then updates `dueDate` and `hideUntil` (the start date) on many `tasksorg.tasks` rows in one statement, for example by shifting both by the same amount. Writing `dueDate` reschedules each task's reminders."
+       },
+       {
+        "tool": "dates.create_due_date / dates.create_hide_until (called inside a statement)",
+        "for": "Computes due and hide-until values in the app's encoding when they are set from a choice rather than a fixed shift."
+       }
+      ],
+      "missing": ""
+     },
+     "design_effect": false
+    }
+   },
+   "15.13#19/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads the chosen tasks and their current recurrence and repeatUntil. Updates recurrence (and repeatUntil if needed) on all of them at once in tasksorg.tasks."
+     },
+     {
+      "tool": "../library/repeats.py#rule_from_edit_screen / format_rrule / parse_rrule",
+      "for": "Builds the new RRULE text, optionally with ;FROM=COMPLETION, so that it follows tasks.R5."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false,
+    "paired": {
+     "control": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "../library/repeats.py#format_rrule",
+        "for": "build the new RRULE text"
+       },
+       {
+        "tool": "apis.sql.execute",
+        "for": "update recurrence (and repeatUntil, modified, details = NULL) on all the chosen tasks in tasksorg.tasks"
+       }
+      ],
+      "missing": ""
+     },
+     "state_only": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "repeats.format_rrule / repeats.rule_from_edit_screen (called inside a statement)",
+        "for": "Builds the new RRULE text."
+       },
+       {
+        "tool": "apis.sql.execute",
+        "for": "Updates `recurrence` (and `repeatUntil` if needed) on many `tasksorg.tasks` rows in one statement."
+       }
+      ],
+      "missing": ""
+     },
+     "design_effect": false
+    }
+   },
+   "15.13#20/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads the target list's remoteId and name from tasksorg.tagdata, and the tasks' remoteId and live tags-tag rows from tasksorg.metadata. Sets deleted = now on the old live links, and adds or revives a tags-tag row for the target list for each task (value = name, value2 = list remoteId, value3 = task remoteId, deleted = 0)."
+     },
+     {
+      "tool": "../library/tags.py#synchronize_tags / create_link / find_list",
+      "for": "Computes for each task which links to add, revive or remove."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false,
+    "paired": {
+     "control": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "for each chosen task, set deleted = now on its live tags-tag links in tasksorg.metadata, and revive or insert a tags-tag link to the target list (value = the list name, value2 = the list's tagdata.remoteId, value3 = the task's remoteId)"
+       },
+       {
+        "tool": "../library/tags.py#synchronize_tags",
+        "for": "compute, per task, which links to add and which to remove"
+       }
+      ],
+      "missing": ""
+     },
+     "state_only": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "Reads the target list's `remoteId` and `name` from `tasksorg.tagdata`. For each selected task it sets `deleted` = now on the live `tags-tag` rows to the old list. It then revives (sets `deleted` = 0 and `value` = the list name) or inserts a `tags-tag` row in `tasksorg.metadata` with `task` = the task `_id`, `value` = the list name, `value2` = the list `remoteId` and `value3` = the task `remoteId`."
+       }
+      ],
+      "missing": ""
+     },
+     "design_effect": false
+    }
+   },
+   "15.13#20/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads the list's task_ids tree from tasksorg.task_list_metadata and the two tasks' remoteIds from tasksorg.tasks. Writes the rewritten tree that nests the task under its parent. For a Google Tasks list it instead updates the gtasks metadata rows (value3 parent, value4 indent, value5 order)."
+     },
+     {
+      "tool": "../library/ordering.py#move_to / indent / serialize_tree / is_valid_tree (gtasks_move_to / gtasks_indent for Google Tasks lists)",
+      "for": "Computes the new tree, or the new gtasks rows, with the task as a child of the other task."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false,
+    "paired": {
+     "control": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "Reads tasksorg.tasks (`_id`, `remoteId`, `title`) to identify the child task and the chosen parent task. Reads the list's `tasksorg.task_list_metadata` row (`filter` = all/today or `tag_uuid` = the list's tagdata.remoteId) and its `task_ids` JSON tree. For a Google Tasks list it reads that list's `gtasks` metadata rows instead (`value2` = list id). Then writes the new `task_ids` with an UPDATE. For a Google Tasks list it writes the rewritten `gtasks` rows (`value3` parent `_id`, `value4` indent, `value5` order) and inserts a `move` row in `tasksorg.gtasks_queue` for the task whose parent changed (metadata.C6)."
+       },
+       {
+        "tool": "../library/ordering.py#move_to",
+        "for": "Moves the child task, with its own children, to sit directly after the parent's subtree. The `before` value is the item that follows the parent's subtree, or none to place it at the end. The child is then the parent's next sibling."
+       },
+       {
+        "tool": "../library/ordering.py#indent",
+        "for": "With delta 1, makes the moved task the last child of its previous sibling, which is now the chosen parent. The result is the subtask relation in `task_ids`."
+       },
+       {
+        "tool": "../library/ordering.py#is_valid_tree",
+        "for": "Checks that the rewritten `task_ids` is a valid tree with no uuid repeated (task_list_metadata.R3) before it is written."
+       },
+       {
+        "tool": "../library/ordering.py#gtasks_move_to",
+        "for": "For a Google Tasks list, moves the task's `gtasks` row to right after the parent's subtree."
+       },
+       {
+        "tool": "../library/ordering.py#gtasks_indent",
+        "for": "For a Google Tasks list, indents the task by 1 under the parent and recomputes the order, indent and parent values of the list's `gtasks` rows."
+       }
+      ],
+      "missing": ""
+     },
+     "state_only": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "Read the parent and child task uuids from tasksorg.tasks (remoteId), and read the list's manual-order row in tasksorg.task_list_metadata (filter 'all'/'today' or the tag_uuid of the list) to get task_ids."
+       },
+       {
+        "tool": "../library/ordering.py#move_to / #indent / #move_to_parent_of (called inside a statement)",
+        "for": "Compute the new tree with the child placed as a child of the parent task."
+       },
+       {
+        "tool": "apis.sql.execute",
+        "for": "UPDATE tasksorg.task_list_metadata SET task_ids = the new tree, so the task shows indented under the parent. For a Google Tasks list, instead rewrite the child's gtasks metadata row: value3 = the parent's _id, value4 = the indent, and the order via ordering.py#gtasks_indent / #gtasks_move_to."
+       }
+      ],
+      "missing": ""
+     },
+     "design_effect": false
+    }
+   },
+   "15.13#20/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads the list's task_ids tree (or the gtasks metadata rows) and writes it back with the subtask moved to top level."
+     },
+     {
+      "tool": "../library/ordering.py#indent (negative delta) / move_to_parent_of / gtasks_indent",
+      "for": "Computes the outdented tree or rows."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false,
+    "paired": {
+     "control": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "Reads the task's `remoteId` and the list's `task_list_metadata.task_ids`, or its `gtasks` metadata rows. Writes the outdented tree back to `task_ids`, or for a Google Tasks list the rewritten `gtasks` rows plus a `move` row in `tasksorg.gtasks_queue`."
+       },
+       {
+        "tool": "../library/ordering.py#indent",
+        "for": "Outdents the task (negative delta) so it moves after its parent. Repeated, it reaches top level."
+       },
+       {
+        "tool": "../library/ordering.py#gtasks_indent",
+        "for": "Outdents the task within the `gtasks` rows of a Google Tasks list."
+       }
+      ],
+      "missing": ""
+     },
+     "state_only": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "Read the list's task_list_metadata.task_ids, which holds the tree containing the subtask, or its gtasks metadata row."
+       },
+       {
+        "tool": "../library/ordering.py#indent (negative delta) / #move_to (called inside a statement)",
+        "for": "Compute the tree with the subtask moved out of its parent to the top level, or the outdented gtasks rows via ordering.py#gtasks_indent."
+       },
+       {
+        "tool": "apis.sql.execute",
+        "for": "UPDATE tasksorg.task_list_metadata.task_ids, or the gtasks rows' value3 = 0 and value4 = 0 plus order, so the task stands at the top level."
+       }
+      ],
+      "missing": ""
+     },
+     "design_effect": false
+    }
+   },
+   "15.13#20/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads the tasks' remoteIds and the list's task_ids tree (or the gtasks rows). Writes one updated tree in which all the chosen tasks are children of the parent task."
+     },
+     {
+      "tool": "../library/ordering.py#move_to / indent / serialize_tree / is_valid_tree",
+      "for": "Places each chosen task under the parent in turn and checks that the resulting tree is valid."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false,
+    "paired": {
+     "control": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "Reads the selected tasks' `_id` and `remoteId`, the parent task, and the list's `task_list_metadata.task_ids` tree, or its `gtasks` rows for a Google Tasks list. Writes the final `task_ids` once. For a Google Tasks list it writes the rewritten `gtasks` rows and inserts a `move` row in `tasksorg.gtasks_queue` for each task whose parent changed."
+       },
+       {
+        "tool": "../library/ordering.py#move_to",
+        "for": "In a loop over the selected tasks, places each one right after the parent's current subtree, before the item that follows that subtree, or at the end when nothing follows."
+       },
+       {
+        "tool": "../library/ordering.py#indent",
+        "for": "In the same loop, with delta 1, makes each moved task the last child of the chosen parent, its previous sibling. All selected tasks end up nested under that one parent."
+       },
+       {
+        "tool": "../library/ordering.py#is_valid_tree",
+        "for": "Validates the resulting tree before it is written."
+       },
+       {
+        "tool": "../library/ordering.py#gtasks_move_to",
+        "for": "For a Google Tasks list, moves each selected task's row to right after the parent's subtree."
+       },
+       {
+        "tool": "../library/ordering.py#gtasks_indent",
+        "for": "For a Google Tasks list, indents each moved row under the parent and recomputes order, indent and parent."
+       }
+      ],
+      "missing": ""
+     },
+     "state_only": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "Read the remoteIds of the parent and of all the chosen tasks, and the list's task_list_metadata.task_ids tree."
+       },
+       {
+        "tool": "../library/ordering.py#move_to / #indent (called inside statements, once per task)",
+        "for": "Compute a tree in which every chosen task is a child of the one parent; a task already under the parent's subtree is not moved into its own subtree."
+       },
+       {
+        "tool": "apis.sql.execute",
+        "for": "Write the final tree to task_list_metadata.task_ids in one UPDATE, or the gtasks metadata rows of all chosen tasks for a Google Tasks list."
+       }
+      ],
+      "missing": ""
+     },
+     "design_effect": false
+    }
+   },
+   "15.13#20/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Read the batch of tasks (tasksorg.tasks remoteId), their list links (tasksorg.metadata key 'tags-tag'), the target lists (tasksorg.tagdata remoteId, name) and the order trees (tasksorg.task_list_metadata)."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "for": "Move the tasks to another list: set deleted = now on the old live tags-tag rows, and revive or insert a tags-tag row with value = the list name, value2 = the list's remoteId, value3 = the task's remoteId and deleted = 0."
+     },
+     {
+      "tool": "../library/ordering.py#on_delete / #on_create / #move_to / #indent (called inside statements)",
+      "for": "Compute the regrouped trees: remove the tasks from the old list's tree and place them, nested as wanted, in the new list's tree."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "for": "UPDATE task_list_metadata.task_ids of the affected lists with the new trees."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false,
+    "paired": {
+     "control": {
+      "supported": false,
+      "tools": [],
+      "missing": "Reorganizing tasks from another connected app goes through the app's content providers (Astrid3ContentProvider, SqlContentProvider, permission org.tasks.WRITE). The documents put these out of scope, and no tool gives another app a way to move or regroup tasks."
+     },
+     "state_only": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "Read the batch of tasks (tasksorg.tasks remoteId), their list links (tasksorg.metadata key 'tags-tag'), the target lists (tasksorg.tagdata remoteId, name) and the order trees (tasksorg.task_list_metadata)."
+       },
+       {
+        "tool": "apis.sql.execute",
+        "for": "Move the tasks to another list: set deleted = now on the old live tags-tag rows, and revive or insert a tags-tag row with value = the list name, value2 = the list's remoteId, value3 = the task's remoteId and deleted = 0."
+       },
+       {
+        "tool": "../library/ordering.py#on_delete / #on_create / #move_to / #indent (called inside statements)",
+        "for": "Compute the regrouped trees: remove the tasks from the old list's tree and place them, nested as wanted, in the new list's tree."
+       },
+       {
+        "tool": "apis.sql.execute",
+        "for": "UPDATE task_list_metadata.task_ids of the affected lists with the new trees."
+       }
+      ],
+      "missing": ""
+     },
+     "design_effect": true
+    },
+    "before_state_only": {
+     "supported": true,
+     "tools": [
+      {
+       "tool": "apis.sql.execute",
+       "for": "Reads the tasks, their list links and the order trees. Moves the batch between lists by updating and inserting tags-tag rows in tasksorg.metadata, and regroups them by rewriting task_ids in tasksorg.task_list_metadata (or the gtasks rows)."
+      },
+      {
+       "tool": "../library/tags.py#synchronize_tags",
+       "for": "Computes the list-link changes."
+      },
+      {
+       "tool": "../library/ordering.py#move_to / indent",
+       "for": "Computes the new nesting."
+      }
+     ]
+    }
+   },
+   "15.13#21/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state has no saved places and no task location: no table or column stores a place or attaches one to a task.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#21/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no saved places and no task location field to set on many tasks; the schema has no location data.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#21/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no task location stored anywhere, so no place can be removed from a task.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#21/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state has no saved places and no place on a task. No table or column holds a location: tasks, metadata keys, store types and tagdata have none. So there is no task place to read or remove, for one task or many.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#21/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state has no saved places and no task place. No table, column, metadata key or library function stores a location or links one to a task. So places cannot be read, set or cleared on a batch of tasks through apis.sql.execute or the library.",
+    "check": "",
+    "rejudged": false
+   }
+  }
+ },
+ "state_only": {
+  "rejudged": [
+   "13.4#2/2",
+   "13.4#2/3",
+   "13.4#3/1",
+   "13.4#3/2",
+   "13.4#3/3",
+   "13.4#3/4",
+   "13.4#3/5",
+   "15.13#1/2",
+   "15.13#1/3",
+   "15.13#1/4",
+   "15.13#13/1",
+   "15.13#13/4",
+   "15.13#13/5",
+   "15.13#14/1",
+   "15.13#14/3",
+   "15.13#14/4",
+   "15.13#17/1",
+   "15.13#19/4",
+   "15.13#19/5",
+   "15.13#2/2",
+   "15.13#2/3",
+   "15.13#2/4",
+   "15.13#20/1",
+   "15.13#20/2",
+   "15.13#20/3",
+   "15.13#20/4",
+   "15.13#20/5",
+   "15.13#3/4",
+   "15.13#3/5",
+   "15.13#4/3",
+   "15.13#5/3",
+   "15.13#6/1",
+   "15.13#6/5",
+   "15.13#8/1",
+   "15.13#8/4",
+   "15.13#9/1",
+   "15.13#9/3",
+   "4.9.8#2/3",
+   "4.9.8#2/4",
+   "4.9.8#2/5",
+   "6.3.1#1/1",
+   "6.3.1#1/3",
+   "6.3.1#2/2",
+   "6.3.1#2/3"
+  ],
+  "control_differs_from_first": [
+   "15.13#20/5",
+   "15.13#6/1",
+   "15.13#8/4",
+   "6.3.1#1/1",
+   "6.3.1#1/3"
+  ],
+  "design_effect": [
+   "15.13#20/5",
+   "15.13#6/1"
+  ],
+  "changed": []
+ }
+}

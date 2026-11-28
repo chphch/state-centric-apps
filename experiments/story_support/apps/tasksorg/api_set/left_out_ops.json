@@ -1,0 +1,13 @@
+{
+ "4.9.8": [],
+ "6.3.1": [],
+ "11.2": [
+  "query content://org.tasks/google_lists"
+ ],
+ "13.4": [],
+ "15.13": [
+  "GET /health",
+  "getType (content://org.tasks.api/v0/<collection>[/<id>])",
+  "openFile content://org.tasks.widgeticons/icon/{name}"
+ ]
+}

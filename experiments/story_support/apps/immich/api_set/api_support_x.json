@@ -1,0 +1,4097 @@
+{
+ "app": "immich",
+ "stories": [
+  "v1.58.0#14/1",
+  "v1.58.0#15/4",
+  "v1.58.0#38/2",
+  "v1.108.0#4/1",
+  "v1.108.0#4/2",
+  "v1.108.0#6/1",
+  "v1.108.0#6/2",
+  "v1.108.0#6/3",
+  "v1.108.0#6/4",
+  "v1.108.0#6/5",
+  "v1.108.0#14/1",
+  "v1.108.0#24/2",
+  "v1.108.0#25/4",
+  "v1.108.0#27/1",
+  "v1.108.0#27/2",
+  "v1.108.0#27/3",
+  "v1.108.0#27/4",
+  "v1.108.0#27/5",
+  "v1.108.0#34/1",
+  "v1.108.0#37/1",
+  "v1.108.0#37/2",
+  "v1.108.0#37/3",
+  "v1.108.0#37/4",
+  "v1.108.0#37/5",
+  "v1.108.0#38/5",
+  "v1.140.1#14/1",
+  "v1.140.1#14/2",
+  "v1.140.1#14/3",
+  "v1.140.1#14/4",
+  "v1.140.1#14/5",
+  "v3.3.5#1/1",
+  "v3.3.5#3/1",
+  "v3.3.5#3/4",
+  "v3.3.5#4/1",
+  "v3.3.5#4/2",
+  "v3.3.5#4/3",
+  "v3.3.5#4/5",
+  "v3.3.5#14/2",
+  "v3.3.5#14/3",
+  "v3.3.5#16/3",
+  "v3.3.5#16/5",
+  "v3.3.5#18/1",
+  "v3.3.5#18/2",
+  "v3.3.5#18/3",
+  "v3.3.5#18/4",
+  "v3.3.5#18/5",
+  "v3.3.5#19/4",
+  "v3.3.5#29/1",
+  "v3.3.5#29/2",
+  "v3.3.5#29/3",
+  "v3.3.5#29/5"
+ ],
+ "releases": [
+  {
+   "tag": "v1.6.0_10-dev",
+   "date": "2022-04-05",
+   "operations": 45,
+   "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b"
+  },
+  {
+   "tag": "v1.58.0",
+   "date": "2023-05-27",
+   "operations": 214,
+   "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b"
+  },
+  {
+   "tag": "v1.105.1",
+   "date": "2024-05-14",
+   "operations": 205,
+   "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b"
+  },
+  {
+   "tag": "v1.108.0",
+   "date": "2024-07-10",
+   "operations": 384,
+   "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b"
+  },
+  {
+   "tag": "v1.140.1",
+   "date": "2025-08-30",
+   "operations": 486,
+   "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b"
+  },
+  {
+   "tag": "v3.3.5",
+   "date": "2026-10-21",
+   "operations": 401,
+   "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b"
+  }
+ ],
+ "support": {
+  "v1.6.0_10-dev": {
+   "v1.58.0#14/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /auth/login",
+      "for": "Get the bearer accessToken for the user's account."
+     },
+     {
+      "tool": "GET /asset",
+      "for": "List all of the user's assets and their id (uuid) and type."
+     },
+     {
+      "tool": "GET /asset/assetById/:assetId",
+      "for": "Read each asset's exifInfo latitude and longitude (decimal degrees), plus city, state and country, to place the geotagged photos on a map. Assets with null coordinates are filtered out in code."
+     },
+     {
+      "tool": "GET /asset/allLocation",
+      "for": "Read the distinct cities of the user's images, each with a sample thumbnail reference, as place labels."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.58.0#15/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no recognized-people or face data at all. No endpoint or table holds people, faces or face embeddings, so people cannot be listed or sorted by similarity to a person.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.58.0#38/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no duplicate-grouping concept. No endpoint or column stores a duplicate group or duplicate id, so photos cannot be marked as duplicates of each other.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#4/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no external libraries. No endpoint or table creates a library or sets the server folders it imports from. Assets can only be added by uploading files.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#4/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no external libraries and no way to check whether a library's import folders exist or are readable.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#6/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no library rescan operation. Nothing triggers a scan of server folders that would import new files.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#6/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no library rescan operation. Nothing detects or re-imports files changed in place on the server.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#6/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no library rescan operation. Nothing detects files missing from server folders.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#6/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no library rescan operation that can be started on demand.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#6/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no external libraries. Their folders cannot be changed and no rescan can be triggered.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#14/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool stores or activates a supporter license. No endpoint handles licenses, and the database has no license table or column to write one to.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#24/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no people records: no people or face table and no person search endpoint. Fuzzy name search has nothing to read.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#25/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No place-name lookup or geocoding tool exists. The only coordinates available are exif latitude and longitude on the user's own photos, so an arbitrary typed place name cannot be turned into coordinates.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#27/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no face detection data and no way to trigger face re-detection on chosen assets.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#27/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool re-queues metadata extraction for existing assets. EXIF extraction runs only when an asset is first uploaded.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#27/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool regenerates thumbnails for existing assets. A thumbnail is only stored when the client sends thumbnailData during upload, and nothing can replace it on an existing asset.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#27/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No video transcoding exists and nothing can trigger re-transcoding of chosen videos.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#27/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool queues reprocessing jobs of any kind for selected assets.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#34/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /auth/login",
+      "for": "Gets the accessToken used for the upload calls."
+     },
+     {
+      "tool": "GET /asset/:deviceId",
+      "for": "Reads the deviceAssetIds already uploaded from this computer's deviceId, so files already on the server are not sent again."
+     },
+     {
+      "tool": "POST /asset/upload",
+      "for": "Uploads each file found by walking the folder, including subfolders and hidden folders. Sends assetData plus deviceAssetId, deviceId, assetType, createdAt, modifiedAt, isFavorite and fileExtension, which creates a new asset row for each file."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#37/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /auth/login",
+      "for": "Gets the accessToken used for the upload calls."
+     },
+     {
+      "tool": "GET /asset/:deviceId",
+      "for": "Reads which deviceAssetIds from this folder's deviceId are already uploaded, so each check finds only the new files."
+     },
+     {
+      "tool": "POST /asset/upload",
+      "for": "Uploads each new file as soon as the client-side watch code sees it in the folder, creating its asset row."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#37/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool watches a local folder for new files or reads files from the user's desktop. POST /asset/upload only accepts file data handed to it; it cannot detect new files or keep running in the background to upload them as they appear.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#37/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool detects newly saved scans in a local folder or keeps running to upload them as they are saved. The documented tools give no local folder watching or local file access.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#37/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool watches an export folder or reads local files as they appear, so finished exports cannot be uploaded automatically. The tools give no persistent local folder watcher.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#37/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool runs a background watcher over local or home-server folders. The API only uploads file data sent to it; it gives no folder monitoring or scheduled backup.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#38/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool reads or deletes files on the user's external drives. The API exposes no content checksum to match local files against library assets: assets are matched only by deviceAssetId and deviceId. DELETE /asset removes server assets, not local copies.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.140.1#14/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No reverse-geocoding tool turns an arbitrary latitude and longitude into a city. City values exist only in exif rows of already uploaded assets, filled by the server's own background jobs.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.140.1#14/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool returns a place name for an arbitrary map point picked by the user. Only stored exif city, state and country values of the user's own assets can be read.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.140.1#14/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool looks up the country for arbitrary coordinates. The country is only available as stored exif data on uploaded assets.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.140.1#14/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool looks up the state or region for arbitrary coordinates. The state is only available as stored exif data on uploaded assets.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.140.1#14/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No reverse-geocoding endpoint is exposed. The geodata the library uses to label places is not available through any tool, and the database port lists no geodata tables, so arbitrary coordinates cannot be turned into the library's city, state and country names.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#1/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool crops or edits a photo, and no tool stores crop, rotate or mirror edits for an asset. The API only uploads, downloads, searches and deletes assets, and the database has no table for edits.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#3/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No recognized text (OCR) is stored or returned for a photo. smart_info holds only ML tags and object labels, and exif holds only camera and location fields.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#3/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool or table gives the words written in a photo. No OCR text is extracted, stored or returned; only tags, object labels and EXIF fields exist.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#4/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No adaptive stream exists. There is no playlist or quality-variant endpoint, and no conversion of the video into several qualities. GET /asset/file only serves byte ranges of the single original file.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#4/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No on-the-fly conversion during playback. The tools only stream the original file bytes as uploaded, with no transcoding.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#4/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No way to request or receive a video at a quality chosen for the device or network. Only the original file and the image thumbnail are served.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#4/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The relatives cannot reach the video. Every asset read, including the ranged video stream of GET /asset/file, is limited to assets with userId = caller. No tool shares an asset, grants another user access, or creates a share or public link. Also, no tool transcodes a video on the fly into adaptive streams at different qualities, or starts or stops such a stream. GET /asset/file only serves byte ranges of the stored original.",
+    "check": "",
+    "rejudged": true
+   },
+   "v3.3.5#14/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No face recognition, people or face-recognition groups exist in the tools or database. Nothing lets the user accept a group request or merge recognized people with another member's.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#14/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No faces, people or family face-recognition groups are stored or reachable. Joining a group and merging the children's faces across libraries cannot be done.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#16/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No face-recognition groups or people exist in the tools. Nothing lets the user leave a group or go back to recognizing people only from their own photos.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#16/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The tools have no face recognition, people or face-recognition groups. No endpoint or table stores faces or people, and none can leave a group or run per-user face recognition.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#18/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The tools have no shared face-recognition groups, group membership or people, and no way to start face recognition across group members. The database has no face or person tables.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#18/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No group, membership or people data exists, and no operation rebuilds a group's people from the remaining members' photos.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#18/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No people or face data can be read or reset, and no face-recognition job can be triggered to rebuild people from scratch.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#18/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Photos can be uploaded, which only queues EXIF, tagging and object detection. No face recognition exists, and no rerun across a shared group can be started.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#18/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No face recognition or shared people exist, and no operation runs recognition across every member's photos.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#19/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The tools have no workflows, plugins or triggers on new photos. Assets have no description or rating field in the API or the database schema, so neither value can be set.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#29/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No workflow feature exists, and no workflow step can be configured to send web requests to outside services.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#29/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No workflow steps exist, and no step can call outside services or act on their replies.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#29/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No workflow can be set to fire on new photos, send their details to an outside service and store the result.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#29/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "None of the documented tools define, store or run automation workflows or workflow steps. No tool lets a step send outbound web requests to outside services or act on the replies. There is no workflow, plugin or webhook endpoint, and no table for workflow configuration.",
+    "check": "",
+    "rejudged": false
+   }
+  },
+  "v1.58.0": {
+   "v1.58.0#14/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /asset/map-marker",
+      "for": "reads the asset id and lat/lon of each of the caller's geotagged visible, non-archived photos, optionally filtered by isFavorite and fileCreatedAfter/fileCreatedBefore, to place them on a map"
+     },
+     {
+      "tool": "GET /asset/thumbnail/{assetId}",
+      "for": "reads the thumbnail of each marker's photo to show it at its location"
+     },
+     {
+      "tool": "GET /asset/assetById/{assetId}",
+      "for": "reads exifInfo city/state/country of a marker's photo to name the place"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.58.0#15/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /person",
+      "for": "Lists the caller's recognized people with each person's id, name and thumbnailPath (the server file path of their face crop). This includes the given person and every candidate to compare."
+     },
+     {
+      "tool": "POST /facial-recognition/detect-faces",
+      "for": "Called once per person with thumbnailPath set to that person's face-crop path. Returns the 512-float face embedding. The assistant then computes in code the cosine similarity of each candidate's embedding to the given person's embedding and sorts people by it, so likely matches appear first."
+     },
+     {
+      "tool": "GET /person/{id}/thumbnail",
+      "for": "Optionally fetches each face crop so the user can visually confirm the top-ranked matches."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": true
+   },
+   "v1.58.0#38/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool groups assets as duplicates of each other or stores a duplicate grouping. Only checksum checks exist (bulk-upload-check, and upload returns duplicate=true), and they do not create a group.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#4/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No external-library tool exists. Nothing creates a library or sets its import folders on the server.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#4/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool validates a library's import folders, such as path existence or permissions.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#6/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No library rescan tool exists, so new files in server folders cannot be imported.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#6/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No library rescan tool exists to pick up files changed in place on the server.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#6/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No library rescan tool exists to detect or mark files that have gone missing from library folders.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#6/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool starts a library scan on demand. The job queues in PUT /jobs/{jobId} include no library-scan queue.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#6/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool changes a library's folders or rescans a library.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#14/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool registers, stores or reads a supporter license. There is no license endpoint, and no user field can record one.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#24/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /api/person",
+      "for": "Reads all of the caller's recognised people with their id, name and thumbnailPath. The assistant then fuzzy-matches the typed text against these names in code to find people with near-matching spellings."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#25/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool turns a place name into coordinates. Curated locations and map markers only cover cities and GPS points already in the user's own photos, so an arbitrary typed place name cannot be resolved to latitude and longitude.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#27/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Face detection cannot be re-run for chosen photos. PUT /api/jobs/recognize-faces-queue is admin-only and works on all assets of all users at once. It takes no asset ids.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#27/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Metadata cannot be re-read for chosen photos. The metadata-extraction job (PUT /api/jobs) is admin-only and runs over all assets, with no per-asset selection.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#27/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Thumbnails cannot be regenerated for chosen photos. The thumbnail-generation job is admin-only and server-wide, with no asset-id argument.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#27/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Chosen videos cannot be re-transcoded. The video-conversion job is admin-only and processes all assets, with no per-asset selection.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#27/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool queues reprocessing for a picked subset of assets. The only reprocessing is through PUT /api/jobs/{jobId}, which applies to the whole server (all missing assets, or all assets with force).",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#34/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /api/asset/bulk-upload-check",
+      "for": "Sends the SHA-1 checksum of each local file, found by recursively walking the chosen folders including subfolders and hidden folders, and reads which files would be rejected as duplicates already in the user's library."
+     },
+     {
+      "tool": "POST /api/asset/upload",
+      "for": "Uploads each accepted file as assetData with deviceAssetId, deviceId, assetType, fileCreatedAt, fileModifiedAt, isFavorite and fileExtension. This creates new assets owned by the user."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#37/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /api/asset/bulk-upload-check",
+      "for": "For each new file that appears in the watched local folder, sends its SHA-1 checksum and reads whether it is already on the server."
+     },
+     {
+      "tool": "POST /api/asset/upload",
+      "for": "Uploads each newly appeared, non-duplicate file into the user's library as soon as the assistant's long-running script detects it in the folder."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#37/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool watches a local desktop folder or reads new local files as they appear. POST /asset/upload accepts file data, but none of the documented tools can find or read new files in the user's folders.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#37/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool detects newly saved scan files in a local folder or reads them from the device. Without that, POST /asset/upload cannot be fed each new scan.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#37/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool monitors a local export folder or reads the exported files from the device. Only upload of file data the caller already has is available.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#37/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool provides continuous background watching of local folders or local file access. The API only receives uploads; it cannot find new files on the home server's disks.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#38/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "POST /asset/bulk-upload-check can tell which checksums are already in the library. However, no tool reads files on external drives to compute their checksums, and no tool deletes those local copies or their sidecars.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.140.1#14/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No reverse-geocoding tool turns an arbitrary latitude and longitude into a city. City values exist only as stored exif fields of assets that have already been processed.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.140.1#14/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool returns a place name for an arbitrary point picked on the map. GET /asset/map-marker returns only asset ids and coordinates, with no lookup of place names.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.140.1#14/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool looks up the country for given coordinates. The country is available only as an exif value of existing assets, not for arbitrary coordinates.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.140.1#14/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool looks up the state or region for given coordinates. No reverse-geocoding endpoint exists.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.140.1#14/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No endpoint exposes the server's reverse geocoder to turn coordinates into the city, state and country names the library uses.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#1/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool crops, rotates or mirrors a photo or stores non-destructive edits. PUT /asset/{assetId} changes only isFavorite, isArchived and description.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#3/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool runs or returns text recognition (OCR) for a photo, so there is no recognized text, position or confidence. Smart info gives only ML tags, objects and faces.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#3/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool extracts or returns the written text in a photo. There is no OCR result to read.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#4/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No adaptive stream exists, such as HLS or DASH with multiple quality levels. GET /asset/file serves only one transcoded MP4 or the original file, and there is no tool to stop a stream session.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#4/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No on-the-fly conversion during playback. Transcoding runs only as a background video-conversion job (PUT /jobs) that writes encodedVideoPath ahead of time.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#4/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No per-device or per-network quality choice. There is only one server-wide transcode target (system-config ffmpeg.targetResolution and maxBitrate) and one encoded file per video.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#4/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /asset/shared-link",
+      "for": "Creates a share link for the long videos and returns the hex share key to give to relatives (POST /album/create-shared-link does the same for an album)."
+     },
+     {
+      "tool": "GET /asset/file/{assetId}",
+      "for": "Relatives call it with the share key and a Range header. Each request returns 206 partial content of the transcoded MP4 or the original, so playback can start, and jump to any point, without downloading the whole file."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#14/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No face-recognition groups: no tool to accept a join request or merge recognized people across users' libraries. Person records are per owner, and PUT /person/{id} only renames.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#14/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool to join a family face-recognition group or merge people across two users' libraries.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#16/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No face-recognition group exists, so there is no tool to leave one or to restore people recognized only from the user's own photos.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#16/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The API has no shared face-recognition groups. No endpoint lets a user join or leave a group, or switch face recognition back to the user's own library. People (GET/PUT /person) are per-owner, and the recognize-faces job (PUT /jobs/{jobId}) is admin-only and server-wide.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#18/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no group concept and no group-shared people, so newcomers' faces cannot be merged into a group's people. The only rerun is the admin-only, server-wide recognize-faces job (PUT /jobs/{jobId}), which builds each owner's own people and cannot be scoped to a group.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#18/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No group membership or group people exist. Nothing can rebuild a group's people from the remaining members' photos only; the recognize-faces job is admin-only, server-wide and per-owner.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#18/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Shared group people do not exist and no endpoint rebuilds a group's people from scratch. The API also gives no way to merge or split people; PUT /person/{id} only renames a person.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#18/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Recognition cannot be rerun across a group or produce shared people. The recognize-faces job is admin-only, runs for all users, and assigns faces to each owner's own people, not a group's.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#18/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Nothing makes all members end up with the same set of people. People are per-owner, and no group or cross-member recognition endpoint exists.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#19/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The API has no workflows, plugins or triggers on photo upload, metadata read or tagging. It also has no rating field; PUT /asset/{assetId} sets only isFavorite, isArchived and description.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#29/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The API has no workflows and no workflow steps that send web requests to outside services.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#29/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The API has no workflow engine, so no step can call an outside service or act on its reply.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#29/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No workflow can send new-photo details to an outside service and apply the result. The API has no workflows, no outside-request steps and no triggers on new photos.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#29/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents describe no workflow or automation feature. No tool creates, configures or runs workflow steps, so a step cannot be set to send web requests to outside services or act on their replies. The system config covers only ffmpeg, oauth, passwordLogin and storageTemplate, and the jobs API only starts or pauses the built-in processing queues.",
+    "check": "",
+    "rejudged": false
+   }
+  },
+  "v1.105.1": {
+   "v1.58.0#14/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /api/asset/map-marker",
+      "for": "Reads lat/lon and city/state/country for each of the caller's geotagged assets. Optional filters: isFavorite, isArchived, fileCreatedAfter/fileCreatedBefore, withPartners, withSharedAlbums."
+     },
+     {
+      "tool": "GET /api/asset/thumbnail/:id",
+      "for": "Reads thumbnails of the marker assets to show on the map."
+     },
+     {
+      "tool": "GET /api/system-config/map/style.json",
+      "for": "Reads the map style used to draw the map."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.58.0#15/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool sorts or ranks people by similarity to a given person. GET /api/person only sorts by visibility, name and face count, and no tool returns face or person embeddings for the caller's people.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.58.0#38/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool marks assets as duplicates of each other or stores a duplicate grouping. Upload and bulk-upload-check only detect checksum duplicates for the same user, and stacks are a separate concept.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#4/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /api/user/me",
+      "for": "Reads the caller's user id to use as the library ownerId."
+     },
+     {
+      "tool": "POST /api/library",
+      "for": "Creates an EXTERNAL library with the server folders as importPaths, owned by the user (requires admin)."
+     },
+     {
+      "tool": "POST /api/library/:id/scan",
+      "for": "Queues a scan that imports the files under importPaths as assets in place."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#4/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /api/library",
+      "for": "Finds the library id and its importPaths."
+     },
+     {
+      "tool": "POST /api/library/:id/validate",
+      "for": "Reads isValid and message for each import path (missing path, not a directory, no read permission, media folder)."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#6/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /api/library",
+      "for": "Finds the external library id."
+     },
+     {
+      "tool": "POST /api/library/:id/scan",
+      "for": "Queues a library scan that inserts assets for new files under importPaths."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#6/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /api/library",
+      "for": "Finds the external library id."
+     },
+     {
+      "tool": "POST /api/library/:id/scan",
+      "for": "Queues a scan with refreshModifiedFiles=true (or refreshAllFiles=true) so changed files update their assets and exif."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#6/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /api/library",
+      "for": "Finds the external library id."
+     },
+     {
+      "tool": "POST /api/library/:id/scan",
+      "for": "Queues a scan that sets offline flags on assets whose files are missing."
+     },
+     {
+      "tool": "POST /api/library/:id/removeOffline",
+      "for": "Deletes the offline assets so they no longer show in the library."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#6/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /api/library",
+      "for": "Finds the external library id."
+     },
+     {
+      "tool": "POST /api/library/:id/scan",
+      "for": "Queues a scan on demand so newly synced files are imported right away."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#6/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "PUT /api/library/:id",
+      "for": "Changes the library's importPaths (and exclusionPatterns)."
+     },
+     {
+      "tool": "POST /api/library/:id/scan",
+      "for": "Queues a scan (refreshAllFiles=true if wanted) so the library reflects the new folders' contents."
+     },
+     {
+      "tool": "POST /api/library/:id/removeOffline",
+      "for": "Removes assets from the old folders that the scan marked offline."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#14/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool stores or activates a supporter license. No license endpoint exists in the REST API, the CLI or immich-admin.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#24/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "GET /api/search/person only matches the start of the name or the start of a word in it (case-insensitive). No tool does a fuzzy or typo-tolerant name match.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#25/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /api/search/places",
+      "for": "Takes the typed place name and returns matching places with latitude, longitude (decimal degrees) and region names (admin1name/admin2name) for the map to jump to."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#27/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "POST /api/asset/jobs only offers regenerate-thumbnail, refresh-metadata and transcode-video for chosen assets. Face detection can only be started server-wide for all assets (admin PUT /api/jobs/faceDetection), not for selected photos.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#27/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /api/asset/jobs",
+      "for": "With name 'refresh-metadata' and the chosen assetIds, queues metadata extraction that rereads the dates and locations into exif."
+     },
+     {
+      "tool": "POST /api/search/metadata",
+      "for": "Finds the ids of the chosen assets, for example by originalFileName, if the user names files rather than ids."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#27/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /api/asset/jobs",
+      "for": "With name 'regenerate-thumbnail' and the chosen assetIds, queues preview and thumbnail regeneration (previewPath, thumbnailPath, thumbhash)."
+     },
+     {
+      "tool": "POST /api/search/metadata",
+      "for": "Finds the ids of the chosen photos."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#27/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /api/asset/jobs",
+      "for": "With name 'transcode-video' and the chosen video assetIds, queues video conversion that rewrites encodedVideoPath."
+     },
+     {
+      "tool": "POST /api/search/metadata",
+      "for": "Finds the ids of the chosen videos (type VIDEO, by file name)."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#27/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /api/asset/jobs",
+      "for": "Queues regenerate-thumbnail, refresh-metadata or transcode-video only for the picked assetIds, not the whole library."
+     },
+     {
+      "tool": "POST /api/search/metadata",
+      "for": "Looks up the ids of the photos the user picks."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#34/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "immich login <url> <key> (alias login-key)",
+      "for": "Saves the server URL and API key so the CLI can upload as the user."
+     },
+     {
+      "tool": "upload",
+      "for": "Uploads the given files or folders with -r (all subfolders) and -H (hidden folders), skipping duplicates already on the server, which creates the assets in the user's library."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#37/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The CLI upload command has no watch mode. No tool keeps running and uploads new files automatically as they appear in a folder; upload only handles the files present when it runs.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#37/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool watches a folder or keeps running to upload new files as they appear. The CLI upload command uploads only the files present when it is run and has no watch option, and no tool reports changes in local folders.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#37/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool watches a folder or uploads files automatically as they are saved. CLI upload is a one-shot run over the given paths and has no watch mode.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#37/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool continuously watches an export folder and uploads new files. CLI upload has no watch or daemon mode, and no tool gives local file-change events.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#37/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool runs as a background uploader over local folders. CLI upload runs once and has no watch option. External-library scanning (POST /api/library/:id/scan) is admin-only, works on server import paths, and is started only on request.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#38/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /api/asset/bulk-upload-check",
+      "for": "finds which local files (by SHA-1) already exist in the caller's library"
+     }
+    ],
+    "missing": "No tool deletes local files that are already in the library. CLI upload --delete removes only newly uploaded files, not duplicates, and no other tool deletes local files.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.140.1#14/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool takes a latitude and longitude and returns a city. GET /api/search/places goes the other way, from a name to coordinates. GET /api/asset/map-marker returns city only for the caller's existing geotagged assets.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.140.1#14/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No reverse-geocoding tool exists for an arbitrary spot on the map. Place names come only with existing assets (GET /api/asset/map-marker), and /api/search/places takes a name, not coordinates.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.140.1#14/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool returns the country for given coordinates. Country is available only from existing assets' exif data, or as a search filter.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.140.1#14/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool returns the state or region for given coordinates. State is read only from existing assets' exif data, and /api/search/places looks up by name.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.140.1#14/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool exposes reverse geocoding of arbitrary coordinates into the city, state and country names the library uses. That conversion happens only inside server metadata jobs on assets.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#1/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No endpoint crops, rotates or mirrors a photo or stores edits that leave the original untouched. PUT /api/asset/:id only changes favorite, archive, date, location and description. No tool reads or records the edits a photo has.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#3/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool gives recognized text for a photo, its position or its confidence. The asset response has no OCR field, and the machine-learning /predict endpoint offers only CLIP embeddings and face detection, not text recognition.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#3/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No text recognition (OCR) is available: no endpoint returns the words found in a photo. Asset fields and the ML service (clip, facial-recognition only) give no text.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#4/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No adaptive streaming endpoint exists (no HLS/DASH playlist or variants), and there is no call to stop a stream. GET /api/asset/file/:id serves only the whole original or pre-transcoded file.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#4/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No on-the-fly conversion during playback is available. The only option is the 'transcode-video' job (POST /api/asset/jobs), which is a full conversion done in advance, and GET /api/asset/file/:id serves the finished file.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#4/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No endpoint streams a video at a chosen or device- or network-adapted quality. There are no quality variants or stream parameters, only the single original or transcoded file.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#4/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No adaptive or segmented stream endpoint exists for quick start and seeking. The documents give only whole-file serving via GET /api/asset/file/:id or download endpoints, with no segment or stream API.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#14/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no face-recognition groups and no join requests. People merging (POST /api/person/:id/merge) only works on people the caller owns and cannot merge with another member's people.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#14/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No endpoint lets a user join a family or face-recognition group, and none merges people across two users' libraries. Person endpoints reach only the caller's own people.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#16/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No face-recognition group exists to leave, and no endpoint switches recognition back to one's own library only. No group membership value can be read or changed.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#16/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents have no shared face-recognition groups, so there is no way to leave one. People are always per owner (person rows owned by the caller), and there is no group membership to change.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#18/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no shared face-recognition group and no shared people across members. PUT /api/jobs/facialRecognition is admin-only and server-wide. It builds person rows per asset owner and never merges faces of different users into shared people.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#18/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no group concept, so no group's people can be rebuilt to reflect only the remaining members. People are owned by one user. The only rerun is the admin-only, server-wide facialRecognition job.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#18/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no shared group people to rebuild from scratch. The person and face endpoints only reach people the caller owns. The force rerun of the facialRecognition job is admin-only and server-wide, not a group rebuild.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#18/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Recognition cannot be rerun across a group so that faces join shared people. No group or shared-people records exist. Jobs are admin-only and produce per-owner people.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#18/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no way to give all members the same set of shared people. People are per owner, and no tool shares or merges them across users.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#19/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no workflows, plugins or triggers on new photos in the documents. There is also no rating field on assets. Description can only be set by hand through PUT /api/asset/:id, not by automatic plugin steps.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#29/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no workflow steps and no configurable outgoing web requests to outside services.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#29/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no workflow feature, so no step can act on a reply from an outside service.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#29/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no workflow that sends a new photo's details to an outside service and applies the result. No stored automation exists that the app would run on its own.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#29/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents describe no workflow or automation feature. No tool lets the user define workflow steps, run them, or have them send web requests to outside services and act on the replies. The listed APIs (REST, websocket, ML, CLI, metrics) give no workflow-step or outbound-webhook capability.",
+    "check": "",
+    "rejudged": false
+   }
+  },
+  "v1.108.0": {
+   "v1.58.0#14/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /api/map/markers",
+      "for": "Reads the caller's geotagged photos as asset id, lat, lon, city, state and country. Optional filters: isFavorite, isArchived, fileCreatedAfter/fileCreatedBefore, withPartners and withSharedAlbums."
+     },
+     {
+      "tool": "GET /api/assets/{id}/thumbnail",
+      "for": "Optionally fetches the image for each marker's asset so the photo can be shown at its place."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.58.0#15/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool sorts or ranks people by similarity to a given person. GET /api/people only takes withHidden, and GET /api/search/person only matches by name. No endpoint exposes face embeddings or a similarity score.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.58.0#38/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /api/search/metadata",
+      "for": "Finds the copies of the photo among the caller's assets. Search by checksum, originalFileName or deviceId; read each match's id and deviceId."
+     },
+     {
+      "tool": "PUT /api/assets",
+      "for": "Sets the same duplicateId (a uuid) on the ids of all copies, grouping them as duplicates."
+     },
+     {
+      "tool": "GET /api/duplicates",
+      "for": "Reads the duplicate groups back to confirm the copies share one duplicateId."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#4/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /api/users/me",
+      "for": "Reads the caller's user id to use as the library's ownerId, and isAdmin, since library endpoints are admin only."
+     },
+     {
+      "tool": "POST /api/libraries",
+      "for": "Creates the external library with ownerId, a name and importPaths set to the server folders, plus optional exclusionPatterns."
+     },
+     {
+      "tool": "POST /api/libraries/{id}/scan",
+      "for": "Queues the scan that imports the files under importPaths as assets without uploading them. Creating the library alone does not import."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#4/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /api/libraries",
+      "for": "Finds the library's id and its current importPaths and exclusionPatterns."
+     },
+     {
+      "tool": "POST /api/libraries/{id}/validate",
+      "for": "Checks each import path on the server filesystem and returns isValid and a message, such as path does not exist, not a directory or lacking read permission."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#6/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /api/libraries",
+      "for": "Finds the library's id."
+     },
+     {
+      "tool": "POST /api/libraries/{id}/scan",
+      "for": "Queues a rescan that imports new files under importPaths as assets."
+     },
+     {
+      "tool": "GET /api/libraries/{id}/statistics",
+      "for": "Optionally reads photo and video counts afterwards to see that the new files appeared."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#6/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /api/libraries",
+      "for": "Finds the library's id."
+     },
+     {
+      "tool": "POST /api/libraries/{id}/scan",
+      "for": "Queues a rescan with refreshModifiedFiles=true (or refreshAllFiles=true) so edited files are re-read and their assets updated."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#6/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /api/libraries",
+      "for": "Finds the library's id."
+     },
+     {
+      "tool": "POST /api/libraries/{id}/scan",
+      "for": "Queues a rescan of the import paths so files no longer present are reflected. The docs imply such assets are marked offline but do not say so directly."
+     },
+     {
+      "tool": "POST /api/libraries/{id}/removeOffline",
+      "for": "Removes the library's assets marked offline (isOffline=true) so missing photos are no longer shown."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#6/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /api/libraries",
+      "for": "Finds the library's id."
+     },
+     {
+      "tool": "POST /api/libraries/{id}/scan",
+      "for": "Starts a rescan on demand, importing newly synced files right away."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#6/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "PUT /api/libraries/{id}",
+      "for": "Changes the library's importPaths, and optionally its exclusionPatterns, to the new folders."
+     },
+     {
+      "tool": "POST /api/libraries/{id}/scan",
+      "for": "Queues a rescan, with refreshAllFiles=true if wanted, so the library reflects the contents of the new folders."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#14/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "PUT /api/users/me/license",
+      "for": "saves the user's personal licenseKey (IMCL-...) and activationKey on the calling account; activatedAt is recorded"
+     },
+     {
+      "tool": "GET /api/users/me/license",
+      "for": "reads back licenseKey and activatedAt to confirm the activation was recorded"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#24/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "GET /api/search/person matches only a name prefix or substring, not a fuzzy match, so a misspelled query finds nothing. Fuzzy matching in code over GET /api/people would not reach every person: that list is capped at 500 and leaves out people with no thumbnail or whose faces are only on archived assets.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#25/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /api/search/places",
+      "for": "looks up the typed place name and reads each match's latitude, longitude, admin1name and admin2name for the map to jump to"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#27/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "POST /api/assets/jobs accepts only regenerate-thumbnail, refresh-metadata and transcode-video, with no face-detection job for chosen assets. The faceDetection queue in PUT /api/jobs/{id} is admin-only and runs over all assets, not just the selected photos.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#27/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /api/search/metadata",
+      "for": "finds the ids of the edited files, e.g. by originalFileName or originalPath"
+     },
+     {
+      "tool": "POST /api/assets/jobs",
+      "for": "queues name 'refresh-metadata' for those assetIds so their date and location are read again from the files"
+     },
+     {
+      "tool": "GET /api/assets/{id}",
+      "for": "reads exifInfo (dateTimeOriginal, latitude, longitude, city) afterwards to check the corrected values"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#27/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /api/search/metadata",
+      "for": "finds the ids of the photos with bad previews"
+     },
+     {
+      "tool": "POST /api/assets/jobs",
+      "for": "queues name 'regenerate-thumbnail' for those assetIds so thumbnails and previews are rebuilt"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#27/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /api/search/metadata",
+      "for": "finds the ids of the problem videos (type VIDEO, by file name)"
+     },
+     {
+      "tool": "POST /api/assets/jobs",
+      "for": "queues name 'transcode-video' for those assetIds so they are converted again"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#27/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /api/search/metadata",
+      "for": "finds the ids of only the photos the user picks"
+     },
+     {
+      "tool": "POST /api/assets/jobs",
+      "for": "queues regenerate-thumbnail, refresh-metadata or transcode-video for just those assetIds instead of the whole library"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#34/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "immich login <url> <key> (alias login-key)",
+      "for": "stores the server URL and API key for the CLI"
+     },
+     {
+      "tool": "upload",
+      "for": "uploads the given files or folders with -r (all subfolders) and -H (hidden folders); each file is hashed, duplicates are skipped via bulk-upload-check, and the rest are posted to /api/assets"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#37/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The CLI upload command has no watch mode and none of the tools reports when new files appear in a local folder. New shots cannot be uploaded automatically as they land; the user would have to rerun the upload each time.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#37/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool watches a folder and keeps uploading new files as they appear. The CLI 'upload' command has no watch or continuous mode; it uploads the given paths once and exits.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#37/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool keeps running on a folder and uploads each new scan when it is saved. 'immich upload' is a one-shot upload of the given paths, with no watch option.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#37/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool watches the export folder and uploads finished exports automatically. The CLI upload runs once per invocation, with no watch mode.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#37/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool runs a background uploader that watches folders. 'immich upload' has no watch or daemon option. External libraries with library.watch are server-side folders set up by an admin, not the user's local folders.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#38/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool deletes only the local files whose copies already exist in the library. 'immich upload --delete' deletes local files after uploading them, so it would also upload the files that are not yet in the library. The documents do not describe an option that removes only the already-present duplicates. POST /api/assets/bulk-upload-check can find which files are duplicates, but no documented tool deletes those local files.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.140.1#14/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No reverse-geocoding tool turns a latitude/longitude into a city. GET /api/search/places goes from a name to coordinates only. Map markers and exif give city only for the user's own geotagged assets, not for arbitrary coordinates.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.140.1#14/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool returns the place name for an arbitrary spot picked on the map. Only assets' stored city/state/country are readable (GET /api/map/markers), and GET /api/search/places is name-to-coordinates.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.140.1#14/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool looks up the country for given coordinates. There is no reverse-geocoding endpoint, and search/places takes a name, not coordinates.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.140.1#14/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool looks up the state or region for given coordinates. There is no reverse-geocoding endpoint taking a latitude/longitude.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.140.1#14/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool converts arbitrary coordinates into the library's city/state/country names. The server's reverse geocoding is applied only internally to assets' exif; no endpoint exposes it for given coordinates.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#1/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No endpoint crops, rotates or mirrors a photo, stores non-destructive edits, or lists a photo's edits. PUT /api/assets/{id}/original can only replace the whole file, which changes the original.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#3/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No endpoint returns text recognized in a photo, its position in the picture or a confidence score. AssetResponseDto offers only smartInfo tags/objects and exif description, and the machine-learning /predict endpoint only supports the clip and facial-recognition tasks.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#3/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No OCR or recognized-text value is stored or exposed by any tool, so the written words in a photo cannot be read out.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#4/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No adaptive stream exists. GET /api/assets/{id}/video/playback serves one fixed file (the transcoded file or the original), and no endpoint offers multiple quality renditions that adjust to the connection.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#4/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No on-the-fly conversion during playback. Conversion only happens through queued transcode jobs (POST /api/assets/jobs 'transcode-video'), which must finish before the encoded file is served.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#4/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No per-device or per-network quality selection. The playback endpoint takes no quality parameter and returns a single file.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#4/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /api/shared-links",
+      "for": "Create an INDIVIDUAL shared link (or ALBUM link) for the long video assets so relatives can open them, and read the returned link key."
+     },
+     {
+      "tool": "PUT /api/albums/{id}/users",
+      "for": "Alternatively, share an album containing the videos with relatives who have accounts on the server."
+     },
+     {
+      "tool": "GET /api/assets/{id}/video/playback",
+      "for": "Relatives play the video through the shared-link key or their account. HTTP Range requests let playback start before the whole file arrives and allow seeking ahead."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#14/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No face-recognition group or join request exists. People endpoints (GET /api/people, POST /api/people/{id}/merge, PUT /api/people/{id}/reassign) only reach the caller's own people, so the caller's people cannot be merged with another member's people.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#14/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No way to join a family face-recognition group or merge people across two users' libraries. Merging and reassigning only work on the caller's own people and faces.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#16/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No face-recognition group exists to leave, and no endpoint switches recognition back to the caller's own library only.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#16/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents describe no shared face-recognition groups, so there is no way to leave one or to switch back to recognition on only the user's own photos. Face recognition and people are documented only per user (GET /api/people for the caller's people; the facialRecognition queue via PUT /api/jobs/{id}, which is admin only), with no group membership to read or change.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#18/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool exposes shared face-recognition groups, their members, or group-shared people. The facialRecognition job (PUT /api/jobs/{id}, admin only) rebuilds only each user's own people and cannot merge new members' faces into a group's people.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#18/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool reads or changes group membership or group-shared people, so the people cannot be rebuilt from the remaining members' photos only. People are documented only as per-user records.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#18/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool exposes a group's shared people or rebuilds them from scratch across members. The facialRecognition job with force (PUT /api/jobs/{id}) is admin only and works on per-user people, not group people.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#18/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool reruns recognition across a shared group or adds faces to group-shared people. The documents contain no group concept, and the face jobs are admin-only, server-wide queues that produce per-user people.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#18/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool runs recognition across all group members' photos to give them one common set of people. People are documented only per user (rows: the caller's people), and no shared people set exists to read or write.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#19/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents give no workflows, triggers or plugins, so no automatic steps can run when photos are added. The documented asset fields also include no rating; PUT /api/assets/{id} takes only isFavorite, isArchived, dateTimeOriginal, latitude/longitude and description.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#29/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents give no workflow steps and no outgoing web request or webhook configuration to outside services.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#29/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents give no workflow steps that call outside services, and no way to store logic that acts on an outside service's reply.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#29/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents give no workflows that send a new photo's details to an outside service and apply the result automatically. No stored automation or webhook setting is exposed by any tool.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#29/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents describe no workflow or automation feature. No endpoint creates, configures or runs workflow steps. No step type or setting stores an outgoing web request (URL, method, headers, approved hosts) for the app to send and act on. The only outbound integrations are fixed system settings such as SMTP, OAuth, map styles and the machine-learning URL, so web-request steps cannot be defined or stored.",
+    "check": "",
+    "rejudged": false
+   }
+  },
+  "v1.140.1": {
+   "v1.58.0#14/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /api/map/markers",
+      "for": "Reads the user's geotagged assets as {id, lat, lon, city, state, country}. Optional filters: isFavorite, isArchived, fileCreatedAfter/fileCreatedBefore, withPartners and withSharedAlbums."
+     },
+     {
+      "tool": "GET /api/assets/{id}/thumbnail",
+      "for": "Reads the image for a chosen marker's asset so the photo at that place can be shown."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.58.0#15/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /api/search/person",
+      "for": "Finds the given person's id by name."
+     },
+     {
+      "tool": "GET /api/people",
+      "for": "With closestPersonId=<that person's id>, lists the user's people sorted by face similarity to that person (withHidden, page and size optional)."
+     },
+     {
+      "tool": "GET /api/people/{id}/thumbnail",
+      "for": "Reads each candidate's face picture so likely matches can be compared."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.58.0#38/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /api/search/metadata",
+      "for": "Finds the copies among the user's own assets, for example by originalFileName, deviceId or takenAfter/takenBefore, and reads their ids."
+     },
+     {
+      "tool": "PUT /api/assets",
+      "for": "Sets the same duplicateId on all the chosen copy ids (asset.duplicateId), which groups them as duplicates."
+     },
+     {
+      "tool": "GET /api/duplicates",
+      "for": "Reads the duplicate groups to confirm the new grouping."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#4/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /api/users/me",
+      "for": "Reads the user's id to use as the library ownerId, and isAdmin (library endpoints are admin-only)."
+     },
+     {
+      "tool": "POST /api/libraries",
+      "for": "Creates the external library with ownerId, name, the server folder importPaths and optional exclusionPatterns."
+     },
+     {
+      "tool": "POST /api/libraries/{id}/scan",
+      "for": "Queues the scan that imports the files under importPaths as assets, without copying or uploading them."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#4/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /api/libraries",
+      "for": "Reads the library's id and its importPaths."
+     },
+     {
+      "tool": "POST /api/libraries/{id}/validate",
+      "for": "Checks each import path and reads isValid and message for each (for example not absolute, does not exist, not a directory, lacking read permission, or the upload folder)."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#6/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /api/libraries",
+      "for": "Reads the id of the library to rescan."
+     },
+     {
+      "tool": "POST /api/libraries/{id}/scan",
+      "for": "Queues a rescan that inserts asset rows for new files under importPaths."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#6/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /api/libraries",
+      "for": "Reads the id of the library to rescan."
+     },
+     {
+      "tool": "POST /api/libraries/{id}/scan",
+      "for": "Queues a rescan that updates the asset rows of changed files."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#6/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /api/libraries",
+      "for": "Reads the id of the library to rescan."
+     },
+     {
+      "tool": "POST /api/libraries/{id}/scan",
+      "for": "Queues a rescan that marks the asset rows of missing files as offline."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#6/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /api/libraries",
+      "for": "Reads the id of the library to rescan."
+     },
+     {
+      "tool": "POST /api/libraries/{id}/scan",
+      "for": "Starts a rescan on demand, whenever the user asks."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#6/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /api/libraries",
+      "for": "Reads the library's id and its current importPaths."
+     },
+     {
+      "tool": "PUT /api/libraries/{id}",
+      "for": "Saves the new importPaths and exclusionPatterns (if the folders have not been changed yet)."
+     },
+     {
+      "tool": "POST /api/libraries/{id}/scan",
+      "for": "Queues a rescan so the library's assets reflect the contents of the new folders."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#14/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "PUT /api/users/me/license",
+      "for": "Stores the user's purchased licenseKey and activationKey on their own account (user_metadata license), which records the activation."
+     },
+     {
+      "tool": "GET /api/users/me/license",
+      "for": "Reads the stored licenseKey, activationKey and activatedAt back to confirm the license was recorded."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#24/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /api/people",
+      "for": "With withHidden=true, reads every person the user owns (id, name, isHidden), paging with page and size until hasNextPage is false. The assistant then ranks the names against the typed text with a fuzzy, typo-tolerant comparison in code. GET /api/search/person only does prefix/word matching, so it is not enough on its own."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#25/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /api/search/places",
+      "for": "Looks up the typed place name and reads latitude and longitude (plus admin1name and admin2name) for each match, so the map can jump to that spot."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#27/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /api/search/metadata",
+      "for": "Finds the ids of the chosen photos (for example by file name, date or album) among the user's assets."
+     },
+     {
+      "tool": "POST /api/assets/jobs",
+      "for": "Queues face re-detection for only those photos, with name='refresh-faces' and their assetIds."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#27/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /api/search/metadata",
+      "for": "Finds the ids of the files that were edited outside the app."
+     },
+     {
+      "tool": "POST /api/assets/jobs",
+      "for": "Queues metadata re-extraction for those assets, with name='refresh-metadata' and their assetIds, which updates asset_exif dates and locations."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#27/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /api/search/metadata",
+      "for": "Finds the ids of the photos with bad previews."
+     },
+     {
+      "tool": "POST /api/assets/jobs",
+      "for": "Queues thumbnail regeneration for those assets, with name='regenerate-thumbnail' and their assetIds."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#27/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /api/search/metadata",
+      "for": "Finds the ids of the problem videos (type='VIDEO' plus other filters)."
+     },
+     {
+      "tool": "POST /api/assets/jobs",
+      "for": "Queues video re-transcoding for those assets, with name='transcode-video' and their assetIds."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#27/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /api/search/metadata",
+      "for": "Finds the ids of only the photos the user picks."
+     },
+     {
+      "tool": "POST /api/assets/jobs",
+      "for": "Queues the chosen job (refresh-faces, refresh-metadata, regenerate-thumbnail or transcode-video) only for the given assetIds, not the whole library."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#34/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "upload (immich CLI)",
+      "for": "Uploads the given files and folders with -r/--recursive for subfolders and -H/--include-hidden for hidden folders. It checks checksums with bulk-upload-check to skip duplicates and creates the assets in the user's library through POST /api/assets."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#37/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "upload (immich CLI)",
+      "for": "Run with --watch (and -r if needed) on the import folder, it keeps running and uploads new files as they appear, so they become assets in the user's library."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#37/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "immich CLI upload",
+      "for": "Run with the synced desktop folder as the path, plus -r and --watch. The uploader keeps running and uploads new files as they appear (POST /api/assets after a bulk-upload-check)."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#37/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "immich CLI upload",
+      "for": "Run with --watch on the scanner's output folder, so each new scan is uploaded as an asset as soon as it is saved."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#37/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "immich CLI upload",
+      "for": "Run with --watch, and -r if needed, on the export folder, so finished exports are uploaded automatically when they are written."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#37/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "immich CLI upload",
+      "for": "Left running in the background with --watch (IMMICH_WATCH_CHANGES) and -r on the server's folders, using credentials from auth.yml or the IMMICH_INSTANCE_URL and IMMICH_API_KEY env vars. It uploads new or changed files continuously."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#38/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /api/assets/bulk-upload-check",
+      "for": "Takes the SHA-1 checksums of the files on the drive and reports which ones are already in the library (reason 'duplicate', with assetId)."
+     }
+    ],
+    "missing": "No documented tool deletes local files that are already in the library. The CLI's --delete option is documented only as deleting local files after upload. Nothing says it removes files reported as duplicates or their sidecars, so the change to the external drives cannot be made through the tools.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.140.1#14/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /api/map/reverse-geocode",
+      "for": "Takes lat and lon and returns city (plus state and country) for the logged coordinates."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.140.1#14/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /api/map/reverse-geocode",
+      "for": "Returns the city, state and country for the picked spot's latitude and longitude."
+     },
+     {
+      "tool": "GET /api/map/markers",
+      "for": "Optionally reads the lat and lon (and stored city, state, country) of the user's geotagged photos on the map, to pick a spot from."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.140.1#14/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /api/map/reverse-geocode",
+      "for": "Called once per coordinate pair to read the country. The assistant then groups the results by country in code."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.140.1#14/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /api/map/reverse-geocode",
+      "for": "Returns the state for each coordinate pair. State can be null when only the country-boundary fallback matches."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.140.1#14/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /api/map/reverse-geocode",
+      "for": "Returns city, state and country from the same geodata_places and naturalearth_countries data the library uses, so the labels match."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#1/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool stores a crop as an edit on a photo while keeping the original file unchanged. There is no endpoint for crop, rotate or mirror edits, so an edit can neither be recorded nor read back. PUT /api/assets/{id}/original can only overwrite the original file with a new upload, which the feature says must not happen.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#3/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool returns text recognized in a photo, where that text sits or how confident the recognition is. Neither the asset/EXIF fields nor the machine-learning /predict tasks (only clip and facial-recognition) provide OCR.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#3/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool extracts or returns the written words found in a photo. No OCR data is stored or exposed, and the ML service offers only CLIP embeddings and face detection/recognition.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#4/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No adaptive stream exists. GET /api/assets/{id}/video/playback serves only a single file (the pre-transcoded one or the original) with no quality levels and no on-the-fly conversion. There is also no endpoint to stop a stream.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#4/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No on-the-fly conversion during playback. Transcoding happens only as a background job (POST /api/assets/jobs transcode-video), which must finish first, and playback serves only a whole stored file.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#4/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Video cannot be streamed at a quality chosen for the device or network. The playback endpoint has no quality or variant options and offers no adaptive renditions.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#4/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /api/shared-links",
+      "for": "Creates a shared link (type INDIVIDUAL with the video's assetIds, or ALBUM with an albumId) for the relatives. Returns the link key they use to reach the video."
+     },
+     {
+      "tool": "GET /api/shared-links",
+      "for": "Reads the key of an existing shared link that already exposes the videos."
+     },
+     {
+      "tool": "GET /api/assets/{id}/video/playback",
+      "for": "Streams the video, using the transcoded file if one exists, otherwise the original. It accepts a shared-link key (?key=) and supports HTTP Range requests, so playback can start and skip ahead by fetching only the byte ranges needed instead of the whole file."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": true
+   },
+   "v3.3.5#14/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No face-recognition groups exist. No tool lists, accepts or joins a group request, and people can only be merged within the caller's own library (POST /api/people/{id}/merge covers only people the caller owns).",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#14/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool joins a family face-recognition group or merges people across two users' libraries. Person and face endpoints are limited to people the caller owns.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#16/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No face-recognition group membership exists to leave. No tool removes the caller from a group or restores recognition based only on their own photos.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#16/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents have no shared face-recognition group. No tool joins or leaves one, and none says whether a user's recognition is tied to a group. The assistant can rerun faces on the user's own assets with POST /api/assets/jobs (refresh-faces), but it cannot make leaving a group switch the user back to recognizing people alone.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#18/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool shows a face-recognition group or its members, and there are no group-shared people. People are only per owner. The only way to rerun recognition across users is PUT /api/jobs/{id} on the facialRecognition queue. That is admin-only and server-wide, and it does not merge newcomers' faces into any group's people.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#18/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool shows group membership or group-shared people, so the assistant cannot rebuild a group's people from only the remaining members' photos. Recognition reruns are admin-only and server-wide (PUT /api/jobs/{id}), or limited to the caller's own assets (POST /api/assets/jobs).",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#18/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool exists for a group's shared people or for rebuilding them across all members. The admin-only facialRecognition queue with force (PUT /api/jobs/{id}) acts on the whole server and per-owner people, not on a group.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#18/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool exists for a group or its shared people. refresh-faces (POST /api/assets/jobs) only reaches the caller's own assets and the caller's own people, so it cannot add faces to people shared across a group.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#18/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool runs recognition across every group member's photos, and none gives members a common set of people. People are owned per user. Cross-user job runs are admin-only and server-wide, with no group scope.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#19/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents have no workflows and no plugins. Nothing can store a trigger such as an asset being added from a particular camera, or steps that set description or rating automatically. The assistant could set these by hand with PUT /api/assets/{id}, but the story needs automation stored in the app.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#29/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No workflow or step definitions exist, and there is no list of approved outside services. No tool makes the app send web requests to outside services.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#29/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No workflow steps exist, so there is no way to define a step that acts on an outside service's reply.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#29/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No workflow can be set to fire on new photos, send their details to an outside service, and apply the result automatically. The app offers no workflow or outside-request feature.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#29/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents describe no workflow or automation feature. No tool creates, configures or stores workflow steps, and none lets a step send web requests to outside services or act on their replies. The only outbound calls the app makes are fixed ones (SMTP test email, OAuth, the machine-learning service), so there is no stored workflow-step or HTTP-request setting the assistant could read or change.",
+    "check": "",
+    "rejudged": false
+   }
+  },
+  "v3.3.5": {
+   "v1.58.0#14/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /api/map/markers",
+      "for": "Reads the asset id, lat, lon, city, state and country of the user's geotagged photos. Optional filters: isFavorite, isArchived, fileCreatedAfter/Before, withPartners, withSharedAlbums."
+     },
+     {
+      "tool": "GET /api/assets/{id}/thumbnail",
+      "for": "Reads the image of a photo at a map location."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.58.0#15/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /api/people",
+      "for": "With closestPersonId set to the chosen person, lists the user's people sorted by face-embedding similarity to that person (id, name, thumbnailPath, ...)."
+     },
+     {
+      "tool": "GET /api/people/{id}/thumbnail",
+      "for": "Reads the face picture of each candidate match."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.58.0#38/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /api/search/metadata",
+      "for": "Finds the user's copies of the photo, for example by checksum, originalFileName or takenAt, and reads their asset ids."
+     },
+     {
+      "tool": "PUT /api/assets",
+      "for": "Sets the same duplicateId string on all the copies (ids) so they are grouped as duplicates."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#4/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /api/users/me",
+      "for": "Reads the user's id to use as the library ownerId. The library endpoints are admin-only; the self-hoster is the server admin."
+     },
+     {
+      "tool": "POST /api/libraries",
+      "for": "Creates the library with ownerId, name and importPaths (the server folders), plus optional exclusionPatterns."
+     },
+     {
+      "tool": "POST /api/libraries/{id}/scan",
+      "for": "Queues the scan that imports the files from the import paths as assets, without uploading them."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#4/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /api/libraries",
+      "for": "Reads the library's id and its importPaths."
+     },
+     {
+      "tool": "POST /api/libraries/{id}/validate",
+      "for": "Checks each import path and reads isValid and the reason message for invalid ones."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#6/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /api/libraries",
+      "for": "Reads the id of the library to rescan."
+     },
+     {
+      "tool": "POST /api/libraries/{id}/scan",
+      "for": "Queues a scan that imports the new files from the library's folders."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#6/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /api/libraries",
+      "for": "Reads the id of the library."
+     },
+     {
+      "tool": "POST /api/libraries/{id}/scan",
+      "for": "Queues a scan that updates the assets for changed files."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#6/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /api/libraries",
+      "for": "Reads the id of the library."
+     },
+     {
+      "tool": "POST /api/libraries/{id}/scan",
+      "for": "Queues a scan that marks assets whose files have gone missing as offline."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#6/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /api/libraries",
+      "for": "Reads the id of the library."
+     },
+     {
+      "tool": "POST /api/libraries/{id}/scan",
+      "for": "Starts a rescan right away, whenever the user asks."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#6/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "PATCH /api/libraries/{id}",
+      "for": "Changes the library's importPaths, if they have not been changed yet."
+     },
+     {
+      "tool": "POST /api/libraries/{id}/scan",
+      "for": "Queues a scan of the new import paths so the library reflects their contents."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#14/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "PUT /api/users/me/license",
+      "for": "Stores the purchased licenseKey and activationKey on the caller's account (user_metadata license), which records the activation."
+     },
+     {
+      "tool": "GET /api/users/me/license",
+      "for": "Reads back licenseKey, activationKey and activatedAt to confirm the activation was recorded."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#24/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /api/search/person",
+      "for": "Takes the typed name and returns up to 100 of the caller's people whose names fuzzily match it. withHidden=true also includes hidden people."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#25/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /api/search/places",
+      "for": "Takes the typed place name and returns matching places with name, latitude, longitude and admin1name/admin2name, so the map can jump to the coordinates."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#27/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /api/search/metadata",
+      "for": "Finds the asset ids of the chosen photos, if the user identifies them by filters instead of giving ids."
+     },
+     {
+      "tool": "POST /api/assets/jobs",
+      "for": "Queues name='refresh-faces' for those assetIds only, so faces are detected again and re-grouped."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#27/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /api/search/metadata",
+      "for": "Finds the asset ids of the chosen files, for example by originalFileName or originalPath."
+     },
+     {
+      "tool": "POST /api/assets/jobs",
+      "for": "Queues name='refresh-metadata' for those assetIds, so dates and locations are re-extracted from the files."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#27/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /api/search/metadata",
+      "for": "Finds the asset ids of the photos with bad previews."
+     },
+     {
+      "tool": "POST /api/assets/jobs",
+      "for": "Queues name='regenerate-thumbnail' for those assetIds."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#27/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /api/search/metadata",
+      "for": "Finds the asset ids of the problem videos, using type VIDEO and other filters."
+     },
+     {
+      "tool": "POST /api/assets/jobs",
+      "for": "Queues name='transcode-video' for those assetIds, so new encoded videos are produced."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#27/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /api/search/metadata",
+      "for": "Gets the ids of only the photos the user picks."
+     },
+     {
+      "tool": "POST /api/assets/jobs",
+      "for": "Queues the chosen job (refresh-faces, refresh-metadata, regenerate-thumbnail or transcode-video) for just the listed assetIds, not the whole library."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#34/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "immich login <url> <key> (alias login-key)",
+      "for": "Stores the server URL and API key in auth.yml for the uploads."
+     },
+     {
+      "tool": "upload",
+      "for": "`immich upload -r -H <files or folders>` uploads single files or whole folders, including subfolders (-r) and hidden folders (-H). Files already on the server are skipped as duplicates. The new assets are created in the user's library."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#37/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "immich login <url> <key> (alias login-key)",
+      "for": "Stores the server URL and API key."
+     },
+     {
+      "tool": "upload",
+      "for": "`immich upload --watch [-r] <folder>` keeps watching the folder and uploads each new file as it appears."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#37/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "upload",
+      "for": "Run `immich upload --watch` (with -r for subfolders) on the desktop sync folder. It keeps watching the folder and uploads new files as they appear, using POST /api/assets after bulk-upload-check."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#37/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "upload",
+      "for": "Run `immich upload --watch` on the scanner's output folder. Each new scan is uploaded to the library once it is saved."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#37/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "upload",
+      "for": "Run `immich upload --watch` on the export folder of the editing software. Finished exports are uploaded to the library as they appear."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#37/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "upload",
+      "for": "Leave `immich upload --watch -r <folders>` running in the background on the home server. New files in the watched folders are uploaded without being started by hand each time."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#38/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "upload",
+      "for": "Run `immich upload -r --delete-duplicates <drive paths>`. Files on the old drives that are already in the library (found by checksum via /api/assets/bulk-upload-check) are deleted locally along with their .xmp sidecars. Adding --delete also removes the new files once they are uploaded."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.140.1#14/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /api/map/reverse-geocode",
+      "for": "Send lat/lon from the GPS tracker log. Read the returned city."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.140.1#14/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /api/map/reverse-geocode",
+      "for": "Send the lat/lon of the picked spot. Read the returned city, state and country."
+     },
+     {
+      "tool": "GET /api/map/markers",
+      "for": "Optionally read the coordinates of the user's geotagged photos to pick a spot from."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.140.1#14/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /api/map/reverse-geocode",
+      "for": "Call once per coordinate pair. Read the country so travels can be grouped by it in code."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.140.1#14/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /api/map/reverse-geocode",
+      "for": "Call once per coordinate pair. Read the state/region to place each stop within the trip."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.140.1#14/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /api/map/reverse-geocode",
+      "for": "Turn coordinates into city, state and country, taken from the server's geodata_places/naturalearth_countries reference data."
+     },
+     {
+      "tool": "GET /api/search/suggestions",
+      "for": "Optionally read the distinct country/state/city values stored in the library to check the labels match."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#1/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /api/search/metadata",
+      "for": "find the photo in the user's library and read its asset id"
+     },
+     {
+      "tool": "GET /api/assets/{id}",
+      "for": "read the photo's width and height so the crop box (x, y, width, height in pixels) fits inside the image"
+     },
+     {
+      "tool": "PUT /api/assets/{id}/edits",
+      "for": "save a 'crop' edit with the chosen pixel box; the original file is not changed and edited thumbnails are queued"
+     },
+     {
+      "tool": "GET /api/assets/{id}/edits",
+      "for": "confirm the crop is stored on the photo"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#3/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /api/search/metadata",
+      "for": "find the receipt, sign or document photo and read its asset id (an ocr filter can also match text)"
+     },
+     {
+      "tool": "GET /api/assets/{id}/ocr",
+      "for": "read each recognized text, its box corner coordinates and its boxScore/textScore confidence"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#3/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /api/search/metadata",
+      "for": "find the menu and street-sign photos (for example by date, city or ocr text) and read their asset ids"
+     },
+     {
+      "tool": "GET /api/assets/{id}/ocr",
+      "for": "read the recognized words of each photo so they can be collected for lookup or translation"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#4/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /api/config",
+      "for": "check that ffmpeg.realtime is enabled, which the streaming endpoints require"
+     },
+     {
+      "tool": "GET /api/assets/{id}/video/stream/main.m3u8",
+      "for": "get the HLS master playlist with the quality variants and start a streaming session"
+     },
+     {
+      "tool": "GET /api/assets/{id}/video/stream/{sessionId}/{variantIndex}/playlist.m3u8",
+      "for": "get the segment list of the variant suited to the current connection"
+     },
+     {
+      "tool": "GET /api/assets/{id}/video/stream/{sessionId}/{variantIndex}/{filename}",
+      "for": "fetch init.mp4 and the seg_N.m4s segments, which are transcoded on the fly"
+     },
+     {
+      "tool": "DELETE /api/assets/{id}/video/stream/{sessionId}",
+      "for": "stop transcoding when the user is done watching"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#4/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /api/config",
+      "for": "check that realtime transcoding is enabled"
+     },
+     {
+      "tool": "GET /api/assets/{id}/video/stream/main.m3u8",
+      "for": "start an on-the-fly transcoding session for the video"
+     },
+     {
+      "tool": "GET /api/assets/{id}/video/stream/{sessionId}/{variantIndex}/playlist.m3u8",
+      "for": "get the media playlist of the chosen variant"
+     },
+     {
+      "tool": "GET /api/assets/{id}/video/stream/{sessionId}/{variantIndex}/{filename}",
+      "for": "fetch segments as they are transcoded, so playback does not wait for a full conversion"
+     },
+     {
+      "tool": "DELETE /api/assets/{id}/video/stream/{sessionId}",
+      "for": "end the session"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#4/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /api/config",
+      "for": "read ffmpeg.realtime videoCodecs and resolutions"
+     },
+     {
+      "tool": "GET /api/assets/{id}/video/stream/main.m3u8",
+      "for": "read the variant playlists for each configured codec and resolution, so each device and network can pick a suitable one"
+     },
+     {
+      "tool": "GET /api/assets/{id}/video/stream/{sessionId}/{variantIndex}/playlist.m3u8",
+      "for": "get the playlist of the selected variant"
+     },
+     {
+      "tool": "GET /api/assets/{id}/video/stream/{sessionId}/{variantIndex}/{filename}",
+      "for": "stream that variant's segments"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#4/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /api/shared-links",
+      "for": "share the long videos with relatives; returns a key they can use with ?key="
+     },
+     {
+      "tool": "GET /api/assets/{id}/video/stream/main.m3u8",
+      "for": "with the shared-link key, start an adaptive stream so playback begins without downloading the whole file"
+     },
+     {
+      "tool": "GET /api/assets/{id}/video/stream/{sessionId}/{variantIndex}/playlist.m3u8",
+      "for": "get the segment list; the x-immich-hls-pos header hints at the playback position when skipping ahead"
+     },
+     {
+      "tool": "GET /api/assets/{id}/video/stream/{sessionId}/{variantIndex}/{filename}",
+      "for": "fetch the segment at the skipped-to position"
+     },
+     {
+      "tool": "GET /api/assets/{id}/video/playback",
+      "for": "alternative: HTTP Range requests let the player seek without a full download"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#14/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /api/cluster-groups/requests",
+      "for": "read the pending join request addressed to the user"
+     },
+     {
+      "tool": "POST /api/cluster-groups/requests/{id}/accept",
+      "for": "join the group; the user's face clusters are reassigned to the new group"
+     },
+     {
+      "tool": "POST /api/cluster-groups/{id}/regenerate-people",
+      "for": "queue forced facial recognition across all members, so shared people become one"
+     },
+     {
+      "tool": "POST /api/people/merge",
+      "for": "merge any remaining duplicate people; matching people of other cluster-group users are merged too"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#14/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /api/cluster-groups/requests",
+      "for": "find the family group's request to the user"
+     },
+     {
+      "tool": "POST /api/cluster-groups/requests/{id}/accept",
+      "for": "join the spouse's cluster group"
+     },
+     {
+      "tool": "GET /api/cluster-groups/{id}/users",
+      "for": "confirm the spouse is a member"
+     },
+     {
+      "tool": "POST /api/cluster-groups/{id}/regenerate-people",
+      "for": "rebuild face clusters across both libraries"
+     },
+     {
+      "tool": "GET /api/people",
+      "for": "find each child's person record"
+     },
+     {
+      "tool": "POST /api/people/merge",
+      "for": "merge leftover duplicate records of a child into one person across the group"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#16/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /api/users/me",
+      "for": "read the user's current clusterGroupId"
+     },
+     {
+      "tool": "POST /api/cluster-groups/{id}/leave",
+      "for": "leave the shared group; a new group is created for the user and their person clusters are reassigned to it"
+     },
+     {
+      "tool": "POST /api/cluster-groups/{id}/regenerate-people",
+      "for": "with the new clusterGroupId (read again from GET /api/users/me), rerun recognition on the user's own photos only"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#16/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /api/users/me",
+      "for": "read the caller's clusterGroupId"
+     },
+     {
+      "tool": "GET /api/cluster-groups/{id}/users",
+      "for": "check that the group has other members, which leaving requires"
+     },
+     {
+      "tool": "POST /api/cluster-groups/{id}/leave",
+      "for": "leave the shared group; the server creates a new group of the caller's own and reassigns the caller's face clusters to it, so recognition goes on for the caller's own photos"
+     },
+     {
+      "tool": "POST /api/cluster-groups/{id}/regenerate-people",
+      "for": "optionally, with the new clusterGroupId read again from GET /api/users/me, queue forced facial recognition so the caller's people are rebuilt from the caller's own photos"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#18/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /api/users/me",
+      "for": "read the caller's clusterGroupId"
+     },
+     {
+      "tool": "POST /api/cluster-groups/{id}/regenerate-people",
+      "for": "queue forced facial recognition across all group members, so the newcomers' faces are merged into the shared people"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#18/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /api/users/me",
+      "for": "read the caller's clusterGroupId"
+     },
+     {
+      "tool": "GET /api/cluster-groups/{id}/users",
+      "for": "optionally list the members who remain"
+     },
+     {
+      "tool": "POST /api/cluster-groups/{id}/regenerate-people",
+      "for": "rebuild the group's person, person_group and face data from the remaining members' photos"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#18/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /api/users/me",
+      "for": "read the caller's clusterGroupId"
+     },
+     {
+      "tool": "POST /api/cluster-groups/{id}/regenerate-people",
+      "for": "queue forced facial recognition, which rebuilds the group's people from scratch"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#18/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /api/users/me",
+      "for": "read the caller's clusterGroupId"
+     },
+     {
+      "tool": "POST /api/cluster-groups/{id}/regenerate-people",
+      "for": "rerun recognition across the whole group, including the newly uploaded photos"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#18/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /api/users/me",
+      "for": "read the caller's clusterGroupId"
+     },
+     {
+      "tool": "POST /api/cluster-groups/{id}/regenerate-people",
+      "for": "run recognition across every member's faces at once, so all members end up with the same rebuilt set of people"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#19/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /api/plugins/methods",
+      "for": "find the installed plugin methods that work with the AssetMetadataExtraction or AssetCreate trigger and that set a description or rating, and read their config schema"
+     },
+     {
+      "tool": "GET /api/plugins/templates",
+      "for": "optionally reuse a template's steps"
+     },
+     {
+      "tool": "POST /api/workflows",
+      "for": "create an enabled workflow with trigger AssetMetadataExtraction; its steps name the plugin methods, with config such as the camera make/model and the description/rating to set"
+     },
+     {
+      "tool": "<plugin method> (workflow step call)",
+      "for": "at run time the step reads the asset's exifInfo make/model and returns changes for exifInfo description and rating, which the server writes"
+     },
+     {
+      "tool": "GET /api/workflows/{id}",
+      "for": "check the saved steps, because the create response lists steps as []"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#29/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /api/plugins/methods",
+      "for": "find installed methods with hostFunctions=true, which can make web requests, and read their config schema"
+     },
+     {
+      "tool": "POST /api/workflows",
+      "for": "create a workflow whose steps call such a method, with config naming the service and request"
+     },
+     {
+      "tool": "host function httpRequest",
+      "for": "the step sends the web request to the outside service, limited to the method's allowedHosts"
+     },
+     {
+      "tool": "<plugin method> (workflow step call)",
+      "for": "runs the step for each triggering asset"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#29/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /api/plugins/methods",
+      "for": "find a hostFunctions=true method and its config schema"
+     },
+     {
+      "tool": "POST /api/workflows",
+      "for": "create the workflow with that step and its config"
+     },
+     {
+      "tool": "host function httpRequest",
+      "for": "the step gets the reply {ok, status, body} from the outside service"
+     },
+     {
+      "tool": "<plugin method> (workflow step call)",
+      "for": "the step acts on the reply by returning asset changes or workflow.continue=false"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#29/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /api/plugins/methods",
+      "for": "find a hostFunctions=true method that talks to the tagging or analysis service"
+     },
+     {
+      "tool": "POST /api/workflows",
+      "for": "create a workflow with trigger AssetCreate or AssetMetadataExtraction that uses this step"
+     },
+     {
+      "tool": "host function httpRequest",
+      "for": "send the new photo's details from the payload asset/exifInfo to the service and read its result"
+     },
+     {
+      "tool": "host function bulkTagAssets",
+      "for": "apply the tags the service returned to the asset"
+     },
+     {
+      "tool": "<plugin method> (workflow step call)",
+      "for": "return changes such as description or rating built from the result"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#29/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "plugin install: <installFolder>/<plugin>/manifest.json + WASM",
+      "for": "Installs the developer's plugin. Its manifest declares a step method with hostFunctions=true and the allowedHosts the step may contact, plus the .wasm that holds the step code. This needs a server started with IMMICH_ALLOW_EXTERNAL_PLUGINS=true and IMMICH_PLUGINS_INSTALL_FOLDER set, and a restart after the files are added."
+     },
+     {
+      "tool": "GET /api/plugins/methods",
+      "for": "Confirms the installed method exists and reads its key ('pluginName#methodName'), hostFunctions flag, types and config schema."
+     },
+     {
+      "tool": "POST /api/workflows",
+      "for": "Creates an enabled workflow with a trigger (AssetCreate, AssetMetadataExtraction or AssetTagged). Its steps name the plugin method, and each step carries a config, for example the target URL. Logging can be turned on."
+     },
+     {
+      "tool": "<plugin method> (workflow step call)",
+      "for": "The server runs the step on each triggering asset. The step receives the asset data, the step config and workflow.authToken. It can return changes to the asset (favorite, visibility, date, location, description, rating), a new step config, or continue=false to stop the workflow."
+     },
+     {
+      "tool": "host function httpRequest",
+      "for": "Called from inside the step with the authToken, a URL and fetch options (method, headers, body). It sends the web request to an allowed host and returns ok, status and the response body text for the step to act on."
+     },
+     {
+      "tool": "GET /api/workflows/{id}/logs",
+      "for": "Reads the result of each run (completed, halted or error) and the step where a run stopped, to check that the web-request step worked."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   }
+  }
+ }
+}

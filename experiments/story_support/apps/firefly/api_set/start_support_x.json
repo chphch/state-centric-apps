@@ -1,0 +1,73 @@
+{
+ "app": "firefly",
+ "stories": [
+  "5.4.0#89/2",
+  "5.4.0#91/2",
+  "v6.7.9#12/1",
+  "v6.7.9#12/4",
+  "v6.7.9#12/5"
+ ],
+ "releases": [
+  {
+   "tag": "3.0.0",
+   "date": "2014-08-28",
+   "operations": 130,
+   "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b"
+  }
+ ],
+ "support": {
+  "3.0.0": {
+   "5.4.0#89/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool reads the other budgeting app's data, so the list of budgets to bring over cannot be read. Importing is out of scope; even the Firefly II import has no route. apis.sql.execute could insert firefly.components rows of class Budget, but only once the budgets were known.",
+    "check": "",
+    "rejudged": false
+   },
+   "5.4.0#91/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool reads the other finance app's data, so its categories cannot be read for import. Importing is out of scope. apis.sql.execute could add Category rows to firefly.components, but the source category list is not available.",
+    "check": "",
+    "rejudged": false
+   },
+   "v6.7.9#12/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "This version of the app has no rules, rule actions or rule action expressions. No table holds them, and no library function checks or parses an expression.",
+    "check": "",
+    "rejudged": false
+   },
+   "v6.7.9#12/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no rules or rule-action expressions in the state schema and no function to check expression text, so combined description or note text cannot be validated.",
+    "check": "",
+    "rejudged": false
+   },
+   "v6.7.9#12/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No rules or rule-action expressions exist in the documents, and no tool checks whether an expression is written correctly.",
+    "check": "",
+    "rejudged": false
+   }
+  }
+ },
+ "state_only": {
+  "rejudged": [],
+  "control_differs_from_first": [],
+  "design_effect": [],
+  "changed": []
+ }
+}

@@ -1,0 +1,52 @@
+{
+ "name": "wger",
+ "title": "wger",
+ "what": "a manager of exercises, workouts, body weight and diet plans (at this release it was called Workout Manager)",
+ "prefix": "wger",
+ "source": "/data/users/hyunwoojung/work/app-builder/src/wger",
+ "release": "1.0",
+ "commit": "9e5c57feef3a",
+ "version": "1.0",
+ "work": "/data/users/hyunwoojung/work/app-builder/work/wger/1.0",
+ "migrations": "exercises/models.py, manager/models.py, nutrition/models.py and weight/models.py (Django 1.4 has no migrations: syncdb makes each table from its model)",
+ "db_columns": "db_columns.json",
+ "ui_tables": false,
+ "rule_checker": {
+  "setup": "pg_setup.sql",
+  "base": "public",
+  "me_type": "integer"
+ },
+ "deploy": {
+  "port": 18187,
+  "device_wait": 10,
+  "users": [
+   "1"
+  ],
+  "cluster": {
+   "port": 55435,
+   "password_file": "~/.cache/wger-1.0/pg_password"
+  },
+  "template": "wger_deploy_start",
+  "env": "pg_env.py",
+  "base": "public",
+  "owner": "wger_owner"
+ },
+ "api": {
+  "adapter": "../adapter.py:WgerAPI",
+  "args": [
+   "1.0"
+  ],
+  "notes": "The app's own AJAX endpoints, not a REST API: what to do is the `do=` query of the path, a POST takes a form as the app's pages send it (the adapter adds the CSRF token), and the answer is the text `Success`, an HTML fragment or nothing.",
+  "warm": "GET /weight/api/get_weight_data/",
+  "cases": {
+   "kind": "AJAX endpoints, which its own pages call (it has no REST API)",
+   "path": "/workout/api/...",
+   "makes": "here none can: this API makes no workout, day, set or setting, so a case has no calls before the operation and changes what the start state already holds, the person's workout Smoke workout with its day, two sets and their settings",
+   "ref": "",
+   "answers": "The endpoints answer the text Success, an HTML fragment or nothing, and a refused call answers 403 or 404; no call answers anything a later call needs.",
+   "request_example": " (\"In my workout Smoke workout, put the second set of Smoke day first.\")",
+   "nouns": " (workout, day, set, exercise, repetitions, settings, preferences)",
+   "bodies": "as the app's pages send them: query arguments for a GET and a form for a POST, a list being the same field given more than once"
+  }
+ }
+}

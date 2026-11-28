@@ -1,0 +1,84 @@
+{
+ "interfaces": [
+  {
+   "name": "ListenBrainz REST API v1",
+   "kind": "REST API",
+   "code": "app/listenbrainz/webserver/views/api.py",
+   "open_basis": "app/listenbrainz/webserver/__init__.py: create_api_app() -> _register_api_blueprints() mounts api_bp at API_PREFIX '/1' plus import_listens (/1/import-listens), feedback_api (/1/feedback), missing_musicbrainz_data_api (/1/missing/musicbrainz), playlist_api (/1/playlist), recommendations_cf_recording_feedback_api (/1/recommendation/feedback), recommendations_cf_recording_api (/1/cf/recommendation), do_not_recommend_api, social_api, user_timeline_event_api, pinned_recording_api, fresh_releases (/1), stats_api (/1/stats), status_api (/1/status), metadata_api (/1/metadata), user_settings_api (/1/settings), explore_api (/1/explore), art_api (/1/art), popularity_api (/1/popularity), donor_api (/1/donors), internet_archive_api (/1/internet_archive). decorators.py @crossdomain sets Access-Control-Allow-Origin '*'. Read endpoints need no credentials; write endpoints use api_tools.validate_auth_header(): 'Authorization: Token <user token>' (each user gets one on the settings page) or a MetaBrainz OAuth access token 'meba_...' that the user grants to an app (scope listenbrainz:submit-listens for submit-listens, playing-now/delete and import-listens). Only rate limits (brainzutils ratelimit) apply.",
+   "how_to_call": "HTTPS to https://api.listenbrainz.org/1/<endpoint> (config API_URL); JSON request/response bodies; optional/required header 'Authorization: Token <token>'",
+   "hands_app_objects": false,
+   "hands_basis": "app/listenbrainz/webserver/views/api.py and the other *_api.py views return jsonify() data built for clients; no app modules or functions are handed to callers",
+   "note": "140 operations across the API blueprints. Not counted: /1/export/* (export_api.py: whole-account data export archives); /connect/<service>/ (external_connect.py: needs a MetaBrainz token with the listenbrainz:connect-services scope that MetaBrainz grants only to approved apps, and the user must confirm on a ListenBrainz page); /delete-user/<id> (index.py: only the MusicBrainz 'UserDeleter' account); /webhooks/metabrainz/ (webhook_receiver.py: HMAC secret shared with MetaBrainz, server-to-server sync); /user/<name>/embed/playing-now/ and /embed/pin/ (HTML iframe widgets, i.e. app screens); the web app's POST JSON routes under /user, /settings, /explore, /player, /album etc. that feed the site's own React pages with the session cookie; manage.py/spark_manage.py CLIs (need shell access on the server). color_api.py and legacy_year_in_music_api.py exist but are not registered on any app. Notable from the code: GET /1/user/<name>/feed/events/<event_id> returns any timeline event by id without checking its owner; notification and created_for writes are limited to APPROVED_PLAYLIST_BOTS accounts."
+  },
+  {
+   "name": "Last.fm/AudioScrobbler 2.0 compatible API",
+   "kind": "protocol the app serves to other programs",
+   "code": "app/listenbrainz/webserver/views/api_compat.py",
+   "open_basis": "app/listenbrainz/webserver/__init__.py: create_api_compat_app() registers api_compat.api_bp ('/2.0/' GET/POST dispatching on 'method'), and _register_web_blueprints() registers the same blueprint on the main web app. app/listenbrainz/db/lastfm_token.py Token.is_valid_api_key() returns True for every api_key, and api_sig is never verified, so any client can obtain a token; a session key is issued after the user approves the token once at /api/auth/ (login required).",
+   "how_to_call": "GET or POST http://proxy.listenbrainz.org/2.0/ (also https://listenbrainz.org/2.0/) with method=auth.getToken | auth.getSession | auth.getSessionInfo | user.getInfo | track.scrobble | track.updateNowPlaying, api_key, sk, format=xml|json",
+   "hands_app_objects": false,
+   "hands_basis": "app/listenbrainz/webserver/views/api_compat.py builds Last.fm-style XML/JSON responses with yattag/xmltodict",
+   "note": "Write methods (track.scrobble, track.updateNowPlaying) require POST. Token lifetime 60 minutes (lastfm_token.py TOKEN_EXPIRATION_TIME). The /api/auth/ approval page itself is a screen the user must finish and is not listed as an operation."
+  },
+  {
+   "name": "AudioScrobbler 1.2 submission protocol",
+   "kind": "protocol the app serves to other programs",
+   "code": "app/listenbrainz/webserver/views/api_compat_deprecated.py",
+   "open_basis": "app/listenbrainz/webserver/__init__.py: create_api_compat_app() registers api_compat_old_bp with routes '/' (handshake when hs=true), '/np_1.2' and '/protocol_1.2'; authentication is md5(md5(<user token>) + timestamp), so any client holding the user's ListenBrainz token (entered as the password) can submit.",
+   "how_to_call": "http://proxy.listenbrainz.org/?hs=true&u=<user>&t=<ts>&a=<auth>, then POST form data to <LASTFM_PROXY_URL>/np_1.2 and <LASTFM_PROXY_URL>/protocol_1.2 with s=<session id>",
+   "hands_app_objects": false,
+   "hands_basis": "app/listenbrainz/webserver/views/api_compat_deprecated.py returns plain-text protocol lines (OK/BADAUTH/BADSESSION/FAILED)",
+   "note": "No rate limit decorator on these routes. /np_1.2 does not check the paused flag (protocol_1.2 does)."
+  },
+  {
+   "name": "Atom syndication feeds",
+   "kind": "protocol the app serves to other programs",
+   "code": "app/listenbrainz/webserver/views/atom.py",
+   "open_basis": "app/listenbrainz/webserver/__init__.py: _register_web_blueprints() mounts atom_bp at '/syndication-feed'; routes need no authentication and carry @crossdomain (Access-Control-Allow-Origin '*').",
+   "how_to_call": "GET https://listenbrainz.org/syndication-feed/<feed path> with a feed reader; responses are application/atom+xml",
+   "hands_app_objects": false,
+   "hands_basis": "app/listenbrainz/webserver/views/atom.py renders Atom XML with feedgen FeedGenerator",
+   "note": "10 feeds. A user events feed (/user/<name>/events) is commented out in this release and therefore not served."
+  },
+  {
+   "name": "Real-time listens websocket (Socket.IO)",
+   "kind": "protocol the app serves to other programs",
+   "code": "app/listenbrainz/websockets/websockets.py",
+   "open_basis": "app/listenbrainz/websockets/websockets.py: SocketIO(cors_allowed_origins='*') with handlers 'json', 'joined', 'change_playlist'; app/run_websockets.py serves it on 0.0.0.0:7082 (default), reached through https://listenbrainz.org/socket.io/ as used by frontend Dashboard.tsx. 'json' and 'change_playlist' need no authentication; 'joined' needs a logged-in session and edit rights on the playlist.",
+   "how_to_call": "Socket.IO client: io('https://listenbrainz.org', {path: '/socket.io/'}); emit('json', {user: '<name>'}); listen for 'listen' and 'playing_now' events",
+   "hands_app_objects": false,
+   "hands_basis": "app/listenbrainz/websockets/listens_dispatcher.py emits json.dumps(listen.to_api()) strings",
+   "note": "Server-pushed events: 'listen' (buffered, max 10 per user per second), 'playing_now', 'joined', 'playlist_changed'. 'change_playlist' relays arbitrary data to a playlist room without checking the sender."
+  },
+  {
+   "name": "ListenBrainz Labs API (datasethoster)",
+   "kind": "REST API",
+   "code": "app/listenbrainz/labs_api/labs/main.py",
+   "open_basis": "app/listenbrainz/labs_api/labs/main.py: register_query(...) for 18 Query classes on datasethoster create_app(); no authentication; served at LISTENBRAINZ_LABS_API_URL 'https://labs.api.listenbrainz.org' (consul_config.py.ctmpl).",
+   "how_to_call": "GET https://labs.api.listenbrainz.org/<query slug>/json?<input fields> or POST https://labs.api.listenbrainz.org/<query slug>/json with a JSON array of input objects",
+   "hands_app_objects": false,
+   "hands_basis": "app/listenbrainz/labs_api/labs/api/*.py Query.fetch() return pydantic output rows serialized as JSON",
+   "note": "Includes sessions-viewer, which returns any user's listens (by user name) for up to a 31-day window. Other queries expose MusicBrainz/derived metadata only."
+  },
+  {
+   "name": "manage.py command line",
+   "kind": "command-line API",
+   "code": "app/manage.py",
+   "open_basis": "app/manage.py defines a click.Group 'cli' with commands runserver, init_db, init_test_db, init_msb_db, init_influx; executed when run as a script (if __name__ == '__main__': cli()). Docker images run it (docker/docker-compose.yml web: 'python3 /code/listenbrainz/manage.py runserver -h 0.0.0.0 -p 80 -d').",
+   "how_to_call": "python3 manage.py <command> [options] from the code directory on a host that has listenbrainz/config.py (DB admin URI, Influx/Redis/RabbitMQ hosts).",
+   "hands_app_objects": false,
+   "hands_basis": "app/manage.py commands run fixed SQL scripts (admin/sql/*.sql) and Influx setup; they take only flags and do not load or hand app objects to caller code.",
+   "note": "Click 4.1 keeps underscores in command names (init_db, not init-db). Operator-level tool: whoever can run it with the server's config gets admin access to PostgreSQL and InfluxDB. runserver -d turns on the Werkzeug interactive debugger (use_debugger=True), which is a developer setting and not counted as a separate interface."
+  },
+  {
+   "name": "Follow server (Socket.IO live listens)",
+   "kind": "protocol the app serves to other programs",
+   "code": "app/listenbrainz/follow_server/follow_server.py",
+   "open_basis": "follow_server.py: CORS(app) for every origin, SocketIO(app) with handler @socketio.on('json') and no authentication; run_follow_server binds host '0.0.0.0', port 8081 (manage.py run_follow_server). follow_server/dispatcher.py pushes every new unique listen and playing-now listen to a Socket.IO room named after the listener's user name.",
+   "how_to_call": "Socket.IO client (Flask-SocketIO 3.3.1 server, default path /socket.io/) connecting to config WEBSOCKETS_SERVER_URL (sample: http://localhost:8081); emit event 'json' with {\"user\": <any>, \"follow\": [<user names>]}; then listen for server events 'listen' and 'playing_now'.",
+   "hands_app_objects": false,
+   "hands_basis": "app/listenbrainz/follow_server/dispatcher.py send_listens emits json.dumps(listen) strings, i.e. data only.",
+   "note": "Anyone can subscribe to any user's live listens; no token or login is checked."
+  }
+ ]
+}

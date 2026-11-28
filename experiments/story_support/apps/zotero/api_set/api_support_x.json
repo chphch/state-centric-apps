@@ -1,0 +1,4309 @@
+{
+ "app": "zotero",
+ "stories": [
+  "3.0.8#1/2",
+  "3.0.8#1/3",
+  "3.0.8#1/4",
+  "3.0.8#1/5",
+  "3.0.8#2/1",
+  "3.0.8#2/2",
+  "3.0.8#2/4",
+  "3.0.8#2/5",
+  "3.0.8#3/1",
+  "3.0.8#3/2",
+  "3.0.8#3/3",
+  "3.0.8#3/4",
+  "3.0.8#3/5",
+  "3.0.8#4/1",
+  "3.0.8#4/2",
+  "3.0.8#4/4",
+  "3.0.8#4/5",
+  "3.0.8#5/1",
+  "3.0.8#5/3",
+  "3.0.8#5/4",
+  "3.0.8#9/4",
+  "6.0.0#2/1",
+  "6.0.0#2/3",
+  "6.0.0#2/4",
+  "6.0.0#3/1",
+  "6.0.0#3/3",
+  "6.0.0#3/4",
+  "6.0.0#3/5",
+  "6.0.0#4/1",
+  "6.0.0#4/2",
+  "6.0.0#4/3",
+  "6.0.0#4/4",
+  "6.0.0#7/1",
+  "6.0.0#7/2",
+  "6.0.0#7/3",
+  "6.0.0#7/4",
+  "10.0.7#2/5",
+  "10.0.7#4/4",
+  "10.0.7#19/1",
+  "10.0.7#19/2",
+  "10.0.7#19/3",
+  "10.0.7#20/1",
+  "10.0.7#20/2",
+  "10.0.7#20/3",
+  "10.0.7#20/4",
+  "10.0.7#20/5",
+  "10.0.7#21/3",
+  "10.0.7#25/2"
+ ],
+ "releases": [
+  {
+   "tag": "1.0.0",
+   "date": "2007-11-01",
+   "operations": 48,
+   "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b"
+  },
+  {
+   "tag": "1.0.1",
+   "date": "2007-11-01",
+   "operations": 65,
+   "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b"
+  },
+  {
+   "tag": "3.0.8",
+   "date": "2012-07-04",
+   "operations": 79,
+   "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b"
+  },
+  {
+   "tag": "4.0.29.19",
+   "date": "2017-05-09",
+   "operations": 102,
+   "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b"
+  },
+  {
+   "tag": "6.0.0",
+   "date": "2022-03-17",
+   "operations": 102,
+   "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b"
+  },
+  {
+   "tag": "10.0.7",
+   "date": "2026-10-29",
+   "operations": 185,
+   "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b"
+  }
+ ],
+ "support": {
+  "1.0.0": {
+   "3.0.8#1/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool reads or writes the word-processor document's citation fields. SOAP update can return a new field code and formatted text for a field code the caller supplies, but nothing reads the existing field from the document or writes the edited citation back into it. Editing a citation through update also opens a modal dialog that needs the user.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#1/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool reads the document's existing citation fields or replaces their text in the document. SOAP restoreSession/update only format citations from field codes the caller passes in; the refreshed text cannot be written into the Word or LibreOffice document.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#1/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool inserts or updates a bibliography inside the document, and none reads which citations the document currently holds. SOAP update returns bibliography RTF only for field codes the caller supplies; placing it in the document is not possible with these tools.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#1/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The document's style setting and its citation fields are stored in the document, which no tool reads or writes. setDocPrefs opens a modal dialog for the user to pick the style. Even when update reformats citations under a new styleID, the reformatted text cannot be written back into the document.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#2/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Note text can be read (Zotero.Item.getNote, Zotero.DB.query on itemNotes), but no tool inserts text into the word-processor document.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#2/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Annotations and highlights can be read from the database (Zotero.DB.query on annotations/highlights), but no tool writes them into the manuscript in the word processor.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#2/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Notes can be read through Zotero.Item.getNote or Zotero.DB.query, but no tool inserts them into the handout document being written.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#2/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool reaches the word processor's cursor position or inserts text into the document; only reading note text from the library is possible.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#3/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool reads the document's live citation fields or converts them into a transferable form inside the document. The integration endpoints only accept field codes from a client; they offer no document export or conversion.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#3/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool reads the document's citation fields or produces a transferable document whose citations stay editable in another word processor.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#3/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool reads the citation fields out of a document in an online editor or writes live, editable citation fields into a desktop word processor. The integration servers (SOAP on 127.0.0.1:50001 and the connector document endpoints) only format field codes the word-processor client already holds. Zotero leads that exchange; it cannot pull fields from one document and place them in another.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#3/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool reads the live citation fields of the paper in its current word processor, and none inserts them as working Zotero fields in a different word processor. The integration SOAP and connector endpoints only format citations from field codes that the document's own plugin supplies.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#3/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool extracts the document's field codes (itemIDs, locators) from the source word processor, and none writes them as linked fields into the target word processor. The itemID links therefore cannot be carried across. SOAP restoreSession and update only format citations from codes the caller already has.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#4/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool edits the manuscript to replace its citation fields and bibliography field with plain text. The integration endpoints only return formatted citation text; removing the Zotero field codes from the document requires the word processor's own plugin.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#4/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool changes the shared document's live citation fields into ordinary text. The documented integration calls neither access nor modify the document content.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#4/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool freezes the report's citations and bibliography as text inside the document. SOAP update returns formatted RTF text, but nothing can remove the fields or write that text back into the document.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#4/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool converts the bibliography field in the document into plain, hand-editable text. The integration endpoints can return bibliography text but cannot unlink or rewrite the document's field.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#5/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No documented call runs translator detection against a web page and reports the result to the browser. Zotero.Translate getTranslators is documented only for import/export input (setString/setLocation); no way to pass a page document for 'web' detection is given. No connector endpoint exists for the browser to ask which pages are saveable, and nothing lets the assistant drive the browser's save indicator.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#5/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No endpoint lets a Chrome or Safari connector use Zotero's installed site translators to detect saveable pages. The connector HTTP server documents only the word-processor document endpoints. The translators table can be read via Zotero.DB.query, but running detectCode against a page in another browser is not provided.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#5/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No documented call tells, for a given catalog or database page, whether an installed web translator can import it. 'web'-mode detection on a page document is not documented, and no connector detection endpoint is given. Only Zotero_Browser.scrapeThisPage acts on the current page, and it saves rather than reporting whether saving is possible.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#9/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "Zotero.Translate (import / export / web / search translation)",
+      "for": "new Zotero.Translate('import') with setLocation(nsIFile of the downloaded RIS/Refer/BibTeX file), then getTranslators/setTranslator and translate() to save its records as new items, notes, tags and collections; newItems gives the new itemIDs"
+     },
+     {
+      "tool": "zotero_fulltext.read_text",
+      "for": "reads the downloaded file's text so it can be shown for confirmation before import, if wanted"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#2/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No documented way to install a custom web translator. Nothing loads translator files from the data directory. The translators table is documented only as translatorID, code and detectCode, without the type, target pattern and priority a working web saver needs.",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#2/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No documented way to install a custom export translator. Translator files placed in the data folder are not read. The translators table columns that would register a working exporter (type, label, target, priority, ...) are not documented.",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#2/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no documented add-item-by-identifier lookup, and no way to register a custom lookup translator from a file or through documented translators columns.",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#3/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "zotero_net.download_to_file",
+      "for": "downloads the CSL style file linked from the web page"
+     },
+     {
+      "tool": "zotero_fulltext.read_text",
+      "for": "reads the downloaded CSL XML text"
+     },
+     {
+      "tool": "Zotero.DB.query(sql, params)",
+      "for": "INSERTs/REPLACEs the style into the csl table (cslID, title, csl) so it is installed"
+     },
+     {
+      "tool": "Zotero.QuickCopy.getContentFromItems(items, format, callback) / Zotero.Cite.getStyles() / Zotero.Cite.getStyle(cslID)",
+      "for": "getStyles confirms the new style is listed and getStyle loads it for use"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#3/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents describe no dependent/parent style mechanism. Both style files can be inserted into the csl table, but nothing documented makes a dependent style resolve and use its parent, so the journal style cannot be made to work.",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#3/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "zotero_net.download_to_file",
+      "for": "downloads the style file linked from the course page"
+     },
+     {
+      "tool": "zotero_fulltext.read_text",
+      "for": "reads the downloaded CSL XML"
+     },
+     {
+      "tool": "Zotero.DB.query(sql, params)",
+      "for": "inserts the style into csl (cslID, title, csl)"
+     },
+     {
+      "tool": "Zotero.QuickCopy.getContentFromItems(items, format, callback) / Zotero.Cite.getStyles() / Zotero.Cite.getStyle(cslID)",
+      "for": "confirms the style is installed and usable for formatting"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#3/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The story needs other authors' Zotero installations to install the style from a web link. The tools act only on the user's own local Zotero, and no documented link or URL scheme installs a style.",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#4/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "Zotero_Browser",
+      "for": "scrapeThisPage saves the item for the page being viewed"
+     },
+     {
+      "tool": "Zotero.Items.add(itemTypeOrID, data)",
+      "for": "alternatively creates the item (e.g. newspaperArticle with title, url, date) when no translator applies"
+     },
+     {
+      "tool": "Zotero.Attachments (importFromFile, linkFromFile, importSnapshotFromFile, importFromURL, linkFromURL, linkFromDocument, importFromDocument, getPath)",
+      "for": "importFromDocument(document, sourceItemID) or importFromURL(url, sourceItemID) stores a full snapshot of the page in storage/<itemID>/ as a child attachment"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#4/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "Zotero.Attachments (importFromFile, linkFromFile, importSnapshotFromFile, importFromURL, linkFromURL, linkFromDocument, importFromDocument, getPath)",
+      "for": "importFromDocument(document) or importFromURL(url) without a sourceItemID saves the page snapshot as a standalone top-level attachment (optionally into parentCollectionIDs)"
+     },
+     {
+      "tool": "Zotero.Notifier.registerObserver(ref, types) / unregisterObserver(hash)",
+      "for": "receives the 'add' 'item' event with the new attachment's itemID, since the async import returns undefined"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#4/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "ZoteroPane",
+      "for": "addAttachmentFromPage saves the page shown in the browser as a snapshot attachment; addItemFromPage first saves a new item when the snapshot should go on one; getSelectedItems gives the item the snapshot is attached to"
+     },
+     {
+      "tool": "Zotero.Attachments (importFromFile, linkFromFile, importSnapshotFromFile, importFromURL, linkFromURL, linkFromDocument, importFromDocument, getPath)",
+      "for": "importFromDocument(document, sourceItemID or none) saves the loaded DOM document through web persist, copying the page and its files into storage/<itemID>/ as an imported snapshot, either on the item or on its own"
+     },
+     {
+      "tool": "Zotero.Notifier.registerObserver(ref, types) / unregisterObserver(hash)",
+      "for": "importFromDocument returns nothing, so this catches the 'add' 'item' event that gives the new attachment's itemID"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#4/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "Zotero.Attachments (importFromFile, linkFromFile, importSnapshotFromFile, importFromURL, linkFromURL, linkFromDocument, importFromDocument, getPath)",
+      "for": "importFromDocument persists the document as already loaded in the user's browser session, including subscription content, into storage/<itemID>/"
+     },
+     {
+      "tool": "ZoteroPane",
+      "for": "addAttachmentFromPage / addItemFromPage save the current page, alone or on a new item; getSelectedItems gives the parent item"
+     },
+     {
+      "tool": "Zotero.Notifier.registerObserver(ref, types) / unregisterObserver(hash)",
+      "for": "gets the new attachment itemID from the 'add' 'item' event"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#7/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool writes into a document in a web-based word processor. The integration server only returns formatted citation text and field codes to a client, and the /connector/document endpoints are only named, with no documented commands. Nothing can insert the citation field into the online document.",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#7/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The citation fields already in an online document cannot be read, and the updated citation text cannot be written back into it. SOAP update only returns the regenerated text; no tool reaches the web editor's document.",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#7/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "SOAP update can return the bibliography text, but no tool reads which works are cited in the online document or inserts the bibliography into it.",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#7/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool reads the citations currently in a web-based document or replaces the bibliography there. No document access is given for web word processors.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#2/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "Zotero.Translate (import / export / web / search translation)",
+      "for": "new Zotero.Translate('import'), setLocation(nsIFile of the references file), getTranslators and setTranslator, then translate(); imports the file's items and gives back t.newItems and t.newCollections"
+     },
+     {
+      "tool": "Zotero.Collections.add(name, parent)",
+      "for": "optionally creates a new collection for the import"
+     },
+     {
+      "tool": "Zotero.Collection write methods (addItem, addItems, removeItem, removeItems, rename, changeParent, erase)",
+      "for": "addItems puts the imported itemIDs into that new collection"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#4/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool downloads and installs a given citation style that is missing. Zotero.Cite.getStyles and getStyle only see styles already in the csl table. The repository check only pulls whatever updates the repository sends, and the documents give no style repository URL or install call for a chosen style ID.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#19/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "ZoteroPane",
+      "for": "getSelectedItems(true) gives the itemID of the item just saved from the browser, which stays selected after saving"
+     },
+     {
+      "tool": "Zotero.DB.query(sql, params)",
+      "for": "alternatively, finds the most recently added top-level item by items.dateAdded"
+     },
+     {
+      "tool": "Zotero.Attachments (importFromFile, linkFromFile, importSnapshotFromFile, importFromURL, linkFromURL, linkFromDocument, importFromDocument, getPath)",
+      "for": "importFromFile(nsIFile of the downloaded PDF, parent itemID) copies the PDF into storage/<itemID>/ as a child attachment of that item"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#19/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "ZoteroPane",
+      "for": "getSelectedItems(true) gives the item just saved"
+     },
+     {
+      "tool": "Zotero.Attachments (importFromFile, linkFromFile, importSnapshotFromFile, importFromURL, linkFromURL, linkFromDocument, importFromDocument, getPath)",
+      "for": "importFromFile(nsIFile of the file the browser fetched with the user's login, parent itemID) stores it as a child attachment; importFromURL(url, parent itemID) can also fetch it inside the user's own Firefox session"
+     },
+     {
+      "tool": "Zotero.Notifier.registerObserver(ref, types) / unregisterObserver(hash)",
+      "for": "when importFromURL is used, gives the new attachment's itemID from the 'add' 'item' event"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#19/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "Zotero.DB.query(sql, params)",
+      "for": "Finds the book item just saved: the newest regular item by items.dateAdded, with itemType book."
+     },
+     {
+      "tool": "ZoteroPane",
+      "for": "getSelectedItems(true) gives the itemID of the item just saved and selected in the pane. This is an alternative way to find it."
+     },
+     {
+      "tool": "Zotero.Attachments (importFromFile, linkFromFile, importSnapshotFromFile, importFromURL, linkFromURL, linkFromDocument, importFromDocument, getPath)",
+      "for": "importFromURL(epubURL, bookItemID, ...) downloads the EPUB and stores it as a child attachment. If the EPUB is already downloaded, importFromFile(nsIFile, bookItemID) copies it into storage/<itemID>/ instead. Either way it writes itemAttachments with sourceItemID set to the book."
+     },
+     {
+      "tool": "Zotero.Notifier.registerObserver(ref, types) / unregisterObserver(hash)",
+      "for": "importFromURL finishes asynchronously, so a 'add' 'item' observer catches the new attachment's itemID."
+     },
+     {
+      "tool": "Zotero.Item read methods (getField, getCreators, getNote, getNotes, getAttachments, getFile, getTags, getSeeAlso, getCollections, toArray)",
+      "for": "getAttachments() on the book confirms the EPUB is attached, and getFile() confirms the file exists."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#20/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool looks up an open-access or free legal copy of an item. No documented call queries an OA resolver or reports a found PDF location. The search translators look up metadata, not free full-text copies.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#20/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool checks whether a freely available PDF exists for a saved item. No call returns an open-access lookup result or a PDF URL for an item.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#20/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool finds an open-access PDF for an item. The attachment calls can download and attach a file only from a URL the caller already has. The app gives no way to locate the free PDF's URL.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#20/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool finds a free full-text copy for items saved from catalog or database pages. There is no open-access lookup that would supply the document to attach.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#20/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool finds openly available copies of saved items. Attaching one needs a known URL or file, and no call discovers an open-access PDF.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#21/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents describe no recognition of a saved EPUB's content into a parent item. No call creates an item from the document's content or reports what it was recognized as. A standalone saved EPUB stays a standalone attachment with no recognized title or item type to show.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#25/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "Zotero.DB.query(sql, params)",
+      "for": "Writes the other program's extracted text into the full-text index for the attachment. It inserts unknown words into fulltextWords and links each word to the attachment in fulltextItemWords. It also replaces the attachment's fulltextItems row, including the indexed character or page counts. It reads sqlite_master first to get the exact columns."
+     },
+     {
+      "tool": "Zotero.DB.beginTransaction() / commitTransaction() / rollbackTransaction()",
+      "for": "Applies the index rows for one attachment atomically."
+     },
+     {
+      "tool": "Zotero.Search (new Zotero.Search(savedSearchID), addCondition, search)",
+      "for": "A 'fulltextWord' condition, which reads fulltextWords and fulltextItemWords, now matches the attachment. This confirms its contents are searchable."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   }
+  },
+  "1.0.1": {
+   "3.0.8#1/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool reads the citation fields already in a word-processor document or writes an edited field code or citation text back into it. The SOAP update call only returns new field codes and text to whatever client sends them. The document change itself is beyond the tools.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#1/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The SOAP update call can regenerate citation text from corrected item data, but only for field codes the caller already has. No tool reads the existing citation fields from the user's document or replaces their text in it.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#1/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The SOAP update call or formatBibliography can produce bibliography text. No tool reads which citations the document contains, and none inserts or updates a bibliography inside the document.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#1/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The document's citation style setting and its citation fields live in the word-processor document. setDocPrefs only opens a dialog that returns the user's choice to the calling plugin. No tool reads the document's fields or rewrites the reformatted citations and bibliography into it.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#2/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Note text can be read with Zotero.Items.get().getNote(), but no tool inserts text into a word-processor document.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#2/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Annotation and highlight rows can be read with Zotero.DB.query, but no tool inserts content into a word-processor document.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#2/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool inserts library notes into a document being written. Notes can only be read from the Zotero database.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#2/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool knows the cursor position in the word processor or inserts text there.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#3/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool reads a document's live citation fields or exports or converts them into a transferable form for another word processor.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#3/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool converts a document's live citations into a form another word processor can import and keep editable. The integration API has no such export call, and there is no access to the document's fields.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#3/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool can read the citation fields stored in a document in an online editor or word processor, or write them into another one. The integration SOAP methods only take field codes that a word-processor plugin sends in. They cannot export a document's live citations into a transferable form.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#3/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool can read a document's live citation fields or carry them into a different word processor. The documents give no document access and no export or transfer format for citations.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#3/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool can read or rewrite the citation fields inside a document. Citations therefore cannot be moved to another word processor with their itemID links kept so that they can be refreshed there.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#4/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool can change a document's contents. SOAP update returns formatted citation and bibliography text, but nothing replaces the live fields in the manuscript with plain text or removes their codes.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#4/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool can open the document and convert or remove its live citation fields. The documents give only Zotero-side formatting, not editing of word-processor documents.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#4/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool can replace a document's citation and bibliography fields with frozen ordinary text. That change has to be made inside the document, and no tool reaches it.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#4/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool can turn the bibliography field in the user's document into plain text. formatBibliography can produce bibliography text, but it cannot unlink or replace the live bibliography in the document.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#5/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "Browser-window overlay globals: Zotero, ZoteroPane, Zotero_Browser",
+      "for": "Reaches the browser window where Zotero runs (via getMostRecentWindow('navigator:browser')) to get the page being viewed."
+     },
+     {
+      "tool": "new Zotero.Translate(type, saveItem)",
+      "for": "new Zotero.Translate('web') with setDocument(the page's DOM document), then getTranslators() (or the 'translators' handler), reads which installed site translators match the page, so the assistant can tell the user whether it can be saved."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#5/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No connector endpoint lets Chrome or Safari ask Zotero which installed translators match a page. The documented servers are the SOAP integration server and the zotero:// handler. They give no translator detection for other browsers, so those browsers cannot recognize the sites Zotero does.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#5/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "Browser-window overlay globals: Zotero, ZoteroPane, Zotero_Browser",
+      "for": "Reaches the browser window that shows the catalog or database page."
+     },
+     {
+      "tool": "new Zotero.Translate(type, saveItem)",
+      "for": "For each catalog or database page, new Zotero.Translate('web') with setDocument(page document) and getTranslators() reads whether any installed translator detects importable records, so pages that cannot be saved are flagged."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#9/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "new Zotero.Translate(type, saveItem)",
+      "for": "An 'import' translation with setLocation(nsIFile of the downloaded reference file), then getTranslators(), setTranslator() and translate(). This saves every record in the file as a new item."
+     },
+     {
+      "tool": "Zotero.Items.get(ids...)",
+      "for": "Reads the new items listed in t.newItems to confirm the import."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#2/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "Zotero.DB.query(sql, params)",
+      "for": "Inserts the user's web translator into the translators table (translatorID, translatorType 4, label, target URL regex, detectCode, code)."
+     },
+     {
+      "tool": "Zotero_Browser.scrapeThisPage",
+      "for": "Runs the detected translators on the archive page in the current tab and saves its records with full bibliographic details."
+     },
+     {
+      "tool": "new Zotero.Translate(type, saveItem)",
+      "for": "Alternatively, a 'web' translation with setDocument, getTranslators and translate to capture the page with the new translator."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#2/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "Zotero.DB.query(sql, params)",
+      "for": "Inserts the user's export translator into the translators table (translatorID, translatorType 2, label, code)."
+     },
+     {
+      "tool": "new Zotero.Translate(type, saveItem)",
+      "for": "An 'export' translation with setItems or setCollection, setTranslator(the new translatorID) and setLocation(nsIFile), then translate(). This writes the institution-format file from the library."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#2/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "Zotero.DB.query(sql, params)",
+      "for": "Inserts the user's search (lookup) translator into the translators table (translatorType 8, detectCode, code)."
+     },
+     {
+      "tool": "new Zotero.Translate(type, saveItem)",
+      "for": "A 'search' translation with setSearch(an item in toArray form carrying the identifier), setTranslator and translate(). This looks the identifier up and saves the resulting item."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#3/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "zotero_repository.fetch_url(url, timeout=60, offline=False)",
+      "for": "Downloads the CSL style XML from the style's URL on the page the user is viewing."
+     },
+     {
+      "tool": "Zotero.DB.query(sql, params)",
+      "for": "Writes REPLACE INTO csl (cslID, title, csl) to install the style."
+     },
+     {
+      "tool": "Zotero.Cite.getStyles",
+      "for": "Confirms that the new style is listed among the installed styles."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#3/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents give no support for dependent styles. Zotero.CSL / Cite.getStyle load only the one requested style's XML from the csl table and never resolve a parent style. Installing the parent row as well would therefore not make the dependent journal style format citations.",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#3/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "zotero_repository.fetch_url(url, timeout=60, offline=False)",
+      "for": "Downloads the required CSL style from the link on the course page."
+     },
+     {
+      "tool": "Zotero.DB.query(sql, params)",
+      "for": "Writes REPLACE INTO csl (cslID, title, csl) to install the style."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#3/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "This story needs a link that installs a style in other people's Zotero when they click it. No tool provides one. The zotero:// handler only serves report, timeline, select and chrome pages, and the MIME content handler accepts only RIS and Refer imports. Nothing in the user's own data can make the authors' clients install a style from a link.",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#4/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "Zotero_Browser.scrapeThisPage",
+      "for": "Saves the item for the page in the current tab."
+     },
+     {
+      "tool": "Zotero.Notifier.registerObserver(ref, types) / unregisterObserver(hash) / trigger",
+      "for": "Receives the 'add' 'item' event that gives the new item's ID."
+     },
+     {
+      "tool": "Zotero.Attachments.importFromFile / linkFromFile / importSnapshotFromFile / importFromURL / linkFromURL / importFromDocument / linkFromDocument",
+      "for": "importFromDocument(document, newItemID) or importFromURL(url, newItemID) stores a full snapshot of the page in storage/<itemID>/ as a child attachment."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#4/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "Zotero.Attachments.importFromFile / linkFromFile / importSnapshotFromFile / importFromURL / linkFromURL / importFromDocument / linkFromDocument",
+      "for": "importFromDocument(document) or importFromURL(url) with no sourceItemID saves a stand-alone snapshot attachment of the page."
+     },
+     {
+      "tool": "Zotero.Notifier.registerObserver(ref, types) / unregisterObserver(hash) / trigger",
+      "for": "Receives the 'add' 'item' event that confirms the new snapshot item."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#4/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "Zotero.Attachments.importFromFile / linkFromFile / importSnapshotFromFile / importFromURL / linkFromURL / importFromDocument / linkFromDocument",
+      "for": "importFromDocument(document, sourceItemID or none, forceTitle, parentCollectionIDs, callback) stores a snapshot of the loaded page's DOM document as an imported attachment, with its files copied into storage/<itemID>/. It can go under a newly saved item or stand on its own."
+     },
+     {
+      "tool": "Browser-window overlay globals: Zotero, ZoteroPane, Zotero_Browser",
+      "for": "addItemFromPage() creates a webpage item from the current tab and adds a snapshot when the automaticSnapshots pref is on. Zotero_Browser.scrapeThisPage(collectionID) saves the item from the current page."
+     },
+     {
+      "tool": "Zotero.Prefs.get(pref) / Zotero.Prefs.set(pref, value)",
+      "for": "Reads or turns on the automaticSnapshots pref so that saved pages get a snapshot."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#4/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "Zotero.Attachments.importFromFile / linkFromFile / importSnapshotFromFile / importFromURL / linkFromURL / importFromDocument / linkFromDocument",
+      "for": "importFromDocument(document, sourceItemID, ...) saves the document already loaded in the user's browser session, so subscription content they can see is copied into storage/<itemID>/."
+     },
+     {
+      "tool": "Browser-window overlay globals: Zotero, ZoteroPane, Zotero_Browser",
+      "for": "addItemFromPage() saves the current tab as a webpage item with a snapshot (automaticSnapshots pref). getSelectedItems gives the parent item if the snapshot goes under an existing item."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#7/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool reads or writes the fields of a document in a web-based word processor, so no citation can be inserted into it. The SOAP server on 127.0.0.1:50001 only returns formatted citation text to a client that manages its own document. The /connector/document endpoints are named in the documents but not documented as callable tools.",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#7/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool reads the existing citation fields of an online document or writes updated citation text back into it. SOAP update only returns text and does not edit a web-based editor's document.",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#7/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool inserts a bibliography into a document in a web-based word processor, and no tool reads which works that document cites. The bibliography can be formatted, but it cannot be placed in the online document.",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#7/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool reads the citations currently in an online document or replaces the bibliography in it.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#2/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "new Zotero.Translate(type, saveItem)",
+      "for": "new Zotero.Translate('import') with setLocation(nsIFile of the references file), getTranslators, setTranslator and translate imports the file's records as new items. newItems and newCollections report what was created. The assistant runs the import after the user confirms."
+     },
+     {
+      "tool": "Zotero.Collections.get(id) / Zotero.Collections.add(name, parentID) / Zotero.getCollections(parent, recursive)",
+      "for": "Optionally creates a new collection for the imported items."
+     },
+     {
+      "tool": "Zotero.Collection.prototype.addItem / addItems / removeItem / removeItems / rename / changeParent / erase",
+      "for": "addItems(newItems) puts the imported items into that collection."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#4/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "Zotero.Cite.getStyles",
+      "for": "Checks whether the style's cslID is already installed."
+     },
+     {
+      "tool": "zotero_repository.fetch_url(url, timeout=60, offline=False)",
+      "for": "Downloads the missing style's CSL XML from its cslID URL."
+     },
+     {
+      "tool": "Zotero.DB.query(sql, params)",
+      "for": "Inserts the downloaded style into the csl table (cslID, title, csl)."
+     },
+     {
+      "tool": "Zotero.Cite.getStyle",
+      "for": "Loads the newly installed style."
+     },
+     {
+      "tool": "Zotero.CSL.prototype.formatBibliography",
+      "for": "Formats the chosen items in that style."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#19/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "Zotero.Notifier.registerObserver(ref, types) / unregisterObserver(hash) / trigger",
+      "for": "Catches the 'add' 'item' event of the item just saved from the browser and gives its itemID."
+     },
+     {
+      "tool": "ZoteroPane.getSelectedItems",
+      "for": "Alternatively reads the just-saved item, which stays selected."
+     },
+     {
+      "tool": "Zotero.Attachments.importFromFile / linkFromFile / importSnapshotFromFile / importFromURL / linkFromURL / importFromDocument / linkFromDocument",
+      "for": "importFromFile(nsIFile of the downloaded PDF, itemID) copies the file into storage/<itemID>/ as a child attachment of that item."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#19/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "Zotero.Notifier.registerObserver(ref, types) / unregisterObserver(hash) / trigger",
+      "for": "Identifies the item just saved from the browser."
+     },
+     {
+      "tool": "Zotero.Attachments.importFromFile / linkFromFile / importSnapshotFromFile / importFromURL / linkFromURL / importFromDocument / linkFromDocument",
+      "for": "importFromFile(file the browser fetched with the user's login, itemID) stores that file under the saved item. importFromURL(url, itemID) is the other option: it downloads inside the user's browser session."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#19/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "Zotero.DB.query(sql, params)",
+      "for": "Finds the item just saved from the browser by selecting the newest itemID from items, ordered by dateAdded DESC, with a book itemTypeID."
+     },
+     {
+      "tool": "ZoteroPane.getSelectedItems",
+      "for": "Alternative way to get the just-saved book, which the save leaves selected in the items pane."
+     },
+     {
+      "tool": "Zotero.Attachments.importFromFile / linkFromFile / importSnapshotFromFile / importFromURL / linkFromURL / importFromDocument / linkFromDocument",
+      "for": "importFromFile(nsIFile of the downloaded EPUB, bookItemID) copies the file into storage/<itemID>/ and writes the itemAttachments row as a child of the book. It returns the new attachment itemID."
+     },
+     {
+      "tool": "Zotero.Items.get(ids...)",
+      "for": "Checks the result: the book's getAttachments() now lists the new attachment."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#20/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool looks up an open-access copy of an item. There is no open-access or Unpaywall-style lookup; the OpenURL helpers only build a link to the user's own subscription resolver. A free, legal copy's URL cannot be obtained.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#20/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool checks whether a freely available PDF exists for an item. Neither an open-access lookup nor its result (found or not found, with a URL) is given.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#20/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool finds an open-access PDF for the saved item. Without its URL there is nothing for importFromURL to download and attach.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#20/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool searches repositories for a free full-text copy of an item that was saved with metadata only. The location of the document cannot be obtained.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#20/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool finds openly available copies of saved items. Their URLs cannot be found, so they cannot be attached.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#21/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "These tools have no recognition of a standalone EPUB or PDF from its content. No parent item is created from the document, so there is no recognized title or item type to read.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#25/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "Zotero.Items.get(ids...)",
+      "for": "Identifies the file attachments (isAttachment(), getAttachmentMIMEType(), getFile()) whose text the other program supplies."
+     },
+     {
+      "tool": "zotero_fulltext.semantic_split(text)",
+      "for": "Splits the supplied text into the distinct lower-cased words, as they are stored in fulltextWords.word."
+     },
+     {
+      "tool": "zotero_fulltext.chars_counts(text_length, max_length) / pages_counts(total_pages, max_pages, all_pages)",
+      "for": "Computes the indexedChars/totalChars or indexedPages/totalPages values to record."
+     },
+     {
+      "tool": "Zotero.DB.valueQuery / rowQuery / columnQuery / beginTransaction / commitTransaction / rollbackTransaction",
+      "for": "Wraps the writes in one transaction and looks up existing wordIDs in fulltextWords."
+     },
+     {
+      "tool": "Zotero.DB.query(sql, params)",
+      "for": "Inserts new words into fulltextWords and links them in fulltextItemWords (itemID, wordID). Writes the fulltextItems row (itemID, version, indexedChars, totalChars or indexedPages, totalPages). The attachment's contents then match fulltextWord and quicksearch searches."
+     },
+     {
+      "tool": "new Zotero.Search(savedSearchID) + addCondition / search / setName / save",
+      "for": "Checks that the attachment is now found by addCondition('fulltextWord','contains', word)."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   }
+  },
+  "3.0.8": {
+   "3.0.8#1/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The editCitation command takes only agent and docId. It opens Zotero's citation dialog for the field at the cursor, where the user makes the edit by hand. No documented argument or call lets the assistant set a locator (page number) or replace the cited item in an existing citation field.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#1/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "refresh",
+      "for": "Re-reads the cited items from the library (items, itemData, creators), including the corrected author name or date. Rewrites every citation field and the bibliography field in the document, formatted in the document's CSL style."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#1/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "addBibliography",
+      "for": "Inserts a BIBL field at the cursor and fills it with the formatted bibliography of all cited items."
+     },
+     {
+      "tool": "refresh",
+      "for": "Rewrites the bibliography field from the citations currently in the document, so it stays in step as citations are added or removed."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#1/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The setDocPrefs command only opens the Document Preferences dialog, where the user picks the style. No documented argument or call lets the assistant set the document's citation style (the style id in the document data) itself.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#2/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No integration command or other tool inserts a Zotero note into a word-processor document. The integration commands only handle citations and the bibliography.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#2/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents expose no PDF annotation data, and no tool inserts annotations into a word-processor document.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#2/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool inserts library notes into the document being written. The integration commands cover citations and bibliography only.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#2/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool inserts note content at the cursor in the word-processor document.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#3/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No command exports a document's live citations into a transferable form. removeCodes turns them into plain text, and setDocPrefs only offers a user dialog for the field type.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#3/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool converts citations into a form that another word processor can import as live, editable citations.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#3/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The integration commands only reach word processors whose plug-in registers an agent contract (the documented agents are MacWord, WinWord and OpenOffice). No agent or tool reaches an online document editor, so its live citation field codes cannot be read or converted into a transferable form.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#3/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "setDocPrefs",
+      "for": "In the source document, opens Document Preferences where the field type (Field/Bookmark/ReferenceMark) is chosen; it writes the document data XML and converts the existing citation and bibliography fields to a form the other word processor can carry."
+     },
+     {
+      "tool": "refresh",
+      "for": "In the target word processor, re-reads the converted ITEM/BIBL field codes and rewrites the citations and bibliography from the library items, so the user can keep adding citations there with addCitation/editCitation."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#3/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "setDocPrefs",
+      "for": "Converts the document's fields to the transferable field type. The field codes keep citationItems with the item URIs/keys."
+     },
+     {
+      "tool": "refresh",
+      "for": "After the move, resolves the citation items by URI, key or itemID against the library (items, itemData, creators) and rewrites the citations and bibliography with the current item details."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#4/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "removeCodes",
+      "for": "After the user confirms the plug-in's alert, removes all Zotero field codes from the document and leaves the citations and bibliography as plain text."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#4/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "removeCodes",
+      "for": "After the user confirms, strips every Zotero citation and bibliography field code so the document no longer depends on Zotero."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#4/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "refresh",
+      "for": "Optionally brings the formatted references up to date first."
+     },
+     {
+      "tool": "removeCodes",
+      "for": "After the user confirms, removes the field codes so the formatted text is frozen and later library changes cannot alter it."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#4/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "removeCodes",
+      "for": "After the user confirms, turns the bibliography field (and the citations) into plain text that the user can then hand-edit in the word processor."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#5/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "getService('@zotero.org/Zotero;1').wrappedJSObject",
+      "for": "Sets pref httpServer.enabled to true through Zotero.Prefs.set, because the connector server is off by default."
+     },
+     {
+      "tool": "POST /connector/detect",
+      "for": "With the page uri, html and cookie, returns the matching web translators and the itemType (or 'multiple') of the references on the page."
+     },
+     {
+      "tool": "POST /connector/getTranslators",
+      "for": "Lists the web translators whose target regex matches the page URL."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#5/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "getService('@zotero.org/Zotero;1').wrappedJSObject",
+      "for": "Sets pref httpServer.enabled to true so the connector endpoints answer."
+     },
+     {
+      "tool": "POST /connector/getTranslators",
+      "for": "Returns the same installed translators (target, priority, browserSupport) that Zotero itself uses."
+     },
+     {
+      "tool": "POST /connector/getTranslatorCode",
+      "for": "Returns each translator's full code so the other browser can run the same detection."
+     },
+     {
+      "tool": "POST /connector/detect",
+      "for": "Runs Zotero's own detectWeb on the page sent by the other browser and returns the matching translators and item types."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#5/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "getService('@zotero.org/Zotero;1').wrappedJSObject",
+      "for": "Enables pref httpServer.enabled."
+     },
+     {
+      "tool": "POST /connector/detect",
+      "for": "For each catalog or database page, returns whether any translator matches and the itemType (single type or 'multiple'). An empty array means the page cannot be saved."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#9/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "-file <path>",
+      "for": "Runs 'zotero -file <downloaded file>'. Zotero_File_Interface.importFile imports the RIS/BibTeX/etc. records into the library once the user accepts the import confirm. This writes items, creators, notes, tags, collections and collectionItems."
+     },
+     {
+      "tool": "HTTP response Content-Type application/x-research-info-systems | text/x-research-info-systems | text/application/x-research-info-systems | text/ris | ris | application/x-endnote-refer | application/x-inst-for-scientific-info",
+      "for": "Covers files opened from database sites in the browser. RIS/Refer/ISI responses are imported into the selected library and collection. The 'always allow this site' option adds the site to ingester.allowedSites."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#2/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "Zotero.Translate.Web",
+      "for": "Writes '<label>.js' into <Zotero data directory>/translators/ with a JSON header (translatorType 4, a target regex for the archive site) followed by detectWeb/doWeb code. That code builds Zotero.Item objects with full fields, creators and attachments and calls item.complete()."
+     },
+     {
+      "tool": "getService('@zotero.org/Zotero;1').wrappedJSObject",
+      "for": "Zotero.getZoteroDirectory() gives the data directory where the translator file goes."
+     },
+     {
+      "tool": "POST /connector/savePage",
+      "for": "Runs the new translator (translatorID) on a page to save its records into the selected library and collection. This is optional: the user can also save with the browser save icon."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#2/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "Zotero.Translate.Export",
+      "for": "Writes an export translator file (translatorType 2, doExport) into <data dir>/translators/. It reads items through Zotero.nextItem() and writes the institution's format with Zotero.write(). It then shows up in the export dialog and Quick Copy."
+     },
+     {
+      "tool": "Zotero.nextItem()",
+      "for": "Inside doExport, reads each exported item's fields, creators, dates and tags to produce the file."
+     },
+     {
+      "tool": "getService('@zotero.org/Zotero;1').wrappedJSObject",
+      "for": "Zotero.getZoteroDirectory() locates the translators folder."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#2/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "Zotero.Translate.Search",
+      "for": "A search translator can be dropped into the translators folder, but it only runs on identifier lookup for DOI/ISBN/PMID and on PDF metadata retrieval."
+     }
+    ],
+    "missing": "Add Item by Identifier (lookup.js) only recognizes DOI, ISBN and PMID. The search object it passes holds only those fields. Nothing documented lets a new kind of identifier typed into the lookup reach a custom search translator.",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#3/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "Zotero XPCOM service (Zotero object for extensions) / gecko-add-ons @zotero.org/Zotero;1",
+      "for": "From chrome code, fetch the CSL file linked on the current page (e.g. HTTP request) and call Zotero.Styles.install with it; the style is written to <data dir>/styles/ after the user accepts the confirm dialog"
+     },
+     {
+      "tool": "Command-line handler -file <path>",
+      "for": "Alternative route: save the fetched .csl to a file and run 'zotero -file <path>.csl', which passes it to Zotero.Styles.install"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": true
+   },
+   "6.0.0#3/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "Zotero XPCOM service (Zotero object for extensions) / gecko-add-ons @zotero.org/Zotero;1",
+      "for": "Fetch the dependent style's CSL XML, read its parent-style link in code, fetch the parent CSL, and install both with Zotero.Styles.install (parent first) into <data dir>/styles/"
+     },
+     {
+      "tool": "Command-line handler -file <path>",
+      "for": "Alternative route: install each fetched .csl file (parent and dependent) through Zotero.Styles.install"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": true
+   },
+   "6.0.0#3/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "Zotero XPCOM service (Zotero object for extensions) / gecko-add-ons @zotero.org/Zotero;1",
+      "for": "Fetch the style linked on the course page and install it with Zotero.Styles.install in one assistant-driven step; the user accepts the confirm"
+     },
+     {
+      "tool": "Command-line handler -file <path>",
+      "for": "Alternative: install the downloaded .csl via Zotero.Styles.install"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": true
+   },
+   "6.0.0#3/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No documented handler installs a CSL style when an author follows a link on a web page. Style install happens only through -file or Zotero.Styles.install, each with a confirm dialog.",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#4/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /connector/savePage",
+      "for": "Saves the item through the page's translator, with an HTML snapshot attachment downloaded into storage/<KEY>/ and attached to the new item. This needs httpServer.enabled, which can be set with Zotero.Prefs.set through the XPCOM service."
+     },
+     {
+      "tool": "POST /connector/saveItems",
+      "for": "Alternative route: saves the item with an attachment {url, title, mimeType:'text/html'}. The page is downloaded as a snapshot when automaticSnapshots is on."
+     },
+     {
+      "tool": "getService('@zotero.org/Zotero;1').wrappedJSObject",
+      "for": "Zotero.Prefs.set turns on httpServer.enabled and automaticSnapshots. Zotero.Attachments.import* can also attach a snapshot to the new item directly."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#4/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /connector/saveSnapshot",
+      "for": "Saves the page as a bare 'webpage' item (title, url, accessDate) with an imported HTML snapshot attachment, with no translator or full citation needed."
+     },
+     {
+      "tool": "getService('@zotero.org/Zotero;1').wrappedJSObject",
+      "for": "Zotero.Attachments.import* with no parent item saves the page snapshot as a standalone attachment. Zotero.Prefs.set enables the HTTP server if the connector route is used."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#4/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "gecko-add-ons",
+      "for": "From chrome code in the browser where Zotero runs, read the live page's document.innerHTML, document.cookie and URL. ZoteroPane.addItemFromPage can also save the current page directly."
+     },
+     {
+      "tool": "POST /connector/saveSnapshot",
+      "for": "Send the page's url, html and cookie. Zotero creates a new webpage item (title, url, accessDate) and an imported HTML snapshot attachment. The snapshot files, including the page's images, go under storage/<KEY>/ in the selected library and collection."
+     },
+     {
+      "tool": "zotero://attachment/<itemID>/[<fileName>]",
+      "for": "Open the stored snapshot file and its sibling image files offline to check the copy."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#4/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "gecko-add-ons",
+      "for": "Read the page exactly as rendered in the user's logged-in browser tab: innerHTML, cookie and URL."
+     },
+     {
+      "tool": "POST /connector/saveSnapshot",
+      "for": "Send url, html (the subscription page as the user sees it) and cookie. Zotero saves a webpage item and a stored HTML snapshot attachment into the selected library and collection."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#7/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "gecko-add-ons @zotero.org/Zotero;1",
+      "for": "Install an add-on that runs in the browser holding the web editor tab"
+     },
+     {
+      "tool": "word-processor-integration @zotero.org/Zotero/integration/application?agent=",
+      "for": "The add-on registers an agent contract whose document/field objects (insertField, setCode, setText, getDocumentData/setDocumentData, cursorInField) operate on the web editor's document"
+     },
+     {
+      "tool": "command-line -ZoteroIntegrationAgent / -ZoteroIntegrationCommand addCitation",
+      "for": "Run addCitation for that agent; Zotero opens the citation dialog, the user picks library items, and Zotero inserts an 'ITEM CSL_CITATION {JSON}' field with formatted citation text into the document"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": true
+   },
+   "6.0.0#7/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "gecko-add-ons @zotero.org/Zotero;1",
+      "for": "Add-on that provides the integration component for the web editor tab"
+     },
+     {
+      "tool": "word-processor-integration @zotero.org/Zotero/integration/application?agent=",
+      "for": "Agent whose getFields/setCode/setText read and rewrite the citation fields in the web document"
+     },
+     {
+      "tool": "Word processor integration commands refresh",
+      "for": "Reads the cited items' current data (items, itemData, creators) and rewrites every citation field's text and code in the document's CSL style"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": true
+   },
+   "6.0.0#7/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "gecko-add-ons @zotero.org/Zotero;1",
+      "for": "Add-on that provides the integration component for the web editor tab"
+     },
+     {
+      "tool": "word-processor-integration @zotero.org/Zotero/integration/application?agent=",
+      "for": "Agent document object whose insertField and field setText/setCode place content in the web document"
+     },
+     {
+      "tool": "Word processor integration commands addBibliography",
+      "for": "Reads the cited items and inserts a 'BIBL' field at the cursor, filled with the formatted bibliography"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": true
+   },
+   "6.0.0#7/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "gecko-add-ons @zotero.org/Zotero;1",
+      "for": "Add-on that provides the integration component for the web editor tab"
+     },
+     {
+      "tool": "word-processor-integration @zotero.org/Zotero/integration/application?agent=",
+      "for": "Agent that exposes the document's citation and bibliography fields"
+     },
+     {
+      "tool": "Word processor integration commands refresh",
+      "for": "Rewrites the bibliography field from the citations currently in the document, along with all citation fields"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": true
+   },
+   "10.0.7#2/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "-file <path>",
+      "for": "Run 'zotero -file /path/to/refs.ris'. Zotero asks the user to confirm the import, then writes the items (with their creators, notes, tags, attachments and collections) into the library through the matching import translator."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#4/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No documented tool downloads a missing CSL style from a style repository. Zotero.Styles.install and '-file x.csl' install only a local file the user already has, and they always ask for confirmation. Automatic download of a missing style is not given.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#19/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "Zotero XPCOM service (Zotero object for extensions)",
+      "for": "Find the item just saved, either with ZoteroPane.getSelectedItems, with Zotero.Items, or by querying items by dateAdded with Zotero.DB.query. Then use Zotero.Attachments.import* to import the downloaded PDF file as a child attachment of that item; the file is copied into storage/<KEY>/."
+     },
+     {
+      "tool": "Zotero.Notifier.registerObserver(observer, types) / unregisterObserver(hash)",
+      "for": "Watch for the 'add' event on type 'item' to learn the itemID of the newly saved item."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#19/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /connector/saveItems",
+      "for": "Save the item together with an attachment {url, title, mimeType:'application/pdf'} and pass uri and cookie. Zotero downloads the PDF using the browser's login cookie and stores it as the item's attachment (requires pref downloadAssociatedFiles to be on)."
+     },
+     {
+      "tool": "Zotero XPCOM service (Zotero object for extensions)",
+      "for": "Alternatively, find the just-saved item and attach the file the browser already fetched with Zotero.Attachments.import*. Zotero.Prefs.get can check downloadAssociatedFiles."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#19/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "getService('@zotero.org/Zotero;1').wrappedJSObject",
+      "for": "Finds the book item just saved, using Zotero.Items or Zotero.DB.query on items.dateAdded, or ZoteroPane selection. Then calls Zotero.Attachments.import*/link* to store the downloaded EPUB file as an attachment of that book, which writes items, itemAttachments and storage/<KEY>/."
+     },
+     {
+      "tool": "zotero-loaded",
+      "for": "Gives the ZoteroPane.getSelectedItems / getSelectedLibraryID calls used to identify the item that was just saved."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#20/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No documented tool or endpoint looks up whether a free, legal (open-access) copy of a saved item exists. The documents give no open-access lookup service. Translators and Utilities can only make arbitrary HTTP requests to URLs the caller already knows.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#20/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no open-access PDF lookup in the documented tools, so it cannot be determined whether a freely available PDF can be found for an item.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#20/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Attaching a file is possible through Zotero.Attachments, but no documented tool finds a freely available PDF for an item. The URL of an open-access copy therefore cannot be obtained.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#20/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No documented tool locates a free full-text copy for an item saved from a metadata-only page. The open-access source URL is not available from the tools.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#20/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No documented tool finds openly available copies for saved items. Without an open-access lookup, the legal free copy to attach cannot be found.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#21/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents describe metadata retrieval (recognizePDF.js through search translators) for PDFs only. Nothing recognizes a saved EPUB or creates a parent item from its content, so there is no recognized book title or type to read.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#25/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "getService('@zotero.org/Zotero;1').wrappedJSObject",
+      "for": "Takes the text supplied by the other program for an attachment and writes it with Zotero.DB.query or Zotero.Fulltext. It deletes the old fulltextItems and fulltextItemWords rows, inserts new words into fulltextWords, links them in fulltextItemWords (itemID, wordID), and writes a fulltextItems row with indexedChars and totalChars. These are the rows shown by fulltext.index_text_rows, so the attachment's contents become searchable."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   }
+  },
+  "4.0.29.19": {
+   "3.0.8#1/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No documented call edits an existing citation's content. The -ZoteroIntegrationCommand list names editCitation, but the documents give no way to pass the citation to change, a page/locator value, or a replacement item. That command only runs the interactive citation dialog, so the assistant cannot set the page number or swap the source.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#1/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "refresh",
+      "for": "Sent as '<agent> refresh [<docId>]' on the integration pipe or with -ZoteroIntegrationCommand refresh. It regenerates every citation and the bibliography in the document from the current library data (items, itemData, creators), so corrected author names and dates appear."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#1/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "addBibliography",
+      "for": "Inserts a 'BIBL' field at the cursor and fills it with the formatted bibliography of all items cited in the document."
+     },
+     {
+      "tool": "refresh",
+      "for": "Regenerates all citations and the bibliography after citations are added or removed, so the reference list matches the cited items."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#1/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No documented call sets the document's citation style. setDocPrefs is only named as a command and takes no style argument; the Document Preferences dialog opens for the user to choose. The document's style setting cannot be written by the assistant through the given tools.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#2/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The integration commands only cover adding a bibliography, refreshing citations and removing codes. No tool inserts a note's text into a word-processor document.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#2/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents describe no PDF annotation (highlight or comment) data that can be read. No tool inserts content into the manuscript.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#2/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool inserts library notes into a word-processor document. The integration interface offers only addBibliography, refresh and removeCodes.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#2/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool writes a note's content at the cursor position of a word-processor document.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#3/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No documented command exports a document's live citations into a transferable form. removeCodes turns the citations into plain dead text, which is the opposite of what the user wants.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#3/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool converts or exports document citations into a form that another word processor can take in and keep editing.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#3/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No documented call exports a document's live citations into a transferable form. The integration commands documented in detail (addBibliography, refresh, removeCodes) only insert a bibliography, regenerate citations or strip codes. setDocPrefs is only named as a command and opens a dialog whose options are not documented. Nothing reaches an online document editor.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#3/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No documented command converts a document's citation fields into a form another word processor can keep editing. The only commands described are addBibliography, refresh and removeCodes, and removeCodes destroys the live citations.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#3/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No documented call carries live, library-linked citations to another word processor. refresh only works on a document that already has Zotero fields in a word processor with an installed integration plug-in, and nothing creates those fields in the target document from the source.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#4/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "removeCodes",
+      "for": "Sent as '<agent> removeCodes [<docId>]' on the integration pipe, or with -ZoteroIntegrationCommand removeCodes. After the user confirms the OK/Cancel alert, it removes all Zotero field codes from the citations and the bibliography and leaves plain text in the manuscript."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#4/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "removeCodes",
+      "for": "After the user confirms, removes every live Zotero citation and bibliography field code, so colleagues get plain text they can edit freely."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#4/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "removeCodes",
+      "for": "Freezes the formatted citations and bibliography as ordinary text by removing all Zotero field codes after confirmation, so a later refresh or library change cannot alter the report."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#4/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "removeCodes",
+      "for": "After confirmation, removes the Zotero field codes, including the 'BIBL' bibliography field, and leaves the bibliography as plain text the user can hand-edit."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#5/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /connector/detect",
+      "for": "Posts the page's uri, html and cookie and reads the list of {itemType, translatorID, label, priority} for each installed web translator whose detectWeb accepts the page. An empty list means nothing on the page can be saved."
+     },
+     {
+      "tool": "POST /connector/getTranslators",
+      "for": "With a 'url', reads which installed web translators target that page."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#5/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /connector/getTranslators",
+      "for": "Reads the installed translators' metadata (target regexps, priority, browserSupport), optionally filtered by page url."
+     },
+     {
+      "tool": "POST /connector/getTranslatorCode",
+      "for": "Reads each translator's full source, so the other browser runs the same site detection as Zotero."
+     },
+     {
+      "tool": "POST /connector/detect",
+      "for": "Runs Zotero's installed web translators on a page sent from that browser and reads which item types and translators match."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#5/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /connector/detect",
+      "for": "For each catalog or database page (uri, html, cookie), reads the accepting translators and the item type, or 'multiple' when the page lists several records. An empty array means the page cannot be imported."
+     },
+     {
+      "tool": "POST /connector/getTranslators",
+      "for": "Reads which installed web translators target each page URL."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#9/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "Zotero.Translate.Import.prototype._entryFunctionSuffix = \"Import\"",
+      "for": "Runs the installed import translators' detectImport/doImport on the reference file. The documents say this happens for the -file command-line flag (Standalone). It writes the parsed records as new items, creators, tags, notes and collections into the library."
+     },
+     {
+      "tool": "getService('@zotero.org/Zotero;1').wrappedJSObject",
+      "for": "Gives the live Zotero namespace, including Zotero.Translate, so the import of a downloaded file can be run from the user's device."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#2/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "detectWeb(doc, url) / doWeb(doc, url)",
+      "for": "A web translator file dropped into <data dir>/translators with a target regexp for the archive site. It detects the site's pages and builds items with full metadata."
+     },
+     {
+      "tool": "Zotero.Item#complete()",
+      "for": "Saves the captured item's fields, creators, tags, notes and attachments to the library."
+     },
+     {
+      "tool": "POST /connector/getTranslators",
+      "for": "Checks that the new translator is installed and matches the site's URL."
+     },
+     {
+      "tool": "POST /connector/savePage",
+      "for": "Runs the custom translator on a page from the site and saves its records."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#2/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "Zotero.Translate.Export.prototype._entryFunctionSuffix = \"Export\"",
+      "for": "An export translator file with a doExport() that writes the institution's format with Zotero.write. It runs on Export Library/Collection/Items to a file."
+     },
+     {
+      "tool": "Zotero.nextItem()",
+      "for": "Reads each exported item's fields, creators, tags, dates and attachments, which become the content of the output file."
+     },
+     {
+      "tool": "Zotero.nextCollection()",
+      "for": "Reads the collection structure when the format needs it."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#2/4": {
+    "supported": false,
+    "judged_supported": true,
+    "passed": false,
+    "tools": [
+     {
+      "tool": "Zotero.Translate.Search.prototype._entryFunctionSuffix = \"Search\"",
+      "for": "The assistant drops a translator .js file into <Zotero data dir>/translators. Its JSON header sets translatorType 8 (search) and the file defines detectSearch(item) and doSearch(item). Zotero calls these for Add Item by Identifier and metadata lookups. The search object's fields are only given 'such as' DOI, ISBN, PMID, so the new identifier field can be read from it."
+     },
+     {
+      "tool": "Zotero.Utilities (ZU) translator utilities",
+      "for": "Inside doSearch, ZU.doGet or ZU.doPost queries the outside service that resolves the new identifier and returns the record's metadata."
+     },
+     {
+      "tool": "Zotero.Item#complete()",
+      "for": "doSearch builds a new Zotero.Item from the looked-up metadata (title, creators, date and so on) and calls complete(), which saves it as a new item in the selected library."
+     },
+     {
+      "tool": "Zotero.loadTranslator(type)",
+      "for": "Runs the lookup: loadTranslator('search'), then setTranslator(<new translator id>), setSearch({<identifier field>: value}), setHandler('itemDone', ...) and translate(). The new item is received through the handler."
+     },
+     {
+      "tool": "getService('@zotero.org/Zotero;1').wrappedJSObject",
+      "for": "Gives the live Zotero object, whose Zotero.Translate lets the assistant run the dropped-in search translator on an entered identifier and check that the item was saved."
+     },
+     {
+      "tool": "POST /connector/getTranslators",
+      "for": "Confirms that the installed translator was loaded: it is listed with translatorType 8, its label and its translatorID."
+     }
+    ],
+    "missing": "",
+    "check": "The documents give no tool that makes Add Item by Identifier recognise a new kind of identifier. They describe the search object only as having fields 'such as DOI, ISBN, PMID, itemType, title', so the judgment's claim that a new identifier field reaches detectSearch/doSearch from the UI is an assumption. Running the translator through Zotero.Translate/loadTranslator only lets the assistant do the lookup itself; it does not let the user add items by typing the identifier as with a DOI or ISBN.",
+    "rejudged": true
+   },
+   "6.0.0#3/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No documented tool installs a citation style. The CSL MIME handler requires the user to confirm a dialog, and there is no style-install call that skips the prompt.",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#3/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No documented tool installs a style, and none installs a style's parent along with it.",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#3/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No documented tool installs a citation style from a web page in one step. The CSL content handler needs a user-confirmed dialog.",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#3/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No documented tool lets a link install a style directly. CSL responses go to a confirmation dialog, and there is no install API.",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#4/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /connector/saveItems",
+      "for": "Saves the item's metadata with an attachments entry {url: page URL, title, mimeType: 'text/html'}, which downloads a copy of the page into storage as the item's attachment."
+     },
+     {
+      "tool": "POST /connector/saveSnapshot",
+      "for": "Alternatively saves the viewed page's HTML as a webpage item with a snapshot file under storage."
+     },
+     {
+      "tool": "POST /connector/attachmentProgress",
+      "for": "Confirms that the snapshot attachment finished saving."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#4/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /connector/saveItems",
+      "for": "Posts an item with itemType 'attachment', which saves a standalone attachment of the page with no citation record."
+     },
+     {
+      "tool": "POST /connector/saveSnapshot",
+      "for": "Saves the page's HTML as a snapshot file, together with only a minimal webpage item (title, url, accessDate)."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#4/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "ZoteroPane",
+      "for": "addItemFromPage('webpage', true) saves the page open in the browser tab as a new webpage item with a snapshot attachment. The snapshot is the live document with its supporting files (images, styles) stored in the item's storage folder."
+     },
+     {
+      "tool": "Zotero_Browser",
+      "for": "scrapeThisPage() saves the current page with a detected translator and its snapshot, or falls back to saving it as a webpage item with a snapshot."
+     },
+     {
+      "tool": "zotero://attachment",
+      "for": "Opens the saved snapshot and its sibling supporting files from local storage to check that it reads the same offline."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#4/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "ZoteroPane",
+      "for": "addItemFromPage('webpage', true) snapshots the document as it is rendered in the user's logged-in browser tab, so the subscription content is captured."
+     },
+     {
+      "tool": "POST /connector/saveSnapshot",
+      "for": "Alternative: posts the page url, its HTML as seen and the session cookie, which saves a webpage item with the snapshot file (or the PDF when pdf=true)."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#7/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The integration commands only work through an installed word-processor plug-in component (agent). No agent or tool reaches documents in web-based word processors, so citations cannot be inserted there.",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#7/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "refresh needs an installed word-processor integration agent. Nothing in the documents can read or write citation fields in a browser-based editor's document.",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#7/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "addBibliography works only through an installed word-processor plug-in agent. No tool inserts a bibliography into a web-based word processor document.",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#7/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No integration agent or tool reaches online documents, so the bibliography in a web-based editor cannot be refreshed.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#2/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "command-line",
+      "for": "Runs zotero -file <path> (Standalone) to hand the references file to Zotero from the terminal."
+     },
+     {
+      "tool": "Zotero.Translate.Import",
+      "for": "Import translators are run on the -file flag: detectImport picks the format, then doImport creates the items (and collections) in the library."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#4/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No documented tool produces formatted citations or bibliographies in a chosen style, or downloads and installs a missing CSL style automatically. Installing a CSL style through the MIME handler needs the user to confirm a dialog.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#19/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "Zotero.Notifier.registerObserver",
+      "for": "Catches the 'add' item event to get the itemID of the item just saved from the browser (ZoteroPane.getSelectedItems can also give it)."
+     },
+     {
+      "tool": "Zotero.DB.query / valueQuery / rowQuery / columnQuery / getStatement",
+      "for": "Reads the saved item's key and library. Inserts the child attachment item rows (items, itemAttachments with the parent item, linkMode and contentType) for the new attachment."
+     },
+     {
+      "tool": "files.import_file",
+      "for": "Copies the PDF the browser downloaded into storage/<key>/ for the new attachment and returns the itemAttachments.path to store."
+     },
+     {
+      "tool": "keys.generate_object_key",
+      "for": "Makes the new attachment item's key."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#19/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "Zotero.Notifier.registerObserver",
+      "for": "Gets the itemID of the item just saved from the browser."
+     },
+     {
+      "tool": "Zotero.DB.query / valueQuery / rowQuery / columnQuery / getStatement",
+      "for": "Reads the parent item. Writes the child attachment item rows (items, itemAttachments) pointing to the copied file."
+     },
+     {
+      "tool": "files.import_file",
+      "for": "Copies the file the browser fetched with the user's institutional login into the attachment's storage folder and returns the stored path."
+     },
+     {
+      "tool": "keys.generate_object_key",
+      "for": "Makes the key of the new attachment item."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#19/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "getService('@zotero.org/Zotero;1').wrappedJSObject",
+      "for": "Gets the live Zotero object, so the database and attachment helpers can be used."
+     },
+     {
+      "tool": "Zotero.DB.query / valueQuery / rowQuery / columnQuery / getStatement",
+      "for": "Finds the book just saved (the newest top-level item by items.dateAdded, read with its itemID and key). Then inserts the new child attachment: an items row and an itemAttachments row with sourceItemID/parent = the book, linkMode = imported file, mimeType application/epub+zip, and the stored path."
+     },
+     {
+      "tool": "keys.generate_object_key",
+      "for": "Makes the 8-character key for the new attachment item, which also names its storage folder."
+     },
+     {
+      "tool": "files.import_file",
+      "for": "Copies the downloaded EPUB file into <data dir>/storage/<key>/ and returns the itemAttachments.path value to store."
+     },
+     {
+      "tool": "dates.utc_now_sql",
+      "for": "Gives the dateAdded/dateModified values for the new attachment row."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#20/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool looks up a free, legal (open-access) copy of a saved item. None of the documented endpoints, translator APIs or app functions offers an open-access PDF lookup or resolver that could find such a copy.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#20/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No documented tool checks whether a freely available PDF exists for an item. There is no open-access lookup or result value to read.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#20/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Attaching a found PDF is possible, but no documented tool finds an open-access PDF for the saved item. The step that locates the file to download is missing.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#20/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No documented tool finds a free full-text copy for items saved from catalog or database pages that show only metadata. There is no open-access lookup.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#20/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No documented tool locates openly available copies of saved items. There is no open-access lookup to supply the file to attach.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#21/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents describe no recognition of a saved EPUB's content. The app does not create a parent item from the document, so there is no recognized title or item type to read for a saved EPUB.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#25/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "getService('@zotero.org/Zotero;1').wrappedJSObject",
+      "for": "Gets the live Zotero object for full database access."
+     },
+     {
+      "tool": "fulltext.semantic_splitter",
+      "for": "Splits the externally extracted text into the lower-cased words that the full-text index stores."
+     },
+     {
+      "tool": "fulltext.index_rows",
+      "for": "Builds the rows the app writes when it indexes text for an attachment: new fulltextWords rows, the fulltextItemWords pairs, and the fulltextItems row with the indexed character/page counts."
+     },
+     {
+      "tool": "Zotero.DB.query / valueQuery / rowQuery / columnQuery / getStatement",
+      "for": "Reads existing wordIDs from fulltextWords and inserts the new words. It replaces the attachment's fulltextItemWords rows and writes its fulltextItems row with the indexed characters or pages, so searches can match the attachment's contents."
+     },
+     {
+      "tool": "fulltext.index_state",
+      "for": "Checks from the written fulltextItems row that the attachment now counts as indexed or partially indexed."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   }
+  },
+  "6.0.0": {
+   "3.0.8#1/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Editing an existing citation is only possible through editCitation/addEditCitation, which the documents list as opening a Zotero citation dialog that the user must complete. No documented argument or call lets the assistant set a citation's locator (page number) or swap its cited item.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#1/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "command-line -ZoteroIntegrationAgent/-ZoteroIntegrationCommand/-ZoteroIntegrationDocument/-ZoteroIntegrationTemplateVersion",
+      "for": "Runs command 'refresh' for the user's word-processor agent and document. Zotero re-reads every citation field, regenerates citations and the bibliography from the corrected library data (items, itemData, creators), and writes them back with Field.setText/setCode."
+     },
+     {
+      "tool": "word-processor-integration refresh",
+      "for": "Alternative route: writes the line '<agent> refresh /<docId>/ <templateVersion>' to the plug-in's integration FIFO, with the same regeneration of the document's citations."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#1/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "word-processor-integration addBibliography",
+      "for": "Inserts a bibliography field at the cursor via Document.insertField and fills it from the cited items. The same command is also reachable through -ZoteroIntegrationCommand addBibliography."
+     },
+     {
+      "tool": "word-processor-integration refresh",
+      "for": "When citations are added or removed later, regenerates the bibliography from the document's current citation fields so it matches what is cited."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#1/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The document's citation style is changed only through setDocPrefs, which opens Zotero's Document Preferences dialog for the user to fill in. No documented command or argument takes a style ID to write into the document's preferences.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#2/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Inserting a note is only possible with addNote, which opens a Zotero dialog for picking the note. No documented call takes a note key or note text to insert into the document.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#2/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No documented integration command inserts annotations into the document. addNote only opens a dialog, and no command takes annotation keys or text.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#2/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Inserting a note is only possible with addNote, which opens a Zotero dialog the user must complete. No documented call takes the chosen notes to insert.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#2/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Inserting a note at the cursor is only possible with addNote, which opens a Zotero dialog for picking the note. No documented call inserts a given note without that dialog.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#3/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Converting citations to a transferable form is only possible with exportDocument, which the documents list among the commands that open Zotero dialogs. No documented way runs the export to completion without the user finishing that dialog.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#3/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Handing over a document with transferable, editable citations requires exportDocument, which the documents list as a dialog-opening command. No documented call completes the export without user interaction.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#3/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The source document lives in an online editor, which Zotero reaches only through the HTTP integration (/connector/document/execCommand and /respond). In that flow the HTTP client must read the document's fields and carry out Document.exportDocument inside the document itself. None of the tools can read or edit the online editor's document, so its live citations cannot be exported into a transferable form.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#3/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents do not show a way to bring the citations back as live fields in the other word processor. exportDocument is listed only as a dialog-opening command that the user must finish in Zotero. No documented command (refresh, addEditBibliography or any other) is said to drive Document.importDocument in the target word processor. refresh only re-reads existing fields with getFields and rewrites them. So the transferred citations cannot be turned back into editable citations with these tools.",
+    "check": "",
+    "rejudged": true
+   },
+   "3.0.8#3/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Same gap as 3/4. exportDocument is a user-completed Zotero dialog. No documented command imports the transferred citations (Document.importDocument) into the target word processor. Without that step there are no live fields linked to library items that a later refresh could update.",
+    "check": "",
+    "rejudged": true
+   },
+   "3.0.8#4/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "word-processor-integration: removeCodes",
+      "for": "Send '<agent> removeCodes /<docId>/' through the pipe or the command line. After the user confirms the warning, Field.removeCode is called on every citation and bibliography field, leaving plain text with no Zotero links."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#4/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "word-processor-integration: removeCodes",
+      "for": "After the user confirms, removes the field codes from all citations and the bibliography, so the document holds only ordinary text that others can edit without Zotero."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#4/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "word-processor-integration: removeCodes",
+      "for": "Removes the Zotero codes from every field so the formatted references stay as fixed text. Later library changes can no longer refresh or alter them."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#4/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "word-processor-integration: removeCodes",
+      "for": "Turns the bibliography field (and the citations) into plain text after confirmation, so individual entries can be hand-edited in the word processor."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#5/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "connector-http-server: POST /connector/getTranslators",
+      "for": "With {url}, lists the installed web translators whose target matches the page URL."
+     },
+     {
+      "tool": "connector-http-server: POST /connector/detect",
+      "for": "With the page's uri and html (plus cookie), runs detectWeb and returns the translators that detect a saveable reference (and any proxy). This tells whether, and what, can be saved."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#5/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "connector-http-server: POST /connector/getTranslators",
+      "for": "Returns the metadata of all installed translators (target, browserSupport, priority), so any browser's connector uses the same site list as Zotero."
+     },
+     {
+      "tool": "connector-http-server: POST /connector/getTranslatorCode",
+      "for": "Returns the full code of each translator by translatorID, so the browser can run the same detection."
+     },
+     {
+      "tool": "connector-http-server: POST /connector/detect",
+      "for": "Runs Zotero's own detection on page HTML sent from any browser."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#5/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "connector-http-server: POST /connector/getTranslators",
+      "for": "For each catalog or database page URL, reads which web translators target it."
+     },
+     {
+      "tool": "connector-http-server: POST /connector/detect",
+      "for": "For each page's uri and html, reads whether a translator detects importable records; an empty array means the page cannot be saved."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#9/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "command-line -url",
+      "for": "Opens a file:// URL for the downloaded reference file. A non-.csl file brings up an import confirm prompt, and once the user confirms, its items are imported into the library."
+     },
+     {
+      "tool": "POST /connector/import",
+      "for": "Alternative route: posts the file's RIS/BibTeX text, and Zotero detects the format and creates the items in the selected library or collection."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#2/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "translators doWeb",
+      "for": "Writes a web translator file into <dataDir>/translators with a target regex for the archive site and detectWeb/doWeb code that builds complete items."
+     },
+     {
+      "tool": "POST /connector/getTranslators",
+      "for": "Checks that the new translator is loaded and matches the site's URL."
+     },
+     {
+      "tool": "POST /connector/savePage",
+      "for": "Saves a page from the site using the new translatorID, which writes the items with full bibliographic fields."
+     },
+     {
+      "tool": "POST /connector/selectItems",
+      "for": "Picks which records to save when the page lists several."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#2/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "translators doExport",
+      "for": "Writes an export translator file (translatorType 2) into <dataDir>/translators that writes the institution's format from Zotero.nextItem() data."
+     },
+     {
+      "tool": "Translator plug-ins getAllForType",
+      "for": "Makes the exporter appear in File > Export and Quick Copy, so the library or a collection can be exported in that format."
+     },
+     {
+      "tool": "gecko-add-ons @zotero.org/Zotero;1 service",
+      "for": "Lets the assistant run Zotero.Translate export with the new translator over the library's items to produce the file directly."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#2/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "A search translator (translatorType 8) can be written into <dataDir>/translators. However, the documents describe Add Item by Identifier only as a DOI/ISBN/PMID/arXiv lookup. They show no way for a new kind of identifier typed by the user to be recognized and passed to a custom translator's detectSearch/doSearch. So entering such an identifier to add an item is not shown to reach the new lookup.",
+    "check": "",
+    "rejudged": true
+   },
+   "6.0.0#3/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /connector/installStyle",
+      "for": "Posts the page's CSL XML with origin set to the page URL. The style is installed silently into <dataDir>/styles, and the response returns its name."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#3/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /connector/installStyle",
+      "for": "Installs the dependent style. Its independent-parent link is fetched over HTTP and installed hidden along with it."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#3/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /connector/installStyle",
+      "for": "Installs the instructor's linked CSL style in one call, with no install prompt."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#3/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /connector/installStyle",
+      "for": "Installs the house style XML from the guidelines link (origin set to that URL) into the author's styles folder, with no install prompt."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#4/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /connector/saveItems",
+      "for": "Creates the news article item with an attachment marked singleFile:true."
+     },
+     {
+      "tool": "POST /connector/saveSingleFile",
+      "for": "Sends the full-page HTML snapshot for that session, which is stored as an attachment under storage/<key>/."
+     },
+     {
+      "tool": "POST /connector/sessionProgress",
+      "for": "Confirms that the snapshot attachment finished saving."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#4/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /connector/saveSnapshot",
+      "for": "Creates a webpage item with the page's title, URL and access date, plus a snapshot attachment, using the sent snapshotContent or HTML."
+     },
+     {
+      "tool": "POST /connector/saveSingleFile",
+      "for": "Optionally supplies the full SingleFile snapshot later, when saveSnapshot was sent with singleFile."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#4/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The full rendered page (images, layout, embedded content) cannot be read from the user's browser. /connector/saveSnapshot and /connector/saveSingleFile only store snapshotContent that the caller already has. The legacy multipart path makes Zotero snapshot the URL itself, which is not the page as it looked.",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#4/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool reads the page as the user sees it in their logged-in browser, or the browser's session cookies. saveSnapshot and saveSingleFile need the snapshot HTML and the cookies to be supplied by the caller, and no tool provides them.",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#7/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool reads or edits the online word-processor document. /connector/document/execCommand and /connector/document/respond only pass Zotero's requests (insertField, Field.setText, etc.), which the document client must carry out in the web editor. addCitation also opens a Zotero dialog.",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#7/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The 'refresh' command over HTTP needs a client that runs Document.getFields, Field.setText and Field.setCode in the web-based document. No tool gives access to that document's fields.",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#7/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "addBibliography needs Document.insertField and Field.setText to be run in the online document. No tool can write into the web-based editor.",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#7/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Refreshing the bibliography means reading and rewriting the fields of the web-based document through the integration client. No tool reaches that document.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#2/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "command-line -url",
+      "for": "Run zotero -url \"file:///path/to/refs.ris\". A non-.csl file brings up the import confirm prompt, and after the user confirms, the items are imported into the library."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#4/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No documented operation looks up and downloads a missing style from a style repository by ID. No documented operation returns a formatted bibliography or citations for a given style and locale. /connector/installStyle only installs CSL XML that the caller already has; it fetches only a dependent style's parent.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#19/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "Zotero XPCOM service and window globals (extension access) / gecko-add-ons",
+      "for": "Zotero.DB raw SQL reads the item just saved (items/itemData, newest dateAdded or the title reported by /connector/sessionProgress), then inserts the child attachment rows (items, itemAttachments with parentItemID, linkMode, contentType application/pdf, path)."
+     },
+     {
+      "tool": "zotero_files.import_file",
+      "for": "Copies the PDF the browser downloaded into <dataDir>/storage/<new key>/ and returns the storage: path value. zotero_keys.generate_object_key supplies the new key."
+     },
+     {
+      "tool": "POST /connector/sessionProgress",
+      "for": "Reads the id, title and itemType of the item saved in the browser session, so the parent item can be identified."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#19/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "Zotero XPCOM service and window globals (extension access) / gecko-add-ons",
+      "for": "Zotero.DB finds the just-saved item and inserts the child attachment rows (items, itemAttachments) pointing at the stored file."
+     },
+     {
+      "tool": "zotero_files.import_file",
+      "for": "Copies the file the browser already fetched with the user's login from its local path into the new attachment's storage directory. The key comes from zotero_keys.generate_object_key."
+     },
+     {
+      "tool": "POST /connector/sessionProgress",
+      "for": "Identifies the item saved in that connector session (title, itemType)."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#19/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "Zotero XPCOM service and window globals (extension access) / getService @zotero.org/Zotero;1 (Zotero.DB raw SQL)",
+      "for": "Find the just-saved book item, by its key/itemID and libraryID in items. Then insert the child attachment rows: an items row (attachment type, new key), and an itemAttachments row with parentItemID = the book, linkMode imported file, contentType application/epub+zip, path storage:<name>."
+     },
+     {
+      "tool": "zotero_keys.generate_object_key",
+      "for": "New 8-character key for the attachment item."
+     },
+     {
+      "tool": "zotero_files.import_file",
+      "for": "Copy the downloaded EPUB into <dataDir>/storage/<KEY>/ and get the stored path value storage:<name>."
+     },
+     {
+      "tool": "zotero_files.guess_content_type",
+      "for": "MIME type of the EPUB file to store in itemAttachments.contentType."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#20/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "Zotero XPCOM service and window globals (extension access) / getService @zotero.org/Zotero;1 (Zotero.Prefs)",
+      "for": "Turn on pref downloadAssociatedFiles so saves look for open-access PDFs."
+     },
+     {
+      "tool": "POST /connector/saveItems",
+      "for": "Save the paper. With downloadAssociatedFiles on, the save fetches an open-access PDF and attaches it to the saved item."
+     },
+     {
+      "tool": "POST /connector/sessionProgress",
+      "for": "Read the session's attachments and their progress, to see whether a free PDF was downloaded."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#20/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "Zotero XPCOM service and window globals (extension access) / getService @zotero.org/Zotero;1 (Zotero.Prefs, Zotero.DB)",
+      "for": "Enable pref downloadAssociatedFiles. Afterwards, query itemAttachments for PDF children (contentType application/pdf) of the saved item."
+     },
+     {
+      "tool": "POST /connector/saveItems",
+      "for": "Save the item, which triggers the open-access PDF lookup and download."
+     },
+     {
+      "tool": "POST /connector/sessionProgress",
+      "for": "Read whether a PDF attachment appeared and finished (progress 100) or failed (false), and done=true when the lookup is over."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#20/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "Zotero XPCOM service and window globals (extension access) / getService @zotero.org/Zotero;1 (Zotero.Prefs)",
+      "for": "Set pref downloadAssociatedFiles to true so found open-access PDFs are downloaded and attached automatically."
+     },
+     {
+      "tool": "POST /connector/saveItems",
+      "for": "Save the item. The open-access PDF is fetched and stored as an attachment (itemAttachments plus a file in storage)."
+     },
+     {
+      "tool": "POST /connector/sessionProgress",
+      "for": "Follow the download progress of the attached PDF."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#20/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "Zotero XPCOM service and window globals (extension access) / getService @zotero.org/Zotero;1 (Zotero.Prefs)",
+      "for": "Turn on pref downloadAssociatedFiles."
+     },
+     {
+      "tool": "POST /connector/saveItems",
+      "for": "Save the catalog/database record with its bibliographic fields (e.g. DOI, title). The save looks up an open-access PDF and attaches it."
+     },
+     {
+      "tool": "POST /connector/sessionProgress",
+      "for": "See the attached full-text PDF and its download state."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#20/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "Zotero XPCOM service and window globals (extension access) / getService @zotero.org/Zotero;1 (Zotero.Prefs)",
+      "for": "Enable pref downloadAssociatedFiles."
+     },
+     {
+      "tool": "POST /connector/saveItems",
+      "for": "Save the course readings. Open-access PDFs found for them are downloaded and attached."
+     },
+     {
+      "tool": "POST /connector/sessionProgress",
+      "for": "Confirm which items got an open-access PDF attached."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#21/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "Zotero XPCOM service and window globals (extension access) / getService @zotero.org/Zotero;1 (Zotero.DB raw SQL)",
+      "for": "Find the saved EPUB attachment in itemAttachments, then its parentItemID. Read the parent's item type (items.itemTypeID to itemTypes) and title (itemData/itemDataValues), which together give the book it was recognized as."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#25/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "Zotero XPCOM service and window globals (extension access) / getService @zotero.org/Zotero;1 (Zotero.DB executeTransaction)",
+      "for": "Run the index write inside a transaction and look up the attachment's itemID."
+     },
+     {
+      "tool": "zotero_fulltext.semantic_splitter",
+      "for": "Split the externally extracted text into the words to index."
+     },
+     {
+      "tool": "zotero_fulltext.index_words",
+      "for": "Write the attachment's fulltextWords/fulltextItemWords rows and its fulltextItems stats: indexedChars/totalChars or indexedPages/totalPages."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   }
+  },
+  "10.0.7": {
+   "3.0.8#1/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Editing a citation means changing that citation's item list or locator, such as a page number. The integration commands (editCitation / addEditCitation via the command line, macWordCommand or execCommand) take only agent, command, docId and templateVersion. The change itself is made in Zotero's interactive citation dialog. No tool accepts a locator or a replacement item key for an existing citation, so the assistant cannot set the new page number or source.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#1/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "-ZoteroIntegrationAgent / -ZoteroIntegrationCommand / -ZoteroIntegrationDocument / -ZoteroIntegrationTemplateVersion",
+      "for": "Runs command 'refresh' (no dialog) on the user's Word/LibreOffice document. Zotero re-reads each cited item's current items/itemData/creators and rewrites every citation and the bibliography with the corrected author and date."
+     },
+     {
+      "tool": "GET /integration/macWordCommand",
+      "for": "The same 'refresh' command for Word on macOS (agent MacWord16, command=refresh, document=<doc>)."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#1/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "-ZoteroIntegrationAgent / -ZoteroIntegrationCommand / -ZoteroIntegrationDocument / -ZoteroIntegrationTemplateVersion",
+      "for": "Runs command 'addBibliography' (or 'addEditBibliography') to insert the bibliography built from every item cited in the document. Running 'refresh' later regenerates the bibliography so it matches the citations then present."
+     },
+     {
+      "tool": "GET /integration/macWordCommand",
+      "for": "The same addBibliography / refresh commands for Word on macOS."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#1/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool takes a citation style ID for a document. The setDocPrefs command takes only agent, command, docId and templateVersion, and the style is picked in Zotero's Document Preferences dialog. The assistant cannot set the document's style itself. installStyle only installs a style file; it does not apply the style to the document.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#2/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The addNote integration command has no parameter naming which note to insert; the note is picked in Zotero's interactive dialog. The Local API can read note HTML (GET items), but no tool writes that text into the user's word-processor document. The HTTP agent only exchanges commands with the caller itself, not with the user's real document.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#2/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The addAnnotation command takes no annotation key; the annotations are chosen in a Zotero dialog. Annotation text can be read via GET items, but no tool inserts chosen annotations into the user's manuscript.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#2/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool inserts a specified library note into the handout document. The addNote command has no argument for the note, which is selected in an interactive dialog, and nothing writes note HTML into the user's word-processor file.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#2/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Inserting a chosen note at the cursor requires addNote's interactive note picker. No tool takes the note key to insert, and no tool writes text into the user's document at the cursor.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#3/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "-ZoteroIntegrationAgent / -ZoteroIntegrationCommand / -ZoteroIntegrationDocument / -ZoteroIntegrationTemplateVersion",
+      "for": "Runs command 'exportDocument' with agent WinWord (or MacWord) on the Word document. This converts its live citation and bibliography fields, with their embedded CSL item data, into the transferable form that LibreOffice's Zotero plugin imports."
+     },
+     {
+      "tool": "GET /integration/macWordCommand",
+      "for": "The same exportDocument command for Word on macOS."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#3/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "-ZoteroIntegrationAgent / -ZoteroIntegrationCommand / -ZoteroIntegrationDocument / -ZoteroIntegrationTemplateVersion",
+      "for": "Runs 'exportDocument' on the shared document. Its citations become the transferable form, which the collaborator's word-processor plugin imports as live, editable citations."
+     },
+     {
+      "tool": "GET /integration/macWordCommand",
+      "for": "The same exportDocument command when the document is in Word for Mac."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#3/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "An online editor's document reaches Zotero only over the 'http' agent (/connector/document/execCommand and /respond). There the client must supply the document's field codes and carry out Document.exportDocument and the field edits inside the online document. No tool reads the online editor's document or writes to it, so its citations cannot be read or exported into a transferable form.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#3/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /integration/macWordCommand",
+      "for": "Runs command=exportDocument with the desktop word-processor agent (MacWord16, WinWord or LibreOffice) on the document. The plugin turns the document's live citation fields into the transferable form that another word processor can import."
+     },
+     {
+      "tool": "-ZoteroIntegrationAgent / -ZoteroIntegrationCommand / -ZoteroIntegrationDocument / -ZoteroIntegrationTemplateVersion",
+      "for": "Another way to run exportDocument for a WinWord or LibreOffice document, through the command line."
+     },
+     {
+      "tool": "Zotero.Integration.execCommand(agent, command, docId, templateVersion)",
+      "for": "Runs the integration session. It reads the cited items and issues the Document.exportDocument / Document.importDocument requests to the word-processor plugin."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#3/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /integration/macWordCommand",
+      "for": "Runs exportDocument on the source document. The exported field codes keep each citation's item URIs and embedded CSL data, so the citations stay linked to the library items."
+     },
+     {
+      "tool": "-ZoteroIntegrationAgent / -ZoteroIntegrationCommand / -ZoteroIntegrationDocument / -ZoteroIntegrationTemplateVersion",
+      "for": "Runs exportDocument and later 'refresh' for WinWord or LibreOffice documents."
+     },
+     {
+      "tool": "refresh",
+      "for": "After the move, regenerates every citation and the bibliography. It looks up the cited items by the URIs in the field codes and writes their current metadata back."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#4/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /integration/macWordCommand",
+      "for": "Runs command=removeCodes with the document's agent. After the user confirms in the document, Zotero strips the field codes and leaves the citations and bibliography as plain text."
+     },
+     {
+      "tool": "removeCodes",
+      "for": "The integration command that removes Zotero field codes from the document. It can also be run with the -ZoteroIntegrationAgent/-ZoteroIntegrationCommand flags."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#4/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /integration/macWordCommand",
+      "for": "Runs removeCodes on the document. After the user confirms, the live citations become plain text."
+     },
+     {
+      "tool": "removeCodes",
+      "for": "Strips the Zotero field codes from the document. It can also be run through the -ZoteroIntegrationAgent/-ZoteroIntegrationCommand flags."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#4/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /integration/macWordCommand",
+      "for": "Runs removeCodes on the report. The formatted references are frozen as ordinary text, with no links to library items."
+     },
+     {
+      "tool": "removeCodes",
+      "for": "Removes the field codes, so later item changes or refreshes cannot alter the document."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#4/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /integration/macWordCommand",
+      "for": "Runs removeCodes on the document. The bibliography becomes plain text that the user can edit by hand."
+     },
+     {
+      "tool": "removeCodes",
+      "for": "Strips the bibliography and citation field codes. It can also be run through the -ZoteroIntegrationAgent/-ZoteroIntegrationCommand flags."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#5/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /connector/getTranslators",
+      "for": "With the page's url, returns the installed web translators whose target matches that page."
+     },
+     {
+      "tool": "POST /connector/detect",
+      "for": "With the page's uri and html, runs detectWeb of the matching translators. It returns those that found a saveable reference (with itemType), which tells the user whether the page can be saved."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#5/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /connector/getTranslators",
+      "for": "Lists every installed translator's metadata (translatorID, target, priority, lastUpdated), so another browser can use the same site set."
+     },
+     {
+      "tool": "POST /connector/getTranslatorCode",
+      "for": "Returns each translator's full source, so the browser can run the same detection as Zotero."
+     },
+     {
+      "tool": "POST /connector/ping",
+      "for": "Reads translatorsHash / sortedTranslatorHash to check whether the browser's copy of the translators is up to date."
+     },
+     {
+      "tool": "POST /connector/detect",
+      "for": "Alternatively, has Zotero run detectWeb on posted page HTML and report the matching translators."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#5/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /connector/getTranslators",
+      "for": "For each catalog or database page URL, returns the web translators whose target matches."
+     },
+     {
+      "tool": "POST /connector/detect",
+      "for": "For each page's uri and html, returns the translators whose detectWeb matched (itemType or 'multiple'). This shows which records can be imported; pages with no match cannot be saved."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#9/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "-file <path>",
+      "for": "Opens the downloaded reference file (RIS, BibTeX, etc.) with Zotero; after the user confirms, its records are imported as new items, optionally into a new collection"
+     },
+     {
+      "tool": "POST /connector/import",
+      "for": "Alternative one-step path: posts the downloaded file's text with a unique ?session= and creates the items in the selected library or collection without a prompt; returns the imported items' JSON"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#2/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "Load translator file from <data dir>/translators",
+      "for": "Writes the user's web translator (JSON header with web translatorType and a target regex for the archive site, plus detectWeb/doWeb) into the translators folder, where Zotero loads it"
+     },
+     {
+      "tool": "POST /connector/getTranslators",
+      "for": "Checks that the new translator is installed and matches the archive's page URLs"
+     },
+     {
+      "tool": "POST /connector/detect",
+      "for": "Runs the translator's detectWeb on a page's HTML to confirm it recognizes the site's records"
+     },
+     {
+      "tool": "POST /connector/getTranslatorCode",
+      "for": "Serves the translator code to the browser connector, which then captures and saves the site's records as items"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#2/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "Load translator file from <data dir>/translators",
+      "for": "Writes the user's export translator (translatorType with the export bit, doExport writing the institution's format) into the translators folder, where Zotero loads it"
+     },
+     {
+      "tool": "Zotero.Translate.Export",
+      "for": "File > Export or exportItems runs the custom doExport over the library, a collection or selected items and writes the file in the required format"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#2/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "Load translator file from <data dir>/translators",
+      "for": "Writes the user's search translator (translatorType with the search bit, detectSearch/doSearch for the new identifier) into the translators folder"
+     },
+     {
+      "tool": "Zotero.Translate.Search",
+      "for": "Add Item by Identifier runs the custom detectSearch/doSearch on the entered identifier and saves the resulting items"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#3/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /connector/installStyle",
+      "for": "Installs the CSL XML of the style linked from the page, with ?origin= set to the page URL, silently and without a prompt; returns the style name"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#3/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /connector/installStyle",
+      "for": "Installs the dependent journal style; Zotero downloads its parent style from the source URL into styles/hidden, or returns 400 if the parent cannot be fetched"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#3/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /connector/installStyle",
+      "for": "Installs the instructor's required CSL style from the course page link in one call, recording the page as origin"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#3/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /connector/installStyle",
+      "for": "On each author's machine, installs the house CSL style posted from the guidelines link, silently, along with any parent style"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#4/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /connector/saveItems",
+      "for": "Creates the news-article item with a caller-chosen sessionID and connector id"
+     },
+     {
+      "tool": "POST /connector/saveSingleFile",
+      "for": "Adds the full-page SingleFile HTML (snapshotContent) as a snapshot attachment on that item, using items[0].id; with empty content Zotero downloads the URL itself"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#4/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /connector/saveSnapshot",
+      "for": "Creates a plain webpage item with the page title, URL and access date"
+     },
+     {
+      "tool": "POST /connector/saveSingleFile",
+      "for": "Attaches the full-page snapshot HTML to that webpage item in the same session, using the URL as its key"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#4/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /connector/saveItems",
+      "for": "creates the new item for the page (items[].id is the connector key, sessionID chosen by the caller); alternatively POST /connector/saveSnapshot creates a standalone webpage item keyed by the url"
+     },
+     {
+      "tool": "POST /connector/saveSingleFile",
+      "for": "stores snapshotContent, the complete HTML of the SingleFile snapshot, as a text/html snapshot attachment on the session's item, so the page is kept whole for offline reading"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#4/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool reads the page as rendered in the user's authenticated browser session. saveSingleFile only stores the HTML the caller supplies. With empty snapshotContent, Zotero downloads the URL itself, which does not use the browser's subscription access, so the page as the user sees it cannot be obtained.",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#7/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /connector/document/execCommand",
+      "for": "starts an addCitation (or addEditCitation) transaction with agent http for the document's docId"
+     },
+     {
+      "tool": "POST /connector/document/respond",
+      "for": "answers Zotero's requests (getActiveDocument, cursorInField, insertField, getFields and so on) and receives Field.setCode/Field.setText carrying the citation built from the chosen library items, to put into the document"
+     },
+     {
+      "tool": "POST|GET /connector/sendToBack",
+      "for": "moves the Zotero window back after inserting"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#7/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /connector/document/execCommand",
+      "for": "starts a refresh transaction for the document"
+     },
+     {
+      "tool": "POST /connector/document/respond",
+      "for": "returns the document's field codes for Document.getFields; Zotero looks up each cited item's current metadata and sends Field.setText with the regenerated citation text"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#7/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /connector/document/execCommand",
+      "for": "starts an addBibliography transaction"
+     },
+     {
+      "tool": "POST /connector/document/respond",
+      "for": "supplies the existing citation fields and receives insertField plus Field.setCode/setText with the bibliography built from the cited items"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#7/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /connector/document/execCommand",
+      "for": "starts a refresh (or addEditBibliography) transaction"
+     },
+     {
+      "tool": "POST /connector/document/respond",
+      "for": "returns the current citation and bibliography fields; Zotero sends Field.setText regenerating the bibliography from the citations now in the text"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#2/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "-file <path>",
+      "for": "runs 'zotero -file /path/to/refs.ris', which offers the file for import with a confirm dialog (optionally into a new collection) and writes the imported items after the user confirms"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#4/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET items",
+      "for": "format=bib or include=bib,citation with style=<CSL style ID or URL> and locale; a style that is not installed is downloaded from zotero.org and installed, then used to format the items"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#19/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /connector/saveItems",
+      "for": "saves the article item in a caller-chosen session with a connector id"
+     },
+     {
+      "tool": "POST /connector/saveAttachment",
+      "for": "uploads the downloaded PDF bytes with X-Metadata {sessionID, parentItemID: that id, title, url}, adding it as a child attachment of the just-saved item"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#19/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /connector/saveItems",
+      "for": "saves the subscription article item in a session"
+     },
+     {
+      "tool": "POST /connector/saveAttachment",
+      "for": "posts the file bytes the browser fetched with the user's login as a child attachment of that item (parentItemID = the connector id), stored in storage/<key>/"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#19/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /connector/saveItems",
+      "for": "Saves the book item with a caller-chosen sessionID and items[].id, which becomes the connector key of the parent."
+     },
+     {
+      "tool": "POST /connector/saveAttachment",
+      "for": "Uploads the downloaded EPUB bytes (Content-Type application/epub+zip). X-Metadata carries the sessionID, parentItemID = the saved book's id, title and url, so the EPUB is stored as a child attachment of that book."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#20/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /connector/saveItems",
+      "for": "Saves the paper, including its DOI and URL, in a session with a known sessionID and item id."
+     },
+     {
+      "tool": "POST /connector/hasAttachmentResolvers",
+      "for": "Reads whether open-access or custom PDF resolvers exist for the saved item's DOI or URL."
+     },
+     {
+      "tool": "POST /connector/saveAttachmentFromResolver",
+      "for": "Downloads the free copy from the resolvers and attaches it to the saved item. Returns the attachment title, or 'Failed to save an attachment'."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#20/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /connector/saveItems",
+      "for": "Saves the item in a session so later calls can address it by its connector id."
+     },
+     {
+      "tool": "POST /connector/hasAttachmentResolvers",
+      "for": "Returns true or false: whether a freely available PDF source (open-access or custom resolver) exists for the saved item's DOI or URL."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#20/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /connector/saveItems",
+      "for": "Saves the item in a session with a known sessionID and item id."
+     },
+     {
+      "tool": "POST /connector/hasAttachmentResolvers",
+      "for": "Checks whether a resolver can supply a PDF for the item."
+     },
+     {
+      "tool": "POST /connector/saveAttachmentFromResolver",
+      "for": "Downloads the found PDF and writes it as a child attachment (items, itemAttachments, storage file) of the saved item."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#20/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /connector/saveItems",
+      "for": "Saves the catalog or database record (bibliographic fields such as DOI) as an item in a session."
+     },
+     {
+      "tool": "POST /connector/hasAttachmentResolvers",
+      "for": "Checks whether a free full-text source exists for that item's DOI or URL."
+     },
+     {
+      "tool": "POST /connector/saveAttachmentFromResolver",
+      "for": "Downloads the free full document and attaches it to the saved item."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#20/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /connector/saveItems",
+      "for": "Saves each course reading as an item in a session."
+     },
+     {
+      "tool": "POST /connector/hasAttachmentResolvers",
+      "for": "Checks for each saved item whether an openly available copy can be resolved."
+     },
+     {
+      "tool": "POST /connector/saveAttachmentFromResolver",
+      "for": "Downloads the open copy and attaches it to each saved item."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#21/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "POST /connector/saveStandaloneAttachment",
+      "for": "Saves the EPUB bytes as a standalone attachment in a session. canRecognize tells whether automatic recognition started."
+     },
+     {
+      "tool": "POST /connector/getRecognizedItem",
+      "for": "Polled with the sessionID. Reads the title and itemType of the parent item created by recognition, or 204 if nothing was recognized."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#25/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /api/",
+      "for": "Reads the Zotero-Server-ID required on writes."
+     },
+     {
+      "tool": "POST /api/local/authorize",
+      "for": "Obtains a local API key for the external program."
+     },
+     {
+      "tool": "GET items",
+      "for": "Finds the keys of the file attachments (itemType attachment, contentType) whose text should be supplied."
+     },
+     {
+      "tool": "PUT /items/:itemKey/fulltext",
+      "for": "Stores the externally extracted text with indexedChars/totalChars or indexedPages/totalPages. This writes fulltextItems, the cache file and the word index, so the contents become searchable. It only works for indexable MIME types; others give 400."
+     },
+     {
+      "tool": "POST /fulltext",
+      "for": "Alternative batch write of up to 10 attachments' text and counts per call (needs If-Unmodified-Since-Version)."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   }
+  }
+ }
+}

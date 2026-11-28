@@ -1,0 +1,29 @@
+--- a/wger/core/models.py
++++ b/wger/core/models.py
+@@ -81,13 +81,24 @@
+         return False
+ 
+ 
++def _years_after(day, years):
++    """
++    The same day so many years later; 29 February becomes 28 February in a
++    year that has no 29 February (date.replace raised ValueError there).
++    """
++    try:
++        return day.replace(year=day.year + years)
++    except ValueError:
++        return day.replace(year=day.year + years, day=28)
++
++
+ def birthdate_validator(birthdate):
+     """
+     Checks to see if entered birthdate (datetime.date object) is
+     between 10 and 100 years of age.
+     """
+-    max_year = birthdate.replace(year=(birthdate.year + 100))
+-    min_year = birthdate.replace(year=(birthdate.year + 10))
++    max_year = _years_after(birthdate, 100)
++    min_year = _years_after(birthdate, 10)
+     today = datetime.date.today()
+     if today > max_year or today < min_year:
+         raise ValidationError(

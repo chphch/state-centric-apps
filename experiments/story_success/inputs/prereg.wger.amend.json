@@ -1,0 +1,53 @@
+{
+ "app": "wger",
+ "amendments": [
+  {
+   "file": "story_success/analysis.json",
+   "group": "grading_and_aggregation_code",
+   "sha256": "bbc95a300cdcff4ccb8d9962e244fbdfc9ddb7bc42a1ea7df552aab37d44bdec",
+   "date": "2026-11-28",
+   "reason": "one run per request (seed 100) instead of three, the user's decision 2026-11-28 10:56: grading and aggregation read the one run",
+   "results_line": "wger 의 측정을 요청마다 한 번(seed 100)으로 바꾼 기술 기록"
+  },
+  {
+   "file": "story_success/scripts/story_grade.py",
+   "group": "grading_and_aggregation_code",
+   "sha256": "c68ce066a479aa289b92fe42d64ef27b5cadd7c9df4825f3eb0d422b829404f8",
+   "date": "2026-11-28",
+   "reason": "one run per request (seed 100) instead of three, the user's decision 2026-11-28 10:56: grading and aggregation read the one run",
+   "results_line": "wger 의 측정을 요청마다 한 번(seed 100)으로 바꾼 기술 기록"
+  },
+  {
+   "file": "story_success/scripts/story_aggregate.py",
+   "group": "grading_and_aggregation_code",
+   "sha256": "3768473867b1084bc9d934f958fbb1bc640eedbd396a6c3c373325320654c54a",
+   "date": "2026-11-28",
+   "reason": "one run per request (seed 100) instead of three, the user's decision 2026-11-28 10:56: grading and aggregation read the one run",
+   "results_line": "wger 의 측정을 요청마다 한 번(seed 100)으로 바꾼 기술 기록"
+  },
+  {
+   "file": "story_success/scripts/figure_data.py",
+   "group": "grading_and_aggregation_code",
+   "sha256": "610c32c92e107fe21517eb39b7eaa8c707d5c60b73e5733aa4e8941c66d854eb",
+   "date": "2026-11-28",
+   "reason": "one run per request (seed 100) instead of three, the user's decision 2026-11-28 10:56: grading and aggregation read the one run",
+   "results_line": "wger 의 측정을 요청마다 한 번(seed 100)으로 바꾼 기술 기록"
+  },
+  {
+   "file": "story_success/scripts/story_prereg.py",
+   "group": "grading_and_aggregation_code",
+   "sha256": "c110ff7c7fd513fc0f1fea3d3459c4bed4e1d4f83f7381a2b61368baf82af9d6",
+   "date": "2026-11-28",
+   "reason": "the check reads recorded amendments (inputs/prereg.<app>.amend.json)",
+   "results_line": "wger 의 사전 등록 검사는 변경 기록 파일을 읽는다"
+  },
+  {
+   "file": "shared/eval/llm.py",
+   "group": "grading_and_aggregation_code",
+   "sha256": "a86f44290e19c24602eac58da4a270fa59f84bbc82d60b6972be521ee5c02132",
+   "date": "2026-11-28",
+   "reason": "0e633489 added EXOAPP_EFFORT_OVERRIDE, set only by developer_study/session.py; this experiment's calls keep the registered effort",
+   "results_line": "공용 `llm.py` 의 effort 대체 변수는 wger 의 채점을 바꾸지 않는다"
+  }
+ ]
+}

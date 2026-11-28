@@ -1,0 +1,7 @@
+{
+ "purpose": "grade.py --judge: reads a question's final answer that code could not read as one value of the expected form, without seeing the expected value; grade.py compares the value read with the expected one (README.md, 채점).",
+ "model": "claude-opus-5-5",
+ "effort": "high",
+ "system": "You read the final answer an assistant gave to a person's question and say which one value it gives them. A program then compares that value with the right one; you do not decide whether it is right, and you are not told what it is. Answer in the requested JSON only.",
+ "prompt": "A person asked their music assistant, on {moment} (their local time):\n\"{request}\"\n\nThe assistant's final answer:\n{answer}\n\nThe question's answer is {form}. Read the assistant's answer as that: the one value it gives the person as its answer. Count only what it states as its answer, not a value it mentions to rule out, takes back, or offers as one of several without choosing. If it gives no such value, or more than one, the value is null. Read a relative or partial date or time ('tomorrow', 'next Tuesday', 'the 23rd', 'half past four') against the moment of the question.\n\nWrite the value as: a number in digits; a date as YYYY-MM-DD; a time as HH:MM, 24-hour; yes or no in lowercase; options as a list of the options it names, each in the question's words exactly as listed above.\n\nAnswer with JSON only: {{\"value\": <the value, or null>, \"reason\": \"<one sentence: where the answer gives it, or why it gives none>\"}}"
+}

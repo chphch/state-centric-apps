@@ -1,0 +1,14 @@
+{
+ "about": "The driver's test (driver.py's header; tests/test_driver.py): wger_c3's step-3 deploy, its start database made from the deployment's template. Not experiment 1's frozen app.",
+ "condition": "c3",
+ "kind": "state",
+ "app_json": "experiments/shared/app_builder/apps/wger/c3/app.json",
+ "three": "/data/users/hyunwoojung/efficient-agent/2-traces/dataact/app-builder/wger_c3/1.0-stories/step3/20261127-185819-deploy",
+ "start": "ssd_wger_c3_start",
+ "build_from": "wger_c3_start",
+ "person": "Sam",
+ "files_sha256": {
+  "schema.md": "0981174685601b7ec3b6500780b166a3036d3976330908c98385d774b5237b39",
+  "rules.compiled.json": "fb735f54a9b0f2c468a4ef59792b7bcc1f763c767ea12b866c81806dac6fd1f0"
+ }
+}

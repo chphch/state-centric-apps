@@ -1,0 +1,27 @@
+{
+ "v1.0.180": [
+  "GET /ping",
+  "server",
+  "--remote-debugging-port"
+ ],
+ "v2.8.6": [
+  "GET /auth/check",
+  "GET /auth/check?auth_token=",
+  "POST /auth",
+  "apidoc / settingschema / testing (disabled in help but runnable)",
+  "testing"
+ ],
+ "v3.0.14": [
+  "global start flags",
+  "joplin.versionInfo",
+  "joplin.versionInfo / shouldUseDarkColors"
+ ],
+ "v3.7.22": [
+  "GET /auth/check?token=",
+  "initialize",
+  "ping / notifications/initialized",
+  "ping",
+  "restartAltInstance",
+  "executeSandboxCall"
+ ]
+}

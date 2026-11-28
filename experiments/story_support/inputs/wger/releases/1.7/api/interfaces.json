@@ -1,0 +1,144 @@
+{
+ "interfaces": [
+  {
+   "name": "REST API v2",
+   "kind": "REST API",
+   "code": "app/wger/urls.py (DefaultRouter + search routes); viewsets in app/wger/{core,manager,exercises,nutrition,weight}/api/views.py; serializers in the matching api/serializers.py",
+   "open_basis": "app/wger/urls.py mounts url(r'^api/v2/', include(router.urls)) plus ^api/v2/exercise/search/$ and ^api/v2/ingredient/search/$ outside i18n_patterns (no language prefix). app/wger/settings_global.py REST_FRAMEWORK: DEFAULT_AUTHENTICATION_CLASSES = SessionAuthentication + TokenAuthentication, DEFAULT_PERMISSION_CLASSES = wger.utils.permissions.WgerPermission (endpoints without is_private=True are public to anonymous callers for GET/HEAD/OPTIONS), CORS_ORIGIN_ALLOW_ALL=True with CORS_URLS_REGEX r'^/api/.*$' so any web origin may call it. settings.tpl sets ALLOWED_HOSTS='*'. Any registered user gets a token from /<lang>/user/api-key (core/views/user.py api_key creates rest_framework.authtoken Token)",
+   "how_to_call": "HTTP(S) to <SITE_URL>/api/v2/<endpoint>/ (default dev server http://localhost:8000/api/v2/). Private endpoints need header 'Authorization: Token <40-hex key>' (or a Django session cookie plus X-CSRFToken for unsafe methods). Bodies JSON (or form/multipart); responses JSON by default, '?format=json' or '.json' suffix, '?format=api' for the browsable HTML view. List responses are paginated {count,next,previous,results}, 20 per page, '?page=N', '?limit=N' sets page size; '?ordering=<field>[,-<field>]' on every viewset; exact-match filters '?<filter_field>=<value>' (booleans as True/False)",
+   "hands_app_objects": false,
+   "hands_basis": "app/wger/*/api/serializers.py: ModelSerializers turn model rows into JSON data; callers get data, not the app's Python objects",
+   "note": "Main open interface. The in-app document app/wger/software/templates/api.html differs from the code: it lists 'ingredienttoweightunit' as a v2 endpoint but the v2 route is 'ingredientweightunit'; it omits 'workoutsession' and the search endpoints. Code findings: /nutritionplan/{id}/nutritional_values/, /meal/{id}/nutritional_values/ and /mealitem/{id}/nutritional_values/ load the object with Model.objects.get(pk=pk) and skip the owner check, so any logged-in user can read these totals for any user's plan, meal or item by id. /exercise/ and /exerciseimage/ list every submission, including pending and declined ones. The ingredient serializer exposes the submitting user's id."
+  },
+  {
+   "name": "REST API v1 (tastypie, deprecated)",
+   "kind": "REST API",
+   "code": "app/wger/urls.py (v1_api = tastypie Api(api_name='v1')); resources in app/wger/{core,manager,exercises,nutrition,weight}/api/resources.py; app/wger/utils/resources.py",
+   "open_basis": "app/wger/urls.py url(r'^api/', include(v1_api.urls)) with 25 registered resources, outside i18n_patterns. Resources without Meta.authentication (exercise, exercisecategory, exercisecomment, exerciseimage, muscle, equipment, ingredient, weightunit, ingredienttoweightunit, language, daysofweek, license) use tastypie's default Authentication (anonymous allowed) and ReadOnlyAuthorization. User resources use ApiKeyAuthentication (workoutsession also accepts SessionAuthentication) with UserObjectsOnlyAuthorization (read only, own rows only). CORS is open for ^/api/ (settings_global.py)",
+   "how_to_call": "HTTP GET <SITE_URL>/api/v1/<resource_name>/ ... ; private resources need header 'Authorization: ApiKey <username>:<key>' or query '?username=<username>&api_key=<key>' (key from tastypie's tastypie_apikey table; the app's own api-key page makes only v2 tokens, so a v1 key has to be created with Django admin or 'manage.py backfill_api_keys'). Format: JSON by default, '?format=json|xml|yaml' (xml/yaml only if lxml/pyyaml are installed). Lists are {meta:{limit,next,offset,previous,total_count},objects:[...]}, with '?limit=N' (default 20, max 1000, 0 = max) and '?offset=N'. Filters '?<field>__<lookup>=<value>' for the fields in Meta.filtering. Related objects are returned as resource URIs like '/api/v1/exercise/12/'",
+   "hands_app_objects": false,
+   "hands_basis": "app/wger/*/api/resources.py: tastypie ModelResources dehydrate rows into JSON/XML data",
+   "note": "Read only: every authorization is ReadOnlyAuthorization or its subclass UserObjectsOnlyAuthorization, so POST/PUT/PATCH/DELETE return 401. The in-app doc says v1 'will be deactivated on June 2015', but the code still serves it. MealItemResource.weight_unit points at WeightUnitResource but holds an IngredientWeightUnit, so the URI it gives (/api/v1/weightunit/<id>/) carries the ingredient-weight-unit id. Foreign keys that are not declared as fields (for example user, language and gym) are not output."
+  },
+  {
+   "name": "iCalendar workout/schedule feed",
+   "kind": "protocol the app serves to other programs (iCalendar, RFC 5545)",
+   "code": "app/wger/manager/views/ical.py",
+   "open_basis": "app/wger/manager/urls.py routes '^(?P<pk>\\d+)/ical/(?P<uidb64>...)/(?P<token>...)$' and '^(?P<pk>\\d+)/ical$' under the workout prefix, and the same routes under 'schedule/'. The token form takes no login: utils/helpers.check_token only checks that the token is valid for the uid's user",
+   "how_to_call": "HTTP GET <SITE_URL>/<lang>/workout/<workout_id>/ical/<uidb64>/<token> or <SITE_URL>/<lang>/workout/schedule/<schedule_id>/ical/<uidb64>/<token> (a calendar client can subscribe or import). Without uid/token, the same paths work only for a logged-in owner (session cookie)",
+   "hands_app_objects": false,
+   "hands_basis": "app/wger/manager/views/ical.py returns a text/calendar document",
+   "note": "uidb64 = urlsafe base64 of the user's id; token = Django default_token_generator token for that user. It expires after PASSWORD_RESET_TIMEOUT_DAYS (Django default: 3 days) and stops working once that user's password or last_login changes. Bug: when the token is valid, the workout or schedule is loaded by pk alone, so a valid token for any user unlocks the iCal of any user's workout or schedule. ro_access is not checked. If the uid is unknown, User.DoesNotExist is raised and the server returns a 500 error. The PDF links that use the same token scheme are document downloads and are not counted."
+  },
+  {
+   "name": "XML sitemap",
+   "kind": "protocol the app serves to other programs (sitemaps.org XML for crawlers)",
+   "code": "app/wger/exercises/sitemap.py, app/wger/nutrition/sitemap.py (served by django.contrib.sitemaps.views.sitemap)",
+   "open_basis": "app/wger/urls.py i18n_patterns url(r'^sitemap\\.xml$', 'django.contrib.sitemaps.views.sitemap', {'sitemaps': sitemaps}); no authentication",
+   "how_to_call": "HTTP GET <SITE_URL>/<lang>/sitemap.xml (e.g. /en/sitemap.xml), optional ?p=<page>",
+   "hands_app_objects": false,
+   "hands_basis": "django sitemap view renders <urlset> XML",
+   "note": "Exposes only public catalogue data: the URLs of accepted exercises and ingredients."
+  },
+  {
+   "name": "wger command-line (invoke tasks)",
+   "kind": "command-line API",
+   "code": "app/wger/tasks.py, app/wger/__main__.py",
+   "open_basis": "app/setup.py entry_points console_scripts 'wger = wger.__main__:main'. __main__.py passes its arguments to 'invoke --root <pkg>/wger'. Each @task in tasks.py is callable by any local user who can run the installed package and read/write the settings and database paths",
+   "how_to_call": "Shell: 'wger <task> [--options]' or 'invoke <task> [--options]' from the directory that holds tasks.py. Task names are the function names; invoke versions that auto-dash names give start-wger, bootstrap-wger, create-settings, create-or-reset-admin, migrate-db, load-fixtures, config-location",
+   "hands_app_objects": false,
+   "hands_basis": "app/wger/tasks.py: fixed actions (runserver, migrate, loaddata, write settings) with string/int options",
+   "note": "__main__.py builds tasks_path as os.path.join(dirname(__main__.py), 'wger'), i.e. <pkg>/wger/wger, which may not exist. In that case the console script fails, and the tasks run with 'invoke' from inside app/wger. create-or-reset-admin reloads core/fixtures/users.json, which resets user 'admin' to password 'admin'."
+  },
+  {
+   "name": "Django manage.py management commands",
+   "kind": "command-line API",
+   "code": "app/manage.py; app/wger/*/management/commands/*.py; Django/tastypie/easy_thumbnails/djangobower built-in commands",
+   "open_basis": "app/manage.py calls execute_from_command_line(sys.argv) after loading the settings at ~/.config/wger/settings.py (or --settings). Any local user who can read the settings and database can run it",
+   "how_to_call": "Shell: 'python manage.py <command> [options]' in app/ (or 'django-admin <command> --settings=<module>' with wger on sys.path)",
+   "hands_app_objects": true,
+   "hands_basis": "app/manage.py runs Django's command line, whose built-in 'shell' command gives an interactive Python interpreter that has the app's own modules and models (wger.*.models) and the configured database connection",
+   "note": "Custom commands are delete-temp-users, update-user-cache, clear-cache, extract-i18n, email-reminders, email-weight-reminder, submitted-exercises, download-exercise-images, inactive-members, gym-user-config and send-mass-emails. They are meant for cron. submitted-exercises reads exercise.user, a field Exercise does not have, so it fails with AttributeError on the first accepted exercise."
+  },
+  {
+   "name": "Settings module / Django app loading",
+   "kind": "path that loads outside code (plug-in via settings file and INSTALLED_APPS)",
+   "code": "app/wger/tasks.py setup_django_environment; app/manage.py; app/wger/wsgi.py; app/wger/settings.tpl",
+   "open_basis": "tasks.setup_django_environment adds the settings file's directory (default $XDG_CONFIG_HOME/wger or ~/.config/wger, %LOCALAPPDATA%\\wger on Windows) to sys.path and sets DJANGO_SETTINGS_MODULE to its file name. django.setup() then imports that Python file in-process. manage.py also does sys.path.append('.'). wsgi.py defaults DJANGO_SETTINGS_MODULE to 'settings', taken from whatever is on sys.path. The settings file can add any module to INSTALLED_APPS, MIDDLEWARE_CLASSES, AUTHENTICATION_BACKENDS, TEMPLATE_CONTEXT_PROCESSORS or LOGGING handlers, and Django imports and runs them inside the wger process",
+   "how_to_call": "Write or edit the settings .py file (or put a module named in it on sys.path), then start wger: 'wger start-wger --settings-path=<file>', 'python manage.py ... --settings=<module>', or a WSGI server that loads wger.wsgi:application",
+   "hands_app_objects": true,
+   "hands_basis": "app/wger/settings.tpl begins with 'from wger.settings_global import *'. Modules listed in INSTALLED_APPS are loaded by Django's app registry into the same interpreter, where they can import and call wger.core.models, wger.manager.models and the other app modules, and use the same database connection and signals",
+   "note": "No plug-in API was designed for this. It is Django's standard loading of the settings module and apps. The loaded code runs with full access to the app's models and database."
+  },
+  {
+   "name": "AJAX HTTP endpoints (undocumented RPC-style web API)",
+   "kind": "a REST, GraphQL or RPC API",
+   "code": "app/manager/views.py; app/weight/views.py; app/exercises/views.py; app/nutrition/views.py",
+   "open_basis": "Routes in app/workout_manager/urls.py include manager/urls.py (^workout/api/edit-set$, ^workout/api/edit-settting$, ^workout/api/user-preferences$), weight/urls.py (^weight/api/get_weight_data/$), exercises/urls.py (^exercise/search/$) and nutrition/urls.py (^nutrition/ingredient/search/$). The workout/weight ones carry @login_required only (Django session login, which any HTTP client can do at POST /login); exercise and ingredient search have no login check at all. They answer only when request.is_ajax() is true, i.e. header X-Requested-With: XMLHttpRequest, which any client can send. GET calls are not CSRF-checked (CsrfViewMiddleware in settings.sample.py checks only unsafe methods).",
+   "how_to_call": "HTTP to the host/port the operator deploys the Django project on (e.g. manage.py runserver default http://127.0.0.1:8000/ or the WSGI server using workout_manager/wsgi.py). Send header 'X-Requested-With: XMLHttpRequest'. For login-required routes first GET /login to get the 'csrftoken' cookie, then POST /login with form fields username, password, csrfmiddlewaretoken (and redirect_target) and reuse the 'sessionid' cookie. Without a session, login-required routes answer 302 to /login?next=<path>.",
+   "hands_app_objects": false,
+   "hands_basis": "app/manager/views.py, app/weight/views.py: the views return plain text ('Success'), JSON lists or rendered HTML fragments; no Python objects are handed out.",
+   "note": "Not a designed public API: these endpoints exist for the app's own jQuery pages, but they are reachable by any HTTP client and have no screen in between. If is_ajax() is false the workout/weight api views return None (Django then answers HTTP 500); the two search views fall back to an HTML results page. Unknown 'do' values also return None (500). /workout/api/edit-set?do=edit_set does no ownership check on the set, exercise or settings it touches. Not counted: HTML pages, PDF downloads (/workout/<id>/pdf/, /nutrition/<id>/pdf/), the weight CSV download /weight/export_csv/ (an export of the user's weight log for the user), and the Django admin at /admin/ (screens for staff users)."
+  },
+  {
+   "name": "REST API v2 (Django REST framework)",
+   "kind": "REST API",
+   "code": "app/wger/urls.py (DefaultRouter registrations + search routes); viewsets in app/wger/manager/api/views.py, app/wger/core/api/views.py, app/wger/exercises/api/views.py, app/wger/nutrition/api/views.py, app/wger/weight/api/views.py; serializers in the matching api/serializers.py",
+   "open_basis": "app/wger/urls.py: url(r'^api/v2/', include(router.urls)) plus ^api/v2/exercise/search/$, ^api/v2/exerciseinfo/search/$, ^api/v2/ingredient/search/$, all outside i18n_patterns (no language prefix). app/wger/settings_global.py REST_FRAMEWORK: DEFAULT_AUTHENTICATION_CLASSES = SessionAuthentication + TokenAuthentication, DEFAULT_PERMISSION_CLASSES = wger.utils.permissions.WgerPermission (anonymous allowed unless the view sets is_private=True; catalog objects read-only); 'rest_framework.authtoken' installed. CORS_ORIGIN_ALLOW_ALL = True with CORS_URLS_REGEX r'^/api/.*$' (any web origin may call it). app/wger/settings.tpl ALLOWED_HOSTS = '*'.",
+   "how_to_call": "HTTP(S) to <SITE_URL>/api/v2/<endpoint>/ (dev server default http://localhost:8000, see wger start). JSON in and out (Accept: application/json, or ?format=json / .json suffix; ?format=api is the browsable HTML). Catalog endpoints need no credentials. Private endpoints need header 'Authorization: Token <40-hex key>'; the user makes the key once at /<lang>/user/api-key?new_key=1 (rest_framework.authtoken Token table). A Django session cookie also works (unsafe methods then need X-CSRFToken).",
+   "hands_app_objects": false,
+   "hands_basis": "app/wger/*/api/serializers.py: only serialized field values cross the wire (ModelSerializer output)",
+   "note": "Lists: settings use the old DRF keys PAGINATE_BY / PAGINATE_BY_PARAM and set no DEFAULT_PAGINATION_CLASS. DRF ~3.11 (requirements.txt) does not paginate with these keys, so list endpoints return a plain JSON array of every matching row and ?limit is ignored. This differs from the in-app docs (app/wger/software/templates/api.html: 20 per page, 'results'/'next'/'previous'). Some DRF releases reject these removed keys outright. Filtering: ?<field>=<value> on each viewset's filterset_fields (django-filter 2.1; booleans 'True'/'False'). Ordering: ?ordering=<field>[,-<field>] on any field. Decimal model fields come out as JSON strings (e.g. \"80.50\"). Dates are 'YYYY-MM-DD' and times are 'HH:MM[:SS]'. Language-dependent behaviour (search, new exercises, new nutrition plans) follows the request's Accept-Language header, because /api/ is not language-prefixed. Several gaps in the code: (1) nutritionplan/meal/mealitem '<id>/nutritional_values/' look the object up by pk without the owner filter, so any authenticated user can read any user's plan totals. (2) workoutsession create ignores the posted date and always uses today's date. (3) Weight-entry and session uniqueness (date,user) is not validated, so a duplicate gives a server error 500."
+  },
+  {
+   "name": "REST API v1 (tastypie, deprecated)",
+   "kind": "REST API",
+   "code": "app/wger/urls.py (v1_api = Api(api_name='v1') and register calls); resources in app/wger/exercises/api/resources.py, app/wger/nutrition/api/resources.py, app/wger/manager/api/resources.py, app/wger/weight/api/resources.py, app/wger/core/api/resources.py; authorization in app/wger/utils/resources.py",
+   "open_basis": "app/wger/urls.py: url(r'^api/', include(v1_api.urls)) outside i18n_patterns. Catalog resources (exercise, exercisecategory, exercisecomment, exerciseimage, muscle, equipment, ingredient, weightunit, ingredienttoweightunit, language, daysofweek, license) set no authentication, so anyone can read them with tastypie's default ReadOnlyAuthorization. User resources use ApiKeyAuthentication (workoutsession also accepts a session login) with UserObjectsOnlyAuthorization, a subclass of ReadOnlyAuthorization. CORS open for ^/api/.* (settings_global.py).",
+   "how_to_call": "HTTP GET <SITE_URL>/api/v1/<resource>/ and /api/v1/<resource>/<id>/ (also /schema/ and /set/<id1>;<id2>/). The format comes from ?format=json|xml|jsonp or the Accept header (default JSON). User resources need header 'Authorization: ApiKey <username>:<key>' or the query string ?username=<u>&api_key=<key>. The key lives in tastypie's ApiKey table. wger has no screen or signal that creates one, so an admin must create it (Django admin /<lang>/admin/). Only workoutsession also accepts a logged-in session cookie.",
+   "hands_app_objects": false,
+   "hands_basis": "app/wger/*/api/resources.py: ModelResource dehydrates to field values and resource URIs",
+   "note": "The API is read-only. Every resource uses ReadOnlyAuthorization, so POST/PUT/PATCH/DELETE return 401 Unauthorized. Lists are paginated: ?limit (default 20, 0 = up to tastypie's max 1000) and ?offset. The response is {\"meta\": {\"limit\", \"next\", \"offset\", \"previous\", \"total_count\"}, \"objects\": [...]}. Filters: ?<field>=<v> or ?<field>__<lookup>=<v> (exact, iexact, contains, icontains, gt, gte, lt, lte, in, startswith, range, isnull ...) on the fields listed in each Meta.filtering. Relation filters such as ?workout__id=3 work where ALL_WITH_RELATIONS is set. Related objects appear as resource URIs (\"/api/v1/<res>/<id>/\"). Decimals come out as strings. Each object carries 'resource_uri'. Model foreign keys that a resource does not declare (e.g. owner 'user') are left out. Catalog resources return every row, including exercise and ingredient submissions that are still pending or were declined."
+  },
+  {
+   "name": "Weight chart data endpoint",
+   "kind": "REST API",
+   "code": "app/wger/weight/views.py (get_weight_data, a DRF @api_view)",
+   "open_basis": "app/wger/weight/urls.py: ^api/get_weight_data/(?P<username>[\\w.@+-]+)$ and ^api/get_weight_data/$, included under i18n_patterns at weight/ in app/wger/urls.py. It is a DRF api_view, so the global Session and Token authentication applies. WgerPermission lets everyone through because the view has no is_private flag. app/wger/utils/helpers.py check_access returns another user's data with no credentials when that user's profile has ro_access=True.",
+   "how_to_call": "HTTP GET <SITE_URL>/<lang>/weight/api/get_weight_data/<username>?date_min=YYYY-MM-DD&date_max=YYYY-MM-DD, or without <username> for the caller's own data, with 'Authorization: Token <key>' or a session. <lang> is a code from LANGUAGES, e.g. en or de. Without the prefix LocaleMiddleware answers with a redirect.",
+   "hands_app_objects": false,
+   "hands_basis": "app/wger/weight/views.py returns a list of {date, weight} values",
+   "note": "This endpoint backs the weight chart, but it is a DRF API view that accepts API tokens. Any program can read a user's whole weight history if that user turned on 'Allow external access' (ro_access), with no credentials at all. CORS headers are not added because the path does not start with /api/."
+  },
+  {
+   "name": "iCalendar workout and schedule feeds",
+   "kind": "protocol the app serves to other programs",
+   "code": "app/wger/manager/views/ical.py (export, export_schedule)",
+   "open_basis": "app/wger/manager/urls.py routes ^(?P<pk>\\d+)/ical/(?P<uidb64>...)/(?P<token>...)$ and ^schedule/(?P<pk>\\d+)/ical/(?P<uidb64>...)/(?P<token>...)$, with no login_required. In ical.py the view accepts any uid/token pair that passes app/wger/utils/helpers.py check_token (Django default_token_generator). The variants without a token need a session login.",
+   "how_to_call": "A calendar client or any HTTP client fetches GET <SITE_URL>/<lang>/workout/<workout_id>/ical/<uidb64>/<token> or <SITE_URL>/<lang>/workout/schedule/<schedule_id>/ical/<uidb64>/<token>. The answer is text/calendar (RFC 5545) as an attachment.",
+   "hands_app_objects": false,
+   "hands_basis": "app/wger/manager/views/ical.py writes calendar.to_ical() bytes",
+   "note": "The token is a Django password-reset style token for the user identified by uidb64. It expires after PASSWORD_RESET_TIMEOUT_DAYS (Django 3.0 default: 3 days) and is invalidated when that user logs in again or changes password. The token only proves who some user is. The workout or schedule is then loaded by pk with no owner check, so a valid token for any account opens every user's workouts and schedules. An unknown uid raises User.DoesNotExist, which gives a 500 error. The same uid/token pattern also protects the PDF export links (workout/schedule pdf/log and pdf/table, nutrition plan pdf). Those links make documents for people rather than a protocol, so they are not listed as an interface."
+  },
+  {
+   "name": "wger command-line tasks",
+   "kind": "command-line API",
+   "code": "app/wger/__main__.py (console entry point) and app/wger/tasks.py (invoke tasks)",
+   "open_basis": "app/setup.py entry_points console_scripts 'wger = wger.__main__:main'. main() changes into the package directory and runs 'invoke <args>' over the @task functions in tasks.py. The host's file permissions on the install, the settings file and the database are the only gate.",
+   "how_to_call": "Shell: wger <task> [--options] (task names use underscores, options use dashes), e.g. wger create_settings --settings-path /abs/settings.py. 'wger' with no arguments lists the tasks. 'wger --help <task>' shows the options.",
+   "hands_app_objects": false,
+   "hands_basis": "app/wger/tasks.py: each task runs fixed actions (call_command, runserver)",
+   "note": "Every task except config_location calls setup_django_environment(settings_path). That function appends the settings file's folder to sys.path and imports the file as the Django settings module, so the settings file is outside code (see the 'Django settings module / INSTALLED_APPS plug-in loading' interface). docs/commands.rst lists '--[no-]start-server' under 'start', but that option belongs to bootstrap."
+  },
+  {
+   "name": "Django settings module / INSTALLED_APPS plug-in loading",
+   "kind": "path by which the app loads outside code",
+   "code": "app/wger/tasks.py (setup_django_environment), app/manage.py, app/wger/wsgi.py, app/wger/settings.tpl",
+   "open_basis": "tasks.py setup_django_environment appends the settings file's folder to sys.path and sets DJANGO_SETTINGS_MODULE to that file, then calls django.setup(). manage.py does the same with ~/.config/wger/settings.py unless --settings is given. wsgi.py defaults DJANGO_SETTINGS_MODULE to 'settings'. The generated settings file (settings.tpl) is ordinary Python that starts with 'from wger.settings_global import *' and may change INSTALLED_APPS, MIDDLEWARE, AUTHENTICATION_BACKENDS, etc.",
+   "how_to_call": "Edit or replace the settings file (default $XDG_CONFIG_HOME/wger/settings.py; or --settings-path / --settings / DJANGO_SETTINGS_MODULE), e.g. INSTALLED_APPS += ('myplugin',) or MIDDLEWARE += ('myplugin.mw.Hook',). Django imports these at startup of the web server or any command.",
+   "hands_app_objects": true,
+   "hands_basis": "app/wger/settings.tpl ('from wger.settings_global import *'), app/wger/tasks.py (setup_django_environment then django.setup()): a plug-in app listed in INSTALLED_APPS is imported into the wger process. Its AppConfig.ready() runs, it receives the app's model signals with wger model instances, and middleware gets every HttpRequest including request.user.",
+   "note": "There is no plug-in API designed for this. The outside code runs in-process with full access to the wger modules and the database."
+  }
+ ]
+}

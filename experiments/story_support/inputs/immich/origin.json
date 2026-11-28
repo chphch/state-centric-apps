@@ -1,0 +1,39 @@
+{
+ "versions.json": {
+  "from": "experiments/release_coverage/apps/immich/versions.json",
+  "commit": "807ae423443ff639c26b80ce630b86ad075e7840"
+ },
+ "releases/v1.6.0_10-dev/api": {
+  "from": "experiments/release_coverage/apps/immich/releases/v1.6.0_10-dev/api",
+  "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b"
+ },
+ "releases/v1.6.0_10-dev/exoapp/state_schema/v1.6.0_10-dev.md": {
+  "from": "experiments/release_coverage/apps/immich/releases/v1.6.0_10-dev/exoapp/state_schema/v1.6.0_10-dev.md",
+  "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b"
+ },
+ "releases/v1.58.0/api": {
+  "from": "experiments/release_coverage/apps/immich/releases/v1.58.0/api",
+  "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b"
+ },
+ "releases/v1.108.0/api": {
+  "from": "experiments/release_coverage/apps/immich/releases/v1.108.0/api",
+  "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b"
+ },
+ "releases/v1.140.1/api": {
+  "from": "experiments/release_coverage/apps/immich/releases/v1.140.1/api",
+  "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b"
+ },
+ "releases/v3.3.5/api": {
+  "from": "experiments/release_coverage/apps/immich/releases/v3.3.5/api",
+  "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b"
+ },
+ "releases/v3.3.5/exoapp/state_schema/v3.3.5.md": {
+  "from": "experiments/release_coverage/apps/immich/releases/v3.3.5/exoapp/state_schema/v3.3.5.md",
+  "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b"
+ },
+ "releases/v1.105.1/api": {
+  "from": "experiments/release_coverage/apps/immich/releases/v1.105.1/api",
+  "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b",
+  "run": "describe_added.py: that commit's code with this tag added to its versions.json"
+ }
+}

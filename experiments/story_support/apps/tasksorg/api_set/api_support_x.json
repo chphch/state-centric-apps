@@ -1,0 +1,1582 @@
+{
+ "app": "tasksorg",
+ "stories": [
+  "6.3.1#1/2",
+  "6.3.1#2/4",
+  "11.2#1/1",
+  "11.2#1/2",
+  "11.2#1/3",
+  "11.2#1/4",
+  "11.2#1/5",
+  "11.2#2/5",
+  "15.13#1/1",
+  "15.13#1/5",
+  "15.13#3/1",
+  "15.13#4/1",
+  "15.13#5/4",
+  "15.13#9/5",
+  "15.13#14/5",
+  "15.13#18/5"
+ ],
+ "releases": [
+  {
+   "tag": "4.6.8",
+   "date": "2013-09-15",
+   "operations": 42,
+   "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b"
+  },
+  {
+   "tag": "4.6.9",
+   "date": "2013-09-26",
+   "operations": 78,
+   "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b"
+  },
+  {
+   "tag": "4.9.8",
+   "date": "2016-11-17",
+   "operations": 42,
+   "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b"
+  },
+  {
+   "tag": "6.3.1",
+   "date": "2018-11-07",
+   "operations": 18,
+   "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b"
+  },
+  {
+   "tag": "8.7.1",
+   "date": "2020-03-31",
+   "operations": 23,
+   "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b"
+  },
+  {
+   "tag": "11.2",
+   "date": "2020-12-30",
+   "operations": 27,
+   "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b"
+  },
+  {
+   "tag": "13.4",
+   "date": "2023-07-16",
+   "operations": 38,
+   "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b"
+  },
+  {
+   "tag": "15.13",
+   "date": "2026-10-13",
+   "operations": 113,
+   "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b"
+  }
+ ],
+ "support": {
+  "4.6.8": {
+   "6.3.1#1/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "android.intent.action.SEND",
+      "for": "Creates a new task. The android.intent.extra.SUBJECT title is parsed like quick-add: #tag/@context add tags, ! marks set importance, and date words or 'every <interval>' set the due date and recurrence. These are saved to tasks and to tags-tag metadata."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "6.3.1#2/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool can place a new task in a chosen Google Tasks list or make it a subtask of an existing task. The share intent only accepts a title (with quick-add tags) and notes, so it cannot set gtasks list metadata or a parent task. That means the task cannot be made to sync to the chosen list's account.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#1/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool reads or creates task lists from DAVx5, EteSync, DecSync or Infomaniak accounts. Only Google Tasks sync and tag lists are exposed.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#1/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool can update list names from DAVx5, EteSync, DecSync or Infomaniak accounts.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#1/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool can read or update the colors of lists from external sync apps.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#1/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool can read or set access rights (read-only or shared) for lists from external sync apps.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#1/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool removes lists that were deleted in an external sync app. No tool deletes lists at all.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#2/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool lets an external sync app read added, changed, completed or deleted tasks, or send them back to its server. Only Google Tasks background sync can be triggered.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#1/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "android.intent.action.SEND",
+      "for": "Creates a new task, with the title from android.intent.extra.SUBJECT and the notes from android.intent.extra.TEXT, without opening the app's add screen first."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#1/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool can attach a place or location to a new task. The share intent sets only the title (with quick-add tags, priority, dates and repeat) and notes, so no arrival reminder can be set up.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#3/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool marks a task done (sets tasks.completed). The org.tasks.TASK_COMPLETED receivers only react to a task that is already completed: they repeat it, retitle its calendar event or stop its timer. None of them completes the task.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#4/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool deletes a chosen task. The org.tasks.REFRESH cleanup removes only tasks with an empty title, and no tool can clear an existing task's title. Delete-tag and other context-menu intents target unexported activities.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#5/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool indexes tasks for iPhone search, and no tool reads task titles to supply such an index. The tools are Android intents for the Tasks app only, with no iOS Spotlight integration.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#9/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Tags can be added only when creating a new task, through #tag markup in the ACTION_SEND subject. No tool adds a tag to an existing task, and no tool removes a tag from any task (no write to metadata key='tags-tag' for an existing task).",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#14/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool creates or edits location-based (arrive/leave geofence) reminders. The only alarm write shifts existing time alarms by a delta (AlarmTaskRepeatListener). There is no place or geofence field in any tool.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#18/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool renames a list or changes its color or icon. Rename is offered only through the unexported TagFilterExposer$RenameTagActivity, there is no color or icon field for lists, and no tool syncs list edits to the owning account.",
+    "check": "",
+    "rejudged": false
+   }
+  },
+  "4.6.9": {
+   "6.3.1#1/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "android.intent.action.SEND text/plain -> ShareLinkActivity",
+      "for": "Creates the task. EXTRA_SUBJECT is the title; the app parses its quick-add markup (dates, '!' importance, '#tag') and applies the due date, importance and tags. EXTRA_TEXT sets the notes."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "6.3.1#2/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool can make a new task a subtask of an existing task. No tool can place a new task in a chosen Google Tasks list (gtasks metadata value2) so it syncs to that account. ShareLinkActivity only parses the title and can add '#tag' tags.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#1/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool reads or imports task lists from DAVx5, EteSync, DecSync or Infomaniak accounts. Only Google Tasks sync is exposed.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#1/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool syncs list names from DAVx5, EteSync, DecSync or Infomaniak accounts.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#1/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool syncs list colors from these sync apps. No list-color write is exposed.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#1/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool syncs or sets the access rights (read-only or shared) of lists from these sync apps.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#1/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool removes lists that were removed in DAVx5, EteSync, DecSync or Infomaniak. No sync with these providers is exposed.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#2/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No provider or sync interface lets DAVx5, EteSync, DecSync or Infomaniak read the app's task changes and send them back. Only Google Tasks sync can be triggered.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#1/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "android.intent.action.SEND text/plain -> ShareLinkActivity",
+      "for": "Creates a new task with the spoken title (EXTRA_SUBJECT) and notes (EXTRA_TEXT) without the user going through the app's own screens."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#1/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool attaches a place or location (geofence) to a task, so an arrival reminder cannot be set up.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#3/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool marks a task done, so tasks.completed cannot be set. org.tasks.TASK_COMPLETED only runs the listeners that react after a task has been completed (repeat rescheduling, calendar title, timer stop). It does not complete the task itself, and nothing completes subtasks.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#4/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool deletes a chosen task or its subtasks. org.tasks.REFRESH only removes tasks that have no title. No tool sets tasks.deleted or removes a named task row.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#5/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool lists task titles, so tasks cannot be enumerated for search. The detail exposers return only tags, notes, alarms, list name and repeat text for an id the caller names. Nothing exposes tasks to a system search index.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#9/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "ShareLinkActivity can add tags only when it creates a new task, through '#tag' markup. No tool adds a tag to an existing task or removes one, because no tool writes or deletes tags-tag metadata for a given task.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#14/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool creates or stores a location (arrive/leave) reminder for a task. No location reminder field or table is exposed.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#18/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool changes a list's name, color or icon in tagdata, the Google Tasks store or the account. The Rename context-menu intents only open in-app screens, and they are not documented tools that take a new name.",
+    "check": "",
+    "rejudged": false
+   }
+  },
+  "4.9.8": {
+   "6.3.1#1/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "quick-add-intents",
+      "for": "com.google.android.gm.action.AUTO_SEND (or android.intent.action.SEND with EXTRA_SUBJECT) sends a one-line title in quick-add markup. The app parses it: #tag and @context become tags (metadata 'tags-tag' and tagdata rows), priority words or '!' set importance, date and time words set dueDate, and 'every ...' sets recurrence, all on the new task row."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "6.3.1#2/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No documented column or value makes a new task a subtask of an existing task. The documents also do not give the meaning of the 'gtasks' metadata values, so a task cannot be placed in a chosen synced (Google Tasks) list. Inserts through content://org.tasks do not trigger sync. The only way to request a sync, GoogleTaskPushReceiver, needs the app's Task Parcelable class, which the caller does not have.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#1/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "None of the tools reads lists from DAVx5, EteSync, DecSync or Infomaniak accounts. No documented table or column holds lists from such accounts, so they cannot be made to appear in Tasks.org.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#1/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no documented store of lists from DAVx5, EteSync, DecSync or Infomaniak accounts, and no way to read their names from the sync app. List names therefore cannot be kept up to date.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#1/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no documented store of lists from these sync accounts, and no way to read their colors from the sync app. List colors therefore cannot be kept up to date.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#1/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No documented field holds a list's access rights or read-only state, and nothing reads them from the sync app.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#1/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool can see which lists were removed in DAVx5, EteSync, DecSync or Infomaniak. There is also no documented record of such synced lists that could be removed.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#2/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No documented interface lets a sync app such as DAVx5 or OpenTasks pick up local task changes and send them to its server. No tool exposes a change feed or a dirty flag for those accounts.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#1/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "All the tools are Android intents, receivers and content providers on the user's Android device. None of them integrates with Siri on iPhone.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#1/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool works from Siri or Shortcuts on iPhone. The documents also do not give a column or metadata format for tying a new task to a place (the 'geofence' metadata values are not described).",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#3/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "astrid3-content-provider",
+      "for": "query content://org.tasks/tasks with a selection on title and completed = 0 to find the task's _id"
+     },
+     {
+      "tool": "task-widget-receiver",
+      "for": "COMPLETE_TASK with extra_id = the task's _id. This sets tasks.completed = now through TaskDao.save. It also sends TASK_COMPLETED, so a repeating task moves on to its next occurrence."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#4/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "astrid3-content-provider",
+      "for": "query content://org.tasks/tasks with a selection on title to find the task's _id"
+     },
+     {
+      "tool": "astrid3-content-provider",
+      "for": "update content://org.tasks/tasks/<_id> to set deleted = now (epoch ms), so the task leaves the user's lists. Delete on that URI could hard-delete the row instead."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#5/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool puts tasks into the phone's system search index (Spotlight-style search). The providers only return task rows to the caller; they cannot make tasks show up in OS search.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#9/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "quick-add-intents",
+      "for": "AUTO_SEND with EXTRA_TEXT holding the title plus #tag markup. This creates the new task with its 'tags-tag' metadata, and a tagdata row if the tag is new."
+     },
+     {
+      "tool": "raw-sql-provider",
+      "for": "read tagdata.remoteId and name of an existing tag, and the task's _id and remoteId"
+     },
+     {
+      "tool": "astrid3-content-provider",
+      "for": "tag an existing task: insert into content://org.tasks/metadata with task = _id, key = 'tags-tag', value = tag name, value2 = tagdata.remoteId, value3 = the task's remoteId. Untag: update that metadata row's deleted = now, or delete the row."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#14/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The metadata key 'geofence' exists, but the documents do not give the meaning of its value columns (place, latitude/longitude, radius, arrive or leave). No tool documents how to set a location reminder, so the place and the arrive/leave trigger cannot be stored.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#18/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool can write tagdata (name, color); it is only readable through raw-sql-provider. No list icon field is documented. The meaning of the store 'gtasks-list' value columns is not given. No tool pushes list changes to the owning account.",
+    "check": "",
+    "rejudged": false
+   }
+  },
+  "6.3.1": {
+   "6.3.1#1/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "Tasker/Locale plug-in (FireReceiver)",
+      "for": "FIRE_SETTING with the task-creation bundle (org.tasks.locale.create.INT_VERSION_CODE, org.tasks.locale.create.STRING_TITLE). It creates a new task whose title is parsed as quick-add text: #tag and @context add tags, day and time words set the due date, priority words set importance, and repeat words set recurrence. Matched tokens are removed from the title."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "6.3.1#2/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool lets the caller choose the list or a parent task for a new task. The Tasker create bundle and AUTO_SEND only put the task in the user's default remote list, if one is set. There is no list id or parent-task argument, so the task cannot be placed in a chosen list or made a subtask.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#1/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool creates or imports task lists from DAVx5, EteSync, DecSync or Infomaniak accounts. Nothing writes caldav_lists or other list records.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#1/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool reads or updates synced list names. caldav_lists.name cannot be written.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#1/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool reads or updates list colors.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#1/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool reads or updates list access rights (read-only or shared).",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#1/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool deletes lists. Provider delete is a no-op, and nothing removes caldav_lists rows.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#2/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool exposes task changes for a sync app. The tasks provider returns at most 100 active tasks with only title, priority, due date, id and tags. It leaves out completed and deleted tasks, notes, recurrence, reminders, modified time and list membership, so changes, completions and deletions cannot be read and sent back.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#1/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "Tasker/Locale plug-in (FireReceiver)",
+      "for": "FIRE_SETTING with the create-task bundle: STRING_TITLE sets the task title and STRING_DESCRIPTION sets the notes. This creates the new task with title and notes without opening the app."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#1/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool sets a place or location reminder on a task. The Tasker create bundle and AUTO_SEND accept no place or geofence value, and no tool writes location data.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#3/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "COMPLETE_TASK can mark a task done, but it needs that task's tasks._id. No tool reliably maps the task the user names to its _id. The tasks provider returns at most 100 rows, and only tasks with completed = 0, deleted = 0 and hideUntil < now. An open task that is hidden until a future time, or that falls past the 100-row cap, cannot be found. The list-notification bundle shows titles only in a notification and returns no ids. DashClock returns only a count and at most one title. Ids are sequential, but no tool returns a title for an arbitrary _id, so a guessed id could complete the wrong task. The documents also give no Siri or iOS entry point: every tool is an Android intent, broadcast, provider or service on the user's device.",
+    "check": "",
+    "rejudged": true
+   },
+   "15.13#4/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool can delete a task. The provider's delete is a no-op that always returns 0, and no other tool sets tasks.deleted or removes a task.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#5/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool puts tasks into the iPhone's system search index. The tools only read tasks back to the caller or post Android notifications; nothing makes tasks searchable from the home screen.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#9/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Tags can only be added while creating a new task, as #tag in the quick-add title. No tool adds a tag to an existing task or removes a tag from any task: the tags rows for an existing task cannot be changed, and provider update throws UnsupportedOperationException.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#14/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool sets location (arrive/leave) reminders. The task-creation tools only apply the default reminder settings, and no tool writes geofence or place data for a task.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#18/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool changes a task list's name, color or icon. The tools only read google_task_lists and caldav_lists to resolve filters; none writes them or syncs list changes to the account.",
+    "check": "",
+    "rejudged": false
+   }
+  },
+  "8.7.1": {
+   "6.3.1#1/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "com.twofortyfouram.locale.intent.action.FIRE_SETTING (task creation bundle)",
+      "for": "Sends the one-line title in org.tasks.locale.create.STRING_TITLE. The app runs it through its quick-add title parser, which turns #tag/@tag into tags, !/priority words into the priority, and date/time/repeat words into the due date and recurrence, then saves the new task."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "6.3.1#2/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The creation tools (FIRE_SETTING task-creation bundle and AUTO_SEND) always put the new task in the user's default remote list. Neither takes a target list or a parent task, so the task cannot go into a chosen list or become a subtask of an existing task.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#1/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool creates or imports task lists from DAVx5, EteSync, DecSync or Infomaniak accounts. No tool writes caldav_lists or account data at all.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#1/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool reads or updates the names of synced lists (caldav_lists).",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#1/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool reads or updates the colors of synced lists.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#1/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool reads or sets the access rights (read-only/shared) of synced lists.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#1/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool deletes lists. The providers are read-only for tasks and tags only.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#2/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool shows which tasks were added, changed, completed or deleted. The tasks provider returns only up to 100 active tasks, with no completed or deleted tasks, no notes, recurrence, reminders, modification time or list membership. No tool lets an outside sync app write tasks or send changes to a server.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#1/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "com.twofortyfouram.locale.intent.action.FIRE_SETTING (task creation bundle)",
+      "for": "Creates the task with its title in org.tasks.locale.create.STRING_TITLE and its notes in org.tasks.locale.create.STRING_DESCRIPTION, without opening the app."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#1/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "None of the task-creation tools take a place or location. A geofence can only come from the app's defaults, so the new task cannot be tied to a place the user chooses.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#3/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool can change a task's completed state. The providers only read active tasks, their update throws UnsupportedOperationException, and the Tasker, voice and widget entry points only create tasks, post notifications or redraw widgets. There is also no Siri integration.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#4/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool deletes a task. Provider delete is a no-op that returns 0, and no other entry point sets deleted or removes tasks or subtasks.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#5/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool indexes tasks into iPhone or Spotlight search. The tools only let an Android caller read up to 100 active tasks; nothing exposes tasks to iOS system search.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#9/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Tags can be added only when creating a new task (#tag in the title through AUTO_SEND or the Tasker create bundle). No tool adds tags to an existing task or removes a tag from a task, so tagging and untagging while changing a task is not possible.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#14/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool sets an arrival or departure place reminder on a task. Task creation takes no place or geofence argument, and nothing modifies the reminders or geofences of existing tasks.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#18/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool renames a list or changes or clears its color or icon. List tables are only read to resolve filters, and nothing writes list properties or syncs them to the account.",
+    "check": "",
+    "rejudged": false
+   }
+  },
+  "11.2": {
+   "6.3.1#1/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "Tasker/Locale plug-in fire receiver: FIRE_SETTING (create task bundle)",
+      "for": "Sends org.tasks.locale.create.STRING_TITLE with the one-line title and a create-task version code. The app parses the title like quick-add: #tag/@tag for existing tags, priority markers, and day/time and repeat words. It then saves the task with the resulting tags, importance, dueDate and recurrence."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "6.3.1#2/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool creates a task in an arbitrary chosen list or under an arbitrary parent task. The Tasker create bundle always uses the default list and takes no parent. OpenTasks /tasks insert (list_id, parent_id) only reaches DAVx5/EteSync/DecSync lists that are mirrored into the provider. It cannot reach Google Tasks, CalDAV, Tasks.org, Etebase or local lists. The tasks.org content providers are read-only.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#1/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documented mirroring covers only account types bitfire.at.davdroid, com.etesync.syncadapter and org.decsync.tasks. Nothing documents Infomaniak lists being read or mirrored into caldav_accounts/caldav_lists, so Infomaniak lists cannot be made to appear.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#1/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "OpenTasks task provider: query/insert/update/delete content://org.tasks.opentasks/tasklists",
+      "for": "Reads the synced lists (_id, account_name, account_type, list_name). In sync-adapter mode, updates list_name on the renamed list; the app copies it into caldav_lists.cdl_name on the next sync."
+     },
+     {
+      "tool": "TasksContentProvider: query content://org.tasks/lists",
+      "for": "Reads cdl_name and cda_name to confirm the list name in Tasks.org matches."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#1/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "OpenTasks task provider: query/insert/update/delete content://org.tasks.opentasks/tasklists",
+      "for": "Reads the synced lists and, in sync-adapter mode, updates list_color; the app copies it into caldav_lists.cdl_color on the next sync."
+     },
+     {
+      "tool": "TasksContentProvider: query content://org.tasks/lists",
+      "for": "Reads cdl_color to confirm the list color in Tasks.org matches."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#1/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The OpenTasks list_access_level column exists, but the app copies only name, color, URL and ctag into caldav_lists. No documented list column holds access rights or read-only state, so access rights cannot be kept up to date or read in Tasks.org.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#1/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "Embedded OpenTasks provider: delete content://org.tasks.opentasks/tasklists",
+      "for": "Deletes the removed list in sync-adapter mode (or sets sync_enabled=0). On the next sync the app deletes the matching caldav_lists row (or the whole account if it has no lists left) and its tasks."
+     },
+     {
+      "tool": "TasksContentProvider: query content://org.tasks/lists",
+      "for": "Reads caldav_lists to confirm the list is gone from Tasks.org."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#2/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "OpenTasks task provider: query/insert/update/delete content://org.tasks.opentasks/tasks (and /tasks/<_id>)",
+      "for": "Reads the rows that the app itself pushes back for tasks added, changed, completed or deleted in Tasks.org (title, description, status/completed, due, priority, rrule, _uid, _dirty/_deleted). The sync app uploads these to the server."
+     },
+     {
+      "tool": "legacy-tasks-content-provider: query content://org.tasks/todoagenda",
+      "for": "Reads the app's tasks joined with caldav_tasks/caldav_lists (completed, deleted, modified, cd_remote_id) to check which local changes belong to the synced lists."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#1/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The tools are Android content providers, services and broadcasts on the user's Android device. No documented tool exposes task creation to Siri or Shortcuts on an iPhone.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#1/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No Siri/Shortcuts (iPhone) entry point is documented. The Tasker create bundle also takes no place; it only applies the default location. OpenTasks geo only works for DAVx5/EteSync/DecSync lists.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#3/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool marks an arbitrary app task completed. The OpenTasks tasks update (status/completed) only reaches tasks in DAVx5/EteSync/DecSync lists, and only with the pro subscription. Local, Google Tasks, CalDAV and Tasks.org tasks cannot be completed. No tool completes subtasks along with the task or advances a repeating task to its next occurrence.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#4/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool deletes an arbitrary app task. The OpenTasks tasks delete only reaches tasks in DAVx5/EteSync/DecSync lists. Tasks in local, Google Tasks, CalDAV and Tasks.org lists, and their subtasks, cannot be deleted. The org.tasks provider is read-only.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#5/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool indexes tasks into iPhone search (Spotlight). The documented tools are Android content providers, a DashClock extension and a Tasker receiver; none publishes tasks to an iOS search index.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#9/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Tags cannot be added to or removed from an existing task in general. The Tasker create bundle can only attach existing tags through #tag in the title of a new task. Untagging, or tagging a changed task, is only possible through OpenTasks sync for DAVx5/EteSync/DecSync-list tasks. No tool writes the app's tags table for other tasks.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#14/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool sets a location reminder with a chosen place and arrive/leave trigger on a task. The Tasker create bundle only applies the user's default location. OpenTasks geo sets a place only for DAVx5/EteSync/DecSync-list tasks and does not set the arrival/departure flags. Existing tasks in other lists cannot get a location reminder at all.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#18/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Renaming and recoloring is only possible through the OpenTasks tasklists update (list_name, list_color), which only covers DAVx5/EteSync/DecSync lists. No tool changes the list icon. No tool edits Google Tasks, CalDAV, Tasks.org, Etebase or local lists or syncs those changes to their accounts.",
+    "check": "",
+    "rejudged": false
+   }
+  },
+  "13.4": {
+   "6.3.1#1/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "FIRE_SETTING: create task (TaskCreationBundle)",
+      "for": "Sends org.tasks.locale.create.STRING_TITLE through the quick-add parser. Date and time words set dueDate, repeat words set recurrence, '!' marks set importance, and #tag/@tag words apply existing tags. The result is saved as one new task."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "6.3.1#2/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The Tasker create-task bundle has no list or parent field and always uses the default list. The OpenTasks provider can take a list_id and parent relations, but only for DAVx5, EteSync and DecSync lists, and only with Pro. No tool lets another app put a task in a chosen local, CalDAV, Google Tasks, Microsoft To Do or Tasks.org list. No tool makes a task a subtask of any existing task there either.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#1/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "query/insert/update/delete content://org.tasks.opentasks/tasklists",
+      "for": "Reads or inserts the sync app's task lists with sync_enabled=1 for the supported account types, using sync-adapter mode. OpenTasksSynchronizer then mirrors them into caldav_accounts and, with Pro, caldav_lists."
+     },
+     {
+      "tool": "query content://org.tasks/lists",
+      "for": "Checks that the mirrored lists (cdl_name, cda_name) now appear in Tasks.org."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#1/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "query/insert/update/delete content://org.tasks.opentasks/tasklists",
+      "for": "Updates list_name on the provider's task list. With Pro, the synchronizer copies it into caldav_lists.cdl_name."
+     },
+     {
+      "tool": "query content://org.tasks/lists",
+      "for": "Reads cdl_name to confirm the new name."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#1/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "query/insert/update/delete content://org.tasks.opentasks/tasklists",
+      "for": "Updates list_color on the provider's task list. With Pro, the synchronizer copies it into caldav_lists.cdl_color."
+     },
+     {
+      "tool": "query content://org.tasks/lists",
+      "for": "Reads cdl_color to confirm the new color."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#1/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "query/insert/update/delete content://org.tasks.opentasks/tasklists",
+      "for": "Updates access_level on the provider's task list. With Pro, the synchronizer maps it into caldav_lists.cdl_access."
+     },
+     {
+      "tool": "query content://org.tasks/lists",
+      "for": "Reads cdl_access (owner, read-write or read-only) to confirm."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#1/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "query/insert/update/delete content://org.tasks.opentasks/tasklists",
+      "for": "Deletes the list from the provider. With Pro, the synchronizer deletes the app's matching caldav_lists row and its tasks. When an account has no lists left, the account is deleted too."
+     },
+     {
+      "tool": "query content://org.tasks/lists",
+      "for": "Confirms the list no longer appears."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#2/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "query content://org.tasks.opentasks/tasks",
+      "for": "Reads the tasks Tasks.org pushed back into the provider after local edits: title, description, due, completed, priority, rrule, _deleted and _dirty. A sync app can then send them to its server. Use ?load_properties=1 to also get tags, alarms and relations."
+     },
+     {
+      "tool": "query/insert/update/delete content://org.tasks.opentasks/tasklists",
+      "for": "Reads which lists (list_id, account) the changed tasks belong to."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#1/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "FIRE_SETTING: create task (TaskCreationBundle)",
+      "for": "Creates a new task with STRING_TITLE as the title and STRING_DESCRIPTION saved as notes."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#1/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool lets the caller choose a place for a new task. The Tasker create bundle only applies the user's default location. The OpenTasks properties carry alarms, categories and relations, but no places or geofences.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#3/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool marks an arbitrary task completed. The org.tasks and org.tasks.tasksprovider update/insert calls are no-ops or throw. OpenTasks provider writes reach only tasks in DAVx5/EteSync/DecSync lists, and only with a Pro subscription. There is also no Siri or iPhone entry point.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#4/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool deletes an arbitrary task or its subtasks. The org.tasks and org.tasks.tasksprovider delete calls return 0 and change nothing. OpenTasks provider deletes reach only tasks in OpenTasks-synced lists, and only with Pro. There is also no Siri entry point.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#5/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool indexes tasks into iPhone (Spotlight) search. The tools only let the caller read tasks on the Android device. They cannot make tasks appear in iOS system search.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#9/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool removes a tag from a task or tags an existing task in any list. Tasker create-task only applies already-existing tags (#tag in the title) to a new task. OpenTasks category properties reach only tasks in OpenTasks-synced lists, and only with Pro.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#14/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool creates an arrival or departure (geofence) reminder for a chosen place on a task. Tasker create-task only adds the user's default location, if one is set. The places and geofences tables can be read through the todoagenda selection but cannot be written.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#18/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool changes a list's name, color or icon for lists in general. org.tasks/lists is read-only, and its update is a no-op. The OpenTasks tasklists update can only change list_name and list_color for DAVx5/EteSync/DecSync lists, and only with Pro. No tool sets a list icon, and no tool edits local, Google Tasks, CalDAV or Microsoft To Do lists.",
+    "check": "",
+    "rejudged": false
+   }
+  },
+  "15.13": {
+   "6.3.1#1/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "ACTION_FIRE_SETTING (com.twofortyfouram.locale.intent.action.FIRE_SETTING, create task bundle)",
+      "for": "Sends org.tasks.locale.create.INT_VERSION_CODE and STRING_TITLE, which is parsed like quick-add so tags, dates and priority words in the title are applied to the new task in the default list."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "6.3.1#2/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "query content://org.tasks.api/v0/lists",
+      "for": "Reads list _id, title, access and account_id to pick the target list (and avoid read-only ones)."
+     },
+     {
+      "tool": "query content://org.tasks.api/v0/tasks",
+      "for": "Finds the existing parent task's _id (for example by search) and its list_id."
+     },
+     {
+      "tool": "insert content://org.tasks.api/v0/tasks",
+      "for": "Creates the task with title and either list_id or parent_id (the subtask goes on the parent's list). The change is queued for sync to that list's account."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#1/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "query content://org.tasks.opentasks/tasklists",
+      "for": "Reads the sync apps' task lists (account_type, list_name, sync_enabled) stored in the OpenTasks provider."
+     },
+     {
+      "tool": "insert/update/delete content://org.tasks.opentasks/tasklists",
+      "for": "Sets sync_enabled=1, or adds the list as a sync adapter for a supported account type. The app then mirrors it into caldav_accounts and caldav_lists (requires Pro)."
+     },
+     {
+      "tool": "query content://org.tasks.api/v0/lists",
+      "for": "Confirms the mirrored lists now appear in Tasks.org, with their account_id."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#1/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "insert/update/delete content://org.tasks.opentasks/tasklists",
+      "for": "Updates list_name on the OpenTasks list. The sync mirrors the name into caldav_lists.cdl_name."
+     },
+     {
+      "tool": "query content://org.tasks.api/v0/lists",
+      "for": "Reads the list title in Tasks.org to confirm it matches."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#1/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "insert/update/delete content://org.tasks.opentasks/tasklists",
+      "for": "Updates list_color (ARGB) on the OpenTasks list. The sync mirrors it into caldav_lists color."
+     },
+     {
+      "tool": "query content://org.tasks.api/v0/lists",
+      "for": "Reads the list color in Tasks.org to confirm it matches."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#1/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "insert/update/delete content://org.tasks.opentasks/tasklists",
+      "for": "Updates access_level on the OpenTasks list. The sync mirrors it into caldav_lists access."
+     },
+     {
+      "tool": "query content://org.tasks.api/v0/lists",
+      "for": "Reads access (owner, read_write or read_only) in Tasks.org to confirm it matches."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#1/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "insert/update/delete content://org.tasks.opentasks/tasklists",
+      "for": "Deletes the list from the OpenTasks provider. The sync then deletes the matching Tasks.org list and its tasks, and the account if it has no lists left."
+     },
+     {
+      "tool": "query content://org.tasks.api/v0/lists",
+      "for": "Confirms the list is gone from Tasks.org."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#2/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "insert content://org.tasks.api/v0/tasks",
+      "for": "Adds a task on an OpenTasks-backed list. The change is queued for sync to that list's account."
+     },
+     {
+      "tool": "update content://org.tasks.api/v0/tasks/{id}",
+      "for": "Changes task fields or completes the task (completed_at). The change syncs to the list's account."
+     },
+     {
+      "tool": "delete content://org.tasks.api/v0/tasks/{id}",
+      "for": "Deletes the task. The deletion syncs to the account."
+     },
+     {
+      "tool": "query/insert/update/delete content://org.tasks.opentasks/tasks",
+      "for": "Reads the pushed copies in the OpenTasks tasks table (title, status, completed, _deleted, _dirty) that the sync app picks up and sends to its server."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#1/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "CreateTaskIntent (.reminders.createReminder)",
+      "for": "Run from Siri with the title and note. Creates the task with the title and the note stored as notes, in the default list."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#1/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "CreateLocationTriggerIntent (Make Location Reminder)",
+      "for": "Builds a LocationTriggerEntity from the place's coordinates with event arrive."
+     },
+     {
+      "tool": "CreateTaskIntent (.reminders.createReminder)",
+      "for": "Creates the task with title and locationTrigger. This writes the place and a geofence arrival reminder."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#3/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "TaskEntityQuery (entities for ids / matching string / suggested / Spotlight reindex)",
+      "for": "Resolves the task the user names to Siri to its TaskEntity id, by title match or suggested open tasks."
+     },
+     {
+      "tool": "UpdateTaskIntent (.reminders.updateReminder)",
+      "for": "Sets isCompleted=true on the target task to mark it done. The app cascades the change to its subtasks."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#4/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "TaskEntityQuery (entities for ids / matching string / suggested / Spotlight reindex)",
+      "for": "Resolves the task the user names to its TaskEntity id."
+     },
+     {
+      "tool": "DeleteTasksIntent (.reminders.deleteReminders)",
+      "for": "Marks the named task and its subtasks deleted and removes them from Spotlight."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#5/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "TaskEntityQuery (entities for ids / matching string / suggested / Spotlight reindex)",
+      "for": "Its reindex pushes the user's tasks into the Spotlight index, so they appear in iPhone search."
+     },
+     {
+      "tool": "CreateTaskIntent (.reminders.createReminder)",
+      "for": "A task created through this intent is also indexed in Spotlight."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#9/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "CreateTaskIntent (.reminders.createReminder)",
+      "for": "Creates the task with a set of tag names. Existing tags are matched case-insensitively and missing tags are created."
+     },
+     {
+      "tool": "TaskEntityQuery (entities for ids / matching string / suggested / Spotlight reindex)",
+      "for": "Resolves the task to change and reads its current tags."
+     },
+     {
+      "tool": "UpdateTaskIntent (.reminders.updateReminder)",
+      "for": "Replaces the task's whole tag set. Sending the current tags plus a new one adds a tag, and sending them minus one removes it."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#14/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "CreateLocationTriggerIntent (Make Location Reminder)",
+      "for": "Builds a LocationTriggerEntity from the chosen place, with event arrive or depart."
+     },
+     {
+      "tool": "CreateTaskIntent (.reminders.createReminder)",
+      "for": "Creates the task with that locationTrigger, which writes the place and an arrival or departure geofence."
+     },
+     {
+      "tool": "UpdateTaskIntent (.reminders.updateReminder)",
+      "for": "Adds an arrive or depart location reminder to an existing task."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#18/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "listTaskLists",
+      "for": "Finds the list's id and reads its current title, color and icon."
+     },
+     {
+      "tool": "updateList",
+      "for": "Changes the list's title, color and icon (0 or '' clears) in caldav_lists and on the remote server of the account the list belongs to."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   }
+  }
+ }
+}

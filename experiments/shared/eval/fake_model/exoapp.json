@@ -1,0 +1,5 @@
+[
+ "Probe the clock and the tables.\n\n```python\nimport datetime, time\nprint('python now', datetime.datetime.now().isoformat(timespec='minutes'), time.strftime('%Z'))\nprint(apis.sql.query(\"SELECT datetime('now', 'localtime') AS sqlite_now, (SELECT COUNT(*) FROM tasksorg.tasks) AS tasks\"))\n```",
+ "Probe a write.\n\n```python\nprint(apis.sql.query('INSERT INTO tasksorg.tasks (title) VALUES (?)', ['dry-run probe']))\nprint(apis.sql.query(\"SELECT title, created FROM tasksorg.tasks WHERE title = 'dry-run probe'\"))\n```",
+ "Done.\n\n```python\napis.supervisor.complete_task(answer='dry run')\n```"
+]

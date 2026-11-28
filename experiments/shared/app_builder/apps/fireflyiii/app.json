@@ -1,0 +1,50 @@
+{
+ "name": "fireflyiii",
+ "title": "Firefly III",
+ "what": "a personal finance manager",
+ "prefix": "fireflyiii",
+ "source": "/data/users/hyunwoojung/work/app-builder/src/firefly-iii",
+ "release": "v6.7.9",
+ "commit": "ba26768",
+ "version": "6.7.9",
+ "work": "/data/users/hyunwoojung/work/app-builder/work/fireflyiii",
+ "migrations": "app/database/migrations",
+ "db_columns": "db_columns.json",
+ "ui_tables": false,
+ "rule_checker": {
+  "setup": "pg_setup.sql",
+  "base": "public",
+  "me_type": "integer"
+ },
+ "api": {
+  "adapter": "adapter.py:FireflyAPI",
+  "notes": "The API answers JSON:API: a created object's id is at data.id and its fields at data.attributes. The form requests check dates as YYYY-MM-DD and amounts as text.",
+  "warm": "GET /api/v1/about",
+  "cases": {
+   "kind": "REST API",
+   "path": "/api/v1/...",
+   "makes": "an account before a transaction, the tag before it is changed or deleted",
+   "ref": ": \"/api/v1/tags/{{0.data.id}}\"",
+   "answers": "The API answers JSON:API: a created object's id is at data.id and its fields at data.attributes.",
+   "request_example": " (\"Add an asset account named X in EUR. Then add a withdrawal of 12.50 from it on 2026-03-02, described as Y.\")",
+   "nouns": " (account, transaction, budget, piggy bank, subscription, rule)",
+   "bodies": "as the form request checks them: dates as YYYY-MM-DD, amounts as text"
+  }
+ },
+ "deploy": {
+  "port": 18181,
+  "device_wait": 10,
+  "users": [
+   "1"
+  ],
+  "cluster": {
+   "port": 55433,
+   "password_file": "~/.cache/ffpg/pg_password"
+  },
+  "template": "ff_deploy_start",
+  "env": "pg_env.py",
+  "base": "public",
+  "owner": "fireflyiii_owner",
+  "bodies": "server"
+ }
+}

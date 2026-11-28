@@ -1,0 +1,27 @@
+{
+ "fill tasks._id": {"insert": null},
+ "fill tasks.created": {"insert": "exoapp_now('epoch ms')"},
+ "fill tasks.modified": {"insert": "exoapp_now('epoch ms')",
+                         "update": {"set": "exoapp_now('epoch ms')",
+                                    "when": "NEW.title IS NOT OLD.title OR NEW.importance IS NOT OLD.importance OR NEW.dueDate IS NOT OLD.dueDate OR NEW.hideUntil IS NOT OLD.hideUntil OR NEW.completed IS NOT OLD.completed"}},
+ "fill tasks.deleted": {"insert": "0"},
+ "effect tasks.C1": {"takes": {"UPDATE": ["title", "importance", "dueDate", "hideUntil", "completed"]},
+                     "not_taken": {"INSERT": "tasks are not added in this test", "DELETE": "tasks are not deleted in this test"}},
+ "check tasks.R1": {"checks": [{"ops": ["UPDATE"], "refuse_when": "NEW.importance NOT BETWEEN 0 AND 3"}]},
+ "access tasks.access": {"read": "deleted = 0", "write": null, "hidden": []},
+
+ "fill tagdata._id": {"insert": null},
+ "fill tagdata.remoteId": {"insert": "CAST(100000000 + ((random() & 9223372036854775807) % 9223372036754775807) AS TEXT)"},
+ "fill tagdata.color": {"insert": "0"},
+ "fill tagdata.tagOrdering": {"insert": "'[]'"},
+ "fill tagdata.td_order": {"insert": "-1"},
+ "fill tagdata.normalized_name": {"insert": "lower(trim(NEW.name))",
+                                  "update": {"set": "lower(trim(NEW.name))", "when": "NEW.name IS NOT OLD.name"}},
+ "effect tagdata.C1": {"takes": {"INSERT": true, "UPDATE": ["name", "color", "td_icon", "td_order"], "DELETE": true},
+                       "effects": [{"op": "UPDATE", "phase": "after",
+                                    "do": ["UPDATE tags SET name = NEW.name WHERE tag_uid = OLD.remoteId AND NEW.name IS NOT OLD.name"]},
+                                   {"op": "DELETE", "phase": "before", "do": ["DELETE FROM tags WHERE tag_uid = OLD.remoteId"]}]},
+ "check tagdata.R1": {"checks": [{"ops": ["INSERT", "UPDATE"],
+                                  "refuse_when": "EXISTS (SELECT 1 FROM tagdata t WHERE t.normalized_name = lower(trim(NEW.name)) AND t._id IS NOT NEW._id)"}]},
+ "access tagdata.access": {"read": "name IS NOT NULL AND name != ''", "write": null, "hidden": []}
+}

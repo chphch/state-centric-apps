@@ -1,0 +1,49 @@
+{
+ "api_read": {
+  "at": "2026-11-19T21:54:05+0900",
+  "interfaces": 5,
+  "written": 41,
+  "kept": 51,
+  "dropped": 2
+ },
+ "api_verify": {
+  "at": "2026-11-19T22:01:56+0900",
+  "checked": 51,
+  "rejected": 2,
+  "corrected": 15,
+  "kept": 49
+ },
+ "api_cross": {
+  "at": "2026-11-19T22:13:09+0900",
+  "asked": [
+   "MIME-type content handler (RIS/Refer/ISI import from the web)",
+   "zotero-url-scheme",
+   "gecko-add-ons",
+   "Word-processor integration over HTTP",
+   "Connector HTTP server",
+   "Zotero instance IPC pipe",
+   "Translator plug-ins",
+   "ZoteroItemUpdated page event",
+   "command-line",
+   "instance-ipc-pipe",
+   "word-processor-integration",
+   "translators",
+   "connector-http-server",
+   "remote-debugger",
+   "Command-line interface",
+   "Translators",
+   "Local API",
+   "zotero:// URL scheme",
+   "Plugins (bootstrapped extensions)"
+  ],
+  "verify": {
+   "checked": 18,
+   "rejected": 0,
+   "corrected": 9,
+   "kept": 65
+  },
+  "written": 16,
+  "added": 16,
+  "dropped": 0
+ }
+}

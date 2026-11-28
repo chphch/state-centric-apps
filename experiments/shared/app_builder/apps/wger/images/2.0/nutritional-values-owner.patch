@@ -1,0 +1,29 @@
+--- a/wger/nutrition/api/views.py
++++ b/wger/nutrition/api/views.py
+@@ -227,7 +227,7 @@
+         """
+         Return an overview of the nutritional plan's values
+         """
+-        return Response(NutritionPlan.objects.get(pk=pk).get_nutritional_values())
++        return Response(get_object_or_404(NutritionPlan, pk=pk, user=request.user).get_nutritional_values())
+ 
+     @action(detail=True)
+     def get_log_overview(self, request, pk):
+@@ -297,7 +297,7 @@
+         """
+         Return an overview of the nutritional plan's values
+         """
+-        return Response(Meal.objects.get(pk=pk).get_nutritional_values())
++        return Response(get_object_or_404(Meal, pk=pk, plan__user=request.user).get_nutritional_values())
+ 
+ 
+ class MealItemViewSet(WgerOwnerObjectModelViewSet):
+@@ -336,7 +336,7 @@
+         """
+         Return an overview of the nutritional plan's values
+         """
+-        return Response(MealItem.objects.get(pk=pk).get_nutritional_values())
++        return Response(get_object_or_404(MealItem, pk=pk, meal__plan__user=request.user).get_nutritional_values())
+ 
+ 
+ class LogItemViewSet(WgerOwnerObjectModelViewSet):

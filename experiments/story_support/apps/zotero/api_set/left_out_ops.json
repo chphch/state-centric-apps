@@ -1,0 +1,29 @@
+{
+ "3.0.8": [
+  "GET /connector/ping",
+  "zotero://debug (open channel)"
+ ],
+ "4.0.29.19": [
+  "-ZoteroAutomatedTest",
+  "-ZoteroDebug / -ZoteroDebugText",
+  "-ZoteroSkipBundledFiles"
+ ],
+ "6.0.0": [
+  "-ZoteroTest / -ZoteroAutomatedTest / -ZoteroSkipBundledFiles",
+  "-debugger",
+  "DevTools Remote Debugging Protocol server",
+  "POST /connector/delaySync",
+  "POST /connector/getClientHostnames",
+  "zotero://data (open channel)",
+  "zotero://pdf.js (open channel)"
+ ],
+ "10.0.7": [
+  "GET /api/",
+  "GET /api/users/:userID/settings",
+  "HEAD|OPTIONS <any registered path>",
+  "POST /api/local/authorize",
+  "bootstrap.js install(params, reason)",
+  "bootstrap.js uninstall(params, reason)",
+  "setDefaultPrefs"
+ ]
+}

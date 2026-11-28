@@ -1,0 +1,54 @@
+{
+ "1_before_finish": "f|-10.000000000000|||t",
+ "1_finish_status": 204,
+ "1_after_finish": "t|-10.000000000000|100.000000000000|90.000000000000|f",
+ "2_update_status": 200,
+ "2_update_body": {
+  "created_at": "2026-11-26T05:51:59-08:00",
+  "updated_at": "2026-11-26T05:51:59-08:00",
+  "inward_id": "3",
+  "outward_id": "4",
+  "link_type_id": "1",
+  "notes": "only the notes"
+ },
+ "2_row": "1|3|4",
+ "2_expected_ids": "1|3|4",
+ "2b_by_name_status": 200,
+ "2b_body": "ok",
+ "2b_row": "3|Paid|3|4",
+ "3_update_status": 200,
+ "3_update_body": "ok",
+ "3_rows": "-20.000000000000|-21.500000000000|12\n20.000000000000|21.500000000000|12",
+ "3_audit": "update_foreign_amount|{\"currency_symbol\":null,\"decimal_places\":null,\"amount\":\"0\"}|{\"currency_symbol\":\"$\",\"decimal_places\":2,\"amount\":\"-21.500000000000\"}",
+ "4a_empty_account_status": 422,
+ "4a_body": {
+  "message": "This amount cannot be added to the piggy bank.",
+  "errors": {
+   "accounts.0.current_amount": [
+    "This amount cannot be added to the piggy bank."
+   ]
+  }
+ },
+ "4b_funded_account_status": 200,
+ "4b_body": [
+  {
+   "account_id": "1",
+   "name": "A",
+   "current_amount": "25.00",
+   "pc_current_amount": "0"
+  }
+ ],
+ "4c_mixed_status": 422,
+ "4c_body": {
+  "message": "This amount cannot be added to the piggy bank. (and 1 more error)",
+  "errors": {
+   "accounts.0.current_amount": [
+    "This amount cannot be added to the piggy bank."
+   ],
+   "accounts.1.current_amount": [
+    "This amount cannot be added to the piggy bank."
+   ]
+  }
+ },
+ "4_piggy_rows": "P funded account|1:25.000000000000"
+}

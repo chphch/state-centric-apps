@@ -1,0 +1,91 @@
+# user story 와 app state 의 관계 — story–state 행렬
+
+> 이 실험의 설계다. 가설 2 를 대신한다 (@user 2026-11-13). 실험 원칙은 `../../REQUIREMENTS.md` §평가, 단계와 명령은 `run.py`(과 `scripts/` 의 머리말), 잰 수와 재현 확인은 `results.md` 가 갖는다.
+
+## 한눈에
+
+- 앱마다 표 하나를 그린다 (@user 2026-11-13). 행은 user story, 열은 최종 버전의 app state, 셀은 그 story 를 수행하는 데 필요한 app state 에 표시한다.
+- 개발자 agent 가 앱을 고치거나 확장하는 일은 하지 않는다 (@user 2026-11-13).
+- 아래 §지원되는 story 의 궤적 이 논문 §2.2 의 그림(여덟 앱 모두)과 숫자 문단이 된다 (@user 2026-11-15, `../../REQUIREMENTS.md` §논문 서술). 앱마다의 그림은 `scripts/plot_api_set.py` 가 `trajectory.json` 으로 만든다: 가로축은 구현한 story 의 몫, 세로축은 지원되는 story 의 몫이고, 주된 선은 ExoApp 의 가장 이른 순서·가장 늦은 순서·무작위 순서(중앙값과 95% 띠) 셋, 함께 그리는 선은 ExoApp 을 API 순서(story 를 API 로 처음 할 수 있게 된 순서, @user 2026-11-19)대로 확장한 선과 실제 API 선이다 (@user 2026-11-18). API 선은 (0, 0) 에서 시작해 마지막 측정 릴리스에서 모든 story 에 닿는다. 측정 릴리스에는 하나를 더한다(아래 측정 릴리스 더하기).
+- 가장 중요한 수는 state 하나가 되게 하는 story 수의 평균이다 (@user 2026-11-13): 어떤 S story 든 쓰는 state 마다 그 state 를 쓰는 story 의 수를 세어 평균한다. 그 수가 클수록 state 하나로 여러 story 가 되고, API 는 story 마다 함수가 따로 든다. 첫 버전에 있던 state 도 넣는다: 그 위의 story 는 state 가 이미 있었는데도 API 는 함수를 새로 짜야 했다.
+- 예 (할 일 앱을 가정해 지은 예):
+
+| user story | 할 일의 제목 | 할 일의 마감일 | 할 일의 우선순위 | 태그 | 할 일에 단 태그 |
+|---|---|---|---|---|---|
+| 태그로 할 일을 묶어 보고 싶다 | ● | | | ● | ● |
+| 할 일에 우선순위를 매기고 싶다 | ● | | ● | | |
+| 이번 주 마감인 업무 태그 할 일을 우선순위 순으로 보고 싶다 | ● | ● | ● | ● | ● |
+
+## 앱
+
+§2.2 의 여덟 앱(`inputs/apps.json`: Tasks.org, Immich, Firefly III, wger, ListenBrainz, Joplin, Zotero, Grocy)이다. 앞선 버전 비교 실험이 예상 결과를 보지 않고 범주가 겹치지 않게 고른 기록 앱(태그가 붙은 릴리스가 3년 넘게 이어지고, 사용자의 기록을 저장하는 것이 주된 기능이며, 최신 버전이 외부 프로그램에 공개한 interface 가 있고, 데이터 모델과 interface 가 버전마다 저장소의 코드에 있는 앱) 가운데, API 로 연 기능이 앱 안의 기능에 비해 턱없이 적은 앱은 넣지 않는다: story 묶음이 마지막 측정 릴리스의 API 기능에서 나와, 그런 앱에서는 앱 기능의 작은 일부만 재게 된다 (`../../REQUIREMENTS.md` §평가). 이 실험이 자기 출력 밖에서 읽는 것(앱 목록, 측정 릴리스, 릴리스마다의 API 설명, ExoApp 으로 옮긴 state schema 와 minimal library)은 모두 `inputs/` 에 있고, 그것이 무엇이고 어떻게 만들어졌는지는 `inputs/README.md` 가 갖는다.
+
+## 행: user story
+
+- **기능 목록**: 마지막 측정 릴리스의 API 로 할 수 있는 기능이다 (@user 2026-11-18). 그래야 마지막 릴리스에서 API 도 story 묶음 전부를 지원해, 두 쪽이 같은 묶음에서 끝난다. 앱의 기능 가운데 API 가 끝내 열지 않은 것은 이 묶음에 들지 않는다.
+  - 처음 들어온 릴리스: 마지막 측정 릴리스 API 의 operation 마다, 측정 릴리스를 하나씩 거슬러 앞 릴리스의 같은 operation 으로 잇는다. 이름이 같으면(경로 변수 이름은 보지 않는다) 바로 잇고, 다르면 operation 짝짓기 호출이 앞 릴리스의 operation 가운데 사용자에게 같은 일(같은 종류의 데이터에 같은 동작)을 하는 것을 고르거나 없다고 답한다. 경로·이름·API 버전이 바뀐 operation 이 마지막 릴리스에 새로 들어온 것처럼 잡히지 않게 하려는 것이다. 짝짓지 않은 짝짓기 검사 호출이 짝마다 검사하고, 걸린 것은 이유와 함께 한 번 더 짝짓고 검사한다. 그래도 걸리면 앞 릴리스에 없는 것으로 센다 (원칙 5). 이어진 것 가운데 가장 앞 측정 릴리스가 그 operation 이 처음 들어온 릴리스다.
+  - 기능 묶기: 처음 들어온 릴리스가 같은 operation 들을 기능 묶기 호출이 사용자 기능(로그인한 사용자가 그 operation 들로 자기 데이터에 새로 할 수 있게 된 일)으로 묶는다. 서버를 돌리는 데만 쓰는 operation(설치·업그레이드, 인증과 토큰, 상태 확인, 예약 작업, 앱 버전·설정)은 뺀다. 기능의 릴리스와 날짜는 그 operation 들이 처음 들어온 측정 릴리스다.
+  - 첫 측정 릴리스에 들어온 operation 의 기능은 묶지 않는다: API 의 첫 버전을 만드는 데 든 story 는 묶음에 들지 않는다 (@user 2026-11-18).
+  - 측정 릴리스는 API 설명이 있는 릴리스(`inputs/<앱>/versions.json`)뿐이라, 그 사이 릴리스에서 들어온 operation 은 다음 측정 릴리스에 들어온 것으로 센다.
+  - story 묶음과 그 뒤 모든 단계의 출력은 `apps/<앱>/api_set/` 에 있다.
+- **story 쓰기**: 기능마다 Connextra 양식 story(As a <role>, I want <capability>, so that <benefit>)를 다섯 개 쓴다 (@user 2026-11-13). 다섯 story 는 그 기능이 주는 것 가운데 서로 다른 부분, 서로 다른 상황이나 데이터, 또는 서로 다른 이유를 가진 서로 다른 사용자를 바라고, 같은 것을 말만 바꿔 바라지 않는다. 다섯이 함께 그 기능이 주는 것을 모두 덮는다. story 쓰기 호출은 기능과 그 기능의 operation 이름만 보고 앱의 표와 state schema 는 보지 않으며, 화면·필드·operation 같은 코드 이름을 쓰지 않고 기능을 사용자가 하려는 일로 쓴다 (원칙 2). story 를 쓰지 않은 story 검사 호출이 story 와 근거만 보고 같은 기능인지 판정한다 (원칙 5).
+- **나누기**: story 를 셋으로 나누고 S story 만 표의 행으로 쓴다. X story 는 궤적에만 넣고 (아래), U story 는 수와 비율만 보고한다.
+  - S story: 앱이 가진 정보(기록, 사용자 사이의 관계, 설정과 화면 상태, 실행 중인 상태)를 읽고 바꿔서 된다. 단순 계산과, 앱이 그 정보를 따라 정해진 대로 하는 바깥 일(고른 곡 재생, 정한 알림 보내기)도 든다. 앱이 오프라인에서 쓴 기록을 자기 서버와 맞추는 일(wger 의 오프라인 sync)도 S 다 (@user 2026-11-20).
+  - X story: 그 정보로 정해지지 않는 것(그 자리의 AI 출력, 다른 서비스, 기기 센서, 실시간 음성·영상, 단순 계산을 넘는 로직)이 있어야 된다.
+  - U story: 계정, 화면 이동, 고정된 안내, 그리고 겉모양과 앱 언어만 바꾸는 설정뿐이다.
+  - 실험과 ExoApp 을 모르는 나누기 호출 셋이 같은 지시문으로 따로 나누고, 둘 이상이 같은 분류를 따른다. 셋이 다 갈리면 S 로 세지 않는다 (원칙 5).
+
+## 열: app state
+
+- 최종 버전을 ExoApp 으로 옮긴 state schema(git tag `exoapp-v1` 의 `experiments/conversion/README.md` §옮기기 절차 (how))의 state 항목이다: 표의 column, 설정 키, runtime state. 열은 표마다 묶어 놓는다.
+- minimal library 의 함수와 앱 밖의 일은 state 가 아니므로 열로 두지 않는다.
+
+## 셀
+
+- 그 story 를 수행하는 데 읽거나 바꿔야 하는 app state 에 표시한다. 그 state 없이는 그 story 를 할 수 없을 때만 표시한다: 필터 조건을 고르는 story 에 그 필터가 메뉴에서 놓이는 순서는 표시하지 않는다.
+- 셀 표시 호출은 story 와 최종 버전의 state schema 를 보고 표시하고, 표시하지 않은 셀 검사 호출이 빠진 표시와 필요 없는 표시를 검사한다 (원칙 5).
+
+## 지원되는 story 의 궤적
+
+- 앱마다 그래프 하나를 더 그린다 (@user 2026-11-13). 가로축은 구현한 user story 의 수, 세로축은 지원되는 story 의 수다. story 는 표시가 있는 S story 와 모든 X story 가운데, 마지막 측정 릴리스의 API 가 지원하고 첫 측정 릴리스의 API 는 지원하지 않는 것이다 (X 는 @user 2026-11-14, API 로 거르는 것은 @user 2026-11-18). 표시가 하나도 없는 S story 는 뺀다. 마지막 API 로 안 되는 story 는 기능을 API 에서 뽑았는데도 판정이 못 한다고 본 것이라 수를 보고한다.
+- **X story**: state 로 정해지지 않는 일(그 자리의 AI 출력, 다른 서비스, 단순 계산을 넘는 로직 등)을 ExoApp 은 minimal library 의 함수로 맡는다. 그래서 X story 는 그 story 가 읽거나 바꾸는 state 와 함께, 그 story 만을 위한 함수 하나를 열로 더 쓴다. 이 함수는 그 story 가 들어올 때만 생기므로 다른 story 를 지원하지 않는다. state 표시는 S story 와 같은 지시문과 검사로 하되, 그 함수 밖의 state 만 표시하라는 문장을 앞에 붙인다. 첫 측정 릴리스와 릴리스마다의 API 로 되는지도 S story 와 같은 판정으로 한다.
+- **ExoApp**: story 를 하나씩 받고, 받은 story 가 표시한 state 를 더한다. 앱은 첫 측정 릴리스가 이미 가진 state 에서 시작한다 (@user 2026-11-13). 실제 API 가 첫 측정 릴리스의 API 로 시작하는 것과 맞춘 것이다. 표시한 state 가 다 더해진 story 는 아직 받지 않았어도 지원된다고 센다. story 가 오는 순서에 따라 선이 달라지므로 세 순서를 그린다.
+  - 가장 이른 순서: 매번 지원되는 story 를 가장 많이 늘리는 story 를 받는다.
+  - 가장 늦은 순서: 매번 가장 적게 늘리는 story 를 받는다.
+  - 무작위 순서 (@user 2026-11-13): 같은 시작 state 에서 story 를 무작위 순서로 하나씩 받기를 10,000번 해, 받은 story 수마다 지원되는 story 수의 가운데 95% (2.5–97.5 백분위)를 띠로, 중앙값을 선으로 그린다. 실제 순서가 가장 빠른 길에 가까운지 무작위에 가까운지 보려는 것이다. 이 띠는 무작위로 구현할 때 95% 의 경우가 드는 범위이고, 평균의 신뢰구간이 아니다(평균의 신뢰구간은 10,000번이면 거의 선이 된다). API 순서(아래)를 하나씩 받아 낸 넓이가 무작위 순서의 넓이 가운데 몇 백분위인지도 센다.
+  - API 순서 (@user 2026-11-18): story 를 API 로 처음 할 수 있게 된 순서다 (@user 2026-11-19). story 는 그 릴리스의 API 판정이 지원한다고 본 첫 측정 릴리스에 들어오고, 측정 릴리스마다 그 릴리스에 들어온 story 를 한꺼번에 받으며, 한 릴리스 안의 순서는 따지지 않는다. 같은 story 를 같은 순서로 구현했을 때 ExoApp 이 지원하는 수를 실제 API 와 같은 자리에 그린다. 그래서 이 선은 측정 릴리스마다 실제 API 이상이다. 세 순서가 주된 선이고, 이 선은 API 개발자가 고른 순서가 많은 story 를 빨리 지원하는 순서인지 보이려고 함께 그린다.
+  - story 를 그 기능의 operation 이름이 처음 나온 릴리스로 매기지 않는 것은, 매기는 때와 API 로 되는 때가 두 방향으로 어긋나서다. 옛 API 가 넓게 열린 앱(Zotero 3.0.8 은 다른 확장 프로그램에 내부 객체 전체를 연다)에서는 API 가 아직 들어오지 않은 story 를 지원해, 같은 순서로 구현한 ExoApp 이 실제 API 아래로 내려간다. 이름만 먼저 있던 기능의 story 는 API 가 하기 전에 들어온다. 앱마다 어긋난 수는 `results.md` §기능이 매겨진 릴리스와 API 로 처음 되는 릴리스 에 있다.
+  - 가장 이른·늦은 순서는 매번 그 순간의 최선(최악)을 고르는 탐색으로 찾은 것이라, 모든 순서 가운데 최선·최악임이 보장되지는 않는다.
+- **실제 API**: 측정 릴리스마다, 그 릴리스가 바깥 프로그램에 연 API 로 지원되는 story 의 수다. API 순서로 그때까지 들어온 story 수 자리에서 오른다. 그래서 측정 릴리스에서 실제 API 는 대각선(그때까지 들어온 story 수) 위에 놓이고, 앞 릴리스에서 되던 story 가 그 릴리스에서 안 되면 그만큼 아래에 놓인다. 첫 측정 릴리스의 API 가 지원하는 story 는 묶음에서 뺐으므로 (0, 0) 에서 시작하고, 마지막 측정 릴리스에서 모든 story 에 닿는다. 측정 릴리스 사이의 릴리스는 재지 않아, 그림의 직선은 두 측정점을 이은 것이다.
+- **측정 릴리스 더하기** (@user 2026-11-19, `../../REQUIREMENTS.md` §평가 의 가설 2 를 대신하는 실험 줄): 측정 릴리스는 날짜로 골라 한 구간에 story 가 몰리기도 해서, story 가 가장 많이 들어오는 구간 (a, b] 에 릴리스 하나를 측정 릴리스로 더한다. 있던 측정 릴리스는 빼지 않는다. 더하는 릴리스는 a 와 b 사이 태그 가운데 그 구간 story 의 절반에 가장 가깝게 들어와 있는 것이다(`scripts/add_release.py`, `apps/<앱>/api_set/added.json`).
+  - 이 기준은 앱마다 같고, Claude 로 잰 점이 그 구간을 가르지 못해도 다시 고르지 않는다 (@user 2026-11-20, 이유는 `../../REQUIREMENTS.md` 가설 2 를 대신하는 실험 줄).
+  - 이것을 고를 때만 코드로 센다: b 에서 지원된 story 는 b 의 판정이 쓴 도구가 모두 그 태그의 코드에 있으면 거기서도 지원된다고 본다. 도구가 코드에 있는지는 앱마다 정한 규칙으로 git 이력에서 읽는다: Firefly III·Grocy 는 경로 파일의 경로, 나머지 여섯 앱은 API 설명이 그 operation 을 선언한다고 적은 파일에 operation 이름의 문자열이 있는지다. 판정이 interface 하나를 도구로 적었으면 그 interface 의 operation 가운데 하나라도 있을 때 있다고 보고, 규칙이 읽지 못하는 이름은 있다고 친다.
+  - 더한 릴리스는 다른 측정 릴리스와 똑같이 잰다: API 설명과, 앱의 객체를 바깥 코드에 넘기는 interface 가 있으면 minimal library 도 다른 측정 릴리스의 것을 만든 절차와 코드 그대로 만들고(`inputs/README.md`), API 판정도 같은 호출로 한다(아래). 점과 이름표도 다른 측정 릴리스와 똑같이 그린다 (@user 2026-11-19).
+- **첫 측정 릴리스가 가진 state**: 첫 측정 릴리스를 ExoApp 으로 옮긴 state schema(`inputs/<앱>/releases/<태그>/exoapp/state_schema/`)로, 아래 API 판정과 같은 지시문·검사·다시 판정으로 story 마다 그 state 만으로 되는지 판정한다. 시작 state 는 그렇게 되는 story 들이 표시한 항목 전부다. 항목마다 첫 릴리스가 같은 정보를 담았는지 묻지 않는 것은, 정보를 일부만 담은 항목(예: 첫 버전의 서식 없는 노트와 마지막 버전의 HTML 노트)도 story 에는 충분할 수 있어서다. 첫 판정의 도구는 App code 함수를 tool 로 부를 수 있다고 두었다. agent 가 state 만 읽고 쓰는 설계(`../../REQUIREMENTS.md` §논문 서술 의 minimal code library 줄, @user 2026-11-23)에서 답이 바뀔 수 있는 것은 App code 함수를 도구로 써서 된다고 판정된 story 뿐이다: 그 함수를 쓰지 않고 된다고 판정된 story 는 같은 도구로 되고, 되지 않는다고 판정된 story 는 이 설계가 도구를 더 주지 않는다. 그 story 들을 짝지어 두 번 더 판정한다 (@user 2026-11-23): 한 번은 첫 판정과 같은 문서로(대조군), 한 번은 둘째 도구 줄만 이 설계로 바꾼 문서로 판정한다. 바꾼 줄은 App code 함수에 `apis.sql.execute` 를 거쳐 닿는다고 쓴다: 부작용이 없으면 statement 안에서 SQL 함수로 부르고, 앱 밖에 영향을 주면 그 함수의 인자를 담는 제 표에 행을 쓰면 돌고 결과를 그 행에 다시 쓴다. 옮긴 첫 릴리스의 state schema 는 그 표를 적지 않은 형식이라, 그런 함수마다 그 표가 하나 있다고 두고 판정한다(지금 형식으로 옮기면 생기는 표다). 두 판정은 같은 때 같은 절차로 하고, 둘 다 캐시가 아니라 새로 판정되도록 지시문 끝에 같은 한 줄을 붙인다. 두 새 판정이 갈린 story 만 설계 때문에 바뀐 것으로 보아 이 설계의 판정을 쓰고, 나머지는 첫 판정을 둔다: 첫 판정과 대조군이 갈리는 것은 판정이 돌릴 때마다 흔들리는 것이라서다. 이 규칙은 짝지은 판정을 돌리기 전에 정했다.
+- **API 로 지원되는지의 판정**: 릴리스마다 API 판정 호출이 그 릴리스의 API 설명(코드에서 쓴 operation 설명, `inputs/<앱>/releases/<태그>/api/`; 앱의 객체를 바깥 코드에 넘기는 interface 가 있으면 그 릴리스의 minimal library 함수도 그 interface 의 도구로 든다; 만든 방법은 `inputs/README.md`)과 story 만 보고, story 마다 사용자로 로그인한 assistant 가 그 도구만으로 story 가 바라는 읽기와 바꾸기를 모두 할 수 있는지와 쓰는 도구를 답한다.
+  - 앱이 저장된 값을 따라 스스로 하는 일(정한 시각의 알림, 고른 곡 재생)은 도구가 필요 없고, 그 값을 읽고 바꾸는 도구만 있으면 된다. ExoApp 쪽에서 이런 일을 minimal library 가 맡는 것과 같은 기준이다.
+  - 판정하지 않은 API 판정 검사 호출이 같은 설명으로 각 판정을 검사하고, 걸린 story 는 이유와 함께 한 번 더 판정하고 검사한다. 그래도 걸리면 지원되지 않는 것으로 센다 (원칙 5).
+  - 두 호출은 ExoApp 의 state schema 와 셀의 표시를 보지 않는다 (원칙 2).
+- 곡선 아래 넓이는 받은 story 수 1–n 에서 지원되는 story 수의 평균을 n 으로 나눈 값이다.
+
+## 모델 호출
+
+이 실험에서 모델을 부르는 일은 아래 표가 전부다. 모두 `claude -p` 로 부르는 claude-opus-5-5 이고(`../shared/eval/llm.py`, 격리와 기록의 규칙은 `../shared/eval/README.md` §`claude -p` 호출), effort 는 한도 확인(low)만 빼고 모두 high 다(`scripts/stories.py` 의 `EFFORT`). 지시문 칸은 그 호출의 지시문이 있는 자리다. 지시문은 Tasks.org 를 두고 처음 썼고, 다른 앱에서는 앱 이름과 설명만 그 앱의 것으로 바꾼다. 같은 지시문으로 걸린 것을 다시 부르는 호출(검사의 지적을 붙여 다시 표시하거나 판정하는 호출)은 같은 행에 든다.
+
+| 호출 | 하는 일 (자리) | 모델 · effort | 지시문 |
+|---|---|---|---|
+| operation 짝짓기 | 이름이 다른 operation 마다 앞 측정 릴리스에서 같은 일을 하는 operation 을 고른다 (§행: user story 의 기능 목록) | claude-opus-5-5 · high | `scripts/api_features.py` 의 `LINK_SYSTEM` |
+| 짝짓기 검사 | 짝을 검사한다 (§행: user story 의 기능 목록) | claude-opus-5-5 · high | `scripts/api_features.py` 의 `LINK_CHECK_SYSTEM` |
+| 기능 묶기 | 처음 들어온 릴리스가 같은 operation 을 사용자 기능으로 묶는다 (§행: user story 의 기능 목록) | claude-opus-5-5 · high | `scripts/api_features.py` 의 `GROUP_SYSTEM` |
+| story 쓰기 | 기능마다 story 다섯을 쓴다 (§행: user story 의 story 쓰기) | claude-opus-5-5 · high | `scripts/stories.py` 의 `WRITE_SYSTEM` |
+| story 검사 | story 가 그 기능의 것인지 판정한다 (§행: user story 의 story 쓰기) | claude-opus-5-5 · high | `scripts/stories.py` 의 `CHECK_SYSTEM` |
+| 나누기 | story 를 S·X·U 로 나눈다. 셋이 story 를 서로 다른 순서로 받는다 (§행: user story 의 나누기) | claude-opus-5-5 · high | `scripts/stories.py` 의 `CLASSIFY_SYSTEM` |
+| 셀 표시 | story 마다 필요한 state 에 표시한다. X story 는 `X_NOTE` 를 앞에 붙인다 (§셀, §지원되는 story 의 궤적) | claude-opus-5-5 · high | `scripts/matrix.py` 의 `MARK_SYSTEM` |
+| 셀 검사 | 표시를 검사한다 (§셀) | claude-opus-5-5 · high | `scripts/matrix.py` 의 `CHECK_SYSTEM` |
+| 더한 릴리스의 API 설명 | 더한 릴리스의 코드에서 바깥 프로그램에 연 interface 와 operation 을 쓰고(읽기), 동작마다 코드와 대조하고(대조), 다른 측정 릴리스에서 찾은 interface 가 이 릴리스에도 열려 있는지 본다(교차 확인). 다른 측정 릴리스의 설명을 만든 커밋 그대로 돌린다 (§지원되는 story 의 궤적 의 측정 릴리스 더하기, `inputs/README.md`) | claude-opus-5-5 · high | 커밋 149ba466 의 `experiments/release_coverage/api_docs.py` 의 `READ_PROMPT`·`VERIFY_PROMPT`·`CROSS_PROMPT` |
+| 더한 릴리스의 minimal library | 앱의 객체를 바깥 코드에 넘기는 interface 가 더한 릴리스에도 있으면, 그 릴리스의 코드에서 state schema 와 minimal library 를 쓰고(쓰기), 작성 규칙 검사에 걸린 곳을 고치고(고치기), 근거 코드를 단 문장마다 새로 부른 호출이 그 문장이 코드와 맞는지 판정하고(근거 판정), 틀렸다고 판정된 문장을 고친다. 다른 측정 릴리스의 library 를 만든 커밋 그대로 돌린다 (§지원되는 story 의 궤적 의 측정 릴리스 더하기, `inputs/README.md`) | claude-opus-5-5 · high | 커밋 149ba466 의 `experiments/release_coverage/exoapp_port.py` 의 `SYSTEM`·`write_prompt`·`fix_prompt`·`refuted_prompt`, 근거 판정은 같은 커밋의 `experiments/shared/exoapp/prompts.py` 의 `BASIS_SYSTEM` |
+| API 판정 | 릴리스마다 그 릴리스의 API 설명만 보고 story 마다 되는지 판정한다 (§지원되는 story 의 궤적) | claude-opus-5-5 · high | `scripts/api_support.py` 의 `JUDGE_SYSTEM` |
+| API 판정 검사 | API 판정을 같은 설명으로 검사한다 (§지원되는 story 의 궤적) | claude-opus-5-5 · high | `scripts/api_support.py` 의 `CHECK_SYSTEM` |
+| 첫 릴리스 state 판정, 검사 | 첫 측정 릴리스를 옮긴 state schema 만으로 story 마다 되는지 판정하고 검사한다 (§지원되는 story 의 궤적 의 첫 측정 릴리스가 가진 state) | claude-opus-5-5 · high | 바꿔 쓴다: `scripts/api_support.py` 의 `JUDGE_SYSTEM`·`CHECK_SYSTEM` (API 라는 말을 뺀다, `exoapp_prompt`; `--way exoapp-first`) |
+| 첫 릴리스 state 짝지은 판정, 검사 | App code 함수를 도구로 써서 된다고 판정된 story 를 대조군(첫 판정의 문서)과 state 만 쓰는 agent 의 도구로 한 번씩 더 판정하고 검사한다 (§지원되는 story 의 궤적 의 첫 측정 릴리스가 가진 state) | claude-opus-5-5 · high | 위 행과 같은 지시문. state 만 쓰는 쪽은 도구 설명의 둘째 줄을 `scripts/api_support.py` 의 `STATE_ONLY_TOOLS` 로 바꾸고, 둘 다 끝에 `PAIRED_RUN` 한 줄을 붙인다 (`--way exoapp-first --state-only`) |
+| 한도 확인 | 계정이 사용 한도에 닿아 멈춘 단계를 다시 돌리기 전에, 호출이 다시 통하는지 본다. 답은 어디에도 쓰지 않아 `calls.jsonl` 에 남기지 않고, 부른 때와 결과는 진행 로그에 남는다 (`scripts/run_api_set.py`) | claude-opus-5-5 · low | `scripts/run_api_set.py` 의 `PROBE` |

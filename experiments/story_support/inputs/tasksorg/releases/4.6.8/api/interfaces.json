@@ -1,0 +1,74 @@
+{
+ "interfaces": [
+  {
+   "name": "Add-on request broadcasts (filter, criteria, detail and add-on exposers)",
+   "kind": "intents or automation plug-ins that other apps call",
+   "code": "app/astrid/src/main/java/com/todoroo/astrid/core/CoreFilterExposer.java (also tags/TagFilterExposer.java, core/CustomFilterExposer.java, gtasks/GtasksFilterExposer.java, timers/TimerFilterExposer.java, tags/TagCustomFilterCriteriaExposer.java, gtasks/GtasksCustomFilterCriteriaExposer.java, tags/TagDetailExposer.java, alarms/AlarmDetailExposer.java, gtasks/GtasksDetailExposer.java, repeats/RepeatDetailExposer.java, notes/NotesDetailExposer.java, people/PeopleFilterExposer.java, tags/reusable/FeaturedListFilterExposer.java, core/CorePlugin.java, tags/TagsPlugin.java, repeats/RepeatsPlugin.java)",
+   "open_basis": "app/astrid/src/main/AndroidManifest.xml: each <receiver> (CorePlugin, TagsPlugin, RepeatsPlugin, CoreFilterExposer, TagFilterExposer, CustomFilterExposer, GtasksFilterExposer, TimerFilterExposer, TagCustomFilterCriteriaExposer, GtasksCustomFilterCriteriaExposer, TagDetailExposer, AlarmDetailExposer, GtasksDetailExposer, RepeatDetailExposer, NotesDetailExposer, PeopleFilterExposer, FeaturedListFilterExposer) has an <intent-filter> and sets neither android:exported nor android:permission. With an intent-filter, receivers are exported by default, including at targetSdkVersion 17 (uses-sdk and astrid/build.gradle). Replies go out with sendBroadcast(..., \"org.tasks.READ\"). The same manifest declares that permission with android:protectionLevel=\"normal\", so any app can hold it. PeopleFilterExposer replies with no permission at all.",
+   "how_to_call": "Send a broadcast with action org.tasks.REQUEST_ADDONS, org.tasks.REQUEST_FILTERS, org.tasks.REQUEST_CUSTOM_FILTER_CRITERIA, org.tasks.REQUEST_DETAILS (long extra \"task\"), org.tasks.REQUEST_PEOPLE_FILTERS or org.tasks.REQUEST_FEATURED_LISTS. It can be implicit (the filters list category DEFAULT) or explicit to package org.tasks plus the receiver class. To get the reply, declare <uses-permission android:name=\"org.tasks.READ\"/> and register a receiver for the matching org.tasks.SEND_* action. Reading the Parcelable payloads needs the com.todoroo.astrid.api classes from app/api on the caller's classpath.",
+   "hands_app_objects": false,
+   "hands_basis": "app/api/src/main/java/com/todoroo/astrid/api/Filter.java, FilterListItem.java, Addon.java, CustomFilterCriterion.java: replies are Parcelable data (titles, SQL text, ContentValues, bitmaps, Intents) or plain Strings. No app modules or functions are handed out.",
+   "note": "This is the old Astrid add-on API. Each exposer reads the app's database and rebroadcasts results to every app holding the normal-level org.tasks.READ. PeopleFilterExposer's reply (org.tasks.SEND_PEOPLE_FILTERS) has no permission, so any app can receive it. There is no check on who sent the request. The manifest also declares com.todoroo.astrid.core.LinkActionExposer for org.tasks.REQUEST_ACTIONS, but that class does not extend BroadcastReceiver: delivering that broadcast makes the receiver fail to start (ClassCastException) instead of doing anything, so it is not listed as an operation. The receivers for system events (BOOT_COMPLETED, CONNECTIVITY_CHANGE, PHONE_STATE) and the widget receiver (APPWIDGET_UPDATE) are left out; they only reschedule alarms, trigger sync or redraw widgets."
+  },
+  {
+   "name": "Task event receivers",
+   "kind": "intents or automation plug-ins that other apps call",
+   "code": "app/astrid/src/main/java/com/todoroo/astrid/repeats/RepeatTaskCompleteListener.java (also gcal/GCalTaskCompleteListener.java, timers/TimerTaskCompleteListener.java, alarms/AlarmTaskRepeatListener.java, service/GlobalEventReceiver.java, reminders/Notifications.java$ShowNotificationReceiver, reminders/ReengagementReceiver.java, gcal/CalendarStartupReceiver.java)",
+   "open_basis": "app/astrid/src/main/AndroidManifest.xml: these receivers declare <intent-filter> actions with no android:exported and no android:permission, so they are exported (targetSdkVersion 17): RepeatTaskCompleteListener, GCalTaskCompleteListener and TimerTaskCompleteListener (org.tasks.TASK_COMPLETED); AlarmTaskRepeatListener (org.tasks.TASK_REPEATED); GlobalEventReceiver (org.tasks.FLUSH_DETAILS); Notifications$ShowNotificationReceiver (org.tasks.IN_APP_NOTIFY); ReengagementReceiver (org.tasks.SHOW_REENGAGEMENT); CalendarStartupReceiver (org.tasks.SCHEDULE_CAL_REMINDERS, plus BOOT_COMPLETED). None of these actions is a protected broadcast.",
+   "how_to_call": "sendBroadcast(new Intent(\"org.tasks.TASK_COMPLETED\").putExtra(\"task\", <long id>)), or any of the other org.tasks.* actions listed. Explicit component org.tasks/<receiver class> also works. No permission is needed.",
+   "hands_app_objects": false,
+   "hands_basis": "app/astrid/src/main/java/com/todoroo/astrid/repeats/RepeatTaskCompleteListener.java and alarms/AlarmTaskRepeatListener.java: they read only intent extras (long ids and epoch-ms dates, strings, an Intent) and act inside the app. Nothing is handed back.",
+   "note": "These are the add-on 'events' hooks. The app sends the same events itself with no permission (dao/TaskDao.java broadcastTaskSave and repeats/RepeatTaskCompleteListener use sendOrderedBroadcast(intent, null)), so the receivers cannot tell the app's own events from forged ones. A forged org.tasks.TASK_COMPLETED for a completed repeating task reschedules and un-completes it. A forged org.tasks.TASK_REPEATED shifts the task's alarms. org.tasks.IN_APP_NOTIFY wraps a caller-supplied Intent in a PendingIntent owned by org.tasks."
+  },
+  {
+   "name": "Share-to-Tasks task creation (ACTION_SEND text/plain)",
+   "kind": "intents or automation plug-ins that other apps call",
+   "code": "app/astrid/src/main/java/com/todoroo/astrid/activity/ShareLinkActivity.java",
+   "open_basis": "app/astrid/src/main/AndroidManifest.xml: <activity com.todoroo.astrid.activity.ShareLinkActivity> has an <intent-filter> for android.intent.action.SEND, category DEFAULT, mimeType text/plain, and no android:permission, so it is exported.",
+   "how_to_call": "startActivity(new Intent(Intent.ACTION_SEND).setType(\"text/plain\").putExtra(Intent.EXTRA_SUBJECT, title).putExtra(Intent.EXTRA_TEXT, notes)). The caller may also target org.tasks/com.todoroo.astrid.activity.ShareLinkActivity directly.",
+   "hands_app_objects": false,
+   "hands_basis": "app/astrid/src/main/java/com/todoroo/astrid/activity/ShareLinkActivity.java: only the two string extras are used.",
+   "note": "The task is saved in onPostResume (QuickAddBar.basicQuickAddTask, then taskService.save) before the user does anything. The task edit screen is opened only afterwards, so creation does not depend on the user finishing a screen. If EXTRA_SUBJECT is missing or empty, no task is created."
+  },
+  {
+   "name": "Locale/Tasker plug-in setting (FIRE_SETTING)",
+   "kind": "intents or automation plug-ins that other apps call",
+   "code": "app/astrid/src/main/java/com/todoroo/astrid/locale/LocaleReceiver.java",
+   "open_basis": "app/astrid/src/main/AndroidManifest.xml: <receiver com.todoroo.astrid.locale.LocaleReceiver> has an <intent-filter> for com.twofortyfouram.locale.intent.action.FIRE_SETTING and no android:permission, so it is exported. The configuration screen <activity com.todoroo.astrid.locale.LocaleEditAlerts android:exported=\"true\"> handles com.twofortyfouram.locale.intent.action.EDIT_SETTING; it is a screen the user must finish, so it is not counted.",
+   "how_to_call": "sendBroadcast(new Intent(\"com.twofortyfouram.locale.intent.action.FIRE_SETTING\").setClassName(\"org.tasks\", \"com.todoroo.astrid.locale.LocaleReceiver\").putExtra(\"com.twofortyfouram.locale.intent.extra.BUNDLE\", bundle)). The bundle carries the keys title, sql, val and interval.",
+   "hands_app_objects": false,
+   "hands_basis": "app/astrid/src/main/java/com/todoroo/astrid/locale/LocaleReceiver.java: it takes a Bundle of strings and an int and posts a notification. Nothing is returned.",
+   "note": "No permission is needed, but the receiver returns early unless AddOnService.hasLocalePlugin() is true (service/AddOnService.java). That means either the preference 'poem' was set (only by UpgradeService when upgrading from versionCode 135) or package com.todoroo.astrid.locale is installed and signed with the same key as org.tasks. On most devices neither holds, so the call does nothing. The extra name com.twofortyfouram.locale.intent.extra.BUNDLE is the standard value of com.twofortyfouram.Intent.EXTRA_BUNDLE from libs/locale_platform.jar; that jar was not read."
+  },
+  {
+   "name": "Google Tasks background sync trigger service",
+   "kind": "intents or automation plug-ins that other apps call",
+   "code": "app/astrid/src/main/java/com/todoroo/astrid/gtasks/GtasksBackgroundService.java (logic in app/api/src/main/java/com/todoroo/astrid/sync/SyncV2BackgroundService.java)",
+   "open_basis": "app/astrid/src/main/AndroidManifest.xml: <service com.todoroo.astrid.gtasks.GtasksBackgroundService> has an <intent-filter> for org.tasks.gtasks.SYNC, category DEFAULT, and no android:permission, so it is exported.",
+   "how_to_call": "startService(new Intent(\"org.tasks.gtasks.SYNC\").setPackage(\"org.tasks\")), or explicit component org.tasks/com.todoroo.astrid.gtasks.GtasksBackgroundService.",
+   "hands_app_objects": false,
+   "hands_basis": "app/api/src/main/java/com/todoroo/astrid/sync/SyncV2BackgroundService.java: onStart ignores every extra and only starts a sync. onBind returns null.",
+   "note": "This lists only the outside trigger. The Google Tasks sync itself is the app's server sync and is out of scope. The service does nothing unless the user is logged in to Google Tasks, and it runs at most once per service instance (an AtomicBoolean guard)."
+  },
+  {
+   "name": "Add-on response and refresh receivers (registered at runtime)",
+   "kind": "scripting, plug-in or command-line API",
+   "code": "app/astrid/src/main/java/com/todoroo/astrid/activity/TaskListFragment.java (also helper/SyncActionHelper.java, core/CustomFilterActivity.java, adapter/FilterAdapter.java, people/PeopleFilterAdapter.java, tags/reusable/FeaturedListFilterAdapter.java, activity/FilterListFragment.java, activity/AstridActivity.java, actfm/TagViewFragment.java)",
+   "open_basis": "These receivers are registered in code with Context.registerReceiver(receiver, new IntentFilter(action)) and no broadcastPermission: TaskListFragment.onResume (org.tasks.SEND_DETAILS, org.tasks.SEND_DECORATIONS, org.tasks.REFRESH); SyncActionHelper.register (org.tasks.SEND_SYNC_ACTIONS); CustomFilterActivity.onResume (org.tasks.SEND_CUSTOM_FILTER_CRITERIA); FilterAdapter.registerRecevier (org.tasks.SEND_FILTERS); PeopleFilterAdapter (org.tasks.SEND_PEOPLE_FILTERS); FeaturedListFilterAdapter (org.tasks.SEND_FEATURED_LISTS); FilterListFragment (org.tasks.REFRESH); AstridActivity (org.tasks.TASK_REPEATED, org.tasks.TASK_REPEAT_FINISHED); TagViewFragment (org.tasks.TAG_ACTIVITY). On the targeted platform (API 17) a receiver registered at runtime without a permission takes broadcasts from any app.",
+   "how_to_call": "While the matching Tasks screen is in the foreground, sendBroadcast(new Intent(\"org.tasks.SEND_DETAILS\" | \"org.tasks.SEND_DECORATIONS\" | ...)) with extras \"task\" (long), \"addon\" (String) and \"response\" (Parcelable or String). The broadcast must be implicit; the receivers have no component name. No permission is needed.",
+   "hands_app_objects": false,
+   "hands_basis": "app/astrid/src/main/java/com/todoroo/astrid/activity/TaskListFragment.java (DetailReceiver), adapter/FilterAdapter.java: they take outside Parcelable data (String, TaskDecoration with RemoteViews, SyncAction with PendingIntent, CustomFilterCriterion or Filter with SQL text). No outside code is loaded. FilterAdapter calls Class.forName only on receiver class names, through the app's own class loader.",
+   "note": "This is the incoming half of the add-on plug-in API. Each receiver works only while the screen that registered it is resumed; it is unregistered in onPause. The task list screen also sends org.tasks.REQUEST_DETAILS, org.tasks.REQUEST_DECORATIONS and org.tasks.REQUEST_SYNC_ACTIONS to every app holding org.tasks.READ (normal level), with the ids of the tasks it shows. Add-ons answer through these receivers. Text an add-on returns for SEND_DETAILS is written into tasks.details. SQL in received people or featured-list filters and custom-filter criteria runs against the app database if the user picks them."
+  },
+  {
+   "name": "task-event-receivers",
+   "kind": "intents or automation plug-ins that other apps call",
+   "code": "app/src/main/java/com/todoroo/astrid/repeats/RepeatTaskCompleteListener.java",
+   "open_basis": "app/src/main/AndroidManifest.xml: receivers RepeatTaskCompleteListener, GCalTaskCompleteListener and TimerTaskCompleteListener (action org.tasks.TASK_COMPLETED, category DEFAULT) and AlarmTaskRepeatListener (action org.tasks.TASK_REPEATED). Each has an intent-filter, no android:exported and no permission, so all are exported by default under targetSdkVersion 25. Nothing checks the sender.",
+   "how_to_call": "sendBroadcast (or sendOrderedBroadcast) of action org.tasks.TASK_COMPLETED or org.tasks.TASK_REPEATED with long extra task_id. A sender may also target one receiver by explicit component.",
+   "hands_app_objects": false,
+   "hands_basis": "The receivers read long extras only (app/src/main/java/com/todoroo/astrid/repeats/RepeatTaskCompleteListener.java, app/src/main/java/com/todoroo/astrid/gcal/GCalTaskCompleteListener.java, app/src/main/java/com/todoroo/astrid/timers/TimerTaskCompleteListener.java, app/src/main/java/com/todoroo/astrid/alarms/AlarmTaskRepeatListener.java).",
+   "note": "These are the app's own internal event hooks (sent by Broadcaster.taskCompleted and RepeatTaskCompleteListener), but any app can reach them. The org.tasks.TASK_SAVED receiver GoogleTaskPushReceiver (googleplay flavor) only requests a Google Tasks sync, so it is left out as sync."
+  }
+ ]
+}
