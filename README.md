@@ -26,7 +26,7 @@ The paper's Prototype Implementation section describes what this prototype imple
 - Python 3.10 or later with `psycopg` 3. Apart from it the framework uses only the standard library. Scripts that need more packages declare them in a PEP 723 header, and run with `uv run`.
 - Docker. The app builder runs PostgreSQL 16 and the original apps in containers. A PostgreSQL server that you start yourself needs `max_prepared_transactions` above 0, because a commit that waits for the device uses `PREPARE TRANSACTION`.
 - tmux. Step 3 runs the app server in a tmux session.
-- Claude Code (the `claude` CLI, 2.1.331 or later), signed in with access to `claude-opus-5-5`. Every model call of the app builder, the debugging process, and the experiments' writing and grading steps is a `claude -p` call that names its model and effort.
+- Claude Code (the `claude` CLI, 2.1.331 or later), signed in with access to `claude-opus-5-5`. Every model call of the app builder, the debugging process, and the experiments' writing and grading steps is a `claude -p` call that names its model and effort. The environment variable `EXOAPP_CLAUDE` may name a wrapper command to run instead of `claude`. Jobs sent to our lab server set it to our account tool (`app_builder/casablanca.py`); anywhere else it is unset, and the calls run `claude` itself.
 - For the experiments' agents, Gemma 4 31B served with vLLM on a GPU server.
 - The Android SDK, only to build the client app.
 

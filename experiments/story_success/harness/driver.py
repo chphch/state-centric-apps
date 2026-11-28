@@ -63,6 +63,10 @@ What a phase does:
     fewest of this driver's runs on it, at most --runs-per-gpu, counting where each run is now from the
     model_endpoint.json its model writes in its run folder), through assign.json beside the endpoints' state file
     (pooled_model.py). A run whose endpoint fails moves to the one with the fewest runs.
+  - Immich's machine-learning services (the one each condition reaches: condition 1's pool stack, the clusters of
+    conditions 2 and 3, whose immich_encode_text calls it from inside the database) get a text encoding before the
+    phase's first run and every WARM_EVERY seconds after (warm_ml): the first CLIP call after a start took 52 s even
+    with the model preloaded, and condition 2's immich_encode_text gives up after 60 s.
   - `--borrow-serves TAG` (a test) runs on another tag's serve jobs: it submits, revises and ends none of them, and
     its own endpoint manager reads that tag's endpoints.
     `stop --handover` (with or without --now) stops the same way but hands the serves to the next driver of the tag:
@@ -116,6 +120,7 @@ import shutil
 import signal
 import subprocess
 import sys
+import threading
 import time
 from collections import Counter
 from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
@@ -162,6 +167,20 @@ SERVE_SCR = str(Path(endpoints.SERVE_ROOT).parent)  # where stage_app.sh stages 
 SERVE_FILES = ("experiments/shared/eval/b200_serve_job.sh", "experiments/shared/eval/b200_serve_wait.sh",
                "experiments/shared/eval/serve_record.py")
 RECORD = "record.json"
+WARM_EVERY = 240  # seconds between warm calls to each Immich machine-learning service
+# one CLIP text encoding through the service's own /predict (the fields immich_encode_text posts), inside its container
+WARM_CODE = r"""
+import sys, time, urllib.request, uuid
+b = "----warm" + uuid.uuid4().hex
+fields = [("modelName", sys.argv[1]), ("modelType", "clip"), ("options", '{"mode":"text"}'), ("text", "a photo")]
+body = b"".join(f'--{b}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode() for k, v in fields)
+body += f"--{b}--\r\n".encode()
+t = time.time()
+req = urllib.request.Request("http://127.0.0.1:3003/predict", data=body,
+                             headers={"Content-Type": f"multipart/form-data; boundary={b}"})
+urllib.request.urlopen(req, timeout=180).read()
+print(round(time.time() - t, 2))
+"""
 
 
 class Unit(NamedTuple):
@@ -350,6 +369,43 @@ def choose_endpoint(run_id: str, stamps: list[str], load: dict[str, int], cap: i
 def endpoint_of(u: Unit, n: int) -> int:
     """The endpoint a run first goes to among n healthy ones (pooled_model.PooledModel._pick)."""
     return int(hashlib.sha256(u.run_id.encode()).hexdigest(), 16) % n
+
+
+def ml_containers(p: "Plan") -> list[str]:
+    """Immich's machine-learning containers its conditions reach: condition 1's pool stack's, and the one on the
+    network of each state condition's database cluster."""
+    if "immich" not in p.apps:
+        return []
+    out = []
+    for c in p.conditions:
+        m = p.manifests.get(("immich", c))
+        if not m:
+            continue
+        if KIND[c] == "api":
+            out.append(f"{pools.pool_for('immich', m['release']).KEY}-ml")
+            continue
+        port = json.loads(at(m["app_json"]).read_text(encoding="utf-8"))["deploy"]["cluster"]["port"]
+        db = subprocess.run(["docker", "ps", "--filter", f"publish={port}", "--format", "{{.Names}}"],
+                            capture_output=True, text=True).stdout.split()
+        nets = subprocess.run(["docker", "inspect", "-f", "{{range $k, $v := .NetworkSettings.Networks}}{{$k}} {{end}}",
+                               *db[:1]], capture_output=True, text=True).stdout.split() if db else []
+        for net in nets:
+            rows = subprocess.run(["docker", "ps", "--filter", f"network={net}", "--format", "{{.Names}} {{.Image}}"],
+                                  capture_output=True, text=True).stdout.splitlines()
+            out += [r.split()[0] for r in rows if "immich-machine-learning" in r]
+    return sorted(set(out))
+
+
+def warm_ml(names: list[str], log: "Log") -> None:
+    """One CLIP text encoding on each service; the seconds it took, or why it failed, in the log."""
+    sys.path.insert(0, str(pools.APPS / "immich"))
+    import immich_env  # noqa: PLC0415 - apps/immich/immich_env.py: the release's CLIP model
+    got = []
+    for n in names:
+        done = subprocess.run(["docker", "exec", n, "python3", "-c", WARM_CODE, immich_env.CLIP_MODEL],
+                              capture_output=True, text=True, timeout=240)
+        got.append(f"{n} {done.stdout.strip() + ' s' if done.returncode == 0 else 'failed: ' + done.stderr[-120:]}")
+    log(f"machine-learning warm call: {'; '.join(got) or 'no service found'}")
 
 
 def alive(pid: int) -> bool:
@@ -1018,6 +1074,9 @@ class Driver:
                              + ("the same rows" if not differ else f"rows that differ in {len(differ)} tables: "
                                 f"{', '.join(differ[:8])}"))
             write_json(self.folder / "conditions.json", made)
+            self.ml = ml_containers(p)
+            if self.ml:
+                warm_ml(self.ml, self.log)  # before Immich's first run
             complete_phase = self.phase(p, conds, stage)
         finally:
             self.teardown(conds, built, complete_phase)
@@ -1056,7 +1115,8 @@ class Driver:
         executor = ProcessPoolExecutor(max_workers=workers, mp_context=multiprocessing.get_context("spawn"),
                                        initializer=_worker_init)
         done_since = 0
-        last = {"loads": 0.0, "serves": time.time(), "eta": time.time()}
+        last = {"loads": 0.0, "serves": time.time(), "eta": time.time(), "warm": time.time()}
+        warming: threading.Thread | None = None
         try:
             for k in range(1, a.passes + 1):
                 todo = self.missing(p)
@@ -1150,6 +1210,11 @@ class Driver:
                             where = move_aside(d, u).relative_to(self.folder) if d.exists() else "nothing"
                             log(f"[{i}] {u.key}: no record ({msg[:200]}); left {where}")
                     now = time.time()
+                    if getattr(self, "ml", None) and now - last["warm"] > WARM_EVERY and \
+                            (warming is None or not warming.is_alive()):
+                        last["warm"] = now
+                        warming = threading.Thread(target=warm_ml, args=(self.ml, log), daemon=True)
+                        warming.start()
                     self.progress(p, k, len(waiting), inflight, healthy)
                     if now - last["loads"] > LOADS_EVERY:
                         last["loads"] = now
@@ -1392,6 +1457,9 @@ def prepare_cmd(a: argparse.Namespace) -> int:
             made = (cond.prepare_api(now, pool_size(left, app, a.serves, a.pool_size)) if cond.kind == "api"
                     else cond.prepare_state(now, []))
             log(f"prepare: {app}/{c} ready for the run that adds it: {json.dumps(made)[:200]}")
+    names = ml_containers(p)
+    if names:
+        warm_ml(names, log)
     return 0
 
 

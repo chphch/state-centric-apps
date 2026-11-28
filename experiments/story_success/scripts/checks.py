@@ -86,6 +86,22 @@ OUTCOME_EFFORT = "high"  # the end states' two calls, as hypothesis 3's material
 CANNOT_HOLD = 2
 TIMEOUT = 2400  # seconds a call may take (llm.claude's default is 1200; an xhigh answer over a long prompt runs long)
 H3 = pgapp.SS.parent / "extended_app_success" / "h3" / "scripts" / "materials.py"
+TOO_LONG = Path(tempfile.gettempdir()) / "ss-checks-too-long"  # the prompts of calls the model refused as too long
+
+
+def claude(kind: str, prompt: str, system: str, **kw: Any) -> tuple[str, dict]:
+    """llm.claude, with a call the model refuses as too long reported with which call it was and its two parts'
+    sizes, and both parts kept in TOO_LONG for reading."""
+    try:
+        return llm.claude(prompt, system, **kw)
+    except RuntimeError as e:
+        if "Prompt is too long" not in str(e):
+            raise
+        TOO_LONG.mkdir(parents=True, exist_ok=True)
+        stem = TOO_LONG / f"{kind}-{uuid.uuid4().hex[:8]}"
+        stem.with_suffix(".prompt.txt").write_text(prompt, encoding="utf-8")
+        stem.with_suffix(".system.txt").write_text(system, encoding="utf-8")
+        raise RuntimeError(f"{e} [{kind} call: prompt {len(prompt)} chars, system {len(system)} chars; {stem}]") from e
 GROUPS = {"c12": ("c2", ("c1", "c2")), "c3": ("c3", ("c3",))}  # tables -> (the condition they run on, the files)
 ZONE_TEXT = {"America/Los_Angeles": "US Pacific time"}
 TIME_FUNCTIONS = re.compile(r"\b(now|current_date|current_timestamp|current_time|localtimestamp|localtime|"
@@ -376,7 +392,7 @@ class Group:
         retry, told_empty, told_reads, told_checks, told_values = "", False, False, 0, 0
         row: dict[str, Any] = {}
         for _ in range(G.TRIES + 6):
-            text, meta = llm.claude(prompt + retry, self.system, effort=effort, timeout=TIMEOUT)
+            text, meta = claude("answer", prompt + retry, self.system, effort=effort, timeout=TIMEOUT)
             calls.append(meta)
             try:
                 answer = llm.parse_json(text)
@@ -481,7 +497,7 @@ class Group:
     def try_outcomes(self, request: dict, row: dict) -> dict:
         """hypothesis 3's try_outcomes: end states written without the checks, labelled by a second call, each
         judged as a run is."""
-        text, meta = llm.claude(T["OUTCOME_PROMPT"].format(title=self.c.A.title, about=self.c.A.what,
+        text, meta = claude("outcome", T["OUTCOME_PROMPT"].format(title=self.c.A.title, about=self.c.A.what,
                                                            moment=self.moment_text, request=request["request"],
                                                            rules=self.rules),
                                 self.outcome_system, effort=OUTCOME_EFFORT, timeout=TIMEOUT)
@@ -506,7 +522,7 @@ class Group:
         labels: dict[int, dict] = {}
         label_meta = None
         if changes:
-            text2, label_meta = llm.claude(T["LABEL_PROMPT"].format(title=self.c.A.title, about=self.c.A.what,
+            text2, label_meta = claude("label", T["LABEL_PROMPT"].format(title=self.c.A.title, about=self.c.A.what,
                                                                     moment=self.moment_text,
                                                                     request=request["request"],
                                                                     changes="\n\n".join(changes)),
