@@ -47,7 +47,7 @@ import runs  # noqa: E402
 from exoapp import llmcalls  # noqa: E402
 
 START_ROWS = 50  # rows of one table shown to the case writer
-OP = re.compile(r"^(GET|POST|PUT|PATCH|DELETE) (/\S*)$")  # any path: wger 1.0's writes are /workout/api/...?do=…
+OP = re.compile(r"^((GET|POST|PUT|PATCH|DELETE|TASKER|INTENT|BROADCAST) (/\S*)|CLI [\w-]+)$")  # any path: wger 1.0's writes are /workout/api/...?do=…
 
 # Where one app's API differs from another's, the system prompt takes the app's own words: app.json's api.cases, each
 # key filling one place of system_text. Firefly III's app.json gives the words the prompt was first written with, so

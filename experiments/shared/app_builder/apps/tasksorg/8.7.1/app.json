@@ -1,0 +1,43 @@
+{
+ "name": "tasksorg",
+ "title": "Tasks.org",
+ "what": "an Android to-do list app: a person's tasks with due dates and times, priorities, repeats, reminders, notes, tags and lists, kept on the phone",
+ "prefix": "tasksorg",
+ "source": "/data/users/hyunwoojung/work/app-builder/src/tasksorg",
+ "release": "8.7.1",
+ "commit": "b779ca1b94f0",
+ "version": "8.7.1",
+ "work": "/data/users/hyunwoojung/work/app-builder/work/tasksorg/8.7.1",
+ "migrations": "the app's own SQLite schema (Room's schemas/ at 8.7.1, DatabaseHelper's onCreate and upgrade at 4.6.8); the mirror (pg_setup.sql) has its tables",
+ "db_columns": "db_columns.json",
+ "ui_tables": false,
+ "rule_checker": {
+  "setup": "pg_setup.sql",
+  "base": "public",
+  "me_type": "integer",
+  "owner": "tasks_owner"
+ },
+ "deploy": {
+  "port": 18781,
+  "device_wait": 10,
+  "users": [
+   "1"
+  ],
+  "cluster": {
+   "port": 55871,
+   "password_file": "~/.cache/tasksorg-8.7.1/pg_password"
+  },
+  "template": "tso871_deploy_start",
+  "env": "pg_env.py",
+  "base": "public",
+  "owner": "tasks_owner"
+ },
+ "api": {
+  "adapter": "../adapter.py:TasksorgAPI",
+  "args": [
+   "8.7.1"
+  ],
+  "notes": "The app is an Android app: another program reaches it through what its manifest exports, not HTTP. A call is a bridge route (adapter.py OPERATIONS): a content provider query, a Tasker/Locale broadcast with a bundle, an activity intent. A write answers nothing: the app does its work in the background and the twin run reads the app's rows after settle().",
+  "kind": "Android intents and a content provider"
+ }
+}

@@ -14,9 +14,9 @@ A developer is a function developer(question, context) -> answer:
     promised      step 1: is the expected result one the app promises? {"promised", "why"}
     must_hold     step 1: must the app hold a fact no column holds? {"must_hold", "why"}
     meant         step 2: is a rule's sentence, left after the tests, what you meant? {"meant", "why"}
+    schema_meant  step 2: is the state schema's item, left after the tests, what you meant? {"meant", "why"}
     which_rule    step 2: no sentence requires refusing the write the user expected refused: which rule's sentence do
                   you change, or is a new rule needed? {"rule", "new_rule", "why"}
-    rare          step 2: is this concurrency or timeout failure rare enough to count as a one-off? {"rare", "why"}
 
 Seat keeps every question with its answer and who gave it (developer, llm, or the default when there is no
 developer or its answer does not fit the form) for the diagnosis' `developer`.
@@ -36,16 +36,16 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-QUESTIONS = ("checks_right", "promised", "must_hold", "meant", "which_rule", "rare")
+QUESTIONS = ("checks_right", "promised", "must_hold", "meant", "schema_meant", "which_rule")
 FORMS = {
     "checks_right": '{"right": true | false, "checks": [the corrected checks, in the form of the checks shown, only '
                     'when they are not right], "why": "<one or two sentences>"}',
     "promised": '{"promised": true | false, "why": "<one or two sentences>"}',
     "must_hold": '{"must_hold": true | false, "why": "<one or two sentences>"}',
     "meant": '{"meant": true | false, "why": "<one or two sentences>"}',
+    "schema_meant": '{"meant": true | false, "why": "<one or two sentences>"}',
     "which_rule": '{"rule": "<the id of the one rule whose sentence you change>" or null, "new_rule": true | false, '
                   '"why": "<one or two sentences>"}',
-    "rare": '{"rare": true | false, "why": "<one or two sentences>"}',
 }
 Developer = Callable[[dict[str, Any], dict[str, Any]], dict[str, Any]]
 
@@ -58,7 +58,7 @@ def fits(kind: str, answer: Any) -> bool:
     if kind == "which_rule":
         return (answer.get("rule") is None or isinstance(answer.get("rule"), str)) and (
             answer.get("rule") is not None or answer.get("new_rule") is True)
-    key = {"promised": "promised", "must_hold": "must_hold", "meant": "meant", "rare": "rare"}[kind]
+    key = {"promised": "promised", "must_hold": "must_hold", "meant": "meant", "schema_meant": "meant"}[kind]
     return isinstance(answer.get(key), bool)
 
 

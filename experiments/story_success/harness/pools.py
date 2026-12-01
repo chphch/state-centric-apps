@@ -23,8 +23,11 @@ The credential is read from the database the instance serves, so a template made
 stack, restored here) keeps working.
 
 The apps:
-  wger 2.0 (Django REST framework, a token): one container per instance, started once; reset clears its file cache;
-    the audit also compares the container's file system with what it held after its start.
+  wger 2.0 (Django REST framework, a token): one container per instance, started once; reset clears its file cache
+    and makes its media files (MEDIA_ROOT, a volume per instance) as the template's media volume holds them
+    (<KEY>-media-<template>, which initial_state.py pool-media makes: the exercise images the start rows name); the
+    audit also compares the container's file system with what it held after its start, and the media files with
+    the template's.
   Immich v1.105.1 (NestJS under /api, an API key as x-api-key): per instance, the app with its job worker inside
     (immich_env), its own Redis and its own upload library; the stack adds the release's machine-learning service on
     the pool's network, which smart search asks to turn a text into an embedding (../README.md §정할 것 3). A template
@@ -48,6 +51,24 @@ The apps:
     it). Their expiry stands at the moment as the app's clock does: Redis counts the time left on the real clock, which
     goes on during a run while the app's stands still, so the key is given the time it has left at the moment plus
     RUN_ALLOWANCE, longer than any run, and the app shows it for the whole run. The audit reads each through the API.
+    A run's end state holds the instance's Redis as the port's table playing_now, next to the rows the start wrote
+    (extra_tables, capture.write_extra), so a check that reads that table reads condition 1's end state too.
+
+  Joplin v1.4.10 (the Data REST API of `joplin server start`, a token): a device app with no server and no database
+    server; its state is a SQLite profile, and the stack's PostgreSQL holds the mirror of it (apps/joplin/mirror.py,
+    joplin_env.py: the original app's database of the port). An instance is one container (the release's server behind
+    a forwarder that turns the person's `Authorization: Token` header into the `token` query parameter the release
+    takes) over its own profile folder. up and reset make the instance's database a copy of the template and push its
+    rows into a new profile; the app's clock stands still at the runs' moment (libfaketime; nothing in the mirror's
+    PostgreSQL stamps a time, so the database's clock is left running). settle writes the profile's SQLite rows into the
+    instance's database (mirror.py pull), so the run's end state is read from it as for every other app, and the audit
+    compares the app's clock, the canary read, the command-line route's answer and the profile's resources folder
+    (empty at a start). The attachments' files are not in the database (mirror.py header): they are not part of the end
+    state. The terminal app's command line is the API agent's second route (../README.md §조건 1): the forwarder in the
+    instance's container runs a command of the description's rows in that container, over the instance's profile with the
+    app's clock standing still, for the person's token (apps/joplin/images/proxy.js; the commands are those of
+    ../inputs/joplin/api_operations.v1.4.10.jsonl's function rows), so the agent's code reaches the command line the way
+    it reaches the REST API, over HTTP on this machine's loopback, and nothing else of the container or the host.
 
     pool = pool_for("wger", "2.0")
     pool.stack_up()                          the pool's own stack, with the person and their credential
@@ -68,6 +89,7 @@ import json
 import shlex
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
@@ -239,6 +261,12 @@ docker restart {restart} >/dev/null
     def settle(self, inst: dict[str, Any]) -> None:
         """Nothing to wait for: the app answers a write once it is stored."""
 
+    def extra_tables(self, inst: dict[str, Any], now: dt.datetime) -> dict[str, dict[str, Any]]:
+        """What the app keeps outside its database, as tables of the port, for the end state (capture.write_extra):
+        {name: {"columns": [[column, PostgreSQL type]], "key": [column], "start": [row], "end": [row]}}, the rows the
+        instance's start put there and the rows there now. Nothing for an app that keeps everything in its database."""
+        return {}
+
     def _wait(self, what: str, done: Any, timeout: float = SETTLE_TIMEOUT) -> None:
         deadline = time.monotonic() + timeout
         while True:
@@ -248,6 +276,11 @@ docker restart {restart} >/dev/null
             if time.monotonic() > deadline:
                 raise RuntimeError(f"pools.py: {what} after {timeout:.0f} s: {state}")
             time.sleep(0.5)
+
+
+def media_digest(files: dict[str, str]) -> str:
+    """The sha256 of a set of files' paths and sha256s (WgerPool.media_sha256, the manifest's media_sha256)."""
+    return hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest()
 
 
 # ── wger ────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -269,6 +302,64 @@ class WgerPool(Pool):
                                 pool_db_port=self.DB_PORT, pool_secrets=self.SECRETS)
         self.prefix, self.base_schema, self.owner = "wger", "public", wger_env.OWNER
 
+    # ── the exercise images' files (MEDIA_ROOT): the start rows name files that no database copy brings ──────────
+    MEDIA_ROOT = "/home/wger/media"  # the release's docker settings.py, as the image makes it
+    MEDIA_FORMATS = {".jpg": "JPEG", ".jpeg": "JPEG", ".png": "PNG"}
+    # Each file a plain picture of the size its row's fact gives, one colour from its path's sha256: Pillow of the
+    # release's image writes the same bytes each time (JPEG quality 85, no metadata), so the template's files and
+    # their hashes come out the same whenever they are made again.
+    MEDIA_SCRIPT = (
+        "import hashlib, json, os, sys\n"
+        "from PIL import Image\n"
+        "for path, (w, h, fmt) in sorted(json.loads(sys.argv[1]).items()):\n"
+        "    out = os.path.join('/m', path)\n"
+        "    os.makedirs(os.path.dirname(out), exist_ok=True)\n"
+        "    d = hashlib.sha256(path.encode()).digest()\n"
+        "    im = Image.new('RGB', (w, h), (d[0], d[1], d[2]))\n"
+        "    im.save(out, fmt, **({'quality': 85} if fmt == 'JPEG' else {}))\n")
+
+    def media(self, template: str) -> str:
+        """The volume holding `template`'s media files (make_media makes it; every instance copies it)."""
+        return f"{self.KEY}-media-{template}"
+
+    def make_media(self, template: str, sizes: dict[str, tuple[int, int]]) -> dict[str, str]:
+        """The media volume of `template`: for each exercise image row's path (exercises_exerciseimage.image), a real
+        picture in the format its extension names, of the size `sizes` gives for that path. No row changes. Returns
+        each file's sha256."""
+        paths = self.psql("SELECT image FROM exercises_exerciseimage ORDER BY id", db=template).split()
+        spec = {}
+        for path in paths:
+            fmt = self.MEDIA_FORMATS.get(Path(path).suffix.lower())
+            if fmt is None or path not in sizes:
+                raise SystemExit(f"pools.py: no format or size for the exercise image {path}")
+            spec[path] = [*sizes[path], fmt]
+        vol = self.media(template)
+        self.sh(f"""
+docker volume rm {vol} >/dev/null 2>&1 || true
+docker volume create {vol} >/dev/null
+docker run --rm --network none -v {vol}:/m {self.env.image} python -c {shlex.quote(self.MEDIA_SCRIPT)} \\
+  {shlex.quote(json.dumps(spec))}
+""")
+        files = self.media_files(vol)
+        if sorted(files) != sorted(paths):
+            raise SystemExit(f"pools.py: {vol} holds {sorted(files)}, not the rows' {sorted(paths)}")
+        return files
+
+    def media_files(self, volume: str) -> dict[str, str]:
+        out = self.W.ssh(["docker", "run", "--rm", "--network", "none", "-v", f"{volume}:/m:ro", self.env.image,
+                          "sh", "-c", "cd /m && find . -type f -exec sha256sum {} + | sort -k 2"])
+        return {name[2:]: digest for digest, name in (x.split(None, 1) for x in out.splitlines() if x.strip())}
+
+    def media_sha256(self, template: str) -> str:
+        """The sha256 of `template`'s media files and their hashes (the manifest's media_sha256)."""
+        return media_digest(self.media_files(self.media(template)))
+
+    def _copy_media(self, inst: dict[str, Any]) -> str:
+        v = f"{inst['name']}-media"
+        return (f"docker volume inspect {v} >/dev/null 2>&1 || docker volume create {v} >/dev/null\n"
+                f"docker run --rm --network none -v {inst['media']}:/from:ro -v {v}:/to {self.env.image} \\\n"
+                "  sh -c 'rm -rf /to/..?* /to/.[!.]* /to/* && cp -a /from/. /to/'\n")
+
     def stack_up(self) -> None:
         self.W.up(self.env)
 
@@ -283,11 +374,12 @@ class WgerPool(Pool):
         moment = self.W.moment_text(now)
         self.sh(f"""
 S={e.secrets}
-pool_app() {{  # database, container, port, moment: wger_env's run_app with its own name and port
+docker rm -f {inst['name']} >/dev/null 2>&1 || true
+{self._copy_media(inst)}pool_app() {{  # database, container, port, moment: wger_env's run_app with its own name and port
   local ft=(-e LD_PRELOAD=/usr/local/lib/faketime/libfaketime.so.1 -e "FAKETIME=$4" -e FAKETIME_DONT_FAKE_MONOTONIC=1)
   docker rm -f "$2" >/dev/null 2>&1 || true
   docker run -d --name "$2" --network {e.key}-net -p "127.0.0.1:$3:8000" {self.W.app_env(e)} "${{ft[@]}}" \\
-    {FAIL_CLOSED} --memory 2g --pids-limit 512 {e.image} >/dev/null
+    -v {inst['name']}-media:{self.MEDIA_ROOT} {FAIL_CLOSED} --memory 2g --pids-limit 512 {e.image} >/dev/null
 }}
 pool_app {shlex.quote(inst['db'])} {shlex.quote(inst['name'])} {inst['port']} {shlex.quote(moment)}
 timeout 300 bash -c 'until curl -sf -o /dev/null {inst['base_url']}{e.health}; do sleep 1; done'
@@ -310,10 +402,16 @@ timeout 300 bash -c 'until curl -sf -o /dev/null {inst['base_url']}{e.health}; d
     def up(self, n: int, template: str, now: dt.datetime, first: int = 0) -> list[dict[str, Any]]:
         """Instances first..n-1 (first > 0: more instances for a pool that has the others already)."""
         self.check_size(n)
+        vol = self.media(template)
+        if self.W.ssh(f"docker volume inspect {vol} >/dev/null 2>&1 && echo yes || echo no").strip() != "yes":
+            raise SystemExit(f"pools.py: the template {template} has no media volume {vol} "
+                             "(initial_state.py pool-media makes it)")
+        media_sum = self.media_sha256(template)
         self.set_db_clock(now)
         instances = []
         for i in range(first, n):
             inst = self.instance(i)
+            inst.update(media=vol, media_sum=media_sum)
             self._make_db(inst, template)
             self._start(inst, now)
             instances.append(inst)
@@ -321,10 +419,12 @@ timeout 300 bash -c 'until curl -sf -o /dev/null {inst['base_url']}{e.health}; d
         return instances
 
     def reset(self, inst: dict[str, Any], template: str, lock: Any) -> None:
-        """The database made again (Django opens a connection per request, so the app reaches the new one at once)
-        and the file cache cleared."""
+        """The database made again (Django opens a connection per request, so the app reaches the new one at once),
+        the media files made as the template's (a run may add, replace or delete images and their thumbnails) and the
+        file cache cleared."""
         with self.copy_lock_of(inst, lock):
             self._make_db(inst, inst.get("template") or template)
+        self.sh(self._copy_media(inst))
         self.W.ssh(f"docker exec {inst['name']} sh -c 'rm -rf {self.CACHE}/*'")
 
     def headers(self, db: str) -> dict[str, str]:
@@ -346,12 +446,15 @@ timeout 300 bash -c 'until curl -sf -o /dev/null {inst['base_url']}{e.health}; d
         if now_diff != inst.get("baseline"):
             extra = sorted(set(now_diff) - set(inst.get("baseline") or []))
             return f"its file system changed: {extra[:5]}"
+        if media_digest(self.media_files(f"{inst['name']}-media")) != inst.get("media_sum"):
+            return "its media files are not the template's"
         return None
 
     def down(self, instances: list[dict[str, Any]], template: str | None = None) -> None:
         copies = sorted({i['template'] for i in instances if i.get('template')})
         for inst in instances:
-            self.W.ssh(f"docker rm -f {inst['name']} >/dev/null 2>&1 || true")
+            self.W.ssh(f"docker rm -f {inst['name']} >/dev/null 2>&1 || true; "
+                       f"docker volume rm {inst['name']}-media >/dev/null 2>&1 || true")
             try:
                 self.psql(f"DROP DATABASE IF EXISTS {inst['db']} WITH (FORCE)")
             except SystemExit:
@@ -796,6 +899,74 @@ timeout 120 bash -c 'until docker exec {e.key}-mq rabbitmqctl -q -p {v} list_que
             if done.strip().splitlines()[-1:] != ["ok"]:
                 raise SystemExit(f"pools.py: {n}: writing the playing-now keys answered {done.strip()[-200:]!r}")
 
+    # STATE_ROWS's table as the port holds it (condition 2's state spec, the types exoapp/pg.py port_type gives a
+    # table the app's database lacks): the end state of a run holds the instance's Redis as this table
+    # (extra_tables), so the checks that read public.playing_now give the same answers on condition 1's end states
+    EXTRA = {"playing_now": {"columns": [["user_id", "bigint"], ["user_name", "text"], ["track_metadata", "jsonb"],
+                                         ["expires_at", "timestamp(0) with time zone"]], "key": ["user_id"]}}
+    PN_FALLBACK = 10 * 60  # the release's PLAYING_NOW_MAX_DURATION (listenbrainz/config.py at the tag)
+
+    @staticmethod
+    def pn_seconds(track_metadata: dict[str, Any] | None) -> int:
+        """The seconds the release keeps a new playing-now track (api_tools.handle_playing_now with _whole_seconds,
+        condition 2's playing_now.T1): additional_info's duration in whole seconds, or else its duration_ms divided by
+        1000 and rounded down, when that gives a number above zero, otherwise PN_FALLBACK."""
+        def whole(value: Any, per_second: int) -> int | None:
+            if isinstance(value, bool):
+                return None
+            try:
+                seconds = int(value) // per_second
+            except (TypeError, ValueError, OverflowError):
+                return None
+            return seconds if seconds > 0 else None
+        info = (track_metadata or {}).get("additional_info")
+        seconds = None
+        if isinstance(info, dict):
+            if "duration" in info:
+                seconds = whole(info["duration"], 1)
+            elif "duration_ms" in info:
+                seconds = whole(info["duration_ms"], 1000)
+        return seconds if seconds is not None else ListenBrainzPool.PN_FALLBACK
+
+    @classmethod
+    def pn_rows(cls, inst: dict[str, Any], now: dt.datetime,
+                entries: list[tuple[str, Any, int]]) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+        """The playing-now rows the instance's start wrote and the rows its Redis holds (`entries`, as
+        adapter.redis_playing_now reads them), in EXTRA's columns. A key whose listen is the one the start wrote keeps
+        that row's expiry (the moment plus the time it had left there); any other key was set during the run, while the
+        app's clock stood at the moment, so it expires the release's time for that track (pn_seconds) after it. A key
+        without a time to live is not a row, as adapter.playing_now_rows_2022 has it."""
+        def at(seconds: int) -> str:
+            return (now + dt.timedelta(seconds=seconds)).astimezone(dt.timezone.utc).isoformat()
+        start, wrote = [], {}
+        for e in inst.get("playing_now") or []:
+            start.append({"user_id": e["user_id"], "user_name": e["user_name"], "track_metadata": e["track_metadata"],
+                          "expires_at": at(e["left"])})
+            wrote[e["user_id"]] = ({"user_id": e["user_id"], "user_name": e["user_name"],
+                                    "track_metadata": e["track_metadata"]}, start[-1]["expires_at"])
+        end = []
+        for key, value, pttl in entries:
+            if not isinstance(value, str) or pttl < 0:
+                continue
+            listen = json.loads(value)
+            user_id = int(key.rsplit("pn.", 1)[1])
+            same = wrote.get(user_id)
+            expires = same[1] if same is not None and same[0] == listen else at(cls.pn_seconds(listen.get("track_metadata")))
+            end.append({"user_id": user_id, "user_name": listen.get("user_name"),
+                        "track_metadata": listen.get("track_metadata"), "expires_at": expires})
+        return sorted(start, key=lambda r: r["user_id"]), sorted(end, key=lambda r: r["user_id"])
+
+    def extra_tables(self, inst: dict[str, Any], now: dt.datetime) -> dict[str, dict[str, Any]]:
+        """The instance's Redis playing-now keys as rows of EXTRA's playing_now, with the rows its start wrote
+        (pn_rows), read in one script as adapter.py's extra_rows reads them (PLAYING_LUA_2022)."""
+        sys.path.insert(0, str(APPS / "listenbrainz"))
+        import adapter as lb_adapter  # noqa: PLC0415 - apps/listenbrainz/adapter.py: the release's Redis format
+        out = self.E.ssh(["docker", "exec", inst["redis"], "redis-cli", "--raw", "EVAL", lb_adapter.PLAYING_LUA_2022,
+                          "0"])
+        _clock, entries = json.loads(out.strip().splitlines()[-1])
+        start, end = self.pn_rows(inst, now, [(k, v, int(p)) for k, v, p in (entries or [])])
+        return {name: {**spec, "start": start, "end": end} for name, spec in self.EXTRA.items()}
+
     @classmethod
     def playing_now(cls, rows: list[dict[str, Any]], now: dt.datetime) -> list[dict[str, Any]]:
         """The rows of STATE_ROWS still playing at the moment `now`, each with the seconds it has left there ("left")
@@ -920,10 +1091,187 @@ timeout 120 bash -c 'until docker exec {e.key}-mq rabbitmqctl -q -p {v} list_que
         print(f"[pool] removed {len(instances)} instance(s)")
 
 
-POOLS = {"wger": WgerPool, "immich": ImmichPool, "listenbrainz": ListenBrainzPool}
+# ── Joplin ──────────────────────────────────────────────────────────────────────────────────────────────────────
+class JoplinPool(Pool):
+    """Joplin v1.4.10's Data REST API (`joplin server start`, behind images/proxy.js; the person's token)."""
+
+    KEY, APP_PORT, DB_PORT, FIRST_PORT, MORE_PORT = "ssjp14", 18430, 55513, 18440, 18800
+    SECRETS = "~/.cache/ss-joplin-v1.4.10"
+    CANARY, CANARY_OK = "/folders", "'items' in d"
+    CLOCK_TOLERANCE = 2.0  # seconds: the app's clock is read through a container command
+    RELEASE = "v1.4.10"  # the half-way release; a smoke of the command-line route over v0.10.65 subclasses this
+    OPERATIONS = HERE.parent / "inputs" / "joplin" / "api_operations.v1.4.10.jsonl"  # the API agent's function rows
+    CLI_PATH = "/__cli/"  # scripts/joplin_functions.py's route of a command function
+
+    @classmethod
+    def bridge_commands(cls) -> list[str]:
+        """The commands the forwarder runs: those of the function rows of OPERATIONS, the commands the API agent's
+        functions call."""
+        found = []
+        for line in cls.OPERATIONS.read_text(encoding="utf-8").splitlines():
+            f = json.loads(line).get("function") if line.strip() else None
+            if f and f["path"].startswith(cls.CLI_PATH):
+                found.append(f["path"][len(cls.CLI_PATH):])
+        return sorted(found)
+
+    def __init__(self, release: str):
+        if release != self.RELEASE:
+            raise SystemExit(f"pools.py: the API condition uses Joplin's half-way release v1.4.10, not {release}")
+        sys.path.insert(0, str(APPS / "joplin"))
+        import joplin_env  # noqa: PLC0415 - apps/joplin/joplin_env.py: the release's own environment code
+        self.E = joplin_env
+        self.env = pool_release(joplin_env.release(release), {}, key=self.KEY, app_port=self.APP_PORT,
+                                pool_db_port=self.DB_PORT, pool_secrets=self.SECRETS)
+        self.prefix, self.base_schema, self.owner = "joplin", "public", joplin_env.OWNER
+
+    def instance(self, i: int) -> dict[str, Any]:
+        inst = super().instance(i)
+        inst["profile"] = f"{self.SECRETS}/profiles/{inst['name']}"
+        return inst
+
+    # ── the stack ──────────────────────────────────────────────────────────────────────────────────────────────
+    def stack_up(self) -> None:
+        """joplin_env's up under the pool's key: PostgreSQL 16 with the mirror of the blank profile as the database
+        `joplin` (the baseline a template is a snapshot of)."""
+        self.E.up(self.env)
+
+    def snapshot(self, name: str) -> None:
+        self.E.snapshot(self.env, name)
+
+    def stack_down(self) -> None:
+        self.sh(f"""
+for c in $(docker ps -a --format '{{{{.Names}}}}' | grep -E '^{self.KEY}-p[0-9]+$' || true); do
+  docker rm -f "$c" >/dev/null
+done
+""")
+        self.E.down(self.env)
+
+    def set_db_clock(self, now: dt.datetime | None) -> None:
+        """Nothing in the mirror's PostgreSQL stamps a time (every time is the app's, from the app's clock), so its
+        clock runs."""
+
+    # ── instances ──────────────────────────────────────────────────────────────────────────────────────────────
+    def _start(self, inst: dict[str, Any], now: dt.datetime | None = None) -> None:
+        """The instance's profile made again from its database (mirror.py push: a new profile folder) and the app
+        started over it, the clock standing at the instance's moment; it answers when the server does."""
+        self.sh(f"docker rm -f {inst['name']} >/dev/null 2>&1 || true")
+        self.E.push(self.env, inst["db"], inst["profile"])
+        token = self.token(inst["db"])
+        if not token and self.env.rest:  # the route would answer anyone
+            raise SystemExit(f"pools.py: {inst['db']} holds no Data API token (the settings row api.token)")
+        bridge = {"commands": self.bridge_commands(), "token": token}
+        self.sh(self.E.container_script(self.env, inst["name"], inst["profile"], inst["port"], inst["moment"],
+                                        limits="--memory 1g --pids-limit 256", dns=FAIL_CLOSED, bridge=bridge),
+                timeout=600)
+
+    def up(self, n: int, template: str, now: dt.datetime, first: int = 0) -> list[dict[str, Any]]:
+        self.check_size(n)
+        instances = []
+        for i in range(first, n):  # the copies one at a time (PostgreSQL copies a template for one at a time)
+            inst = self.instance(i)
+            inst["moment"] = self.E.moment_text(now)
+            self._make_db(inst, template)
+            instances.append(inst)
+
+        def start(inst: dict[str, Any]) -> None:
+            self._start(inst)
+            print(f"[pool] {inst['name']} serves {inst['db']} on {inst['base_url']}", flush=True)
+        with ThreadPoolExecutor(max_workers=8) as ex:  # a start waits for the app's index timer (joplin_env.INDEX_WAIT)
+            list(ex.map(start, instances))
+        return instances
+
+    def reset(self, inst: dict[str, Any], template: str, lock: Any) -> None:
+        self.sh(f"docker rm -f {inst['name']} >/dev/null 2>&1 || true")
+        with self.copy_lock_of(inst, lock):
+            self._make_db(inst, inst.get("template") or template)
+        self._start(inst)
+
+    def token(self, db: str) -> str:
+        """The Data API token of database `db`'s `settings` table (empty for a release with no credential)."""
+        return self.psql("SELECT value FROM settings WHERE \"key\" = 'api.token'", db=db)
+
+    def headers(self, db: str) -> dict[str, str]:
+        """The person's credential as the database `db` holds it: the Data API token of the `settings` table, which
+        the forwarder moves into the `token` query parameter."""
+        token = self.token(db)
+        if not token:
+            raise SystemExit(f"pools.py: {db} holds no Data API token (the settings row api.token)")
+        return {"Authorization": f"Token {token}", "Accept": "application/json"}
+
+    def _clock_problem(self, inst: dict[str, Any], now: dt.datetime) -> str | None:
+        """Whether the app's clock (node's Date.now() in the instance's container, under libfaketime) reads the runs'
+        moment: the only clock the app stamps from."""
+        got = self.E.ssh(f"docker exec {inst['name']} node -e 'console.log(Date.now() / 1000)'", ).strip()
+        try:
+            read = float(got.splitlines()[-1])
+        except (ValueError, IndexError):
+            return f"the app's clock reads {got!r}"
+        if abs(read - now.timestamp()) > self.CLOCK_TOLERANCE:
+            return f"the app's clock reads {read:.0f}, not the runs' moment {now.isoformat()} ({now.timestamp():.0f})"
+        return None
+
+    def _audit_once(self, inst: dict[str, Any], headers: dict[str, str]) -> str | None:
+        problem = self._canary(inst, headers)
+        if problem:
+            return problem
+        problem = self._bridge_problem(inst, headers)
+        if problem:
+            return problem
+        held = self.E.ssh(f"docker exec {inst['name']} sh -c 'ls -A /profile/resources | wc -l'").strip()
+        if held != "0":
+            return f"its resources folder holds {held} file(s) at a start"
+        return None
+
+    def _bridge_problem(self, inst: dict[str, Any], headers: dict[str, str]) -> str | None:
+        """The command-line route answers the person's token with the release's version (the headers on stdin, as the
+        canary read's) and refuses a request without it."""
+        code = ("import json,sys,urllib.request,urllib.error\n"
+                f"url = {inst['base_url'] + self.CLI_PATH + 'version'!r}\n"
+                "def post(h):\n"
+                "    req = urllib.request.Request(url, data=b'{}', method='POST', headers={'Content-Type': 'application/json', **h})\n"
+                "    try:\n        return urllib.request.urlopen(req, timeout=60).status\n"
+                "    except urllib.error.HTTPError as e:\n        return e.code\n"
+                "    except Exception as e:\n        return type(e).__name__\n"
+                "print(post(json.load(sys.stdin)), post({}))\n")
+        answer = self.E.ssh(["python3", "-c", code], stdin=json.dumps(headers)).strip()
+        want = "200 403" if headers.get("Authorization") else "200 200"  # a release with no credential takes any caller
+        return None if answer == want else f"the command-line route answered {answer!r} (with the token, without), not {want!r}"
+
+    def settle(self, inst: dict[str, Any]) -> None:
+        """The run's calls are done when they answer (the server starts none of the release's background services,
+        joplin_env.py §Time): the profile's SQLite rows are written into the instance's database, the run's end
+        state."""
+        try:
+            self.E.pull(self.env, inst["db"], inst["profile"])
+        except SystemExit as e:
+            raise RuntimeError(f"{inst['name']}'s rows could not be written to {inst['db']}: {e}") from None
+
+    def down(self, instances: list[dict[str, Any]], template: str | None = None) -> None:
+        copies = sorted({i['template'] for i in instances if i.get('template')})
+        for inst in instances:
+            self.E.ssh(f"docker rm -f {inst['name']} >/dev/null 2>&1 || true; rm -rf {inst['profile']}")
+            try:
+                self.psql(f"DROP DATABASE IF EXISTS {inst['db']} WITH (FORCE)")
+            except SystemExit:
+                pass
+        for name in copies:  # the template copies its instances copied (make_template_copy)
+            try:
+                self.psql(f"DROP DATABASE IF EXISTS {name} WITH (FORCE)")
+            except SystemExit:
+                pass
+        print(f"[pool] removed {len(instances)} instance(s)")
+
+
+POOLS = {"wger": WgerPool, "immich": ImmichPool, "listenbrainz": ListenBrainzPool, "joplin": JoplinPool}
 
 
 def pool_for(app: str, release: str) -> Any:
+    if app == "tasksorg":  # a phone app: its instances are emulators (pool_tasksorg.py)
+        import pool_tasksorg  # noqa: PLC0415
+        return pool_tasksorg.TasksorgPool(release)
+    if app == "zotero":  # a Firefox extension: its instances are containers over profile folders (pool_zotero.py)
+        import pool_zotero  # noqa: PLC0415
+        return pool_zotero.ZoteroPool(release)
     if app not in POOLS:
         raise SystemExit(f"pools.py: no pool for {app!r} (known: {', '.join(POOLS)})")
     return POOLS[app](release)

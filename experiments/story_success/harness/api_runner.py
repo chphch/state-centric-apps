@@ -21,8 +21,9 @@ seed whose run.json is not there yet, each in its own process:
   2. write the run's spec (the prompt with the request in it, the functions, the instance's address and the person's
      credential, the model) and run worker.py in the sandbox;
   3. settle the app (pools.py: its background jobs or queued writes done), capture the end state against the
-     template (capture.py), then give the instance back. A settle that times out is kept in harness.json
-     (settle_error) and the end state is captured as it is.
+     template (capture.py), with what the app keeps outside its database as tables of the port beside it
+     (pools.py extra_tables, end/extra.json), then give the instance back. A settle that times out is kept in
+     harness.json (settle_error) and the end state is captured as it is.
 The run's folder (<out>/<cid>/seed<n>/) keeps spec.json (the credential taken out), run.json, worker.log, end/ and
 harness.json (the steps' times, the instance, the code's commit, the prompt's and the functions' sha256).
 """
@@ -133,6 +134,8 @@ def run_unit(out: Path, request: dict[str, Any], seed: int, prompt_file: Path, f
         times["settle"] = round(time.time() - t3, 2)
         t4 = time.time()
         summary = capture.capture(pool.cluster(), inst["db"], pool.base_schema, hashes, run_dir / "end")
+        extra = pool.extra_tables(inst, now)  # what the app keeps outside its database (ListenBrainz: Redis)
+        capture.write_extra(run_dir / "end", extra)
         times["capture"] = round(time.time() - t4, 2)
     spec["api"]["headers"] = {k: ("(taken out after the run)" if k.lower() == "authorization" else v)
                               for k, v in headers.items()}
@@ -141,7 +144,7 @@ def run_unit(out: Path, request: dict[str, Any], seed: int, prompt_file: Path, f
                "worker_rc": rc, "times": times, "overhead_seconds": round(time.time() - t0 - times.get("agent", 0), 2),
                "commit": common.commit(), "prompt_sha256": common.sha256(prompt),
                "functions_sha256": common.sha256(json.dumps(functions["functions"], sort_keys=True)),
-               "changed_tables": summary["changed"], "settle_error": settle_error}
+               "changed_tables": summary["changed"], "extra_tables": sorted(extra), "settle_error": settle_error}
     (run_dir / "harness.json").write_text(json.dumps(harness, indent=1) + "\n")
     ran = json.loads((run_dir / "run.json").read_text()) if (run_dir / "run.json").exists() else None
     if ran is None:

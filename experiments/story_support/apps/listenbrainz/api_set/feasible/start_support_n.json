@@ -1,0 +1,1452 @@
+{
+ "app": "listenbrainz",
+ "stories": [
+  "v-2022-03-16.0#7/5",
+  "v-2022-03-16.0#9/1",
+  "v-2022-03-16.0#9/2",
+  "v-2022-03-16.0#9/3",
+  "v-2022-03-16.0#9/4",
+  "v-2022-03-16.0#9/5",
+  "v-2022-03-16.0#10/1",
+  "v-2022-03-16.0#10/2",
+  "v-2022-03-16.0#10/3",
+  "v-2022-03-16.0#10/4",
+  "v-2022-03-16.0#10/5",
+  "v-2022-03-16.0#19/1",
+  "v-2022-03-16.0#19/2",
+  "v-2022-03-16.0#19/3",
+  "v-2022-03-16.0#19/4",
+  "v-2022-03-16.0#19/5",
+  "v-2022-03-16.0#33/1",
+  "v-2022-03-16.0#33/2",
+  "v-2022-03-16.0#33/3",
+  "v-2022-03-16.0#33/4",
+  "v-2022-03-16.0#33/5",
+  "v-2022-03-16.0#34/1",
+  "v-2022-03-16.0#34/2",
+  "v-2022-03-16.0#34/3",
+  "v-2022-03-16.0#34/4",
+  "v-2022-03-16.0#34/5",
+  "v-2024-07-08.0#4/1",
+  "v-2024-07-08.0#4/2",
+  "v-2024-07-08.0#4/3",
+  "v-2024-07-08.0#4/4",
+  "v-2024-07-08.0#4/5",
+  "v-2024-07-08.0#6/1",
+  "v-2024-07-08.0#6/2",
+  "v-2024-07-08.0#6/3",
+  "v-2024-07-08.0#6/4",
+  "v-2024-07-08.0#6/5",
+  "v-2024-07-08.0#8/1",
+  "v-2024-07-08.0#8/2",
+  "v-2024-07-08.0#9/2",
+  "v-2024-07-08.0#10/1",
+  "v-2024-07-08.0#10/2",
+  "v-2024-07-08.0#10/4",
+  "v-2024-07-08.0#10/5",
+  "v-2024-07-08.0#11/1",
+  "v-2024-07-08.0#11/2",
+  "v-2024-07-08.0#11/3",
+  "v-2024-07-08.0#11/4",
+  "v-2024-07-08.0#11/5",
+  "v-2024-07-08.0#12/1",
+  "v-2024-07-08.0#12/2",
+  "v-2024-07-08.0#12/3",
+  "v-2024-07-08.0#12/4",
+  "v-2024-07-08.0#12/5",
+  "v-2024-07-08.0#19/1",
+  "v-2024-07-08.0#19/2",
+  "v-2024-07-08.0#19/3",
+  "v-2024-07-08.0#19/4",
+  "v-2024-07-08.0#19/5",
+  "v-2024-07-08.0#20/1",
+  "v-2024-07-08.0#20/2",
+  "v-2024-07-08.0#20/3",
+  "v-2024-07-08.0#20/4",
+  "v-2024-07-08.0#20/5",
+  "v-2024-07-08.0#22/3",
+  "v-2024-07-08.0#22/4",
+  "v-2024-07-08.0#22/5",
+  "v-2024-07-08.0#23/1",
+  "v-2024-07-08.0#23/2",
+  "v-2024-07-08.0#23/3",
+  "v-2024-07-08.0#23/4",
+  "v-2024-07-08.0#23/5",
+  "v-2024-07-08.0#36/1",
+  "v-2024-07-08.0#36/2",
+  "v-2024-07-08.0#36/3",
+  "v-2024-07-08.0#36/4",
+  "v-2024-07-08.0#36/5",
+  "v-2024-07-08.0#38/5",
+  "v-2024-07-08.0#40/1",
+  "v-2024-07-08.0#40/2",
+  "v-2024-07-08.0#40/3",
+  "v-2024-07-08.0#40/4",
+  "v-2024-07-08.0#40/5",
+  "v-2026-10-28.0#1/1",
+  "v-2026-10-28.0#1/2",
+  "v-2026-10-28.0#1/3",
+  "v-2026-10-28.0#1/4",
+  "v-2026-10-28.0#1/5",
+  "v-2026-10-28.0#4/3",
+  "v-2026-10-28.0#4/4",
+  "v-2026-10-28.0#21/2",
+  "v-2026-10-28.0#21/5"
+ ],
+ "releases": [
+  {
+   "tag": "v-2017-07-27",
+   "date": "2017-07-28",
+   "operations": 36,
+   "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b"
+  }
+ ],
+ "support": {
+  "v-2017-07-27": {
+   "v-2022-03-16.0#7/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No stored state holds album cover art or cover colors. There is no table of albums and no color data or color-similarity lookup, so albums cannot be found by nearness to a chosen shade.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#9/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No catalog of tracks or recordings with a length is stored. listenbrainz.listen keeps only what a submitter sent for their own listens, and a duration appears in additional_info only if the submitter happened to send it. That is not the track's length from the catalog.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#9/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No track catalog with performing artists is stored. listenbrainz.listen.artist_name is only the free text a submitter sent for listens that exist. It is not the track's artist credit, and it does not exist for tracks nobody listened to.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#9/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No track tags exist in the stored state. listenbrainz.listen.tags are only tags a submitter attached to their own listens, not the tags on a track.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#9/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No track-to-album catalog is stored. listenbrainz.listen.release_name is only the submitted release name of existing listens. There is no record of which albums a track appears on.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#9/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No track metadata catalog (length, artists, tags, album) exists to look up, whether for one track or many. Only submitted listens are stored.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#10/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No artist table and no artist country are stored. Listens hold only artist names, msids and MusicBrainz ids.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#10/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Listens can be read through apis.sql.execute, but no stored value gives an artist's country, so the country of each listened artist cannot be found.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#10/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No artist-credit data is stored. There is nothing that lists the artist credits an artist appears under.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#10/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No artist-credit or alias data is stored. The credited names an artist has released under cannot be read, and artist_mbids in listens come only from submissions or MessyBrainz for existing listens.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#10/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No stored value holds an artist's country or the artist credits an artist appears under. listenbrainz.listen has only the submitted artist_name, artist_msid and artist_mbids of each listen, and no table holds MusicBrainz artist metadata.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#19/1": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT artist_msid, artist_name, artist_mbids, COUNT(*) AS listens FROM listenbrainz.listen WHERE listened_at >= <start> AND listened_at < <end> GROUP BY artist_msid, artist_name, artist_mbids ORDER BY listens DESC LIMIT <n>. <start> and <end> are the period the user chooses, converted to epoch seconds. <n> is how many artists the user wants, or a default such as 25. The table holds the listens of all users, and anyone may read them.",
+      "takes": "The ranked rows. Each gives the artist's name, its MessyBrainz id, any MusicBrainz ids and the listen count in the period. The assistant may merge rows that share an artist_mbids value, then presents the most-listened artists."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads listenbrainz.listen across all users (anyone may read every user's listens), filtered by listened_at to the chosen period, and counts listens per artist_name (and artist_msid or artist_mbids) to rank the most-listened artists."
+     }
+    ]
+   },
+   "v-2022-03-16.0#19/2": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT release_msid, release_name, artist_name, release_mbid, COUNT(*) AS listens FROM listenbrainz.listen WHERE release_msid IS NOT NULL GROUP BY release_msid, release_name, artist_name, release_mbid ORDER BY listens DESC LIMIT <n>. <n> is a count the user gives, or a default. If the user names a period, add AND listened_at >= <start> AND listened_at < <end>, with the period converted to epoch seconds.",
+      "takes": "The ranked albums across all users. Each row gives the release name, its artist, its ids and the listen count. The assistant presents them as the most-listened albums."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads listenbrainz.listen across all users and counts listens per release_name or release_msid (with artist_name), skipping NULL releases, to rank the most-listened albums."
+     }
+    ]
+   },
+   "v-2022-03-16.0#19/3": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT recording_msid, track_name, artist_name, recording_mbid, COUNT(*) AS listens FROM listenbrainz.listen WHERE listened_at >= <start> AND listened_at < <end> GROUP BY recording_msid, track_name, artist_name, recording_mbid ORDER BY listens DESC LIMIT <n>. <start> and <end> are the user's chosen period in epoch seconds. <n> is a count the user gives, or a default.",
+      "takes": "The ranked tracks across all users in the period. Each row gives the track name, its artist, its ids and the listen count. The assistant presents them as the most-listened tracks."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads listenbrainz.listen across all users, filtered by listened_at to the chosen period, and counts listens per recording_msid, track_name and artist_name to rank the most-listened tracks."
+     }
+    ]
+   },
+   "v-2022-03-16.0#19/4": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT listened_at FROM listenbrainz.listen WHERE listened_at >= <start> AND listened_at < <end>. <start> and <end> are the user's period in epoch seconds. Alternatively, the same filter with a GROUP BY on listened_at bucketed into days, weeks or months, as the user chooses, and COUNT(*) per bucket.",
+      "takes": "The listen times, or the per-bucket counts, for all users in the period. When it reads raw times, the assistant buckets them in code by day, week or month and counts the listens in each. It presents the result as overall listening activity over time."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads listened_at of every row of listenbrainz.listen across all users within the given period and counts listens per time bucket (day, week or month) to show overall listening activity over time."
+     }
+    ]
+   },
+   "v-2022-03-16.0#19/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No stored value gives an artist's country, so listens cannot be placed on a world map by where their artists come from.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#33/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No stored value holds a recording's length. Only per-listen submitted track_name and release_name exist; there is no recording record with its canonical name, length and release.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#33/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No stored value holds tags attached to a recording. listenbrainz.listen.tags are the tags a submitter sent with one listen, not the recording's own tags.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#33/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No stored value maps an outdated or merged recording identifier to its current canonical recording. There is no redirect or merge data, and no recording details to return.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#33/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no recording record. The app stores no recording length, credited artists, canonical release or tags for a recording identifier, only what each listen's submitter sent.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#33/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state has no recording catalog: no recording details, no canonical or merged-identifier resolution, no artist credits. Listens hold only the artist_name and artist_mbids that a user submitted, not every credited artist of a recording.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#34/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no recording catalog or recording search. Only users' submitted listens are stored, so the tools cannot find recordings in general by track-name words.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#34/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no recording catalog or search, so the tools cannot return an artist's recordings. Only the tracks users happened to submit as listens are stored.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#34/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no recording catalog or search by album or release name. Only submitted listens are stored.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#34/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no recording search whose results could show a release and artist. The state has no recording catalog.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#34/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no free-text recording search over a recording catalog. The state holds only users' listens.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#4/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state has no cover art, no album picks and no grid image, and no tool generates a cover-art grid.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#4/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No custom grid feature exists, so there is no grid image size to choose or store.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#4/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No custom grid feature exists, so there is no grid layout to choose or store.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#4/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No custom grid feature exists, so there is no grid background to choose or store.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#4/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state has no cover-art grid: it stores no grid, no chosen albums for one, no captions and no cover art, and no tool or library function makes a grid image.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#6/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state has no catalogue of releases and no release dates. Listens hold only release names and ids for tracks a user heard, so albums released before a chosen date cannot be found.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#6/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state has no release catalogue and no release dates, so upcoming albums after a chosen date cannot be found.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#6/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no new-releases list and no release date to sort by. Listens' listened_at is when the user heard a track, not when an album came out.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#6/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no new-releases list to sort by artist. The state holds no releases apart from the user's own listens.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#6/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no new-releases list to sort by title. The state holds no releases apart from the user's own listens.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#8/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state has no site-wide new-releases data and no feed, so there is nothing to subscribe to.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#8/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state has no recent-releases data across the site and no feed of it.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#9/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The app has no radio playlists, no prompt-based generation and no playlist storage. Listens' tags exist only for the user's own listens, and no tool generates a playlist from them.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#10/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state has no artist-similarity data and no track popularity data, so tracks by artists similar to a chosen artist cannot be found.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#10/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state has no similar-artist data and no way to get tracks from similar artists, so there is nothing whose count could be limited. listenbrainz.listen holds only users' own listens.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#10/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state has no similar-artist data and no track popularity values, so tracks cannot be filtered to the more popular ones.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#10/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state has no similar-artist data and no track popularity values, so tracks cannot be filtered to the less popular ones.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#11/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no catalog of tracks by tag. The only tags are the free-text additional_info tags that submitters put on their own listens in listenbrainz.listen. Those are not track tags that a style search could use.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#11/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no catalog of tracks by tag. Only submitter-given tags on individual listens exist, so tracks carrying any of several tags cannot be looked up.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#11/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no catalog of tracks by tag. Only submitter-given tags on individual listens exist, so tracks carrying all of several tags cannot be looked up.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#11/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no tag-based track catalog and no popularity value for any track, so results cannot be limited to the more popular ones.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#11/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no tag-based track catalog and no popularity value for any track, so results cannot be limited to the less popular ones.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#12/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No artist details are stored. Listens carry only the submitted artist_name, artist_msid and artist_mbids, and no tool looks up MusicBrainz artist metadata, tags or releases.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#12/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No album details are stored. Listens carry only the submitted release_name, release_msid and release_mbid, and no tool looks up release metadata.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#12/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state holds no recording entity or MusicBrainz metadata to look up. Listens keep only the names and ids each submitter sent (track_name, recording_mbid, recording_msid), not the recording's own details.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#12/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No stored tags describe artists, albums or recordings. listenbrainz.listen.tags holds only the tags a submitter attached to one listen, not the music's own genre or mood tags.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#12/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No stored MusicBrainz relationships link a recording to the releases it appears on or to all its performing artists. Listens carry only the single release and artist names and ids given with each submission.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#19/1": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT DISTINCT artist_msid, artist_name, artist_mbids FROM listenbrainz.listen WHERE lower(artist_name) = lower(<artist>). <artist> is the artist name the user gives.",
+      "takes": "The artist_msid and artist_mbids values that identify the artist. If several different artists share the name, the assistant asks the user which one is meant."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT recording_msid, track_name, recording_mbid, COUNT(*) AS listens FROM listenbrainz.listen WHERE artist_msid IN (<msids>) GROUP BY recording_msid, track_name, recording_mbid ORDER BY listens DESC LIMIT <n>. <msids> come from the previous call. <n> is a count the user gives, or a default.",
+      "takes": "The artist's tracks ranked by listen count across all users. The assistant may merge rows that share a recording_mbid, then presents them as the songs to start with."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads listenbrainz.listen for all users (public) for the artist, filtering on artist_name, artist_msid or artist_mbids. Groups by recording_msid or recording_mbid with track_name, counts the listens per track and orders by that count to give the artist's most listened tracks."
+     }
+    ]
+   },
+   "v-2024-07-08.0#19/2": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT DISTINCT artist_msid, artist_name, artist_mbids FROM listenbrainz.listen WHERE lower(artist_name) = lower(<artist>). <artist> is the artist name the user gives.",
+      "takes": "The artist's artist_msid values. The assistant asks the user to choose if the name is ambiguous."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT release_msid, release_name, release_mbid, COUNT(*) AS listens FROM listenbrainz.listen WHERE artist_msid IN (<msids>) AND release_msid IS NOT NULL GROUP BY release_msid, release_name, release_mbid ORDER BY listens DESC LIMIT <n>. <msids> come from the previous call.",
+      "takes": "The artist's albums ranked by listen count across all users. The assistant presents them so the user can choose which album to try first."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads listenbrainz.listen for the artist across all users. Groups by release_msid or release_mbid with release_name, counts the listens per release and orders by that count to give the most listened albums."
+     }
+    ]
+   },
+   "v-2024-07-08.0#19/3": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT DISTINCT artist_msid, artist_name, artist_mbids FROM listenbrainz.listen WHERE lower(artist_name) = lower(<artist>). <artist> is the name the user gives.",
+      "takes": "The artist's artist_msid values."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT recording_msid, track_name, COUNT(*) AS listens, COUNT(DISTINCT user_name) AS listeners FROM listenbrainz.listen WHERE artist_msid IN (<msids>) GROUP BY recording_msid, track_name ORDER BY listens DESC LIMIT <n>. <msids> come from the first call.",
+      "takes": "For each top track, the listen count and the number of distinct listeners."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT release_msid, release_name, COUNT(*) AS listens, COUNT(DISTINCT user_name) AS listeners FROM listenbrainz.listen WHERE artist_msid IN (<msids>) AND release_msid IS NOT NULL GROUP BY release_msid, release_name ORDER BY listens DESC LIMIT <n>. <msids> come from the first call.",
+      "takes": "For each top album, the listen count and the number of distinct listeners. The assistant compares listeners with listens to tell widely loved items from ones a few fans replay."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads listenbrainz.listen for the artist. Counts distinct user_name per recording_msid and per release_msid to give listener counts for the top tracks and albums."
+     }
+    ]
+   },
+   "v-2024-07-08.0#19/4": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT DISTINCT artist_msid, artist_name, artist_mbids FROM listenbrainz.listen WHERE lower(artist_name) = lower(<artist>). <artist> is the name the user gives.",
+      "takes": "The artist's artist_msid values."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT recording_msid, track_name, COUNT(*) AS listens, SUM(CASE WHEN user_name = <me> THEN 1 ELSE 0 END) AS my_listens FROM listenbrainz.listen WHERE artist_msid IN (<msids>) GROUP BY recording_msid, track_name ORDER BY listens DESC LIMIT <n>. <msids> come from the first call. <me> is the user's own MusicBrainz user name, which the user gives, matched in exact case as listen.user_name stores it.",
+      "takes": "For each top track, the total listen count across all users and the user's own count."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: the same query grouped by release_msid, release_name instead, with AND release_msid IS NOT NULL added.",
+      "takes": "For each top album, the total listen count and the user's own count. The assistant presents both side by side so the user can compare."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads listenbrainz.listen for the artist. Counts all listens per track (recording_msid) and per album (release_msid) across users. Also counts the signed-in user's own listens (user_name = their musicbrainz_id) for comparison."
+     }
+    ]
+   },
+   "v-2024-07-08.0#19/5": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT DISTINCT artist_msid, artist_name, artist_mbids FROM listenbrainz.listen WHERE lower(artist_name) = lower(<artist>). <artist> is the name the user gives.",
+      "takes": "The artist's artist_msid values."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT recording_msid, recording_mbid, track_name, COUNT(*) AS listens, COUNT(DISTINCT user_name) AS listeners FROM listenbrainz.listen WHERE artist_msid IN (<msids>) GROUP BY recording_msid, recording_mbid, track_name ORDER BY listens DESC LIMIT <n>. <msids> come from the first call. <n> is the playlist length the user wants.",
+      "takes": "The artist's most popular tracks with their listen and listener counts. The assistant gives them as the greatest-hits candidates."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads listenbrainz.listen for the artist. Ranks its tracks (recording_msid or recording_mbid, track_name) by listen count and distinct listener count to pick the most popular songs."
+     }
+    ]
+   },
+   "v-2024-07-08.0#20/1": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT artist_name, artist_msid, COUNT(*) AS listens, COUNT(DISTINCT user_name) AS listeners FROM listenbrainz.listen WHERE lower(artist_name) IN (<lowercased names>) GROUP BY artist_name, artist_msid. <lowercased names> is the list of artists the user gives. If the user gives MusicBrainz ids instead, filter on artist_mbids containing each id, since the ids are stored joined with ','.",
+      "takes": "In one call, the total listen count and listener count for each artist across all users. The assistant sums rows of the same artist in code where its name or msid differs, then compares the artists."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads listenbrainz.listen across all users in one query. Filters on a list of artist_msid, artist_mbids or artist_name values and groups by artist to give the total listen count (COUNT) and listener count (COUNT DISTINCT user_name) for each."
+     }
+    ]
+   },
+   "v-2024-07-08.0#20/2": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "A SELECT on listenbrainz.listen that finds each playlist song's ids. The songs come from the user: track_name and artist_name pairs, or recording_mbid values. Example: SELECT DISTINCT track_name, artist_name, recording_msid, recording_mbid FROM listenbrainz.listen WHERE (track_name, artist_name) IN (<the user's pairs>) OR recording_mbid IN (<the user's mbids>).",
+      "takes": "The recording_msid (and recording_mbid where present) of each playlist song, mapped to the user's song."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT recording_msid, COUNT(*) AS listen_count, COUNT(DISTINCT user_name) AS listener_count FROM listenbrainz.listen WHERE recording_msid IN (<the msids from the previous call>) GROUP BY recording_msid. Songs known only by recording_mbid can also be grouped on recording_mbid.",
+      "takes": "The listen count and distinct listener count of each song. The assistant adds up the msids that belong to the same song and reports every playlist track, giving 0 for tracks that have no rows. Low counts mark the hidden gems."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads listenbrainz.listen across all users in one query. Filters on the playlist's recording_mbid, recording_msid or track and artist names and groups per song to give the listen count and distinct listener count for each."
+     }
+    ]
+   },
+   "v-2024-07-08.0#20/3": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT release_mbid, release_name, COUNT(*) AS listen_count, COUNT(DISTINCT user_name) AS listener_count FROM listenbrainz.listen WHERE release_mbid IN (<the edition release MBIDs the user gives>) GROUP BY release_mbid, release_name. Editions known only by name can be matched on release_name with artist_name and grouped by release_msid instead.",
+      "takes": "The listen count and listener count of each edition. Editions with no rows get 0."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "SELECT on listenbrainz.listen filtered to the given release_mbid (or release_msid) values, grouped by release, with COUNT(*) as the listen count and COUNT(DISTINCT user_name) as the listener count. Every user's listens are publicly readable."
+     }
+    ]
+   },
+   "v-2024-07-08.0#20/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Grouping editions into one album needs the release group, and release_group_mbid is dropped and never stored on listens. Only per-release ids and release_name are kept, so listens cannot be counted per album regardless of edition.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#20/5": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "One SELECT on listenbrainz.listen over the ids the developer's request gives. Recordings: GROUP BY recording_mbid (or recording_msid) WHERE it is IN (<ids>). Releases or albums: GROUP BY release_mbid WHERE it is IN (<ids>). Artists: GROUP BY artist_msid WHERE it is IN (<ids>), or match artist MBIDs inside the comma-joined artist_mbids, e.g. WHERE <mbid> = ANY(string_to_array(artist_mbids, ',')). Each group selects COUNT(*) and COUNT(DISTINCT user_name). The three entity kinds can be combined with UNION ALL into one statement.",
+      "takes": "The listen count and distinct listener count of each requested artist, recording and release, for the app to display."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "One SELECT on listenbrainz.listen, grouped by artist (artist_msid or artist_mbids), recording (recording_mbid or recording_msid) or release (release_mbid), counting listens and COUNT(DISTINCT user_name) listeners for the requested ids."
+     }
+    ]
+   },
+   "v-2024-07-08.0#22/3": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT user_name, COUNT(*) AS plays FROM listenbrainz.listen WHERE <the artist or album the user names: artist_msid / an MBID in artist_mbids / artist_name, or release_mbid / release_name> GROUP BY user_name ORDER BY plays DESC LIMIT <n>.",
+      "takes": "The top listeners and each one's play count."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT COUNT(*) FROM listenbrainz.listen WHERE user_name = <the user's own MusicBrainz name, which the user gives> AND <the same artist or album filter>.",
+      "takes": "The user's own play count, which the assistant sets beside the top listeners' counts and their rank."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "SELECT user_name, COUNT(*) from listenbrainz.listen where the artist id or release id matches, grouped by user_name and ordered by count descending, to get each top listener's play count. The user's own count comes from the same rows."
+     }
+    ]
+   },
+   "v-2024-07-08.0#22/4": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT user_name, COUNT(*) AS plays FROM listenbrainz.listen WHERE <the artist or album filter from the story's chosen entity> AND listened_at >= <the start of the chosen range in epoch seconds, e.g. now - 7*86400 for this week> GROUP BY user_name ORDER BY plays DESC. The listened_at condition is left out for all time.",
+      "takes": "The top listeners for the chosen range. The assistant runs the query again for another range to compare current fans with long-time fans."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "The same top-listener query on listenbrainz.listen, with an added filter on listened_at (epoch seconds) for the chosen range, such as the last 7 days, or no filter for all time."
+     }
+    ]
+   },
+   "v-2024-07-08.0#22/5": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT user_name, COUNT(*) AS plays FROM listenbrainz.listen WHERE <the artist or label's music, given by the user: artist_msid, an artist MBID in artist_mbids, artist_name, or the release_mbid values of their releases> GROUP BY user_name ORDER BY plays DESC LIMIT <n>.",
+      "takes": "The biggest listeners of the music and their play counts."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "SELECT user_name, COUNT(*) from listenbrainz.listen where artist_msid or artist_mbids matches the artist (or release_mbid matches their releases), grouped by user and ordered descending, to find the biggest listeners."
+     }
+    ]
+   },
+   "v-2024-07-08.0#23/1": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT release_msid, release_name, artist_name, COUNT(*) AS plays FROM listenbrainz.listen WHERE release_name IS NOT NULL GROUP BY release_msid, release_name, artist_name ORDER BY plays DESC LIMIT <n>. Grouping on release_mbid also works where it is present.",
+      "takes": "The most played albums (releases) across all users, with their play counts."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "SELECT release_mbid or release_msid, release_name, artist_name, COUNT(*) from listenbrainz.listen across all users, grouped by release and ordered by count descending."
+     }
+    ]
+   },
+   "v-2024-07-08.0#23/2": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "The same grouped top-releases SELECT on listenbrainz.listen, with AND listened_at >= <now minus 7 or 30 days, in epoch seconds, for the period the user picks>.",
+      "takes": "The site's top albums for the recent period."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "The site-wide top-releases query on listenbrainz.listen, restricted to listened_at within the last week or month."
+     }
+    ]
+   },
+   "v-2024-07-08.0#23/3": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "The grouped top-releases SELECT on listenbrainz.listen. For all time it has no time filter. For a past year it adds listened_at >= <the epoch seconds of 1 Jan of the year the user gives> AND listened_at < <the epoch seconds of 1 Jan of the next year>.",
+      "takes": "The site's top albums for all time or for that year."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "The site-wide top-releases query on listenbrainz.listen, with no time filter for all time, or with listened_at limited to the bounds of the chosen past year."
+     }
+    ]
+   },
+   "v-2024-07-08.0#23/4": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "The program sends the grouped top-releases SELECT on listenbrainz.listen: GROUP BY release_msid or release_mbid, release_name, artist_name, ORDER BY COUNT(*) DESC. It adds a listened_at filter for the time range the program is given, in epoch seconds, or no filter for all time.",
+      "takes": "The rows (release, artist, play count) for the program to show in the developer's app."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "The program runs the grouped top-releases SELECT on listenbrainz.listen with a listened_at filter for the chosen time range, and returns the rows."
+     }
+    ]
+   },
+   "v-2024-07-08.0#23/5": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "A SELECT on listenbrainz.listen across every user's rows, which are public by listen Access. The WHERE clause keeps listened_at between the start and end of the time range the user gives, in epoch seconds. It also requires release_name IS NOT NULL. It groups by release_mbid, release_name and artist_name, computes COUNT(*) AS listen_count and COUNT(DISTINCT user_name) AS listeners, and orders by listen_count DESC with a LIMIT the user chooses or a default such as 50.",
+      "takes": "Each album's release_name, release_mbid when stored, artist_name, its listen count and the number of distinct listeners in the range, already ranked most-listened first. The assistant can merge in code any rows with the same release_mbid whose names differ slightly. It reports the ranked albums with their counts."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "reads every user's listens in listenbrainz.listen (public) within a listened_at range, grouped by release_mbid/release_name, and counts the listens per album, ordered by count to give the most listened albums and how much"
+     }
+    ]
+   },
+   "v-2024-07-08.0#36/1": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "A SELECT of recording_mbid, recording_msid, track_name, artist_name and tags from listenbrainz.listen. The WHERE clause is (recording_mbid IN (<the list of recording MBIDs the user gives>) OR recording_msid IN (<recording MSIDs the user gives, if any>)) AND tags IS NOT NULL. All users' listens are read, since they are public.",
+      "takes": "Every stored listen of those recordings that carries tags. In code the assistant splits each tags value on ',' and collects the set of distinct tags per recording, keyed by recording_mbid or recording_msid. Recordings with no returned rows have no tags in the app."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "reads the tags column of listenbrainz.listen for many recordings at once (WHERE recording_mbid or recording_msid IN the chosen list); the code splits each tags value on ',' and collects the tags per recording"
+     }
+    ]
+   },
+   "v-2024-07-08.0#36/2": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "A SELECT of recording_mbid, recording_msid and tags from listenbrainz.listen. The WHERE clause is (recording_mbid IN (<recording MBIDs the user's generator asks about>) OR recording_msid IN (<their MSIDs, if given>)) AND tags IS NOT NULL. It reads across all users.",
+      "takes": "The tagged listens of each recording. In code the assistant splits tags on ',' and counts, per recording, how many listens carry each tag and how many distinct user_name values applied it (add user_name to the SELECT for the second count). The counts separate widely agreed tags from one-off ones."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "reads listenbrainz.listen rows (recording_mbid/recording_msid, tags) for the recordings; the code splits tags on ',' and counts, per recording, how many listens carry each tag"
+     }
+    ]
+   },
+   "v-2024-07-08.0#36/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No stored value says how strongly a tag applies to a recording. listenbrainz.listen.tags holds only the tag names submitted with each listen, and there is no score or weight.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#36/4": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "One SELECT of recording_mbid, recording_msid, track_name, artist_name and tags from listenbrainz.listen. The WHERE clause is (recording_mbid IN (<the whole batch of recording MBIDs from the user's library>) OR recording_msid IN (<MSIDs, if given>)) AND tags IS NOT NULL.",
+      "takes": "The tags for the whole batch in one result. In code the assistant splits each tags value on ',' and groups the distinct tags by recording, ordered by how often each occurs. The user gets these as genre labels per song."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "reads the tags of listenbrainz.listen rows for the whole batch of recordings in one query; the code splits them on ',' per recording to use as genre labels"
+     }
+    ]
+   },
+   "v-2024-07-08.0#36/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state schema stores no playlists. No table holds a playlist or the recordings in it, so the assistant cannot read which songs belong to the playlist. Only listens carry tags (listenbrainz.listen.tags, the submitter's own tags on each listen). The schema also stores no per-recording tag data with counts or strengths, so the tags of the playlist's songs cannot be gathered together.",
+    "check": "",
+    "rejudged": true,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#38/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No similar artists or similar tracks, and no similarity score, are stored anywhere in the state schema.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#40/1": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "A SELECT of tags from listenbrainz.listen across all users. The WHERE clause is tags IS NOT NULL AND <the genre tag the user enters> = ANY(string_to_array(tags, ',')).",
+      "takes": "The tag lists of every listen tagged with the entered genre. In code the assistant splits each on ',', drops the entered tag, and counts every other tag. It ranks them by count to show the related genres most often used alongside it."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "reads the tags column of listenbrainz.listen rows whose tags contain the entered tag; the code splits on ',' and ranks the other tags by how often they co-occur"
+     }
+    ]
+   },
+   "v-2024-07-08.0#40/2": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "A SELECT of tags from listenbrainz.listen across all users. The WHERE clause is tags IS NOT NULL AND <the tag the user enters> = ANY(string_to_array(tags, ',')).",
+      "takes": "The co-occurring tag lists. In code the assistant splits them on ',', excludes the entered tag, and counts how many listens each other tag appears in alongside it. The total number of returned rows lets it show each count as a share, so strong and rare connections stand apart."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "reads the tags of listenbrainz.listen rows that carry the entered tag; the code counts how many times each other tag appears alongside it"
+     }
+    ]
+   },
+   "v-2024-07-08.0#40/3": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "A SELECT of user_name and tags from listenbrainz.listen across all users, which are public. The WHERE clause is tags IS NOT NULL AND <the tag the user uses> = ANY(string_to_array(tags, ',')). Optionally it adds AND user_name <> <the user's own musicbrainz_id> to see only others.",
+      "takes": "Other users' tag lists that include the user's tag. In code the assistant splits them on ',', removes the user's tag, and counts each other tag by listens and by distinct users. It shows the tags the community most usually pairs with it."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "reads the tags of all users' listens (public) that include the user's tag; the code counts the tags others most often pair with it"
+     }
+    ]
+   },
+   "v-2024-07-08.0#40/4": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "A SELECT of tags from listenbrainz.listen across all users. The WHERE clause is tags IS NOT NULL AND <the mood tag the user enters> = ANY(string_to_array(tags, ',')).",
+      "takes": "The tag lists of listens carrying the mood tag. In code the assistant splits each on ',', drops the mood tag, and counts the remaining tags. It ranks them to show the moods and styles that go with it and how often each co-occurs."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads the tags column of listenbrainz.listen for listens whose comma-joined tags include the entered mood tag. The assistant splits them on ',' and counts each other tag that appears alongside it, giving how often each one co-occurs."
+     }
+    ]
+   },
+   "v-2024-07-08.0#40/5": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "A SELECT of tags from listenbrainz.listen across all users. The WHERE clause is tags IS NOT NULL AND <the niche scene's tag the user enters> = ANY(string_to_array(tags, ',')).",
+      "takes": "The tag lists of listens tagged with the niche tag. In code the assistant splits them on ',', removes the niche tag, and counts each other tag used together with it. It ranks them by frequency to reveal neighbouring scenes and broader styles."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads the tags column of listenbrainz.listen for listens tagged with the niche's tag. The assistant splits the comma-joined lists and counts each other tag used together with it, with its frequency."
+     }
+    ]
+   },
+   "v-2026-10-28.0#1/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state has no cover art and no tool that makes an image. Listens give release names and mbids, but nothing gives album covers or produces a grid image of them.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2026-10-28.0#1/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool makes a cover-art grid image, and no cover art is stored, so the number of covers and their layout cannot be chosen for any image.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2026-10-28.0#1/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No cover-art grid image can be made, so its size and image quality cannot be chosen. There is neither an image-making tool nor cover art in the state.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2026-10-28.0#1/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No cover-art grid image can be made, so captions cannot be added to its album covers. No tool renders the grid and no cover art is stored.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2026-10-28.0#1/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state has no cover art, so it cannot tell which albums lack a cover. No tool makes the grid in which such albums would be left out or kept.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2026-10-28.0#4/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No donor or donation data exists in the state, so donation amounts cannot be read.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2026-10-28.0#4/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No donor or donation data exists in the state, so donation dates cannot be read.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2026-10-28.0#21/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state holds no recording-similarity data (MLHD or any other), so similar recordings for a given recording cannot be read.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2026-10-28.0#21/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state schema stores no MLHD similarity data and no links between recordings. Its tables are user, listen, playing_now, api_compat_token, api_compat_session, alpha_import_queue and alpha_import_status. None of them holds recording-to-recording similarity, and no library function computes it. So the recordings that the MLHD dataset links to a given recording cannot be read with apis.sql.execute or any named library function.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   }
+  }
+ },
+ "state_only": {
+  "rejudged": [],
+  "control_differs_from_first": [],
+  "design_effect": [],
+  "changed": []
+ },
+ "rechecked": {
+  "v-2017-07-27": {
+   "was": 29,
+   "now": 29
+  }
+ }
+}

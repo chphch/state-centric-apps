@@ -28,6 +28,7 @@ NO_METHOD = {"state documentation": "remove the explanation of this item or make
              "state-code link": "change which table or which change the code follows, or the column its result is "
                                 "written to",
              "state schema": "take out a column, or turn round who fills it"}
+SCHEMA_OPS = ("remove column", "turn round who fills it")  # the state schema bug's two changes (README step 3)
 JSON_TYPES = ("translated sql",)  # the part is a JSON object, the others are text
 ENTRY_KEYS = ("read", "write", "trigger", "constraint")
 
@@ -160,15 +161,20 @@ def rules_naming(rules: dict[str, Any], table: str, column: str) -> list[str]:
     return sorted(out)
 
 
-def schema_bug(version: Version, spot: dict[str, Any], app: str, seed: int, name: str, attempt: int = 0
-               ) -> tuple[Version, dict[str, Any]]:
+def schema_bug(version: Version, spot: dict[str, Any], app: str, seed: int, name: str, attempt: int = 0,
+               only: str | None = None) -> tuple[Version, dict[str, Any]]:
     """Take the column out, or turn round who fills it (set by user <-> app). The row-turn needs a column with exactly
     one of the two; a column set by both has its user part taken out. Each try draws again (a try that made no bug
-    a request sees goes on to the other change)."""
+    a request sees goes on to the other change); `only` (one of SCHEMA_OPS) makes every try that change."""
     table, column = spot["id"].split(".", 1)
     start, stop, cells = _column_row(version.schema, table, column)
+    before = " | ".join(cells)
     set_by = {x.strip() for x in cells[2].split(",")}
     ops = ["remove column"] + (["turn round who fills it"] if set_by & {"user", "app"} else [])
+    if only is not None:
+        if only not in ops:
+            raise InjectError(f"{spot['id']}: no change {only!r} for this column")
+        ops = [only]
     op = common.seeded(app, spot["id"], seed, "schema op", attempt).choice(ops)
     if op == "remove column":
         text = version.schema[:start].rstrip("\n") + version.schema[stop:]
@@ -182,7 +188,7 @@ def schema_bug(version: Version, spot: dict[str, Any], app: str, seed: int, name
         what = f"{table}.{column} is set by {' and '.join(sorted(new))} instead of {' and '.join(sorted(set_by))}"
     v = version.copy(name)
     v.schema = text
-    return v, {"method": op, "what": what, "before": " | ".join(cells)}
+    return v, {"method": op, "what": what, "before": before}
 
 
 # ── the calls ───────────────────────────────────────────────────────────────────────────────────────────────────
@@ -231,12 +237,12 @@ def _built(fn: Any, v: Version) -> Any:
 
 
 def make_bug(llm: common.Llm, backend: Backend, clean: Version, spot: dict[str, Any], *, app: str, seed: int,
-             attempt: int, name: str, log: Any = None) -> dict[str, Any]:
+             attempt: int, name: str, log: Any = None, schema_op: str | None = None) -> dict[str, Any]:
     """One try at a bug of the spot's type: the buggy version and its record (method, what, the check). Raises
     InjectError when this try fails; the pipeline calls it again with the next attempt."""
     t = spot["type"]
     if t == "state schema":
-        v, rec = schema_bug(clean, spot, app, seed, name, attempt)
+        v, rec = schema_bug(clean, spot, app, seed, name, attempt, only=schema_op)
         # the app builder's step 2 on the changed spec: the rules whose SQL names a removed column are translated
         # again; the others keep their translation, stamped for the new spec (translate() does that when no sentence
         # changed), since the app refuses rules translated from another version of the spec (pg.check)
@@ -274,7 +280,8 @@ def make_bug(llm: common.Llm, backend: Backend, clean: Version, spot: dict[str, 
 
 
 def inject(llm: common.Llm, backend: Backend, clean: Version, spot: dict[str, Any], *, app: str, seed: int,
-           name: str, tries: int = 4, log: Any = None, accept: Any = None) -> dict[str, Any] | None:
+           name: str, tries: int = 4, log: Any = None, accept: Any = None, schema_op: str | None = None
+           ) -> dict[str, Any] | None:
     """The first try that makes a bug, or None (the spot is skipped). `accept(version)` may turn a made version down (a
     bug that no request of the spot can see is no bug to find): it returns something true to keep it, and the next try
     uses the next method. The tries that failed are kept in the result's `failed_tries` (and in the spot's when none
@@ -282,7 +289,8 @@ def inject(llm: common.Llm, backend: Backend, clean: Version, spot: dict[str, An
     failed = []
     for attempt in range(tries):
         try:
-            made = make_bug(llm, backend, clean, spot, app=app, seed=seed, attempt=attempt, name=name, log=log)
+            made = make_bug(llm, backend, clean, spot, app=app, seed=seed, attempt=attempt, name=name, log=log,
+                            schema_op=schema_op)
             if accept is not None:
                 kept = accept(made["version"])
                 if not kept:

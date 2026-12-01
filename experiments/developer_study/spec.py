@@ -12,6 +12,7 @@ from __future__ import annotations
 import difflib
 import re
 from dataclasses import dataclass
+from typing import Any
 
 # What each kind of item is called in the reports, in the order they are listed. The participant reads these
 # words, so they are the Korean words korean_view shows for the same parts (WORDS below).
@@ -20,11 +21,11 @@ KIND_WORDS = {
     "table": "표",
     "column": "column",
     "declaration": "앱이 채우는 column",
-    "access": "조회·추가·수정·삭제 권한",
-    "trigger": "데이터가 바뀔 때 앱이 하는 일",
+    "access": "접근 권한 규칙",
+    "trigger": "자동 처리 규칙",
     "constraint": "저장할 때 지켜야 할 조건",
     "keys": "설정값",
-    "function": "코드로 구현하는 기능",
+    "function": "추가 함수",
     "skill": "AI 비서의 작업 절차",
     "out_of_scope": "앱이 제공하지 않는 기능",
     "other": "그 밖의 줄",
@@ -222,30 +223,36 @@ def unified(old_text: str, new_text: str, old_name: str, new_name: str) -> str:
 # undoes korean_view exactly (tests/test_spec.py), and leaves anything it does not know as written, for step 1's
 # format check to report.
 VIEW_TITLE = "# 앱 명세서"
-_LABELS = (("**Access**", "**조회·추가·수정·삭제 권한**"), ("**Triggers**", "**데이터가 바뀔 때 앱이 하는 일**"),
+_LABELS = (("**Access**", "**접근 권한 규칙**"), ("**Triggers**", "**자동 처리 규칙**"),
            ("**State constraints**", "**저장할 때 지켜야 할 조건**"), ("**Keys**", "**설정값**"),
            ("**Owner** ", "**row 를 더한 사용자를 앱이 채우는 column** "),
            ("**Delete** ", "**row 를 남기고 삭제 시각을 적는 column** "), ("**Time zone** ", "**시간대** "))
 _HEADINGS = (("## State constraints across tables", "## 여러 표에 걸쳐 지켜야 할 조건"),
-             ("## App code", "## 코드로 구현하는 기능"), ("## Skills", "## AI 비서의 작업 절차"),
+             ("## App code", "## 추가 함수"), ("## Skills", "## AI 비서의 작업 절차"),
              ("## Out of scope", "## 앱이 제공하지 않는 기능"))
-_STATES = ((" · runtime, ui", " · 화면 상태를 담는 표"), (" · runtime", " · 앱 동작에 반영되는 표"),
-           (" · stored", " · 저장만 하는 표"))
+# A stored table's heading shows no suffix (@user 2026-11-29); saving gives a heading without one " · stored" back.
+_STATES = ((" · runtime, ui", " · 화면 상태를 담는 표"), (" · runtime", " · 앱 동작에 반영되는 표"), (" · stored", ""))
 _HEADS = (("| column | type | set by | what it holds |", "| column | 자료형 | 입력 주체 | 내용 |"),
           ("| key | value form | default | what it does |", "| 설정 이름 | 값 형식 | 기본값 | 용도 |"))
-_SET_BY = (("user, app", "사용자·앱"), ("user", "사용자"), ("app", "앱"))
+_SET_BY = (("user, app", "사용자 agent·앱"), ("user", "사용자 agent"), ("app", "앱"))  # @user 2026-11-30
 _TYPES = (("text", "문자열"), ("integer", "정수"), ("real", "실수"), ("bool", "참/거짓"), ("json", "JSON"),
           ("blob", "바이너리"), ("time", "날짜·시각"))
 _FORMS = (("ISO 8601 text in UTC", "UTC 기준 ISO 8601 문자열"), ("ISO 8601 text in local time", "현지 시간대 기준 ISO 8601 문자열"),
           ("epoch ms", "유닉스 시간(밀리초)"), ("epoch s", "유닉스 시간(초)"))
 _KINDS = (("day or moment", "날짜 또는 시각"), ("day", "날짜"), ("moment", "시각"))
-_SIDES = (("sql", "SQL 함수"), ("server", "서버 코드"), ("device", "기기에서 실행되는 코드"))
+# A SQL function shows no side (@user 2026-11-30: "SQL 함수" says nothing to a participant): "- `f(x)`: ..." in the view.
+_SIDES = (("sql", ""), ("server", "서버 코드"), ("device", "기기에서 실행되는 코드"))
 _ZONE_EN = re.compile(r"^\*\*Time zone\*\* per user: (?P<col>`[^`]+`) in the row whose (?P<who>`[^`]+`) is the user, "
                       r"else (?P<zone>.*)$")
 _ZONE_KO = re.compile(r"^\*\*시간대\*\* 사용자별: (?P<who>`[^`]+`) 가 그 사용자를 가리키는 row 의 (?P<col>`[^`]+`), "
                       r"없으면 (?P<zone>.*)$")
 _SIDE = re.compile(r"^(?P<head>- `[^`]+`) · (?P<side>[^:]+?)(?P<tail>:.*)?$")
+_NO_SIDE = re.compile(r"^(?P<head>- `[^`]+`)(?P<tail>:.*)?$")  # a SQL function as the view shows it
 _TABLE_LINE = re.compile(r"^## [a-z_][a-z0-9_]*\.[a-z_][a-z0-9_]*(?P<state> · .+?)\s*$")
+_BARE_TABLE = re.compile(r"^## [a-z_][a-z0-9_]*\.[a-z_][a-z0-9_]*(?P<state>)\s*$")  # a stored table, as shown
+# a table's heading in the Korean view: its name (with its prefix when shown_names keeps it), " 표" when the prefix
+# was left out, then the state's Korean suffix when the table is not stored
+_VIEW_TABLE = re.compile(r"^## (?P<name>[a-z_][a-z0-9_]*(?:\.[a-z_][a-z0-9_]*)?)(?: 표)?(?: · .+?)?\s*$")
 
 
 def _swap(value: str, pairs: tuple[tuple[str, str], ...], to_korean: bool) -> str | None:
@@ -313,7 +320,7 @@ def _view_line(line: str, mode: str | None, section: str | None, to_korean: bool
     for pair in _HEADINGS:
         if line.rstrip() == pair[src]:
             return pair[dst] + line[len(line.rstrip()):]
-    m = _TABLE_LINE.match(line)
+    m = _TABLE_LINE.match(line) or (None if to_korean else _BARE_TABLE.match(line))
     if m:
         state = _swap(m["state"], _STATES, to_korean)
         if state is not None:
@@ -332,7 +339,7 @@ def _view_line(line: str, mode: str | None, section: str | None, to_korean: bool
         if m:
             side = _swap(m["side"], _SIDES, to_korean)
             if side is not None:
-                return f"{m['head']} · {side}{m['tail'] or ''}"
+                return f"{m['head']}{f' · {side}' if side else ''}{m['tail'] or ''}"
     return line
 
 
@@ -352,20 +359,90 @@ def _convert(text: str, to_korean: bool) -> str:
     return "\n".join(out)
 
 
+_PREFIXED_TABLE = re.compile(r"^## (?P<pre>[a-z_][a-z0-9_]*)\.(?P<name>[a-z_][a-z0-9_]*)(?= · |\s*$)", re.MULTILINE)
+
+
+def shown_names(text: str) -> dict[str, str]:
+    """{a table's name: its app prefix} for the tables whose prefix the Korean view leaves out (@user 2026-11-30:
+    `nb.` means nothing to a participant). A table qualifies when its name appears nowhere in the state spec except
+    with its prefix and at the head of a rule id (meals.T1), so english_form puts the prefix back exactly; a name
+    two tables share keeps its prefix."""
+    found: dict[str, set[str]] = {}
+    for m in _PREFIXED_TABLE.finditer(text):
+        found.setdefault(m["name"], set()).add(m["pre"])
+    out = {}
+    for name, prefixes in found.items():
+        if len(prefixes) != 1:
+            continue
+        pre = next(iter(prefixes))
+        rest = re.sub(rf"(?<![\w.]){re.escape(pre)}\.{re.escape(name)}(?!\w)", "", text)
+        rest = re.sub(rf"(?<![\w.]){re.escape(name)}\.[ATS]\d+", "", rest)
+        if not re.search(rf"(?<![\w.]){re.escape(name)}(?!\w)", rest):
+            out[name] = pre
+    return out
+
+
+def without_prefixes(text: str, names: dict[str, str]) -> str:
+    """text with each table of names written without its prefix (nb.meals -> meals), and a table's heading as
+    "## meals 표"."""
+    for name, pre in names.items():
+        text = re.sub(rf"^## {re.escape(pre)}\.{re.escape(name)}(?= · |\s*$)", f"## {name} 표", text, flags=re.MULTILINE)
+        text = re.sub(rf"(?<![\w.]){re.escape(pre)}\.{re.escape(name)}(?!\w)", name, text)
+    return text
+
+
+def _with_prefixes(text: str, names: dict[str, str]) -> str:
+    for name, pre in names.items():
+        text = re.sub(rf"^## {re.escape(name)} 표(?= · |\s*$)", f"## {pre}.{name}", text, flags=re.MULTILINE)
+        text = re.sub(rf"(?<![\w.]){re.escape(name)}(?!\w)(?!\.[ATS]\d)", f"{pre}.{name}", text)
+    return text
+
+
 def korean_view(text: str) -> str:
     """The state spec as the participant reads it: the format's fixed words in Korean, the title without the app's
-    name and version."""
-    return _convert(_TITLE.sub(VIEW_TITLE, text, count=1), True)
+    name and version, and table names without the app's prefix where that can be undone (shown_names)."""
+    return without_prefixes(_convert(_TITLE.sub(VIEW_TITLE, text, count=1), True), shown_names(text))
 
 
 def english_form(text: str, current: str) -> str:
     """A state spec the participant edited in korean_view, back in the format's words; current is the state spec
     it was shown from, whose title it gets back."""
     title = _TITLE.search(current)
+    text = _with_prefixes(text, shown_names(current))
+    prefixes = {m["name"].split(".")[0] for m in map(_TABLE.match, current.split("\n")) if m}
+    pre = f"{next(iter(prefixes))}." if len(prefixes) == 1 else ""  # a table added on the page: the app's prefix
+    text = re.sub(r"^## ([a-z_][a-z0-9_]*) 표(?= · |\s*$)", lambda m: f"## {pre}{m[1]}", text, flags=re.MULTILINE)
     lines = text.split("\n")
     if title is not None:
         lines = [title.group(0) if line.rstrip() == VIEW_TITLE else line for line in lines]
-    return _convert("\n".join(lines), False)
+    return _sql_sides(_convert("\n".join(lines), False), current)
+
+
+def _app_code(text: str) -> list[tuple[int, str]]:
+    """(index, line) of each line under App code."""
+    out, inside = [], False
+    for i, line in enumerate(text.split("\n")):
+        if line.startswith("## "):
+            inside = line.rstrip() == _HEADINGS[1][0]
+        elif inside:
+            out.append((i, line))
+    return out
+
+
+def _sql_sides(text: str, current: str) -> str:
+    """The view shows a SQL function without its side; a function line without one gets " · sql" back when current
+    wrote it with " · sql" or does not have it (added on the page). A line current wrote without a side stays so."""
+    sides = {}
+    for _, line in _app_code(current):
+        m = _SIDE.match(line) or _NO_SIDE.match(line)
+        if m:
+            sides[m["head"]] = m.groupdict().get("side")
+    lines = text.split("\n")
+    for i, line in _app_code(text):
+        m = None if _SIDE.match(line) else _NO_SIDE.match(line)
+        if m and sides.get(m["head"], "sql") == "sql":
+            lines[i] = f"{m['head']} · sql{m['tail'] or ''}"
+    return "\n".join(lines)
 
 
 def korean_item(kind: str, text: str) -> str:
@@ -373,6 +450,217 @@ def korean_item(kind: str, text: str) -> str:
     mode = "columns" if kind == "column" else None
     section = "functions" if kind == "function" else None
     return "\n".join(_view_line(line, mode, section, True) for line in text.split("\n"))
+
+
+# ── editing the Korean view in place ────────────────────────────────────────────────────────────────────────────────
+# The study's page lets a participant edit the state spec where it is shown (../../REQUIREMENTS.md §평가 의 개발자 대상
+# 실험 줄, 2026-11-30): each line of korean_view is split into fixed parts (labels, ids, table heads) and the parts a
+# participant may change, and apply_view_edits rebuilds only the lines that were changed, deleted or added, so every
+# other line keeps its bytes and the change counts (README.md §측정) see only what the participant did.
+_FIXED_LABELS = {ko for en, ko in _LABELS if not ko.endswith(" ")}  # a part's label on its own line
+_DECL_LABELS = [ko for en, ko in _LABELS if ko.endswith(" ") and en != "**Time zone** "]
+_RULE_LINE = re.compile(r"^(?P<prefix>- `(?P<id>[a-z_][a-z0-9_]*\.(?P<kind>[ATS])(?P<n>\d+))` ?)(?P<text>.*)$")
+_FUNC_LINE = re.compile(r"^(?P<prefix>- `[^`]+`(?: · [^:]+)?: ?)(?P<text>.*)$")
+_ROW_LINE = re.compile(r"^\|\s*`(?P<name>[^`]*)`\s*\|(?P<rest>.*)\|\s*$")
+_SEP_LINE = re.compile(r"^\|[-\s|:]+\|?\s*$")
+_ID = re.compile(r"^[a-z_][a-z0-9_]*$")
+_LETTER = {"**접근 권한 규칙**": "A", "**자동 처리 규칙**": "T", "**저장할 때 지켜야 할 조건**": "S"}
+
+
+def view_lines(view: str) -> tuple[list[dict[str, Any]], dict[str, dict[str, Any]]]:
+    """([one dict per line of the Korean view: i, kind, text, and for an editable line its prefix, segs and suffix],
+    {list key: where a new item goes}). Kinds: blank, title, zone, table, section, head, sep, column, keyrow, label,
+    decl, rule, func, bullet, para. A list key names a list a participant may add to: "rules:<table or across>.<A|T|S>"
+    (after: the last line of that list, next: the next rule id), "columns:<table>", "out_of_scope", "tables" (after
+    the last table) and "functions" (after the last function; missing: the view has no 추가 함수 section yet)."""
+    out: list[dict[str, Any]] = []
+    lists: dict[str, dict[str, Any]] = {}
+    table, short, letter, section, mode = None, None, None, None, None
+    seen_ids: dict[str, int] = {}
+    oos_at = None
+    for line in view.split("\n"):
+        m = _RULE_LINE.match(line)
+        if m:
+            key = m["id"].rsplit(".", 1)[0] + "." + m["kind"]
+            seen_ids[key] = max(seen_ids.get(key, 0), int(m["n"]))
+    for i, line in enumerate(view.split("\n")):
+        row: dict[str, Any] = {"i": i, "kind": "para", "text": line, "prefix": "", "segs": [line], "suffix": ""}
+        stripped = line.rstrip()
+        if not stripped:
+            row.update(kind="blank", segs=[])
+            mode = None if mode in ("columns", "keys") else mode
+        elif i == 0 and stripped == VIEW_TITLE:
+            row.update(kind="title", segs=[])
+        elif stripped.startswith("**시간대** "):
+            row.update(kind="zone", prefix="**시간대** ", segs=[line[len("**시간대** "):]])
+        elif stripped in (ko for _, ko in _HEADINGS):
+            row.update(kind="section", segs=[])
+            section = {"## 여러 표에 걸쳐 지켜야 할 조건": "across", "## 추가 함수": "functions",
+                       "## AI 비서의 작업 절차": "skills", "## 앱이 제공하지 않는 기능": "out_of_scope"}.get(stripped)
+            table, short, letter = None, None, "S" if section == "across" else None
+            if section == "out_of_scope":
+                lists["out_of_scope"] = {"after": i}
+                oos_at = i
+            if section == "functions":
+                lists["functions"] = {"after": i}
+        elif _VIEW_TABLE.match(line):
+            row.update(kind="table", segs=[])
+            table = _VIEW_TABLE.match(line)["name"]
+            short, letter, section = table.split(".")[-1], None, "table"
+        elif stripped in (ko for _, ko in _HEADS):
+            row.update(kind="head", segs=[])
+            mode = "columns" if stripped == _HEADS[0][1] else "keys"
+        elif _SEP_LINE.match(line):
+            row.update(kind="sep", segs=[])
+        elif mode == "columns" and _ROW_LINE.match(line):
+            cells = line.strip().strip("|").split("|")
+            if len(cells) >= 4:
+                name = cells[0].strip().strip("`")
+                row.update(kind="column", prefix="", segs=[name, cells[1].strip(), cells[2].strip(),
+                                                          "|".join(cells[3:]).strip()], suffix="")
+                lists[f"columns:{table}"] = {"after": i}
+        elif mode == "keys" and line.startswith("|"):
+            row.update(kind="keyrow", segs=[])
+        elif stripped in _FIXED_LABELS or stripped.startswith("**설정값**"):
+            row.update(kind="label", segs=[])
+            letter = _LETTER.get(stripped)
+            if letter and table:
+                key = f"{short}.{letter}"
+                lists[f"rules:{key}"] = {"after": i, "next": f"{key}{seen_ids.get(key, 0) + 1}"}
+        elif any(stripped.startswith(d) for d in _DECL_LABELS):
+            d = next(x for x in _DECL_LABELS if stripped.startswith(x))
+            rest = line[len(d):]
+            m = re.fullmatch(r"`([^`]*)`(.*)", rest)
+            row.update(kind="decl", prefix=d + "`", segs=[m[1] if m else rest], suffix="`" + (m[2] if m else ""))
+        elif _RULE_LINE.match(line):
+            m = _RULE_LINE.match(line)
+            row.update(kind="rule", prefix=m["prefix"], segs=[m["text"]])
+            key = m["id"].rsplit(".", 1)[0] + "." + m["kind"]
+            owner = "across" if m["id"].startswith("across.") else key.split(".")[0]
+            lists[f"rules:{key}"] = {"after": i, "next": f"{key}{seen_ids.get(key, 0) + 1}", "owner": owner}
+        elif section == "functions" and _FUNC_LINE.match(line):
+            m = _FUNC_LINE.match(line)
+            row.update(kind="func", prefix=m["prefix"], segs=sentences(m["text"]))
+            lists["functions"] = {"after": i}
+        elif line.startswith("- "):
+            row.update(kind="bullet", prefix="- ", segs=[line[2:]])
+            if section == "out_of_scope":
+                lists["out_of_scope"] = {"after": i}
+        if section == "table" and stripped:
+            lists["tables"] = {"after": i}
+        out.append(row)
+    if "functions" not in lists:  # a new function starts the section after the last line before Out of scope
+        end = oos_at if oos_at is not None else len(out)
+        last = max((r["i"] for r in out[:end] if r["kind"] != "blank"), default=end - 1)
+        lists["functions"] = {"after": last, "missing": True}
+    return out, lists
+
+
+# A function's description is one line of the spec; the page shows it one sentence per bullet (@user 2026-11-30) and
+# saving joins the sentences with one space, which gives the line back unchanged.
+_SENTENCE_GAP = re.compile(r"(?<=[.?!]) (?=\S)")
+
+
+def sentences(text: str) -> list[str]:
+    """A function's description split after each sentence's closing mark; " ".join gives the text back."""
+    return _SENTENCE_GAP.split(text)
+
+
+def _clean(text: str, cell: bool = False) -> str:
+    text = " ".join(str(text).replace("\r", "\n").split("\n")).strip()
+    return text.replace("|", "/") if cell else text
+
+
+def _line(kind: str, prefix: str, segs: list[str], suffix: str) -> str:
+    if kind == "column":
+        name, ctype, by, holds = (_clean(s, cell=True) for s in (list(segs) + ["", "", "", ""])[:4])
+        return f"| `{name}` | {ctype} | {by} | {holds} |"
+    if kind == "func":  # one sentence per seg; a sentence emptied on the page goes
+        return prefix + " ".join(c for c in map(_clean, segs) if c) + suffix
+    return prefix + _clean(segs[0] if segs else "") + suffix
+
+
+def apply_view_edits(view: str, edits: dict[str, Any]) -> str:
+    """The Korean view with the participant's edits: {"set": {line: [segs]}, "delete": [line], "add": [{"after": line,
+    "kind": "rule" | "column" | "bullet" | "func" | "table", "id": rule id (a rule), "segs": [...]}]}. Only editable
+    lines change; an added rule needs an id no line has; an added item with no text is dropped. A function's segs are
+    its name, its side (as _SIDES shows it) and its description; a table's are its name and one-line description, with
+    "columns" ([[name, type, set by, what it holds]]) and "rules" ({"A"|"T"|"S": [text]}). Lines are counted in view.
+    Raises ValueError, with what to fix, for a new table or function whose name cannot be written."""
+    rows, lists = view_lines(view)
+    lines = view.split("\n")
+    editable = {r["i"]: r for r in rows if r["kind"] in ("zone", "column", "decl", "rule", "func", "bullet", "para")}
+    for key, segs in (edits.get("set") or {}).items():
+        r = editable.get(int(key))
+        if r is not None and isinstance(segs, list):
+            new = _line(r["kind"], r["prefix"], [str(s) for s in segs], r["suffix"])
+            if new != lines[r["i"]]:
+                lines[r["i"]] = new
+    taken = {m["id"] for m in map(_RULE_LINE.match, lines) if m}
+    adds: dict[int, list[str]] = {}
+    for a in edits.get("add") or []:
+        after, kind, segs = int(a.get("after", -1)), a.get("kind"), [str(s) for s in a.get("segs") or []]
+        if not (0 <= after < len(lines)) or not any(_clean(s) for s in segs):
+            continue
+        if kind == "rule":
+            rid = str(a.get("id") or "")
+            if not re.fullmatch(r"[a-z_][a-z0-9_]*\.[ATS]\d+", rid) or rid in taken:
+                continue
+            taken.add(rid)
+            adds.setdefault(after, []).append(f"- `{rid}` {_clean(segs[0])}")
+        elif kind == "column":
+            if not _ID.match(_clean(segs[0])):
+                continue
+            adds.setdefault(after, []).append(_line("column", "", segs, ""))
+        elif kind == "bullet":
+            adds.setdefault(after, []).append("- " + _clean(segs[0]))
+        elif kind == "func":
+            spot = lists.get("functions") or {}
+            adds.setdefault(after, []).extend(_new_function(segs, spot, after))
+            spot.pop("missing", None)  # the section heading goes in once
+        elif kind == "table":
+            adds.setdefault(after, []).extend(_new_table(segs, a, rows, taken))
+    gone = {int(i) for i in edits.get("delete") or [] if int(i) in editable}
+    result = []
+    for i, line in enumerate(lines):
+        if i not in gone:
+            result.append(line)
+        result += adds.get(i, [])
+    return "\n".join(result)
+
+
+def _new_function(segs: list[str], spot: dict[str, Any], after: int) -> list[str]:
+    name, side, desc = _clean(segs[0]).strip("`"), _clean(segs[1] if len(segs) > 1 else ""), segs[2:]
+    if not name or "`" in name:
+        raise ValueError("새 함수의 이름을 적어 주세요 (예: count_meals(day)).")
+    if side not in (ko for _, ko in _SIDES):
+        raise ValueError(f"새 함수 {name} 의 종류를 고르세요.")
+    line = f"- `{name}`{f' · {side}' if side else ''}: " + " ".join(c for c in map(_clean, desc) if c)
+    head = ["", "## 추가 함수", ""] if spot.get("missing") and spot.get("after") == after else []  # once
+    return head + [line.rstrip()]
+
+
+def _new_table(segs: list[str], a: dict[str, Any], rows: list[dict[str, Any]], taken: set[str]) -> list[str]:
+    name = _clean(segs[0] if segs else "")
+    if not _ID.match(name):
+        raise ValueError("새 표의 이름은 영문 소문자, 숫자, _ 로 적어 주세요 (예: meal_notes).")
+    have = {_VIEW_TABLE.match(r["text"])["name"].split(".")[-1] for r in rows if r["kind"] == "table"}
+    if name in have:
+        raise ValueError(f"{name} 표는 이미 있습니다. 다른 이름을 적어 주세요.")
+    desc = _clean(segs[1] if len(segs) > 1 else "")
+    out = ["", f"## {name} 표"] + ([desc] if desc else []) + ["", _HEADS[0][1], "|---|---|---|---|"]
+    for cells in a.get("columns") or []:
+        cells = [str(c) for c in cells]
+        if any(_clean(c) for c in cells):
+            if not _ID.match(_clean(cells[0])):
+                raise ValueError(f"{name} 표의 column 이름은 영문 소문자, 숫자, _ 로 적어 주세요.")
+            out.append(_line("column", "", cells, ""))
+    letters = {v: k for k, v in _LETTER.items()}
+    for letter in "ATS":
+        texts = [c for c in map(_clean, (a.get("rules") or {}).get(letter) or []) if c]
+        if texts:
+            out += ["", letters[letter]] + [f"- `{name}.{letter}{n}` {t}" for n, t in enumerate(texts, 1)]
+    return out
 
 
 # ── the questions and the participant's answers ────────────────────────────────────────────────────────────────────

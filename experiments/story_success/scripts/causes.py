@@ -128,11 +128,16 @@ def build(row: dict[str, Any], request: dict[str, Any], run: dict[str, Any], che
                          choice="{choice}")
 
 
+def chosen(body: str) -> str:
+    """The cause call's prompt for a run's prompt body (its sha256 is the row's prompt_sha256)."""
+    return body.replace("{choice}", CHOOSE.format(names="|".join(CAUSES)))
+
+
 def one(row: dict[str, Any], request: dict[str, Any], run: dict[str, Any], check_row: dict[str, Any] | None, cond: str,
         app: str) -> dict[str, Any]:
     names = "|".join(CAUSES)
     body = build(row, request, run, check_row, cond, app)
-    chosen_prompt = body.replace("{choice}", CHOOSE.format(names=names))
+    chosen_prompt = chosen(body)
     text, meta = llm.claude(chosen_prompt, CHOOSE_SYSTEM, effort=EFFORT)
     got = llm.parse_json(text)
     cause = got.get("cause") if isinstance(got, dict) else None
@@ -155,8 +160,18 @@ def run(app: str, cond: str, out: Path, runs: Path, requests: dict[str, dict], c
     grades = [json.loads(x) for x in (out / "grades.jsonl").read_text(encoding="utf-8").splitlines() if x.strip()]
     failed = [g for g in grades if g["verdict"] != "correct"]
     path = out / "causes.jsonl"
-    have = {(r["cid"], r["seed"]): r for r in map(json.loads, path.read_text().splitlines())} if path.exists() else {}
-    todo = [g for g in failed if (g["cid"], g["seed"]) not in have]
+    # a row is kept only for the same prompt: a run that was run again (or a grade that changed) builds another prompt,
+    # so its earlier row, keyed by (cid, seed) alone, would be carried over to a run it never read
+    have = {(r["cid"], r["seed"], r.get("prompt_sha256")): r
+            for r in map(json.loads, path.read_text().splitlines())} if path.exists() else {}
+
+    def key(g: dict[str, Any]) -> tuple[str, int, str]:
+        run_json = json.loads((runs / g["paths"]["conversation"]).read_text(encoding="utf-8"))
+        body = build(g, requests[g["cid"]], run_json, checks.get(g["cid"]), cond, app)
+        return g["cid"], g["seed"], hashlib.sha256(chosen(body).encode()).hexdigest()
+
+    keys = {(g["cid"], g["seed"]): key(g) for g in failed}
+    todo = [g for g in failed if keys[(g["cid"], g["seed"])] not in have]
     lock = threading.Lock()
 
     def work(g: dict[str, Any]) -> None:
@@ -165,11 +180,11 @@ def run(app: str, cond: str, out: Path, runs: Path, requests: dict[str, dict], c
         with lock:
             with path.open("a", encoding="utf-8") as f:
                 f.write(json.dumps(row, ensure_ascii=False, default=str) + "\n")
-            have[(row["cid"], row["seed"])] = row
+            have[(row["cid"], row["seed"], row["prompt_sha256"])] = row
 
     with ThreadPoolExecutor(max_workers=workers) as pool:
         list(pool.map(work, todo))
-    done = [have[(g["cid"], g["seed"])] for g in failed]
+    done = [have[keys[(g["cid"], g["seed"])]] for g in failed]
     print(f"{app} {cond}: {len(failed)} failed runs, {len(todo)} causes chosen now, "
           f"{sum(d['final'] == 'disputed' for d in done)} disputed -> {path}")
     return done

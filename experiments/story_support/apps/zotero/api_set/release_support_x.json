@@ -1,0 +1,488 @@
+{
+ "app": "zotero",
+ "stories": [
+  "3.0.8#1/2",
+  "3.0.8#1/3",
+  "3.0.8#1/4",
+  "3.0.8#1/5",
+  "3.0.8#2/1",
+  "3.0.8#2/2",
+  "3.0.8#2/4",
+  "3.0.8#2/5",
+  "3.0.8#3/1",
+  "3.0.8#3/2",
+  "3.0.8#3/3",
+  "3.0.8#3/4",
+  "3.0.8#3/5",
+  "3.0.8#4/1",
+  "3.0.8#4/2",
+  "3.0.8#4/4",
+  "3.0.8#4/5",
+  "3.0.8#5/1",
+  "3.0.8#5/3",
+  "3.0.8#5/4",
+  "3.0.8#9/4",
+  "6.0.0#2/1",
+  "6.0.0#2/3",
+  "6.0.0#2/4",
+  "6.0.0#3/1",
+  "6.0.0#3/3",
+  "6.0.0#3/4",
+  "6.0.0#3/5",
+  "6.0.0#4/1",
+  "6.0.0#4/2",
+  "6.0.0#4/3",
+  "6.0.0#4/4",
+  "6.0.0#7/1",
+  "6.0.0#7/2",
+  "6.0.0#7/3",
+  "6.0.0#7/4",
+  "10.0.7#2/5",
+  "10.0.7#4/4",
+  "10.0.7#19/1",
+  "10.0.7#19/2",
+  "10.0.7#19/3",
+  "10.0.7#20/1",
+  "10.0.7#20/2",
+  "10.0.7#20/3",
+  "10.0.7#20/4",
+  "10.0.7#20/5",
+  "10.0.7#21/3",
+  "10.0.7#25/2"
+ ],
+ "releases": [
+  {
+   "tag": "1.0.1",
+   "date": "2007-11-01",
+   "operations": 206,
+   "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b",
+   "judged": 23
+  },
+  {
+   "tag": "3.0.8",
+   "date": "2012-07-04",
+   "operations": 240,
+   "commit": "04b3a811d9bb09fdb0a8c46453e0faffd40d7055",
+   "judged": 9
+  },
+  {
+   "tag": "4.0.29.19",
+   "date": "2017-05-09",
+   "operations": 237,
+   "commit": "04b3a811d9bb09fdb0a8c46453e0faffd40d7055",
+   "judged": 9
+  },
+  {
+   "tag": "6.0.0",
+   "date": "2022-03-17",
+   "operations": 415,
+   "commit": "04b3a811d9bb09fdb0a8c46453e0faffd40d7055",
+   "judged": 2
+  },
+  {
+   "tag": "10.0.7",
+   "date": "2026-10-29",
+   "operations": 341,
+   "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b",
+   "judged": 0
+  }
+ ],
+ "support": {
+  "1.0.1": {
+   "3.0.8#1/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Refreshing citations in a word-processor document is out of scope. The integration's state lives in the documents, and formatting needs the CSL engine. No tool reads or changes a document's citations.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#1/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Adding or updating a bibliography in a word-processor document is out of scope. The word-processor integration and citation formatting are not reachable through the tools, and the document is not part of the state.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#3/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool reads a document's citations or converts them into a transferable form. The word-processor integration is out of scope and its state lives in the documents.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#3/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Exporting a document's live citations for another word processor is not available. The document citation state is outside the schema and the integration is out of scope.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#3/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Carrying live citations to another word processor needs the document integration, which is out of scope. No tool reaches the document.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#3/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool reaches the citation links inside documents to keep them tied to library items across word processors. The integration is out of scope.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#4/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Unlinking citations and the bibliography into plain text is a change to the document, which is out of scope and not reachable through the tools.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#4/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Removing live citations from a document needs the word-processor integration, which is out of scope. No tool changes the document.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#4/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Freezing a document's formatted references as text needs both the document and the CSL engine. Neither is reachable through the tools.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#4/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Turning a document's bibliography into plain text is a document change in the out-of-scope integration. No tool provides it.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#5/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents describe no browser connector for Chrome or Safari, so the assistant has no way to make another browser recognise saveable pages. Running the site translators' target and detect code against a page is out of scope, since it needs a browser engine. zotero.translators can only be read and gives no way to share detection with another browser.",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#3/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool installs a citation style or its parent style. zotero.csl is read only and written by the app alone, from scrapers.sql and repository answers (csl.C1). No installation from a web page exists, and no parent-style dependency is recorded or resolved.",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#3/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool installs a style from a link. zotero.csl is read only and filled only by the app from scrapers.sql or the repository. Applying a style when formatting references is out of scope, since it needs the CSL engine.",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#7/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents give no integration with web-based word processors, so no tool inserts a citation into such a document. Formatting citations is out of scope, and the word-processor integration keeps its state in the documents.",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#7/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool reads or updates citations in a document in a web-based editor. Citation formatting and the word-processor integration are both out of scope.",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#7/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool builds a bibliography or inserts one into an online document. Bibliography formatting needs the CSL engine, which is out of scope, and no web word-processor integration exists.",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#7/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool reads which citations an online document contains, and none refreshes its bibliography. Document state and citation formatting are both out of scope.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#20/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No function looks for an open-access copy of an item; the App code has no lookup or resolver service for free PDFs. The only network functions cover repository, translator and PDF-tool updates, OpenURL resolution through the Locate link (zotero_openurl.resolve) and plain downloads.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#20/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool checks whether a freely available PDF exists for a saved item. No open-access lookup is described anywhere in the documents.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#20/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool finds a free PDF's URL for an item, so no found PDF can be downloaded and attached. The documents also describe no automatic open-access attachment while saving.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#20/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No documented tool or stored value finds where a free open-access copy of an item is available. The app code can download a file whose URL is already known (zotero_files.download_to_storage), but no lookup service or resolver result gives the URL of a freely available PDF, so the full document cannot be found and attached.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#20/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No documented tool or stored value finds openly available copies of saved items. With no open-access lookup, there is no URL of a legal free copy to download and attach as an attachment.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#21/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "This release has no recognition of standalone PDFs or EPUBs. No table, column or app-code function records which item a saved document was automatically recognized as, so the matched book cannot be read.",
+    "check": "",
+    "rejudged": false
+   }
+  },
+  "3.0.8": {
+   "3.0.8#3/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents place word-processor integration, including the citations inside a document, out of scope. No tool reads a document's live citations or converts them into a form another word processor can take in.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#3/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents place word-processor integration and document citations out of scope. No tool exports a document's citations in an editable form that a collaborator's word processor can use.",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#3/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents place citation styles, the styles folder, style repository updates and browser integration out of scope. No table or function installs a style from a web link, or a parent style it depends on.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#20/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No table or function looks up an open-access copy of a saved item. That would need a network lookup, and the documents place saving items from the browser out of scope.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#20/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool checks whether a freely available PDF exists for an item. The documents describe no open-access lookup, and remote lookups are out of scope.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#20/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool finds an open-access PDF or downloads it from the web. The schema's import_file only copies a local file, and saving from the browser is out of scope.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#20/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool searches repositories for a free full-text copy of an item saved from a catalog, and none downloads such a copy to attach it.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#20/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool finds openly available copies of saved items, and none downloads and attaches them. The documents describe no open-access lookup.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#21/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents place PDF metadata recognition and saving from the browser out of scope, and they describe no EPUB recognition. There is no stored record of what a saved EPUB was recognized as.",
+    "check": "",
+    "rejudged": false
+   }
+  },
+  "4.0.29.19": {
+   "3.0.8#3/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Word-processor integration is out of scope. The documents give no tool that reads a Word document's live citations or converts them into a form LibreOffice can take in; citation data lives in the document, not in the library state.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#3/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Word-processor integration is out of scope. No tool reads or exports a document's live citations in a transferable form for another word processor.",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#3/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "CSL styles and style installation or downloads are out of scope. No table holds installed styles, and no tool installs a style (or its parent style) from a web link.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#20/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool looks up a free, legal copy of a paper. Open-access lookup needs the network, and saving from the browser goes through translators, which are out of scope.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#20/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool checks whether a freely available PDF exists for an item. That needs an external network lookup that the documents do not give.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#20/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool finds or downloads an open-access PDF from the web. The files functions import only a local file path (import_file), not a remote PDF found by an open-access lookup.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#20/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Finding and downloading a free full-text copy from repositories is not provided. Network lookup and download, and browser saving through translators, are out of scope.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#20/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool searches for or downloads openly available copies to attach to saved items. The open-access lookup and download are not in the documents.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#21/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Saving from the browser and document metadata recognition (PDF metadata retrieval, translators) are out of scope. EPUB recognition is not described, and no stored value records which item was automatically created by recognizing a saved EPUB, so there is no 'recognized as' result to read.",
+    "check": "",
+    "rejudged": false
+   }
+  },
+  "6.0.0": {
+   "3.0.8#3/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Word/LibreOffice integration is listed as out of scope. No table holds a word-processor document or its citation fields, and no App code function reads or converts citations into a transferable form. The only related values are prefs such as integration.autoRegenerate, so there is no way to read the document's live citations or to write a converted document.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#3/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Word/LibreOffice integration and citation formatting are out of scope. No table or function reaches the document's citation fields, and none can export them into a form another word processor can keep editing.",
+    "check": "",
+    "rejudged": false
+   }
+  },
+  "10.0.7": {}
+ }
+}

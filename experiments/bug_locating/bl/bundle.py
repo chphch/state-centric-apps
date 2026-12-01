@@ -57,6 +57,8 @@ class Ctx:
     planning: list[dict[str, Any]] = field(default_factory=list)
     extra: list[dict[str, Any]] = field(default_factory=list)  # kept-shaped records from the first experiment
     left_out: dict[str, Any] = field(default_factory=dict)  # common.refinement(app): places the measured bugs avoid
+    schema_op: str | None = None  # a state schema bug's change, when one is named (inject.SCHEMA_OPS); else drawn
+    conc_way: str = "cancel"  # how a concurrency bug is put in (common.CONCURRENCY_WAYS)
     log: Any = None
     cache: dict[str, Any] = field(default_factory=dict)
 
@@ -178,7 +180,7 @@ def finish(ctx: Ctx, bug_id: str, key: dict[str, Any], version: Version, ref: Ve
               "statements": h["statements"], "request_id": common.opaque(h["candidate"])} for h in history or [] if "version" in h]
     steps.append({"version": version, "initial": version.initial, "user": cand["user"], "now": cand["now"],
                   "statements": list(failed.get("statements") or []), "request_id": common.opaque(cand["id"]),
-                  "rival": key.get("rival")})
+                  "rival": key.get("rival"), "rival_at": key.get("rival_at")})
     ctx.backend.make_trace(steps, folder / "trace.jsonl", keep=state_name(bug_id, "bug"))
     # the same request done by the bug-free version (the reference), for the second experiment's check of the checks
     rref = [{"version": ref, "initial": ref.initial, "user": cand["user"], "now": cand["now"],
@@ -221,7 +223,8 @@ def remake(backend: Backend, bug_dir: Path, *, clean: Version, out: Path, log: A
         steps.append({"version": ran_on, "initial": h.get("initial"), "user": h["user"], "now": h["now"],
                       "statements": h["statements"], "request_id": common.opaque(h["candidate"])})
     steps.append({"version": version, "initial": version.initial, "user": cand["user"], "now": cand["now"],
-                  "statements": failed, "request_id": common.opaque(cand["id"]), "rival": bug.get("rival")})
+                  "statements": failed, "request_id": common.opaque(cand["id"]), "rival": bug.get("rival"),
+                  "rival_at": bug.get("rival_at")})
     backend.make_trace(steps, bug_dir / "trace.jsonl", keep=state_name(bug["id"], "bug"))
     backend.make_trace([{"version": ref, "initial": ref.initial, "user": cand["user"], "now": cand["now"],
                          "statements": own["statements"], "request_id": common.opaque(cand["id"])}],
@@ -289,7 +292,7 @@ def candidates_that_see(ctx: Ctx, t: str, spot: dict[str, Any], v: Version) -> l
 def bug_from_spot(ctx: Ctx, spot: dict[str, Any], bug_id: str) -> dict[str, Any] | None:
     t = spot["type"]
     made = inj.inject(ctx.llm, ctx.backend, ctx.clean, spot, app=ctx.app, seed=ctx.seed, name=bug_id, log=ctx.log,
-                      accept=lambda v: candidates_that_see(ctx, t, spot, v))
+                      accept=lambda v: candidates_that_see(ctx, t, spot, v), schema_op=ctx.schema_op)
     if made is None:
         skipped(ctx, t, spot, f"no bug could be put in that a request sees ({len(ctx.cands_of(t, spot['id']))} "
                               "candidates)")
@@ -383,6 +386,12 @@ CANCEL = ("serialization_failure", "deadlock", "timeout")
 def touch(sql: str) -> str | None:
     """The rival's form of an UPDATE: the same rows written with the values they hold (`SET c = c`), so the request's
     transaction is cancelled and the rows stay as they were; None for any other statement."""
+    u = update_parts(sql)
+    return f"UPDATE {u[0]} SET " + ", ".join(f"{c} = {c}" for c in u[1]) + f" {u[2]}" if u else None
+
+
+def update_parts(sql: str) -> tuple[str, list[str], str] | None:
+    """(table, the columns it sets, its WHERE clause) of an UPDATE with a WHERE clause; None for any other statement."""
     import re  # noqa: PLC0415
     m = re.match(r"(?is)^\s*UPDATE\s+(\S+)\s+SET\s+(.*?)\s+(WHERE\s+.*)$", sql.strip().rstrip(";"))
     if not m:
@@ -398,15 +407,58 @@ def touch(sql: str) -> str | None:
             cur += ch
     parts.append(cur)
     cols = [p.split("=", 1)[0].strip() for p in parts if "=" in p]
-    return f"UPDATE {m.group(1)} SET " + ", ".join(f"{c} = {c}" for c in cols) + f" {m.group(3)}" if cols else None
+    return (m.group(1), cols, m.group(3)) if cols else None
 
 
-def bug_concurrency(ctx: Ctx, index: int, bug_id: str) -> dict[str, Any] | None:
-    """The rival is another transaction that writes the rows the request's UPDATEs write, with the values they hold:
-    the request is cancelled and the user sees the rows unchanged (with the request's own writes as the rival, the
-    user would see the result they expected, which is no report)."""
+def _literal(value: Any) -> str:
+    """A value read back as an SQL literal: NULL, or a quoted text PostgreSQL reads as the column's type."""
+    return "NULL" if value is None else "'" + str(value).replace("'", "''") + "'"
+
+
+def restore(ctx: Ctx, rec: dict[str, Any]) -> list[str] | None:
+    """The overwrite way's rival: for each UPDATE of the recorded statements, an UPDATE of the same rows that sets the
+    columns it sets back to the values they hold in the start state (read as the request's user); None when a
+    statement is not an UPDATE of one row this can read back."""
+    c, out = rec["candidate"], []
+    for sql in rec["recorded"]["statements"]:
+        if not common.writes(sql):
+            continue
+        u = update_parts(sql)
+        if u is None:
+            return None  # a write that is not an UPDATE (an INSERT, a DELETE) has no old value to write back
+        table, cols, where = u
+        got = ctx.backend.replay(ctx.clean, [], c["user"], c["now"], initial=ctx.clean.initial,
+                                 checks=[f"SELECT {', '.join(cols)} FROM {table} {where}"])
+        rows = (got.get("check_rows") or [[]])[0]
+        if len(rows) != 1 or rows[0][:1] == ["error"] or len(rows[0]) != len(cols):
+            return None
+        out.append(f"UPDATE {table} SET " + ", ".join(f"{col} = {_literal(v)}" for col, v in zip(cols, rows[0]))
+                   + f" {where}")
+    return ["BEGIN", *out, "COMMIT"] if out else None
+
+
+def bug_concurrency(ctx: Ctx, index: int, bug_id: str, way: str = "cancel") -> dict[str, Any] | None:
+    """A rival transaction of the same user, another session (README step 3, 동시 실행과 시간 초과; common.CONCURRENCY_WAYS),
+    on the rows the request's UPDATEs write. The way is kept in bug.json (`way`, and `rival_at` for the replays).
+
+    cancel: right after the first statement of the request's transaction it writes those rows with the values they
+    hold and commits, so the request is cancelled and the user sees the rows unchanged (with the request's own writes
+    as the rival, the user would see the result they expected, which is no report). The report's run has a statement
+    refused with a serialization failure.
+    overwrite: right after the request's transaction committed it writes the rows back to the values they held before
+    (restore) and commits, so the user's change is gone. Every statement of the request and of the rival is taken: no
+    statement is refused and no transaction is cancelled."""
+    if way not in common.CONCURRENCY_WAYS:
+        raise ValueError(f"no concurrency way {way!r}: {common.CONCURRENCY_WAYS}")
+    rival_at = common.WAY_RIVAL_AT[way]
     rival_of = getattr(ctx.backend, "rival_of", None) or (
         lambda st: (lambda t: ["BEGIN", *t, "COMMIT"] if t else None)([x for x in map(touch, st) if x]))
+    if way == "cancel":
+        make = lambda rec: rival_of(rec["recorded"]["statements"])  # noqa: E731
+    else:
+        restore_of = getattr(ctx.backend, "restore_of", None)
+        make = lambda rec: restore_of(ctx.clean, rec) if restore_of else restore(ctx, rec)  # noqa: E731
+    # the same pool and draw for both ways: candidates whose recorded statements hold a write the rival can follow
     pool = [r for r in sorted(ctx.kept, key=lambda r: r["candidate"]["id"]) if r["candidate"]["kind"]
             in ("accept", "write", "trigger") and rival_of(r["recorded"]["statements"])
             and r["candidate"]["id"] not in ctx.left_out.get("candidates", [])]
@@ -414,32 +466,35 @@ def bug_concurrency(ctx: Ctx, index: int, bug_id: str) -> dict[str, Any] | None:
     found = 0
     for rec in pool[:REGRESSION_TRIES]:
         c = rec["candidate"]
-        rival = rival_of(rec["recorded"]["statements"])
-        out = replay_of(ctx, ctx.clean, rec, rival=rival)
-        if not any((s.get("error_kind") in CANCEL) for s in out.get("statements", [])):
+        rival = make(rec)
+        if not rival:
             continue
-        again = ctx.backend.replay(ctx.clean, rec["recorded"]["statements"], c["user"], c["now"], initial=None,
-                                   checks=[x["sql"] for x in c["expected"]["checks"]])
-        if any((s.get("error_kind") in CANCEL) for s in again.get("statements", [])):
-            continue  # it fails alone too: not a concurrency failure
+        out = replay_of(ctx, ctx.clean, rec, rival=rival, rival_at=rival_at)
+        alone = replay_of(ctx, ctx.clean, rec)
+        if way == "cancel":
+            if not any((s.get("error_kind") in CANCEL) for s in out.get("statements", [])):
+                continue
+            if any((s.get("error_kind") in CANCEL) for s in alone.get("statements", [])):
+                continue  # it fails alone too: not a concurrency failure
+        else:
+            if any(s.get("outcome") != "taken" for s in [*out.get("statements", []), *out.get("rival", [])]):
+                continue  # something was refused or cancelled: not the silent way
+            if judge(c, out) or not judge(c, alone):
+                continue  # the user still got what they expected, or the request fails alone too
         if found < index:
             found += 1
             continue
         failed = dict(out, statements=[s["sql"] for s in out["statements"]], outcomes=out["statements"])
-        return finish(ctx, bug_id, {"type": "concurrency", "spot": None, "place": None, "method": None, "rival": rival,
-                                    "what": "another transaction on the same rows committed first"},
+        what = ("another transaction on the same rows committed first" if way == "cancel" else
+                "another session of the same user wrote the rows back right after the request committed")
+        return finish(ctx, bug_id, {"type": "concurrency", "spot": None, "place": None, "method": None, "way": way,
+                                    "rival": rival, "rival_at": rival_at, "what": what},
                       ctx.clean.copy(bug_id), ctx.clean, c, failed, rec["recorded"], {f"{c['type']}|{c['spot']}"},
                       history=[{"user": c["user"], "now": c["now"], "statements": rival, "candidate": c["id"],
-                                "made_by": "another transaction on the same rows"}])
-    skipped(ctx, "concurrency", None, "no recorded write is cancelled by a rival transaction")
+                                "made_by": what}])
+    skipped(ctx, "concurrency", None, "no recorded write is cancelled by a rival transaction" if way == "cancel" else
+            "no recorded UPDATE is undone by a rival transaction without an error")
     return None
-
-
-def _writes(sql: str) -> bool:
-    """Whether a statement may change the state (anything but a read or a transaction control)."""
-    first = sql.lstrip().split(None, 1)[0].upper() if sql.strip() else ""
-    return bool(first) and first not in ("SELECT", "GET", "WITH", "SHOW", "BEGIN", "START", "COMMIT", "ROLLBACK",
-                                        "END", "SAVEPOINT", "RELEASE")
 
 
 # ── the whole bundle ────────────────────────────────────────────────────────────────────────────────────────────
@@ -465,7 +520,7 @@ def build(ctx: Ctx, ordered: dict[str, list[dict[str, Any]]], counts: dict[str, 
                 if b is None:
                     break
             elif t == "concurrency":
-                b = bug_concurrency(ctx, made, bid)
+                b = bug_concurrency(ctx, made, bid, ctx.conc_way)
                 if b is None:
                     break
             else:

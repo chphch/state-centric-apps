@@ -45,7 +45,7 @@
     },
     "state_rules": {
       "name": "State rules",
-      "short": "Access·Triggers·State constraints 문장",
+      "short": "접근 권한 규칙·자동 처리 규칙·상태 제약 문장",
       "format": "표 항목 안의 `**Access**`·`**Triggers**`·`**State constraints**` 문장 목록. 문장마다 id(`<표>.A<n>`, `<표>.T<n>`, `<표>.S<n>`). 다른 표를 읽는 상태 제약은 `## State constraints across tables` 에 한 번(`across.S<n>`).",
       "example": "**Access** sees the sets in the user's own workouts; adds, changes and deletes them.\n**Triggers**\n- heart.sets.T1 Ticking a set starts a rest: the app writes heart.rest with the end time\n  now + the exercise's rest seconds.\n**State constraints**\n- heart.sets.S1 reps is at least 1.\n## State constraints across tables\n- across.S1 A ticked set of a barbell exercise (heart.exercises.kind = barbell)\n  has a weight and reps."
     },
@@ -247,8 +247,8 @@
         },
         {
           "id": "1d",
-          "title": "Write state rules",
-          "paper": "Write state rules",
+          "title": "Write State rules",
+          "paper": "Write State rules",
           "who": "llm",
           "status": "partial",
           "code": [
@@ -258,7 +258,7 @@
             "stories",
             "state_schema"
           ],
-          "does": "story 에서 표마다 보이는 범위(Visibility: 누가 어느 row 를 보는지), 접근 범위(Access: 보이는 row 와 column 가운데 무엇을 바꿀 수 있는지), 트리거(Triggers: 쓰기가 오면 앱이 함께 하는 일), 상태 제약(State constraints: 쓰기를 마친 state 가 지킬 조건)을 쓴다. 다른 표를 읽는 상태 제약은 표 사이 상태 제약으로 한 번만 쓴다. 보이는 범위 밖의 row 는 없는 것과 같고(다른 표를 보고 정하면 그 표의 이름을 쓴다), 보이지만 접근 범위가 허락하지 않는 쓰기는 거절된다.",
+          "does": "story 에서 표마다 조회 범위 규칙(Visibility rules: 사용자마다 어떤 데이터를 볼 수 있는지), 접근 권한 규칙(Access rules: 보이는 데이터 가운데 무엇을 어떤 조건에서 추가·수정·삭제할 수 있는지), 자동 처리 규칙(Automation rules: 데이터가 바뀔 때 앱이 자동으로 수행할 추가 변경), 상태 제약(State constraints: 변경을 마친 상태가 만족해야 하는 조건)을 쓴다. 다른 표를 읽는 상태 제약은 표 사이 상태 제약으로 한 번만 쓴다. 조회 범위 밖의 row 는 없는 것과 같고(다른 표를 보고 정하면 그 표의 이름을 쓴다), 보이지만 접근 권한 규칙이 허락하지 않는 쓰기는 거절된다.",
           "out": [
             "state_rules"
           ],

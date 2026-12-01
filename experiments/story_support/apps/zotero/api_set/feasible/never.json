@@ -1,0 +1,388 @@
+{
+ "app": "zotero",
+ "stories": {
+  "3.0.8#1/1": {
+   "class": "out_of_scope",
+   "part": "word-processor integration (citation fields, document preferences, citeproc)",
+   "items": [],
+   "why": "The Out of scope section names citations and word-processor integration (`integration.js`, `cite.js`, `citeproc.js`) and their `integration.*` preferences as left out of the state.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "3.0.8#1/3": {
+   "class": "out_of_scope",
+   "part": "word-processor integration (document citation fields and their item URIs, citation refresh)",
+   "items": [],
+   "why": "Refreshing citations in a document is done by the word-processor integration, which the Out of scope section lists as outside the state.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "3.0.8#1/4": {
+   "class": "out_of_scope",
+   "part": "word-processor integration and bibliography generation (CSL styles, citeproc)",
+   "items": [],
+   "why": "The Out of scope section names bibliographies and word-processor integration, which need CSL styles and citeproc that are not in this checkout.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "3.0.8#2/3": {
+   "class": "out_of_scope",
+   "part": "word-processor integration (inserting notes into a document)",
+   "items": [],
+   "why": "The note is held in zotero.itemNotes, but placing it into a draft is done by the word-processor integration, which the Out of scope section leaves out.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "3.0.8#4/2": {
+   "class": "out_of_scope",
+   "part": "word-processor integration (unlinking citations)",
+   "items": [],
+   "why": "Turning a document's live citations into text is an `integration.js` operation, which the Out of scope section names.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "3.0.8#4/3": {
+   "class": "out_of_scope",
+   "part": "word-processor integration (unlink confirmation)",
+   "items": [],
+   "why": "The confirmation belongs to the word-processor integration's unlink command, which the Out of scope section leaves outside the state.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "3.0.8#4/4": {
+   "class": "out_of_scope",
+   "part": "word-processor integration (unlinking citations and bibliography)",
+   "items": [],
+   "why": "Freezing formatted references in a document is done by the word-processor integration, which the Out of scope section names.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "3.0.8#4/5": {
+   "class": "out_of_scope",
+   "part": "word-processor integration (unlinking the bibliography)",
+   "items": [],
+   "why": "Turning a bibliography field into plain text is a word-processor integration operation, which the Out of scope section lists as outside the state.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "3.0.8#5/1": {
+   "class": "out_of_scope",
+   "part": "translation and the browser connector endpoints (site translators, translator detection)",
+   "items": [],
+   "why": "The Out of scope section names translation, the browser connector, the connector endpoints of the local HTTP server and `translatorCache` as left out.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "3.0.8#5/2": {
+   "class": "out_of_scope",
+   "part": "installed site translators and the translator cache served to the connector",
+   "items": [],
+   "why": "The `translators` submodule, `translatorCache`, the `translators.*` preferences and the connector server are named in the Out of scope section.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "3.0.8#5/3": {
+   "class": "out_of_scope",
+   "part": "site translators and the browser connector / local HTTP server endpoints",
+   "items": [],
+   "why": "The Out of scope section names Translation (saving from web pages and the browser connector, `translatorCache`) and the local HTTP server and connector endpoints, which are what lets another browser use Zotero's translators to detect pages.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "3.0.8#5/4": {
+   "class": "out_of_scope",
+   "part": "translator-based page detection by the connector",
+   "items": [],
+   "why": "Deciding which pages can be saved runs the translators from the `translators` and `translate` submodules through the connector endpoints, and the Out of scope section names both.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "3.0.8#5/5": {
+   "class": "out_of_scope",
+   "part": "installed site translators and translatorCache",
+   "items": [],
+   "why": "The Out of scope section names Translation and `translatorCache` among the parts left out, so translators the user installs are outside the state.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "3.0.8#8/5": {
+   "class": "in_state",
+   "part": "the attachment's key, its library's type and its group id, from which Zotero's open link for the attachment is built; adding the link to a task happens in the user's own to-do app, which Zotero does not need to hold",
+   "items": [
+    "items.key",
+    "libraries.type",
+    "groups.groupID",
+    "itemAttachments.contentType"
+   ],
+   "why": "zotero.items `key` names the item in its URIs (user library: local user or user id; group library: `groups/<groupID>`), zotero.libraries `type` and zotero.groups `groupID` say which form applies, and zotero.itemAttachments `contentType` decides which reader opens the file; together they are enough to give a link that opens the attachment.",
+   "passed": true,
+   "check": "",
+   "answered_again": true
+  },
+  "3.0.8#9/5": {
+   "class": "out_of_scope",
+   "part": "CSL citation styles and their installation",
+   "items": [],
+   "why": "The Out of scope section names Citations and bibliographies, including the CSL styles and citeproc they need, so installed styles have no place in the state.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "4.0.29.19#1/5": {
+   "class": "out_of_scope",
+   "part": "the connector endpoint's switch to My Library when the selection is read-only",
+   "items": [],
+   "why": "The switch is made by the connector endpoint for each request, and the Out of scope section names the local HTTP server and connector endpoints (`server/*`) as left out.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "4.0.29.19#2/2": {
+   "class": "out_of_scope",
+   "part": "the current item selection in the main window's items list (UI runtime state used by scripts and add-ons)",
+   "items": [],
+   "why": "The app keeps the selection in its items list, but the Out of scope section leaves out item list rendering and the item pane, and the state keeps only the saved `lastViewedFolder` and not the selected items.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "6.0.0#2/1": {
+   "class": "out_of_scope",
+   "part": "custom web translators in the data directory",
+   "items": [],
+   "why": "The Out of scope section names Translation, the `translators` submodule and `translatorCache` as left out, so translator files the user adds are outside the state.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "6.0.0#2/3": {
+   "class": "out_of_scope",
+   "part": "custom export translators",
+   "items": [],
+   "why": "The Out of scope section names Translation, including exporting files with translators, as left out.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "6.0.0#2/4": {
+   "class": "out_of_scope",
+   "part": "custom search translators for Add Item by Identifier",
+   "items": [],
+   "why": "The Out of scope section names \"Add Item by Identifier\" and its translators under Translation as left out.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "6.0.0#3/2": {
+   "class": "out_of_scope",
+   "part": "installed CSL citation styles and their install-without-prompt handling (citations and styles)",
+   "items": [],
+   "why": "The Out of scope section puts citations and bibliographies outside the state, together with the CSL styles and citeproc they need, so the app's installed styles have no table.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "6.0.0#3/3": {
+   "class": "out_of_scope",
+   "part": "installed CSL citation styles and their parent-style dependencies",
+   "items": [],
+   "why": "CSL styles go with the citations and bibliographies part that the Out of scope section names, so a dependent style's parent link has no place in the state.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "6.0.0#7/4": {
+   "class": "out_of_scope",
+   "part": "word-processor integration (integration.js) and document citation data",
+   "items": [],
+   "why": "The Out of scope section names citations, bibliographies and word-processor integration, with their `integration.*` and `documentCitations.*` preferences.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "10.0.7#1/2": {
+   "class": "out_of_scope",
+   "part": "installed CSL citation styles (style installation)",
+   "items": [],
+   "why": "CSL styles go with citations and bibliographies, which the Out of scope section says need CSL styles and citeproc that are not in this checkout.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "10.0.7#1/3": {
+   "class": "out_of_scope",
+   "part": "installed CSL citation styles (style installation from a file)",
+   "items": [],
+   "why": "Installing a style belongs to the citations part that the Out of scope section names, so the state has no table of installed styles.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "10.0.7#4/3": {
+   "class": "out_of_scope",
+   "part": "citeproc formatting with CSL styles and locales",
+   "items": [],
+   "why": "The Out of scope section says citations and bibliographies need CSL styles and citeproc, which are left outside the state.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "10.0.7#4/4": {
+   "class": "out_of_scope",
+   "part": "installed CSL citation styles and style download from the repository",
+   "items": [],
+   "why": "Styles and their download go with the citations and bibliographies part that the Out of scope section names.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "10.0.7#14/4": {
+   "class": "out_of_scope",
+   "part": "file sync with zotero.org (ZFS/WebDAV) for group libraries",
+   "items": [],
+   "why": "The Out of scope section names sync with zotero.org, including files through ZFS or WebDAV and groups, and keeps only the local bookkeeping that local writes do.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "10.0.7#16/5": {
+   "class": "out_of_scope",
+   "part": "full-text sync with zotero.org",
+   "items": [],
+   "why": "The Out of scope section names the sync of full text with zotero.org, so other group members never receive the supplied text through the state.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "10.0.7#18/4": {
+   "class": "out_of_scope",
+   "part": "localized labels of item types, global-schema fields and creator roles from the app's locale files",
+   "items": [],
+   "why": "zotero.fieldsCombined `label` is NULL for global-schema fields because 'labels come from the locale', so the app has these names but the port keeps the locale strings outside the state, like other bundled reference data.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "10.0.7#26/1": {
+   "class": "out_of_scope",
+   "part": "the plugin system: installed add-ons, whether each is enabled, and their startup hooks, kept by the platform's add-on manager",
+   "items": [],
+   "why": "Zotero runs bootstrapped plugins, but the spec has no table for them; like the Global platform preferences, they sit with the host platform outside the state.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "10.0.7#26/2": {
+   "class": "out_of_scope",
+   "part": "the plugin system: plugin enable state and the startup run when a plugin is enabled",
+   "items": [],
+   "why": "Enabling an add-on is recorded by the platform's add-on manager, which no table in the spec models, so the port left it outside the state.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "10.0.7#26/3": {
+   "class": "out_of_scope",
+   "part": "the plugin system: disable/uninstall state and the plugins' shutdown hooks",
+   "items": [],
+   "why": "Disabling or removing a plugin is handled by the add-on manager and Zotero's plugin runner, neither of which is part of the ported state.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "10.0.7#26/4": {
+   "class": "out_of_scope",
+   "part": "the plugin system: running plugins and the shutdown call on app quit",
+   "items": [],
+   "why": "Zotero calls each plugin's shutdown hook when the app quits, but plugin lifecycle is outside every table in the spec.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "10.0.7#27/1": {
+   "class": "out_of_scope",
+   "part": "plugin main-window hooks and the window's interface elements",
+   "items": [],
+   "why": "Plugins add UI through Zotero's main-window load hooks, and the port keeps no window or interface state beyond zotero.prefs layout settings and zotero.session tabs.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "10.0.7#27/2": {
+   "class": "out_of_scope",
+   "part": "plugin-registered panels in the main window",
+   "items": [],
+   "why": "Panels a plugin registers belong to the plugin and item-pane UI, which the Out of scope section leaves out as UI over the state.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "10.0.7#27/3": {
+   "class": "out_of_scope",
+   "part": "plugin main-window unload hooks and the elements a plugin added",
+   "items": [],
+   "why": "Window open and close events and a plugin's added elements are runtime UI the port does not model, apart from zotero.session tabs.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "10.0.7#28/1": {
+   "class": "out_of_scope",
+   "part": "the item pane's running autocomplete lookups and their cancellation",
+   "items": [],
+   "why": "Autocomplete is a read of the state done by the item pane, which the Out of scope section names among reads and rendering left out.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "10.0.7#28/2": {
+   "class": "out_of_scope",
+   "part": "the running autocomplete lookup and its cancellation",
+   "items": [],
+   "why": "A running suggestion query is part of search and item-pane reads, which the Out of scope section leaves outside the state.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "10.0.7#28/3": {
+   "class": "out_of_scope",
+   "part": "item-pane field focus and its pending autocomplete lookup",
+   "items": [],
+   "why": "The item pane and its lookups are named in the Out of scope section as reads of the state that are not modeled.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "10.0.7#28/4": {
+   "class": "out_of_scope",
+   "part": "the running tag and creator autocomplete lookups (the app's autocomplete search over its stored tags and creators) and stopping them",
+   "items": [],
+   "why": "An autocomplete lookup is a read of zotero.tags and zotero.creators that the app runs and can stop, but the Out of scope section leaves search evaluation, the item pane and other reads of the state outside it, so no running lookup is kept in any table.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "10.0.7#28/5": {
+   "class": "out_of_scope",
+   "part": "the app's autocomplete component that plugins call and stop, and the running lookups it holds",
+   "items": [],
+   "why": "Plugins use the same autocomplete search, which is a read-side process like search evaluation and the item pane that the Out of scope section leaves outside the state, so neither a plugin's entry field nor its running lookup has a table to write.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  }
+ }
+}

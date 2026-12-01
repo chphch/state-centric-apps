@@ -8,7 +8,7 @@ In a state-centric app, the developer writes a *state spec*: the app's tables an
 
 | Part of the paper | Code |
 | --- | --- |
-| State-Centric Development: Model and Overview; Executing State-Centric Apps | `experiments/shared/exoapp/`, the runtime: the PostgreSQL backend that enforces access rules, triggers and state constraints (`pg.py`), the agent interface and its HTTP server (`server.py`, `server_worker.py`), the state documentation an agent reads (`agent_description.py`), and the trace (`trace.py`). *ExoApp* is an earlier name of the framework that remains in the code. |
+| State-Centric Development: Model and Overview; Executing State-Centric Apps | `experiments/shared/exoapp/`, the runtime: the PostgreSQL backend that enforces access rules, automation rules and state constraints (`pg.py`), the agent interface and its HTTP server (`server.py`, `server_worker.py`), the state documentation an agent reads (`agent_description.py`), and the trace (`trace.py`). *ExoApp* is an earlier name of the framework that remains in the code. |
 | State Spec as an Application Contract | `experiments/shared/state_schema/`, the state spec format. The model reads it when it writes a state spec. |
 | Building New Apps; Porting Existing Apps | `experiments/shared/app_builder/`, the app builder: step 1 State spec writer (`story_writer.py` for a new app, `port.py` for porting), step 2 Translation checker (`rule_checker.py`), step 3 App generator (`deploy.py`), and step 4 Runtime tester (`story_tester.py`, `runtime_tester.py`). `apps/` holds the apps we built or ported, and `client_app/` the Android client app. |
 | Debugging State-Centric Apps | `experiments/shared/debugging/` (`diagnose.py`) |

@@ -200,12 +200,13 @@ class RealBackend:
         return "\n".join(lines)
 
     def replay(self, version: Version, statements: list[str], user: str, now: str, *, initial: str | None = None,
-               rival: list[str] | None = None, checks: list[str] | None = None, trace: Path | None = None,
-               request_id: str | None = None, keep: str | None = None) -> dict[str, Any]:
+               rival: list[str] | None = None, rival_at: str | None = None, checks: list[str] | None = None,
+               trace: Path | None = None, request_id: str | None = None, keep: str | None = None) -> dict[str, Any]:
         """With `trace` (a file) the version is built with the trace on and the server's trace of this run is appended
-        to the file, its events' session being `request_id` (the rival's, `rival-<request_id>`). With `keep` the run's
+        to the file, its events' session being `request_id` (the rival's, common.rival_session). With `keep` the run's
         database is not dropped but kept under that name (the state the trace describes, which the debugging process
-        copies and rewinds)."""
+        copies and rewinds). `rival_at` (common.RIVAL_AT) is when the rival runs; the result's `rival` lists what each
+        of its statements did."""
         from exoapp.agent_interface import SQLError  # noqa: PLC0415
         from exoapp import trace as tracing  # noqa: PLC0415
         now = now or self.now
@@ -227,11 +228,27 @@ class RealBackend:
                 sink = tracing.Sink(trace)
                 sink.bind(*self._parsed(version))
             iface = self._iface(version, db, user, sink.context(user, request_id or "request") if sink else None)
-            rival_iface = self._iface(version, db, user, sink.context(user, f"rival-{request_id}") if sink else None) \
-                if rival else None
-            out, rival_done, in_tx = [], False, False
+            rival_iface = self._iface(version, db, user, sink.context(user, common.rival_session(request_id))
+                                      if sink else None) if rival else None
+            out, rival_done, in_tx, rival_out = [], False, False, []
+            after_commit = (rival_at or common.RIVAL_AT[0]) == "after commit"
             if rival_iface is not None:  # a rival that would wait on the request's row locks gives up instead
                 rival_iface.conn.execute(f"SET lock_timeout = '{RIVAL_LOCK_TIMEOUT}'")
+
+            def run_rival() -> None:
+                for r in rival:
+                    one = {"sql": r, "outcome": "taken", "error": None}
+                    try:
+                        rival_iface.apis.sql.execute(r)
+                    except SQLError as e:
+                        one.update(outcome="refused", error=str(e).strip()[:600])
+                    rival_out.append(one)
+                if rival_iface.open:
+                    try:
+                        rival_iface.apis.sql.execute("ROLLBACK")
+                    except SQLError:
+                        pass
+
             for sql in statements:
                 head = (sql.strip().split(None, 1) or [""])[0].upper()
                 rec: dict[str, Any] = {"sql": sql, "outcome": "taken", "result": None, "error": None, "error_kind": None}
@@ -240,22 +257,26 @@ class RealBackend:
                 except SQLError as e:
                     rec.update(outcome="refused", error=str(e).strip()[:600], error_kind=_error_kind(str(e)))
                 out.append(rec)
-                if head in ("BEGIN", "START"):
+                if after_commit:
+                    # the rival commits right after the request's transaction committed: a COMMIT the request took,
+                    # or a write the request sent outside a transaction (its own transaction)
+                    ends = head in ("COMMIT", "END") and in_tx
+                    if head in ("BEGIN", "START"):
+                        in_tx = True
+                    elif head in ("COMMIT", "END", "ROLLBACK", "ABORT"):
+                        in_tx = False
+                    if rival_iface is not None and not rival_done and rec["outcome"] == "taken" and (
+                            ends or (not in_tx and head not in ("BEGIN", "START", "ROLLBACK", "ABORT")
+                                     and common.writes(sql))):
+                        rival_done = True
+                        run_rival()
+                elif head in ("BEGIN", "START"):
                     in_tx = True
                 elif rival_iface is not None and not rival_done and in_tx and head not in ("COMMIT", "END"):
                     # the rival commits right after the transaction's first statement, which took its snapshot:
                     # the transaction's later writes of the same rows are then cancelled (a serialization failure)
                     rival_done = True
-                    for r in rival:
-                        try:
-                            rival_iface.apis.sql.execute(r)
-                        except SQLError:
-                            pass
-                    if rival_iface.open:
-                        try:
-                            rival_iface.apis.sql.execute("ROLLBACK")
-                        except SQLError:
-                            pass
+                    run_rival()
             if iface.open:
                 try:
                     iface.apis.sql.execute("ROLLBACK")
@@ -270,6 +291,8 @@ class RealBackend:
                 except SQLError as e:
                     rows.append([["error", str(e)[:200]]])
             got = {"statements": out, "state_hash": self._hash(db), "start_hash": start_hash, "check_rows": rows}
+            if rival:
+                got["rival"] = rival_out
             if server_code is not None:
                 got["server_code"] = server_code
             return got
@@ -342,8 +365,8 @@ class RealBackend:
         Path(path).unlink(missing_ok=True)
         for i, st in enumerate(steps):
             self.replay(st["version"], st["statements"], st["user"], st["now"], initial=st.get("initial"),
-                        rival=st.get("rival"), trace=Path(path), request_id=st["request_id"],
-                        keep=keep if i == len(steps) - 1 else None)
+                        rival=st.get("rival"), rival_at=st.get("rival_at"), trace=Path(path),
+                        request_id=st["request_id"], keep=keep if i == len(steps) - 1 else None)
         return Path(path)
 
     def spec_of(self, version: Version) -> tuple[Any, Any]:

@@ -1,0 +1,4457 @@
+{
+ "app": "listenbrainz",
+ "stories": [
+  "v-2019-09-10.0#1/1",
+  "v-2019-09-10.0#1/2",
+  "v-2019-09-10.0#1/3",
+  "v-2019-09-10.0#1/4",
+  "v-2019-09-10.0#1/5",
+  "v-2019-09-10.0#2/1",
+  "v-2019-09-10.0#2/2",
+  "v-2019-09-10.0#2/3",
+  "v-2019-09-10.0#2/4",
+  "v-2019-09-10.0#2/5",
+  "v-2022-03-16.0#1/1",
+  "v-2022-03-16.0#1/2",
+  "v-2022-03-16.0#1/3",
+  "v-2022-03-16.0#1/4",
+  "v-2022-03-16.0#1/5",
+  "v-2022-03-16.0#2/1",
+  "v-2022-03-16.0#2/2",
+  "v-2022-03-16.0#2/3",
+  "v-2022-03-16.0#2/4",
+  "v-2022-03-16.0#2/5",
+  "v-2022-03-16.0#3/2",
+  "v-2022-03-16.0#3/3",
+  "v-2022-03-16.0#3/4",
+  "v-2022-03-16.0#3/5",
+  "v-2022-03-16.0#4/1",
+  "v-2022-03-16.0#4/2",
+  "v-2022-03-16.0#4/3",
+  "v-2022-03-16.0#4/4",
+  "v-2022-03-16.0#4/5",
+  "v-2022-03-16.0#5/1",
+  "v-2022-03-16.0#5/2",
+  "v-2022-03-16.0#5/3",
+  "v-2022-03-16.0#5/4",
+  "v-2022-03-16.0#5/5",
+  "v-2022-03-16.0#6/1",
+  "v-2022-03-16.0#6/2",
+  "v-2022-03-16.0#6/3",
+  "v-2022-03-16.0#6/4",
+  "v-2022-03-16.0#6/5",
+  "v-2022-03-16.0#11/1",
+  "v-2022-03-16.0#11/2",
+  "v-2022-03-16.0#11/3",
+  "v-2022-03-16.0#11/4",
+  "v-2022-03-16.0#11/5",
+  "v-2022-03-16.0#12/1",
+  "v-2022-03-16.0#12/2",
+  "v-2022-03-16.0#12/3",
+  "v-2022-03-16.0#12/4",
+  "v-2022-03-16.0#12/5",
+  "v-2022-03-16.0#13/1",
+  "v-2022-03-16.0#13/2",
+  "v-2022-03-16.0#13/3",
+  "v-2022-03-16.0#13/4",
+  "v-2022-03-16.0#13/5",
+  "v-2022-03-16.0#14/1",
+  "v-2022-03-16.0#14/2",
+  "v-2022-03-16.0#14/3",
+  "v-2022-03-16.0#14/4",
+  "v-2022-03-16.0#14/5",
+  "v-2022-03-16.0#15/1",
+  "v-2022-03-16.0#15/2",
+  "v-2022-03-16.0#15/3",
+  "v-2022-03-16.0#15/4",
+  "v-2022-03-16.0#15/5",
+  "v-2022-03-16.0#16/1",
+  "v-2022-03-16.0#16/2",
+  "v-2022-03-16.0#16/3",
+  "v-2022-03-16.0#16/4",
+  "v-2022-03-16.0#16/5",
+  "v-2022-03-16.0#17/1",
+  "v-2022-03-16.0#17/2",
+  "v-2022-03-16.0#17/3",
+  "v-2022-03-16.0#17/4",
+  "v-2022-03-16.0#17/5",
+  "v-2022-03-16.0#18/1",
+  "v-2022-03-16.0#18/2",
+  "v-2022-03-16.0#18/3",
+  "v-2022-03-16.0#18/4",
+  "v-2022-03-16.0#18/5",
+  "v-2022-03-16.0#20/1",
+  "v-2022-03-16.0#20/2",
+  "v-2022-03-16.0#20/3",
+  "v-2022-03-16.0#20/4",
+  "v-2022-03-16.0#20/5",
+  "v-2022-03-16.0#21/1",
+  "v-2022-03-16.0#21/2",
+  "v-2022-03-16.0#21/3",
+  "v-2022-03-16.0#21/4",
+  "v-2022-03-16.0#21/5",
+  "v-2022-03-16.0#22/1",
+  "v-2022-03-16.0#22/2",
+  "v-2022-03-16.0#22/3",
+  "v-2022-03-16.0#22/4",
+  "v-2022-03-16.0#22/5",
+  "v-2022-03-16.0#23/1",
+  "v-2022-03-16.0#23/2",
+  "v-2022-03-16.0#23/3",
+  "v-2022-03-16.0#23/4",
+  "v-2022-03-16.0#23/5",
+  "v-2022-03-16.0#24/1",
+  "v-2022-03-16.0#24/2",
+  "v-2022-03-16.0#24/3",
+  "v-2022-03-16.0#24/4",
+  "v-2022-03-16.0#24/5",
+  "v-2022-03-16.0#25/1",
+  "v-2022-03-16.0#25/2",
+  "v-2022-03-16.0#25/3",
+  "v-2022-03-16.0#25/4",
+  "v-2022-03-16.0#25/5",
+  "v-2022-03-16.0#26/1",
+  "v-2022-03-16.0#26/2",
+  "v-2022-03-16.0#26/3",
+  "v-2022-03-16.0#26/4",
+  "v-2022-03-16.0#26/5",
+  "v-2022-03-16.0#27/1",
+  "v-2022-03-16.0#27/2",
+  "v-2022-03-16.0#27/3",
+  "v-2022-03-16.0#27/4",
+  "v-2022-03-16.0#27/5",
+  "v-2022-03-16.0#29/1",
+  "v-2022-03-16.0#29/2",
+  "v-2022-03-16.0#29/3",
+  "v-2022-03-16.0#29/4",
+  "v-2022-03-16.0#29/5",
+  "v-2022-03-16.0#30/1",
+  "v-2022-03-16.0#30/2",
+  "v-2022-03-16.0#30/3",
+  "v-2022-03-16.0#30/4",
+  "v-2022-03-16.0#30/5",
+  "v-2022-03-16.0#31/1",
+  "v-2022-03-16.0#31/2",
+  "v-2022-03-16.0#31/3",
+  "v-2022-03-16.0#31/4",
+  "v-2022-03-16.0#31/5",
+  "v-2022-03-16.0#32/2",
+  "v-2022-03-16.0#32/4",
+  "v-2022-03-16.0#32/5",
+  "v-2024-07-08.0#1/1",
+  "v-2024-07-08.0#1/2",
+  "v-2024-07-08.0#1/3",
+  "v-2024-07-08.0#1/4",
+  "v-2024-07-08.0#1/5",
+  "v-2024-07-08.0#2/1",
+  "v-2024-07-08.0#2/2",
+  "v-2024-07-08.0#2/3",
+  "v-2024-07-08.0#2/4",
+  "v-2024-07-08.0#2/5",
+  "v-2024-07-08.0#3/1",
+  "v-2024-07-08.0#3/2",
+  "v-2024-07-08.0#3/3",
+  "v-2024-07-08.0#3/4",
+  "v-2024-07-08.0#5/1",
+  "v-2024-07-08.0#5/2",
+  "v-2024-07-08.0#5/3",
+  "v-2024-07-08.0#5/4",
+  "v-2024-07-08.0#5/5",
+  "v-2024-07-08.0#7/1",
+  "v-2024-07-08.0#7/2",
+  "v-2024-07-08.0#7/4",
+  "v-2024-07-08.0#7/5",
+  "v-2024-07-08.0#8/3",
+  "v-2024-07-08.0#8/4",
+  "v-2024-07-08.0#8/5",
+  "v-2024-07-08.0#14/1",
+  "v-2024-07-08.0#14/2",
+  "v-2024-07-08.0#14/3",
+  "v-2024-07-08.0#14/4",
+  "v-2024-07-08.0#14/5",
+  "v-2024-07-08.0#15/1",
+  "v-2024-07-08.0#15/2",
+  "v-2024-07-08.0#15/3",
+  "v-2024-07-08.0#15/4",
+  "v-2024-07-08.0#15/5",
+  "v-2024-07-08.0#18/1",
+  "v-2024-07-08.0#18/2",
+  "v-2024-07-08.0#18/3",
+  "v-2024-07-08.0#18/4",
+  "v-2024-07-08.0#18/5",
+  "v-2024-07-08.0#21/1",
+  "v-2024-07-08.0#21/2",
+  "v-2024-07-08.0#21/3",
+  "v-2024-07-08.0#21/4",
+  "v-2024-07-08.0#21/5",
+  "v-2024-07-08.0#22/1",
+  "v-2024-07-08.0#22/2",
+  "v-2024-07-08.0#24/1",
+  "v-2024-07-08.0#24/2",
+  "v-2024-07-08.0#24/4",
+  "v-2024-07-08.0#24/5",
+  "v-2024-07-08.0#25/1",
+  "v-2024-07-08.0#25/2",
+  "v-2024-07-08.0#25/3",
+  "v-2024-07-08.0#25/4",
+  "v-2024-07-08.0#25/5",
+  "v-2024-07-08.0#26/1",
+  "v-2024-07-08.0#26/2",
+  "v-2024-07-08.0#26/4",
+  "v-2024-07-08.0#26/5",
+  "v-2024-07-08.0#27/1",
+  "v-2024-07-08.0#27/2",
+  "v-2024-07-08.0#27/3",
+  "v-2024-07-08.0#27/4",
+  "v-2024-07-08.0#27/5",
+  "v-2024-07-08.0#28/1",
+  "v-2024-07-08.0#28/2",
+  "v-2024-07-08.0#28/3",
+  "v-2024-07-08.0#28/4",
+  "v-2024-07-08.0#28/5",
+  "v-2024-07-08.0#29/1",
+  "v-2024-07-08.0#29/2",
+  "v-2024-07-08.0#29/3",
+  "v-2024-07-08.0#29/4",
+  "v-2024-07-08.0#30/4",
+  "v-2024-07-08.0#30/5",
+  "v-2024-07-08.0#31/1",
+  "v-2024-07-08.0#31/2",
+  "v-2024-07-08.0#31/3",
+  "v-2024-07-08.0#31/4",
+  "v-2024-07-08.0#31/5",
+  "v-2024-07-08.0#32/1",
+  "v-2024-07-08.0#32/2",
+  "v-2024-07-08.0#32/3",
+  "v-2024-07-08.0#32/4",
+  "v-2024-07-08.0#32/5",
+  "v-2024-07-08.0#33/3",
+  "v-2024-07-08.0#33/4",
+  "v-2024-07-08.0#33/5",
+  "v-2024-07-08.0#34/1",
+  "v-2024-07-08.0#34/2",
+  "v-2024-07-08.0#34/3",
+  "v-2024-07-08.0#34/4",
+  "v-2024-07-08.0#34/5",
+  "v-2024-07-08.0#37/1",
+  "v-2024-07-08.0#37/2",
+  "v-2024-07-08.0#37/3",
+  "v-2024-07-08.0#37/5",
+  "v-2026-10-28.0#2/1",
+  "v-2026-10-28.0#2/3",
+  "v-2026-10-28.0#2/4",
+  "v-2026-10-28.0#2/5",
+  "v-2026-10-28.0#3/1",
+  "v-2026-10-28.0#3/2",
+  "v-2026-10-28.0#3/3",
+  "v-2026-10-28.0#3/4",
+  "v-2026-10-28.0#3/5",
+  "v-2026-10-28.0#4/1",
+  "v-2026-10-28.0#4/2",
+  "v-2026-10-28.0#4/5",
+  "v-2026-10-28.0#5/1",
+  "v-2026-10-28.0#5/2",
+  "v-2026-10-28.0#5/3",
+  "v-2026-10-28.0#5/4",
+  "v-2026-10-28.0#5/5",
+  "v-2026-10-28.0#6/1",
+  "v-2026-10-28.0#6/3",
+  "v-2026-10-28.0#6/4",
+  "v-2026-10-28.0#6/5",
+  "v-2026-10-28.0#7/1",
+  "v-2026-10-28.0#7/2",
+  "v-2026-10-28.0#7/3",
+  "v-2026-10-28.0#7/4",
+  "v-2026-10-28.0#7/5",
+  "v-2026-10-28.0#8/1",
+  "v-2026-10-28.0#8/2",
+  "v-2026-10-28.0#8/3",
+  "v-2026-10-28.0#8/4",
+  "v-2026-10-28.0#8/5",
+  "v-2026-10-28.0#9/1",
+  "v-2026-10-28.0#9/2",
+  "v-2026-10-28.0#9/3",
+  "v-2026-10-28.0#9/4",
+  "v-2026-10-28.0#9/5",
+  "v-2026-10-28.0#11/1",
+  "v-2026-10-28.0#11/2",
+  "v-2026-10-28.0#11/3",
+  "v-2026-10-28.0#11/4",
+  "v-2026-10-28.0#11/5",
+  "v-2026-10-28.0#12/5",
+  "v-2026-10-28.0#13/1",
+  "v-2026-10-28.0#13/2",
+  "v-2026-10-28.0#13/3",
+  "v-2026-10-28.0#13/4",
+  "v-2026-10-28.0#13/5",
+  "v-2026-10-28.0#14/1",
+  "v-2026-10-28.0#14/2",
+  "v-2026-10-28.0#14/3",
+  "v-2026-10-28.0#14/4",
+  "v-2026-10-28.0#14/5",
+  "v-2026-10-28.0#15/1",
+  "v-2026-10-28.0#15/2",
+  "v-2026-10-28.0#15/3",
+  "v-2026-10-28.0#15/4",
+  "v-2026-10-28.0#15/5",
+  "v-2026-10-28.0#16/1",
+  "v-2026-10-28.0#16/2",
+  "v-2026-10-28.0#16/3",
+  "v-2026-10-28.0#16/4",
+  "v-2026-10-28.0#16/5",
+  "v-2026-10-28.0#17/1",
+  "v-2026-10-28.0#17/2",
+  "v-2026-10-28.0#17/3",
+  "v-2026-10-28.0#17/4",
+  "v-2026-10-28.0#17/5",
+  "v-2026-10-28.0#18/1",
+  "v-2026-10-28.0#18/2",
+  "v-2026-10-28.0#18/3",
+  "v-2026-10-28.0#18/4",
+  "v-2026-10-28.0#18/5",
+  "v-2026-10-28.0#19/1",
+  "v-2026-10-28.0#19/2",
+  "v-2026-10-28.0#19/3",
+  "v-2026-10-28.0#19/4",
+  "v-2026-10-28.0#19/5",
+  "v-2026-10-28.0#20/1",
+  "v-2026-10-28.0#20/2",
+  "v-2026-10-28.0#20/3",
+  "v-2026-10-28.0#20/4",
+  "v-2026-10-28.0#20/5"
+ ],
+ "releases": [
+  {
+   "tag": "v-2017-07-27",
+   "date": "2017-07-28",
+   "operations": 36,
+   "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b"
+  }
+ ],
+ "support": {
+  "v-2017-07-27": {
+   "v-2019-09-10.0#1/1": {
+    "supported": false,
+    "was_supported": true,
+    "feasible": false,
+    "steps": [],
+    "missing": "The story needs another listener's playing_now row. By listenbrainz.playing_now's Access, other people see that row only through profile pages. The profile page looks the record up under the musicbrainz_id instead of the user id (playing_now_lookup_key), so it shows the record only for a user whose name is the decimal text of their id. The documents grant no other way to read another user's playing_now row, unlike listens, which 'anyone can read'. So the current track of an arbitrary listener cannot be read.",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "reads the listener's listenbrainz.user.id by musicbrainz_id, then that user's listenbrainz.playing_now row (listen JSON with track_metadata artist_name, track_name, release_name; expires_at)"
+     },
+     {
+      "tool": "../library/playing_now.py#read_playing_now",
+      "for": "turns the stored listen value into the read form of the current track"
+     }
+    ]
+   },
+   "v-2019-09-10.0#1/2": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT id, musicbrainz_id FROM listenbrainz.user WHERE lower(musicbrainz_id) = lower(:name). :name is the user's MusicBrainz user name, which the user gives. The schema has no email column, so the account is identified by that name.",
+      "takes": "The user's id and exact-case musicbrainz_id."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT read_playing_now(listen::text) AS now_playing, expires_at FROM listenbrainz.playing_now WHERE user_id = :id AND expires_at > (current epoch seconds). :id comes from the previous call. read_playing_now is the read-only App code function from ../library/playing_now.py, called inside the statement.",
+      "takes": "The read form of the current track: track_metadata artist_name, track_name, and release_name when given, plus additional_info and msids, along with expires_at. No row means nothing is playing now."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "reads the signed-in user's id from listenbrainz.user, then their listenbrainz.playing_now row (the current track and its expires_at)"
+     },
+     {
+      "tool": "../library/playing_now.py#read_playing_now",
+      "for": "decodes the stored listen into the current track's artist, track and release names"
+     }
+    ]
+   },
+   "v-2019-09-10.0#1/3": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT id, musicbrainz_id FROM listenbrainz.user WHERE lower(musicbrainz_id) = lower(:name). :name is the user's MusicBrainz user name, which the user gives.",
+      "takes": "The user's id."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT read_playing_now(listen::text) AS now_playing, listen, expires_at FROM listenbrainz.playing_now WHERE user_id = :id. :id comes from the previous call. read_playing_now is the App code function from ../library/playing_now.py.",
+      "takes": "What the player reported. This is the submitted track_metadata (artist_name, track_name, release_name, additional_info including any duration), the recording_msid and the artist/release msids from MessyBrainz, and expires_at. With this the user can compare it against what is actually playing. No row means the player reported nothing within the TTL, or MessyBrainz found no data."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "reads the user's own listenbrainz.playing_now row (the submitted track_metadata, MessyBrainz ids and expires_at), so the user can check what the player reported"
+     },
+     {
+      "tool": "../library/playing_now.py#read_playing_now",
+      "for": "decodes the stored listen into its read form"
+     }
+    ]
+   },
+   "v-2019-09-10.0#1/4": {
+    "supported": false,
+    "was_supported": true,
+    "feasible": false,
+    "steps": [],
+    "missing": "To tell whether another listener is playing nothing, the story must read whether that listener has a playing_now row. Others can see such a row only through the profile page. That page looks it up under the musicbrainz_id rather than the user id, so it works only for users whose name equals the decimal text of their id. The documents give no access to other users' playing_now rows. The absence of a row therefore cannot be told apart from the row being unreadable.",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "reads the listener's id from listenbrainz.user and checks whether a listenbrainz.playing_now row exists for it; expired rows are deleted on their own, so no row means nothing is playing (expires_at can also be compared with now)"
+     }
+    ]
+   },
+   "v-2019-09-10.0#1/5": {
+    "supported": false,
+    "was_supported": true,
+    "feasible": false,
+    "steps": [],
+    "missing": "The story asks for any listener's current track. Per listenbrainz.playing_now Access, others' rows are exposed only via the profile page. Because of the musicbrainz_id/id key mismatch, that page shows the record only for a user whose name is the decimal text of their id. No documented path reads the playing_now row of an arbitrary listener.",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "reads any listener's listenbrainz.playing_now row, joined to listenbrainz.user by user_id and musicbrainz_id, giving the current track"
+     },
+     {
+      "tool": "../library/playing_now.py#read_playing_now",
+      "for": "decodes the stored listen into the track's read form"
+     }
+    ]
+   },
+   "v-2019-09-10.0#2/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no subscription or follow state and no push delivery of new listens. The tools can only read listenbrainz.listen on request, so listens cannot reach the user as they are recorded.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2019-09-10.0#2/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no real-time push of playing_now changes to a subscriber. The tools only allow on-demand reads of listenbrainz.playing_now.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2019-09-10.0#2/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no live stream or subscription for the user's own listens. Listens are stored asynchronously and can only be read on request through SQL.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2019-09-10.0#2/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no subscription or push mechanism for a host's track changes in real time.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2019-09-10.0#2/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no stored choice of a followed listener (no follow or subscription table) and no live update delivery to restrict to that listener.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#1/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state has no pinned-recording records: no table stores a track pinned to a profile or an end date when it stops showing. No tool can create a pin.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#1/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no pins and no blurb or note field attached to a pinned track. A note cannot be stored or shown with a pin.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#1/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no pin record to end early, and the state has no unpin change.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#1/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no pin history, so no past pin exists to delete, and there is no delete change for pins.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#1/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state keeps no history of a user's pinned tracks to read.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#2/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state has no follow relationships between users and no pinned tracks, so the pins of followed users cannot be read.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#2/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No pins exist, and no follow list exists, so no pinned track with the user who pinned it can be read.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#2/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state has no pins with active or expired status and no follow relationships to filter by.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#2/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state stores neither who another listener follows nor any pinned tracks.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#2/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no follow relationships and no current pins to fetch, so there is no feed of followed users' pins.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#3/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state schema stores no track recommendations. It has only users, listens, playing_now, compat tokens and sessions, and the alpha import queue and status. There is no recommendation list and no rank order to read.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#3/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no recommendations in the state, so there is no score for a recommended track to read.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#3/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no recommended tracks in the state, so there is no last-heard time attached to each recommendation. Listens could be queried by recording, but no set of recommended tracks exists to apply that to.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#3/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no recommendations in the state to pull out, and no playlist storage exists.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#4/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No table stores ratings or feedback on recommended tracks (like, love, dislike, hate). No such change is described, and recommendations do not exist.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#4/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no recommendation-feedback state in which to record a bad-recommendation rating.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#4/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no stored recommendation rating that could be removed.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#4/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no stored recommendation ratings to list.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#4/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no stored recommendation ratings to check for chosen tracks.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#5/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no loved or hated track feedback. Listens are never changed (listen.C3), and no feedback table exists in which to record a track as loved.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#5/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state has no table or column for love/hate feedback on a track. No tool can record that a track is hated.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#5/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No love/hate mark is stored anywhere in the state, so there is no mark to clear.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#5/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No love/hate feedback is stored, so the user's loved or hated tracks cannot be read or listed with their details.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#5/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No love/hate marks are stored, so the user's marks for a set of tracks cannot be read.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#6/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No love feedback is stored per user and track, so the listeners who loved a track cannot be read.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#6/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No hate feedback is stored per user and track, so the listeners who hated a track cannot be read.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#6/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No feedback records, and no time for them, exist in the state.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#6/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No love/hate reactions are stored for any track, so listeners' reactions to the artist's track cannot be read.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#6/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No love/hate feedback is stored, whether keyed by recording_msid or by recording_mbid, so reactions to a track cannot be read.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#11/1": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT musicbrainz_id FROM listenbrainz.user WHERE lower(musicbrainz_id) = lower(:name). :name is the user's MusicBrainz user name, which the user gives.",
+      "takes": "The exact-case musicbrainz_id, used as listen.user_name."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT track_name, artist_name, release_name, recording_msid, count(*) AS listens, max(listened_at) AS last_listened FROM listenbrainz.listen WHERE user_name = :mbid AND (recording_mbid IS NULL OR recording_mbid = '') GROUP BY recording_msid, track_name, artist_name, release_name ORDER BY listens DESC. :mbid comes from the previous call.",
+      "takes": "The distinct tracks among the user's listens that have no MusicBrainz recording id, from neither the submission nor MessyBrainz. Each comes with its names, recording_msid, listen count and latest listen time. These are the plays MusicBrainz does not recognise."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads the user's musicbrainz_id from listenbrainz.user. Then reads that user's rows in listenbrainz.listen (by exact user_name) where recording_mbid IS NULL. These are listens not linked to a MusicBrainz recording, neither by the submission nor by MessyBrainz. The query returns their track_name, artist_name, release_name, recording_msid and listened_at, grouped by distinct track."
+     }
+    ]
+   },
+   "v-2022-03-16.0#11/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state does not record whether a track exists in MusicBrainz. listenbrainz.listen.recording_mbid is only NULL when the submission and MessyBrainz gave no MusicBrainz id. No tool checks the MusicBrainz catalogue, so a track that MusicBrainz is missing cannot be told apart from one that is merely unlinked.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#11/3": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT musicbrainz_id FROM listenbrainz.user WHERE lower(musicbrainz_id) = lower(:name). :name is the user's MusicBrainz user name, which the user gives.",
+      "takes": "The exact-case musicbrainz_id."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT listened_at, track_name, artist_name, release_name, recording_msid, artist_mbids, release_mbid FROM listenbrainz.listen WHERE user_name = :mbid AND (recording_mbid IS NULL OR recording_mbid = '') ORDER BY listened_at DESC. :mbid comes from the previous call.",
+      "takes": "Every listen of the user that is not linked to a MusicBrainz recording, newest first, with its track, artist and release names and msids. Listens cannot be changed (listen.C3), so the result is a list for the user to act on, not something the assistant can link."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "First reads the user's musicbrainz_id from listenbrainz.user. Then selects the user's listens from listenbrainz.listen (user_name = that name, exact case) where recording_mbid IS NULL. It returns their listened_at, track_name, artist_name, release_name and recording_msid, newest first, so the user sees which listens are not linked to a MusicBrainz recording."
+     }
+    ]
+   },
+   "v-2022-03-16.0#11/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No stored value or tool tells whether MusicBrainz has a track. listenbrainz.listen only shows whether a listen carries a recording_mbid or artist_mbids, not whether the artist or recording is absent from MusicBrainz. Nothing marks an artist as small or independent either.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#11/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Whether a listened track is missing from MusicBrainz is not stored and cannot be looked up with the tools. A NULL recording_mbid only means the listen is unlinked. There is also no stored statistics feature whose counting depends on it.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#12/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state schema has no playlist table and no write path for one, so there is no title, description or track list to create.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#12/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No playlists and no playlist visibility (public or private) value exist in the state.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#12/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No playlists and no playlist collaborators exist in the state.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#12/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No playlist rows exist whose title, description, visibility or collaborators could be changed.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#12/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No playlist rows exist and there is no delete path for them.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#13/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No playlist or playlist-track rows exist in the state, so tracks cannot be added to a playlist.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#13/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state schema has no playlist table or playlist tracks with positions, so no tool can read a playlist or insert tracks at a chosen position.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#13/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state schema stores no playlists or their tracks, so no tool can remove a track from a playlist.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#13/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state schema stores no playlists or track order, so no tool can move a track within a playlist.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#13/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state schema stores no playlists or track positions, so no tool can move or remove a run of consecutive playlist tracks.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#14/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state schema has no playlists, their visibility or their owners, so no tool can read a friend's public playlist or create a copy owned by the user.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#14/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state schema has no playlists, including playlists made for a user, so no tool can read one or copy it into the user's playlists.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#14/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state schema stores no playlists, so no tool can read the user's own playlist or create a copy of it.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#14/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state schema has no private playlists or collaborators, so no tool can read such a playlist or create a copy for the user.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#14/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state schema stores no playlists or their tracks, so no tool can read a playlist's current contents or save a copy of them.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#15/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state schema has no playlist with a title, description or creator, so no tool can open a playlist or read its details.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#15/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state schema has no playlist table or playlist tracks, so a playlist and its ordered track list cannot be read.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#15/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state schema has no playlists, so the user who added each playlist track is not stored anywhere.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#15/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state schema has no playlists, so the time each playlist track was added is not stored anywhere.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#15/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state schema has no playlists, so no playlist details or tracks can be fetched.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#16/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state schema has no playlists or playlist creators, so the playlists a user created cannot be listed.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#16/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state schema has no playlists and no public/private flag, so private playlists cannot be listed.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#16/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state schema has no playlist collaborators, so collaborated playlists cannot be listed.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#16/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state schema has no playlists made for a user, so they cannot be listed.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#16/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state schema has no recommendation playlists, so they cannot be listed.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#17/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state schema has no playlists, collaborators or playlist track additions, so tracks other people add to a shared playlist cannot be read.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#17/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state has no playlists, collaborators or playlist tracks. There is no way to read removals or reorderings, and no live change notification.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#17/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no playlist table or edit path, so the tools cannot make playlist edits or pass them on live to collaborators.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#17/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no playlists or collaborative editing sessions in the state to join or watch.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#17/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no playlists, collaborator invitations or live contribution updates in the state.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#18/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no public playlists, no record of tracks added to them, and no feed output for a feed reader.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#18/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no weekly recommendation playlists and no feed in the state.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#18/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no daily recommendation playlists and no feed in the state.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#18/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no public playlists or playlist additions, and no feed subscription mechanism.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#18/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no playlists, no recommendations and no feed output in the state.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#20/1": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT musicbrainz_id FROM listenbrainz.user WHERE lower(musicbrainz_id) = lower(:name). :name is the user's MusicBrainz user name, which the user gives.",
+      "takes": "The exact-case musicbrainz_id."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT artist_name, count(*) AS listens FROM listenbrainz.listen WHERE user_name = :mbid AND listened_at >= :start AND listened_at < :end GROUP BY artist_name ORDER BY listens DESC. :mbid comes from the previous call. :start and :end are the period the user chooses, converted to epoch seconds.",
+      "takes": "The user's most-listened artists in the period, with listen counts."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads the signed-in user's musicbrainz_id from listenbrainz.user. Then selects from listenbrainz.listen where user_name equals that name and listened_at is within the chosen period, grouped by artist_name with count(*), ordered by count descending, to give the most-listened artists with listen counts."
+     }
+    ]
+   },
+   "v-2022-03-16.0#20/2": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT musicbrainz_id FROM listenbrainz.user WHERE lower(musicbrainz_id) = lower(:name). :name is the user's MusicBrainz user name, which the user gives.",
+      "takes": "The exact-case musicbrainz_id."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT release_name, artist_name, count(*) AS listens FROM listenbrainz.listen WHERE user_name = :mbid AND release_name IS NOT NULL AND release_name <> '' [AND listened_at >= :start AND listened_at < :end if the user chooses a period] GROUP BY release_name, artist_name ORDER BY listens DESC. :mbid comes from the previous call.",
+      "takes": "The user's most-listened albums (release and artist), with listen counts."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads the signed-in user's musicbrainz_id from listenbrainz.user. Then reads that user's listenbrainz.listen rows (matched on user_name), groups them by release_name with artist_name, counts the listens in each group and sorts by count to list the most-listened albums."
+     }
+    ]
+   },
+   "v-2022-03-16.0#20/3": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT musicbrainz_id FROM listenbrainz.user WHERE lower(musicbrainz_id) = lower(:name). :name is the user's MusicBrainz user name, which the user gives.",
+      "takes": "The exact-case musicbrainz_id."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT recording_msid, track_name, artist_name, count(*) AS listens FROM listenbrainz.listen WHERE user_name = :mbid [AND listened_at >= :start AND listened_at < :end if the user chooses a period] GROUP BY recording_msid, track_name, artist_name ORDER BY listens DESC. :mbid comes from the previous call.",
+      "takes": "The user's most-listened tracks, with listen counts."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads the user's musicbrainz_id from listenbrainz.user. Then groups the user's listenbrainz.listen rows by track_name and artist_name (or by recording_msid), counts the listens and sorts by count to list the most-listened tracks."
+     }
+    ]
+   },
+   "v-2022-03-16.0#20/4": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT musicbrainz_id FROM listenbrainz.user WHERE lower(musicbrainz_id) = lower('<name>'). <name> is the ListenBrainz/MusicBrainz user name the user gives; user.R1 makes this match at most one row.",
+      "takes": "The user's musicbrainz_id with its exact stored case. listenbrainz.listen.user_name holds that exact case."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT artist_name, count(*) AS listens FROM listenbrainz.listen WHERE user_name = '<musicbrainz_id from step 1>' GROUP BY artist_name ORDER BY listens DESC",
+      "takes": "Each artist the user has listened to, with its listen count, most listened first. The top rows are the user's top artists."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT release_name, count(*) AS listens FROM listenbrainz.listen WHERE user_name = '<musicbrainz_id from step 1>' AND release_name IS NOT NULL GROUP BY release_name ORDER BY listens DESC",
+      "takes": "Each album (release_name) with its listen count, most listened first. These are the top albums. Listens sent with no release name are left out."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT track_name, artist_name, count(*) AS listens FROM listenbrainz.listen WHERE user_name = '<musicbrainz_id from step 1>' GROUP BY track_name, artist_name ORDER BY listens DESC",
+      "takes": "Each track (with its artist) and its listen count, most listened first. The assistant shows the counts of the top artists, albums and tracks next to each other so the gaps between favorites are visible."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads the user's musicbrainz_id from listenbrainz.user. Then counts the user's listenbrainz.listen rows grouped by artist_name, by release_name and by track_name, giving the listen count for each top artist, album and track."
+     }
+    ]
+   },
+   "v-2022-03-16.0#20/5": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT musicbrainz_id FROM listenbrainz.user WHERE lower(musicbrainz_id) = lower('<name the user gives>')",
+      "takes": "The user's exact-case musicbrainz_id."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "One statement per period the user chooses. Example: SELECT artist_name, count(*) AS listens FROM listenbrainz.listen WHERE user_name = '<musicbrainz_id from step 1>' AND listened_at >= <start> AND listened_at < <end> GROUP BY artist_name ORDER BY listens DESC. <start> and <end> are epoch seconds that the assistant computes in code from the period the user names (this week, this year) and today's date. For all time, the listened_at conditions are left out. The same statement is repeated with release_name (WHERE release_name IS NOT NULL) and with track_name, artist_name in place of artist_name.",
+      "takes": "For each chosen period, the ranked artists, albums and tracks with their listen counts. The assistant puts the rankings side by side in code to compare current favorites with long-term ones."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads the user's listenbrainz.listen rows filtered by listened_at to a chosen period (this week, this year, or no filter for all time). Then groups and counts them by artist_name, release_name or track_name, so the period rankings can be compared."
+     }
+    ]
+   },
+   "v-2022-03-16.0#21/1": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT musicbrainz_id FROM listenbrainz.user WHERE lower(musicbrainz_id) = lower('<name the user gives>')",
+      "takes": "The user's exact-case musicbrainz_id."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT listened_at FROM listenbrainz.listen WHERE user_name = '<musicbrainz_id from step 1>' AND listened_at >= <start> AND listened_at < <end>. <start> and <end> are epoch seconds computed in code from the recent period the user names.",
+      "takes": "The listened_at epoch seconds of every listen in the period. The assistant turns each one into a calendar date in code (in UTC, or in a time zone the user gives) and counts listens per day, giving 0 to days with no listens. This shows the busy and quiet stretches."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads the user's listenbrainz.listen rows whose listened_at falls in the recent period, and counts them per calendar day of listened_at."
+     }
+    ]
+   },
+   "v-2022-03-16.0#21/2": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT musicbrainz_id FROM listenbrainz.user WHERE lower(musicbrainz_id) = lower('<name the user gives>')",
+      "takes": "The user's exact-case musicbrainz_id."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT listened_at FROM listenbrainz.listen WHERE user_name = '<musicbrainz_id from step 1>' AND listened_at >= <start of year> AND listened_at < <start of next year>. The bounds are epoch seconds computed in code from the year the user names.",
+      "takes": "The listened_at of every listen in that year. In code, the assistant buckets them by month, week or day (UTC or a time zone the user gives) and counts each bucket, showing which parts of the year had the most listens."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads the user's listenbrainz.listen rows whose listened_at falls in the chosen year, and counts them per month, week or day of listened_at to show how listening changed across the year."
+     }
+    ]
+   },
+   "v-2022-03-16.0#21/3": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT musicbrainz_id FROM listenbrainz.user WHERE lower(musicbrainz_id) = lower('<name the user gives>')",
+      "takes": "The user's exact-case musicbrainz_id."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT listened_at FROM listenbrainz.listen WHERE user_name = '<musicbrainz_id from step 1>'. If the user names a period, add AND listened_at >= <start> AND listened_at < <end>, with epoch-second bounds computed in code.",
+      "takes": "The listened_at of each listen. In code, the assistant finds each listen's day of week (UTC or a time zone the user gives) and counts listens for each of the seven days."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads the user's listenbrainz.listen rows (optionally limited to a period by listened_at), and counts them by the day of week of listened_at."
+     }
+    ]
+   },
+   "v-2022-03-16.0#21/4": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT musicbrainz_id FROM listenbrainz.user WHERE lower(musicbrainz_id) = lower('<name the user gives>')",
+      "takes": "The user's exact-case musicbrainz_id."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT listened_at FROM listenbrainz.listen WHERE user_name = '<musicbrainz_id from step 1>'. Optionally add AND listened_at >= <start> AND listened_at < <end> for a period the user names, with bounds computed in code.",
+      "takes": "The listened_at of each listen. In code, the assistant finds each listen's hour of day in the user's time zone (which the user gives, otherwise UTC) and counts listens for each of the 24 hours."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads the user's listenbrainz.listen rows (optionally limited to a period by listened_at), and counts them by the hour of day of listened_at."
+     }
+    ]
+   },
+   "v-2022-03-16.0#21/5": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT musicbrainz_id FROM listenbrainz.user WHERE lower(musicbrainz_id) = lower('<name the user gives>')",
+      "takes": "The user's exact-case musicbrainz_id."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT listened_at FROM listenbrainz.listen WHERE user_name = '<musicbrainz_id from step 1>'. Optionally add listened_at bounds for a period the user names, computed in code.",
+      "takes": "The listened_at of each listen. In code, the assistant finds each listen's (day of week, hour of day) pair in the user's time zone (which the user gives, otherwise UTC) and counts listens in each of the 7×24 cells. The resulting grid shows patterns such as Monday mornings or weekend evenings."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads the user's listenbrainz.listen rows (optionally limited to a period by listened_at), and counts them grouped by the pair (day of week, hour of day) of listened_at."
+     }
+    ]
+   },
+   "v-2022-03-16.0#22/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Could read the user's listens with their artist_name and artist_mbids from listenbrainz.listen."
+     }
+    ],
+    "missing": "No stored value gives an artist's country (or area). The listen rows hold only artist names and MessyBrainz/MusicBrainz ids, and no tool looks up artist countries, so the countries for the world map cannot be read.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#22/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No stored value gives an artist's country. A listen in listenbrainz.listen keeps only artist_name, artist_msid and artist_mbids, so the number of different artists per country cannot be read or computed.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#22/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No stored value gives an artist's country, so the user's listens cannot be grouped and counted by country. Listens hold only artist names and MessyBrainz/MusicBrainz ids.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#22/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No artist country is stored, and no country map or list of countries exists in the app's state. The countries missing from the user's map cannot be found.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#22/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Neither artist countries nor the user's own country is stored. listenbrainz.user holds only musicbrainz_id, auth_token, created and latest_import, so home and foreign listens cannot be compared.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#23/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The app has no feed and no stored top-artists statistic, so there is nothing a feed reader can subscribe to. The tools can only query state, not publish a feed.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#23/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The app has no feed and no stored top-tracks statistic for a feed reader to subscribe to.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#23/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No feed exists and no stored feed setting holds a period (week, month, year or all time) that could be chosen or changed.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#23/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No feed of any user's top artists or tracks exists, so a friend's feed cannot be subscribed to.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#23/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No feed and no refreshed top-artist or top-track summaries are stored, so nothing is delivered to a feed reader on its own.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#24/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No Year in Music review is stored in the app's state. The schema has only users, listens, playing-now records, compat tokens and sessions, and the alpha import queue and status, so no review can be viewed.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#24/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state schema has no Year in Music reviews, for any year. No table holds a review or lets a year be picked. It stores only users, listens, playing-now, compat tokens and sessions, and the alpha import queue and status.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#24/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No archived Year in Music reviews are stored in any table of the schema, so none can be read.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#24/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No Year in Music review exists in the schema for any user, so another listener's review cannot be read.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#24/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No per-year Year in Music reviews are stored, so reviews from different years cannot be read one after another.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#25/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no follows, recommendations, pins, reviews or feed events. No table records them.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#25/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No feed events or their times are stored, so events since a given time cannot be read.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#25/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No feed events or their times are stored, so events before a given time cannot be read.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#25/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No recommendation or feed record exists in the schema, so a recommendation cannot be removed from a feed.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#25/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No notification or feed record exists in the schema, so a notification cannot be removed.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#26/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no track recommendations, no followers and no feeds. No table can store a recommendation that would show in followers' feeds.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#26/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state has no recommendation record. No table stores a track recommendation, so no tool can post one, whether or not the track is playing now.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#26/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state has no recommendations, no follower relation and no feed. Nothing can be written that would show up in followers' feeds.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#26/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state has no recommendations, followers or feeds. Nothing can be posted that reaches all followers.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#26/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "listenbrainz.playing_now holds the track the user is playing, but the state has no recommendation record. That track cannot be posted as a recommendation to followers.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#27/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state has no follow relation and no feed. No table records who follows whom, so a follow cannot be added.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#27/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state has no follow relation. No table stores follows, so there is nothing to remove.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#27/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state has no follow relation. The list of users the user follows is not stored anywhere.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#27/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state has no follow relation. The user's followers are not stored anywhere.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#27/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state has no follow relation. Another listener's following and follower lists are not stored anywhere.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#29/1": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT musicbrainz_id FROM listenbrainz.user WHERE lower(musicbrainz_id) = lower('<name the user gives>')",
+      "takes": "The user's exact-case musicbrainz_id."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT count(*) FROM listenbrainz.listen WHERE user_name = '<musicbrainz_id from step 1>'",
+      "takes": "The total number of listens the user has recorded."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "First, read the signed-in user's musicbrainz_id from listenbrainz.user. Then count the rows of listenbrainz.listen whose user_name equals that musicbrainz_id, exact case. That count is the total number of listens recorded."
+     }
+    ]
+   },
+   "v-2022-03-16.0#29/2": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT musicbrainz_id FROM listenbrainz.user WHERE lower(musicbrainz_id) = lower('<name the user gives>')",
+      "takes": "The user's exact-case musicbrainz_id."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT count(*) FROM listenbrainz.listen WHERE user_name = '<musicbrainz_id from step 1>'. The assistant repeats this whenever the user asks to check again.",
+      "takes": "The current total listen count. The assistant compares it with the previous count it read and with the next round number, and tells the user when a round number has been passed."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads the user's musicbrainz_id from listenbrainz.user, then counts their rows in listenbrainz.listen (user_name = that name). Repeating the count over time shows the total growing past round numbers."
+     }
+    ]
+   },
+   "v-2022-03-16.0#29/3": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT musicbrainz_id, latest_import FROM listenbrainz.user WHERE lower(musicbrainz_id) = lower('<name the user gives>')",
+      "takes": "The user's exact-case musicbrainz_id, and latest_import: the newest listen time the imports reported, in epoch seconds, where 0 means never imported."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT count(*), min(listened_at), max(listened_at) FROM listenbrainz.listen WHERE user_name = '<musicbrainz_id from step 1>'",
+      "takes": "The total listen count, plus the oldest and newest listened_at. The assistant reports the total so the user can compare it with the count the other service shows. It also reports the time span covered, next to latest_import. Stored listens appear shortly after submission (listen.C1), so a count taken right after the import may still grow."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Counts the user's rows in listenbrainz.listen by user_name to get the total listen count after the import. It can also read listenbrainz.user.latest_import and the oldest and newest listened_at to check that the import covered the expected time span."
+     }
+    ]
+   },
+   "v-2022-03-16.0#29/4": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT count(*) AS total, max(listened_at) AS newest FROM listenbrainz.listen WHERE user_name = :name. :name is the user's own musicbrainz_id, exact case, which the user gives as their ListenBrainz user name.",
+      "takes": "The user's total listen count before playing, and the listened_at of their newest stored listen."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: the same SELECT count(*), max(listened_at) FROM listenbrainz.listen WHERE user_name = :name, with the same :name. It runs after the user has played music and their player has submitted the listens (listen.C1). The writer stores listens shortly after the API answers, so this is run again after a short wait.",
+      "takes": "The new total and newest listened_at. A higher total and a newer listened_at than in the first call show that the played listens were recorded. Listens dropped as duplicates (listen.C2) do not raise the total."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT listened_at, artist_name, track_name FROM listenbrainz.listen WHERE user_name = :name AND listened_at > :before ORDER BY listened_at DESC. :name is the same as before. :before is the newest listened_at taken from the first call.",
+      "takes": "The listens added since the first check, so the user can see which plays were recorded."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Counts the user's rows in listenbrainz.listen by user_name before and after playing, and reads the newest listened_at to confirm the new listens were stored."
+     }
+    ]
+   },
+   "v-2022-03-16.0#29/5": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT musicbrainz_id FROM listenbrainz.user WHERE lower(musicbrainz_id) = lower(:other). :other is the other listener's name as the user gives it.",
+      "takes": "The other listener's exact-case musicbrainz_id. Listens are found by the exact name."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT user_name, count(*) AS total FROM listenbrainz.listen WHERE user_name IN (:other_exact, :mine) GROUP BY user_name. :other_exact comes from the previous call. :mine is the user's own musicbrainz_id, which the user gives.",
+      "takes": "Each listener's total listen count, so the two can be compared. A name with no row here has 0 listens."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Counts listenbrainz.listen rows for the other listener's user_name and for the user's own name, so the two totals can be compared. Every user's listens are publicly readable."
+     }
+    ]
+   },
+   "v-2022-03-16.0#30/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Deleting a listen: listenbrainz.listen rows are never changed or deleted (listen.C3), and the app has no path for deleting listens.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#30/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Deleting a duplicate listen: listenbrainz.listen rows are never deleted (listen.C3), and the app has no delete path.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#30/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Deleting a listen with wrong details: listens can be neither changed nor deleted (listen.C3).",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#30/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Deleting a listen from the public history: listens are never deleted (listen.C3), and they stay publicly readable.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#30/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Deleting a listen with a wrong listened_at: listens are never changed or deleted (listen.C3).",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#31/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Playlists: the state schema has no playlist, collaborator or live-update data, so there is no shared playlist to read or edit.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#31/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state schema has no playlists, playlist tracks or collaborators, and no live delivery of edits to other viewers. The tools can neither add or remove playlist tracks nor send those changes to others.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#31/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state schema has no playlists or collaborators. No tool reads or adds playlist entries, and nothing pushes other people's additions live.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#31/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state schema has no playlist or track-order value to change. Nothing sends a new order live to other viewers.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#31/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state schema has no playlists, collaborators or record of edits. Collaborators' changes cannot be read, live or otherwise.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#32/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no AudioScrobbler 1.2 handshake, session or submission in this app. The Last.fm-compatible track.scrobble stores nothing (out of scope), and no value lets an existing scrobbling player be connected so its listens are recorded.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#32/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no AudioScrobbler 1.2 path for an older player to send listens into listenbrainz.listen. Listens are added only through /1/submit-listens (listen.C1), and the schema gives no way to connect a classic-protocol player.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#32/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no classic-protocol (AudioScrobbler 1.2) scrobbling connection or session in the state schema. A classic player's listens cannot be recorded through the tools.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#1/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state schema has no pinned-track record. Which track a profile has pinned cannot be read.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#1/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state schema has no pinned track or pin note. The note cannot be changed.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#1/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state schema has no pin note value. A note cannot be corrected through any tool.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#1/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state schema has no pinned-track record (no table or column for a user's pinned track or its note), so no tool can read a user's current pinned track.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#1/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state schema has no pinned-track record, so the user's currently pinned track cannot be read.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#2/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No stored top-artist statistics and no tool or library function produces a designed shareable image. Listens could be counted through SQL, but the image itself is not available.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#2/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No top-album statistics, no cover art (no cover-art ids or images are stored), and no tool that builds a cover-art grid image.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#2/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No image-generation tool exists that takes a time range (week, month, year, all time), and no stored statistics per range exist.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#2/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No image-generation tool exists that takes an image size.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#2/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No image-generation tool exists that takes a style or grid layout.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#3/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No Year in Music data is stored, and no tool produces a Year in Music overview image for a chosen year.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#3/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No Year in Music statistics are stored, and no tool renders a statistics image.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#3/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No Year in Music top albums, tracks or artists are stored, and no tool renders such images.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#3/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state has no Year in Music data. No yearly playlists, summaries or generated images are stored, and no library function makes shareable images.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#5/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No user stats or stats images are stored, and the app has no feed of them for a feed reader. Site-wide counts are out of scope, and per-user stats do not exist.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#5/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No cover-art grid or album art is stored or generated, and there is no feed of one. Listens hold only release names and ids, with no cover images.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#5/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No top-albums list for a user is stored, and there is no feed or subscription mechanism to be told when it changes.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#5/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no stats-image or top-album feeds, so there is no time-range setting for weeks, months or years to choose or store.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#5/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No stats images or top-album lists exist for any user, and no feed subscription is stored. Another user's raw listens are readable, but the feeds the story asks for are not.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#7/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state holds no releases catalogue with release dates and no personal new-release recommendations. Release data exists only as names and ids inside the user's own listens.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#7/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No data on upcoming or new releases is stored, and no personal release picks exist.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#7/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No personal new-release list with release dates exists to order by date.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#7/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No personal new-release list exists to order by artist or title.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#8/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state has no new releases, no per-user release recommendations and no feeds. No table or library function holds or produces releases picked for a user.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#8/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no stored set of personal new releases and no feed of them for a feed reader to subscribe to.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#8/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No user, including another listener, has new releases picked for them. No feed exists to subscribe to.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#14/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Listens are never changed (listen.C3), and there is no user-made mapping of a listen to a recording. A listen's recording_mbid cannot be set to the correct recording.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#14/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "An unmatched listen's recording_mbid cannot be set afterwards: listens are never changed (listen.C3), and no manual link record exists.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#14/3": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT listened_at, artist_name, track_name, release_name, recording_msid, recording_mbid, artist_mbids, release_mbid FROM listenbrainz.listen WHERE user_name = :name ORDER BY listened_at DESC. :name is the user's own musicbrainz_id, which the user gives. If the user names a particular listen, the statement also filters on its listened_at and/or track_name as the user gives them.",
+      "takes": "For each listen, recording_mbid: the MusicBrainz recording it is linked to (NULL when it has none). This is shown next to the track, artist and release names the user submitted, so the user can spot wrong matches."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "SELECT the user's listens from listenbrainz.listen (user_name = their musicbrainz_id). This reads each listen's recording_mbid, which is the MusicBrainz recording it is linked to, alongside track_name, artist_name and listened_at, so wrong matches can be spotted."
+     }
+    ]
+   },
+   "v-2024-07-08.0#14/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No change can link a listen to a chosen recording version: listen.recording_mbid is never changed (listen.C3), and no linking path exists.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#14/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no track-level (msid-to-mbid) link that could be fixed once and applied to every listen of that track. Stored listens are never changed (listen.C3).",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#15/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state has no playlists and no XSPF export function, so no playlist can be read or downloaded as XSPF.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#15/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no playlists or playlist track details, and no XSPF export with or without full track details.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#15/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state schema has no playlists: no playlist table, no playlist tracks and no XSPF export, so there is nothing to download, with or without track details.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#15/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema stores no playlists and offers no XSPF or other playlist-file export, so the user's playlists cannot be read or backed up.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#15/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no public or private playlists and no XSPF export, so a public playlist cannot be read or downloaded.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#18/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no playlists, so there are no playlist names to search.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#18/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no playlists, so there are no playlist descriptions to search.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#18/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no playlists, so a friend's playlists cannot be read or searched.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#18/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no playlists, public or private, so the user's own playlists cannot be searched.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#18/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no playlists, so neither one user's playlists nor all public playlists can be searched.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#21/1": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT musicbrainz_id FROM listenbrainz.user WHERE lower(musicbrainz_id) = lower(:name). :name is the friend's username as the user gives it.",
+      "takes": "The friend's exact musicbrainz_id, which is the name their profile and /1/user/<name>/listens are found by. No row means there is no such user."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads listenbrainz.user.musicbrainz_id, which is the public user name and readable by anyone. It selects rows whose name equals the friend's name ignoring case (e.g. lower(musicbrainz_id) = lower(:name)). That name is the key of the friend's profile and of /1/user/<name>/listens."
+     }
+    ]
+   },
+   "v-2024-07-08.0#21/2": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT musicbrainz_id FROM listenbrainz.user WHERE musicbrainz_id ILIKE '%' || :part || '%' ORDER BY musicbrainz_id. :part is the remembered fragment of the name as the user gives it.",
+      "takes": "The public names of all users whose name contains the fragment, ignoring case, for the user to pick from."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads listenbrainz.user.musicbrainz_id, selecting the names that contain the remembered part ignoring case (e.g. musicbrainz_id ILIKE '%part%'). This lists the matching users' public names."
+     }
+    ]
+   },
+   "v-2024-07-08.0#21/3": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT musicbrainz_id FROM listenbrainz.user WHERE musicbrainz_id ILIKE '%' || :name || '%' ORDER BY musicbrainz_id. :name is the searched name as the user gives it.",
+      "takes": "The matching users' public names."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT listened_at, artist_name, track_name, release_name FROM listenbrainz.listen WHERE user_name = :chosen ORDER BY listened_at DESC LIMIT 25. :chosen is the musicbrainz_id the user picks from the previous call's results.",
+      "takes": "The chosen user's recent listens, which are public, so the user can see what they listen to."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "reads listenbrainz.user.musicbrainz_id, each user's public name, with a case-insensitive match (e.g. ILIKE) on the searched name to list the matching users"
+     }
+    ]
+   },
+   "v-2024-07-08.0#21/4": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT musicbrainz_id FROM listenbrainz.user WHERE musicbrainz_id ILIKE '%' || :query || '%' ORDER BY musicbrainz_id. :query is the name the developer's user types in, passed through by the developer.",
+      "takes": "The matching ListenBrainz account names (the public musicbrainz_id), for the companion app's user to pick an account from."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "reads listenbrainz.user.musicbrainz_id matching the given name (case-insensitive pattern), giving the matching account names to pick from"
+     }
+    ]
+   },
+   "v-2024-07-08.0#21/5": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT u.musicbrainz_id, u.latest_import, (SELECT count(*) FROM listenbrainz.listen l WHERE l.user_name = u.musicbrainz_id) AS listen_count FROM listenbrainz.user u WHERE u.musicbrainz_id ILIKE '%' || :name || '%' ORDER BY u.musicbrainz_id. :name is the searched name as the user gives it.",
+      "takes": "The full list of matching users. Each comes with its exact name, its latest_import and its total listen count, which are all public, to help tell similar names apart."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT listened_at, artist_name, track_name FROM listenbrainz.listen WHERE user_name = :candidate ORDER BY listened_at DESC LIMIT 10. :candidate is a name from the previous call's results that the user wants to check. This is repeated for each candidate.",
+      "takes": "Each candidate's recent listens, so the user can recognise the right person."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "reads every listenbrainz.user row whose musicbrainz_id matches the searched name ignoring case, giving the full list of matching names (optionally with each one's latest_import or listen count from listenbrainz.listen) to tell them apart"
+     }
+    ]
+   },
+   "v-2024-07-08.0#22/1": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT user_name, count(*) AS listens FROM listenbrainz.listen WHERE (artist_name = :artist OR ',' || artist_mbids || ',' LIKE '%,' || :artist_mbid || ',%') AND listened_at >= :from AND listened_at < :to GROUP BY user_name ORDER BY listens DESC. :artist (and :artist_mbid when the user has one) is the artist the user names. :from and :to are the time range the user chooses; that condition is left out when the user wants all time.",
+      "takes": "Each listener of the artist and how many listens they have of that artist in the range, ordered from most to least. These are the artist's top listeners."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "reads listenbrainz.listen rows whose artist_name (or artist_mbids) is the chosen artist, grouped by user_name with a count of listens, optionally filtered on listened_at for a time range, and ordered by count to give the top listeners"
+     }
+    ]
+   },
+   "v-2024-07-08.0#22/2": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT user_name, count(*) AS listens FROM listenbrainz.listen WHERE (release_mbid = :release_mbid OR (release_name = :album AND artist_name = :artist)) GROUP BY user_name ORDER BY listens DESC. :album and :artist (and :release_mbid when the user has one) are the album the user names. A listened_at range can be added when the user gives one.",
+      "takes": "Each listener of the album and their listen count for it, ordered from most to least. These are the album's top listeners."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "reads listenbrainz.listen rows whose release_name or release_mbid is the chosen album, grouped by user_name with a count of listens, and ordered by count to give the album's top listeners"
+     }
+    ]
+   },
+   "v-2024-07-08.0#24/1": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT musicbrainz_id FROM listenbrainz.user WHERE lower(musicbrainz_id) = lower(:name), where :name is the user's MusicBrainz user name, which the user gives.",
+      "takes": "The user's musicbrainz_id in its exact case. listenbrainz.listen.user_name matches it with exact case."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT release_msid, release_name, release_mbid, artist_name, COUNT(*) AS listens FROM listenbrainz.listen WHERE user_name = :id AND release_name IS NOT NULL GROUP BY release_msid, release_name, release_mbid, artist_name ORDER BY listens DESC, where :id is the musicbrainz_id from step 1.",
+      "takes": "Each album the user listened to, with its name, artist, MessyBrainz and MusicBrainz release ids and listen count, most played first. The assistant shows the top of this list as the user's most played albums."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "reads the user's own listenbrainz.listen rows (user_name = their musicbrainz_id), grouped by release_name/release_mbid with a count of listens, and ordered by count to give their most played albums"
+     }
+    ]
+   },
+   "v-2024-07-08.0#24/2": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT musicbrainz_id FROM listenbrainz.user WHERE lower(musicbrainz_id) = lower(:name), where :name is the user's MusicBrainz user name, which the user gives.",
+      "takes": "The user's musicbrainz_id in its exact case."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT release_msid, release_name, release_mbid, artist_name, COUNT(*) AS listens FROM listenbrainz.listen WHERE user_name = :id AND release_name IS NOT NULL AND listened_at >= :start AND listened_at < :end GROUP BY release_msid, release_name, release_mbid, artist_name ORDER BY listens DESC. :id comes from step 1. :start and :end are epoch seconds for the range the user picks, computed in code from today's date. For example, this month is 2026-11-01T00:00Z to 2026-12-01T00:00Z, and this year is 2026-01-01T00:00Z to 2027-01-01T00:00Z.",
+      "takes": "The user's albums ranked by listen count within the chosen range. The assistant repeats this step with another range when the user wants to compare ranges."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "reads the user's own listenbrainz.listen rows filtered on listened_at to the chosen range (this month, this year, etc.), grouped by release_name with counts, and ordered by count to give the top albums for that range"
+     }
+    ]
+   },
+   "v-2024-07-08.0#24/4": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT musicbrainz_id FROM listenbrainz.user WHERE lower(musicbrainz_id) = lower(:name), where :name is the user's MusicBrainz user name, which the user gives.",
+      "takes": "The user's musicbrainz_id in its exact case."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT release_msid, release_name, artist_name, COUNT(*) AS listens FROM listenbrainz.listen WHERE user_name = :id AND release_name IS NOT NULL [AND listened_at >= :start AND listened_at < :end when the user gives a range] GROUP BY release_msid, release_name, artist_name ORDER BY listens DESC. :id comes from step 1. :start and :end are epoch seconds the assistant computes from the range the user gives.",
+      "takes": "The exact listen count of each top album. In code, the assistant also takes the differences between consecutive counts, to show how far ahead each favourite is."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "reads the user's own listenbrainz.listen rows grouped by release_name with COUNT(*), giving the exact listen count of each top album"
+     }
+    ]
+   },
+   "v-2024-07-08.0#24/5": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT musicbrainz_id FROM listenbrainz.user WHERE lower(musicbrainz_id) = lower(:friend), where :friend is the other user's name, which the user gives. Anyone can read musicbrainz_id.",
+      "takes": "The other user's musicbrainz_id in its exact case, or no row when no such user exists."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT release_msid, release_name, release_mbid, artist_name, COUNT(*) AS listens FROM listenbrainz.listen WHERE user_name = :friend_id AND release_name IS NOT NULL [AND listened_at >= :start AND listened_at < :end when the user gives a range] GROUP BY release_msid, release_name, release_mbid, artist_name ORDER BY listens DESC. :friend_id comes from step 1. Every user's listens are public.",
+      "takes": "The other user's albums ranked by listen count, which the assistant shows as their top albums."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "reads listenbrainz.listen rows of the other user (user_name = that user's musicbrainz_id; every user's listens are public), grouped by release_name with counts, and ordered by count to give their top albums"
+     }
+    ]
+   },
+   "v-2024-07-08.0#25/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no recommendations and no do-not-recommend list: no table or column stores an artist to exclude from a user's recommendations, so the assistant cannot make the change.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#25/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no do-not-recommend list and no recommendations. Nothing stores an item blocked from a user's recommendations, so no tool can add one.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#25/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no do-not-recommend list or recommendations. There is nowhere to store a block on an item until a chosen date.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#25/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no do-not-recommend list, so there are no blocked items to read.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#25/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no do-not-recommend list, so there are no blocked items to remove.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#26/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no follow relationships between users, so the assistant cannot tell whose listens to read. Listens can be read only by user name, not by 'the users I follow'.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#26/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema stores no similar-users data and computes none, so the assistant cannot find which users have taste like mine.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#26/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema stores no similar-users data, so the users with similar taste whose listens the story needs cannot be found.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#26/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no follow relationships and no similar-users data. The set of users whose recent listens the story needs cannot be determined.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#27/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no feed, no recommendation events and no hidden-event state, so there is nothing to hide or show again.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#27/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no feed, pins, reviews or hidden-event state, so there is nothing to hide or show again.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#27/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no feed, thanks, notifications or hidden-event state. There is no table or tool to hide a feed item.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#27/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no feed events or hidden-item state. There is nothing to read, and no way to unhide an item.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#27/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no feed, recommendations, reviews or hidden-item records. A hidden item cannot be listed or brought back.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#28/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no follower relationships and no personal recommendation records. A recommendation cannot be created for followers.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#28/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no recommendation records, and so no note to store with one.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#28/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no followers to choose from and no recommendation records with recipients.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#28/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no personal recommendation records and no way to limit one to chosen users.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#28/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no follower or recommendation records. No change can send a recommendation with a note to chosen followers.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#29/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no review or rating records and no CritiqueBrainz publishing. An album review cannot be written.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#29/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no review records and no CritiqueBrainz publishing. A track review cannot be written.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#29/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no review entity and no CritiqueBrainz link. No table holds reviews of an artist, of a release or of anything else, so the tools cannot write or publish a review.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#29/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No review or rating is stored anywhere in the schema, so the tools cannot add a rating to a review or leave one out.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#30/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no feedback or loved-track entity, and nothing imports loved tracks from Last.fm or Libre.fm. The only import is of listens (listen.C1, alpha import), so imported tracks cannot be stored as loved feedback.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#30/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no loved-track import and no stored count of imported loved tracks, so the tools cannot read how many were brought in.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#31/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema stores no player settings. No table holds a user's chosen music sources, so the tools cannot choose which sources the player uses.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#31/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No per-user list of player sources is stored, so the tools cannot remove a service from the player.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#31/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No stored order of player sources exists, so the tools cannot put a preferred source first.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#31/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No stored order of player sources exists, so the tools cannot put a service last.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#31/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No setting that enables or disables the built-in player is stored, so the tools cannot turn the player off.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#32/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "listenbrainz.user has no time zone column, and no other table stores a user's time zone, so the tools cannot set one.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#32/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state schema stores no time zone for a user. listenbrainz.user holds only id, created, musicbrainz_id, auth_token and latest_import, so there is no time zone value to change.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#32/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No time zone value exists in the state, so the user's time zone cannot be set. The documented API also has no time-zone endpoint: it offers only submit-listens and latest-import writes.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#32/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state has no user time zone value to set. It also has no generated daily playlists whose timing would follow one.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#32/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state stores no time zone for the user, so there is nothing to switch.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#33/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state has no generated playlists and no setting for exporting them to Spotify, so that setting cannot be changed.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#33/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state has no setting for sending generated playlists to Spotify. It also stores no Spotify link or playlists.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#33/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state has no generated-playlist Spotify export setting to turn off.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#34/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state records no connected outside music services, such as Spotify or Last.fm links, for a user. Only Last.fm-style compat sessions with a client api_key exist, and those are client sessions, not connected services.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#34/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state has no record of which outside services are linked to the account, so the list of connected services cannot be read.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#34/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state has no connected-service records, so the assistant cannot check whether a given outside service is linked to the account.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#34/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state has no record of outside music services connected to an account. No table holds service connections, so which services are connected cannot be read.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#34/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state has no record of connected outside services and no playlists. Whether a service is connected for playlist export cannot be read.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#37/1": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT musicbrainz_id FROM listenbrainz.user WHERE lower(musicbrainz_id) = lower(:name), where :name is the user's MusicBrainz user name, which the user gives.",
+      "takes": "The user's musicbrainz_id in its exact case."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT listened_at, track_name, artist_name, release_name, additional_info FROM listenbrainz.listen WHERE user_name = :id AND listened_at >= :start AND listened_at < :end ORDER BY listened_at. :id comes from step 1. :start and :end are epoch seconds for the stretch the user picks. The assistant keeps the stretch to at most one month.",
+      "takes": "Every listen in the stretch, in time order. In code, the assistant starts a new session wherever the time between consecutive listened_at values is longer than a gap threshold. For each session it reports the start, which is the first listened_at, and the end, which is the last listened_at plus that track's additional_info 'duration' when the submitter sent one. It also reports the session's length and its tracks."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads the user's own rows of listenbrainz.listen (user_name = their musicbrainz_id, read from listenbrainz.user) with listened_at in the chosen period of up to a month, plus track_name and artist_name. The assistant then orders them by listened_at in code and splits them into sessions wherever the time between consecutive listens is large. It reports each session's start, end and length."
+     }
+    ]
+   },
+   "v-2024-07-08.0#37/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Track length is not a stored value of a listen. listenbrainz.listen has no duration column. A length appears in additional_info only if the submitter happened to send one, so the length of each track cannot be read.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#37/3": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT musicbrainz_id FROM listenbrainz.user WHERE lower(musicbrainz_id) = lower(:name), where :name is the user's MusicBrainz user name, which the user gives.",
+      "takes": "The user's musicbrainz_id in its exact case."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT listened_at, track_name, artist_name, additional_info FROM listenbrainz.listen WHERE user_name = :id AND listened_at >= :start AND listened_at < :end ORDER BY listened_at. :id comes from step 1. :start and :end are epoch seconds for the period the user picks.",
+      "takes": "The user's listens in time order. In code, the assistant computes the time from each listened_at to the next one. Where additional_info holds a 'duration', it subtracts that duration to get the silent gap. Long intervals show where the user paused, stepped away or started a new session."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads the user's listens (user_name, listened_at, track_name, artist_name) from listenbrainz.listen for the period. The assistant then computes in code the time between each listen's listened_at and the next one's, to show where the user paused or a new session began."
+     }
+    ]
+   },
+   "v-2024-07-08.0#37/5": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT musicbrainz_id FROM listenbrainz.user WHERE lower(musicbrainz_id) = lower(:friend), where :friend is the other person's name, which the user gives.",
+      "takes": "The other person's musicbrainz_id in its exact case."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT listened_at, track_name, artist_name, release_name, additional_info FROM listenbrainz.listen WHERE user_name = :friend_id AND listened_at >= :start AND listened_at < :end ORDER BY listened_at. :friend_id comes from step 1. :start and :end are epoch seconds for the period of up to a month that the user picks. Every user's listens are public.",
+      "takes": "The other person's listens in time order. In code, the assistant splits them into sessions at large gaps between consecutive listened_at values. It reports each session's start, end, length and tracks."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads the other person's listens from listenbrainz.listen by their user_name (anyone can read every user's listens) with listened_at in the chosen period. The assistant then groups them into sessions in code by the gaps between consecutive listened_at values."
+     }
+    ]
+   },
+   "v-2026-10-28.0#2/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state has no playlists, no album cover art and no way to make a cover grid image. There are no playlist rows to read and no image to produce.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2026-10-28.0#2/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No playlists or cover art grid exist in the state, so the number of covers in a grid cannot be set.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2026-10-28.0#2/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No playlists or cover art grid exist in the state, so the grid layout cannot be chosen.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2026-10-28.0#2/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state has no playlists, no playlist privacy setting and no cover grid making. Limiting grids to playlists the asker may see cannot be read or enforced.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2026-10-28.0#3/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state schema has no playlists, no public playlist flag and no share or preview image. No tool reads or makes a playlist preview image.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2026-10-28.0#3/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state schema has no playlists and no preview image for chat-app link previews. No tool gives a playlist's share image.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2026-10-28.0#3/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state schema has no playlists, owned by anyone, and no share image for them. No tool reads or produces another user's playlist preview image.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2026-10-28.0#3/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state schema has no playlists and no preview image a link recipient could see. No tool reads a playlist preview.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2026-10-28.0#3/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state schema has no playlists and no automatic generation or storage of a share image. No tool makes or reads one.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2026-10-28.0#4/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state schema has no donations or donors, so there are no donor names, amounts or dates. No tool lists recent donors.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2026-10-28.0#4/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state schema has no donation amounts or dates. No tool gives the biggest donors of the past year.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2026-10-28.0#4/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state schema has no donor records, so there is nothing to link a donor to a listenbrainz.user row. No tool shows which donors are listeners.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2026-10-28.0#5/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "listenbrainz.user has no donor flair column, and no table stores flairs. No tool shows which users carry a donor flair.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2026-10-28.0#5/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No flair choice is stored for any user. No tool reads which particular flair a user has chosen.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2026-10-28.0#5/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No donor flair is stored anywhere in the state schema. No table or column records which users hold a flair or which flair they picked, so the flair-holder list cannot be read.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2026-10-28.0#5/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state has no donor flair data, so no table or column gives the users with flairs or each user's flair.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2026-10-28.0#5/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Donor flairs are not part of the stored state, so the set of users who show a flair cannot be read.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2026-10-28.0#6/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No flair value exists in the schema (listenbrainz.user has only id, created, musicbrainz_id, auth_token and latest_import), so a flair cannot be set.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2026-10-28.0#6/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No stored flair field exists that could be changed to a different effect.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2026-10-28.0#6/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No stored flair field exists that could be cleared.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2026-10-28.0#6/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No flair is stored, so there is nothing to set or clear.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2026-10-28.0#7/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no file-import path for a Spotify export. The tools cannot read an uploaded file, and nothing in the state handles a date range or time zone for imports. Adding listens directly is also blocked: every listen needs recording_msid and artist_msid (listen.R6), which come only from the outside MessyBrainz lookup. That lookup is not among the tools; augment_listens only takes it as a passed-in `submit` function.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2026-10-28.0#7/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no import path for Libre.fm, Maloja, Pano Scrobbler or Audioscrobbler export files; the only importers are the alpha importer and the browser Last.fm scraper. The tools cannot read the file. Listens also cannot be added directly, because the required MessyBrainz recording_msid and artist_msid come from an outside lookup the tools do not provide.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2026-10-28.0#7/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no Spinitron export import. The tools cannot read the file, and the required MessyBrainz recording_msid and artist_msid for new listens come only from an outside lookup the tools do not provide.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2026-10-28.0#7/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no listen import from an uploaded file. The schema has no uploaded-file or import record. The only upload path is the Last.fm backup upload, which is out of scope and never stores a listen. No tool reads the user's export file, so its listens cannot be obtained to add to listenbrainz.listen.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2026-10-28.0#7/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no file import, and no import setting for a date range or a time zone. The schema stores neither value, and no tool reads the export file to filter or shift its listen times.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2026-10-28.0#8/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no table of listen imports with creation times. listenbrainz.alpha_import_status keeps only one WAITING/DONE row per user for the alpha import, with no time. So the user's imports cannot be listed newest first.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2026-10-28.0#8/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no record of a file import's status. The only status, alpha_import_status, covers only the alpha import and holds only WAITING or DONE, with no in-progress or failed state and no per-import row.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2026-10-28.0#8/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No stored value records an import's progress.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2026-10-28.0#8/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No stored value records the number of listens an import brought in, and stored listens are not linked to the import that added them.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2026-10-28.0#8/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no import records with status or progress to read. Only the alpha import's WAITING/DONE status exists, with no progress, no failed state and no per-import rows.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2026-10-28.0#9/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no pending file-import record to cancel and no cancel change. Even the alpha import queue has no cancel path.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2026-10-28.0#9/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no pending import, with a date range or time zone, to cancel, and the app has no cancel change.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2026-10-28.0#9/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no uploaded import file in the state, so there is no cancel that deletes it. The only uploaded files left in UPLOAD_FOLDER are out of scope and cannot be reached through any tool.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2026-10-28.0#9/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state has no listen import with an uploaded file, so there is nothing to cancel or delete. The Last.fm backup upload stores nothing and is out of scope. The only stored import is the alpha import queue entry, and the app has no path to cancel it: its status rows are never deleted and are only ever WAITING or DONE.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2026-10-28.0#9/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state has no pending uploaded-file import whose cancellation could be recorded, and no uploaded file to delete. The app has no cancel change for the alpha import queue or its status.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2026-10-28.0#11/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state has no pinned recordings, so a pin's blurb cannot be read.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2026-10-28.0#11/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state has no pinned recordings, so pin dates and pin end dates cannot be read.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2026-10-28.0#11/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state has no pinned recordings, so a pin's track details cannot be read.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2026-10-28.0#11/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state has no pinned recordings, so the user who pinned one cannot be read.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2026-10-28.0#11/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state has no pinned recordings to look up.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2026-10-28.0#12/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state has no playlists and no linked Apple Music or SoundCloud accounts, so no playlist can be imported or created.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2026-10-28.0#13/1": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT artist_msid, artist_name, COUNT(*) AS listens FROM listenbrainz.listen WHERE listened_at >= :start AND listened_at < :end GROUP BY artist_msid, artist_name ORDER BY listens DESC LIMIT 15. :start and :end are epoch seconds the assistant computes from the time range the user gives. This covers every user's listens, which are all public.",
+      "takes": "The 15 artists with the most listens site-wide in the range, with their listen counts and artist_msid values."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads listenbrainz.listen for all users, filtered by listened_at in the time range, grouped by artist (artist_name / artist_msid), counted, and limited to the top 15 by listen count."
+     }
+    ]
+   },
+   "v-2026-10-28.0#13/2": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT artist_msid, artist_name, COUNT(*) AS listens FROM listenbrainz.listen WHERE listened_at >= :start AND listened_at < :end GROUP BY artist_msid, artist_name ORDER BY listens DESC LIMIT 15. :start and :end are epoch seconds for the time range the user gives.",
+      "takes": "The top 15 artists' artist_msid values and names."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT artist_msid, artist_name, release_msid, release_name, COUNT(*) AS listens FROM listenbrainz.listen WHERE listened_at >= :start AND listened_at < :end AND artist_msid IN (:msids) GROUP BY artist_msid, artist_name, release_msid, release_name ORDER BY artist_msid, listens DESC. :msids are the artist_msid values from step 1. :start and :end are the same range as in step 1.",
+      "takes": "For each top artist, the site-wide listen count of each of their albums. A NULL release_name stands for listens that named no release."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads listenbrainz.listen for all users in the time range, limited to the top artists' artist_msid. Groups by release_msid / release_name and counts the listens of each album."
+     }
+    ]
+   },
+   "v-2026-10-28.0#13/3": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT artist_msid, artist_name, COUNT(*) AS listens FROM listenbrainz.listen WHERE lower(artist_name) = lower(:artist) [AND listened_at >= :start AND listened_at < :end] GROUP BY artist_msid, artist_name. :artist is the artist the user names. When the user instead picks one of the 15 site-wide top artists, the assistant first runs the top-15 query from 13/1. :start and :end are epoch seconds for the range the user gives, if any.",
+      "takes": "The artist_msid values and exact name spellings stored for that artist."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT release_msid, release_name, COUNT(*) AS listens FROM listenbrainz.listen WHERE artist_msid IN (:msids) AND release_name IS NOT NULL [AND listened_at >= :start AND listened_at < :end] GROUP BY release_msid, release_name ORDER BY listens DESC. :msids are the artist_msid values from step 1. The range is the same as in step 1.",
+      "takes": "The artist's albums ranked by how many times the whole community played them. The first row is the record to start with."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads listenbrainz.listen across all users for the chosen listened_at range. Groups by artist_name to find the 15 most listened artists, then counts listens per release_name for each of them, so the most played album of a given artist can be found."
+     }
+    ]
+   },
+   "v-2026-10-28.0#13/4": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "A statement built from the short range the user gives, converted to epoch seconds [s1, e1] (listened_at is epoch seconds, UTC): SELECT artist_name, COUNT(*) AS listens FROM listenbrainz.listen WHERE listened_at >= s1 AND listened_at < e1 GROUP BY artist_name ORDER BY listens DESC LIMIT 15. It covers every user's listens, which anyone can read (listen Access).",
+      "takes": "The site's 15 most listened artist_name values in the short range, with their listen counts. Ties at place 15 are cut by LIMIT."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT artist_name, release_name, COUNT(*) AS listens FROM listenbrainz.listen WHERE listened_at >= s1 AND listened_at < e1 AND artist_name IN (<the 15 names returned by the previous call>) GROUP BY artist_name, release_name ORDER BY artist_name, listens DESC.",
+      "takes": "The listen count of each album (release_name) of those artists in the short range. Rows with NULL release_name are listens that named no release."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "The same top-15 statement with the long range the user gives, as epoch seconds [s2, e2].",
+      "takes": "The site's top 15 artists with their counts in the long range."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "The same per-album statement with [s2, e2] and the 15 names from the previous call.",
+      "takes": "Album listen counts for the long-range top artists. The assistant then compares the two rankings in code: artists high only in the short range show a recent spike, and artists high in both show lasting popularity."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Runs the site-wide aggregation over listenbrainz.listen (top 15 artist_name by count, with listens per release_name) once for a short listened_at range and once for a long one, so the two rankings can be compared."
+     }
+    ]
+   },
+   "v-2026-10-28.0#13/5": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "A statement with the time range from the story or the developer's request, converted to epoch seconds [s, e]: WITH top AS (SELECT artist_name, COUNT(*) AS artist_listens FROM listenbrainz.listen WHERE listened_at >= s AND listened_at < e GROUP BY artist_name ORDER BY artist_listens DESC LIMIT 15) SELECT t.artist_name, t.artist_listens, l.release_name, COUNT(*) AS release_listens FROM top t JOIN listenbrainz.listen l ON l.artist_name = t.artist_name AND l.listened_at >= s AND l.listened_at < e GROUP BY t.artist_name, t.artist_listens, l.release_name ORDER BY t.artist_listens DESC, release_listens DESC.",
+      "takes": "The site's top 15 artists for the range with their total listens, and the listen count of each of their albums (release_name; NULL means no release named). The database does the counting, so the program receives ready-made chart rows."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "One aggregate query over listenbrainz.listen, done in the database, returns the site's top 15 artists for a listened_at range with listen counts per release_name."
+     }
+    ]
+   },
+   "v-2026-10-28.0#14/1": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT musicbrainz_id FROM listenbrainz.user WHERE lower(musicbrainz_id) = lower('<the MusicBrainz user name the user gives>'). The tools have no 'current user' lookup, so the user supplies their name.",
+      "takes": "The exact-case musicbrainz_id, which listenbrainz.listen.user_name matches exactly."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT artist_name, COUNT(*) AS listens FROM listenbrainz.listen WHERE user_name = '<musicbrainz_id from the previous call>' AND listened_at >= s AND listened_at < e GROUP BY artist_name ORDER BY listens DESC LIMIT 15. [s, e] is the time range the user gives, as epoch seconds.",
+      "takes": "The user's 15 most listened artists in the range, with their listen counts."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads the user's listenbrainz.listen rows (user_name = their musicbrainz_id) in the listened_at range and returns the 15 most listened artist_name values with their counts."
+     }
+    ]
+   },
+   "v-2026-10-28.0#14/2": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT musicbrainz_id FROM listenbrainz.user WHERE lower(musicbrainz_id) = lower('<the user name the user gives>').",
+      "takes": "The exact-case user name."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT artist_name, COUNT(*) AS listens FROM listenbrainz.listen WHERE user_name = '<that name>' AND listened_at >= s AND listened_at < e GROUP BY artist_name ORDER BY listens DESC LIMIT 15. [s, e] is the range the user gives, or all time.",
+      "takes": "The user's top 15 artists."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT artist_name, release_name, COUNT(*) AS listens FROM listenbrainz.listen WHERE user_name = '<that name>' AND listened_at >= s AND listened_at < e AND artist_name IN (<the 15 names from the previous call>) GROUP BY artist_name, release_name ORDER BY artist_name, listens DESC.",
+      "takes": "For each top artist, the listen count of each of their albums (release_name), so the user sees which records they play most."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "For the user's top artists, counts the user's listens grouped by artist_name and release_name in listenbrainz.listen."
+     }
+    ]
+   },
+   "v-2026-10-28.0#14/3": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT musicbrainz_id FROM listenbrainz.user WHERE lower(musicbrainz_id) = lower('<the user name the user gives>').",
+      "takes": "The exact-case user name."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "For each time range the user gives, as epoch seconds [s_i, e_i]: WITH top AS (SELECT artist_name, COUNT(*) AS artist_listens FROM listenbrainz.listen WHERE user_name = '<name>' AND listened_at >= s_i AND listened_at < e_i GROUP BY artist_name ORDER BY artist_listens DESC LIMIT 15) SELECT t.artist_name, t.artist_listens, l.release_name, COUNT(*) AS release_listens FROM top t JOIN listenbrainz.listen l ON l.artist_name = t.artist_name AND l.user_name = '<name>' AND l.listened_at >= s_i AND l.listened_at < e_i GROUP BY t.artist_name, t.artist_listens, l.release_name. The statement runs once per range.",
+      "takes": "For each range, the user's top 15 artists with their album listen counts. The assistant compares them in code: artists in this month's list but absent from the longer ranges are new, and artists present in all of them are long-standing."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Runs the user's top-artist and per-release_name aggregation over listenbrainz.listen for several listened_at ranges, so the results can be compared."
+     }
+    ]
+   },
+   "v-2026-10-28.0#14/4": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT musicbrainz_id FROM listenbrainz.user WHERE lower(musicbrainz_id) = lower('<the other user's name, given by the user>'). Every musicbrainz_id is public (user Access).",
+      "takes": "The other user's exact-case name."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "With the other user's name and the range the user gives as epoch seconds [s, e]: WITH top AS (SELECT artist_name, COUNT(*) AS artist_listens FROM listenbrainz.listen WHERE user_name = '<name>' AND listened_at >= s AND listened_at < e GROUP BY artist_name ORDER BY artist_listens DESC LIMIT 15) SELECT t.artist_name, t.artist_listens, l.release_name, COUNT(*) AS release_listens FROM top t JOIN listenbrainz.listen l ON l.artist_name = t.artist_name AND l.user_name = '<name>' AND l.listened_at >= s AND l.listened_at < e GROUP BY t.artist_name, t.artist_listens, l.release_name ORDER BY t.artist_listens DESC, release_listens DESC. Listens are public (listen Access).",
+      "takes": "The other user's top 15 artists and how many times they played each album."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads another user's listens, which are public, by their user_name in listenbrainz.listen, and aggregates their top 15 artist_name values with listens per release_name."
+     }
+    ]
+   },
+   "v-2026-10-28.0#14/5": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT musicbrainz_id FROM listenbrainz.user WHERE lower(musicbrainz_id) = lower('<the user name the developer's program is asked about>').",
+      "takes": "The exact-case user name."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "With that name and the requested range as epoch seconds [s, e]: the top-15 CTE over listenbrainz.listen (user_name = name, listened_at in [s, e), GROUP BY artist_name ORDER BY count DESC LIMIT 15), joined back to listenbrainz.listen and grouped by artist_name and release_name with COUNT(*).",
+      "takes": "Ready-made rows of artist, artist total and per-album listen counts. The database does the counting."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "One aggregate query over listenbrainz.listen for a user_name and listened_at range returns the top 15 artists with listen counts per release_name, counted by the database."
+     }
+    ]
+   },
+   "v-2026-10-28.0#15/1": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT musicbrainz_id FROM listenbrainz.user WHERE lower(musicbrainz_id) = lower('<the user name the user gives>').",
+      "takes": "The exact-case user name."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT artist_name, (listened_at / 86400) AS day_index, COUNT(*) AS listens FROM listenbrainz.listen WHERE user_name = '<name>' AND listened_at >= s AND listened_at < e GROUP BY artist_name, day_index ORDER BY artist_name, day_index. [s, e] is the range the user gives, as epoch seconds; integer division gives UTC days.",
+      "takes": "Per-artist listen counts for each UTC day in the range. In code the assistant turns day_index × 86400 into a date and fills in days with no listens as 0, so the days with peaks stand out."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads the user's listenbrainz.listen rows in the range and counts listens per artist_name for each day, taken from listened_at in epoch seconds."
+     }
+    ]
+   },
+   "v-2026-10-28.0#15/2": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT musicbrainz_id FROM listenbrainz.user WHERE lower(musicbrainz_id) = lower('<the user name the user gives>').",
+      "takes": "The exact-case user name."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT artist_name, listened_at FROM listenbrainz.listen WHERE user_name = '<name>' AND listened_at >= s AND listened_at < e. [s, e] are the epoch seconds of the start and end of the year the user names, in UTC.",
+      "takes": "Every listen of the year, with its artist and epoch time. In code the assistant converts each listened_at to its UTC month and counts listens per artist per month. A SQL date function could do this instead, but the documents do not name the engine's dialect."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads the user's listenbrainz.listen rows for the year and counts listens per artist_name for each month of listened_at."
+     }
+    ]
+   },
+   "v-2026-10-28.0#15/3": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT musicbrainz_id FROM listenbrainz.user WHERE lower(musicbrainz_id) = lower('<the user name the user gives>'). The tools cannot tell which row is the signed-in user's on their own, so the user supplies the name.",
+      "takes": "The exact-case user name."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT artist_name, listened_at FROM listenbrainz.listen WHERE user_name = '<name from the previous call>'.",
+      "takes": "All of the user's listens with artist and epoch time. In code the assistant converts each listened_at to its UTC year and counts listens per artist per year, which shows the artists who stayed and those whose counts fell away."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads the signed-in user's musicbrainz_id from listenbrainz.user. Then reads that user's listens from listenbrainz.listen (user_name, listened_at, artist_name) and counts listens per artist per year of listened_at."
+     }
+    ]
+   },
+   "v-2026-10-28.0#15/4": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT musicbrainz_id FROM listenbrainz.user WHERE lower(musicbrainz_id) = lower(<friend's user name the user gives>). The name comes from the user. user.R1 makes this match at most one row.",
+      "takes": "The friend's musicbrainz_id in its exact case, because listenbrainz.listen.user_name is matched by exact name. If no row is returned, the assistant tells the user that no such user exists and stops."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT date_trunc(<'day' | 'month' | 'year', the granularity the user picks>, to_timestamp(listened_at) AT TIME ZONE 'UTC') AS period, artist_name, count(*) AS listens FROM listenbrainz.listen WHERE user_name = <musicbrainz_id from the previous call> AND listened_at >= <range start as epoch seconds, from the user> AND listened_at < <range end as epoch seconds, from the user> GROUP BY period, artist_name ORDER BY period, listens DESC. listened_at is stored in epoch seconds. Listens are public to anyone (listen Access).",
+      "takes": "For each day, month or year in the range, each artist the friend listened to and how many listens that artist had. The assistant shows this to the user as the friend's artist listening over time."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads the other user's listens from listenbrainz.listen by their user_name, which are public. Groups listened_at into days, months or years within the chosen range and counts listens per artist_name in each."
+     }
+    ]
+   },
+   "v-2026-10-28.0#15/5": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT musicbrainz_id FROM listenbrainz.user WHERE lower(musicbrainz_id) = lower(<user name the program is given>). The name comes from the developer's input.",
+      "takes": "The user's exact-case musicbrainz_id, which is needed to match listenbrainz.listen.user_name. If no row is returned, the program reports an unknown user."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT date_trunc(<'day' | 'month' | 'year', from the developer's input>, to_timestamp(listened_at) AT TIME ZONE 'UTC') AS period, artist_name, count(*) AS listens FROM listenbrainz.listen WHERE user_name = <musicbrainz_id from the previous call> AND listened_at >= <range start in epoch seconds, from input> AND listened_at < <range end in epoch seconds, from input> GROUP BY period, artist_name ORDER BY period, artist_name",
+      "takes": "Rows of (period, artist_name, listen count). The program returns them as the artist trend series over the time range."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads a given user's listens from listenbrainz.listen (user_name, listened_at, artist_name) within the time range and returns counts per artist per day, month or year."
+     }
+    ]
+   },
+   "v-2026-10-28.0#16/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No stored value gives a listen's release year or date. listenbrainz.listen keeps only release_name, release_msid and release_mbid, not when the release came out.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2026-10-28.0#16/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No stored value gives a listen's release year, so this year's releases cannot be told apart from older ones.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2026-10-28.0#16/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No stored value gives a listen's release year, so release years cannot be compared across time ranges.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2026-10-28.0#16/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No stored value gives the release year of another user's listens.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2026-10-28.0#16/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No stored value gives a listen's release year, so listen counts by release year cannot be computed.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2026-10-28.0#17/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No stored value gives a listen's or a track's genre. Only free-form submitted tags are kept, and they are not genres. The hour of day can be computed from listened_at, but the genre per hour cannot.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2026-10-28.0#17/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No stored value gives a listen's or a track's genre, so the genres played in the morning and at night cannot be found.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2026-10-28.0#17/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state stores no genre for a listen, recording or artist. A listen has only user-submitted free-text tags and MusicBrainz ids, so the assistant cannot read genres per hour of the day for any time range.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2026-10-28.0#17/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Another user's listens and their listened_at times are readable, but no genre is stored for any listen, recording or artist. Genres per hour of the day cannot be read.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2026-10-28.0#17/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No genre data exists in the state, so a user's genres by hour of the day for a time range cannot be fetched.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2026-10-28.0#18/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state has no feed or feed events at all, so no single feed event can be opened.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2026-10-28.0#18/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No feed events, such as track recommendations from friends, are stored, so the track details of one cannot be read.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2026-10-28.0#18/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state has no feed events and no ids for them, so a particular event cannot be found and opened again.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2026-10-28.0#18/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No feed events from friends, or the tracks they are about, are stored in the state.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2026-10-28.0#18/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state has no feed events, so one feed event with its track details cannot be fetched.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2026-10-28.0#19/1": {
+    "supported": false,
+    "was_supported": true,
+    "feasible": false,
+    "steps": [],
+    "missing": "The documents give no way for a user to clear their playing-now record. listenbrainz.playing_now changes only in two ways. In playing_now.C1, a playing_now submission replaces the row with another submitted track; it needs a non-empty track_name and artist_name and a positive duration, so it always leaves some track showing. In playing_now.C2, the row is deleted on its own when expires_at passes. No documented change deletes the row or ends it early on the user's request. A direct DELETE through apis.sql.execute would therefore make a change the state schema does not allow, so the user cannot clear what is shown before it expires.",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Read the signed-in user's listenbrainz.user.id by their musicbrainz_id."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "for": "Delete the listenbrainz.playing_now row whose user_id is that id, so no playing-now track remains for the profile to show."
+     }
+    ]
+   },
+   "v-2026-10-28.0#19/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The playing_now record stores no field naming the player app that sent it. The listen JSON holds only track_metadata and whatever free additional_info the submitter chose, so the assistant cannot tell whether a given app sent the current record before clearing it.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2026-10-28.0#19/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No change in the schema removes a user's listenbrainz.playing_now row. The row is only replaced by a new playing_now submission (playing_now.C1) or deleted on its own at expires_at (playing_now.C2). There is no change that clears the currently playing track right away, and the schema has no followers.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2026-10-28.0#19/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No change deletes or clears the listenbrainz.playing_now row on demand. The incorrect record can only be replaced with another submitted track (playing_now.C1) or left to expire at expires_at (playing_now.C2).",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2026-10-28.0#19/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No change clears the listenbrainz.playing_now row, conditionally or otherwise. The row also has no field identifying which player app sent it, so the 'only if my app sent it' condition is not available.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2026-10-28.0#20/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no follow relationships, no track recommendations and no thank-you records, and no change sends a thank-you to another user.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2026-10-28.0#20/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no pinned tracks, no follow relationships and no thank-you records or change to send one.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2026-10-28.0#20/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no thank-you records, so there is no message field on one and no change that sends a thank-you with a personal message.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2026-10-28.0#20/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no thank-you records and no change that sends a thank-you, with or without a message.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2026-10-28.0#20/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no follows, recommendations, pins or thank-you records, and no change that sends a thank-you to a followed user.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   }
+  }
+ },
+ "state_only": {
+  "rejudged": [
+   "v-2019-09-10.0#1/1",
+   "v-2019-09-10.0#1/2",
+   "v-2019-09-10.0#1/3",
+   "v-2019-09-10.0#1/5"
+  ],
+  "control_differs_from_first": [],
+  "design_effect": [],
+  "changed": []
+ },
+ "rechecked": {
+  "v-2017-07-27": {
+   "was": 53,
+   "now": 49
+  }
+ }
+}

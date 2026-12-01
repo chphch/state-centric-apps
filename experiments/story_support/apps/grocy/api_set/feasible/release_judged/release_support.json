@@ -1,0 +1,1840 @@
+{
+ "app": "grocy",
+ "stories": [
+  "v2.5.0#1/3",
+  "v2.5.0#2/3",
+  "v2.5.0#2/4",
+  "v2.5.0#2/5",
+  "v2.5.0#4/1",
+  "v2.5.0#4/2",
+  "v2.5.0#4/3",
+  "v2.5.0#4/4",
+  "v2.5.0#4/5",
+  "v2.5.0#5/3",
+  "v2.5.0#5/4",
+  "v2.5.0#5/5",
+  "v2.5.0#6/1",
+  "v2.5.0#6/2",
+  "v2.5.0#6/3",
+  "v2.5.0#6/4",
+  "v2.5.0#6/5",
+  "v2.5.0#7/3",
+  "v2.5.0#7/4",
+  "v2.5.0#7/5",
+  "v2.5.0#8/1",
+  "v2.5.0#8/2",
+  "v2.5.0#8/4",
+  "v2.5.0#8/5",
+  "v2.5.0#9/3",
+  "v2.5.0#9/4",
+  "v2.5.0#10/1",
+  "v2.5.0#10/2",
+  "v2.5.0#10/3",
+  "v2.5.0#10/4",
+  "v2.5.0#10/5",
+  "v2.5.0#11/1",
+  "v2.5.0#11/2",
+  "v2.5.0#11/3",
+  "v2.5.0#11/5",
+  "v2.5.0#12/1",
+  "v2.5.0#12/2",
+  "v2.5.0#12/3",
+  "v2.5.0#12/4",
+  "v2.5.0#12/5",
+  "v2.5.0#13/1",
+  "v2.5.0#13/2",
+  "v2.5.0#13/3",
+  "v2.5.0#13/4",
+  "v2.5.0#13/5",
+  "v2.5.0#14/1",
+  "v2.5.0#14/2",
+  "v2.5.0#14/3",
+  "v2.5.0#14/4",
+  "v2.5.0#14/5",
+  "v2.5.0#15/1",
+  "v2.5.0#15/2",
+  "v2.5.0#15/3",
+  "v2.5.0#15/4",
+  "v2.5.0#15/5",
+  "v2.5.0#16/1",
+  "v2.5.0#16/2",
+  "v2.5.0#16/3",
+  "v2.5.0#16/4",
+  "v2.5.0#16/5",
+  "v2.5.0#17/1",
+  "v2.5.0#17/2",
+  "v2.5.0#17/3",
+  "v2.5.0#17/4",
+  "v2.5.0#17/5",
+  "v2.5.0#18/1",
+  "v2.5.0#18/2",
+  "v2.5.0#18/3",
+  "v2.5.0#18/4",
+  "v2.5.0#18/5",
+  "v2.5.0#19/1",
+  "v2.5.0#19/2",
+  "v2.5.0#19/3",
+  "v2.5.0#19/4",
+  "v2.5.0#19/5",
+  "v2.5.0#20/1",
+  "v2.5.0#20/2",
+  "v2.5.0#20/3",
+  "v2.5.0#20/4",
+  "v2.5.0#20/5",
+  "v2.5.0#21/1",
+  "v2.5.0#21/2",
+  "v2.5.0#21/3",
+  "v2.5.0#21/4",
+  "v2.5.0#21/5",
+  "v2.5.0#22/1",
+  "v2.5.0#22/2",
+  "v2.5.0#22/3",
+  "v2.5.0#22/4",
+  "v2.5.0#22/5",
+  "v2.5.0#23/1",
+  "v2.5.0#23/2",
+  "v2.5.0#23/3",
+  "v2.5.0#23/4",
+  "v2.5.0#23/5",
+  "v2.5.0#24/1",
+  "v2.5.0#24/2",
+  "v2.5.0#24/3",
+  "v2.5.0#24/4",
+  "v2.5.0#24/5",
+  "v2.5.0#25/1",
+  "v2.5.0#25/2",
+  "v2.5.0#25/3",
+  "v2.5.0#25/4",
+  "v2.5.0#25/5",
+  "v2.5.0#26/1",
+  "v2.5.0#26/2",
+  "v2.5.0#26/3",
+  "v2.5.0#26/4",
+  "v2.5.0#26/5",
+  "v2.5.0#27/1",
+  "v2.5.0#27/2",
+  "v2.5.0#27/4",
+  "v2.5.0#27/5",
+  "v3.1.3#1/1",
+  "v3.1.3#1/2",
+  "v3.1.3#1/3",
+  "v3.1.3#1/4",
+  "v3.1.3#1/5",
+  "v3.1.3#2/5",
+  "v3.1.3#3/1",
+  "v3.1.3#3/2",
+  "v3.1.3#3/3",
+  "v3.1.3#3/4",
+  "v3.1.3#3/5",
+  "v3.1.3#4/1",
+  "v3.1.3#4/2",
+  "v3.1.3#4/3",
+  "v3.1.3#4/4",
+  "v3.1.3#4/5",
+  "v3.1.3#5/1",
+  "v3.1.3#5/2",
+  "v3.1.3#5/3",
+  "v3.1.3#5/4",
+  "v3.1.3#5/5",
+  "v3.1.3#6/1",
+  "v3.1.3#6/2",
+  "v3.1.3#6/3",
+  "v3.1.3#6/4",
+  "v3.1.3#6/5",
+  "v3.1.3#7/1",
+  "v3.1.3#7/2",
+  "v3.1.3#7/3",
+  "v3.1.3#7/5",
+  "v3.1.3#8/2",
+  "v3.1.3#8/3",
+  "v3.1.3#8/4",
+  "v3.1.3#9/3",
+  "v3.1.3#9/4",
+  "v3.1.3#9/5",
+  "v3.1.3#10/1",
+  "v3.1.3#10/2",
+  "v3.1.3#10/3",
+  "v3.1.3#10/4",
+  "v3.1.3#10/5",
+  "v3.1.3#11/1",
+  "v3.1.3#11/2",
+  "v3.1.3#11/3",
+  "v3.1.3#11/4",
+  "v3.1.3#11/5",
+  "v3.1.3#12/3",
+  "v3.1.3#12/4",
+  "v3.1.3#12/5",
+  "v3.1.3#13/1",
+  "v3.1.3#13/2",
+  "v3.1.3#13/3",
+  "v3.1.3#13/4",
+  "v3.1.3#13/5",
+  "v3.1.3#14/1",
+  "v3.1.3#14/2",
+  "v3.1.3#14/3",
+  "v3.1.3#14/4",
+  "v3.1.3#14/5",
+  "v3.1.3#15/1",
+  "v3.1.3#15/2",
+  "v3.1.3#15/3",
+  "v3.1.3#15/4",
+  "v3.1.3#15/5",
+  "v3.1.3#16/1",
+  "v3.1.3#16/2",
+  "v3.1.3#16/3",
+  "v3.1.3#16/4",
+  "v3.1.3#16/5",
+  "v3.1.3#17/1",
+  "v3.1.3#17/2",
+  "v3.1.3#17/3",
+  "v3.1.3#17/4",
+  "v3.1.3#17/5",
+  "v3.1.3#18/1",
+  "v3.1.3#18/2",
+  "v3.1.3#18/3",
+  "v3.1.3#18/4",
+  "v3.1.3#18/5",
+  "v4.2.0#1/1",
+  "v4.2.0#1/2",
+  "v4.2.0#1/3",
+  "v4.2.0#1/4",
+  "v4.2.0#1/5",
+  "v4.2.0#2/3",
+  "v4.2.0#2/4"
+ ],
+ "releases": [
+  {
+   "tag": "v0.1.0",
+   "date": "2017-04-15",
+   "judged": 0,
+   "judged_new": 0
+  },
+  {
+   "tag": "v2.1.0",
+   "date": "2019-03-09",
+   "judged": 69,
+   "judged_new": 0
+  },
+  {
+   "tag": "v2.5.0",
+   "date": "2019-09-22",
+   "judged": 53,
+   "judged_new": 0
+  },
+  {
+   "tag": "v3.1.3",
+   "date": "2021-11-14",
+   "judged": 9,
+   "judged_new": 0
+  },
+  {
+   "tag": "v4.2.0",
+   "date": "2024-03-15",
+   "judged": 1,
+   "judged_new": 0
+  },
+  {
+   "tag": "v4.7.1",
+   "date": "2026-09-04",
+   "judged": 0,
+   "judged_new": 0
+  }
+ ],
+ "support": {
+  "v0.1.0": {},
+  "v2.1.0": {
+   "v2.5.0#2/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The price can be stored in grocy.stock.price and grocy.stock_log.price, but no table has a store column. The store a product was bought at cannot be recorded or read later.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.5.0#2/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No table, column or App code function holds or makes a label request or label printing for added stock, so labels cannot be requested.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.5.0#10/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The external product database is not part of the app's state, so no tool can read what it knows about a barcode. The only lookup path, products.C4 (external_barcode_lookup), hands the plugin a NULL barcode instead of the scanned one. It also needs a plugin and an insert callback, which cannot be passed through apis.sql.execute. So the product data for the user's barcode cannot be read.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.5.0#10/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The lookup in products.C4 never receives the scanned barcode (it is passed as NULL), and the external database's answer for that barcode cannot be read. A product could be inserted into grocy.products with the barcode typed in by hand, but its name and other data cannot come from a lookup of that barcode.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.5.0#10/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The units (qu_id_purchase, qu_id_stock, qu_factor_purchase_to_stock) of a looked-up product would have to come from the external lookup. That lookup cannot be run for the user's barcode (products.C4 passes NULL), and the external database's data is not readable through any tool.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.5.0#10/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool fetches a product picture from an external database. products.C4 inserts only the plugin's row (name, location, units, factor, barcode) and brings in no picture file. That lookup also cannot be run for the user's barcode.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.5.0#10/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "A lookup-only call (products.C4 without add) still passes a NULL barcode to the plugin. The external database's answer for the scanned barcode cannot be read through apis.sql.execute or any App code function.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.5.0#13/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "grocy.shopping_list has no done flag or column, so items marked as done cannot be told apart from the rest. Only removing chosen lines or clearing every line is possible.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.5.0#13/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "grocy.shopping_list holds no 'done' status for its lines, so a script cannot pick out and remove only the done items.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.5.0#14/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Neither products nor recipes have a calories value, and recipes_pos_resolved gives fulfilment and costs only. A recipe's calories cannot be read.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.5.0#20/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads grocy.chores_log to find the mistaken execution. Undoes it (chores_log.C2): sets undone = 1 and undone_timestamp = now, which keeps the history honest and drops the row from the chore details' count and last time."
+     }
+    ],
+    "missing": "chores_current, which the overview, the calendar and the next time are computed from, still counts undone executions. After the undo, the chore's last tracked time and next due time stay as they were, so the chore does not show as due again. grocy.chores_log rows change only through tracking and undo (chores_log.C1–C2), so no available change removes the execution from that computation.",
+    "check": "",
+    "rejudged": true
+   },
+   "v2.5.0#21/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "grocy.chores and grocy.chores_log have no next-assignee or rotation columns, and no function computes who does a chore next, so there is no assignment to recalculate for any chore.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.5.0#21/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Chores store no rotation or assignee, and no function recalculates the next assignee of a single chore.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.5.0#21/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no next-assignee value for chores and no recalculation of it. Execution entries can be undone (chores_log.C2), but no turn assignment exists to rework afterwards.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.5.0#21/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No chore assignment value or recalculation exists, so there is nothing to run on a schedule. The tools also offer no way to schedule runs from another program.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.5.0#21/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Chores have no rotation among people and no next-assignee value, and no function works out next assignees for all chores at once.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.5.0#24/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no meal plan table. calendar_events builds events only from products' stock, tasks, chores and batteries, so meal plan entries cannot be stored or shown in the iCal feed.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.5.0#25/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "grocy.users has no picture column, and no file group is defined as user pictures. A file could be written to grocy.files, but nothing links it to the user as their picture for others to see.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.5.0#25/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no custom fields (userfields), so there are no custom-field values to which files can be attached.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.5.0#26/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no custom fields or custom field values, such as a preferred brand on products, so they cannot be read.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.5.0#26/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no custom fields or custom field values on chores or on any other item, so none can be set.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.5.0#26/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no custom fields: grocy.users holds only username, first_name, last_name and the password hash. No table or column stores a user-defined value such as a birthday, so there is nothing to read or set.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.5.0#26/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no custom field values on any entity, including grocy.recipes and grocy.batteries. No user-defined extra values exist to read.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.5.0#26/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No table or column stores custom field values, so there is nothing to change, in bulk or one at a time.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.1.3#4/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool or app function prints a label or sends anything to a label printer. The schema has no label-printer setting or label-printing change for products.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.1.3#4/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool or app function prints a label for a stock entry or makes a scannable code for one. The schema has no label-printer output.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.1.3#4/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Barcodes can be stored on grocy.products.barcode, but nothing in the schema prints a scannable label on a label printer.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.1.3#4/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No label printing exists, either per stock entry or per product. Neither the tools nor the app code can send a label to a printer.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.1.3#4/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Purchases can be booked (stock.C1), but no app function or change sends a label to a label printer when stock is added.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.1.3#5/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool or app function prints chore labels or reaches a label printer.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.1.3#5/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no scannable code for chores (grocy.chores has no barcode) and no label printing. Nothing can produce a scannable chore label.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.1.3#5/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents have no label printer and no label printing. They also give no scannable code (barcode or grocycode) for a chore. grocy.chores holds only name, description and period settings. No table or function prints or encodes a chore label.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.1.3#5/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no label-printing change in the documents. No table row or App code function sends a chore label to a printer, so no program can trigger one through apis.sql.execute.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.1.3#5/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Reprinting a chore label needs a label printing action and a scannable code for the chore. The documents give neither.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.1.3#6/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents have no label printer and no way to print a battery label. grocy.batteries has no printing change, and no App code function prints.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.1.3#6/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents give no scannable code for a battery and no way to print one. They also give no scan lookup that opens a battery from a code.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.1.3#6/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no battery label printing. There is also no scannable battery code that a scan would resolve to the tracked battery.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.1.3#6/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No table row or function triggers printing a battery label. Adding a battery (batteries.C1) prints nothing.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.1.3#6/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Reprinting a battery label needs a label printing action and a scannable code for the battery. The documents give neither.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.1.3#7/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents have no receipt printer and no shopping-list printing action. grocy.shopping_list rows can be read, but nothing sends them to a printer.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.1.3#7/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is only one shopping list: grocy.shopping_list has no list id and there is no table of shopping lists, so a list cannot be chosen. There is also no receipt printing.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.1.3#7/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Nothing in the documents covers receipt printers or printing. There is no printer state, no print action and no header option for a printed shopping list.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.1.3#7/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no way to send a shopping list to a receipt printer. The schema has no printer, no print change and no print endpoint.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.1.3#9/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "grocy.stock rows change only through the stock bookings (purchase, consume, open, inventory, undo). None of them edits an existing lot's price. Stock is not an /api/objects entity. There is also no store value to fix.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.1.3#12/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Recipe positions could be repointed through grocy.recipes_pos.product_id. However, the schema has no meal plan table, so meal plan entries of the removed product cannot be read or moved.",
+    "check": "",
+    "rejudged": false
+   },
+   "v4.2.0#1/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents describe no label printing: no label printer setting, no print action, and no function or table that sends a recipe label anywhere.",
+    "check": "",
+    "rejudged": false
+   },
+   "v4.2.0#1/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no scannable code for recipes. grocy.recipes has no barcode or grocycode column and no function makes one. There is also no way to print a label carrying such a code.",
+    "check": "",
+    "rejudged": false
+   },
+   "v4.2.0#1/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no configured label printer and no way to send anything to a printer. No config key, user setting or function for label printing exists.",
+    "check": "",
+    "rejudged": false
+   },
+   "v4.2.0#1/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The recipe names can be read from grocy.recipes, but there is no label printing action, so no label can be printed for any recipe.",
+    "check": "",
+    "rejudged": false
+   },
+   "v4.2.0#1/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents give no label printing at all, through the API or any function, so a recipe label cannot be printed from the user's tools.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.5.0#2/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "A stock lot can store a location (grocy.stock.location_id), but neither grocy.stock nor grocy.stock_log has a note column. A note cannot be kept with the new stock.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.5.0#4/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Read grocy.current_login.user_id. Insert a grocy.api_keys row for that user with key_type 'default', expires '2999-12-31 23:59:59' and api_key from random_string(50). Read the key back so the user's home-automation setup can send it as the GROCY-API-KEY header to POST /api/stock/products/{id}/open (stock.C3), optionally with stock_entry_id."
+     },
+     {
+      "tool": "random_string",
+      "for": "Called inside the INSERT statement to make the 50-character secret for the new API key."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.5.0#7/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Products and lots have only one date, best_before_date, with no due type. Overdue (past best-before) and expired (past an expiry date) products cannot be told apart. Only the due-soon, past-date and below-minimum groups can be built.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.5.0#11/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is only one shopping list. grocy.shopping_list has no list id, and add-missing-products (shopping_list.C2) takes no list choice.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.5.0#16/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "grocy.recipes has no product that the recipe makes. Consuming a recipe (stock.C5) only takes ingredients out of stock and adds no product.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.5.0#18/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Read grocy.current_login.user_id and the battery ids from grocy.batteries. Insert a grocy.api_keys row of key_type 'default' for that user, expiring '2999-12-31 23:59:59', with api_key from random_string(50). Read the key back so the charger's program can send it to POST /api/batteries/{id}/charge (battery_charge_cycles.C1)."
+     },
+     {
+      "tool": "random_string",
+      "for": "Called inside the INSERT statement to make the API key secret."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.5.0#20/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "grocy.chores_log has no skipped flag. An execution can only be recorded as done (or later undone), never as skipped.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.5.0#25/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "serve_file and grocy.files only give a file's stored bytes. No function or value resizes a picture.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.1.3#1/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Read grocy.current_login.user_id and that user's grocy.user_settings rows (key, value)."
+     },
+     {
+      "tool": "user_settings_with_defaults",
+      "for": "Called in SQL over the setting rows, the user id and the documented key defaults, to list every preference with its effective value."
+     },
+     {
+      "tool": "bool_val",
+      "for": "Called in SQL to read the boolean-text values as on or off."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.1.3#1/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Read grocy.current_login.user_id and the user's grocy.user_settings rows. Keys that have no row show the documented values they read as when absent (for example auto_reload_on_db_change true, night range 20:00–07:00)."
+     },
+     {
+      "tool": "user_settings_with_defaults",
+      "for": "Called in SQL to merge the stored values with the defaults, so the changed and default preferences can be shown side by side."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.1.3#1/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "reads grocy.current_login for the signed-in user_id, then reads that user's grocy.user_settings rows (key, value)"
+     },
+     {
+      "tool": "user_settings_with_defaults",
+      "for": "called inside a SELECT on the user's setting rows with the defaults, giving the full set of preferences (stored values plus defaults, which the Keys table also gives as each key's 'absent reads as' value); bool_val reads the boolean values"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.1.3#3/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no permissions at all. Every signed-in user sees and changes everything, so there is no per-user permission to read.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.1.3#3/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no permission table or column, and no way to grant one permission to a user.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.1.3#3/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no permission state to replace and no way to restrict what a user can do. Every signed-in user has full access.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.1.3#3/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No per-user permissions are stored, so there are none to review for any member.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.1.3#3/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No permission sets exist to copy from one user to another.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.1.3#9/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "grocy.stock has no note column. Stock rows are changed only by the purchase, consume, open, inventory and undo bookings, and none of them changes an existing lot's location_id.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.1.3#11/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no transfer booking that changes grocy.stock.location_id. A consume followed by a new purchase would log a consume and a purchase and reset purchased_date and stock_id, so it is not a move.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.1.3#11/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No change sets a different location_id on one specific lot while keeping its dates and stock_id. Stock lots get their location only at purchase.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.1.3#11/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The product could be found by matching grocy.products.barcode, but the move itself (changing a lot's location) is not offered by any change.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.1.3#11/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents describe no move or transfer of stock between locations. grocy.stock.location_id is set by the app only when a purchase is booked (stock.C1). No documented change moves an existing lot, or part of an amount, to another location. Consuming and re-purchasing would create new bookings and a new stock_id, and the lot's dates and price would not carry over, so that is not a transfer.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.1.3#11/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents describe no Grocy-printed product or stock codes, so there is nothing to scan and resolve; products are matched only by their barcode column. They also describe no move or transfer of stock between locations: grocy.stock.location_id is set only on purchase.",
+    "check": "",
+    "rejudged": false
+   }
+  },
+  "v2.5.0": {
+   "v2.5.0#2/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The price can be recorded, because grocy.stock and grocy.stock_log have a price column. Nothing in this version stores the store a purchase was made at: there is no store or shopping-location table and no store column on stock, stock_log or the purchase booking.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.5.0#2/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No table, function or booking option requests or prints labels for added stock. Label printing does not exist in this version.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.5.0#10/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "reads grocy.locations and grocy.quantity_units, which the lookup needs, and grocy.config's STOCK_BARCODE_LOOKUP_PLUGIN to know which plugin is set"
+     },
+     {
+      "tool": "external_lookup (../library/barcode_lookup.py), called inside a statement through apis.sql.execute",
+      "for": "looks up the scanned barcode with add_found_product false and the configured plugin, and returns the product the plugin found (its name and other fields), checked by validate_plugin_output (products.R4)"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.5.0#10/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "reads grocy.locations, grocy.quantity_units and the plugin setting in grocy.config; checks that no product already carries the barcode or the name (products.R1); inserts the looked-up row into grocy.products (products.C3) with the scanned code in its barcode column, then reads back the new id"
+     },
+     {
+      "tool": "external_lookup (../library/barcode_lookup.py), called inside a statement through apis.sql.execute",
+      "for": "looks up the barcode with add_found_product true and gives the product row to add, checked by products.R4"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.5.0#10/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "external_lookup (../library/barcode_lookup.py), called inside a statement through apis.sql.execute",
+      "for": "returns the looked-up product with qu_id_purchase and qu_id_stock that are rows of grocy.quantity_units and a numeric qu_factor_purchase_to_stock (products.R4)"
+     },
+     {
+      "tool": "apis.sql.execute",
+      "for": "reads grocy.quantity_units and grocy.locations for the lookup, and inserts the product row with those unit columns into grocy.products (products.C3)"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.5.0#10/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No documented tool brings a picture in from the barcode lookup. products.C3 only inserts the product row the plugin returned. grocy.files gets content only from user uploads (files.C1), and no function fetches the product's picture bytes from the external database. So neither picture_file_name nor the picture file can be filled automatically.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.5.0#10/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "reads grocy.locations, grocy.quantity_units and the plugin setting in grocy.config; afterwards reads grocy.products (name, barcode) so the user can compare the result with products they already have"
+     },
+     {
+      "tool": "external_lookup (../library/barcode_lookup.py), called inside a statement through apis.sql.execute",
+      "for": "looks up the barcode with add_found_product false, so it returns the found product without inserting any row"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.5.0#20/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads grocy.chores_log to find the mistaken execution, which must have undone = 0 (chores_log.R3). Then updates that row to undone = 1 and undone_timestamp = now (chores_log.C2). Undone executions count nowhere, so the next due time is computed again from the remaining executions."
+     },
+     {
+      "tool": "next_estimated_execution_time",
+      "for": "Called inside a statement over grocy.chores and grocy.chores_log to read the chore's due time after the undo and confirm it shows as due again."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.5.0#24/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The calendar events and the iCal feed (calendar_events) are built only from products, stock, tasks, chores, chore executions, users, batteries and charge cycles. grocy.meal_plan is not among their inputs, so meal plan entries never appear in the subscribed calendar.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.5.0#25/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "grocy.users has no picture column, and no user-picture file group is defined. The file store accepts any group, but no user is ever linked to an uploaded picture, so no user picture can be set or shown.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.1.3#4/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No table or function prints or sends a label with a scannable code to a label printer.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.1.3#4/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No label printing exists for a stock entry, so its best-before date cannot be printed on a label.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.1.3#4/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "A barcode can be added to the product's barcode column, but no tool generates or prints a scannable label.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.1.3#4/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No label printing exists, per stock entry or otherwise.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.1.3#4/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents have no label-printer output and no function that prints a product or stock-entry label. apis.sql.execute can book purchases (stock.C1) and read the new stock rows, but nothing sends a label to a printer when stock arrives.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.1.3#5/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents have no label-printer output and no function or table that prints a chore label. grocy.chores can be read, but nothing sends anything to a printer.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.1.3#5/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents have no way to print a scannable-code label for a chore. They also have no chore barcode that scanning resolves to the chore: barcodes exist only on grocy.products.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.1.3#5/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents have no label printing and no scannable code for chores, so nothing produces a label that leads to the feeding chore when scanned.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.1.3#5/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents have no function or table that triggers a chore label print on a label printer. Chores can be added through SQL, but no print effect exists.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.1.3#5/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents have no label-printer output and no scannable chore code to reprint for an existing chore.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.1.3#6/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents have no label-printer output and no function that prints a battery label. grocy.batteries can only be read and changed.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.1.3#6/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents have no scannable code for batteries (barcodes exist only on products) and no way to print one.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.1.3#6/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents have no battery label printing and no scannable battery code that scanning resolves to a tracked battery.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.1.3#6/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents have no function or table that triggers a battery label print. Batteries can be added through SQL, but no print effect exists.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.1.3#6/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents have no label printer and no printing function. Batteries also have no scannable code or label to reprint, so nothing can be sent to a label printer.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.1.3#7/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool or App code function sends anything to a receipt printer. The shopping list items can be read from grocy.shopping_list, but printing them is not possible.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.1.3#7/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Lists can be told apart through grocy.shopping_lists and shopping_list.shopping_list_id. However, no tool prints the chosen list on a receipt printer.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.1.3#7/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No printing exists, so there is no printout and no header option for one.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.1.3#7/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no print-shopping-list action that a program or button could trigger, and no receipt printer output.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.1.3#9/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No store is recorded for stock items. Also, stock rows are written only by the bookings (purchase, consume, inventory, open, undo), so no tool edits the price of an existing stock entry.",
+    "check": "",
+    "rejudged": false
+   },
+   "v4.2.0#1/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no label printer configuration and no function that prints a recipe label.",
+    "check": "",
+    "rejudged": false
+   },
+   "v4.2.0#1/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No recipe label printing exists, and recipes have no scannable code that the app makes or recognises.",
+    "check": "",
+    "rejudged": false
+   },
+   "v4.2.0#1/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents describe no label printer: there is no printer setting, no label output and no function that sends a recipe label with a scannable code to a printer, so the change the story needs cannot be made.",
+    "check": "",
+    "rejudged": false
+   },
+   "v4.2.0#1/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no way to print a label for a recipe. apis.sql.execute can read the recipes' names and ids from grocy.recipes, but no function makes a label with a scannable code or sends it to a label printer.",
+    "check": "",
+    "rejudged": false
+   },
+   "v4.2.0#1/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool or app-code function prints a recipe label or reaches a configured label printer. The schema has no label-printer configuration and no print action, so the label cannot be produced.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.5.0#2/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "A stock entry has a location_id but no note. Neither grocy.stock nor grocy.stock_log has a column for a note on new stock, and no booking takes one.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.5.0#4/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "INSERT a row into grocy.api_keys (api_keys.C3) with user_id = the user's grocy.users id, key_type 'default', expires '2999-12-31 23:59:59', and an api_key value generated in the statement. The user's setup sends this key in the GROCY-API-KEY header to call the open-product routes, by product or by barcode (stock.C4, stock.C5), and requests with the key act as the user. Then SELECT the new row back to give the key to the user."
+     },
+     {
+      "tool": "random_string (auth.py, called inside a statement)",
+      "for": "generates the 50-character api_key value for the new key"
+     },
+     {
+      "tool": "apis.sql.execute",
+      "for": "SELECT id, name and barcode from grocy.products, and stock_id from grocy.stock, so the setup knows which product id, barcode or stock entry to name when it marks something opened"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": true
+   },
+   "v2.5.0#7/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Read grocy.products, grocy.stock and grocy.user_settings (stock_expring_soon_days, default 5) for the current user, found through grocy.browser_storage grocy_session and grocy.sessions.user_id. Also read grocy.config FEATURE_SETTING_STOCK_COUNT_OPENED_PRODUCTS_AGAINST_MINIMUM_STOCK_AMOUNT."
+     },
+     {
+      "tool": "current_stock / missing_products / current_stock_with_missing / expiring_products (library/stock.py, called inside SQL)",
+      "for": "Compute the products due within the chosen days, the products past their best-before date (overdue/expired) and the products below their minimum stock. These are combined into one overview."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.5.0#16/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "grocy.recipes has no column naming a product the recipe makes. Consuming a recipe (recipes.C3) only takes ingredients out of stock and never adds a produced product.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.5.0#18/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "INSERT a row into grocy.api_keys (api_keys.C3) for the user, with key_type 'default' and expires '2999-12-31 23:59:59'. The charger program sends this key in the GROCY-API-KEY header to call the battery charge tracking API (battery_charge_cycles.C1, BatteriesApiController#TrackChargeCycle). Then SELECT the key back to hand it to the user."
+     },
+     {
+      "tool": "random_string (auth.py, called inside a statement)",
+      "for": "generates the api_key value for the new key"
+     },
+     {
+      "tool": "apis.sql.execute",
+      "for": "SELECT id and name from grocy.batteries, so the program knows which battery id to name when it records a charge"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": true
+   },
+   "v2.5.0#20/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "grocy.chores_log has no skipped flag. An execution can only be recorded as done or undone, so a skip cannot be stored apart from a real execution.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.5.0#25/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Custom fields (grocy.userfields.type) have no file type, and no file can be linked to a custom field value. grocy.files only holds product pictures, recipe pictures and equipment manuals named by those rows.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.1.3#1/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Find the current user from grocy.browser_storage grocy_session and grocy.sessions.user_id. Then read that user's grocy.user_settings rows (key, value)."
+     },
+     {
+      "tool": "user_settings (library/settings.py, called inside SQL)",
+      "for": "Combine the stored rows with the documented defaults, so every preference is shown with its effective value."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.1.3#1/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Read the current user's grocy.user_settings rows, using the user id from grocy.sessions via the grocy_session key in grocy.browser_storage."
+     },
+     {
+      "tool": "user_settings (library/settings.py, called inside SQL)",
+      "for": "Merge the defaults for keys without a row with the values the user changed. Each key can then be shown as default or changed."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.1.3#1/5": {
+    "supported": false,
+    "judged_supported": true,
+    "passed": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "INSERT a row into grocy.api_keys (api_keys.C3) with the user's user_id and key_type 'default'. The user's scripts send this key in the GROCY-API-KEY header and act as the user, so they can read that user's own settings through the API (grocy.user_settings Access). Then SELECT the key back to give it to the user."
+     },
+     {
+      "tool": "random_string (auth.py, called inside a statement)",
+      "for": "generates the api_key value for the new key"
+     }
+    ],
+    "missing": "",
+    "check": "The judgment's INSERT into grocy.api_keys sets only user_id and key_type, not expires. The documents say a key works only while expires > now and name no column default (the app itself sets '2999-12-31 23:59:59' when it creates a key), so the key the judgment makes may never work. Also, grocy.user_settings Access says only that the API reads the user's own stored settings, not that it returns the defaults of keys without a row, so the 'full set including defaults' is not shown to be reachable.",
+    "rejudged": true
+   },
+   "v3.1.3#3/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The v2.5.0 schema has no user permissions. grocy.users holds only username, names and password hash, and every signed-in user may do everything, so there are no permissions of a user to read.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.1.3#3/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no permissions table and no grant operation. Access is all-or-nothing for every signed-in user, so a single permission cannot be granted.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.1.3#3/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no stored permissions and no operation to replace them, so a user's access cannot be restricted to a smaller set.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.1.3#3/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No permission values exist for any user, so the members' permissions cannot be reviewed.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.1.3#3/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no permission sets to read from one user or to write to another.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.1.3#9/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "grocy.stock has no note column. Stock rows are written only by the bookings (purchase, consume, inventory, open, undo), and none of them edits a specific entry's location or note.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.1.3#11/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "v2.5.0 has no transfer booking. None of the bookings changes a stock entry's location_id, and consume cannot be limited to the entries at one location. A consume plus a purchase would not be a move: it changes the purchase date and stock_id and writes consume and purchase journal rows.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.1.3#11/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No operation moves one specific stock entry (by stock_id) to another location while keeping its dates. Stock rows are written only by the bookings, and none of them changes location_id.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.1.3#11/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "A product can be found by barcode (product_id_from_barcode), but there is no transfer booking to move its stock between locations.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.1.3#11/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no transfer booking that takes a product id, so a move of stock between locations cannot be made or scripted.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.1.3#11/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The app has no Grocy printed code that the assistant could scan and resolve to a product or stock entry. The by-barcode routes and product_id_from_barcode match only the store barcodes in grocy.products.barcode. The app also has no transfer booking that moves stock between locations. Stock rows are written only by purchase, consume, inventory, open and undo (stock.C1–C4, stock_log.C2), so changing a stock entry's location_id is not one of the documented changes.",
+    "check": "",
+    "rejudged": false
+   }
+  },
+  "v3.1.3": {
+   "v2.5.0#2/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "grocy.stock and grocy.stock_log have no note column. A booking (stock.add_product) can store the location, but there is nowhere to keep a note with the new stock entry.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.5.0#4/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The tools only let the assistant open products itself (stock.open_product through apis.sql.execute). The documents describe no API endpoint or trigger that a home-automation setup or kitchen button could call to mark a product as opened.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.5.0#10/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "external_barcode_lookup (products.C7) adds only the product columns the demo plugin returns and a barcode row. Nothing documented fetches a picture into grocy.files group productpictures or sets picture_file_name from a lookup.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.5.0#18/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The tools only let the assistant track a charge itself (batteries.track_charge_cycle). The documents give no API endpoint or trigger that a smart charger or smart plug program could call.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.5.0#20/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "grocy.chores_log has no skipped flag. An execution can only be tracked as done (chores.track_chore) or undone; it cannot be recorded as skipped.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.1.3#9/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "grocy.stock has no note column, and stock.edit_stock_entry takes no note. The location can be changed, but no note can be kept with a stock entry.",
+    "check": "",
+    "rejudged": false
+   },
+   "v4.2.0#1/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "read the recipe's name from grocy.recipes, and LABEL_PRINTER_WEBHOOK, LABEL_PRINTER_PARAMS and LABEL_PRINTER_HOOK_JSON from grocy.config"
+     },
+     {
+      "tool": "effects.label_webhook_data",
+      "for": "build the label data carrying the recipe name, called inside a statement"
+     },
+     {
+      "tool": "effects.run_webhook",
+      "for": "send the label data to the configured label printer webhook, run by writing a row holding url, data and as_json to its table"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v4.2.0#1/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads the recipe's id and name from grocy.recipes. Also reads LABEL_PRINTER_WEBHOOK, LABEL_PRINTER_PARAMS and LABEL_PRINTER_HOOK_JSON from grocy.config."
+     },
+     {
+      "tool": "effects.grocycode",
+      "for": "Called inside a SELECT with the recipe's id as object_id. It builds the scannable code that identifies the recipe."
+     },
+     {
+      "tool": "effects.label_webhook_data",
+      "for": "Called inside a SELECT with the recipe's name, its id and the configured params. It builds the label data that carries the recipe's code."
+     },
+     {
+      "tool": "effects.run_webhook",
+      "for": "Sends the label data to the configured LABEL_PRINTER_WEBHOOK URL, as JSON when LABEL_PRINTER_HOOK_JSON is true. It runs by writing a row with url, data and as_json to its own table through apis.sql.execute; a later statement reads the result back from that row."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": true
+   },
+   "v4.2.0#1/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "read the recipe name from grocy.recipes and the label printer webhook settings (LABEL_PRINTER_WEBHOOK, LABEL_PRINTER_PARAMS, LABEL_PRINTER_HOOK_JSON) from grocy.config"
+     },
+     {
+      "tool": "effects.label_webhook_data",
+      "for": "build the label fields for the recipe"
+     },
+     {
+      "tool": "effects.run_webhook",
+      "for": "post the label straight to the configured label printer webhook, by writing a row of its arguments to its table"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v4.2.0#1/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "read the names of the recipes made from grocy.recipes, and the label printer webhook settings from grocy.config"
+     },
+     {
+      "tool": "effects.label_webhook_data",
+      "for": "build one label's data per recipe name"
+     },
+     {
+      "tool": "effects.run_webhook",
+      "for": "send each recipe's label to the label printer webhook, one row written to its table per label"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v4.2.0#1/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads the recipe's id and name from grocy.recipes. Reads the label printer settings from grocy.config: FEATURE_FLAG_LABEL_PRINTER, LABEL_PRINTER_WEBHOOK, LABEL_PRINTER_PARAMS and LABEL_PRINTER_HOOK_JSON."
+     },
+     {
+      "tool": "effects.label_webhook_data",
+      "for": "Called inside a SELECT, since it only computes. Given the recipe name, the recipe id as object_id, the configured params and the kind for a recipe label, it returns the webhook fields, including the scannable grocycode that identifies the recipe."
+     },
+     {
+      "tool": "effects.grocycode",
+      "for": "Called inside a SELECT, if needed, to compute the recipe's scannable code from its id."
+     },
+     {
+      "tool": "effects.run_webhook",
+      "for": "Run by writing a row to its own argument table with the LABEL_PRINTER_WEBHOOK URL, the label data and as_json from LABEL_PRINTER_HOOK_JSON. This posts the recipe label to the configured label printer. A later statement reads the result row back."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   }
+  },
+  "v4.2.0": {
+   "v2.5.0#4/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads grocy.request.user_id for the acting user. Reads grocy.product_barcodes, matching the code case-insensitively, to find the product for a scanned barcode. Reads grocy.products for active, enable_tare_weight_handling, default_best_before_days_after_open, move_on_open, default_consume_location_id, auto_reprint_stock_label and name. Reads grocy.locations for active and is_freezer, and grocy.stock for the product's unopened entries, optionally only the chosen stock entry. Reads grocy.cache__quantity_unit_conversions_resolved and grocy.config (FEATURE_FLAG_STOCK_PRODUCT_FREEZING, FEATURE_FLAG_LABEL_PRINTER, LABEL_PRINTER_RUN_SERVER, LABEL_PRINTER_WEBHOOK, LABEL_PRINTER_PARAMS, LABEL_PRINTER_HOOK_JSON, FEATURE_FLAG_STOCK_BEST_BEFORE_DATE_TRACKING). Updates grocy.stock: each fully opened entry gets open 1, opened_date today and the new due date; a partly opened entry keeps the opened part and a new unopened row is inserted with the rest, the same stock_id and the entry's other values. Inserts a product-opened row into grocy.stock_log for each step, with a positive amount, opened_date today, one transaction_id and user_id. When move_on_open is 1 and default_consume_location_id is set and differs from the entry's location, it moves the opened amount there as stock.C5 does: a whole entry gets the new location_id and due date, or a part stays at the source and a new row is inserted at the destination. For each such step it inserts a transfer_from row (negative amount, source) and a transfer_to row (positive amount, destination, new due date) into grocy.stock_log, sharing a new correlation_id and the same transaction_id. When the user setting shopping_list_auto_add_below_min_stock_amount in grocy.user_settings is on, it updates or inserts grocy.shopping_list rows for the missing products on the list named by shopping_list_auto_add_below_min_stock_amount_list_id."
+     },
+     {
+      "tool": "parse_grocycode",
+      "for": "Resolves a grcy:p:<id>[:<stock_id>] code to the product and the optional stock entry."
+     },
+     {
+      "tool": "stock_current",
+      "for": "Gives the product's unopened aggregated amount; the opening is refused when the amount exceeds it."
+     },
+     {
+      "tool": "next_use_order",
+      "for": "Orders the unopened entries the way opening takes them."
+     },
+     {
+      "tool": "plan_open",
+      "for": "Works out which entries become open and which are split."
+     },
+     {
+      "tool": "open_due_date",
+      "for": "Computes each opened entry's new due date (today + days after open, never later than the old due date)."
+     },
+     {
+      "tool": "transfer_due_date",
+      "for": "Computes the due date of opened stock moved to the default consume location (freezing or thawing)."
+     },
+     {
+      "tool": "uniqid",
+      "for": "Makes the transaction_id of the action and the correlation_id of each transfer step."
+     },
+     {
+      "tool": "grocycode",
+      "for": "Builds the grcy:p:<product>:<stock_id> code sent in the label webhook."
+     },
+     {
+      "tool": "run_webhook",
+      "for": "Called by inserting a row holding its arguments (LABEL_PRINTER_WEBHOOK URL; product name, grocycode and due_date \"DD: <date>\" plus LABEL_PRINTER_PARAMS; as_json from LABEL_PRINTER_HOOK_JSON) when auto_reprint_stock_label is 1 and opening or the move changed the due date and the label printer flags are on; it sends the new label."
+     },
+     {
+      "tool": "missing_products",
+      "for": "Computes the missing products and amounts that the auto-add setting puts on the shopping list after opening."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": true
+   },
+   "v2.5.0#10/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The external barcode lookup plugins that would return the product and its picture are out of scope (products.C7); no tool can query an external product database or fetch the picture to store in grocy.files group productpictures.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.5.0#18/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads grocy.batteries to find the battery that was charged and check it exists. Adds a grocy.battery_charge_cycles row with that battery_id and tracked_time set to when charging finished, or now."
+     },
+     {
+      "tool": "is_iso_datetime",
+      "for": "Checks that the given charge time is a valid YYYY-MM-DD HH:MM:SS value."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   }
+  },
+  "v4.7.1": {
+   "v2.5.0#4/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The story needs a home-automation setup or kitchen button to mark products as opened by itself, without the user going through the app. The only tool is apis.sql.execute, which the signed-in assistant calls when the user asks. No tool gives an external device an interface it can call, such as an HTTP endpoint or a usable API-key flow, and nothing records an opening when a button is pressed. The assistant could book an opening (stock_log.C4) while it is acting for the user, but it cannot connect another program that does so on its own.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.5.0#18/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The story needs another program, such as a smart charger or plug, to record a charge cycle (battery_charge_cycles.C1) by itself when charging finishes. The only tool is apis.sql.execute, which the signed-in assistant calls on the user's request. No tool lets an external program trigger a write when an outside event happens, and the documents say the app runs nothing on its own (Out of scope: server-side timed actions). The assistant could insert a charge cycle while it is acting for the user, but it cannot connect the charger so that charges are logged without the user.",
+    "check": "",
+    "rejudged": false
+   }
+  }
+ }
+}

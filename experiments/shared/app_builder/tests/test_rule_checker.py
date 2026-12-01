@@ -329,6 +329,15 @@ class Examples(Work):
         self.assertEqual(rc.coverage_problems("sets.A1", "read", reads), ["sets.A1 has no read example"])
         self.assertEqual(rc.write_examples(self.schema, self.files, call=self.answering(answer))["calls"], 0)
 
+    def test_a_read_that_calls_a_function_counts_as_its_call(self):
+        """A function returning rows is tested by reads over it (t1's suggest_foods, 2026-11-30)."""
+        read = {"kind": "read", "as": "u1", "statements": ["SELECT count(*) <= 2 FROM nb.suggest_foods(NULL::text, 2)"]}
+        other = {"kind": "read", "as": "u1", "statements": ["SELECT * FROM nb.not_suggest_foods(1)"]}
+        self.assertEqual(rc.coverage_problems("suggest_foods", "function", [read]), [])
+        self.assertEqual(rc.coverage_problems("suggest_foods", "function", [other]),
+                         ["suggest_foods has no function example"])
+        self.assertEqual(rc.coverage_problems("suggest_foods", "function", []), ["suggest_foods has no function example"])
+
     def test_what_makes_an_example_unrunnable(self):
         p = rc.example_problems(self.schema, {"kind": "accept", "as": "alice", "statements": ["UPDATE heart.sets SET reps = 1"],
                                               "given": {"heart.sets": [{"reps": 1}], "heart.nope": []},

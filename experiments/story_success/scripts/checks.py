@@ -11,6 +11,18 @@ labelled by two calls at OUTCOME_EFFORT high, written again once when they misju
     python3 -I scripts/checks.py rejudge  --app wger --tables c3     the checks' trials judged by the grader now
     python3 -I scripts/checks.py relabel  --app wger --tables c3     the hand labels of decisions.jsonl tried
     python3 -I scripts/checks.py assemble --app wger --tables c3     the grader's file(s), <app>/<cond>/checks.jsonl
+    python3 -I scripts/checks.py reset    --app wger --tables c3 --only-file CIDS --aside NAME
+                                         the check SELECTs of those requests set aside, for write to write them again
+
+--only CID ... and --only-file FILE (one cid a line, or a JSON object with "cids") limit write and reset to those
+requests. reset first copies the whole folder to OUT/<app>/checks.<tables>.<NAME> (it refuses a NAME already used),
+then takes out of the working files every line of the given requests that have check SELECTs now, kept or left in review
+(their rows, trials, review rows, relabel outcomes and hand label decisions, which belong to the checks set aside; a hand "missing"
+decision stays), and lists them in again.<NAME>.txt for `write --only-file`. A given request with no check SELECTs (a
+question, an external request, one with no place) keeps its row, unless --all-given, which sets aside every given
+request's lines (to write a question's answer statements again under a changed rule, or a request found to have no place). --copy-lock DIR makes every copy of the start
+database also take the runs' copy lock of DIR (harness/common.py copy_lock: runs/<tag>/<app>/<cond>), so that checks
+written while that condition's runs go on neither fail nor make a run's copy fail on a session on the template.
 
 The grader (story_grade.py) reads, per condition, <app>/<cond>/checks.jsonl: one row per request, {"cid", "sql": [one
 SELECT per check, in the request's order], "touched": [the tables the reference change may touch], "cells": {table:
@@ -58,9 +70,11 @@ from __future__ import annotations
 
 import argparse
 import ast
+import contextlib
 import hashlib
 import json
 import re
+import shutil
 import sys
 import tempfile
 import threading
@@ -120,6 +134,16 @@ def h3_strings(names: tuple[str, ...]) -> dict[str, Any]:
 H = h3_strings(("OUTCOME_SYSTEM", "OUTCOME_PROMPT", "LABEL_SYSTEM", "LABEL_PROMPT", "OUTCOME_RULES", "MISJUDGED"))
 
 # (prompt, old, new); "SYSTEM" etc. are frozen_groups' texts, "OUTCOME_*" and "LABEL_*" hypothesis 3's
+# an app that keeps one person's data on the person's phone has no owner column (the writer invented one: 25 of the
+# first 96 requests' checks filtered rows by a column that does not exist and read 0 or nothing): its prompt says so
+ONE_PERSON = {"tasksorg": "with every row its view leaves out; the app keeps one person's data on their phone, so its "
+                          "tables have no owner or user column and every row is the person's: a check never filters "
+                          "rows by a user.",
+              # Joplin keeps one person's profile as well (no user or owner column in conditions 1-3's tables): 3 of
+              # its condition-3 check writes failed on a user_id column it does not have (results.md, 2026-12-01)
+              "joplin": "with every row its view leaves out; the app keeps one person's notes in one profile, so its "
+                        "tables have no owner or user column and every row is the person's: a check never filters "
+                        "rows by a user."}
 EDITS = [
     # hypothesis 3's SYSTEM_EDITS, which put the to-do app's words in general ones
     ("SYSTEM", "in their to-do app, {title},", "in {title}, {about},"),
@@ -182,6 +206,43 @@ EDITS = [
      "Answer with JSON only.\n\nThe app's tables:\n{docs}\n\nThe person's data in the app now:\n{state}"),
     ("LABEL_PROMPT", "A person asked the assistant of their child-feeding app, on {moment}:",
      "A person asked the assistant of their app, {title} ({about}), on {moment}:"),
+    # results.md §사전 등록과 변경 기록, the line about checks that accepted work the app only queued (2026-11-30): a
+    # check reads the result itself once the app's queued work has run, never a row that asks for the result later
+    ("SYSTEM", "when the app can hold what the question asks in more than one way it accepts each of them.",
+     "when the app can hold what the question asks in more than one way it accepts each of them. It reads the result "
+     "the request asks for as the tables hold it after the change and after the work the app queued for it has run; "
+     "a row that only asks or sets the app up to give that result later (a queued task or run, a pending request, a "
+     "template or a placeholder in a setting) is not the result."),
+    ("OTHER_VALUES", 'say so in "note".',
+     'say so in "note". If the change, once the app has run the work it queued, still leaves out the result an '
+     'expected value says, keep the checks reading that result and say so in "note"; do not widen them to accept a '
+     'row that only asks for it.'),
+    ("LABEL_PROMPT", "and in a way the person would see in the app.",
+     "and in a way the person would see in the app. A row that only asks or sets the app up to do it later (a queued "
+     "task or run, a pending request, a template or a placeholder in a setting) does not do it unless the changes "
+     "also hold the result itself."),
+    # results.md §사전 등록과 변경 기록, the same line (user decision 2026-12-01 07:34): a stand-in does not count; a
+    # request the app can hold only in a place without that meaning has no place in the condition
+    ("SYSTEM", "(the app keeps no such value anywhere, not even in a name or a note), write no statements and say what is "
+               "missing; for a change, still write the checks.",
+     "(the app keeps no such value anywhere, not even in a name or a note the person wrote), write no statements and say "
+     "what is missing; for a change, still write the checks. A request is done only when the app holds what it asks "
+     "for, or gives the answer it asks for, in a place with that meaning: a table or column whose docs give it that "
+     "meaning. Where the app has no such place, none of these counts, and the app cannot hold what the request needs: "
+     "writing it into a free-text column (a comment, note, name or description); using a different feature as a "
+     "stand-in for it (sharing with a partner for an invitation to a group, a stack for duplicates, '/' paths in flat "
+     "tag names, a hate rating for 'do not recommend'); computing a value for a concept the app does not have (a "
+     "trophy's date from the dates of sessions). What the person wrote themselves (their own task's name, their own "
+     "note) is still read where they wrote it."),
+    ("OTHER_VALUES", "do not widen them to accept a row that only asks for it.",
+     "do not widen them to accept a row that only asks for it. If the app could give an expected value only by holding "
+     "it in a place without that meaning (a free-text column, another feature standing in for it, a value computed "
+     "for a concept the app does not have), the app cannot hold what the request needs: write no statements and say "
+     "what is missing."),
+    ("LABEL_PROMPT", "does not do it unless the changes also hold the result itself.",
+     "does not do it unless the changes also hold the result itself. Nor does a change that holds what the request "
+     "asks for only in a place without that meaning: written into a free-text column (a comment, note, name or "
+     "description), another feature standing in for it, or a value computed for a concept the app does not have."),
 ]
 RULES = ("Write every table as {name}.<table>: the statements go through the person's interface. A write the app does "
          "not take is refused with its reason. Dates and times are in the app's time zone ({zone}), in the forms the "
@@ -267,8 +328,9 @@ def misjudges(judged: dict, does_it: bool) -> bool:
 class Group:
     """One app's requests on one group of conditions' tables."""
 
-    def __init__(self, app: str, tables: str):
+    def __init__(self, app: str, tables: str, copy_lock: Path | None = None):
         self.app, self.tables = app, tables
+        self.copy_lock = copy_lock
         cond, self.files = GROUPS[tables]
         self.c = pgapp.Cond(app, cond)
         self.start, self.load0 = self.c.db("start"), self.c.db("load0")
@@ -284,8 +346,10 @@ class Group:
         # copies kept for reading: `read` for the person's data, `grade` the grader's readers copy from; the start
         # database stays free to copy
         self.read, self.grade_db = self.c.db("read"), self.c.db("grade")
-        self.c.copy(self.start, self.read, self.c.users_in(self.start))
-        self.c.copy(self.start, self.grade_db, [self.c.person])
+        with self.copying():
+            users = self.c.users_in(self.start)
+            self.c.copy(self.start, self.read, users)
+            self.c.copy(self.start, self.grade_db, [self.c.person])
         self.start_hashes = capture.table_hashes(self.c.cluster, self.read, self.c.base)
         self.reader = endstate.PerThread(lambda: endstate.PgScratch(self.c.cluster.admin, self.grade_db, self.c.base))
         self.unchanged = self.tmp / "unchanged"  # an end state equal to the start: the checks' "before"
@@ -307,6 +371,12 @@ class Group:
                    empty=", ".join(self.empty) or "none")
         self.system = T["SYSTEM"].format(**fmt)
         self.outcome_system = T["OUTCOME_SYSTEM"].format(**fmt)
+        if app in ONE_PERSON:  # an app on one person's phone: no owner column to pick the person's rows by
+            said = (f"with every user's rows and every row its view leaves out, so the check picks the person's rows "
+                    f"itself (the person is user {self.c.person}).")
+            if said not in self.system:
+                raise SystemExit("checks.py: the system prompt no longer holds the sentence about the person's rows")
+            self.system = self.system.replace(said, ONE_PERSON[app])
         self.rules = RULES.format(**fmt)
         (self.out / "system.txt").write_text(self.system, encoding="utf-8")
 
@@ -316,9 +386,16 @@ class Group:
         self.c.cluster.drop(self.grade_db)
 
     # databases and end states ----------------------------------------------------------------------------------
+    @contextlib.contextmanager
+    def copying(self):
+        """Hold what a session on the start database needs: this process's lock, and the runs' copy lock when
+        --copy-lock names their folder."""
+        with self.lock, (common.copy_lock(self.copy_lock) if self.copy_lock else contextlib.nullcontext()):
+            yield
+
     def work(self) -> str:
         name = self.c.db(f"w{uuid.uuid4().hex[:8]}")
-        with self.lock:
+        with self.copying():
             self.c.copy(self.start, name, [self.c.person])
         return name
 
@@ -531,7 +608,9 @@ class Group:
                 text2, label_meta = label([f"Change {i}:\n{json.dumps(ch, ensure_ascii=False, default=str)}"
                                            for i, ch in changes])
             except RuntimeError as err:  # a change of thousands of rows: their count and the first and last ones
-                if "Prompt is too long" not in str(err):
+                # the model refuses it as too long, or (a prompt of several megabytes: Joplin c3's U1-097, U1-115-U1-118
+                # delete the Daily journal's 96 saved versions, whole bodies) the CLI answers nothing to read
+                if "Prompt is too long" not in str(err) and "Expecting value: line 1 column 1" not in str(err):
                     raise
                 text2, label_meta = label([f"Change {i}:\n{json.dumps(shortened(ch), ensure_ascii=False, default=str)}"
                                            for i, ch in changes])
@@ -788,6 +867,68 @@ class Group:
                 keep(futures[f], f.result)
 
 
+WORKING = ("rows", "skipped", "review", "outcomes", "relabelled", "rejudged", "decisions")
+
+
+def with_checks(folder: Path) -> set[str]:
+    """The requests that have check SELECTs now: a kept row with checks, or a review row whose written row has them
+    (one left in review), and no hand "missing" decision (assemble's order)."""
+    rows = {r["cid"]: r for r in read_jsonl(folder / "rows.jsonl")}
+    review = {r["cid"]: r["row"] for r in read_jsonl(folder / "review.jsonl") if isinstance(r.get("row"), dict)}
+    missing = {d["cid"] for d in read_jsonl(folder / "decisions.jsonl") if d.get("decision") == "missing"}
+    return {c for c, r in {**review, **rows}.items() if r.get("checks") and c not in missing}
+
+
+def reset(app: str, tables: str, cids: list[str], aside: str, every: bool = False) -> list[str]:
+    """The module docstring's reset: the folder copied whole to checks.<tables>.<aside>, then the given requests that
+    have check SELECTs taken out of the working files, to be written again by write."""
+    if not re.fullmatch(r"[\w.-]+", aside):
+        raise SystemExit(f"--aside must be letters, digits, '.', '-' and '_': {aside!r}")
+    folder = env.app_out(app) / f"checks.{tables}"
+    copy = folder.with_name(f"{folder.name}.{aside}")
+    if copy.exists():
+        raise SystemExit(f"{copy} is there already: pick another --aside")
+    have = with_checks(folder) if not every else set(cids)
+    scope = [c for c in dict.fromkeys(cids) if c in have]
+    kept = [c for c in dict.fromkeys(cids) if c not in have]
+    shutil.copytree(folder, copy, symlinks=True)
+    taken: dict[str, int] = {}
+    drop = set(scope)
+    for kind in WORKING:
+        path = folder / f"{kind}.jsonl"
+        if not path.exists():
+            continue
+        lines = [x for x in path.read_text(encoding="utf-8").splitlines() if x.strip()]
+        keep = []
+        for x in lines:
+            r = json.loads(x)
+            if r.get("cid") in drop and (kind != "decisions" or r.get("decision") != "missing"):
+                continue
+            keep.append(x)
+        taken[kind] = len(lines) - len(keep)
+        tmp = path.with_suffix(".jsonl.tmp")
+        tmp.write_text("".join(x + "\n" for x in keep), encoding="utf-8")
+        tmp.replace(path)
+    (folder / f"again.{aside}.txt").write_text("".join(c + "\n" for c in scope), encoding="utf-8")
+    print(json.dumps({"app": app, "tables": tables, "aside": str(copy), "given": len(dict.fromkeys(cids)),
+                      "with_checks": len(scope), "kept_without_checks": len(kept), "lines_taken_out": taken}))
+    return scope
+
+
+def cid_list(only: list[str] | None, only_file: Path | None) -> list[str] | None:
+    """--only and --only-file together, in order; None when neither is given."""
+    if not only and not only_file:
+        return None
+    out = list(only or [])
+    if only_file:
+        text = only_file.read_text(encoding="utf-8")
+        if text.lstrip().startswith("{"):
+            out += json.loads(text)["cids"]
+        else:
+            out += [x.strip() for x in text.splitlines() if x.strip()]
+    return out
+
+
 def kept_requests(app: str) -> list[dict]:
     path = env.app_out(app) / "requests" / "request_set.jsonl"
     left_out = {r["cid"] for r in read_jsonl(env.app_out(app) / "requests" / "left_out.jsonl")}
@@ -834,32 +975,45 @@ def assemble(app: str, tables: str) -> dict:
 
 
 SHOWN = 10  # rows shown at each end of a long list in a shortened change
+CUT = 1500  # characters shown at each end of a long text in a shortened change
+
+
+def _cut(value: Any) -> Any:
+    """A long text (a note's body, a saved version's body) as its first and last characters with the count between."""
+    if isinstance(value, str) and len(value) > 2 * CUT:
+        return f"{value[:CUT]} [... {len(value) - 2 * CUT} more characters ...] {value[-CUT:]}"
+    if isinstance(value, dict):
+        return {k: _cut(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_cut(v) for v in value]
+    return value
 
 
 def shortened(change: dict[str, Any]) -> dict[str, Any]:
     """A change_text the labelling call is given only when the whole one does not fit the model's prompt (an end
-    state that removes or adds thousands of rows, such as a workflow's 1,240 logged runs): each list longer than
-    2 * SHOWN rows becomes its count with its first and last SHOWN rows, in the order change_text lists them, as the
-    person's data is shown (pgapp.state_text). A change that fits is given whole, so every other request's labels
-    come from the same prompt as before."""
+    state that removes or adds thousands of rows, such as a workflow's 1,240 logged runs, or removes rows of
+    megabytes of text, such as the 96 saved versions of a long note): each list longer than 2 * SHOWN rows becomes its
+    count with its first and last SHOWN rows, in the order change_text lists them, as the person's data is shown
+    (pgapp.state_text), and each text longer than 2 * CUT characters is cut to its first and last CUT. A change that
+    fits is given whole, so every other request's labels come from the same prompt as before."""
     out: dict[str, Any] = {}
     for t, parts in change.items():
         out[t] = {}
         for kind, rows in parts.items():
             if len(rows) > 2 * SHOWN:
-                out[t][kind] = {"count": len(rows), f"the first {SHOWN}": rows[:SHOWN],
-                                f"the last {SHOWN}": rows[-SHOWN:]}
+                out[t][kind] = {"count": len(rows), f"the first {SHOWN}": _cut(rows[:SHOWN]),
+                                f"the last {SHOWN}": _cut(rows[-SHOWN:])}
             else:
-                out[t][kind] = rows
+                out[t][kind] = _cut(rows)
     return out
 
 
 def change_text(cond: pgapp.Cond, before: Any, after: Any) -> dict[str, Any]:
-    """What changed in the person's terms for the labelling call (hypothesis 3's frame._diff): per stored table the
-    rows added, the rows removed, and the changed values with the old and the new, hidden columns left out."""
+    """What changed in the person's terms for the labelling call (hypothesis 3's frame._diff): per stored or runtime
+    table the rows added, the rows removed, and the changed values with the old and the new, hidden columns left out."""
     hidden = cond.hidden()
     out: dict[str, Any] = {}
-    for t in sorted(set(cond.stored_tables()) & (set(before) | set(after))):
+    for t in sorted(set(cond.person_tables()) & (set(before) | set(after))):  # stored and runtime tables
         a, b = before.get(t, {}), after.get(t, {})
         skip = hidden.get(t, set())
 
@@ -882,19 +1036,29 @@ def change_text(cond: pgapp.Cond, before: Any, after: Any) -> dict[str, Any]:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("step", choices=("write", "confirm", "rejudge", "relabel", "assemble"))
+    ap.add_argument("step", choices=("write", "confirm", "rejudge", "relabel", "assemble", "reset"))
     ap.add_argument("--app", required=True)
     ap.add_argument("--tables", required=True, choices=sorted(GROUPS))
     ap.add_argument("--workers", type=int, default=16)
     ap.add_argument("--only", nargs="+")
+    ap.add_argument("--only-file", type=Path, help="cids, one a line, or a JSON object with \"cids\"")
+    ap.add_argument("--aside", help="reset: the name the folder's copy gets, checks.<tables>.<NAME>")
+    ap.add_argument("--all-given", action="store_true", help="reset: every given request, with check SELECTs or not")
+    ap.add_argument("--copy-lock", type=Path, help="the runs' folder whose copy lock the start's copies also take")
     a = ap.parse_args()
+    only = cid_list(a.only, a.only_file)
     if a.step == "assemble":
         assemble(a.app, a.tables)
         return
-    g = Group(a.app, a.tables)
+    if a.step == "reset":
+        if not only or not a.aside:
+            raise SystemExit("reset needs --only or --only-file, and --aside")
+        reset(a.app, a.tables, only, a.aside, a.all_given)
+        return
+    g = Group(a.app, a.tables, a.copy_lock)
     try:
         if a.step == "write":
-            g.write(a.workers, a.only)
+            g.write(a.workers, only)
         elif a.step == "rejudge":
             g.rejudge(a.workers)
         elif a.step == "relabel":

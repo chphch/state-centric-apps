@@ -24,6 +24,8 @@ writes no code: they edit two files on the desk (their answers, or the state spe
     python3 session.py ask PID "REQUEST" [--user U]  the agent step 4 uses solves one request on the participant's
                                                    deployed app (on_casablanca.py ask)
     python3 session.py mark PID "TEXT"             a line in the log only (the start of a phase, what the facilitator saw)
+    python3 session.py stop PID                    the participant's jobs still running on casablanca end (tmux kill-session),
+                                                   after the command that started them was interrupted; the app stays up
     python3 session.py status PID                  the runs, the deployment, running jobs and the log
     python3 session.py desk PID [--force]          the desk again on this machine, from casablanca
     python3 session.py down PID [--force]          deploy.py down, and check that nothing of the participant runs
@@ -46,8 +48,8 @@ runs ({"produced": {step: [{run, command, status, started, ended}]}, "latest": {
 the command made, with their own times) and details (per command: start the ports and inputs' sha256; apply the
 answered questions, review notes, new answer lines, whether the spec was edited by hand and the changes by kind,
 this time and since the draft; build the rules passed and failed and the translation finds handed to step 2; test
-the stories and criteria passed and the cause of each failure; ask the request and the agent's answer; mark the
-text; apply also the sha256 of the state spec before and after) and report (the report's path in the participant's
+the stories and criteria passed and the cause of each failure; ask the request and the agent's answer; stop the jobs
+it ended; mark the text; apply also the sha256 of the state spec before and after) and report (the report's path in the participant's
 folder). The time between commands is the participant's.
 
 The mirror (MIRROR/<pid>, files written whole under a temporary name, index.json last):
@@ -170,11 +172,16 @@ def fixed_inputs(cas: R.Casablanca) -> dict[str, str]:
     if not rows or bad:
         raise SystemExit(f"{INPUTS / 'criteria.jsonl'}: every criterion needs a story of the app and a review "
                          f"verdict keep or change (story_tester tests only those): {bad or 'no rows'}")
-    source = json.loads(out["provenance.json"])["draft.md"]["from"].split(":", 1)[-1]
+    made = json.loads(out["provenance.json"])["draft.md"]
+    source = made["from"].split(":", 1)[-1]
     folder, stem = source.rsplit("/", 1)[0], source.rsplit("/", 1)[1].removesuffix(".md")
     got = cas.read(files=[source, f"{folder}/{stem}.list.md", f"{folder}/{stem}.changes.md"])["files"]
-    if got[source] is None or sha(got[source]) != sha(out["draft.md"]):
-        raise SystemExit(f"{source} is not {INPUTS / 'draft.md'}: its list and changes files would not be the draft's")
+    # a draft edited by hand after the run (provenance.json says how) names the run's own text by run_sha256
+    if got[source] is None or sha(got[source]) != made.get("run_sha256", sha(out["draft.md"])):
+        raise SystemExit(f"{source} is not the draft {INPUTS / 'draft.md'} came from: its list and changes files "
+                         "would not be the draft's")
+    if sha(out["draft.md"]) != made.get("sha256", sha(out["draft.md"])):
+        raise SystemExit(f"{INPUTS / 'draft.md'} is not the text provenance.json records (sha256): say how it changed")
     for part in ("list", "changes"):
         text = got[f"{folder}/{stem}.{part}.md"]
         if text is None:
@@ -642,14 +649,11 @@ def build(p: Participant, cas: R.Casablanca) -> int:
             lines.append(f"# 2단계 결과 — {p.state['title']}\n\n2단계가 결과를 남기지 못했다.\n")
         if rc2 != 0:
             lines += ["## 2단계가 끝까지 돌지 못했다", "", "```", out2.strip()[-3000:], "```", ""]
-        lines += ["## 3단계 (App generator)", ""]
-        if rc2 != 0:
-            lines.append("2단계가 끝나지 않아 배포하지 않았다.")
-        elif rc3 == 0:
-            lines.append(f"배포했다: 앱 서버가 casablanca 의 {p.state['ports']['server']} 포트에서 돈다. "
-                         "4단계(test)와 요청 해 보기(ask)가 이 앱을 쓴다.")
-        else:
-            lines += ["배포하지 못했다. 마지막 출력:", "", "```", out3.strip()[-3000:], "```"]
+        # step 3 is said only when it failed (@user 2026-11-30: a participant need not read that the app was deployed);
+        # when step 2 did not end, the section above says so and step 3 did not run
+        if rc2 == 0 and rc3 != 0:
+            lines += ["## 앱을 띄우지 못했습니다", "", "진행자에게 알려 주세요. 마지막 출력:", "", "```",
+                      out3.strip()[-3000:], "```"]
         rec.details["deployed"] = rc3 == 0
         path = save_report(p, cas, rec, "build", "\n".join(lines).rstrip("\n") + "\n")
         s2 = rec.details.get("step2") or {}
@@ -764,6 +768,16 @@ def mark(p: Participant, cas: R.Casablanca, text: str) -> int:
     with Record(p, cas, "mark") as rec:
         rec.details = {"text": text}
     say(f"marked: {text}")
+    return 0
+
+
+def stop(p: Participant, cas: R.Casablanca) -> int:
+    with Record(p, cas, "stop") as rec:
+        left = cas.jobs(f"ds-{p.pid}-")
+        for session in left:
+            cas.shell(f"tmux kill-session -t {R.q(session)}", check=False)
+        rec.details = {"stopped_jobs": left}
+        say(f"stopped: {', '.join(left) or 'nothing was running'}")
     return 0
 
 
@@ -884,7 +898,7 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--code", help="the commit to pin (7+ hex characters); default: the seed's, else casablanca's "
                                   "current")
     s.add_argument("--effort", choices=("low", "medium", "high"), help="a trial run: every model call at this effort")
-    for name in ("apply", "build", "status"):
+    for name in ("apply", "build", "status", "stop"):
         sub.add_parser(name).add_argument("pid")
     s = sub.add_parser("test")
     s.add_argument("pid")
@@ -919,6 +933,8 @@ def main(argv: list[str] | None = None) -> int:
         return mark(p, cas, a.text)
     if a.command == "status":
         return status(p, cas)
+    if a.command == "stop":
+        return stop(p, cas)
     if a.command == "desk":
         return desk(p, cas, a.force)
     return down(p, cas, a.force)

@@ -1,0 +1,884 @@
+{
+ "app": "immich",
+ "stories": {
+  "v1.58.0#15/4": {
+   "class": "out_of_scope",
+   "part": "machine learning face embeddings and face search (face_search)",
+   "items": [],
+   "why": "The Out of scope section names machine-learning face recognition and the face_search embeddings, which are what a similarity sort between people would use.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v1.58.0#22/5": {
+   "class": "out_of_scope",
+   "part": "admin server statistics: admin reading of other users' assets per user",
+   "items": [],
+   "why": "The asset Access gives other users' assets only to album members, partners and shared-link holders, so the app's admin-only per-user photo and video statistics are a permission the port left out.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v1.58.0#32/5": {
+   "class": "out_of_scope",
+   "part": "Plugin method code and its execution (plugin WASM code, workflows.run_note), including host-function calls that would create and share an album",
+   "items": [],
+   "why": "workflow.C4 says what a plugin method does is the plugin's code (workflows.run_note), and plugin_method.hostFunctions lets a method call the server, but the Out of scope section names plugin WASM code and its execution as left outside the state.",
+   "passed": true,
+   "check": "",
+   "answered_again": true
+  },
+  "v1.58.0#33/5": {
+   "class": "not_held",
+   "part": "a grouping of assets into processing batches",
+   "items": [],
+   "why": "workflow.C4 queues one run per asset event and workflow_log keeps one asset per run (triggerDataId); no part of the app records which assets form a batch.",
+   "passed": true,
+   "check": "",
+   "answered_again": false,
+   "api": {
+    "release": "v3.3.5",
+    "can": false,
+    "cannot": true,
+    "steps": [],
+    "missing": "No tool knows what a 'batch' is. Workflows fire once per asset (AssetCreate, AssetMetadataExtraction or AssetTagged), and the WorkflowEventPayload carries only the one triggering asset. No stored value groups assets into processing batches, so a workflow step has nothing to tell it when one batch ends and the next begins. The createAlbum host function can make an album, but it could not make exactly one album per batch. The assistant also cannot install a custom WASM plugin through the API: that needs the server's plugin folder and a restart.",
+    "check": "",
+    "unknown_tools": []
+   }
+  },
+  "v1.108.0#4/1": {
+   "class": "out_of_scope",
+   "part": "external libraries (library table, import paths)",
+   "items": [],
+   "why": "The Out of scope section names external libraries (`library`, asset libraryId writes) as admin-only imports of server folders.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v1.108.0#4/2": {
+   "class": "out_of_scope",
+   "part": "external libraries (import path validation)",
+   "items": [],
+   "why": "The Out of scope section names external libraries and their checks of server folders.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v1.108.0#4/3": {
+   "class": "out_of_scope",
+   "part": "external libraries (library name)",
+   "items": [],
+   "why": "The `library` table is named in the Out of scope section under external libraries.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v1.108.0#4/4": {
+   "class": "out_of_scope",
+   "part": "external libraries (import paths and exclusion patterns)",
+   "items": [],
+   "why": "The Out of scope section names external libraries and their imports of server folders.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v1.108.0#4/5": {
+   "class": "out_of_scope",
+   "part": "external libraries (library deletion)",
+   "items": [],
+   "why": "The Out of scope section names the `library` table and the asset libraryId writes as left out, and asset.libraryId says libraries are out of scope.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v1.108.0#5/1": {
+   "class": "out_of_scope",
+   "part": "external libraries (library list)",
+   "items": [],
+   "why": "The Out of scope section names the `library` table among the admin-only external libraries.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v1.108.0#5/2": {
+   "class": "out_of_scope",
+   "part": "External libraries (the library table with its import paths)",
+   "items": [],
+   "why": "The Out of scope section names External libraries (`library`) as admin-only imports of server folders that the port left outside the state.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v1.108.0#5/3": {
+   "class": "out_of_scope",
+   "part": "External libraries and library scanning (last scan time)",
+   "items": [],
+   "why": "The Out of scope section excludes external libraries, and asset.isOffline is described as set by library scanning, which is out of scope.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v1.108.0#5/5": {
+   "class": "out_of_scope",
+   "part": "External libraries: admin-only library statistics",
+   "items": [],
+   "why": "The Out of scope section names external libraries as admin-only imports, so per-library usage across users is a part the port left outside the state.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v1.108.0#6/1": {
+   "class": "out_of_scope",
+   "part": "External library scanning",
+   "items": [],
+   "why": "The Out of scope section names External libraries (`library`, `asset.isOffline`/`libraryId` writes) as admin-only imports of server folders.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v1.108.0#6/2": {
+   "class": "out_of_scope",
+   "part": "External library scanning",
+   "items": [],
+   "why": "Rescanning libraries for changed files belongs to the external-library part that the Out of scope section names.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v1.108.0#6/3": {
+   "class": "out_of_scope",
+   "part": "External library scanning (offline detection)",
+   "items": [],
+   "why": "asset.isOffline is set by library scanning, which the spec marks as out of scope under External libraries.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v1.108.0#6/4": {
+   "class": "out_of_scope",
+   "part": "External library scanning",
+   "items": [],
+   "why": "Starting a library scan is part of the external libraries that the Out of scope section leaves outside the state.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v1.108.0#6/5": {
+   "class": "out_of_scope",
+   "part": "External libraries: import paths and scanning",
+   "items": [],
+   "why": "The Out of scope section names External libraries, including their folders and scans, as admin-only and outside the state.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v1.108.0#7/3": {
+   "class": "not_held",
+   "part": "A trashed state for memories",
+   "items": [],
+   "why": "The Out of scope section lists memory.deletedAt among values no code path writes ('never set; reads only filter on it'), so the app never makes trashed memories.",
+   "passed": true,
+   "check": "",
+   "answered_again": false,
+   "api": {
+    "release": "v3.3.5",
+    "can": true,
+    "cannot": false,
+    "steps": [
+     {
+      "tool": "GET /api/memories",
+      "arguments": "query isSaved='true' (from the story: only the saved memories). page and size are optional and are repeated with page+1 if the user wants every memory",
+      "takes": "The array of MemoryResponseDto for the saved memories: id, type, data {year, personName}, memoryAt, isSaved, assets. These are listed to the user as their keepers."
+     },
+     {
+      "tool": "GET /api/memories",
+      "arguments": "query isTrashed='true' (from the story: only the trashed memories)",
+      "takes": "The array of MemoryResponseDto whose deletedAt is set: id, type, data, memoryAt, deletedAt, assets. These are listed to the user as the memories they threw away."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "unknown_tools": []
+   }
+  },
+  "v1.108.0#25/1": {
+   "class": "out_of_scope",
+   "part": "Place gazetteer reference data (geodata_places)",
+   "items": [],
+   "why": "The Out of scope section names `geodata_places` and `naturalearth_countries` as reference data outside the state.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v1.108.0#25/2": {
+   "class": "out_of_scope",
+   "part": "the geodata_places / naturalearth_countries place gazetteer (place names with their regions)",
+   "items": [],
+   "why": "Out of scope names geodata_places and naturalearth_countries as reference data read only by geocode.reverse_geocode, so the app's place search has no table in the state.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v1.108.0#25/3": {
+   "class": "out_of_scope",
+   "part": "the geodata_places gazetteer searched by name",
+   "items": [],
+   "why": "Searching places by name reads the geodata_places reference data, which Out of scope lists under reference and server-only data.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v1.108.0#25/4": {
+   "class": "out_of_scope",
+   "part": "the geodata_places gazetteer giving coordinates for a place name",
+   "items": [],
+   "why": "The coordinates for a named place come from the geodata_places reference data, which the Out of scope section leaves outside the state.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v1.108.0#25/5": {
+   "class": "out_of_scope",
+   "part": "the geodata_places gazetteer behind the place search API",
+   "items": [],
+   "why": "A program's place lookup by name reads geodata_places, which Out of scope names as reference data from outside the app.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v1.108.0#27/1": {
+   "class": "out_of_scope",
+   "part": "machine-learning face detection and recognition",
+   "items": [],
+   "why": "Out of scope lists face detection and recognition, which add and assign `machine-learning` faces, as results of the external machine-learning service (see also asset_face.C4).",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v1.108.0#27/3": {
+   "class": "out_of_scope",
+   "part": "media pipeline thumbnail and preview regeneration (asset_file)",
+   "items": [],
+   "why": "Out of scope puts thumbnails, previews and asset_file in the media pipeline.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v1.108.0#27/4": {
+   "class": "out_of_scope",
+   "part": "media pipeline video transcoding (asset_video, encoded files)",
+   "items": [],
+   "why": "Out of scope lists transcoded video and asset_video under the media pipeline.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v1.108.0#27/5": {
+   "class": "out_of_scope",
+   "part": "the per-asset job queue for machine-learning and media-pipeline reprocessing",
+   "items": [],
+   "why": "Of the reprocessing jobs only the metadata refresh (asset.C9) is in the state; face detection is machine learning and thumbnails and transcoding are the media pipeline, both named in Out of scope.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v1.108.0#41/4": {
+   "class": "out_of_scope",
+   "part": "live push to connected clients (websocket events)",
+   "items": [],
+   "why": "Out of scope names live push to connected clients, such as websocket events, as notifications of changes rather than state.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v1.108.0#41/5": {
+   "class": "out_of_scope",
+   "part": "live push of asset trash, restore and delete events (websocket events)",
+   "items": [],
+   "why": "The app's websocket events, and the sync stream that records deletions, are both listed in Out of scope (live push to connected clients, and the mobile delta-sync protocol with its audit tables).",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v1.108.0#42/1": {
+   "class": "out_of_scope",
+   "part": "Live push to connected clients (websocket events) announcing a regenerated person thumbnail",
+   "items": [],
+   "why": "The Out of scope section leaves out live push to connected clients, such as websocket events, so the state has no notice to push.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v1.108.0#42/2": {
+   "class": "out_of_scope",
+   "part": "Live push to connected clients (websocket events) once the new person thumbnail is generated by the media pipeline",
+   "items": [],
+   "why": "The Out of scope section leaves out websocket events and the media pipeline, which includes person thumbnails, so the 'thumbnail ready' notice is outside the state.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v1.108.0#42/3": {
+   "class": "out_of_scope",
+   "part": "Live push to connected clients (websocket events) of person thumbnails regenerated during face recognition",
+   "items": [],
+   "why": "The Out of scope section leaves out live push to connected clients, and also the machine-learning and media pipeline work that regenerates the thumbnails.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v1.108.0#42/4": {
+   "class": "out_of_scope",
+   "part": "Live push to each connected client (websocket events) when a person thumbnail changes",
+   "items": [],
+   "why": "The Out of scope section leaves out live push to connected clients, which it treats as notifications of changes rather than state.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v1.108.0#42/5": {
+   "class": "out_of_scope",
+   "part": "Live push to connected clients (websocket events) of regenerated person thumbnails",
+   "items": [],
+   "why": "The Out of scope section leaves out websocket events to connected clients, so an immediate notice to another client is outside the state.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v1.140.1#3/1": {
+   "class": "in_state",
+   "part": "The stored PIN hash, which the app itself checks when it unlocks the session",
+   "items": [
+    "user.pinCode"
+   ],
+   "why": "session.R2 and session.C4 have the app compare the sent PIN with the stored immich.user.pinCode hash using secrets.check_secret before it sets pinExpiresAt; the hash never has to be returned to the user, so the check sits in the state's own unlock write.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v1.140.1#3/2": {
+   "class": "in_state",
+   "part": "The stored PIN hash, checked by the app's unlock write, which sets a time-limited pinExpiresAt",
+   "items": [
+    "user.pinCode"
+   ],
+   "why": "session.C4 sets pinExpiresAt to now + 15 minutes only after session.R2's check of the sent PIN against immich.user.pinCode (secrets.check_secret); the session then locks again on its own once that time passes.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v1.140.1#10/1": {
+   "class": "out_of_scope",
+   "part": "The mobile delta-sync protocol and its bookkeeping (session_sync_checkpoint, *_audit tables, updateId/createId)",
+   "items": [],
+   "why": "The Out of scope section names the mobile delta-sync protocol, its audit tables, its sync checkpoints and its update ids.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v1.140.1#10/2": {
+   "class": "out_of_scope",
+   "part": "The mobile delta-sync protocol and its bookkeeping for albums, album members, album assets, partners and partner assets",
+   "items": [],
+   "why": "The Out of scope section names the delta-sync service, *_audit tables, session_sync_checkpoint and the updateId/createId columns.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v1.140.1#10/3": {
+   "class": "out_of_scope",
+   "part": "The mobile delta-sync protocol and its bookkeeping for people and faces",
+   "items": [],
+   "why": "The Out of scope section names the delta-sync protocol's checkpoints, audit tables and change ids, which are what this story needs.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v1.140.1#10/4": {
+   "class": "out_of_scope",
+   "part": "mobile delta-sync protocol and its bookkeeping (*_audit tables, session_sync_checkpoint, updateId/createId columns)",
+   "items": [],
+   "why": "The Out of scope section names the delta-sync protocol (sync.service.ts, *_audit tables, session_sync_checkpoint, every updateId/createId) as left outside the state, though the app implements it for memories and stacks.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v1.140.1#10/5": {
+   "class": "out_of_scope",
+   "part": "per-session sync checkpoints (session_sync_checkpoint) of the delta-sync protocol",
+   "items": [],
+   "why": "Out of scope explicitly lists session_sync_checkpoint as sync bookkeeping the port left out, so the app's record of a device's sync progress and its reset are not in the state.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v1.140.1#11/1": {
+   "class": "out_of_scope",
+   "part": "session.isPendingSyncReset full-resync flag of the sync protocol",
+   "items": [],
+   "why": "Out of scope names session.isPendingSyncReset among the delta-sync bookkeeping the port left outside the state.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v1.140.1#11/2": {
+   "class": "out_of_scope",
+   "part": "session.isPendingSyncReset full-resync flag of the sync protocol",
+   "items": [],
+   "why": "The devices are listed from immich.session, but the per-session resync flag session.isPendingSyncReset is named in Out of scope.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v1.140.1#11/3": {
+   "class": "out_of_scope",
+   "part": "session.isPendingSyncReset full-resync flag of the sync protocol",
+   "items": [],
+   "why": "Clearing the flag needs session.isPendingSyncReset, which the Out of scope section names as sync-protocol bookkeeping left outside the state.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v1.140.1#11/4": {
+   "class": "out_of_scope",
+   "part": "session.isPendingSyncReset full-resync flag of the sync protocol",
+   "items": [],
+   "why": "Flagging devices for a full resync writes session.isPendingSyncReset, which is listed in Out of scope with the delta-sync protocol.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v1.140.1#11/5": {
+   "class": "out_of_scope",
+   "part": "session.isPendingSyncReset full-resync flag of the sync protocol",
+   "items": [],
+   "why": "Flagging another device from the current one needs session.isPendingSyncReset, named in Out of scope as sync bookkeeping.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v1.140.1#13/3": {
+   "class": "out_of_scope",
+   "part": "the admin's per-user asset statistics (counts of another user's assets) left out of the port's Access",
+   "items": [],
+   "why": "The trashed status is held in immich.asset.status/deletedAt, but the asset Access line gives admins no read of other users' assets, so the app's admin-only statistics permission sits outside the port.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v1.140.1#13/4": {
+   "class": "out_of_scope",
+   "part": "the admin's per-user asset statistics (counts of another user's assets) left out of the port's Access",
+   "items": [],
+   "why": "Archive and hidden are held in immich.asset.visibility, but the port's asset Access grants admins no read of another user's assets, so the app's admin-only counts are left out.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v1.140.1#13/5": {
+   "class": "out_of_scope",
+   "part": "the admin's per-user asset statistics (counts of another user's assets) left out of the port's Access",
+   "items": [],
+   "why": "Favorite and locked are held in immich.asset.isFavorite and visibility, but the port's asset Access gives admins no read of another user's assets, so the app's admin-only statistics are outside the state.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v1.140.1#14/1": {
+   "class": "out_of_scope",
+   "part": "place gazetteer reference data (geodata_places, naturalearth_countries) read by geocode.reverse_geocode",
+   "items": [],
+   "why": "The Out of scope section lists geodata_places and naturalearth_countries, read by geocode.reverse_geocode, as reference data left outside the state.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v1.140.1#14/2": {
+   "class": "out_of_scope",
+   "part": "place gazetteer reference data (geodata_places, naturalearth_countries) read by geocode.reverse_geocode",
+   "items": [],
+   "why": "Looking up a place name for map coordinates needs the gazetteer tables, which the Out of scope section names as reference data outside the state.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v1.140.1#14/3": {
+   "class": "out_of_scope",
+   "part": "country reference data (naturalearth_countries, geodata_places) read by geocode.reverse_geocode",
+   "items": [],
+   "why": "The country lookup uses naturalearth_countries, which the Out of scope section lists under reference data.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v1.140.1#14/4": {
+   "class": "out_of_scope",
+   "part": "place gazetteer reference data (geodata_places, naturalearth_countries) read by geocode.reverse_geocode",
+   "items": [],
+   "why": "The state or region comes from geocode.reverse_geocode over geodata_places, which is out of scope as reference data.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v1.140.1#14/5": {
+   "class": "out_of_scope",
+   "part": "place gazetteer reference data (geodata_places, naturalearth_countries) read by geocode.reverse_geocode",
+   "items": [],
+   "why": "Producing the same city, state and country labels the library uses needs the gazetteer reference data, which the Out of scope section names.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v1.140.1#15/4": {
+   "class": "not_held",
+   "part": "a trash state for memories",
+   "items": [],
+   "why": "The Out of scope section says memory.deletedAt is never set, and memory.C3 deletes a memory outright, so the app never records a memory as moved to the trash.",
+   "passed": true,
+   "check": "",
+   "answered_again": false,
+   "api": {
+    "release": "v3.3.5",
+    "can": true,
+    "cannot": false,
+    "steps": [
+     {
+      "tool": "GET /api/memories/statistics",
+      "arguments": "query isTrashed='true' (from the story: memories moved to the trash), using the same filters as GET /api/memories",
+      "takes": "total, the number of trashed memories waiting to be cleared out, which is reported to the user"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "unknown_tools": []
+   }
+  },
+  "v3.3.5#3/1": {
+   "class": "out_of_scope",
+   "part": "OCR results (asset_ocr, ocr_search) from the machine-learning service",
+   "items": [],
+   "why": "The Out of scope section lists OCR (asset_ocr) under machine learning, so the recognized text is outside the state.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v3.3.5#3/2": {
+   "class": "out_of_scope",
+   "part": "OCR results (asset_ocr) with the text boxes, from the machine-learning service",
+   "items": [],
+   "why": "The positions of recognized text are part of the OCR results, which the Out of scope section places under machine learning.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v3.3.5#3/3": {
+   "class": "out_of_scope",
+   "part": "OCR results (asset_ocr) with confidence scores, from the machine-learning service",
+   "items": [],
+   "why": "Confidence scores come with the OCR results, which the Out of scope section lists under machine learning.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v3.3.5#3/4": {
+   "class": "out_of_scope",
+   "part": "OCR results (asset_ocr) from the machine-learning service",
+   "items": [],
+   "why": "Getting the words out of photos needs the OCR output, which the Out of scope section names as a machine-learning result.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v3.3.5#3/5": {
+   "class": "out_of_scope",
+   "part": "OCR results of the machine-learning service (asset_ocr, ocr_search)",
+   "items": [],
+   "why": "The Out of scope section lists OCR (`asset_ocr`, `ocr_search`) under machine learning, as results of the external machine-learning service and models.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v3.3.5#4/1": {
+   "class": "out_of_scope",
+   "part": "Media pipeline: HLS streaming and transcoded video (video_stream_*, asset_video)",
+   "items": [],
+   "why": "The Out of scope section lists transcoded video and HLS streaming (`video_stream_*`) under the media pipeline.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v3.3.5#4/2": {
+   "class": "out_of_scope",
+   "part": "Media pipeline: on-the-fly transcoding and HLS streaming (video_stream_*)",
+   "items": [],
+   "why": "The Out of scope section lists transcoded video and HLS streaming as media pipeline outputs left outside the state.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v3.3.5#4/3": {
+   "class": "out_of_scope",
+   "part": "Media pipeline: adaptive HLS stream qualities (video_stream_*, asset_video)",
+   "items": [],
+   "why": "Stream variants are part of the HLS streaming and transcoding that the Out of scope section names under the media pipeline.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v3.3.5#4/5": {
+   "class": "out_of_scope",
+   "part": "Media pipeline: HLS streaming segments and keyframes (video_stream_*, asset_keyframe)",
+   "items": [],
+   "why": "The Out of scope section lists HLS streaming, `asset_keyframe` and `video_stream_*` under the media pipeline.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v3.3.5#9/1": {
+   "class": "out_of_scope",
+   "part": "Media pipeline: generated files of an asset (asset_file)",
+   "items": [],
+   "why": "The Out of scope section lists `asset_file` (thumbnails, previews, full-size and edited renditions, transcoded video) under the media pipeline.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v3.3.5#9/2": {
+   "class": "out_of_scope",
+   "part": "Media pipeline: thumbnail and preview files (asset_file)",
+   "items": [],
+   "why": "Thumbnails and previews are named in the Out of scope section's media pipeline entry, so the port keeps no record of them.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v3.3.5#9/3": {
+   "class": "out_of_scope",
+   "part": "Media pipeline: full-size renditions (asset_file)",
+   "items": [],
+   "why": "The Out of scope section's media pipeline entry names full-size renditions in `asset_file`.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v3.3.5#9/4": {
+   "class": "out_of_scope",
+   "part": "Media pipeline: transcoded video files (asset_file, asset_video)",
+   "items": [],
+   "why": "The Out of scope section's media pipeline entry names transcoded video, `asset_file` and `asset_video`.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v3.3.5#9/5": {
+   "class": "out_of_scope",
+   "part": "Stored files and their records: the sidecar file record in asset_file",
+   "items": [],
+   "why": "asset.C1 says the app creates a sidecar file record, but no column in the state holds it, and the asset's file records (`asset_file`) and file downloads belong to the media pipeline that the Out of scope section names.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v3.3.5#10/1": {
+   "class": "out_of_scope",
+   "part": "media pipeline: generated thumbnails and the user's deletion of a generated file (asset_file)",
+   "items": [],
+   "why": "The Out of scope section names the media pipeline, including thumbnails and asset_file, and the user's deletion of a generated file (asset-file.service.ts#delete).",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v3.3.5#10/2": {
+   "class": "out_of_scope",
+   "part": "media pipeline: generated previews and the user's deletion of a generated file",
+   "items": [],
+   "why": "Previews and the deletion of a generated file through asset-file.service.ts#delete are listed under the media pipeline in Out of scope.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v3.3.5#10/3": {
+   "class": "out_of_scope",
+   "part": "media pipeline: transcoded video files and their deletion",
+   "items": [],
+   "why": "Out of scope names transcoded video (asset_file, asset_video) and the user's deletion of a generated file.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v3.3.5#10/4": {
+   "class": "out_of_scope",
+   "part": "media pipeline: transcoded video files and their deletion",
+   "items": [],
+   "why": "Transcoded video and deleting a generated file are both left out by the port as part of the media pipeline.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v3.3.5#10/5": {
+   "class": "out_of_scope",
+   "part": "media pipeline: generated renditions (asset_file) and their deletion",
+   "items": [],
+   "why": "Out of scope names the generated thumbnails, previews and transcodes and the user's deletion of a generated file; the state keeps only the original's path.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v3.3.5#13/3": {
+   "class": "in_state",
+   "part": "the ClusterGroupRequest notification the invited user receives carries the sender's name and the cluster group id",
+   "items": [
+    "notification.title",
+    "notification.description",
+    "notification.data"
+   ],
+   "why": "Under cluster_group_request.C1 and notification.C2, a new request gives the invited user a ClusterGroupRequest notification built by mail.cluster_group_request_notification(cluster_group_id, sender_name), with data {clusterGroupId}.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v3.3.5#13/4": {
+   "class": "not_held",
+   "part": "which member sent a cluster group request",
+   "items": [],
+   "why": "cluster_group_request holds only clusterGroupId, userId and createdAt, and the sender's name exists only in the invited user's own notification, which the inviter cannot read, so the app does not record whose invitation a request is.",
+   "passed": true,
+   "check": "",
+   "answered_again": false,
+   "api": {
+    "release": "v3.3.5",
+    "can": true,
+    "cannot": false,
+    "steps": [
+     {
+      "tool": "GET /api/users/me",
+      "arguments": "none",
+      "takes": "clusterGroupId, the user's own face-recognition (cluster) group"
+     },
+     {
+      "tool": "GET /api/cluster-groups/{id}/requests",
+      "arguments": "path id = clusterGroupId from GET /api/users/me",
+      "takes": "The pending requests of the user's group: id, userId (the invited user), createdAt. Accepted requests are deleted, so every row left is still unanswered. The server does not record which group member sent each request, so this is every pending invitation from the user's group."
+     },
+     {
+      "tool": "GET /api/cluster-groups/{id}/users",
+      "arguments": "path id = clusterGroupId from GET /api/users/me",
+      "takes": "The group's member list (id, name, email). Requests addressed to the group's own members may also appear in GET /api/cluster-groups/{id}/requests. Any request whose userId is in this list is set aside, so only users invited from outside remain."
+     },
+     {
+      "tool": "GET /api/users/{id}",
+      "arguments": "path id = each remaining userId from GET /api/cluster-groups/{id}/requests",
+      "takes": "name and email of each invited user who hasn't answered. These are shown to the user with the request's createdAt."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "unknown_tools": []
+   }
+  },
+  "v3.3.5#14/2": {
+   "class": "out_of_scope",
+   "part": "machine-learning face recognition that clusters faces into shared people within the cluster group",
+   "items": [],
+   "why": "Joining only moves or splits person groups (people.reassign_cluster_plan); matching faces across members into one person is done by face recognition, which Out of scope names as machine learning.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v3.3.5#14/3": {
+   "class": "out_of_scope",
+   "part": "machine-learning face recognition that clusters faces into shared people within the cluster group",
+   "items": [],
+   "why": "Out of scope places face detection and recognition, which assign machine-learning faces and create people and person groups, outside the state; that is what would make each child one person.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v3.3.5#14/5": {
+   "class": "out_of_scope",
+   "part": "machine-learning face recognition that clusters faces into shared people within the cluster group",
+   "items": [],
+   "why": "Matching people across members' photos is the work of face recognition (person_group.C1 and asset_face.C4 'out of scope'), which the Out of scope section names as machine learning.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v3.3.5#16/5": {
+   "class": "out_of_scope",
+   "part": "Face detection and recognition by the machine-learning service",
+   "items": [],
+   "why": "The Out of scope section names face detection and recognition, which add, remove and assign `machine-learning` faces and create people and person groups, as results of the external machine-learning service; asset_face.C4 says the same.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v3.3.5#18/1": {
+   "class": "out_of_scope",
+   "part": "Face recognition rerun (reclustering) across a cluster group by the machine-learning service",
+   "items": [],
+   "why": "person_group.C1 and asset_face.C4 mark the groups and faces that recognition creates and assigns as out of scope, and the Out of scope section names face recognition as the external machine-learning service.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v3.3.5#18/2": {
+   "class": "in_state",
+   "part": "Leaving a cluster group already splits the leaver's people and faces out of the shared person groups, so the group's people keep only the remaining members' faces",
+   "items": [
+    "asset_face.personGroupId",
+    "person.personGroupId",
+    "person_group.clusterGroupId",
+    "user.clusterGroupId"
+   ],
+   "why": "user.C11, with person_group.C3, person.C10 and asset_face.C4, gives the leaver a new person_group for each shared group and switches the leaver's person row and the faces on their assets to it, so the remaining members' groups hold only their own faces without any new recognition run.",
+   "passed": true,
+   "check": "",
+   "answered_again": true
+  },
+  "v3.3.5#18/3": {
+   "class": "out_of_scope",
+   "part": "From-scratch face recognition rebuild by the machine-learning service",
+   "items": [],
+   "why": "Re-clustering faces into person groups is done by face recognition, which the Out of scope section names as machine learning outside the state.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v3.3.5#18/4": {
+   "class": "out_of_scope",
+   "part": "Face recognition run over new uploads across the cluster group by the machine-learning service",
+   "items": [],
+   "why": "Assigning the faces of new photos to shared person groups is face recognition, which the Out of scope section and asset_face.C4 leave to the external machine-learning service.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v3.3.5#18/5": {
+   "class": "out_of_scope",
+   "part": "Group-wide face recognition run by the machine-learning service",
+   "items": [],
+   "why": "Running recognition across every member's photos is the machine-learning face recognition that the Out of scope section names.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v3.3.5#30/4": {
+   "class": "out_of_scope",
+   "part": "Live push to connected clients (websocket events) that refreshes an open album, together with plugin execution that would add the assets",
+   "items": [],
+   "why": "The Out of scope section names live push to connected clients (websocket events) as notifications of changes rather than state, and it also leaves out plugin code and its execution (workflows.run_note), through which a host-function method (plugin_method.hostFunctions) could add assets to albums.",
+   "passed": true,
+   "check": "",
+   "answered_again": true
+  },
+  "v3.3.5#30/5": {
+   "class": "out_of_scope",
+   "part": "Live push of change events to connected clients (websocket events)",
+   "items": [],
+   "why": "The Out of scope section names live push to connected clients through websocket events as left outside the state, and that channel is how a client program would be told an album changed.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  }
+ }
+}

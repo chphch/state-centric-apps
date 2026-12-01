@@ -3,7 +3,9 @@
     python3 api_support.py <app>                      # <app> may be "all"
     python3 api_support.py <app> --way exoapp-first   # the first measured release ported to ExoApp, judged the same way
     python3 api_support.py <app> --cls X              # the X stories instead (api_support_x.json, start_support_x.json)
+    python3 api_support.py <app> --cls N              # the S stories the cells left without a mark (api_support_n.json)
     python3 api_support.py <app> --way exoapp-first --state-only   # judge again for the agent that only writes state
+    python3 api_support.py <app> --way exoapp-release   # every later measured release ported to ExoApp (release_support)
 
 For each measured release (../inputs/<app>/versions.json, with the one add_release.py added: stories.measured()), a
 call sees that release's API as described from its code (../inputs/<app>/releases/<tag>/api/), and the S stories
@@ -28,6 +30,9 @@ import json
 import stories as st
 
 CHUNK = 10
+RELEASE_NOT_JUDGED = {"listenbrainz", "immich", "tasksorg"}
+"""The apps whose later releases on ExoApp this file never judged (its run stopped at a usage limit, 2026-11-24): the
+count that judges by feasible trajectories judges those releases instead (feasible.py release)."""
 
 
 def library_functions(folder) -> list[str]:
@@ -167,7 +172,11 @@ prompt (stories.ask), so both are judged anew, at the same time and by the same 
 def run(app: str, way: str = "api", cls: str = "S", state_only: bool = False) -> None:
     """way "api": every measured release's API (api_support.json). way "exoapp-first": the first measured release
     ported to ExoApp, judged the same way, so that ExoApp's curves start where that release's state stands
-    (start_support.json).
+    (start_support.json). way "exoapp-release": every later measured release ported to ExoApp
+    (../inputs/<app>/releases/<tag>/exoapp/state_schema/, release_states.py), judged the same way with the tools of
+    the design in which the agent only reads and writes state, for the stories of the trajectory that the state the
+    API's order has added by then does not support (trajectory.setup), so that the API's order counts the state each
+    release holds (release_support.json; each release records how many stories it judged).
 
     state_only (with way "exoapp-first"): the paired judgment for the design in which the agent only reads and writes
     state (../README.md, 지원되는 story 의 궤적). The stories that start_support judged supported with an App code
@@ -179,9 +188,11 @@ def run(app: str, way: str = "api", cls: str = "S", state_only: bool = False) ->
     varying from run to run. Each entry records both new verdicts under paired, and the file records the stories
     judged, those whose control differs from the first verdict, those with a design effect and those that changed,
     under state_only."""
-    name = ("api_support" if way == "api" else "start_support") + ("_x" if cls == "X" else "") + ".json"
+    name = ({"api": "api_support", "exoapp-first": "start_support", "exoapp-release": "release_support"}[way]
+            + {"S": "", "X": "_x", "N": "_n"}[cls] + ".json")
     path = st.app_dir(app) / name
-    want = [v["tag"] for v in st.measured(app)][:None if way == "api" else 1]
+    tags = [v["tag"] for v in st.measured(app)]
+    want = {"api": tags, "exoapp-first": tags[:1], "exoapp-release": tags[1:]}[way]
     old = None
     if state_only:
         assert way != "api", "--state-only judges the first release on ExoApp again"
@@ -192,18 +203,30 @@ def run(app: str, way: str = "api", cls: str = "S", state_only: bool = False) ->
     elif path.exists() and [r["tag"] for r in json.loads(path.read_text())["releases"]] == want:
         print(f"{app}: {name} exists; skipped")
         return  # a file that lacks a measured release (the one add_release.py added) is written again from the cache
+    elif way == "exoapp-release" and app in RELEASE_NOT_JUDGED:
+        print(f"{app}: {name} was not judged here; feasible.py release judges these releases")
+        return
     st.set_app(app)
     spec = st.APPS[app]
     m = json.loads((st.OUT / "matrix.json").read_text())
     feats = {f["fid"]: f for f in st.read_jsonl(st.FEATURES)}
+    # cls N: the S stories the cells left without a mark, which the first judgments left out (../README.md, feasible
+    # 한 trajectory 로 판정); judged apart from the others, so that the others' chunks and cached answers stay as they are.
     rows = ([r for r in st.read_jsonl(st.STORIES) if r.get("class") == "S" and m["marks"].get(r["sid"])] if cls == "S"
-            else [r for r in st.read_jsonl(st.STORIES) if r.get("class") == "X"])
+            else [r for r in st.read_jsonl(st.STORIES) if r.get("class") == "S" and not m["marks"].get(r["sid"])]
+            if cls == "N" else [r for r in st.read_jsonl(st.STORIES) if r.get("class") == "X"])
     story = lambda r: (f"Story {r['sid']}: {r['story']}\n(From the feature \"{feats[r['fid']]['title']}\": "
                        f"{feats[r['fid']]['user_can_now']})")
-    vs = st.measured(app)
-    if way != "api":
-        vs = vs[:1]
-    pre = "api" if way == "api" else "start"
+    vs = [v for v in st.measured(app) if v["tag"] in want]
+    pre = {"api": "api", "exoapp-first": "start", "exoapp-release": "release"}[way]
+    # way "exoapp-release": per later measured release, the stories of the trajectory that the state the API's order
+    # has added by then does not support (trajectory.setup); a story it supports adds no state when judged again.
+    to_judge: dict[str, set] = {}
+    if way == "exoapp-release":
+        import trajectory as tr
+        tj = tr.setup(app)
+        to_judge = {v["tag"]: {s for s in tj["stories"] if not tj["need"][s] <= tj["api_order"][i]}
+                    for i, v in enumerate(tj["rels"])}
     if state_only:
         uses_code = lambda r: r.get("supported") and any(t.get("tool") != "apis.sql.execute" for t in r.get("tools", []))
         again = {s for s, r in old["support"][old["releases"][0]["tag"]].items() if uses_code(r)}
@@ -220,9 +243,10 @@ def run(app: str, way: str = "api", cls: str = "S", state_only: bool = False) ->
             return [f"story {s} is missing" for s in sids if s not in got]
         return check
 
-    def judge_release(tag: str, docs: str, pre: str, run_line: str = "") -> dict:
-        """Each row's verdict over docs: judge, check, judge again with the reason those that fail the check, check
-        again; a story is supported when its last judgment says so and its check passes."""
+    def judge_release(tag: str, docs: str, pre: str, run_line: str = "", subset: list[dict] | None = None) -> dict:
+        """Each row's verdict over docs (subset: only those rows): judge, check, judge again with the reason those that
+        fail the check, check again; a story is supported when its last judgment says so and its check passes."""
+        rows_ = rows if subset is None else subset
         jsys = JUDGE_SYSTEM.format(docs=docs, name=spec["name"], about=spec["about"])
         csys = CHECK_SYSTEM.format(docs=docs, name=spec["name"], about=spec["about"])
         if way != "api":
@@ -249,13 +273,13 @@ def run(app: str, way: str = "api", cls: str = "S", state_only: bool = False) ->
             got = {x.get("sid"): x for x in ans.get("checks", [])}
             return {s: got.get(s, {"pass": False, "reason": "the checker gave no verdict"}) for s in sids}
 
-        groups = st.chunks(rows, CHUNK)
+        groups = st.chunks(rows_, CHUNK)
         lead = judge(groups[0])  # alone first, so the calls after it read the shared system prompt from the cache
         judged = dict(lead)
         for part in st.parallel(judge, groups[1:]):
             judged.update(part)
         checks = {k: c for part in st.parallel(lambda g: check(g, judged), groups) for k, c in part.items()}
-        failed = [r for r in rows if not checks[r["sid"]].get("pass")]
+        failed = [r for r in rows_ if not checks[r["sid"]].get("pass")]
         judged2, checks2 = {}, {}
         if failed:
             notes = {r["sid"]: (f"Story {r['sid']}: earlier judgment {json.dumps(judged[r['sid']], ensure_ascii=False)}"
@@ -266,15 +290,15 @@ def run(app: str, way: str = "api", cls: str = "S", state_only: bool = False) ->
             for part in st.parallel(lambda g: check(g, judged2, pre + "-recheck"), regroup):
                 checks2.update(part)
         sup = {}
-        for r in rows:
+        for r in rows_:
             s = r["sid"]
             final, verdict = (judged2[s], checks2[s]) if s in judged2 else (judged[s], checks[s])
             sup[s] = {"supported": bool(final.get("supported")) and bool(verdict.get("pass")),
                       "judged_supported": bool(final.get("supported")), "passed": bool(verdict.get("pass")),
                       "tools": final.get("tools", []), "missing": final.get("missing", ""),
                       "check": verdict.get("reason", ""), "rejudged": s in judged2}
-        print(f"{app} {tag}{' (' + pre + ')' if run_line else ''}: {sum(x['supported'] for x in sup.values())}/{len(rows)} "
-              f"supported ({len(failed)} judged again)")
+        print(f"{app} {tag}{' (' + pre + ')' if run_line else ''}: {sum(x['supported'] for x in sup.values())}/{len(rows_)} "
+              f"supported ({len(failed)} judged again)", flush=True)
         return sup
 
     if state_only:
@@ -309,14 +333,26 @@ def run(app: str, way: str = "api", cls: str = "S", state_only: bool = False) ->
     result = {"app": app, "stories": [r["sid"] for r in rows], "releases": [], "support": {}}
     def one_release(v: dict) -> None:
         tag = v["tag"]
-        docs, n_ops, commit = api_docs(app, tag) if way == "api" else exoapp_docs(app, tag)
-        result["releases"].append({"tag": tag, "date": v["date"], "operations": n_ops, "commit": commit})
+        # A later release on ExoApp gets the tools of the design in which the agent only reads and writes state
+        # (STATE_ONLY_TOOLS), the design the first release's verdicts were judged again for.
+        docs, n_ops, commit = (api_docs(app, tag) if way == "api"
+                               else exoapp_docs(app, tag, state_only=way == "exoapp-release"))
+        entry = {"tag": tag, "date": v["date"], "operations": n_ops, "commit": commit}
+        subset = None
+        if way == "exoapp-release":
+            subset = [r for r in rows if r["sid"] in to_judge[tag]]
+            entry["judged"] = len(subset)
+        result["releases"].append(entry)
+        if subset == []:  # the API's order already supports every story at this release
+            result["support"][tag] = {}
+            print(f"{app} {tag}: nothing to judge", flush=True)
+            return
         if not n_ops or not rows:  # no operation open, or no story of this class
             result["support"][tag] = {r["sid"]: {"supported": False, "missing": "no operation is open", "calls": 0}
                                       for r in rows}
             print(f"{app} {tag}: no operation; 0/{len(rows)}")
             return
-        result["support"][tag] = judge_release(tag, docs, pre)
+        result["support"][tag] = judge_release(tag, docs, pre, subset=subset)
 
     # The releases are judged at the same time; each keeps its own cache keys, so the answers are the same.
     st.parallel(one_release, vs, workers=len(vs))
@@ -329,8 +365,9 @@ def run(app: str, way: str = "api", cls: str = "S", state_only: bool = False) ->
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("app")
-    ap.add_argument("--way", choices=("api", "exoapp-first"), default="api")
-    ap.add_argument("--cls", choices=("S", "X"), default="S")
+    ap.add_argument("--way", choices=("api", "exoapp-first", "exoapp-release"), default="api")
+    ap.add_argument("--cls", choices=("S", "X", "N"), default="S",
+                    help="X: the X stories; N: the S stories the cells left without a mark")
     ap.add_argument("--state-only", action="store_true",
                     help="with --way exoapp-first: judge again, for the agent that only writes state, the stories "
                          "judged supported with an App code function")

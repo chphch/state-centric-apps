@@ -1,0 +1,42 @@
+{
+ "name": "joplin",
+ "title": "Joplin",
+ "what": "a note-taking app that keeps notes, notebooks, tags, attachments and to-dos in a profile on the user's own device",
+ "prefix": "joplin",
+ "source": "/data/users/hyunwoojung/app-builder/joplin/src/v1.4.10",
+ "release": "v1.4.10",
+ "commit": "4451bbdd7158",
+ "version": "v1.4.10",
+ "work": "/data/users/hyunwoojung/work/app-builder/work/joplin/v1.4.10",
+ "migrations": "packages/lib/joplin-database.js (the schema and its upgrade steps); the profile is one SQLite file, mirrored into PostgreSQL by apps/joplin/mirror.py",
+ "db_columns": "db_columns.json",
+ "ui_tables": false,
+ "rule_checker": {
+  "setup": "pg_setup.sql",
+  "base": "public",
+  "me_type": "integer",
+  "owner": "joplin_owner"
+ },
+ "deploy": {
+  "port": 18195,
+  "device_wait": 10,
+  "users": [
+   "1"
+  ],
+  "cluster": {
+   "port": 55520,
+   "password_file": "~/.cache/joplin-v1.4.10/pg_password"
+  },
+  "template": "joplin_v1410_start",
+  "env": "pg_env.py",
+  "base": "public",
+  "owner": "joplin_owner"
+ },
+ "api": {
+  "adapter": "../adapter.py:JoplinAPI",
+  "args": [
+   "v1.4.10"
+  ],
+  "notes": "The Data REST API of `joplin server start` (operation \"<METHOD> <path>\", the token the adapter adds as the query parameter `token`; a GET's arguments are its query, a write's its JSON body) and the terminal app's command line (operation \"CLI <command>\", arguments {\"args\": [...], \"options\": [...], \"stdin\": text}). After a call the adapter writes the profile's SQLite rows into the mirror tables of the database it serves. Write {\"skip\": ...} for an operation whose change the port cannot make: the port has no way to add an attachment (a resource row or its file: POST /resources, the command attach, a note body that carries image_data_url) or to turn end-to-end encryption on (the command e2ee), so skip every operation that needs an attachment row to exist or that makes one (POST /resources, PUT and DELETE /resources/{id}, attach, e2ee); a master key is made with POST /master_keys. A body field the route does not accept is dropped by the app, so a case may give only the fields the route accepts; to make a to-do completed, create it and then call the command done."
+ }
+}

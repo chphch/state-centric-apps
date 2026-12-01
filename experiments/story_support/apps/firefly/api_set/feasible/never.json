@@ -1,0 +1,786 @@
+{
+ "app": "firefly",
+ "stories": {
+  "4.6.5#1/1": {
+   "class": "out_of_scope",
+   "part": "decryption of legacy Laravel-encrypted attachment files with the app key",
+   "items": [],
+   "why": "The Out of scope section says Laravel-encrypted values are stored and returned as opaque text and decryption stays with the app key holder; the app itself decrypts them on download (attachment_files.content).",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "4.6.5#1/2": {
+   "class": "out_of_scope",
+   "part": "decryption of legacy Laravel-encrypted attachment files with the app key",
+   "items": [],
+   "why": "attachment_files.content notes older files may be Laravel-encrypted and decrypted by the app on download, and the Out of scope section leaves that decryption with the app key holder.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "4.6.5#1/3": {
+   "class": "out_of_scope",
+   "part": "decryption of legacy Laravel-encrypted attachment files with the app key",
+   "items": [],
+   "why": "The app returns the original by decrypting legacy files with its key, which the Out of scope section names as left outside the state (Encrypted values).",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "4.6.5#1/4": {
+   "class": "out_of_scope",
+   "part": "decryption of legacy Laravel-encrypted attachment files with the app key",
+   "items": [],
+   "why": "The Out of scope section's Encrypted values entry leaves AES decryption with the app key holder, while the app decrypts such files on download.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "4.6.5#1/5": {
+   "class": "out_of_scope",
+   "part": "decryption of legacy Laravel-encrypted attachment files with the app key",
+   "items": [],
+   "why": "Per attachment_files.content and the Out of scope Encrypted values entry, the app can decrypt legacy files but the port leaves the app key outside the state.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "5.4.0#2/1": {
+   "class": "in_state",
+   "part": "audit entries and piggy bank event journal references are maintained by the state when the journal is deleted",
+   "items": [
+    "audit_log_entries.auditable_id",
+    "piggy_bank_events.transaction_journal_id"
+   ],
+   "why": "piggy_bank_events.transaction_journal_id is 'set NULL when the journal is deleted' and audit_log_entries.C1 says entries are 'deleted with the journal', so deleting the journals already makes these changes without the user writing those read-only tables.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "5.4.0#2/2": {
+   "class": "in_state",
+   "part": "audit entries and piggy bank event journal references are maintained by the state when the journal is deleted",
+   "items": [
+    "audit_log_entries.auditable_id",
+    "piggy_bank_events.transaction_journal_id"
+   ],
+   "why": "The spec makes these follow-on changes part of journal deletion (piggy_bank_events.transaction_journal_id set NULL when the journal is deleted; audit_log_entries.C1 deleted with the journal), so the user need not write them.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "5.4.0#2/3": {
+   "class": "in_state",
+   "part": "piggy bank events and audit entries follow the deletion of their piggy bank or journal",
+   "items": [
+    "piggy_bank_events.piggy_bank_id",
+    "piggy_bank_events.transaction_journal_id",
+    "audit_log_entries.auditable_id"
+   ],
+   "why": "piggy_bank_events.C1 says events are deleted with the piggy bank, piggy_bank_events.transaction_journal_id is set NULL when the journal is deleted, and audit_log_entries.C1 deletes entries with the journal.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "5.4.0#2/4": {
+   "class": "in_state",
+   "part": "audit entries and piggy bank event journal references are maintained by the state when the journal is deleted",
+   "items": [
+    "audit_log_entries.auditable_id",
+    "piggy_bank_events.transaction_journal_id"
+   ],
+   "why": "Journal deletion already sets piggy_bank_events.transaction_journal_id to NULL and deletes the journal's audit entries (audit_log_entries.C1), so the read-only tables need no user write.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "5.4.0#2/5": {
+   "class": "in_state",
+   "part": "audit entries and piggy bank event journal references are maintained by the state when the journal is deleted",
+   "items": [
+    "audit_log_entries.auditable_id",
+    "piggy_bank_events.transaction_journal_id"
+   ],
+   "why": "The spec ties these changes to journal deletion itself (piggy_bank_events.transaction_journal_id 'set NULL when the journal is deleted'; audit_log_entries.C1 'deleted with the journal').",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "5.4.0#5/5": {
+   "class": "out_of_scope",
+   "part": "The installation's base URL (APP_URL environment configuration) that the app's read-only attachment API uses to build download links",
+   "items": [],
+   "why": "The app's attachment API builds the download link from installation configuration, and the Out of scope section leaves out installation configuration and read-only API endpoints.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "5.4.0#11/4": {
+   "class": "not_held",
+   "part": "Any link between a deposit and a bill",
+   "items": [],
+   "why": "transaction_journals.R4 sets bill_id only on Withdrawal journals, and transaction_journals.C8 and transactions.C5 clear it on other types, so the app never ties incoming money to a bill.",
+   "passed": true,
+   "check": "",
+   "answered_again": false,
+   "api": {
+    "release": "v6.7.9",
+    "can": true,
+    "cannot": false,
+    "steps": [
+     {
+      "tool": "GET /api/v1/autocomplete/bills",
+      "arguments": "query = the bill or provider name the user gives",
+      "takes": "The id of the matching bill"
+     },
+     {
+      "tool": "GET /api/v1/bills/{bill}/transactions",
+      "arguments": "Path bill = id from the previous call; types=deposit (from the story's 'only incoming money'); optional start/end if the user gives a period; page = 1, 2, … until meta.pagination.total_pages is reached",
+      "takes": "Every split of type deposit linked to the bill (date, description, amount, currency_code, source_name); the assistant sums amount per currency_code to show how much was returned"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "unknown_tools": []
+   }
+  },
+  "5.4.0#11/5": {
+   "class": "not_held",
+   "part": "Any link between a transfer and a bill",
+   "items": [],
+   "why": "transaction_journals.R4 sets bill_id only on withdrawals, and transactions.C5 and transaction_journals.C8 clear it on transfers, so the app keeps no bill-linked transfers.",
+   "passed": true,
+   "check": "",
+   "answered_again": false,
+   "api": {
+    "release": "v6.7.9",
+    "can": true,
+    "cannot": false,
+    "steps": [
+     {
+      "tool": "GET /api/v1/autocomplete/bills",
+      "arguments": "query = the bill name the user gives",
+      "takes": "The bill id"
+     },
+     {
+      "tool": "GET /api/v1/bills/{bill}/transactions",
+      "arguments": "Path bill = id from the previous call; types=transfer (from the story); optional start/end from the user; page through until meta.pagination.total_pages",
+      "takes": "The transfer splits linked to the bill (date, amount, currency_code, source_name such as the savings account, destination_name, description), listed to follow those payments"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "unknown_tools": []
+   }
+  },
+  "5.4.0#12/4": {
+   "class": "not_held",
+   "part": "A group for budgets",
+   "items": [],
+   "why": "object_groupables holds only PiggyBank, Bill or Account, and firefly.budgets has no group column, so the app has no budget grouping.",
+   "passed": true,
+   "check": "",
+   "answered_again": false,
+   "api": {
+    "release": "v6.7.9",
+    "can": false,
+    "cannot": false,
+    "steps": [
+     {
+      "tool": "GET /api/v1/autocomplete/budgets",
+      "arguments": "query = the budget name the user gives",
+      "takes": "The budget id"
+     },
+     {
+      "tool": "GET /api/v1/budgets/{budget}",
+      "arguments": "Path budget = id from the previous call",
+      "takes": "attributes.object_group_id, object_group_title and object_group_order: the group the budget belongs to, or null if it has none"
+     }
+    ],
+    "missing": "",
+    "check": "GET /api/v1/autocomplete/budgets returns only active budgets, so an inactive budget cannot be found this way. GET /api/v1/budgets, which lists all of the user's budgets, would be needed to find its id.",
+    "unknown_tools": []
+   }
+  },
+  "5.4.0#26/1": {
+   "class": "out_of_scope",
+   "part": "Currency deletion with its installation-wide in-use check (CurrencyRepository#currencyInUseAt), which only the owner may run",
+   "items": [],
+   "why": "Under the Access line of transaction_currencies only the owner deletes currencies, and the R2 check spans every user's data, which the port does not open to an ordinary user.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "5.4.0#26/2": {
+   "class": "out_of_scope",
+   "part": "Currency deletion with its installation-wide in-use check, which only the owner may run",
+   "items": [],
+   "why": "transaction_currencies.C3 and its Access line give deletion only to the owner, and the app runs the R2 check across all users' rows.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "5.4.0#26/3": {
+   "class": "out_of_scope",
+   "part": "Currency deletion with its installation-wide in-use check, which only the owner may run",
+   "items": [],
+   "why": "The app checks use across all users (transaction_currencies.R2) inside an owner-only delete (transaction_currencies.C3), a permission the port keeps for the administrator.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "5.4.0#26/4": {
+   "class": "out_of_scope",
+   "part": "The installation-wide in-use protection of currency deletion, which is part of an owner-only action",
+   "items": [],
+   "why": "transaction_currencies.R2 is enforced by the app over every user's data within the owner-only deletion of transaction_currencies.C3, which ordinary users cannot carry out.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "5.4.0#26/5": {
+   "class": "out_of_scope",
+   "part": "Currency deletion and its full in-use check, including other groups' primary currency, which only the owner may run",
+   "items": [],
+   "why": "Under the Access line of transaction_currencies only the owner deletes currencies, and the app's R2 check covers every group's primary currency and every user's records.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "5.4.0#32/3": {
+   "class": "in_state",
+   "part": "The app itself deletes the piggy bank's events when the piggy bank is deleted",
+   "items": [
+    "piggy_bank_events.piggy_bank_id"
+   ],
+   "why": "piggy_banks.C3 and piggy_bank_events.C1 say the events are deleted with the piggy bank by the app, so the user does not need write access to piggy_bank_events.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "5.4.0#38/3": {
+   "class": "in_state",
+   "part": "The app's own deletion processing already clears the journal on piggy bank events, deletes the audit entries and makes the DESTROY_TRANSACTION webhook messages when the journals and group are deleted.",
+   "items": [
+    "piggy_bank_events.transaction_journal_id",
+    "audit_log_entries.auditable_id",
+    "webhook_messages.message"
+   ],
+   "why": "transaction_journals.C5 sets transaction_journal_id NULL on piggy bank events and deletes audit entries when a journal is deleted, and transaction_groups.C3 makes and sends DESTROY_TRANSACTION webhook messages, so the user does not need to write these read-only tables.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "5.4.0#38/4": {
+   "class": "in_state",
+   "part": "Deleting the duplicate journals and groups already makes the app clear piggy bank event journals, delete audit entries and make DESTROY_TRANSACTION webhook messages.",
+   "items": [
+    "piggy_bank_events.transaction_journal_id",
+    "audit_log_entries.auditable_id",
+    "webhook_messages.message"
+   ],
+   "why": "transaction_journals.C5 and transaction_groups.C3 list these as the app's own effects of deleting a journal or group.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "5.4.0#38/5": {
+   "class": "in_state",
+   "part": "The app's deletion processing already handles the piggy bank events, audit entries and DESTROY_TRANSACTION webhook messages.",
+   "items": [
+    "piggy_bank_events.transaction_journal_id",
+    "audit_log_entries.auditable_id",
+    "webhook_messages.message"
+   ],
+   "why": "transaction_journals.C5 nulls piggy_bank_events.transaction_journal_id and deletes audit entries, and transaction_groups.C3 makes the webhook messages, so nothing is left out of the user's reach.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "5.4.0#66/4": {
+   "class": "not_held",
+   "part": "Whether a NULL-journal piggy bank event was a hand change, a deleted journal's event or a reset-history event, and which user made a hand change.",
+   "items": [],
+   "why": "piggy_bank_events holds only piggy_bank_id, transaction_journal_id (set NULL on journal deletion), date and amount, and piggy_bank_events.C1 adds reset events with no journal, so the app keeps no origin or user of an event.",
+   "passed": true,
+   "check": "",
+   "answered_again": false,
+   "api": {
+    "release": "v6.7.9",
+    "can": false,
+    "cannot": true,
+    "steps": [
+     {
+      "tool": "GET /api/v1/piggy-banks/{piggyBank}/events",
+      "arguments": "Path piggyBank = id of the user's piggy bank (from GET /api/v1/piggy-banks); page through",
+      "takes": "Each event's amount and transaction_journal_id / transaction_group_id"
+     }
+    ],
+    "missing": "A null transaction_journal_id does not show that a change was made by hand. Deleting a transaction also sets piggy_bank_events.transaction_journal_id to null, so those events look the same as hand changes. No tool records which user made a hand change. Hand adjustments therefore cannot be told apart from events of deleted transactions.",
+    "check": "",
+    "unknown_tools": []
+   }
+  },
+  "5.4.0#68/5": {
+   "class": "not_held",
+   "part": "Settings of other, separate Firefly III installations.",
+   "items": [],
+   "why": "firefly.preferences and firefly.configuration hold only this installation's settings, and the app neither keeps nor calls other installations.",
+   "passed": true,
+   "check": "",
+   "answered_again": false,
+   "api": {
+    "release": "v6.7.9",
+    "can": false,
+    "cannot": true,
+    "steps": [],
+    "missing": "The tools reach only the Firefly III installation the assistant is signed in to. GET /api/v1/preferences returns that user's preferences on this host only. No tool or credential reaches the settings of other, separate installations, so they cannot be read or compared.",
+    "check": "",
+    "unknown_tools": []
+   }
+  },
+  "5.4.0#76/5": {
+   "class": "out_of_scope",
+   "part": "Decryption of legacy Laravel-encrypted attachment files with the app key.",
+   "items": [],
+   "why": "attachment_files.content says older files are decrypted on download by the app, but the Out of scope section leaves encrypted values opaque, with decryption kept by the app key holder.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "5.4.0#89/4": {
+   "class": "in_state",
+   "part": "The app recalculates and creates the affected available budgets itself after a budget limit is stored.",
+   "items": [
+    "available_budgets.amount",
+    "available_budgets.start_date",
+    "available_budgets.end_date",
+    "available_budgets.transaction_currency_id"
+   ],
+   "why": "available_budgets.C1 recalculates, after a budget limit store, every available budget of the view-range periods overlapping the limit and adds missing ones, so the user need not write that read-only table.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "5.4.0#94/1": {
+   "class": "in_state",
+   "part": "Making a currency primary already makes the app recalculate every native_* column, including those of available budgets and piggy bank events.",
+   "items": [
+    "available_budgets.native_amount",
+    "piggy_bank_events.native_amount"
+   ],
+   "why": "transaction_currency_user_group.C2 sets every native_* column of every user group to NULL and recalculates it in the new primary currency when the user converts with enable_exchange_rates true.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "5.4.0#94/2": {
+   "class": "in_state",
+   "part": "The app recalculates every native_* column itself when the primary currency changes or convert_to_primary is turned on.",
+   "items": [
+    "available_budgets.native_amount",
+    "piggy_bank_events.native_amount"
+   ],
+   "why": "transaction_currency_user_group.C2 and preferences.C2 recalculate every native_* column of every user group in its primary currency when enable_exchange_rates is true.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "5.4.0#94/3": {
+   "class": "in_state",
+   "part": "Switching the primary currency already makes the app recalculate the native amounts of available budgets and piggy bank events.",
+   "items": [
+    "available_budgets.native_amount",
+    "piggy_bank_events.native_amount"
+   ],
+   "why": "transaction_currency_user_group.C2 sets every native_* column to NULL and recalculates it in the new primary currency, so these read-only tables are updated by the app itself.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "5.4.0#98/4": {
+   "class": "in_state",
+   "part": "The piggy bank event for the changed saved amount is made by the app, not by the user",
+   "items": [
+    "piggy_bank_events.piggy_bank_id",
+    "piggy_bank_events.amount",
+    "piggy_bank_events.date"
+   ],
+   "why": "piggy_bank_events.C1 and account_piggy_bank.C1 say the app adds an event with the difference whenever the saved total changes; the table is read only because the app writes it, so the user's account_piggy_bank update is enough.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "5.4.0#98/5": {
+   "class": "in_state",
+   "part": "The event for the changed saved total is made by the app, not by the user",
+   "items": [
+    "piggy_bank_events.piggy_bank_id",
+    "piggy_bank_events.amount",
+    "piggy_bank_events.date"
+   ],
+   "why": "piggy_bank_events.C1 lists the app adding an event whenever a piggy bank write changes the saved amount (account_piggy_bank.C1, C2), so the read-only Access is not a gap.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "5.4.0#99/2": {
+   "class": "not_held",
+   "part": "A 'last weekday of the month' repetition",
+   "items": [],
+   "why": "recurrences_repetitions.repetition_moment for ndom holds only the n-th weekday with n 1..5 (recurrences_repetitions.R1), and the app's own recurrence logic has no 'last' option.",
+   "passed": true,
+   "check": "",
+   "answered_again": false,
+   "api": {
+    "release": "v6.7.9",
+    "can": false,
+    "cannot": true,
+    "steps": [],
+    "missing": "POST /api/v1/recurrences supports an 'ndom' repetition with moment 'n,d', meaning the nth weekday d. The documents give no way to say 'last' weekday of the month. A fixed n (for example 4th or 5th Friday) does not always land on the last Friday, so a deposit on the last Friday of every month cannot be scheduled.",
+    "check": "",
+    "unknown_tools": []
+   }
+  },
+  "5.4.0#102/1": {
+   "class": "in_state",
+   "part": "Audit entries and piggy bank events of rule actions are written by the app",
+   "items": [
+    "audit_log_entries.action",
+    "audit_log_entries.before",
+    "audit_log_entries.after",
+    "audit_log_entries.changer_type",
+    "piggy_bank_events.amount",
+    "piggy_bank_events.transaction_journal_id"
+   ],
+   "why": "audit_log_entries.C1, rules.C5, piggy_bank_events.C1 and transaction_journals.C5 list these as the app's own changes; the tables are read only because the app writes them, not because they are missing.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "5.4.0#102/2": {
+   "class": "in_state",
+   "part": "Audit entries, piggy bank events and webhook messages are made by the app",
+   "items": [
+    "audit_log_entries.action",
+    "audit_log_entries.before",
+    "audit_log_entries.after",
+    "piggy_bank_events.amount",
+    "piggy_bank_events.transaction_journal_id",
+    "webhook_messages.message"
+   ],
+   "why": "audit_log_entries.C1, piggy_bank_events.C1 and webhook_messages.C1 (via transaction_groups.C3) are changes the app makes itself, so the user's lack of write access is expected and not a gap.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "5.4.0#102/3": {
+   "class": "in_state",
+   "part": "Audit entries, piggy bank events and webhook messages are made by the app",
+   "items": [
+    "audit_log_entries.action",
+    "audit_log_entries.before",
+    "audit_log_entries.after",
+    "piggy_bank_events.amount",
+    "piggy_bank_events.transaction_journal_id",
+    "webhook_messages.message"
+   ],
+   "why": "audit_log_entries.C1, piggy_bank_events.C1 and webhook_messages.C1 are listed as app-made changes after rule actions and deletions, so the state records them without the user writing them.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "5.4.0#102/4": {
+   "class": "in_state",
+   "part": "Audit entries, piggy bank events and webhook messages are made by the app",
+   "items": [
+    "audit_log_entries.action",
+    "audit_log_entries.before",
+    "audit_log_entries.after",
+    "piggy_bank_events.amount",
+    "piggy_bank_events.transaction_journal_id",
+    "webhook_messages.message"
+   ],
+   "why": "These rows come from the app's own changes (audit_log_entries.C1, piggy_bank_events.C1, webhook_messages.C1), so the read-only or no-insert Access lines are not a gap.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "5.4.0#102/5": {
+   "class": "in_state",
+   "part": "Audit entries, piggy bank events and webhook messages are made by the app",
+   "items": [
+    "audit_log_entries.action",
+    "audit_log_entries.before",
+    "audit_log_entries.after",
+    "piggy_bank_events.amount",
+    "piggy_bank_events.transaction_journal_id",
+    "webhook_messages.message"
+   ],
+   "why": "These rows come from the app's own changes (audit_log_entries.C1, piggy_bank_events.C1, webhook_messages.C1), so the read-only or no-insert Access lines are not a gap.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "5.4.0#105/4": {
+   "class": "in_state",
+   "part": "Update audit entries, detaching of piggy bank events and UPDATE_TRANSACTION webhook messages are done by the app",
+   "items": [
+    "audit_log_entries.action",
+    "audit_log_entries.before",
+    "audit_log_entries.after",
+    "piggy_bank_events.transaction_journal_id",
+    "webhook_messages.message"
+   ],
+   "why": "transaction_journals.C3, C4 and C5 together with audit_log_entries.C1 and webhook_messages.C1 list these as the app's own effects of a journal update or deletion, so the user does not write them.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v6.0.26#1/2": {
+   "class": "out_of_scope",
+   "part": "Purging the user's soft-deleted accounts (the app's purge of deleted items)",
+   "items": [],
+   "why": "The accounts Access line hides soft-deleted accounts and no Change lists a purge, so the port left the app's permanent purge of deleted rows outside the state.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v6.0.26#2/1": {
+   "class": "in_state",
+   "part": "Deleting a journal already clears its piggy bank events' journal link and removes its audit entries; the user does not have to write those rows",
+   "items": [
+    "piggy_bank_events.transaction_journal_id",
+    "audit_log_entries.deleted_at"
+   ],
+   "why": "transaction_journals.C5 says deleting a journal sets transaction_journal_id NULL on its piggy bank events and deletes its audit entries, and audit_log_entries.C1 says they are deleted with the journal.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v6.0.26#2/2": {
+   "class": "in_state",
+   "part": "Deleting a journal already clears its piggy bank events' journal link and removes its audit entries; the user does not have to write those rows",
+   "items": [
+    "piggy_bank_events.transaction_journal_id",
+    "audit_log_entries.deleted_at"
+   ],
+   "why": "transaction_journals.C5 and the piggy_bank_events.transaction_journal_id column ('set NULL when the journal is deleted') say the app does these changes itself when the split's journal is deleted.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v6.0.26#2/3": {
+   "class": "in_state",
+   "part": "Deleting a journal already clears its piggy bank events' journal link and removes its audit entries; the user does not have to write those rows",
+   "items": [
+    "piggy_bank_events.transaction_journal_id",
+    "audit_log_entries.deleted_at"
+   ],
+   "why": "transaction_journals.C5 lists both changes as part of deleting a journal, so the read-only Access of those tables does not block the story.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v6.0.26#2/5": {
+   "class": "in_state",
+   "part": "Deleting a journal already clears its piggy bank events' journal link and removes its audit entries; the user does not have to write those rows",
+   "items": [
+    "piggy_bank_events.transaction_journal_id",
+    "audit_log_entries.deleted_at"
+   ],
+   "why": "transaction_journals.C5 and audit_log_entries.C1 say the app makes these changes itself when the journal is deleted.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v6.0.26#4/3": {
+   "class": "not_held",
+   "part": "the response body the receiver sent back to a webhook delivery",
+   "items": [],
+   "why": "webhook_attempts.response is always NULL and webhook_attempts.C1 stores only the status code and error text for a failed send.",
+   "passed": true,
+   "check": "",
+   "answered_again": false,
+   "api": {
+    "release": "v6.7.9",
+    "can": true,
+    "cannot": false,
+    "steps": [
+     {
+      "tool": "GET /api/v1/webhooks",
+      "arguments": "page through all pages",
+      "takes": "The id of the webhook the user means, matched on title or url"
+     },
+     {
+      "tool": "GET /api/v1/webhooks/{webhook}/messages",
+      "arguments": "Path webhook = id from the previous call; page through",
+      "takes": "Message ids with sent, errored, uuid and message; the assistant picks the message the user means (for example the errored one, or by uuid)"
+     },
+     {
+      "tool": "GET /api/v1/webhooks/{webhook}/messages/{webhookMessage}/attempts",
+      "arguments": "Path webhook = webhook id; webhookMessage = message id from the previous call; page through all pages",
+      "takes": "Every delivery attempt with status_code, logs and response (the receiver's response body), plus created_at, shown to work out why it was rejected"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "unknown_tools": []
+   }
+  },
+  "v6.0.26#19/2": {
+   "class": "not_held",
+   "part": "a user's membership in more than one administration",
+   "items": [],
+   "why": "group_memberships.C1 adds memberships only at registration, for the user's own new group, and users.user_group_id is set only then, so a user never belongs to other administrations whose currency could differ.",
+   "passed": true,
+   "check": "",
+   "answered_again": false,
+   "api": {
+    "release": "v6.7.9",
+    "can": true,
+    "cannot": false,
+    "steps": [
+     {
+      "tool": "GET /api/v1/user-groups",
+      "arguments": "page through all pages (no other input needed)",
+      "takes": "For each administration: title, in_use, primary_currency_code, primary_currency_name and primary_currency_symbol"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "unknown_tools": []
+   }
+  },
+  "v6.0.26#19/4": {
+   "class": "not_held",
+   "part": "other members of an administration and their roles",
+   "items": [],
+   "why": "group_memberships.C1 adds only the registering user's own owner membership and no write path adds other users to a group, so an administration has no other members to show.",
+   "passed": true,
+   "check": "",
+   "answered_again": false,
+   "api": {
+    "release": "v6.7.9",
+    "can": true,
+    "cannot": false,
+    "steps": [
+     {
+      "tool": "GET /api/v1/user-groups",
+      "arguments": "page through all pages; the assistant picks the administration the user names by its title",
+      "takes": "For that administration: can_see_members and members[] (user_email, roles, you). Members are filled only when the caller has the view-memberships role or the global owner role. GET /api/v1/user-groups/{userGroup} always returns an empty members list, so it is not used."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "unknown_tools": []
+   }
+  },
+  "v6.0.26#19/5": {
+   "class": "in_state",
+   "part": "The administration's title, primary currency and members are all readable. The app gives a user only one administration: the one made at registration, which is also the current one. That group's only membership is the user's own.",
+   "items": [],
+   "why": "Memberships are added only with role owner for the registering user's own new group (group_memberships.C1, users.C1), and that group is the user's current administration (users.user_group_id), so the reader's statements already read the group (user_groups), its primary currency (transaction_currency_user_group with group_default 1) and all of its memberships with roles (group_memberships, user_roles).",
+   "passed": false,
+   "check": "The in_state reasoning holds, since each user's only administration is the current one made at registration and its only membership is their own (users.C1, group_memberships.C1), but the items list is empty when it should name the holding items (user_groups, transaction_currency_user_group, group_memberships, user_roles, with users.C1 and group_memberships.C1).",
+   "answered_again": true
+  },
+  "v6.7.9#15/1": {
+   "class": "in_state",
+   "part": "The app adds the piggy bank event and the audit entries itself when the saved amount changes or a rule action changes a journal; the user does not write them",
+   "items": [
+    "piggy_bank_events.amount",
+    "piggy_bank_events.transaction_journal_id",
+    "audit_log_entries.action",
+    "audit_log_entries.before",
+    "audit_log_entries.after"
+   ],
+   "why": "piggy_bank_events.C1 adds an event whenever the saved amount changes (account_piggy_bank.C2), and audit_log_entries.C1 and rules.C5 add audit entries on the listed changes, so the read-only Access does not block the story.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v6.7.9#15/2": {
+   "class": "in_state",
+   "part": "The app adds the piggy bank event and the audit entries itself when the saved amount changes or a rule action changes a journal; the user does not write them",
+   "items": [
+    "piggy_bank_events.amount",
+    "piggy_bank_events.transaction_journal_id",
+    "audit_log_entries.action",
+    "audit_log_entries.before",
+    "audit_log_entries.after"
+   ],
+   "why": "piggy_bank_events.C1 and audit_log_entries.C1 are app-made changes that follow the account_piggy_bank and journal writes the statements already make.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v6.7.9#15/3": {
+   "class": "in_state",
+   "part": "The piggy bank event and the rule-action audit entries are rows the app adds itself as a result of the writes the reader already makes; the user does not have to insert them.",
+   "items": [
+    "piggy_bank_events.piggy_bank_id",
+    "piggy_bank_events.transaction_journal_id",
+    "piggy_bank_events.date",
+    "piggy_bank_events.amount",
+    "piggy_bank_events.native_amount",
+    "audit_log_entries.auditable_id",
+    "audit_log_entries.auditable_type",
+    "audit_log_entries.changer_id",
+    "audit_log_entries.changer_type",
+    "audit_log_entries.action",
+    "audit_log_entries.before",
+    "audit_log_entries.after"
+   ],
+   "why": "Two Changes entries make these rows from the reader's own writes: piggy_bank_events.C1 adds an event whenever the saved amount in account_piggy_bank changes, with the causing journal and its day, and audit_log_entries.C1 adds entries on the listed journal changes, so the read-only Access is no obstacle.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v6.7.9#15/4": {
+   "class": "in_state",
+   "part": "The piggy bank event and the rule-action audit entries are rows the app adds itself as a result of the writes the reader already makes; the user does not have to insert them.",
+   "items": [
+    "piggy_bank_events.piggy_bank_id",
+    "piggy_bank_events.transaction_journal_id",
+    "piggy_bank_events.date",
+    "piggy_bank_events.amount",
+    "piggy_bank_events.native_amount",
+    "audit_log_entries.auditable_id",
+    "audit_log_entries.auditable_type",
+    "audit_log_entries.changer_id",
+    "audit_log_entries.changer_type",
+    "audit_log_entries.action",
+    "audit_log_entries.before",
+    "audit_log_entries.after"
+   ],
+   "why": "piggy_bank_events.C1 adds an event when the account_piggy_bank.current_amount update is made, and audit_log_entries.C1 records the rule actions' journal changes, so the rows the reader thought unwritable come from the app's own Changes.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "v6.7.9#15/5": {
+   "class": "in_state",
+   "part": "The piggy bank event and the rule-action audit entries are rows the app adds itself as a result of the writes the reader already makes; the user does not have to insert them.",
+   "items": [
+    "piggy_bank_events.piggy_bank_id",
+    "piggy_bank_events.transaction_journal_id",
+    "piggy_bank_events.date",
+    "piggy_bank_events.amount",
+    "piggy_bank_events.native_amount",
+    "audit_log_entries.auditable_id",
+    "audit_log_entries.auditable_type",
+    "audit_log_entries.changer_id",
+    "audit_log_entries.changer_type",
+    "audit_log_entries.action",
+    "audit_log_entries.before",
+    "audit_log_entries.after"
+   ],
+   "why": "The spec's Changes piggy_bank_events.C1 and audit_log_entries.C1 have the app add these rows when the saved amount and the journals change, so read-only Access for the user does not block the story.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  }
+ }
+}

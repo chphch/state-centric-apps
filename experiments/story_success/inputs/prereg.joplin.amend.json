@@ -1,0 +1,53 @@
+{
+ "app": "joplin",
+ "amendments": [
+  {
+   "file": "story_success/scripts/causes.py",
+   "group": "grading_and_aggregation_code",
+   "sha256": "ed50df653615d6780c73c26547133863f29b9e82fe14d4439aafcf8da98de578",
+   "date": "2026-11-30",
+   "reason": "cause rows are reused only for the same prompt (prompt_sha256), not by (cid, seed) alone",
+   "results_line": "원인 호출의 row 는 같은 프롬프트에만 다시 쓴다"
+  },
+  {
+   "file": "story_success/scripts/story_aggregate.py",
+   "group": "grading_and_aggregation_code",
+   "sha256": "6323b09b8b8af3bf0fa4c9df7c529ee6acb7eb14c582042f33920c80016afc47",
+   "date": "2026-12-01",
+   "reason": "An app with fewer requests than the story limit has all of them evaluated; an added app reads its bounds from its own supported_sets file; figure_data draws the three added apps. The three registered apps aggregate as before.",
+   "results_line": "story_limit 보다 요청이 적은 앱은 모든 요청을 재고, 뒤에 더한 앱의 상한은 그 앱의 supported_sets 파일에서 읽는다"
+  },
+  {
+   "file": "story_success/scripts/figure_data.py",
+   "group": "grading_and_aggregation_code",
+   "sha256": "6c5ef186b938773573d5254665581e71ffbd174739afdf528b0548e8fd6bea33",
+   "date": "2026-12-01",
+   "reason": "An app with fewer requests than the story limit has all of them evaluated; an added app reads its bounds from its own supported_sets file; figure_data draws the three added apps. The three registered apps aggregate as before.",
+   "results_line": "story_limit 보다 요청이 적은 앱은 모든 요청을 재고, 뒤에 더한 앱의 상한은 그 앱의 supported_sets 파일에서 읽는다"
+  },
+  {
+   "file": "joplin/c1/checks.jsonl",
+   "group": "check_selects",
+   "sha256": "9bb9bd70099c9b001500275be4c6deea499ec0269258626a61236f8d61e0be2b",
+   "date": "2026-12-01",
+   "reason": "The check SELECTs (and the no-place rows of questions) of every Joplin request written again under the queued-work and stand-in rules and the one-person line, with hand decisions; see the results.md line.",
+   "results_line": "평가하는 요청의 확인 SELECT 와 질문의 정답 SQL 을 두 규칙으로 다시 썼다"
+  },
+  {
+   "file": "joplin/c2/checks.jsonl",
+   "group": "check_selects",
+   "sha256": "9bb9bd70099c9b001500275be4c6deea499ec0269258626a61236f8d61e0be2b",
+   "date": "2026-12-01",
+   "reason": "The check SELECTs (and the no-place rows of questions) of every Joplin request written again under the queued-work and stand-in rules and the one-person line, with hand decisions; see the results.md line.",
+   "results_line": "평가하는 요청의 확인 SELECT 와 질문의 정답 SQL 을 두 규칙으로 다시 썼다"
+  },
+  {
+   "file": "joplin/c3/checks.jsonl",
+   "group": "check_selects",
+   "sha256": "dcea2557f6f0ba45a3bc3652ef6c3d7442dbca8ef7ec3e6fcd5f65649fd51f6c",
+   "date": "2026-12-01",
+   "reason": "The check SELECTs (and the no-place rows of questions) of every Joplin request written again under the queued-work and stand-in rules and the one-person line, with hand decisions; see the results.md line.",
+   "results_line": "평가하는 요청의 확인 SELECT 와 질문의 정답 SQL 을 두 규칙으로 다시 썼다"
+  }
+ ]
+}

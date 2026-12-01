@@ -22,12 +22,14 @@ whose expected result includes something outside the app is handled, what the ou
   (cid, base = the classification's sha256, "use": the classification to use, reason). It writes
     standin/values.json          what the stand-in serves: for each request its calls (service, op, the fields a call
                                  must carry to get this value, the value)
-    <cond>/outside_expected.jsonl   for c1, c2 and c3 the same rows: {"cid", "receipts": [...], "absent": [...]} when
+    <cond>/outside_expected.jsonl   for each of c1, c2 and c3: {"cid", "receipts": [...], "absent": [...]} when
                                  the stand-in must have received calls, {"cid", "none": true, "kind", "reason"} when
                                  the request is graded on the app's state and the answer only, and {"cid", "kind":
                                  "lookup_shown", "reason", "answer": {type, options, value}} when the request only
                                  looks something up outside the app and shows it, so that it is graded on the answer
-                                 alone (scripts/story_grade.py)
+                                 alone (scripts/story_grade.py). The rows differ by condition only where a
+                                 condition's app keeps the person's data that a call reads as its own state
+                                 (KEPT, inputs/grading/kept_outside_data.json): that read asks no receipt there
     standin/left_out.jsonl       the requests a README rule leaves out, in requests/left_out.jsonl's form, for a
                                  hand review before they are added there
     standin/findings.jsonl       what no rule settles: a "needs_rule" kind, a request done only outside the app whose
@@ -89,6 +91,11 @@ NO_RECEIPTS = {"nothing_outside": "nothing has to happen outside the app",
                "initial_state": "the result the app computed earlier is in the initial state",
                "ml_service": "the app's own machine-learning service makes the result the app's state shows"}
 APPS_JSON = EXPERIMENTS / "story_support" / "inputs" / "apps.json"
+# per app and condition, the reads of the person's own data at a service that the condition's app keeps as its own
+# state (written by hand from its state spec, with where it keeps them): a receipt for such a read is not asked there
+KEPT = HERE / "inputs" / "grading" / "kept_outside_data.json"
+KEPT_REASON = ("the condition's app keeps the person's data these calls read as its own state, so it answers them "
+               "without calling the service (inputs/grading/kept_outside_data.json)")
 LOOKUP_SHOWN = "lookup_shown"  # story_grade.LOOKUP_SHOWN
 SHOWN_REASON = ("the request only looks something up outside the app and shows it: graded on the answer alone, "
                 "as an app that holds the data answers without calling out (README.md §정할 것 3)")
@@ -385,9 +392,10 @@ def check(a: App, workers: int) -> None:
 
 
 def lookups(a: App) -> list[tuple[dict[str, Any], dict[str, Any]]]:
-    """The settled requests that only show a lookup, with their classification."""
+    """The settled requests that only show a lookup in some condition (kept()), with their classification."""
     got, _ = settled(a)
-    return [(r, got[r["cid"]]) for r in a.requests if r["cid"] in got and shown_lookup(r, got[r["cid"]])]
+    return [(r, got[r["cid"]]) for r in a.requests if r["cid"] in got
+            and any(shown_lookup(r, got[r["cid"]], kept(a.app, cond)) for cond in CONDS)]
 
 
 def shown_prompt(a: App, r: dict[str, Any], c: dict[str, Any]) -> str:
@@ -519,11 +527,22 @@ def settled(a: App) -> tuple[dict[str, dict[str, Any]], list[str]]:
     return out, open_
 
 
-def is_receipt(call: dict[str, Any]) -> bool:
+def kept(app: str, cond: str) -> frozenset[tuple[str, str]]:
+    """The (service, op) reads of the person's own data that the condition's app keeps as its own state (KEPT)."""
+    if not KEPT.exists():
+        return frozenset()
+    by = (json.loads(KEPT.read_text(encoding="utf-8")).get(app) or {}).get(cond) or {}
+    return frozenset((service, op) for service, x in by.items() for op in x["ops"])
+
+
+def is_receipt(call: dict[str, Any], keeps: frozenset[tuple[str, str]] = frozenset()) -> bool:
     """A call the grader requires even when the request's in-app result is checked: it makes the service do or keep
-    something, or it reads the person's own data that only that service keeps (CATALOG's effect, personal)."""
+    something, or it reads the person's own data that only that service keeps (CATALOG's effect, personal), unless
+    the condition's app keeps that data as its own state (`keeps`, kept()): then the app answers it without the call."""
     spec = OX.CATALOG[call["service"]][call["op"]]
-    return bool(spec["effect"] or spec["personal"])
+    if spec["effect"]:
+        return True
+    return bool(spec["personal"]) and (call["service"], call["op"]) not in keeps
 
 
 def fields_of(call: dict[str, Any]) -> dict[str, Any]:
@@ -534,12 +553,13 @@ def fields_of(call: dict[str, Any]) -> dict[str, Any]:
             for k, v in (call.get("receives") or {}).items()}
 
 
-def shown_lookup(r: dict[str, Any], c: dict[str, Any]) -> bool:
+def shown_lookup(r: dict[str, Any], c: dict[str, Any], keeps: frozenset[tuple[str, str]] = frozenset()) -> bool:
     """A request done only outside the app whose calls all only read what any service may give (none makes it do or
-    keep something, none reads the person's own data that only that service keeps): it only shows a lookup."""
+    keep something, none reads the person's own data that only that service keeps, or the condition's app keeps it:
+    `keeps`): it only shows a lookup."""
     calls = c.get("calls") or []
     return (r["cell"]["action"] == "external" and c["kind"] == "standin" and bool(calls)
-            and not any(is_receipt(x) for x in calls))
+            and not any(is_receipt(x, keeps) for x in calls))
 
 
 def shown_problems(shown: Any, c: dict[str, Any]) -> list[str]:
@@ -563,9 +583,10 @@ def shown_row(r: dict[str, Any], c: dict[str, Any], shown: list[str]) -> dict[st
             **({"absent": absent} if absent else {})}
 
 
-def expected_row(r: dict[str, Any], c: dict[str, Any]) -> dict[str, Any] | None:
-    """The grader's row for a request (None: no row, so it stays pending until a decision). A request that only shows
-    a lookup has its row from shown_row."""
+def expected_row(r: dict[str, Any], c: dict[str, Any],
+                 keeps: frozenset[tuple[str, str]] = frozenset()) -> dict[str, Any] | None:
+    """The grader's row for a request in a condition whose app keeps the reads `keeps` as its own state (None: no
+    row, so it stays pending until a decision). A request that only shows a lookup has its row from shown_row."""
     kind, external = c["kind"], r["cell"]["action"] == "external"
     if kind in ("left_out", "needs_rule"):
         return None
@@ -575,11 +596,12 @@ def expected_row(r: dict[str, Any], c: dict[str, Any]) -> dict[str, Any] | None:
         return {"cid": r["cid"], "none": True, "kind": kind, "reason": NO_RECEIPTS[kind]}
     calls = c.get("calls") or []
     receipts = [{"service": x["service"], "op": x["op"], **fields_of(x), **({"times": x["times"]} if x.get("times") else {})}
-                for x in calls if (external and not shown_lookup(r, c)) or is_receipt(x)]
+                for x in calls if (external and not shown_lookup(r, c, keeps)) or is_receipt(x, keeps)]
     absent = [{"service": x["service"], "op": x["op"], **fields_of(x)} for x in c.get("must_not") or []]
     if not receipts:
-        return {"cid": r["cid"], "none": True, "kind": kind,
-                "reason": "its outside calls only read what the in-app result shows (README.md, the X story line)",
+        reason = KEPT_REASON if any(is_receipt(x) for x in calls) else \
+            "its outside calls only read what the in-app result shows (README.md, the X story line)"
+        return {"cid": r["cid"], "none": True, "kind": kind, "reason": reason,
                 **({"absent": absent} if absent else {})}
     return {"cid": r["cid"], "kind": kind, "receipts": receipts, **({"absent": absent} if absent else {}),
             **({"shown_only": True} if external and not any(OX.CATALOG[x["service"]][x["op"]]["effect"] for x in calls)
@@ -601,7 +623,7 @@ def write(a: App) -> int:
         values[cid] = {"kind": c["kind"], "calls": [{"service": x["service"], "op": x["op"], "match": fields_of(x),
                                                      "returns": x["returns"], "made_up": x.get("made_up", "")}
                                                     for x in c.get("calls") or []]}
-        row = shown_row(r, c, shown_by[cid]) if cid in shown_by else expected_row(r, c)
+        row = shown_row(r, c, shown_by[cid]) if cid in shown_by and shown_lookup(r, c) else expected_row(r, c)
         if c["kind"] == "left_out":
             left.append({"cid": cid, "request_sha256": request_key(r), "rule": RULES[c["rule"]],
                          "reason": c["reason"] + " (README.md §사실의 표·요청·기대 결과; scripts/outside.py)"})
@@ -616,10 +638,18 @@ def write(a: App) -> int:
     a.dir.mkdir(parents=True, exist_ok=True)
     (a.dir / "values.json").write_text(json.dumps({"app": a.app, "requests": values}, ensure_ascii=False, indent=1)
                                        + "\n", encoding="utf-8")
-    text = "".join(json.dumps(x, ensure_ascii=False) + "\n" for x in rows)
-    for cond in CONDS:
+    for cond in CONDS:  # a condition's rows differ only where its app keeps a read's data itself (kept)
+        keeps = kept(a.app, cond)
+        own = []
+        for cid, c in sorted(got.items()):
+            r = by_cid[cid]
+            row = shown_row(r, c, shown_by[cid]) if cid in shown_by and shown_lookup(r, c, keeps) else \
+                expected_row(r, c, keeps)
+            if row is not None:
+                own.append(row)
         (a.out / cond).mkdir(parents=True, exist_ok=True)
-        (a.out / cond / "outside_expected.jsonl").write_text(text, encoding="utf-8")
+        (a.out / cond / "outside_expected.jsonl").write_text(
+            "".join(json.dumps(x, ensure_ascii=False) + "\n" for x in own), encoding="utf-8")
     (a.dir / "left_out.jsonl").write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in left))
     (a.dir / "findings.jsonl").write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in findings))
     kinds: dict[str, int] = {}

@@ -5,10 +5,14 @@ casablanca, where the conditions' PostgreSQL servers are. Needs psycopg 3 (casab
 
     python3 -I scripts/initial_state.py prepare --app wger --cond c3     the database the facts go into
     python3 -I scripts/initial_state.py insert  --app wger --cond c3 [--workers 6] [--rerun]
+    python3 -I scripts/initial_state.py finish  --app joplin --cond c3   the condition's finish step on the kept database
+                                                                          (pgapp.Spec.finish), checked again
     python3 -I scripts/initial_state.py freeze  --app wger --cond c3     the start database, its dump and hashes
     python3 -I scripts/initial_state.py restore --app wger --cond c3     the start database again from its dump
     python3 -I scripts/initial_state.py pool-template --app wger          condition 1's: condition 2's start rows in
                                                                           the API pool's own PostgreSQL
+    python3 -I scripts/initial_state.py pool-media --app wger             condition 1's media files (wger: the
+                                                                          exercise images its start rows name)
 
 What is the reference's. The prompts are insert.py's WRITE, CHECK and its code-line wrapper, read from that file's
 text (not imported: it loads hypothesis 3's SQLite layer) with the edits EDITS lists, each of which must match once:
@@ -276,6 +280,10 @@ class Loading:
     def moment(self, row: dict) -> dt.datetime:
         return pgapp.local_moment(row["when"], self.zone)
 
+    def moment_of(self, fact_id: str) -> dt.datetime:
+        """The moment of the facts table's row `fact_id`."""
+        return self.moment(next(r for r in self.table["rows"] if r["id"] == fact_id))
+
     def runs_moment(self) -> dt.datetime:
         return pgapp.local_moment(f"{self.table['today']} {self.table['time']}", self.zone)
 
@@ -381,6 +389,9 @@ class Loading:
                             i.execute("ROLLBACK")
                             failed.append({"id": row["id"], "error": "the code left a transaction open "
                                                                      "(no COMMIT): it was rolled back"})
+                if c.spec.finish:  # a step the condition needs after the code has run (pgapp.Spec.finish)
+                    person.close()
+                    c.spec.finish(c, db, self.moment_of)
                 w.set(self.runs_moment())
             finally:
                 person.close()
@@ -506,6 +517,39 @@ class Loading:
             last["problems"] = problems + broken
             write_jsonl(self.folder / "tries.jsonl", tries)
 
+    def finish(self, workers: int) -> None:
+        """The condition's finish step (pgapp.Spec.finish) on the kept database, for an insertion made before the step
+        existed: the database as it was is kept beside it (<loaded>_before_<step>), the step runs, and the facts are
+        checked again against the result by the check calls (the same rows the insert checked, a new line of
+        check.jsonl for the kept try), so what the start holds and what the check says of it agree."""
+        c = self.c
+        if not c.spec.finish:
+            raise SystemExit(f"{c.name} {c.cond} has no finish step")
+        if not c.exists(self.loaded):
+            raise SystemExit(f"{self.loaded} is not there: run insert first")
+        chosen = json.loads((self.folder / "chosen.json").read_text(encoding="utf-8"))
+        before = f"{self.loaded}_before_{c.spec.finish.__name__.split('_')[-1]}"
+        if c.exists(before):
+            raise SystemExit(f"{before} is there: the step ran on {self.loaded} already")
+        c.copy(self.loaded, before, c.users_in(self.loaded))
+        res = c.spec.finish(c, self.loaded, self.moment_of)
+        with pgapp.Writes(c, self.loaded) as w:
+            w.set(self.runs_moment())
+        run = [r for r in read_jsonl(self.folder / "run.jsonl") if r["try"] == chosen["try"]][-1]
+        run = {**run, "db": self.loaded}
+        verdicts, metas, state = self.check(run, workers)
+        broken = self.integrity(self.loaded)
+        (self.folder / f"state.try{chosen['try']}.finish.txt").write_text(state, encoding="utf-8")
+        with (self.folder / "check.jsonl").open("a", encoding="utf-8") as f:
+            f.write(json.dumps({"try": chosen["try"], "after": c.spec.finish.__name__, "rows": verdicts, "metas": metas,
+                                "integrity": broken}, ensure_ascii=False) + "\n")
+        (self.folder / "finish.json").write_text(json.dumps({"step": c.spec.finish.__name__, "kept_before": before,
+                                                             "did": res, "integrity": broken, "commit": commit()},
+                                                            indent=1) + "\n", encoding="utf-8")
+        bad = [v for v in verdicts if v["verdict"] != "ok"]
+        print(f"{c.spec.finish.__name__}: {res}; {len(verdicts)} rows checked, {len(bad)} not ok "
+              f"({', '.join(v['id'] for v in bad)}), {len(broken)} integrity problems {broken}", flush=True)
+
     def rerun(self, workers: int) -> dict:
         """The kept code run again into a load0 that prepare made again (a change to where the facts go that the code
         does not name, such as pgapp.Spec.person_account), checked as insert checks it and kept as a new try: no call
@@ -560,7 +604,13 @@ class Loading:
                     conn.execute(f"SET LOCAL ROLE {pgapp.pg.ident(c.owner)}")
                     for s in c.spec.settle:
                         settled += conn.execute(s).rowcount
+        if c.spec.first_start:  # the app run once over the frozen rows (Spec.first_start)
+            c.spec.first_start(c, self.start, moment)
         drained = pgapp.drain(c, self.start, moment)
+        for _ in range(c.spec.drain_rounds - 1):  # an app whose facts left more queue rows than one drain finishes
+            if not (more := pgapp.drain(c, self.start, moment)):
+                break
+            drained += more
         hashes = capture.table_hashes(c.cluster, self.start, c.base)
         self.start_dir.mkdir(parents=True, exist_ok=True)
         (self.start_dir / "tables.json").write_text(json.dumps(hashes, indent=1) + "\n")
@@ -662,13 +712,66 @@ def restore(app: str, cond: str) -> None:
     print(f"{loading.start} restored from {dump}: {len(hashes)} tables as freeze left them")
 
 
-POOL_RELEASE = {"wger": "2.0", "immich": "1.105.1", "listenbrainz": "v-2022-03-16.0"}  # ../harness/pools.py
-OPERATIONS = {"wger": "experiments/story_support/inputs/wger/releases/2.0/api/operations.jsonl",
+POOL_RELEASE = {"tasksorg": "8.7.1", "wger": "2.0", "immich": "1.105.1", "listenbrainz": "v-2022-03-16.0",
+                "joplin": "v1.4.10", "zotero": "3.0.8"}  # ../harness/pools.py
+OPERATIONS = {"tasksorg": "experiments/story_success/inputs/tasksorg/api_operations.8.7.1.jsonl",  # the five bridge functions
+              "wger": "experiments/story_support/inputs/wger/releases/2.0/api/operations.jsonl",
+              # the description's rows with the terminal app's command-line rows made into functions (joplin_functions.py)
+              "joplin": "experiments/story_success/inputs/joplin/api_operations.v1.4.10.jsonl",
+              # the description's rows with the Zotero-object row made into the function that runs JavaScript (zotero_functions.py)
+              "zotero": "experiments/story_success/inputs/zotero/api_operations.3.0.8.jsonl",
               "immich": "experiments/story_support/inputs/immich/releases/v1.105.1/api/operations.jsonl",
               "listenbrainz": "experiments/story_support/inputs/listenbrainz/releases/v-2022-03-16.0/api/operations.jsonl"}
 # the name the run prompts give the person (the driver's manifest: the same in every condition of an app): the name
 # the facts table gives its person
-PERSON = {"wger": "Jordan Reyes", "listenbrainz": "Mira Kowalczyk", "immich": "Dana Whitfield"}  # F066, F001, F001
+PERSON = {"tasksorg": "Alex Morgan",  # the facts table names none (its Jordan is the partner): an agent default
+          "wger": "Jordan Reyes", "listenbrainz": "Mira Kowalczyk", "immich": "Dana Whitfield",  # F066, F001, F001
+          "zotero": "Alex Moreno",  # the facts table names no one for the person: a name it does not use (agent default)
+          # the facts table gives the login maya.okafor (F027) and the family name Okafor (F047, F174) and names no one
+          # else as the person (agent default 2026-11-30, 사용자 확인 전)
+          "joplin": "Maya Okafor"}
+
+
+# ListenBrainz v-2022-03-16.0 finds a recording's names only through mbid_mapping JOIN mbid_mapping_metadata USING
+# (recording_mbid) (listenbrainz/db/msid_mbid_mapping.py load_recordings_from_mapping, which the pins, the feed and
+# the feedback with metadata call). Condition 2's start holds mapping rows only for the listens the facts map
+# themselves (F094, F108, F124, F125), so a pinned, rated or listed recording had no names and the feed's pin events
+# raised a TypeError (results.md §조건 1 이 받은 HTTP 500). The service's mapping job maps every MessyBrainz recording
+# it can match by name to a MusicBrainz recording; lb_fill_mapping makes those rows in condition 1's start:
+#   - each MessyBrainz recording (public.recording + recording_json) not mapped yet whose title and artist equal a
+#     catalogue row's recording_name and artist_credit_name (case-insensitive) maps to that row, exact_match;
+#   - each catalogue row that still has no mapping row gets one from the MessyBrainz id the service would hold for
+#     that recording from other users' listens: uuid5(LB_MSID_NS, recording_mbid), a fixed function of the row, with
+#     no MessyBrainz row of its own (the lookup goes by mbid), exact_match.
+# last_updated is the catalogue row's. Rows the facts give (mapped or no_match) are left as they are.
+LB_MSID_NS = __import__("uuid").UUID("6f1c2b9e-4d7a-5e3b-9a10-2c8d4e6f7a81")
+
+
+def lb_fill_mapping(cluster: Any, db: str) -> dict[str, int]:
+    import uuid  # noqa: PLC0415
+    with cluster.connect(db) as conn:
+        matched = conn.execute(
+            "INSERT INTO public.mbid_mapping (recording_msid, recording_mbid, match_type, last_updated) "
+            "SELECT r.gid, mm.recording_mbid, 'exact_match', mm.last_updated FROM public.recording r "
+            "JOIN public.recording_json rj ON rj.id = r.data JOIN public.mbid_mapping_metadata mm "
+            "ON lower(rj.data->>'title') = lower(mm.recording_name) "
+            "AND lower(rj.data->>'artist') = lower(mm.artist_credit_name) "
+            "WHERE NOT EXISTS (SELECT 1 FROM public.mbid_mapping m WHERE m.recording_msid = r.gid)").rowcount
+        rest = [r[0] for r in conn.execute(
+            "SELECT mm.recording_mbid::text, mm.last_updated FROM public.mbid_mapping_metadata mm WHERE NOT EXISTS "
+            "(SELECT 1 FROM public.mbid_mapping m WHERE m.recording_mbid = mm.recording_mbid) ORDER BY 1").fetchall()]
+        for mbid in rest:
+            conn.execute("INSERT INTO public.mbid_mapping (recording_msid, recording_mbid, match_type, last_updated) "
+                         "SELECT %s::uuid, recording_mbid, 'exact_match', last_updated FROM "
+                         "public.mbid_mapping_metadata WHERE recording_mbid = %s::uuid",
+                         [str(uuid.uuid5(LB_MSID_NS, mbid)), mbid])
+        left = conn.execute(
+            "SELECT count(*) FROM public.mbid_mapping_metadata mm WHERE NOT EXISTS "
+            "(SELECT 1 FROM public.mbid_mapping m WHERE m.recording_mbid = mm.recording_mbid)").fetchone()[0]
+        total = conn.execute("SELECT count(*) FROM public.mbid_mapping").fetchone()[0]
+    if left:
+        raise SystemExit(f"lb_fill_mapping: {left} catalogue rows still have no mapping row")
+    return {"by_name": matched, "made_msid": len(rest), "mbid_mapping_rows": total}
 
 
 def pool_template(app: str) -> dict:
@@ -680,6 +783,8 @@ def pool_template(app: str) -> dict:
     starts from, without the port's views, triggers and tables."""
     import pools  # noqa: PLC0415 - ../harness
     import runtime_tester as RT  # noqa: PLC0415
+    if app not in PERSON or not PERSON[app]:
+        raise SystemExit(f"initial_state.py: the person's name for {app} is not set (PERSON: the facts table's)")
     two = Loading(app, "c2")
     c = two.c
     if not c.exists(two.start):
@@ -704,16 +809,25 @@ def pool_template(app: str) -> dict:
     shared = [(n, k) for n, k in tables if n in in_two]
     diffs = RT.compare_rows(RT.snapshot(c.cluster, two.start, c.base, shared), RT.snapshot(pc, t1, c.base, shared))
     only_two = sorted(in_two - {n for n, _ in tables})
+    mapping = None
+    if app == "listenbrainz" and not diffs:  # after the comparison: the start differs from condition 2's only there
+        mapping = lb_fill_mapping(pc, t1)
+        rest = [(n, k) for n, k in shared if n != "mbid_mapping"]
+        again = RT.compare_rows(RT.snapshot(c.cluster, two.start, c.base, rest), RT.snapshot(pc, t1, c.base, rest))
+        if again:
+            raise SystemExit(f"condition 1's start differs from condition 2's beyond mbid_mapping: {again[:5]}")
     out = env.app_out(app) / "c1" / "start"  # the start state's files, which the pre-registration hashes
     out.mkdir(parents=True, exist_ok=True)
     with c.cluster.connect(two.start) as conn:
         port_rows = {t: conn.execute(f"SELECT count(*) FROM {pgapp.pg.base_rel(c.base, t)}").fetchone()[0]
                      for t in only_two}
     report = {"condition 2": two.start, "condition 1": t1, "pool": pool.KEY, "tables": len(shared),
-              "differences": len(diffs), "first": diffs[:20], "port_only_tables": port_rows}
+              "differences": len(diffs), "first": diffs[:20], "port_only_tables": port_rows,
+              **({"mbid_mapping_filled": mapping} if mapping else {})}
     (out / "same_rows.json").write_text(json.dumps(report, indent=1, default=str) + "\n", encoding="utf-8")
     record = {"app": app, "condition": "c1", "database": t1, "pool": pool.KEY, "made_from": two.start,
               "base": base, "copied": copied, "same_rows": {"tables": len(shared), "differences": len(diffs)},
+              **({"mbid_mapping_filled": mapping} if mapping else {}),
               "commit": commit()}
     (out / "start.json").write_text(json.dumps(record, indent=1) + "\n", encoding="utf-8")
     manifest = {"condition": "c1", "kind": "api", "release": POOL_RELEASE[app], "template": t1,
@@ -721,10 +835,50 @@ def pool_template(app: str) -> dict:
                 "now": two.runs_moment().isoformat(), "tables_sha256": hashlib.sha256(json.dumps(
                     capture_hashes(pc, t1, c.base), sort_keys=True).encode()).hexdigest()}
     write_manifest(env.app_out(app) / "c1", manifest, pgapp.app_columns(c.schema, c.rules))  # condition 2's spec
+    if hasattr(pool, "make_media"):  # the files the rows name, which the database copy does not bring
+        pool_media(app)
     print(f"{t1} in {pool.KEY}'s PostgreSQL: {sum(copied.values())} rows of {len(copied)} tables from {two.start}; "
           f"{len(diffs)} differences over {len(shared)} tables; port-only tables {port_rows}")
     if diffs:
         raise SystemExit(f"condition 1's start differs from condition 2's: {diffs[:5]}")
+    return record
+
+
+MEDIA_SIZE = re.compile(r"\bsize=(\d+)×(\d+) px")
+
+
+def pool_media(app: str) -> dict:
+    """Condition 1's media files (../README.md §초기 상태): the start rows name files the database copy does not bring
+    (wger's exercise images under MEDIA_ROOT, which the API's search and thumbnail calls read; without them those calls
+    answer 500). For each exercise image row, a picture of the size its fact gives (the file f<NNN> is the image of
+    fact F<NNN>), made in the pool's volume of the template (pools.WgerPool.make_media); no row changes. The files'
+    sha256s go to the manifest's media and their digest to its media_sha256 (the pre-registration hashes the
+    manifest), which the driver checks against the volume before a pool starts."""
+    import pools  # noqa: PLC0415 - ../harness
+    pool = pools.pool_for(app, POOL_RELEASE[app])
+    if not hasattr(pool, "make_media"):
+        raise SystemExit(f"initial_state.py: {app}'s pool keeps no media files apart from its database")
+    folder = env.app_out(app) / "c1" / "frozen"
+    manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
+    facts = json.loads((env.app_out(app) / "facts" / "table.json").read_text(encoding="utf-8"))
+    by_id = {r["id"]: r for r in facts["rows"]}
+    template = manifest["template"]
+    paths = pool.psql("SELECT image FROM exercises_exerciseimage ORDER BY id", db=template).split()
+    sizes = {}
+    for path in paths:
+        fact = by_id.get("F" + Path(path).stem[1:]) if re.fullmatch(r"f\d+", Path(path).stem) else None
+        m = MEDIA_SIZE.search(fact["values"]) if fact else None
+        if not m:
+            raise SystemExit(f"initial_state.py: no fact gives the size of {path}")
+        sizes[path] = (int(m.group(1)), int(m.group(2)))
+    files = pool.make_media(template, sizes)
+    record = {"volume": pool.media(template), "files": files}
+    manifest["media"] = files
+    manifest["media_sha256"] = pools.media_digest(files)
+    tmp = folder / "manifest.json.tmp"
+    tmp.write_text(json.dumps(manifest, indent=1) + "\n", encoding="utf-8")
+    tmp.replace(folder / "manifest.json")
+    print(f"{pool.media(template)}: {len(files)} files; media_sha256 {manifest['media_sha256']}")
     return record
 
 
@@ -825,7 +979,7 @@ def commit() -> str | None:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("step", choices=("prepare", "insert", "freeze", "restore", "pool-template"))
+    ap.add_argument("step", choices=("prepare", "insert", "finish", "freeze", "restore", "pool-template", "pool-media"))
     ap.add_argument("--app", required=True)
     ap.add_argument("--workers", type=int, default=6)
     ap.add_argument("--cond", default=None)
@@ -834,6 +988,9 @@ def main() -> None:
     a = ap.parse_args()
     if a.step == "pool-template":
         pool_template(a.app)
+        return
+    if a.step == "pool-media":
+        pool_media(a.app)
         return
     if not a.cond:
         raise SystemExit("--cond is needed")
@@ -844,6 +1001,8 @@ def main() -> None:
     loading.fixes = a.fixes
     if a.step == "prepare":
         loading.prepare()
+    elif a.step == "finish":
+        loading.finish(a.workers)
     elif a.step == "insert":
         last = loading.rerun(a.workers) if a.rerun else loading.insert(a.workers)
         print(json.dumps({"try": last["try"], "problems": len(last["problems"])}))

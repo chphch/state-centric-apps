@@ -141,8 +141,8 @@ def apply_report(*, title: str, n: int, before: str, after: str, draft: str, edi
 
 
 # ── step 2: each state rule and its examples ───────────────────────────────────────────────────────────────────────
-RULE_KIND_WORDS = {"read": "조회 권한", "write": "추가·수정·삭제 권한", "trigger": SP.KIND_WORDS["trigger"],
-                   "constraint": SP.KIND_WORDS["constraint"], "function": "코드로 구현하는 기능 · SQL 함수",
+RULE_KIND_WORDS = {"read": "접근 권한 규칙 · 읽기", "write": "접근 권한 규칙 · 쓰기", "trigger": SP.KIND_WORDS["trigger"],
+                   "constraint": SP.KIND_WORDS["constraint"], "function": SP.KIND_WORDS["function"],
                    "declaration": SP.KIND_WORDS["declaration"]}
 RULE_STATUS = {"passed": PASS, "failed": FAIL, "not run": "미실행 (표를 만들지 못했습니다)",
                "untranslated": "SQL 변환 실패"}
@@ -202,7 +202,8 @@ def targets(spec_text: str, statuses: dict[str, str]) -> list[tuple[str, str, st
             m = re.match(r"^\*\*(Owner|Delete)\*\*\s*`([^`]+)`", item.text)
             out.append((item.label, where, declaration_words(item.table or "", m[1], m[2]) if m else item.text))
         elif item.kind == "function" and " · sql" in item.text:
-            out.append((item.label, "코드로 구현하는 기능 · SQL 함수", re.sub(r"^- ", "", item.text)))
+            out.append((item.label, SP.KIND_WORDS["function"],
+                        re.sub(r"^- ", "", SP.korean_item("function", item.text))))  # as the spec page shows it
     known = {t[0] for t in out}
     out += [(rid, "앱 명세서에 없는 규칙", "") for rid in statuses if rid not in known]
     return out

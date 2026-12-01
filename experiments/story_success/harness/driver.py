@@ -100,7 +100,8 @@ deployed code holds it, unless absolute.
   hashes, capture.table_hashes as json.dumps(..., sort_keys=True); a start state that differs is refused); in a state
   one, "build_from" (a template the driver makes `start` from with state_runner.make_start when `start` does not
   exist; it then drops it when the phase is complete) and "files_sha256" ({"schema.md": ..., "rules.compiled.json":
-  ...}, checked). Every condition of an app must give the same person. The app's name and description the agents
+  ...}, checked); in an api one whose pool keeps media files (wger), "media" and "media_sha256" (the files the start
+  rows name and their digest, scripts/initial_state.py pool-media; a pool whose files differ is refused). Every condition of an app must give the same person. The app's name and description the agents
   read are ../../story_support/inputs/apps.json's "name" and "about", the same in every condition.
 """
 from __future__ import annotations
@@ -144,10 +145,17 @@ import pools  # noqa: E402
 import sandbox  # noqa: E402
 import state_runner  # noqa: E402
 
-CONDITIONS = ("c1", "c2", "c3")
-KIND = {"c1": "api", "c2": "state", "c3": "state"}
+CONDITIONS = ("c1", "c2", "c3", "c4")
+DEFAULT_CONDITIONS = ("c1", "c2", "c3")  # experiment 1's; condition 4 (the strawman) runs alone, on its own tag
+KIND = {"c1": "api", "c2": "state", "c3": "state", "c4": "state"}
 NEEDS = {"api": ("release", "template", "operations", "person"), "state": ("app_json", "three", "start", "person")}
 PROMPTS = {"api": EXP / "prompts" / "api.txt", "state": EXP / "prompts" / "state.txt"}
+# a condition whose agent reads another prompt than its kind's (README §조건 4: the rules are not kept by the server)
+CONDITION_PROMPTS = {"c4": EXP / "prompts" / "state_c4.txt"}
+
+
+def prompt_for(cond: str) -> Path:
+    return CONDITION_PROMPTS.get(cond) or PROMPTS[KIND[cond]]
 APPS_JSON = REPO / "experiments" / "story_support" / "inputs" / "apps.json"
 FACTS = REPO / "experiments" / "extended_app_success" / "scripts" / "facts.py"  # ZONE_TEXT, as requests.py reads it
 SEEDS = (100,)  # one run per request (../README.md §측정)
@@ -167,6 +175,7 @@ SERVE_SCR = str(Path(endpoints.SERVE_ROOT).parent)  # where stage_app.sh stages 
 SERVE_FILES = ("experiments/shared/eval/b200_serve_job.sh", "experiments/shared/eval/b200_serve_wait.sh",
                "experiments/shared/eval/serve_record.py")
 RECORD = "record.json"
+KV_TOKENS = 968302  # tokens of KV cache one serve job has (vLLM's log: GPU KV cache size, Gemma-4 31B on a B200)
 WARM_EVERY = 240  # seconds between warm calls to each Immich machine-learning service
 # one CLIP text encoding through the service's own /predict (the fields immich_encode_text posts), inside its container
 WARM_CODE = r"""
@@ -336,7 +345,9 @@ class Plan:
                 "requests": {app: {"path": str(p), "sha256": sha256_file(p)} for app, p in self.paths.items()},
                 "manifests": {f"{app}/{c}": m and {"path": m["_path"], "sha256": m["_sha256"]}
                               for (app, c), m in self.manifests.items()},
-                "prompts": {k: sha256_file(p) for k, p in PROMPTS.items()}}
+                "prompts": {**{k: sha256_file(p) for k, p in PROMPTS.items()},
+                            **{f"state_{c}": sha256_file(CONDITION_PROMPTS[c]) for c in self.conditions
+                               if c in CONDITION_PROMPTS}}}
 
 
 def continues(old: dict[str, Any], new: dict[str, Any]) -> bool:
@@ -350,15 +361,29 @@ def continues(old: dict[str, Any], new: dict[str, Any]) -> bool:
             and all(new["manifests"].get(k) == m for k, m in old["manifests"].items()))
 
 
+def start_limit(workers: int, per_gpu: int, stamps: list[str], old_at: dict[str, int]) -> int:
+    """How many runs this driver may have under way: its slots on the live endpoints, less the old drivers' runs
+    on each, up to per_gpu each (an endpoint over per_gpu takes no other endpoint's room)."""
+    return max(0, min(workers, per_gpu * len(stamps)) - sum(min(per_gpu, old_at.get(x, 0)) for x in stamps))
+
+
 def choose_endpoint(run_id: str, stamps: list[str], load: dict[str, int], cap: int, home: str | None = None,
-                    free: dict[str, int] | None = None) -> str | None:
-    """The endpoint a run starts on, among those with fewer than cap runs (None when none has): with `free` (each
-    endpoint's free call capacity), the one with the most, then the fewest runs; without, its request's earlier
-    endpoint (home) while that one has room, else the one with the fewest runs; ties by the run's id."""
+                    free: dict[str, int] | None = None, context_room: dict[str, int] | None = None,
+                    need: int = 0) -> str | None:
+    """The endpoint a run starts on, among those with fewer than cap runs (None when none has): with
+    `context_room` (each endpoint's context budget left), only those with at least `need` left, the one with the
+    most; with `free` (each endpoint's free call capacity), the one with the most, then the fewest runs; without,
+    its request's earlier endpoint (home) while that one has room, else the one with the fewest runs; ties by the
+    run's id."""
     room = [x for x in stamps if load.get(x, 0) < cap]
+    if context_room is not None:
+        room = [x for x in room if context_room.get(x, 0) >= need]
     if not room:
         return None
     h = int(hashlib.sha256(run_id.encode()).hexdigest(), 16)
+    if context_room is not None:
+        return min(room, key=lambda x: (-context_room.get(x, 0), -(free or {}).get(x, 0), load.get(x, 0),
+                                        (stamps.index(x) - h) % len(stamps)))
     if free is not None:
         return min(room, key=lambda x: (-free.get(x, 0), load.get(x, 0), (stamps.index(x) - h) % len(stamps)))
     if home in room:
@@ -416,8 +441,21 @@ def alive(pid: int) -> bool:
         return False
 
 
+def first_requests(units: list[Unit], k: int) -> list[Unit]:
+    """The units of each app's first k requests in this order (what settings.json's story_limit keeps)."""
+    keep = {}
+    for u in units:
+        cids = keep.setdefault(u.app, [])
+        if u.cid not in cids and len(cids) < k:
+            cids.append(u.cid)
+    return [u for u in units if u.cid in keep[u.app]]
+
+
 def plan_cmd(a: argparse.Namespace) -> int:
     p = Plan(a, need_manifests=False)
+    if getattr(a, "story_limit", 0):
+        p.units = first_requests(p.units, a.story_limit)
+        print(f"story_limit {a.story_limit}: each app's first {a.story_limit} requests in the order")
     units = p.units
     print(f"order seed {p.order_seed}; seeds {' '.join(map(str, p.seeds))}; conditions {' '.join(p.conditions)}")
     for app in p.apps:
@@ -622,6 +660,10 @@ class Condition:
             state_runner.make_start(app, self.m["build_from"], start, dt.datetime.fromisoformat(now))
             built.append({"app": self.app, "condition": self.cond, "db": start})
             self.log(f"{self.app}/{self.cond}: made the start database {start} from {self.m['build_from']}")
+        want = self.m.get("prompt_sha256")
+        if want and want != sha256_file(prompt_for(self.cond)):
+            raise SystemExit(f"{self.app}/{self.cond}: {prompt_for(self.cond)} hashes to "
+                             f"{sha256_file(prompt_for(self.cond))}, the manifest says {want}")
         state_runner.start_hashes(app, start, self.folder)  # before any run copies it
         return {"start": start, "tables_sha256": self.check_tables(start)}
 
@@ -653,6 +695,11 @@ class Condition:
                     "title": self.title, "what": self.what, "instances": instances}
             write_json(meta_path, meta)
             self.log(f"{self.app}/c1: a pool of {len(instances)} instances over copies of {template}")
+        if hasattr(pool, "media_sha256"):  # the files the start rows name (initial_state.py pool-media)
+            got, want = pool.media_sha256(template), self.m.get("media_sha256")
+            if got != want:
+                raise SystemExit(f"{self.app}/c1: the media files of {template} hash to {got}, the manifest says "
+                                 f"{want} (initial_state.py pool-media)")
         self.cap = len(meta["instances"])
         self.functions = api_functions.functions(api_functions.load(at(self.m["operations"])))
         write_json(self.folder / "functions.json", self.functions)
@@ -682,7 +729,7 @@ class Condition:
             return dict(out=self.folder, request=row, seed=seed, prompt_file=PROMPTS["api"], functions=self.functions,
                         state=state, max_steps=max_steps)
         return dict(app_json=at(self.m["app_json"]), three=Path(self.m["three"]), start=self.m["start"],
-                    request=row, seed=seed, prompt_file=PROMPTS["state"], out=self.folder, state=state,
+                    request=row, seed=seed, prompt_file=prompt_for(self.cond), out=self.folder, state=state,
                     max_steps=max_steps, zone_text=row["zone_text"], title=self.title, what=self.what)
 
 
@@ -895,10 +942,12 @@ class Driver:
         self.handover = False  # stop --handover: leave the serve jobs and pools to the next driver
         self.stop_wait = STOP_WAIT
         self.old_pid: int | None = None  # --successor: the driver this one takes over from, while it runs
+        self.old_pids: list[int] = []  # every driver of the tag still running when this one started (old_pid last)
         self.old_busy: dict[str, Unit] = {}  # its units under way (a run folder without a record)
         self.old_where: dict[str, str] = {}  # their endpoints as its runs picked them (an estimate)
         self.stop_ignore = 0.0  # --successor: the STOP file's time when it started (that file is the old driver's)
         self.where: dict[str, str] = {}  # this driver's runs under way: unit key -> endpoint stamp
+        self.ctx: dict[str, int] = {}  # their contexts (tokens) as their models last told
         self.home: dict[str, str] = {}  # run id (a request's conditions) -> the endpoint its first run went to
 
     def stop_wanted(self) -> str | None:
@@ -987,13 +1036,26 @@ class Driver:
             if "handover" not in (stop.read_text().split() if stop.exists() else []):
                 raise SystemExit(f"--successor: the driver of {a.tag} (pid {pid}) was not sent stop --handover")
             self.next_lock = open(self.folder / "driver.next.lock", "a+")
+            olds, name = [int(pid)], "driver.next.pid"
             try:
                 fcntl.flock(self.next_lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
             except BlockingIOError:
-                raise SystemExit(f"another successor of {a.tag} waits") from None
-            self.old_pid, self.stop_ignore = int(pid), stop.stat().st_mtime
-            (self.folder / "driver.next.pid").write_text(f"{os.getpid()}\n")
-            self.log(f"successor of driver {pid}: it keeps its runs to the end; this driver starts the rest")
+                # a successor still waits for its old driver: this one follows both, once the STOP file (written
+                # after that successor started) hands its runs over too
+                nxt = self.folder / "driver.next.pid"
+                if not nxt.exists() or stop.stat().st_mtime <= nxt.stat().st_mtime:
+                    raise SystemExit(f"another successor of {a.tag} waits and was not sent stop --handover") from None
+                self.next_lock.close()
+                self.next_lock = open(self.folder / "driver.next2.lock", "a+")
+                try:
+                    fcntl.flock(self.next_lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                except BlockingIOError:
+                    raise SystemExit(f"two successors of {a.tag} wait") from None
+                olds, name = olds + [int(nxt.read_text().strip())], "driver.next2.pid"
+            self.old_pids, self.old_pid, self.stop_ignore = olds, olds[-1], stop.stat().st_mtime
+            (self.folder / name).write_text(f"{os.getpid()}\n")
+            self.log(f"successor of driver(s) {', '.join(map(str, self.old_pids))}: they keep their runs to the "
+                     f"end; this driver starts the rest")
         if self.old_pid is None:
             (self.folder / "driver.pid").write_text(f"{os.getpid()}\n")
             (self.folder / "STOP").unlink(missing_ok=True)
@@ -1008,9 +1070,16 @@ class Driver:
         if a.requests or a.frozen or a.limit:
             self.log("a test (--requests, --frozen or --limit given): the pre-registration is not checked")
         else:
-            import story_prereg  # noqa: PLC0415 - scripts/: raises PreregError (a SystemExit) on any difference
-            story_prereg.check_before_measured_phase(env.out_root(), p.apps)
-            self.log("the pre-registration check passed (story_prereg.py)")
+            if "c4" in p.conditions:
+                if set(p.conditions) != {"c4"}:
+                    raise SystemExit("condition 4 runs alone, on its own tag (--conditions c4)")
+                import condition4_prereg  # noqa: PLC0415 - scripts/: condition 4's own registration
+                condition4_prereg.check_before_measured_phase(env.out_root(), p.apps)
+                self.log("the pre-registration check passed (condition4_prereg.py)")
+            else:
+                import story_prereg  # noqa: PLC0415 - scripts/: raises PreregError (a SystemExit) on any difference
+                story_prereg.check_before_measured_phase(env.out_root(), p.apps)
+                self.log("the pre-registration check passed (story_prereg.py)")
             import standin  # noqa: PLC0415 - beside this file: the outside-service stand-in
             if not standin.healthy(standin.address()):
                 raise SystemExit("the outside-service stand-in is not up: python3 -I harness/standin.py up")
@@ -1026,14 +1095,27 @@ class Driver:
             self.log(f"tag {a.tag}: all {len(p.units)} runs have their record; nothing to do")
             return 0
         problems = common.prompt_check.check(PROMPTS["state"], PROMPTS["api"])
+        for c in p.conditions:
+            if c in CONDITION_PROMPTS:
+                problems += [f"{c}: {x}" for x in common.prompt_check.check(CONDITION_PROMPTS[c], PROMPTS["api"])]
         if problems:
             raise SystemExit("the prompts: " + "; ".join(problems))
         suffix = ""
-        if self.old_pid is not None:  # the old driver's manager keeps the plain folder for its runs
-            plain = endpoints.STATE.parent / f"endpoints-{a.tag}" / "endpoints.json"
-            fresh = plain.exists() and time.time() - plain.stat().st_mtime < 300
-            suffix = "-b" if fresh else ""
-            if fresh:  # its endpoints, in its order, for where its runs are (their first pick: the run's id)
+        if self.old_pid is not None:  # the old drivers' managers keep their folders (plain, -b, -c) for their runs
+            fresh, used = None, []
+            for x in ("", "-b", "-c"):
+                f = endpoints.STATE.parent / f"endpoints-{a.tag}{x}" / "endpoints.json"
+                if f.exists() and time.time() - f.stat().st_mtime < 300:
+                    used.append(x)
+                    fresh = fresh or f
+            free = [x for x in ("", "-b", "-c") if x not in used]
+            if not free:
+                raise SystemExit(f"three endpoint managers of {a.tag} are live: no folder for a fourth")
+            suffix = free[0]
+            if fresh is not None and (fresh.parent / "slots").is_dir():  # share the old driver's call slots
+                self.slots_from = (fresh.parent / "slots").resolve()
+            if fresh is not None:  # its endpoints, in its order, for where its runs are (their first pick: the run's id)
+                plain = fresh
                 old = pooled_model.read_endpoints(plain)
                 for key, u in self.old_busy.items():
                     if old:
@@ -1101,7 +1183,16 @@ class Driver:
         b200(f"rm -f {root}/STOP")  # a STOP file an earlier stop of this tag left would end the new serves
         serves.manager_up()
         if a.call_cap:
-            (serves.state / "slots").mkdir(parents=True, exist_ok=True)  # the runs' call slots (pooled_model.py)
+            # the runs' call slots (pooled_model.py): one folder for every driver of the serve tag, so an old
+            # driver's runs and a successor's share one cap per endpoint; the state folder links to it
+            shared = getattr(self, "slots_from", None) or endpoints.STATE.parent / f"slots-{serves.serve_tag}"
+            shared.mkdir(parents=True, exist_ok=True)
+            serves.state.mkdir(parents=True, exist_ok=True)
+            link = serves.state / "slots"
+            if link.exists() and link.resolve() != shared.resolve():  # an earlier driver's own, no longer used
+                link.rename(link.with_name(f"slots.old.{int(time.time())}"))
+            if not link.exists():
+                link.symlink_to(shared, target_is_directory=True)
         todo = self.missing(p)
         try:
             live = serves.live()
@@ -1126,8 +1217,9 @@ class Driver:
                 inflight: dict[Any, tuple[int, Unit, float]] = {}
                 per = Counter()
                 waiting, stopping_since = list(todo), None
+                held: list[tuple[int, Unit]] = []  # past settings.json's story_limit: not started, kept for later
                 window = max(1, a.order_window)
-                while waiting or inflight:
+                while waiting or inflight or (held and k == a.passes):
                     stop = self.stop_wanted()
                     if stop == "now" or (stopping_since and time.time() - stopping_since > self.stop_wait):
                         self.end_now(executor, inflight)
@@ -1135,16 +1227,24 @@ class Driver:
                     if stop and stopping_since is None:
                         stopping_since = time.time()
                         log(f"stopping: no new run; {len(inflight)} under way")
+                    kept = self.story_limit(p, inflight)
+                    if held:  # a raised (or removed) limit makes them startable again, in their order
+                        back = [x for x in held if self.kept(x[1], kept)]
+                        if back:
+                            held[:] = [x for x in held if not self.kept(x[1], kept)]
+                            waiting[:] = sorted(waiting + back, key=lambda x: x[0])
                     healthy = serves.healthy()
                     self.follow_old()
                     old = Counter((x.app, x.cond) for x in self.old_busy.values())
                     if a.call_cap:
                         self.free_calls(healthy)  # each endpoint's calls now, the old driver's runs among them
-                    # with the old driver's runs counted where they are (loads), each endpoint's room gates its
-                    # starts; without a call cap they are only an estimate, so they count against all slots
-                    limit = 0 if stop else min(workers, per_gpu * len(healthy)) - (
-                        0 if a.call_cap else len(self.old_busy))
+                    # the old drivers' runs count where they are (loads) against each endpoint's --runs-per-gpu,
+                    # so the runs per GPU come down to it as theirs end; one endpoint's excess takes no other's room
                     stamps = [e.get("stamp") for e in healthy]
+                    old_at = Counter(self.old_stamps().values()) if self.old_busy else Counter()
+                    limit = 0 if stop else start_limit(workers, per_gpu, stamps, old_at)
+                    self._lane = self.big_lane(healthy)
+                    starts = [x for x in stamps if not self._lane or x != self._lane["stamp"]]  # no start on it
                     self.track(inflight, stamps, per_gpu)
                     at = 0
                     while at < min(len(waiting), window) and len(inflight) < limit:
@@ -1159,16 +1259,24 @@ class Driver:
                             if all(x.key in self.old_busy for _, x in waiting):
                                 break
                             continue
+                        if not self.kept(u, kept):  # past the app's story_limit: held, not started
+                            held.append(waiting.pop(at))
+                            continue
                         if per[(u.app, u.cond)] + old[(u.app, u.cond)] >= cond.cap:
                             at += 1  # this start waits for its condition; a later one of the window may start
                             continue
-                        stamp = choose_endpoint(u.run_id, stamps, self.loads(), per_gpu, self.home.get(u.run_id),
-                                                self.free_calls(healthy) if a.call_cap else None)
+                        stamp = choose_endpoint(u.run_id, starts, self.loads(), per_gpu, self.home.get(u.run_id),
+                                                self.free_calls(healthy) if a.call_cap else None,
+                                                self.start_room(u, healthy) if a.context_budget else None,
+                                                a.start_context)
                         if stamp is None:
                             break  # every endpoint has its runs
                         self.home[u.run_id] = self.where[u.key] = stamp
+                        self._units_by_key = getattr(self, "_units_by_key", {})
+                        self._units_by_key[u.key] = u
                         if a.call_cap:
                             self._sent[stamp] += 1  # its first call is coming
+                        self.ctx[u.key] = a.start_context  # until its model tells its own
                         self.write_assign(inflight, u, per_gpu)
                         d = run_dir(self.folder, u)
                         if d.exists():
@@ -1191,6 +1299,7 @@ class Driver:
                         i, u, started = inflight.pop(f)
                         per[(u.app, u.cond)] -= 1
                         self.where.pop(u.key, None)
+                        self.ctx.pop(u.key, None)
                         d = run_dir(self.folder, u)
                         try:
                             msg = f.result()
@@ -1228,7 +1337,8 @@ class Driver:
                     if now - last["eta"] > ETA_EVERY and not stop:
                         last["eta"] = now
                         try:
-                            serves.revise(self.eta_end(len(self.missing_count(p)), done_since), serves.live())
+                            serves.revise(self.eta_end(len(self.missing_count(p)) - len(held), done_since),
+                                          serves.live())
                         except (RuntimeError, subprocess.SubprocessError) as e:
                             log(f"ETA revision: {e}")
             left = self.missing(p)
@@ -1237,6 +1347,46 @@ class Driver:
         finally:
             executor.shutdown(wait=True, cancel_futures=True)
 
+    def story_limit(self, p: Plan, inflight: dict) -> dict[str, set[str]]:
+        """settings.json's "story_limit" ({app: k}; absent or 0: no limit), read at each look: per limited app, the
+        cids of its first k requests in the plan's own order (order(), seeded before any result, one request at a
+        time across the conditions). Each change is written to story_limit.<app>.json (the kept cids, in order)
+        and story_limit.jsonl in the tag folder, and logged with the units it holds and those in flight past it."""
+        raw = self.setting("story_limit")
+        limits = {}
+        if isinstance(raw, dict):
+            for app, k in raw.items():
+                try:
+                    if app in p.apps and int(k) > 0:
+                        limits[app] = int(k)
+                except (TypeError, ValueError):
+                    continue
+        if limits == getattr(self, "_limits", None):
+            return self._kept
+        ranked = {app: list(dict.fromkeys(u.cid for u in p.units if u.app == app))
+                  for app in set(limits) | set(getattr(self, "_limits", None) or {})}
+        kept = {app: set(ranked[app][:k]) for app, k in limits.items()}
+        now = dt.datetime.now().isoformat(timespec="seconds")
+        for app in sorted(set(limits) | set(getattr(self, "_limits", None) or {})):
+            k = limits.get(app, 0)
+            cids = ranked[app][:k] if app in limits else []
+            write_json(self.folder / f"story_limit.{app}.json", {"app": app, "k": k, "cids": cids, "at": now,
+                                                                 "commit": common.commit()})
+            with open(self.folder / "story_limit.jsonl", "a", encoding="utf-8") as f:
+                f.write(json.dumps({"at": now, "app": app, "k": k, "cids": cids}) + "\n")
+            missing = [u for u in self.missing_count(p) if u.app == app]
+            past = [u for u in missing if app in kept and u.cid not in kept[app]]
+            flying = [u for _, u, _ in inflight.values() if u.app == app and app in kept and u.cid not in kept[app]]
+            flying += [u for u in self.old_busy.values() if u.app == app and app in kept and u.cid not in kept[app]]
+            self.log(f"story_limit {app}: k {k or 'none'} of {len(ranked.get(app) or [])} requests; units held "
+                     f"{len(past) - len(flying)}; in flight past k {len(flying)}")
+        self._limits, self._kept = limits, kept
+        return kept
+
+    @staticmethod
+    def kept(u: Unit, kept: dict[str, set[str]]) -> bool:
+        return u.app not in kept or u.cid in kept[u.app]
+
     def loads(self) -> dict[str, int]:
         """Runs per endpoint: this driver's where they are now, and the old driver's: with a call cap, the calls
         its vLLM is serving beyond this driver's runs there (vLLM's metrics, free_calls); without, where its runs
@@ -1244,11 +1394,24 @@ class Driver:
         own = Counter(self.where.values())
         if not self.old_busy:
             return dict(own)
-        if getattr(self.a, "call_cap", 0) and getattr(self, "_calls", None):
-            old = Counter({x: max(0, n - own[x]) for x, n in self._calls.items()})
-        else:
-            old = Counter(self.old_where.get(k) for k in self.old_busy)
-        return dict(own + old)
+        return dict(own + Counter(self.old_stamps().values()))
+
+    def old_stamps(self) -> dict[str, str]:
+        """Where the old drivers' runs are: their model_endpoint.json's stamp, else their first pick (old_where).
+        Every run counts, between calls too: counting only the calls open (vLLM's metrics) let a successor start
+        its full share beside the old runs, 67 conversations on 3 GPUs (2026-11-29)."""
+        out = {}
+        for key, u in self.old_busy.items():
+            if complete(run_dir(self.folder, u)):
+                continue  # finished and waiting for its record (or left by a driver that ended): on no GPU
+            try:
+                told = json.loads((run_dir(self.folder, u) / "model_endpoint.json").read_text())
+            except (OSError, ValueError):
+                told = {}
+            stamp = told.get("stamp") or self.old_where.get(key)
+            if stamp:
+                out[key] = stamp
+        return out
 
     def free_calls(self, healthy: list[dict[str, Any]]) -> dict[str, int]:
         """Each endpoint's free call capacity: --call-cap less the calls its vLLM is running or holding (every
@@ -1257,25 +1420,170 @@ class Driver:
         now = time.time()
         if now - getattr(self, "_calls_at", 0.0) > CYCLE / 2:
             self._calls: dict[str, int] = {}
+            self._kv: dict[str, float] = {}
             for e in healthy:
                 try:
                     m = pilot.scrape(e["url"])
                     self._calls[e.get("stamp")] = int(m.get("vllm:num_requests_running", 0)) + \
                         int(m.get("vllm:num_requests_waiting", 0))
+                    self._kv[e.get("stamp")] = float(m.get("vllm:kv_cache_usage_perc",
+                                                           m.get("vllm:gpu_cache_usage_perc", 1.0)))
                 except Exception:  # noqa: BLE001 - an endpoint not answering has no free capacity
                     self._calls[e.get("stamp")] = self.a.call_cap
+                    self._kv[e.get("stamp")] = 1.0
             self._calls_at, self._sent = now, Counter()
+            # the old driver's runs where they are: the calls seen now beyond this driver's runs there, kept until
+            # the next look (counting the calls again after each start would take this driver's new runs for its)
+            own = Counter(self.where.values())
+            self._old_calls = {x: max(0, n - own[x]) for x, n in self._calls.items()} if self.old_busy else {}
+            self._old_ctx = self.old_contexts() if self.old_busy else {}
         return {s: self.a.call_cap - n - self._sent[s] for s, n in self._calls.items()}
+
+    def start_room(self, u: Unit, healthy: list[dict[str, Any]]) -> dict[str, int]:
+        """context_room, and with the big-conversation limit on, a run of an app and condition whose conversations
+        grow big (old_estimate over big_tokens) gets no room on an endpoint that has a big one while another has
+        none."""
+        room = self.context_room(healthy)
+        limit = self.big_tokens()
+        if limit and self.old_estimate(u) > limit:
+            busy = set(self.big_lists())
+            if any(x not in busy for x in room):
+                room = {x: (0 if x in busy else r) for x, r in room.items()}
+        return room
+
+    def setting(self, name: str) -> Any:
+        """A setting of settings.json in the tag folder, read at each look (no handover to change it)."""
+        try:
+            return json.loads((self.folder / "settings.json").read_text()).get(name)
+        except (OSError, ValueError, AttributeError):
+            return None
+
+    def keep_warm(self) -> dict[str, float] | None:
+        """With --keep-warm, the open calls' resend times for pooled_model: settings.json's "keep_warm_start"
+        (default 15 s), "keep_warm_every" (default 10 s; 0 turns the resends off), "keep_warm_prefill_rate"
+        (tokens a second a call's prefill is assumed to take at least, default 500), "keep_warm_margin" (tokens,
+        default 4000), "keep_warm_per_endpoint" (resends in flight per endpoint, default 2) and the guard's
+        "keep_warm_guard_share" (default 0.1; 0 turns it off), "keep_warm_guard_window" and "keep_warm_guard_pause"
+        (seconds, default 600 each), and "keep_warm_big_tokens" (default 120000; 0 off: no refresh or resend of
+        a prompt over it right after the run's last attempt on one missed), read at each look."""
+        if not getattr(self.a, "keep_warm", False):
+            return None
+        values = {}
+        for name, default in (("start", 15.0), ("every", 10.0), ("prefill_rate", 500.0), ("margin", 4000.0),
+                              ("per_endpoint", 2.0), ("guard_share", 0.1), ("guard_window", 600.0),
+                              ("guard_pause", 600.0), ("big_tokens", 120000.0)):
+            v = self.setting(f"keep_warm_{name}")
+            try:
+                values[name] = default if v is None else float(v)
+            except (TypeError, ValueError):
+                values[name] = default
+        return values if values["every"] > 0 else None
+
+    def big_lane(self, healthy: list[dict[str, Any]]) -> dict[str, Any] | None:
+        """settings.json's "big_lane_gpu" (a GPU index; none: no lane) as pooled_model's big lane: that endpoint,
+        "big_lane_tokens" (default 120000) and "big_lane_cap" (default 3); only with another healthy endpoint."""
+        gpu = self.setting("big_lane_gpu")
+        if gpu is None or len(healthy) < 2:
+            return None
+        stamp = next((e.get("stamp") for e in healthy if str(e.get("gpu")) == str(gpu)), None)
+        if stamp is None:
+            return None
+        try:
+            return {"stamp": stamp, "tokens": int(self.setting("big_lane_tokens") or 120000),
+                    "cap": int(self.setting("big_lane_cap") or 3)}
+        except (TypeError, ValueError):
+            return None
+
+    def big_tokens(self) -> int:
+        """The size over which a conversation is big (settings.json's "big_tokens" in the tag folder, read at each
+        look so it can be turned on or off without a handover); 0: no limit."""
+        try:
+            return int(json.loads((self.folder / "settings.json").read_text()).get("big_tokens") or 0)
+        except (OSError, ValueError, TypeError):
+            return 0
+
+    def big_lists(self) -> dict[str, list[str]]:
+        """Per endpoint, this driver's runs over big_tokens, in the order they first went over it."""
+        limit = self.big_tokens()
+        if not limit:
+            self._big_since = {}
+            return {}
+        since = getattr(self, "_big_since", {})
+        now = time.time()
+        for key in list(since):
+            if key not in self.where:
+                del since[key]  # ended
+        for key in self.where:
+            if self.ctx.get(key, 0) > limit:
+                since.setdefault(key, now)
+        self._big_since = since
+        out: dict[str, list[str]] = {}
+        units = getattr(self, "_units_by_key", {})
+        for key in sorted(since, key=since.get):
+            u = units.get(key)
+            if u is not None:
+                out.setdefault(self.where[key], []).append(str(run_dir(self.folder, u).resolve()))
+        return out
+
+    def old_contexts(self) -> dict[str, int]:
+        """The old driver's conversations per endpoint: each of its runs where its model_endpoint.json says, with
+        the tokens it told there; a run that told none counts its app and condition's estimate (old_estimate). Never
+        the KV cache in use: that counts only the calls running, not the runs between calls (2026-11-29)."""
+        out: Counter = Counter()
+        for key, u in self.old_busy.items():
+            try:
+                told = json.loads((run_dir(self.folder, u) / "model_endpoint.json").read_text())
+            except (OSError, ValueError):
+                told = {}
+            stamp = told.get("stamp") or self.old_where.get(key)
+            if stamp:
+                out[stamp] += int(told.get("context") or self.old_estimate(u))
+        return dict(out)
+
+    def old_estimate(self, u: Unit) -> int:
+        """A run's conversation when it tells none: the 90th percentile of the largest prompt of the finished runs
+        of its app and condition in this tag (run.json), at least --start-context."""
+        est = getattr(self, "_estimates", None)
+        if est is None:
+            sizes: dict[tuple[str, str], list[int]] = {}
+            for path in self.folder.glob("*/c*/*/seed*/run.json"):
+                try:
+                    steps = json.loads(path.read_text()).get("model_steps") or []
+                except (OSError, ValueError):
+                    continue
+                top = max((s.get("prompt_tokens") or 0 for s in steps), default=0)
+                if top:
+                    sizes.setdefault((path.parts[-5], path.parts[-4]), []).append(top)
+            est = self._estimates = {k: sorted(v)[int(0.9 * (len(v) - 1))] for k, v in sizes.items()}
+        return max(self.a.start_context, est.get((u.app, u.cond), 0))
+
+    def contexts(self, include_old: bool = True) -> dict[str, int]:
+        """Tokens of the conversations on each endpoint: this driver's runs' as their models last told (a run that
+        has not told yet counts --start-context), and the old driver's as free_calls last read them."""
+        out: Counter = Counter()
+        for key, stamp in self.where.items():
+            out[stamp] += self.ctx.get(key, self.a.start_context)
+        if include_old:
+            out.update(getattr(self, "_old_ctx", {}))
+        return dict(out)
+
+    def context_room(self, healthy: list[dict[str, Any]]) -> dict[str, int]:
+        """Each endpoint's context budget left, the old driver's runs counted as old_contexts does."""
+        self.free_calls(healthy)
+        used = self.contexts()
+        return {e.get("stamp"): self.a.context_budget - used.get(e.get("stamp"), 0) for e in healthy}
 
     def track(self, inflight: dict, stamps: list[str], cap: int) -> None:
         """Where this driver's runs are now (their model's model_endpoint.json), and assign.json written again."""
         for _, u, _ in inflight.values():
             try:
-                now = json.loads((run_dir(self.folder, u) / "model_endpoint.json").read_text()).get("stamp")
+                told = json.loads((run_dir(self.folder, u) / "model_endpoint.json").read_text())
             except (OSError, ValueError):
                 continue
-            if now:
-                self.where[u.key] = now
+            if told.get("stamp"):
+                self.where[u.key] = told["stamp"]
+            if told.get("context"):
+                self.ctx[u.key] = int(told["context"])
         self.write_assign(inflight, None, cap)
 
     def write_assign(self, inflight: dict, starting: Unit | None, cap: int) -> None:
@@ -1285,25 +1593,39 @@ class Driver:
             runs[key(starting)] = self.where[starting.key]
         write_json(self.serves.state / pooled_model.ASSIGN, {"runs": runs, "load": self.loads(), "cap": cap,
                                                              "call_cap": self.a.call_cap or None,
+                                                             # the calls' wait on the budget only when
+                                                             # settings.json turns it on: it serialised a
+                                                             # GPU over budget (2026-11-29); starts keep it
+                                                             "context_budget": (self.a.context_budget or None)
+                                                             if self.setting("budget_wait") else None,
+                                                             "context": self.contexts(),
+                                                             "refresh": bool(self.a.refresh),
+                                                             "keep_warm": self.keep_warm(),
+                                                             "big_tokens": self.big_tokens() or None,
+                                                             "big": self.big_lists(),
+                                                             "big_lane": getattr(self, "_lane", None),
                                                              "updated": time.time()})
 
     def follow_old(self) -> None:
-        """--successor: the old driver's units that got their record are no longer its; once it has ended, its
+        """--successor: the old driver's units that got their record, or that it ended (moved aside), are no longer
+        its; once it has ended, its
         units without a record are this driver's to run, and the tag's lock is taken."""
         if self.old_pid is None:
             return
-        for key in [k for k, u in self.old_busy.items() if (run_dir(self.folder, u) / RECORD).exists()]:
+        # its runs that got their record, and those it ended (it moved their folder aside), are no longer under way
+        for key in [k for k, u in self.old_busy.items()
+                    if (run_dir(self.folder, u) / RECORD).exists() or not run_dir(self.folder, u).exists()]:
             del self.old_busy[key]
-        if alive(self.old_pid):
+        if any(alive(x) for x in self.old_pids or [self.old_pid]):
             return
         fcntl.flock(self.lock, fcntl.LOCK_EX)  # it has ended, so this does not wait
         (self.folder / "driver.pid").write_text(f"{os.getpid()}\n")
         stop = self.folder / "STOP"
         if stop.exists() and stop.stat().st_mtime <= self.stop_ignore:
             stop.unlink()
-        self.log(f"the old driver {self.old_pid} has ended; {len(self.old_busy)} of its runs had no record and run "
-                 f"again here; this driver holds the tag")
-        self.old_pid, self.old_busy, self.old_where, self.stop_ignore = None, {}, {}, 0.0
+        self.log(f"the old driver(s) {', '.join(map(str, self.old_pids or [self.old_pid]))} have ended; "
+                 f"{len(self.old_busy)} of their runs had no record and run again here; this driver holds the tag")
+        self.old_pid, self.old_pids, self.old_busy, self.old_where, self.stop_ignore = None, [], {}, {}, 0.0
         fcntl.flock(self.next_lock, fcntl.LOCK_UN)
 
     def missing_count(self, p: Plan) -> list[Unit]:
@@ -1359,8 +1681,9 @@ class Driver:
 
     def teardown(self, conds: dict[tuple[str, str], Condition], built: list[dict[str, Any]], done: bool) -> None:
         log = self.log
-        if self.old_pid is not None and alive(self.old_pid):  # a successor ending before the old driver: its
-            self.handover = True  # serves and pools are still the old driver's
+        # a successor ending before its old drivers: the serves and pools are still theirs
+        if self.old_pid is not None and any(alive(x) for x in self.old_pids or [self.old_pid]):
+            self.handover = True
             log(f"the old driver {self.old_pid} still runs: its serve jobs and pools stay")
         if getattr(self, "serves", None) is not None:
             if self.handover:
@@ -1527,7 +1850,7 @@ def main(argv: list[str] | None = None) -> int:
         s = sub.add_parser(name)
         s.add_argument("--tag", required=True)
         s.add_argument("--apps", nargs="+", default=list(env.APPS), choices=list(env.APPS))
-        s.add_argument("--conditions", nargs="+", default=list(CONDITIONS), choices=list(CONDITIONS))
+        s.add_argument("--conditions", nargs="+", default=list(DEFAULT_CONDITIONS), choices=list(CONDITIONS))
         s.add_argument("--seeds", type=int, nargs="+", default=list(SEEDS))
         s.add_argument("--requests", action="append", metavar="APP=JSONL")
         s.add_argument("--frozen", type=Path, help="a folder of manifests laid out as $STORY_SUCCESS_OUT (a test)")
@@ -1539,6 +1862,8 @@ def main(argv: list[str] | None = None) -> int:
                                                         f"{common.RUNS_PER_GPU})")
     s = sub.choices["plan"]
     s.add_argument("--show", type=int, default=12)
+    s.add_argument("--story-limit", type=int, default=0,
+                   help="only each app's first N requests in the order, as settings.json's story_limit keeps them")
     s.add_argument("--write", help="write the whole order here (index, unit)")
     sub.choices["prepare"].add_argument("--grow", action="store_true")
     sub.choices["prepare"].add_argument("--templates", type=int, default=0,
@@ -1557,6 +1882,13 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--successor", action="store_true",
                    help="take over from the tag's driver after stop --handover --wait, ending none of its runs")
     s.add_argument("--borrow-serves", metavar="TAG", help="a test: run on TAG's serve jobs, changing none of them")
+    s.add_argument("--context-budget", type=int, default=0,
+                   help="tokens the conversations on one endpoint may hold together (0: no budget)")
+    s.add_argument("--start-context", type=int, default=30000, help="tokens a new run counts until it tells its own")
+    s.add_argument("--refresh", action="store_true",
+                   help="each call is followed by its request again with max_tokens 1, to keep its prefix cached")
+    s.add_argument("--keep-warm", action="store_true",
+                   help="while a call is open, its request with max_tokens 1 at intervals (settings.json's keep_warm_*)")
     s.add_argument("--call-cap", type=int, default=0,
                    help="model calls open at once per endpoint across this driver's runs (0: no cap)")
     s = sub.add_parser("stop")

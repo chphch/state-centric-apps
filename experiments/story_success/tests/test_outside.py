@@ -69,6 +69,28 @@ class Rows(unittest.TestCase):
         self.assertEqual(sg.with_answers({"a": request}, {"a": row})["a"]["answer"], row["answer"])
         self.assertIsNone(sg.answer_graded(request, {"cid": "a", "receipts": []}))
 
+    def test_a_read_the_conditions_app_keeps_asks_no_receipt(self):
+        keeps = frozenset({("apple_music", "list_playlists"), ("apple_music", "get_playlist_tracks")})
+        listing = {"kind": "standin", "calls": [APPLE_LIST]}
+        # done only outside the app: where the app keeps the playlists, it only shows a lookup
+        self.assertFalse(outside.shown_lookup(ext("a"), listing))
+        self.assertTrue(outside.shown_lookup(ext("a"), listing, keeps))
+        # a change that reads them: no receipt there, graded on the app's state
+        change = {"cid": "b", "cell": {"action": "change_one"}}
+        row = outside.expected_row(change, listing, keeps)
+        self.assertEqual((row.get("none"), row["reason"]), (True, outside.KEPT_REASON))
+        self.assertEqual(outside.expected_row(change, listing)["receipts"][0]["op"], "list_playlists")
+        # a call that makes the service do something is a receipt wherever the reads are kept
+        both = {"kind": "standin", "calls": [APPLE_LIST, CREATE]}
+        self.assertEqual([x["op"] for x in outside.expected_row(change, both, keeps)["receipts"]], ["create_playlist"])
+
+    def test_the_kept_reads_file(self):
+        self.assertEqual(outside.kept("listenbrainz", "c3"),
+                         frozenset((s, op) for s in ("spotify", "apple_music", "soundcloud")
+                                   for op in ("list_playlists", "get_playlist_tracks")))
+        self.assertEqual(outside.kept("listenbrainz", "c2"), frozenset())
+        self.assertEqual(outside.kept("wger", "c3"), frozenset())
+
 
 if __name__ == "__main__":
     unittest.main()

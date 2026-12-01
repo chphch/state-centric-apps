@@ -1,0 +1,174 @@
+{
+ "app": "immich",
+ "stories": [
+  "v1.58.0#19/3",
+  "v1.108.0#25/1",
+  "v1.108.0#25/2",
+  "v1.108.0#25/3",
+  "v1.108.0#39/2",
+  "v1.108.0#39/3"
+ ],
+ "releases": [
+  {
+   "tag": "v1.6.0_10-dev",
+   "date": "2022-04-05",
+   "operations": 101,
+   "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b"
+  }
+ ],
+ "support": {
+  "v1.6.0_10-dev": {
+   "v1.58.0#19/3": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "One statement that calls ../library/mobile.py mime_type_for_path once per file. Each call is passed a file path from the user's folder, as the user lists them; no tool reads a local folder. The form is SELECT mime_type_for_path('<file path>') for each path.",
+      "takes": "For each file, the content type an upload would carry (type and subtype)."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "One statement that calls ../library/upload_files.py accepts_upload_mime once per file. Each call is passed that file's content type from the previous call, joined as '<type>/<subtype>'. The form is SELECT accepts_upload_mime('<content type>') for each file.",
+      "takes": "A true or false for each file. The files with false are those in a format the server's upload filter (assets.R3) refuses."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "One statement that calls ../library/upload_files.py unsupported_type_message once per refused file. Each call is passed the file name of a file that got false in the previous call, taken from the user's list. The form is SELECT unsupported_type_message('<file name>') for each such file.",
+      "takes": "For each refused file, the message the server would answer, 'Unsupported file type <extension>'. With it the assistant reports which files to leave out."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "../library/mobile.py mime_type_for_path",
+      "for": "gets the content type the app would send for each file path in the folder"
+     },
+     {
+      "tool": "../library/upload_files.py accepts_upload_mime",
+      "for": "checks each content type against the server's upload filter (assets.R3), which shows the files the server would refuse"
+     },
+     {
+      "tool": "../library/upload_files.py unsupported_type_message",
+      "for": "gives the server's 'Unsupported file type <extension>' message for each refused file"
+     }
+    ]
+   },
+   "v1.108.0#25/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool finds a place by its name. reverse_geocode only goes from coordinates to place names. immich.exif holds coordinates only for places in the user's own photos, so it cannot look up a town in general.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v1.108.0#25/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool searches places by name or lists the places that match a name with their regions. Only reverse geocoding from coordinates exists, and the user's exif rows cover only their own photos.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v1.108.0#25/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool lists places that match a typed name. There is no forward or fuzzy place search; reverse_geocode needs coordinates, and curated_locations covers only cities in the user's own photos.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v1.108.0#39/2": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "One statement that calls ../library/mobile.py mime_type_for_path once per file. Each call is passed a file name of the user's raw and other image files, as the user gives them, for example 'DSC0001.ARW', 'IMG_2001.CR2' or 'shot.dng'. The form is SELECT mime_type_for_path('<file name>') for each name.",
+      "takes": "For each file, the content type an upload of it would carry, as a type and subtype pair (for example image/x-adobe-dng). This is the value the server's upload filter checks."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "One statement that calls ../library/upload_files.py accepts_upload_mime once per content type. It is passed each content type from the previous call, joined as '<type>/<subtype>'. It is also passed one image content type for each subtype assets.R3 names that the user may care about: 'image/jpg', 'image/jpeg', 'image/png', 'image/gif', 'image/heic', 'image/heif', 'image/dng', 'image/webp'. The form is SELECT accepts_upload_mime('<content type>').",
+      "takes": "A true or false for each content type. The true ones are the image types the server's upload filter accepts. For each of the user's files, it shows whether the server would take it or refuse it with 'Unsupported file type'."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "../library/upload_files.py accepts_upload_mime",
+      "for": "tests whether each image content type is accepted. The documents list the accepted subtypes as jpg, jpeg, png, gif, mp4, x-msvideo, quicktime, heic, heif, dng and webp (assets.R3)"
+     },
+     {
+      "tool": "../library/mobile.py mime_type_for_path",
+      "for": "maps the user's raw file names to the content type an upload would carry, so each can be tested"
+     }
+    ]
+   },
+   "v1.108.0#39/3": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "One statement that calls ../library/mobile.py mime_type_for_path once per clip. Each call is passed a clip file name the user gives, for example 'clip.mov', 'clip.mp4', 'clip.avi', 'clip.mkv', 'clip.mts' or 'clip.3gp'. The form is SELECT mime_type_for_path('<file name>') for each name.",
+      "takes": "For each clip, the content type an upload of it would carry, as a type and subtype pair."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "One statement that calls ../library/upload_files.py accepts_upload_mime once per content type. It is passed each content type from the previous call, joined as '<type>/<subtype>'. It is also passed the video content types for the subtypes assets.R3 names: 'video/mp4', 'video/x-msvideo', 'video/quicktime'. The form is SELECT accepts_upload_mime('<content type>').",
+      "takes": "A true or false for each content type. The true ones are the video types the server accepts. The user's clips whose content type gives false are the ones to convert before uploading."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "../library/upload_files.py accepts_upload_mime",
+      "for": "tests whether each video content type is accepted (documented subtypes include mp4, x-msvideo and quicktime)"
+     },
+     {
+      "tool": "../library/mobile.py mime_type_for_path",
+      "for": "maps the user's clip file names to their content type, so the ones needing conversion can be found"
+     }
+    ]
+   }
+  }
+ },
+ "state_only": {
+  "rejudged": [
+   "v1.108.0#39/2",
+   "v1.108.0#39/3",
+   "v1.58.0#19/3"
+  ],
+  "control_differs_from_first": [],
+  "design_effect": [],
+  "changed": []
+ },
+ "rechecked": {
+  "v1.6.0_10-dev": {
+   "was": 3,
+   "now": 3
+  }
+ }
+}

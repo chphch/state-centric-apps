@@ -35,5 +35,22 @@
   "from": "experiments/release_coverage/apps/listenbrainz/releases/v-2021-03-01.0/api",
   "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b",
   "run": "describe_added.py: that commit's code with this tag added to its versions.json"
+ },
+ "releases/v-2019-09-10.0/exoapp/state_schema/v-2019-09-10.0.md": {
+  "from": "experiments/release_coverage/apps/listenbrainz/releases/v-2019-09-10.0/exoapp/state_schema/v-2019-09-10.0.md",
+  "commit": "04b3a811d9bb09fdb0a8c46453e0faffd40d7055"
+ },
+ "releases/v-2022-03-16.0/exoapp/state_schema/v-2022-03-16.0.md": {
+  "from": "experiments/release_coverage/apps/listenbrainz/releases/v-2022-03-16.0/exoapp/state_schema/v-2022-03-16.0.md",
+  "commit": "04b3a811d9bb09fdb0a8c46453e0faffd40d7055"
+ },
+ "releases/v-2024-07-08.0/exoapp/state_schema/v-2024-07-08.0.md": {
+  "from": "experiments/release_coverage/apps/listenbrainz/releases/v-2024-07-08.0/exoapp/state_schema/v-2024-07-08.0.md",
+  "commit": "04b3a811d9bb09fdb0a8c46453e0faffd40d7055"
+ },
+ "releases/v-2021-03-01.0/exoapp/state_schema/v-2021-03-01.0.md": {
+  "from": "experiments/release_coverage/apps/listenbrainz/releases/v-2021-03-01.0/exoapp/state_schema/v-2021-03-01.0.md",
+  "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b",
+  "run": "release_states.py: that commit's exoapp_port.py with this tag added to its versions.json"
  }
 }

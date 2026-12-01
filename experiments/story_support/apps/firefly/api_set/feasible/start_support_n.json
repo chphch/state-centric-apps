@@ -1,0 +1,51 @@
+{
+ "app": "firefly",
+ "stories": [
+  "v6.7.9#12/2",
+  "v6.7.9#12/3"
+ ],
+ "releases": [
+  {
+   "tag": "3.0.0",
+   "date": "2014-08-28",
+   "operations": 130,
+   "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b"
+  }
+ ],
+ "support": {
+  "3.0.0": {
+   "v6.7.9#12/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state schema has no rules, rule actions or rule action expressions. No table stores them, and no library function validates or evaluates an expression. Checking a rule action's calculated value is therefore not possible with these tools.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v6.7.9#12/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Rules and rule actions are not part of this app's state. No table holds rule actions or their calculated values, and no tool checks whether such a calculation is valid. The amount helpers in firefly_money.py cover journal and piggy-bank amounts, not rule expressions.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   }
+  }
+ },
+ "state_only": {
+  "rejudged": [],
+  "control_differs_from_first": [],
+  "design_effect": [],
+  "changed": []
+ },
+ "rechecked": {
+  "3.0.0": {
+   "was": 0,
+   "now": 0
+  }
+ }
+}

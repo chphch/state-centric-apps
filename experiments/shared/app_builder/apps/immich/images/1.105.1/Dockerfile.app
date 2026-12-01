@@ -1,5 +1,5 @@
 # Immich v1.105.1's server as the release publishes it (ghcr.io/immich-app/immich-server:v1.105.1, pinned by digest),
-# with libfaketime added so immich_env.py serve can stop the app's clock at a twin run's moment, and two bugs of the
+# with libfaketime added so immich_env.py serve can stop the app's clock at a twin run's moment, and four bugs of the
 # release fixed in its compiled code (patches.js; what and why: ../../patches/README.md). Nothing else changes: the
 # container runs the release's own start.sh. libfaketime is built for the image's Debian 12 (glibc)
 # without its shared memory (FAKE_STATELESS): a moment that stands still needs none.

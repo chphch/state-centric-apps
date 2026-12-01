@@ -1,0 +1,2922 @@
+{
+ "app": "joplin",
+ "stories": [
+  "v1.0.180#1/4",
+  "v1.0.180#7/2",
+  "v1.0.180#7/3",
+  "v1.0.180#7/4",
+  "v1.0.180#9/3",
+  "v1.0.180#9/4",
+  "v1.0.180#10/1",
+  "v1.0.180#10/5",
+  "v1.0.180#11/1",
+  "v1.0.180#11/4",
+  "v1.0.180#14/5",
+  "v1.0.180#16/1",
+  "v1.0.180#16/3",
+  "v1.0.180#18/5",
+  "v1.0.180#20/1",
+  "v1.0.180#20/2",
+  "v1.0.180#20/3",
+  "v1.0.180#20/4",
+  "v1.0.180#21/1",
+  "v1.0.180#21/2",
+  "v1.0.180#21/3",
+  "v1.0.180#21/4",
+  "v1.0.180#21/5",
+  "v2.8.6#1/4",
+  "v2.8.6#1/5",
+  "v2.8.6#3/1",
+  "v2.8.6#3/2",
+  "v2.8.6#3/3",
+  "v2.8.6#4/1",
+  "v2.8.6#4/2",
+  "v2.8.6#4/3",
+  "v2.8.6#4/4",
+  "v2.8.6#4/5",
+  "v2.8.6#6/3",
+  "v2.8.6#6/4",
+  "v2.8.6#6/5",
+  "v2.8.6#7/1",
+  "v2.8.6#7/3",
+  "v2.8.6#7/4",
+  "v2.8.6#7/5",
+  "v2.8.6#8/4",
+  "v2.8.6#8/5",
+  "v2.8.6#9/2",
+  "v2.8.6#9/4",
+  "v2.8.6#10/3",
+  "v2.8.6#10/4",
+  "v2.8.6#11/4",
+  "v2.8.6#11/5",
+  "v2.8.6#12/1",
+  "v2.8.6#12/2",
+  "v2.8.6#12/3",
+  "v2.8.6#14/4",
+  "v2.8.6#14/5",
+  "v2.8.6#15/1",
+  "v2.8.6#15/2",
+  "v2.8.6#15/3",
+  "v2.8.6#15/5",
+  "v2.8.6#16/1",
+  "v2.8.6#16/2",
+  "v2.8.6#16/3",
+  "v2.8.6#16/4",
+  "v2.8.6#16/5",
+  "v2.8.6#17/1",
+  "v2.8.6#17/2",
+  "v2.8.6#17/3",
+  "v2.8.6#17/4",
+  "v2.8.6#17/5",
+  "v2.8.6#19/1",
+  "v2.8.6#19/2",
+  "v2.8.6#19/3",
+  "v2.8.6#19/4",
+  "v2.8.6#19/5",
+  "v2.8.6#20/5",
+  "v2.8.6#21/2",
+  "v2.8.6#22/1",
+  "v2.8.6#22/2",
+  "v2.8.6#22/3",
+  "v2.8.6#22/4",
+  "v2.8.6#22/5",
+  "v2.8.6#24/5",
+  "v2.8.6#25/5",
+  "v2.8.6#26/2",
+  "v3.0.14#1/1",
+  "v3.0.14#1/2",
+  "v3.0.14#1/3",
+  "v3.0.14#1/4",
+  "v3.0.14#1/5",
+  "v3.0.14#4/1",
+  "v3.0.14#4/2",
+  "v3.0.14#4/3",
+  "v3.0.14#4/4",
+  "v3.0.14#4/5",
+  "v3.0.14#5/1",
+  "v3.0.14#5/2",
+  "v3.0.14#5/3",
+  "v3.0.14#5/4",
+  "v3.0.14#5/5",
+  "v3.0.14#6/1",
+  "v3.0.14#6/2",
+  "v3.0.14#6/3",
+  "v3.0.14#6/4",
+  "v3.0.14#6/5",
+  "v3.0.14#7/2",
+  "v3.0.14#7/3",
+  "v3.0.14#7/5",
+  "v3.0.14#8/1",
+  "v3.0.14#8/2",
+  "v3.0.14#8/3",
+  "v3.0.14#8/4",
+  "v3.0.14#8/5",
+  "v3.0.14#9/3",
+  "v3.0.14#9/4",
+  "v3.0.14#9/5",
+  "v3.7.22#1/1",
+  "v3.7.22#1/2",
+  "v3.7.22#1/3",
+  "v3.7.22#1/4",
+  "v3.7.22#1/5",
+  "v3.7.22#2/1",
+  "v3.7.22#2/2",
+  "v3.7.22#2/3",
+  "v3.7.22#2/4",
+  "v3.7.22#2/5",
+  "v3.7.22#3/1",
+  "v3.7.22#3/2",
+  "v3.7.22#3/3",
+  "v3.7.22#3/4",
+  "v3.7.22#3/5",
+  "v3.7.22#4/1",
+  "v3.7.22#4/2",
+  "v3.7.22#4/3",
+  "v3.7.22#4/4",
+  "v3.7.22#4/5",
+  "v3.7.22#5/1",
+  "v3.7.22#5/2",
+  "v3.7.22#5/3",
+  "v3.7.22#5/4",
+  "v3.7.22#5/5",
+  "v3.7.22#6/4",
+  "v3.7.22#7/1",
+  "v3.7.22#7/2",
+  "v3.7.22#7/3",
+  "v3.7.22#7/4",
+  "v3.7.22#7/5",
+  "v3.7.22#8/1",
+  "v3.7.22#8/2",
+  "v3.7.22#8/3",
+  "v3.7.22#8/4",
+  "v3.7.22#9/1",
+  "v3.7.22#9/2",
+  "v3.7.22#9/3",
+  "v3.7.22#9/4",
+  "v3.7.22#9/5",
+  "v3.7.22#12/1",
+  "v3.7.22#12/2",
+  "v3.7.22#12/3",
+  "v3.7.22#12/4",
+  "v3.7.22#12/5",
+  "v3.7.22#13/1",
+  "v3.7.22#13/2",
+  "v3.7.22#13/4",
+  "v3.7.22#13/5"
+ ],
+ "releases": [
+  {
+   "tag": "v0.10.65",
+   "date": "2017-11-01",
+   "judged": 0,
+   "judged_new": 0
+  },
+  {
+   "tag": "v1.0.180",
+   "date": "2020-02-05",
+   "judged": 89,
+   "judged_new": 32
+  },
+  {
+   "tag": "v1.4.10",
+   "date": "2020-11-14",
+   "judged": 45,
+   "judged_new": 15
+  },
+  {
+   "tag": "v2.8.6",
+   "date": "2022-05-02",
+   "judged": 34,
+   "judged_new": 6
+  },
+  {
+   "tag": "v3.0.14",
+   "date": "2024-07-26",
+   "judged": 25,
+   "judged_new": 4
+  },
+  {
+   "tag": "v3.7.22",
+   "date": "2026-10-28",
+   "judged": 0,
+   "judged_new": 0
+  }
+ ],
+ "support": {
+  "v0.10.65": {},
+  "v1.0.180": {
+   "v1.0.180#18/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool upgrades a sync target that an older version set up. The App code offers only check_sync_target_version(api, supported=1), which checks the version, and synchronize, which syncs. Nothing migrates the remote target's format or version.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#7/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "This release has no plugins, so nothing installs one. Rendering Markdown is out of scope, and the state only stores fixed markdown.plugin.* switches for built-in syntax.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#7/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no plugins: no plugin rows, no install state and no Markdown syntax extensions added by plugins. Rendering and export output are out of scope; only the fixed markdown.plugin.* renderer settings exist. Nothing lets a plugin change how notes look in exported files.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#7/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no plugins, and printing and PDF output are out of scope. Nothing lets a plugin change how a printed note looks.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#7/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "This release has no plugins, so nothing can teach the renderer extra Markdown syntax. Rendering is out of scope, and only the fixed markdown.plugin.* settings exist.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#8/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "This release has no plugins, and clipboard access is out of scope. No tool reads text, HTML or images from the clipboard.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#8/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "This release has no plugins, and the clipboard is out of scope. No tool lists the formats the clipboard holds.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#9/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "PDF export is out of scope: no function exports notes to PDF. This release also has no plugins to run app commands.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#12/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no plugin panels or views, and no value a plugin could show beside the notes.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#12/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no plugin panel and no setting or ui_state value for hiding one. noteVisiblePanes only covers the editor and the viewer.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#12/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no plugin panel and no stored or runtime value for showing a hidden one again.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#14/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no plugin styles to carry into exports. Plugin-applied styling does not exist, and HTML/PDF export rendering is out of scope.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#17/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "This release has no plugins and no hook when a reminder fires. Notifications are only shown locally (show_notification). No tool forwards an alarm to a phone or chat service.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#17/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no plugins and no event hook that runs when an alarm fires. An alarm only shows a notification (alarms.C1); nothing lets a plugin react to a reminder going off by selecting the to-do.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#19/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no plugins. There is also no feature for editing attachments in another program and saving them back, and no event a plugin could react to. Only notes can be edited externally (profile_files.C2).",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#21/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents have no plugins and no plugin-provided export formats. joplin_interop only exports RAW, JEX, JSON and Markdown, so there is no way to export to a format a plugin provides.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#22/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents have no plugins and no plugin options. joplin.settings accepts only the listed keys (settings.R1), and none of them is a plugin option.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#22/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents have no plugins and no per-plugin settings sections. No stored value groups options by plugin.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#22/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "This release has no plugins or plugin settings, and no keychain or secure password store. Secrets are only stored as settings rows, merely hidden in the settings screen.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#22/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents have no plugins, so no plugin can read the app's settings.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#22/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents have no plugins, so there is nothing that could respond to setting changes on a plugin's behalf.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#26/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents define no link that another program can use to open a tag in the desktop app. Only :/id links inside note bodies exist, and they point to resources or notes, not tags.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.0.14#7/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "joplin.folders and joplin.tags have no column for plugins' own extra data, and the documents have no plugins.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.0.14#7/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "joplin.resources has no column for plugins' own extra data, and the documents have no plugins.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.0.14#7/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no plugins, and items have no column for plugin-specific data. The application_data column is unused in this release, so there is no per-plugin data to store, read, remove or sync.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.0.14#8/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no plugins and no function that renders PDF pages as images or counts their pages. Image codecs are outside the scope.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.0.14#8/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents describe no plugin system and no function that renders PDF pages as images. joplin.resource_files holds only the raw file bytes, and no App code function decodes or rasterises a PDF.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.0.14#8/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool or App code function reads a PDF's page count. There is no PDF parser, only the raw bytes in joplin.resource_files.data, and there is no plugin system.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.0.14#8/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No function renders a PDF page as an image or writes image files. Files outside the state can only be written by the listed functions, and none of them produces page images. There is also no plugin system.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.0.14#8/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Page images cannot be produced because no PDF rendering function exists. create_resource_from_path can only attach a file that already exists, so new image attachments of PDF pages cannot be made. There is also no plugin system.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#2/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents have no connection to an outside AI assistant and no list of note tools offered or turned off for one.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#2/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents describe no AI assistant connection, no meaning-based search and no relevance-level setting (strict, normal or loose). search_notes is keyword full-text search only.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#3/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No meaning-based (embedding) search exists and there is no plugin system. search_notes and basic_search match terms, phrases and prefixes, not meaning, and they return notes rather than passages.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#3/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No function finds passages close in meaning to a given note. Only keyword search over joplin.notes_normalized exists, and there is no plugin system.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#3/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No meaning-based search over passages within one note exists. search_notes returns whole notes found by keyword terms, and there is no plugin system.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#3/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No meaning-based search exists at all, so none can be limited to a notebook or a tag. Only keyword search_notes exists, and there is no plugin system.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#3/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No meaning-based relevance score exists for passages. calculate_weight only weights keyword term offsets for whole notes, and no semantic search or plugin system exists.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#4/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No AI index exists in the state, so there is no readiness state or count of covered notes to read.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#5/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents give no AI provider. There is no provider setting, no stored provider configuration and no function that sends a conversation to a provider and returns its reply.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#5/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents give no AI provider, no provider credentials and no function that gets a reply from a provider. There is also no plugin mechanism that could keep credentials hidden from plugins.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#5/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state has no AI provider configuration (no settings key, table or function), no plugins, and no function that sends a conversation to an AI provider.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#5/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No function sends a conversation to an AI provider, so there is no way to set how creative the reply is.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#5/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No function sends a conversation to an AI provider, so there is no way to set how long the reply can be.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#7/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "reads joplin.ui_state.selected_note_ids and the selected note's title from joplin.notes"
+     }
+    ],
+    "missing": "The documents give no link that opens a note from another app. note_markdown_tag gives only an in-app `:/id` link. There is also no way for another app to ask the running desktop app for its current note and get an error when no note is selected.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#9/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No function extracts a ZIP archive into a folder. The import functions take RAW directories, JEX files and Markdown, not ZIP.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#9/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No function extracts a ZIP archive into a folder.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#9/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No function extracts a ZIP archive into a folder.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#9/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No function extracts a ZIP archive into a folder.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#9/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no plugin mechanism and no function that unpacks ZIP files.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#12/1": {
+    "supported": false,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT id, title, encryption_applied, is_conflict, is_shared, user_updated_time FROM joplin.notes WHERE id = <id the user gives> (or WHERE lower(title) = lower(<title the user names>)).",
+      "takes": "The note's id. Its encryption_applied must be 0 (notes.R1) and is_conflict must be 0 (conflict notes are never uploaded). Its user_updated_time is kept so the later write can leave it unchanged (notes.C2, notes.C9)."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT key, value FROM joplin.settings WHERE key IN ('sync.target','sync.5.path','sync.5.username','sync.5.syncTargets','sync.5.context','net.ignoreTlsErrors','sync.wipeOutFailSafe','encryption.enabled').",
+      "takes": "sync.target, which must be 5 (Nextcloud): sharing works only with that target. Also the WebDAV URL (sync.5.path) and username (sync.5.username). The uuid comes from parsing the sync.5.syncTargets JSON and taking the entry keyed by sync.5.path; that entry must have no error. The sync.5.context JSON is parsed too: no row, an empty value or unparsable text all mean null. The TLS and fail-safe flags and encryption.enabled are also read. sync.5.password is not read here: the Access section shows it only as ********."
+     },
+     {
+      "tool": "(the user)",
+      "arguments": "The assistant asks the user for their Nextcloud password, because the app hides the stored sync.5.password. When encryption.enabled is 1, it also asks for the master key password, because encryption.passwordCache is hidden too.",
+      "takes": "The Nextcloud password, used for every call below, and the master key password if one is needed."
+     },
+     {
+      "tool": "nextcloud_setup_sync_target",
+      "arguments": "Only when sync.5.syncTargets has no uuid for sync.5.path. The assistant uses apis.sql.execute to INSERT a row into this function's own table with webdav_url = sync.5.path and username = sync.5.username from the settings read, and password = the one the user gave.",
+      "takes": "The Nextcloud app answer, read back from that row with a later SELECT through apis.sql.execute. The assistant then UPDATEs joplin.settings key 'sync.5.syncTargets' so the parsed object holds that answer under sync.5.path (settings.C5), and takes its uuid. If the answer holds an error, the assistant stops and reports the error."
+     },
+     {
+      "tool": "nextcloud_share_note",
+      "arguments": "The assistant uses apis.sql.execute to INSERT a row into this function's own table with webdav_url = sync.5.path and username = sync.5.username (settings), password = the one the user gave, sync_target_uuid = the uuid from sync.5.syncTargets, and note_id = the note id from the first call.",
+      "takes": "The share result dict, read back from that row with a later SELECT. It holds the public share link, which is the address of the published page given to the user."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "UPDATE joplin.notes SET is_shared = 1, user_updated_time = <user_updated_time from the first call> WHERE id = <note id>. The app sets updated_time = now (notes.C9, notes.R2).",
+      "takes": "Confirmation that one row changed."
+     },
+     {
+      "tool": "decrypt_master_key",
+      "arguments": "Only when encryption.enabled is 1. Called inside a SELECT through apis.sql.execute over the joplin.master_keys row(s), with the master_key row and the master key password the user gave.",
+      "takes": "The plaintext key per master key id, which becomes the loaded_master_keys map for the sync store."
+     },
+     {
+      "tool": "synchronize",
+      "arguments": "The assistant uses apis.sql.execute to INSERT a row into this function's own table with: store = SqliteStore over the app's database (schema 'joplin', app_name 'joplin', app_id 'net.cozic.joplin-cli', loaded_master_keys from the previous step if any); api = WebDavTarget(base_url = sync.5.path, username = sync.5.username, password = the one the user gave, ignore_tls_errors = net.ignoreTlsErrors); sync_target_id = 5; context = the parsed sync.5.context; options carrying wipe_out_fail_safe = sync.wipeOutFailSafe. This is the sync that notes.C9 runs after sharing. The terminal setup has no automatic upload sync (notes.C13 covers desktop and mobile only), so it is run here.",
+      "takes": "The returned new context, read back from the row. The shared note is now uploaded unencrypted to the Nextcloud target, because it is shared."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "INSERT INTO joplin.settings (key, value) VALUES ('sync.5.context', <the returned context as JSON text>), or an UPDATE of that row when one exists.",
+      "takes": "Confirmation that the context is stored for the next sync."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [
+     "(the user)"
+    ],
+    "answered_again": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads the note to publish from joplin.notes (id, title). Reads the Nextcloud target settings from joplin.settings: sync.5.path, sync.5.username, sync.5.password, and the Nextcloud app uuid stored under sync.5.syncTargets[<sync.5.path>]. After sharing, updates the note's is_shared to 1 and updated_time to now (notes.C9)."
+     },
+     {
+      "tool": "nextcloud_share_note",
+      "for": "Run by writing a row with its arguments (webdav_url, username, password, sync_target_uuid, note_id) to the function's own table. This creates the note's share through the Nextcloud Joplin app. A later statement reads the returned share result, which holds the public link, back from that row."
+     },
+     {
+      "tool": "synchronize",
+      "for": "Run the same way after is_shared is set, so the shared note is uploaded unencrypted to the Nextcloud target as notes.C9 requires. Stores the returned context in sync.5.context."
+     }
+    ],
+    "first": {
+     "feasible": true,
+     "passed": false,
+     "unknown_tools": [],
+     "check": "The settings Access section hides the value of sync.5.password (shown as `********`), so the password passed to nextcloud_share_note and nextcloud_setup_sync_target is not at hand from the settings read; the answer never asks the user for it. It also relies on the desktop/mobile auto upload sync (notes.C13) instead of running `synchronize`, which notes.C9 needs and which the user's terminal setup does not give."
+    }
+   },
+   "v3.7.22#12/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool removes a share from the Nextcloud Joplin app. The only sharing function is nextcloud_share_note, which creates a share. The documents describe no unshare or unpublish action, and writing is_shared = 0 in joplin.notes would not make the public link unreachable.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#12/4": {
+    "supported": false,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT id, title, encryption_applied, is_conflict, is_shared, user_updated_time FROM joplin.notes WHERE <the script's selection: ids or titles the user gives, parent_id = <notebook id>, or id IN (SELECT note_id FROM joplin.note_tags WHERE tag_id = <tag id the user gives>)>.",
+      "takes": "The ids of the report or status notes. Only rows with encryption_applied 0 and is_conflict 0 are kept. Each note's user_updated_time is kept."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT key, value FROM joplin.settings WHERE key IN ('sync.target','sync.5.path','sync.5.username','sync.5.syncTargets','sync.5.context','net.ignoreTlsErrors','sync.wipeOutFailSafe','encryption.enabled').",
+      "takes": "sync.target must be 5. Also taken: the WebDAV URL, the username, the uuid from sync.5.syncTargets[sync.5.path], the parsed sync.5.context (null when absent, empty or unparsable), the flags and encryption.enabled. The password is not taken from here, because it is hidden (********)."
+     },
+     {
+      "tool": "(the user)",
+      "arguments": "The user supplies the Nextcloud password once, for example as an input to the script, since the stored sync.5.password is hidden. When encryption.enabled is 1, the user also supplies the master key password.",
+      "takes": "The password(s) used below."
+     },
+     {
+      "tool": "nextcloud_setup_sync_target",
+      "arguments": "Only when no uuid exists for sync.5.path. The assistant uses apis.sql.execute to INSERT a row into this function's table with webdav_url = sync.5.path and username = sync.5.username (settings), and password = the one the user gave.",
+      "takes": "The answer, read back from the row. The assistant UPDATEs joplin.settings 'sync.5.syncTargets' with that answer under sync.5.path (settings.C5) and takes its uuid. If the answer is an error, the assistant stops."
+     },
+     {
+      "tool": "nextcloud_share_note",
+      "arguments": "For each selected note, the assistant uses apis.sql.execute to INSERT one row into this function's table with webdav_url = sync.5.path and username = sync.5.username, password = the one the user gave, sync_target_uuid = the uuid, and note_id = that note's id from the first call.",
+      "takes": "Each note's share result, holding its public link, read back from its row with a later SELECT. The links are reported per note."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "For each note shared successfully: UPDATE joplin.notes SET is_shared = 1, user_updated_time = <that note's user_updated_time from the first call> WHERE id = <note id>. The app sets updated_time = now (notes.C9).",
+      "takes": "Confirmation of each change."
+     },
+     {
+      "tool": "decrypt_master_key",
+      "arguments": "Only when encryption.enabled is 1. Called inside a SELECT through apis.sql.execute over the joplin.master_keys rows, with each master_key row and the master key password the user gave.",
+      "takes": "The loaded_master_keys map (key id → plaintext) for the sync store."
+     },
+     {
+      "tool": "synchronize",
+      "arguments": "The assistant uses apis.sql.execute to INSERT a row into this function's table with: store = SqliteStore over the app's database (schema 'joplin', app_name 'joplin', app_id 'net.cozic.joplin-cli', loaded_master_keys if any); api = WebDavTarget(base_url = sync.5.path, username = sync.5.username, password = the one the user gave, ignore_tls_errors = net.ignoreTlsErrors); sync_target_id = 5; context = the parsed sync.5.context; options with wipe_out_fail_safe = sync.wipeOutFailSafe. This is the sync that notes.C9 runs after sharing, run explicitly because the terminal and server setup has no automatic sync.",
+      "takes": "The new context, read back from the row. The shared notes are now uploaded unencrypted to the Nextcloud target."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "INSERT INTO joplin.settings (key, value) VALUES ('sync.5.context', <the returned context as JSON text>), or an UPDATE when the row exists.",
+      "takes": "Confirmation that the context is stored."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [
+     "(the user)"
+    ],
+    "answered_again": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Selects the report or status notes to publish from joplin.notes. Reads sync.5.path, sync.5.username, sync.5.password and sync.5.syncTargets from joplin.settings. Sets each published note's is_shared to 1 and updated_time to now."
+     },
+     {
+      "tool": "nextcloud_share_note",
+      "for": "Run by writing one argument row per note to its table. This creates each note's share through the Nextcloud Joplin app, and the returned share results, holding the public links, are read back from those rows."
+     },
+     {
+      "tool": "synchronize",
+      "for": "Uploads the newly shared notes to the Nextcloud target, as the app does after sharing (notes.C9)."
+     }
+    ],
+    "first": {
+     "feasible": true,
+     "passed": false,
+     "unknown_tools": [],
+     "check": "As in 12/1, sync.5.password is hidden by the settings Access section (`********`), so the password argument to the Nextcloud share and setup functions is not obtainable from the SELECT the answer uses. On a script-driven terminal setup, notes.C13's automatic upload sync (desktop and mobile only) is not documented to run, so the shared notes may never be uploaded without calling `synchronize`."
+    }
+   },
+   "v3.7.22#12/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no web-publishing state and no unpublish operation. The only sharing is nextcloud_share_note, which creates a Nextcloud share (notes.C9); no function removes a share or unpublishes a note.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#13/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Notebooks cannot be shared: folders.is_shared is always 0 in this release, and no function shares a notebook with a user by email.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#13/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Notebook shares do not exist in this release, and there is no function to stop sharing a notebook or remove a collaborator's access.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#13/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state has no notebook share invitations and no function to list them.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#13/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state has no notebook share invitations and no function to accept or reject them.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v1.0.180#7/3": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT id, title FROM joplin.notes WHERE title = <note title the user gives> (skip this call if the user gives the note id).",
+      "takes": "The id of the note the user finished editing externally."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT note_id FROM joplin.watched_note_files WHERE note_id = <id from the previous call>.",
+      "takes": "Whether the note is watched. If no row comes back, the note is already not watched and the assistant tells the user so."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "DELETE FROM joplin.watched_note_files WHERE note_id = <that id>. This is the user's documented 'Stop external editing'.",
+      "takes": "The confirmation that the row was removed. The app no longer watches the file, so later edits to it are not saved back into the note."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "DELETE FROM joplin.profile_files WHERE name = 'edit-' || <that id> || '.md'. profile_files.C2 says stopping removes the file, and the user may write these files.",
+      "takes": "The confirmation that the edit file is gone. Nothing is left that could flow back into the note."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads joplin.watched_note_files to find the note's row, then deletes that row (the documented 'Stop external editing'). Also deletes the note's `edit-<id>.md` row in joplin.profile_files, since profile_files.C2 says stopping removes the file. Later file edits then no longer flow back into the note."
+     }
+    ]
+   },
+   "v1.0.180#7/4": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT id, title FROM joplin.notes WHERE title = <note title the user gives> (skip this call if the user gives the id).",
+      "takes": "The id of the note to check."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT note_id FROM joplin.watched_note_files WHERE note_id = <that id>. To list every watched note instead, join with joplin.notes on note_id = notes.id and leave out the WHERE.",
+      "takes": "A returned row means the note is still watched and edits to its file are saved back. No row means it is not watched."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Selects from joplin.watched_note_files by note_id, which lists the notes currently open in the external editor, to tell whether the note is still watched."
+     }
+    ]
+   },
+   "v1.0.180#10/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "This release has no trash. Deleting a note removes the joplin.notes row permanently (notes.C8), and no column or table marks a note as trashed or restorable. Restoring from joplin.revisions only creates a new copy, and only when a revision happened to be saved. A move-to-trash that can be undone cannot be made.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#4/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents have no Android share target. The files, text and subject shared from another app are not reachable through any table or function, so there is nothing to read them from.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#6/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents have no plugin system. No table or function installs editor plugins or gives them the open note's text.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#6/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents have no plugin system. No plugin can be installed or made to change the open note's text.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#6/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents have no plugin system and no channel for messages between the editor and a plugin.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#10/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents have no plugins and no right-click menu entries for plugin actions on notes, notebooks or tags.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#10/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents have no plugins and no plugin toolbar buttons on the note or editor toolbar.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#11/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents have no plugin editors and no way to choose which editor is active for a note.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#11/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents have no plugins, no plugin editors and no record of when a plugin's editor is active. No table, setting or App code function covers this, so nothing can be read or changed to keep a plugin editor inactive for some notes.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#15/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no plugin system or plugin API in the documents. joplin.ui_state.selected_note_ids can be read through apis.sql.execute, but no stored state installs, registers or runs a plugin on the open note.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#15/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no plugin system and no plugin panel or view in the documents. Nothing lets a plugin learn the current note from joplin.ui_state or show information about it.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#15/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no plugin system in the documents. No stored state lets a plugin receive the selected notes in joplin.ui_state.selected_note_ids and work on them.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#15/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no plugin system in the documents. joplin.ui_state.selected_note_hash holds the anchor of the linked section, but nothing exposes it to a plugin or lets a plugin act on it.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#16/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no plugins and no event hooks in the documents. apis.sql.execute runs only when called, so nothing makes an action run automatically when a note is created.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#16/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no plugins and no note-change event subscriptions in the documents. Nothing runs automatically on each edit of a note.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#16/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no plugins and no deletion event hooks in the documents. Nothing runs a cleanup automatically when a note is deleted.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#16/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no plugins and no editor-save event in the documents. Nothing reacts to each save while the user is typing.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#16/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no plugins and no note-selection-change event in the documents. Nothing reacts automatically when joplin.ui_state.selected_note_ids changes.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#17/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents describe no plugin system and no hook that runs code when an alarm fires. At trigger_time the app only shows its own notification (alarms.C1). No tool can make a stronger signal happen at that moment.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#17/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No plugin or event hook runs when a to-do's reminder goes off. The assistant cannot act at the firing time to create the next occurrence, because nothing triggers it when the alarm fires.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#17/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No plugin or event hook runs when a reminder fires. No stored record of fired alarms is kept; past alarms are deleted (alarms.C2). So the firing events cannot be captured or logged.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#19/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents have no plugin system and no watcher for attachments edited in another program. The external-edit watcher covers note text only (profile_files.C2). No event signals that an attachment file was saved back.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#19/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No hook or watcher reports that an attachment was changed in an external program. No plugin mechanism exists to react to it.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#19/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No event or watcher reports attachments saved back from another program. No plugin mechanism exists to log each change or copy each version when it happens.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#25/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents describe no handling of links clicked in another program that open a note in the desktop app. They also give no failure message when the linked note is missing.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#7/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "joplin.ui_state.selected_note_ids can be read, but no channel exists for another app to request it and receive the answer. The documents also give no link form that opens a note from outside the app; only internal `:/id` links are described.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#8/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents describe no plugin system and no plugin-provided note editors. Notes can only be edited through rows or the external editor command.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#8/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No plugin editor exists to show the currently open note's text. The note body is readable through SQL, but no tool shows it in a plugin editor.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#8/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents describe no plugin system and no plugin-provided note editors. There is no state or tool for a plugin editor or for which note it shows. Through apis.sql.execute the assistant can read joplin.ui_state.selected_note_ids, but nothing connects that selection to a plugin editor's displayed note, and no write makes one follow it.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#8/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents describe no plugin editors and no state for one. Note changes can be read from joplin.notes and joplin.item_changes, but no table or function shows a plugin editor's copy of a note or refreshes it when the note changes through sync or other edits.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#3/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no record of attachments being watched for edits. joplin.watched_note_files lists only notes open in the external editor, keyed by note_id. No table or function opens a resource file in another program or tracks whether it is being watched.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#3/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no way to stop watching an attachment, because attachment watching is not recorded at all. joplin.watched_note_files and profile_files.C2 cover only notes edited as edit-<id>.md files, not resource files.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#6/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no plugin system: no table, setting or App code function installs or stores editor plugins.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#6/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no plugins and no plugin-provided editor commands: nothing registers or runs commands contributed by a plugin.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#8/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no plugins, and clipboard writes are declared out of scope. No tool writes text to the system clipboard.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#8/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no plugins, and clipboard writes are out of scope. No tool puts HTML on the system clipboard.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#8/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no plugins, and clipboard writes are out of scope. No tool copies images to the system clipboard.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#10/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no plugins and no state for app menu entries: nothing adds plugin actions to the main menus.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#10/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no plugins and no menu state: nothing lets a plugin add its own menu.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#10/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no plugins and no keyboard shortcut state: nothing assigns shortcuts to plugin actions.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#11/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "This release has no plugin system. No table, setting or App code function holds plugins or the editor's right-click menu entries, so plugin-added menu entries cannot be stored or created.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#11/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no plugins and no stored editor context-menu entries, so nothing exists through which a plugin could remove menu entries.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#11/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no plugins and no stored editor context-menu entries, so existing entries cannot be renamed or reordered.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#12/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No plugin panels or views exist in the state schema, and no function lets the assistant interact with a plugin's view.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#13/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No plugin dialogs or forms exist in the schema, and no function lets the assistant fill in values a plugin asks for.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#13/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No plugin message boxes or confirmation prompts exist, and no function lets the assistant answer them.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#13/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No plugin notifications are stored or exposed. show_notification is the app's own alarm effect, not a channel through which plugins send notices.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#13/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No plugin file-picker request exists, and nothing passes a chosen file to a plugin.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#13/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No plugin requests or dialogs exist, so none can be closed or cancelled.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#18/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no plugins and no sync-start event hooks for plugins. sync_status only records the app's own sync state, and nothing lets a plugin react when synchronisation starts.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#18/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents describe no plugins and no way to register code that runs when a sync finishes. joplin.sync_status can be read with apis.sql.execute, but only on demand; nothing notifies anything when a sync ends.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#18/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no plugin mechanism and no sync-finished event to attach an action to. The errors in sync_status.report can only be read when asked for, not acted on when a sync ends with errors.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#18/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Nothing runs code when a sync finishes without errors: there are no plugins and no sync-completion hook in the documents.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#18/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No plugin or event subscription records sync starts, finishes and failures as they happen. The runtime joplin.sync_status row holds only the current state, with no history.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#21/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents have no plugins and no way to add import or export formats to the app's Import and Export choices. joplin_interop offers only the fixed RAW, JEX, JSON and Markdown formats.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#23/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state has no plugins and no setting or table that makes a plugin start with the app.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#23/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no plugins and no plugin data storage. joplin.profile_files allows only specific names (userstyle.css, userchrome.css, flags.txt, templates/*.md, edit-*.md).",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#23/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents have no per-plugin data folder; joplin.profile_files has no plugin directory names.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#23/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no plugin installation and no place for files a plugin was installed with, so a plugin cannot find them.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#23/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No dedicated per-plugin data location exists in the state; plugins are not described at all.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#11/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state holds no keyboard shortcuts. There are no built-in or custom terminal-app key bindings: no settings key, no profile file (only userstyle.css, userchrome.css, flags.txt, templates and edit-<id>.md) and no App code function lists them. So the list of built-in and custom shortcuts cannot be read.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#11/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state does not record which command a shortcut runs. No table, setting or App code function holds key-to-command mappings for the terminal app.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#11/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The keys already in use cannot be read. The terminal-app key bindings, built-in or custom, are not part of the documented state or App code.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#11/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The shortcut for a given command cannot be looked up. No key-to-command mapping of the terminal app is stored or exposed by any function.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   }
+  },
+  "v1.4.10": {
+   "v1.0.180#18/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Synchronisation and the terminal app are out of scope. No tool runs a sync or upgrades a sync target; the schema only stores the setting `sync.upgradeState`, and the upgrade itself is not offered.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#26/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents define no link or URL scheme that another program can use to open the desktop app on a tag. The only way to show a tag is selecting it in the side bar (ui_state.C2). No link targeting a tag can be made or followed.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.0.14#7/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "joplin.folders and joplin.tags have no column for plugin-owned custom data. Plugins and their data are out of scope, so per-item plugin information cannot be stored or read.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.0.14#7/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "joplin.resources has no column holding plugin-stored custom data, so there is nothing to read back for an attachment.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.0.14#7/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No item table has a column for extra data that plugins keep on notes, notebooks, attachments or tags. Plugins and synchronisation are both out of scope, so no tool can store such data or send it with synced items.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.0.14#8/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No function renders the pages of a PDF attachment as images; the App code has no PDF rendering. Plugins are also out of scope.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.0.14#8/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No function renders the pages of a PDF file on the computer as images. Plugins are out of scope.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.0.14#8/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No function renders PDF pages and saves them as image files. Without the page image bytes there is nothing to write out.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.0.14#8/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No function renders PDF pages into image bytes. Attachments can only be added from an existing file (resources.C1), so no page images can be made to attach.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#2/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no connection to an AI assistant and no list of offered or disabled note tools in the state or the tools.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#2/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no search by meaning, no connection to an outside AI assistant and no relevance-level setting. Even full-text search queries are out of scope.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#3/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No function finds note passages by meaning (no embeddings or semantic search) and none returns relevance scores. Plugins are out of scope.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#3/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No function finds passages close in meaning to another note. Semantic search and plugins are not available.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#3/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No function finds the passages within one note that are closest in meaning to a given text. Semantic search is not available.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#3/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no meaning-based (semantic) search in this release. Plugins are out of scope, and full-text search queries are out of scope too. No tool or function finds note passages by meaning, let alone limits such a search to one notebook or tag.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#3/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool or function performs a meaning-based search or produces a relevance score for found passages. Plugins and search ranking are out of scope.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#4/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no AI index, and no readiness or coverage state for one, in the documents.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#5/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no AI provider configuration and no function that sends a conversation to a provider and returns its reply. Plugins are out of scope.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#5/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no AI provider credentials or chat calls in the documents, so no tool can get provider replies while keeping credentials hidden from plugins.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#5/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no configured AI provider setting or chat function in the settings keys or app code, and plugins are out of scope.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#5/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No AI chat function exists, so there is no creativity (temperature) parameter to set.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#5/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No AI chat function exists, so there is no reply-length limit to set.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#12/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The terminal app is out of scope, and note publishing or sharing (is_shared, sharing through the synchroniser) is out of scope. No tool publishes a note as a public web page or returns its address.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#12/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Publishing and sharing are out of scope (is_shared is set only by sharing through the synchroniser), and the terminal app is out of scope. No tool stops publishing a note.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#12/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool publishes notes to the web. Sharing and publishing go through the out-of-scope synchroniser and remote service, and the terminal app is out of scope.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#12/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool can unpublish a note. The schema has no publish state for notes, no published web page or address, and no unpublish action. Publishing and sharing go through the synchroniser, and the terminal app is out of scope.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#13/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool can share a notebook with another user by email. Sharing goes through the synchroniser, which is out of scope. is_shared is set only by that synchroniser. The schema has no share recipients, emails or share action, and the terminal app is out of scope.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#13/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool can stop sharing a notebook. The schema keeps no share or recipient records, and no change revokes a collaborator's access. Sharing (is_shared) is out of scope through the synchroniser, and so is the terminal app.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#13/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No table holds the notebook share invitations the user has received, so the list cannot be read. Sharing is out of scope (it talks to remote services).",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#13/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool can accept or reject a share invitation. The schema has no invitation records and no action to answer them. Sharing and the terminal app are out of scope.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v1.0.180#10/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "This release has no trash. Deleting a note (notes.C13) removes the row permanently, and no table or column holds a trashed state from which the note could be restored. Revisions record history, but nothing gives a soft delete that can be undone.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#7/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Plugins are out of scope, and so are export and its rendering. No table or tool lets a plugin change how notes look in exported files.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#7/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Plugins and printing are out of scope. No state or tool lets plugin rendering apply to printed notes.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#10/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Plugins, including their menus and right-click entries, are out of scope. No tool runs a plugin action on a chosen note, notebook or tag.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#11/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Plugin editors and the conditions that make them active are out of scope. No state or tool lets a plugin editor take over for chosen notes.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#11/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Plugin editors are out of scope. No state or tool controls when a plugin editor is inactive.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#12/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Plugin views are out of scope. No table holds their shown or hidden state, and no tool can hide one.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#12/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Plugin views are out of scope. No table holds their visibility, and no tool can show a hidden one again.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#14/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Plugin styles and export are both out of scope. No state or tool carries a plugin's styles into exported documents.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#15/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "joplin.ui_state.selected_note_hash records the anchor a link went to, but plugins are out of scope. No tool passes that section to a plugin or lets a plugin act on it.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#16/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The tools have no way to register or run plugin code that reacts automatically to note creation. Plugins are out of scope, and an assistant can only act when it is called, not on app events.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#16/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The tools have no plugin event hook that runs automatically when a note is deleted. Plugins and their data are out of scope.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#19/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The tools have no plugin notification for an externally edited attachment being saved back (resources.C3). Plugins and plugin views are out of scope.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#22/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The tools have no plugin callback for setting changes. Plugins and plugin settings are out of scope.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#25/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents describe no handling for opening a note from an external link, and no message shown when the linked note cannot be opened.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#11/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Plugins are out of scope. The schema has no editor right-click menu entries and no way for a plugin to remove them.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#11/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Plugins are out of scope. The schema has no editor context-menu entries, so none can be renamed or reordered.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#13/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Plugins and plugin dialogs are out of scope, and dialogs are presentation-only state. No tool lets the user pick a local file and hand it to a plugin.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#18/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Synchronisation and plugins are both out of scope. No sync-start event is stored, and no plugin handler can be registered.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#18/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Synchronisation and its progress reports are out of scope, as are plugins. Neither sync completion nor sync errors are available to a plugin.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#18/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Synchronisation and plugins are out of scope. No sync-finished-without-errors state or event exists for a plugin to act on.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#18/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Sync start, finish and failure events are not stored (synchronisation and its progress reports are out of scope), and plugins are out of scope.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#23/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Plugins, including the plugins directory and any per-plugin data folders, are out of scope. The schema holds no plugin files or folders.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#23/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Plugins and their data directories are out of scope. Plugin ids are not part of the state, so no plugin data location can be read, copied or deleted.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#11/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The terminal app and its commands are out of scope. joplin.keymap covers only desktop shortcuts, and there is no terminal shortcut list that includes custom shortcuts.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#11/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The terminal app (packages/app-cli) and its commands are out of scope. Its keyboard shortcuts are not in the state, so the command each terminal shortcut runs cannot be read. joplin.keymap holds only the desktop app's customised shortcuts, and the default shortcut list is not stored anywhere.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#11/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no record of the terminal app's shortcuts, default or custom, because that app is out of scope. The keys already in use there cannot be read. joplin.keymap covers only the desktop app's custom overrides, not the default shortcuts.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#11/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The terminal app's mapping from command to shortcut is not in the state, because the terminal app is out of scope. Its shortcut for a given command cannot be looked up. joplin.keymap has only the desktop app's custom rows, without the defaults.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   }
+  },
+  "v2.8.6": {
+   "v3.0.14#7/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "joplin.folders and joplin.tags have no column for plugin custom data, and no table holds such data. Plugins and their data are out of scope; only plugins.states is kept, as an opaque value.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.0.14#7/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "joplin.resources has no column for plugin custom data, and no table holds such data. Plugin data is out of scope, so there is nothing stored for a plugin to read back.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.0.14#7/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no column for plugin data stored on notes, notebooks, attachments or tags. Plugins and their data are out of scope, and so is synchronisation, so this data can be neither stored nor synced.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.0.14#8/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No App code function renders PDF pages as images or counts a PDF's pages. Plugins are out of scope, so no PDF preview can be produced for an attachment.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.0.14#8/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No function renders pages of a PDF file on the computer as images. Plugins are out of scope.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.0.14#8/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No function renders PDF pages as images or saves them as image files. Plugins are out of scope.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.0.14#8/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No function renders PDF pages into images, so there is no image content to store in joplin.resource_files as new attachments. Plugins are out of scope.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#2/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no connected AI assistant and no list of the note tools it is offered or that are turned off. No table or setting holds this.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#2/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no meaning-based search, no connection to an outside AI assistant, and no strict/normal/loose relevance setting among the settings keys or App code functions.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#3/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no meaning-based (embedding) search over note passages and no relevance scores. Only the normalized text copy in joplin.notes_normalized exists, and plugins are out of scope.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#3/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No function finds passages close in meaning to another note or gives relevance scores. Plugins are out of scope.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#3/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No meaning-based search of passages within one note and no relevance scores. Plugins are out of scope.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#3/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No meaning-based search exists to limit to one notebook or tag, and there are no relevance scores. Plugins are out of scope.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#3/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Plugins are out of scope. No tool or function runs a meaning-based passage search, and no table or function returns passages or relevance scores.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#4/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No AI index exists, and no ready flag or count of covered notes is stored. Plugins are out of scope.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#5/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Plugins are out of scope. No AI provider is configured in the settings keys, and no function sends a conversation to a provider or returns its reply.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#5/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Plugins are out of scope. There is no AI provider setting or credential, and no function calls a provider for a plugin while keeping its credentials hidden.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#5/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No AI provider configuration exists among the settings, and no function sends a conversation to a provider. Plugins are out of scope.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#5/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No function calls an AI provider, so there is no creativity (temperature) parameter to set. Plugins are out of scope.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#5/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No function calls an AI provider, so there is no reply-length (max tokens) parameter to set. Plugins are out of scope.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#12/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Publishing through Joplin Server (the share service) is out of scope. `is_shared` is set only by the app. No function publishes a note or returns its public address.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#12/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Unpublishing through Joplin Server is out of scope. The share state is held on the server, and no function removes a note's public web page.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#12/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Publishing notes as public pages through Joplin Server is out of scope. No function creates the share or returns its address.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#12/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Publishing and unpublishing notes through Joplin Server is out of scope: is_shared and share_id are set only by the share service, and that state is held on the server. No tool stops a note from being published.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#13/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Sharing through Joplin Server is out of scope: the state holds no share or recipient records and no function that sends an invitation to an email address, and share_id/is_shared are set only by the share service.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#13/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Stopping a share or removing a recipient happens on the Joplin Server share service, which is out of scope. The state has no share/recipient table and no function that revokes access.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#13/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Received share invitations are held on Joplin Server, which is out of scope. No table or function exposes them.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#13/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Accepting or rejecting an invitation is a Joplin Server share-service action, which is out of scope. There are no invitation records and no function to answer them.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v1.0.180#10/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "This release has no trash. Deleting a note removes its row from joplin.notes for good (notes.C13). No column marks a note as trashed, and there is no restore-from-trash action, so a note cannot be set aside and recovered later.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#10/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Plugins are out of scope. The documents give no plugin menu items, right-click entries or way to run a plugin's action on a chosen note, notebook or tag. plugins.states is kept only as an opaque value.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#11/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Plugins are out of scope. No table or setting records plugin editors or the rule that makes a plugin's editor active for certain notes, so it cannot be made to take over when those notes are opened.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#11/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Plugins are out of scope. No table or setting records a plugin editor's activation rule, so it cannot be kept inactive for ordinary notes.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#15/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The linked anchor is stored in joplin.app_state selectedNoteHash, but plugins are out of scope. The tools give no way for a plugin to receive that value or act on that section of the note.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#25/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Opening a note from a link clicked in another program, and the app's message when that fails, are not in the state schema. No tool opens a note from an external link, and no stored value controls or reports that message.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#13/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Plugins are out of scope. The schema has no plugin dialogs and no file picker for a plugin to use, and no tool hands a chosen local file to a plugin. Only plugins.states is kept, as an opaque value.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#11/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Keyboard shortcuts are not part of the state. Neither the built-in shortcut list nor the user's custom shortcuts (the keymap file is out of scope) can be read, so they cannot be listed together.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#11/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No table, setting or function holds the keyboard shortcuts or the command each one runs.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#11/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The key combinations already in use, built-in or custom, are not readable through any tool.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#11/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No shortcut-to-command mapping is available, so the shortcut for a given command cannot be looked up.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   }
+  },
+  "v3.0.14": {
+   "v3.7.22#2/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Nothing in the schema covers a connected AI assistant or its note tools. No table, setting or function holds which tools are offered or turned off.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#2/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents have no meaning-based search for an outside AI assistant and no setting or column for a strict, normal or loose relevance level. Neither the settings Keys nor any App code function covers this, and connecting outside AI assistants is not described.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#3/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool or App code function finds note passages by meaning, such as an embedding or semantic index. The only search index is the out-of-scope full-text index. Plugins' own code is out of scope, and there is no plugin search API.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#3/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No function finds passages closest in meaning to a given note. There is no semantic index or plugin API for meaning-based search; only note bodies are readable through SQL.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#3/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No function splits one note into passages and ranks them by meaning against a text. No semantic search capability or plugin API is given.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#3/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Notes of a notebook (parent_id) or a tag (note_tags) can be read. However, no meaning-based search exists to limit to that scope, and no plugin API offers it.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#3/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No relevance score is stored or computed by any tool or App code function. There is no semantic search that would produce one.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#4/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No AI index exists in the state, so there is no readiness flag or count of covered notes that plugins could check.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#5/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No setting holds a configured AI provider, and no effect function sends a conversation to an AI provider or returns its reply. No plugin API for this is described.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#5/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no AI provider credentials in the settings or keychain keys, and no AI chat function through which plugins could get replies without seeing credentials.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#5/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No setting or table holds an AI provider configuration or its credentials. Nothing lets plugins send a conversation to that provider.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#5/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No AI chat function exists, and so there is no parameter for reply creativity (temperature).",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#5/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No AI chat function exists, and so there is no parameter for maximum reply length.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#12/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Publishing a note as a public web page and getting its address needs Joplin Server/Cloud sharing, which the schema puts out of scope. No App code function publishes a note or returns a public URL. Writing joplin.notes.is_shared through apis.sql.execute would only change a stored flag; it would not publish anything.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#12/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Stopping publication needs the Joplin Server/Cloud sharing service, which is out of scope. No function removes the public page. Setting joplin.notes.is_shared to 0 through apis.sql.execute would not make the note unreachable.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#12/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Publishing notes needs Joplin Server/Cloud publishing, which is out of scope, and no tool function performs it. The tools can only read or write the is_shared and share_id columns, and that does not make a note public.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#12/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Publishing and unpublishing go through Joplin Server/Cloud, which is out of scope. The is_shared column only records the state. Writing it does not stop the web page from being published, and no command-line or effect function does.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#13/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Joplin Cloud notebook sharing by email is out of scope. No table holds share recipients, and no function sends a share.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#13/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Joplin Cloud sharing is out of scope. No function stops sharing a notebook or removes a user's access, and share_id is only a record.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#13/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Share invitations belong to the out-of-scope Joplin Cloud share service. No table or function lists received invitations.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#13/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Share invitations, and accepting or rejecting them, belong to Joplin Cloud sharing, which the schema lists as out of scope. No table holds the received invitations, and no App code function accepts or rejects one. The tools cannot read the pending invitations or record an accept/reject decision.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#11/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Plugins' own code, including plugin editors and the rules for when they are active, is out of scope. No table or function stores or switches which editor opens a note, so the tools cannot make a plugin's editor take over for certain notes.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#11/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Plugin editors and their activation logic are out of scope (plugins' own code). No stored value or function decides whether a plugin editor is active for a note, so the tools cannot keep it inactive for ordinary notes.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#15/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "joplin.ui_state.selected_note_hash holds the linked section, but nothing passes it to a plugin. Plugins' own code and their API are out of scope, so the tools cannot give a plugin that value or let it act on it.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#25/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents describe no handling of links clicked in another program that open a note in the desktop app. No tool opens a note from such a link, and none detects that the open failed and reports it to the user.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#11/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state schema holds no keyboard shortcuts for the terminal app, neither built-in nor custom. There is no keymap table or setting key, and no App code function reads the user's custom keymap. So the list with custom shortcuts included cannot be read.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#11/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No table, setting or function gives the terminal app's shortcuts or the command each one runs. The shortcut-to-command mapping cannot be read.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#11/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The key combinations already assigned in the terminal app, built-in or custom, are not in the state schema. Keys in use cannot be listed.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#11/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no stored mapping from commands to terminal app shortcuts that the tools can reach. The shortcut for a given command cannot be looked up.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   }
+  },
+  "v3.7.22": {}
+ },
+ "rechecked": {
+  "v0.10.65": {
+   "was": 0,
+   "now": 0
+  },
+  "v1.0.180": {
+   "was": 4,
+   "now": 2
+  },
+  "v1.4.10": {
+   "was": 0,
+   "now": 0
+  },
+  "v2.8.6": {
+   "was": 0,
+   "now": 0
+  },
+  "v3.0.14": {
+   "was": 0,
+   "now": 0
+  },
+  "v3.7.22": {
+   "was": 0,
+   "now": 0
+  }
+ }
+}

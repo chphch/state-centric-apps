@@ -127,7 +127,7 @@
       "n": 2,
       "fig": "Candidate tester",
       "name": "후보 확인하기",
-      "review": "시험으로 가를 수 없는 것만 개발자에게 간다 (agent 제안). 시험을 마친 뒤 후보로 남은 것이 상태 규칙의 문장이면, 그 문장이 뜻한 것인지 답한다: 다르면 상태 규칙의 문장이고, 뜻한 대로면 기대가 앱이 약속하지 않은 것이다. 거절돼야 할 쓰기를 받았는데 어느 문장도 거절을 요구하지 않으면, 어느 문장을 고칠지나 새 규칙을 쓸지 정한다. 동시 실행과 시간 초과로 확인된 실패는 빈도를 보고 한 번의 실패로 볼지 정한다. 다시 짜 보기의 결과가 갈린 경우(다섯 번 가운데 두세 번 성공)는 보내지 않고, 진단서가 횟수와 두 유형을 함께 적는다. 이유: 시험은 앱을 이루는 것끼리 대조할 수 있지만, 그것을 개발자의 뜻과 대조할 수는 없다. 둘째 실험에서는 개발자 역할 LLM 이 답한다 (@user 2026-11-28; ../debugging/developer.py).",
+      "review": "시험으로 가를 수 없는 것만 개발자에게 간다 (agent 제안). 시험을 마친 뒤 후보로 남은 것이 상태 규칙의 문장이면, 그 문장이 뜻한 것인지 답한다: 다르면 상태 규칙의 문장이고, 뜻한 대로면 기대가 앱이 약속하지 않은 것이다. 거절돼야 할 쓰기를 받았는데 어느 문장도 거절을 요구하지 않으면, 어느 문장을 고칠지나 새 규칙을 쓸지 정한다. 시험을 마친 뒤 후보로 남은 것이 state schema 이면, 그 표나 column 이 뜻한 것인지 답한다 (@user 2026-11-29). 다시 짜 보기의 결과가 갈린 경우(다섯 번 가운데 두세 번 성공)는 보내지 않고, 진단서가 횟수와 두 유형을 함께 적는다. state documentation, agent 의 planning, 동시 실행과 시간 초과도 보내지 않는다: 문서는 state spec 과 대조하면, planning 은 다시 짜 보기가 가리고, 동시 실행과 시간 초과는 혼자 다시 실행이 확인하고 진단서가 빈도를 적는다 (@user 2026-11-29). 이유: 시험은 앱을 이루는 것끼리 대조할 수 있지만, 그것을 개발자의 뜻과 대조할 수는 없다. 둘째 실험에서는 개발자 역할 LLM 이 답한다 (@user 2026-11-28; ../debugging/developer.py).",
       "hide_part_outputs": true,
       "fig_group": "Test each candidate by its kind",
       "fig_lanes": {
@@ -267,12 +267,11 @@
       "n": 3,
       "fig": "Diagnosis and repair",
       "name": "진단서와 고치기",
-      "review": "고친 것은 app builder 를 다시 거치며 그 단계의 검토를 받는다. row 를 고치는 statement 는 개발자가 검토한 뒤 실행한다.",
+      "review": "고친 것은 app builder 를 다시 거치며 그 단계의 검토를 받는다. 진단서 쓰기와 고치기에는 개발자의 검토를 두지 않는다 (@user 2026-11-29).",
       "outputs": ["patched_app"],
       "parts": [
         {
           "id": "3a",
-          "fig": "Write the diagnosis",
           "title": "진단서 쓰기",
           "who": "framework",
           "status": "built",
@@ -285,7 +284,7 @@
         },
         {
           "id": "3b",
-          "fig": "Coding agent",
+          "fig": "Patch the bug",
           "title": "원인을 지목하고 고치기",
           "who": "coding",
           "status": "design",
@@ -304,7 +303,7 @@
           "code": ["../app_builder/rule_checker.py 의 among (고른 규칙만 다시 옮김)", "../app_builder/runtime_tester.py"],
           "in": ["patch"],
           "out": ["patched_app"],
-          "does": "고친 것이 app builder 의 해당 단계를 다시 거친다: 문장과 schema 는 1단계, 옮긴 SQL 과 SQL 함수는 2단계, 문서와 state 를 따르는 코드는 3단계. 4단계가 story 의 acceptance criteria 를 신고된 경우와 함께 다시 돌린다. row 를 고치는 statement 는 개발자가 검토한 뒤 실행한다.",
+          "does": "고친 것이 app builder 의 해당 단계를 다시 거친다: 문장과 schema 는 1단계, 옮긴 SQL 과 SQL 함수는 2단계, 문서와 state 를 따르는 코드는 3단계. 4단계가 story 의 acceptance criteria 를 신고된 경우와 함께 다시 돌린다.",
           "open": "돌고 있는 서버에서 규칙만 바꾸는 기능은 없다. 지금 prototype 은 앱의 DB 를 지우고 다시 만든다."
         }
       ]

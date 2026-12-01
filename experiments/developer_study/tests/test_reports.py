@@ -122,7 +122,7 @@ class Step2Report(unittest.TestCase):
 
     def test_a_failed_rule_shows_its_sentence_and_its_failed_example_in_words(self):
         failed = self.text.split("## 통과하지 못한 규칙")[1].split("## 통과한 규칙")[0]
-        self.assertIn("### `food_ingredients.A2` · 추가·수정·삭제 권한 · 통과하지 못함", failed)
+        self.assertIn("### `food_ingredients.A2` · 접근 권한 규칙 · 쓰기 · 통과하지 못함", failed)
         self.assertIn("문장: The user adds ingredients to those foods", failed)
         self.assertIn("요약: 자기 식사의 음식에 재료를 더하는 쓰기가", failed)
         self.assertIn("- 예시 3 · 허용해야 하는 쓰기 · u1 사용자", failed)
@@ -205,7 +205,7 @@ class ApplyAndAsk(unittest.TestCase):
         self.assertIn("  - 전: - `meals.S2` A meal whose status is `served` or `reviewed` has a meal_type.", report)
         self.assertIn("18. Should a meal keep its setting?", report)
         edit_part = report.split("## 직접 수정한 앱 명세서에 1단계에서 추가로 변경한 내용")[1].split("## 질문")[0]
-        self.assertIn("삭제 · 데이터가 바뀔 때 앱이 하는 일 `meals.T2`", edit_part)
+        self.assertIn("삭제 · 자동 처리 규칙 `meals.T2`", edit_part)
         self.assertNotIn("meals.S2", edit_part)
 
     def test_the_ask_report(self):
@@ -268,7 +268,7 @@ class KoreanView(unittest.TestCase):
 
     def test_an_edit_made_in_korean_is_saved_in_the_formats_words(self):
         draft = (HERE.parent / "inputs" / "draft.md").read_text(encoding="utf-8")
-        view = SP.korean_view(draft).replace("| `time_zone` | 문자열 | 사용자 |", "| `time_zone` | 문자열 | 사용자·앱 |")
+        view = SP.korean_view(draft).replace("| `time_zone` | 문자열 | 사용자 agent |", "| `time_zone` | 문자열 | 사용자 agent·앱 |")
         saved = SP.english_form(view, draft)
         self.assertIn("| `time_zone` | text | user, app |", saved)
         self.assertEqual(saved.splitlines()[0], draft.splitlines()[0])
@@ -277,6 +277,69 @@ class KoreanView(unittest.TestCase):
     def test_a_report_quotes_a_column_in_korean(self):
         line = "| `updated_at` | time (ISO 8601 text in UTC; moment) | app | 바뀐 시각 |"
         self.assertEqual(SP.korean_item("column", line), "| `updated_at` | 날짜·시각 (UTC 기준 ISO 8601 문자열; 시각) | 앱 | 바뀐 시각 |")
+
+
+class InPlaceEdits(unittest.TestCase):
+    """spec.view_lines and spec.apply_view_edits: what the study page lets a participant edit where it is shown."""
+
+    def setUp(self):
+        self.draft = (HERE.parent / "inputs" / "draft.md").read_text(encoding="utf-8")
+        self.view = SP.korean_view(self.draft)
+        self.rows, self.lists = SP.view_lines(self.view)
+
+    def test_no_edit_changes_nothing_in_any_state_spec(self):
+        root = HERE.parents[2]
+        for p in root.rglob("*.md"):
+            if ".git" in p.parts or "worktrees" in p.parts:
+                continue
+            text = p.read_text(encoding="utf-8", errors="replace")
+            if re.search(r"^# .*? state schema — ", text, re.M):
+                view = SP.korean_view(text)
+                with self.subTest(spec=str(p.relative_to(root))):
+                    self.assertEqual(SP.apply_view_edits(view, {}), view)
+
+    def test_an_edited_sentence_changes_its_line_only(self):
+        rule = next(r for r in self.rows if r["kind"] == "rule")
+        new = SP.apply_view_edits(self.view, {"set": {str(rule["i"]): ["바뀐 문장"]}})
+        changed = [(a, b) for a, b in zip(self.view.split("\n"), new.split("\n")) if a != b]
+        self.assertEqual(changed, [(rule["text"], rule["prefix"] + "바뀐 문장")])
+        self.assertTrue(rule["prefix"].startswith("- `"))  # the id is fixed
+
+    def test_fixed_lines_cannot_be_set(self):
+        fixed = [r for r in self.rows if r["kind"] in ("label", "table", "head", "sep", "section", "title")]
+        edits = {"set": {str(r["i"]): ["x"] for r in fixed}, "delete": [r["i"] for r in fixed]}
+        self.assertEqual(SP.apply_view_edits(self.view, edits), self.view)
+
+    def test_an_added_rule_takes_the_next_id_after_its_list(self):
+        spot = self.lists["rules:profiles.A"]
+        new = SP.apply_view_edits(self.view, {"add": [{"after": spot["after"], "kind": "rule", "id": spot["next"],
+                                                        "segs": ["사용자는 자기 row 를 지운다."]}]})
+        lines = new.split("\n")
+        self.assertEqual(lines[spot["after"] + 1], f"- `{spot['next']}` 사용자는 자기 row 를 지운다.")
+        taken = SP.apply_view_edits(self.view, {"add": [{"after": spot["after"], "kind": "rule", "id": "profiles.A1",
+                                                          "segs": ["x"]}]})
+        self.assertEqual(taken, self.view)  # an id that is already there is not added again
+        self.assertIn(spot["next"], SP.english_form(new, self.draft))
+
+    def test_table_names_show_without_the_app_prefix_and_get_it_back(self):
+        self.assertNotIn("nb.", self.view)
+        self.assertIn("## profiles 표", self.view.split("\n"))
+        rule = next(r for r in self.rows if r["kind"] == "rule" and r["prefix"].startswith("- `meals."))
+        new = SP.apply_view_edits(self.view, {"set": {str(rule["i"]): ["`meals` 의 row 는 `meal_foods` 가 하나 이상이다."]}})
+        english = SP.english_form(new, self.draft)
+        self.assertIn(rule["prefix"] + "`nb.meals` 의 row 는 `nb.meal_foods` 가 하나 이상이다.",
+                      english.split("\n"))
+        self.assertIn(rule["prefix"].split("`")[1], english)  # the rule id keeps its form (meals.A1, not nb.meals.A1)
+
+    def test_a_deleted_column_and_an_added_one(self):
+        col = next(r for r in self.rows if r["kind"] == "column")
+        spot = self.lists["columns:profiles"]
+        new = SP.apply_view_edits(self.view, {"delete": [col["i"]], "add": [
+            {"after": spot["after"], "kind": "column", "segs": ["nickname", "문자열", "사용자 agent", "보호자가 부르는 이름 | 별명"]}]})
+        self.assertNotIn(col["text"], new.split("\n"))
+        self.assertIn("| `nickname` | 문자열 | 사용자 agent | 보호자가 부르는 이름 / 별명 |", new.split("\n"))
+        english = SP.english_form(new, self.draft)
+        self.assertIn("| `nickname` | text | user | 보호자가 부르는 이름 / 별명 |", english)
 
 
 if __name__ == "__main__":

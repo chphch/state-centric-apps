@@ -1286,7 +1286,7 @@ def involved_tables(schema: S.StateSchema, texts: list[str]) -> list[S.Table]:
     names = set()
     for text in texts:
         names |= set(re.findall(rf"\b{re.escape(schema.name)}\.\"?([a-z_][a-z0-9_]*)", text or ""))
-        names |= set(re.findall(r"\b([a-z_][a-z0-9_]*)\.[ATS]\d+\b", text or ""))
+        names |= set(re.findall(r"\b([A-Za-z_][A-Za-z0-9_]*)\.[ATS]\d+\b", text or ""))
     return [t for t in schema.tables if t.name in names]
 
 

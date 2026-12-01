@@ -16,6 +16,12 @@ database. Two readers give the same two answers:
                                                         "n_removed": n}},
                                        "cells": {table: <cell_diff>}}
 
+What the app keeps outside its database (end/extra.json, harness/capture.py write_extra: condition 1 of ListenBrainz
+keeps each user's playing-now track in Redis, which the port keeps in its table playing_now) is a table of the first
+schema too: each reader builds it with its columns and key, holds the start rows the end state carries and then its
+end rows, so its check SELECTs read it and its rows are compared as any changed table's are. A table the start database
+has is never built this way.
+
 A row is "added" when the end has it and the start does not, "removed" the other way round, so a row whose value
 changed is one removed (its old text) and one added (its new text). `diff` holds only tables that differ in rows (a
 table whose md5 differs but whose rows are the same text, which cannot happen, is left out). `cells` says the same of
@@ -39,6 +45,19 @@ from pathlib import Path
 from typing import Any
 
 SAMPLE = 5  # rows of each side kept in a diff, as examples
+
+
+def read_extra(end: Path) -> dict[str, dict[str, Any]]:
+    """end/extra.json's tables (harness/capture.py write_extra: what the app keeps outside its database, as tables of
+    the port, each with its columns, key, start rows and end rows), or {} for an end state without them."""
+    path = Path(end) / "extra.json"
+    if not path.exists():
+        return {}
+    return json.loads(path.read_text(encoding="utf-8")).get("tables") or {}
+
+
+def _q(name: str) -> str:
+    return '"' + name.replace('"', '""') + '"'
 
 
 def read_end(end: Path) -> tuple[dict[str, Any], dict[str, list[str]]]:
@@ -133,9 +152,22 @@ class JsonScratch:
                 both = [json.loads(r) for r in tables.get(t, []) + end_rows[t]]
                 cells[t] = cell_diff(tables.get(t, []), end_rows[t], ["id"] if all("id" in r for r in both) else [])
             tables[t] = end_rows[t]
+        extra_columns: dict[str, list[str]] = {}
+        for t, spec in read_extra(end).items():  # kept outside the app's database: its own start and end rows
+            if t in self.start:
+                continue
+            old = [json.dumps(r, sort_keys=True) for r in spec.get("start") or []]
+            new = [json.dumps(r, sort_keys=True) for r in spec.get("end") or []]
+            d = diff_rows(old, new)
+            if d:
+                diff[t] = d
+                cells[t] = cell_diff(old, new, list(spec.get("key") or []))
+            tables[t] = new
+            extra_columns[t] = [c for c, _ in spec["columns"]]
         for t, rows in tables.items():
             parsed = [json.loads(r) for r in rows]
-            columns = list(self.start.get(t, [{}])[0].keys()) if self.start.get(t) else (list(parsed[0]) if parsed else [])
+            columns = list(self.start.get(t, [{}])[0].keys()) if self.start.get(t) else \
+                extra_columns.get(t) or (list(parsed[0]) if parsed else [])
             columns = columns or ["id"]
             db.execute(f'CREATE TABLE "{t}" ({", ".join(chr(34) + c + chr(34) for c in columns)})')
             for r in parsed:
@@ -237,6 +269,28 @@ class PgScratch:
                     chunk = "[" + ",".join(new[i:i + 2000]) + "]"
                     self.conn.execute(f"INSERT INTO {rel} ({cols}) SELECT {cols} FROM json_populate_recordset("
                                       f"NULL::{rel}, %s::json)", [chunk])
+            for t, spec in read_extra(end).items():  # kept outside the app's database (condition 1's Redis)
+                if t in rels:  # a port holds the table in its database: its rows are the end state's own
+                    continue
+                rel = f"{_q(names[0])}.{_q(t)}"
+                key = list(spec.get("key") or [])
+                pk = f", PRIMARY KEY ({', '.join(_q(k) for k in key)})" if key else ""
+                self.conn.execute(f"CREATE TABLE {rel} ("
+                                  + ", ".join(f"{_q(c)} {kind}" for c, kind in spec["columns"]) + pk + ")")
+                cols = ", ".join(_q(c) for c, _ in spec["columns"])
+
+                def held(rows: list[dict[str, Any]], rel: str = rel, cols: str = cols) -> list[str]:
+                    """The table holding exactly `rows`, read back as the other tables' rows are."""
+                    self.conn.execute(f"DELETE FROM {rel}")
+                    if rows:
+                        self.conn.execute(f"INSERT INTO {rel} ({cols}) SELECT {cols} FROM json_populate_recordset("
+                                          f"NULL::{rel}, %s::json)", [json.dumps(rows, ensure_ascii=False)])
+                    return [r[0] for r in self.conn.execute(f"SELECT row_to_json(t)::text FROM {rel} t").fetchall()]
+                old, new = held(spec.get("start") or []), held(spec.get("end") or [])
+                d = diff_rows(old, new)
+                if d:
+                    diff[t] = d
+                    cells[t] = cell_diff(old, new, key)
             for sql in sqls:
                 try:
                     with self.conn.transaction():  # a savepoint: one failing SELECT leaves the others usable

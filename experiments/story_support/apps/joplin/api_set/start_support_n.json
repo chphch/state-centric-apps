@@ -1,0 +1,453 @@
+{
+ "app": "joplin",
+ "stories": [
+  "v1.0.180#20/5",
+  "v2.8.6#3/4",
+  "v2.8.6#3/5",
+  "v2.8.6#5/1",
+  "v2.8.6#5/2",
+  "v2.8.6#5/3",
+  "v2.8.6#5/4",
+  "v2.8.6#5/5",
+  "v2.8.6#6/1",
+  "v2.8.6#6/2",
+  "v2.8.6#8/1",
+  "v2.8.6#8/2",
+  "v2.8.6#8/3",
+  "v2.8.6#9/5",
+  "v2.8.6#10/1",
+  "v2.8.6#10/2",
+  "v2.8.6#10/5",
+  "v2.8.6#11/1",
+  "v2.8.6#11/2",
+  "v2.8.6#11/3",
+  "v2.8.6#12/4",
+  "v2.8.6#13/1",
+  "v2.8.6#13/2",
+  "v2.8.6#13/3",
+  "v2.8.6#13/4",
+  "v2.8.6#13/5",
+  "v2.8.6#18/1",
+  "v2.8.6#18/2",
+  "v2.8.6#18/3",
+  "v2.8.6#18/4",
+  "v2.8.6#18/5",
+  "v2.8.6#21/3",
+  "v2.8.6#23/1",
+  "v2.8.6#23/2",
+  "v2.8.6#23/3",
+  "v2.8.6#23/4",
+  "v2.8.6#23/5",
+  "v2.8.6#24/1",
+  "v2.8.6#24/2",
+  "v3.7.22#11/2",
+  "v3.7.22#11/3",
+  "v3.7.22#11/4",
+  "v3.7.22#11/5"
+ ],
+ "releases": [
+  {
+   "tag": "v0.10.65",
+   "date": "2017-11-01",
+   "operations": 114,
+   "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b"
+  }
+ ],
+ "support": {
+  "v0.10.65": {
+   "v1.0.180#20/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "This version has no end-to-end encryption. No table or column records whether an item is encrypted, and no library function checks the encryption state of a sync folder.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#3/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no feature for editing attachments in another program and no record of attachments being watched for changes. No tool can read whether an attachment is being watched.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#3/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No watched-attachment state exists, and no tool or library function stops watching an attachment for changes.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#5/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "This version has no command that runs a file of terminal commands. The tools offer only SQL and library functions, not a runner that reads and executes a list of CLI commands.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#5/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no way to run a file of terminal commands in order. No batch or command-file runner appears among the tools.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#5/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no runner for command files, so the choice to stop at the first failing command is not available.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#5/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no runner for command files, so the choice to continue past failing commands is not available.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#5/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no runner that executes a file of commands such as sync and export unattended. The tools cannot run a command file without the user present.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#6/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "This version has no plugin system. No table records installed plugins, and no tool installs editor plugins.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#6/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no plugin system and no way to add new editor commands. Nothing in the documents describes plugin commands or messages exchanged with the note editor.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#8/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "This Joplin release has no plugin system and no system clipboard in its state or library. No tool writes text to the clipboard.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#8/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no plugin system and no clipboard state or function. No tool copies HTML content to the clipboard.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#8/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no plugin system and no clipboard state or function. No tool copies images to the clipboard.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#9/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no plugins and no command registry in the schema or library. No tool registers a new named command.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#10/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no plugins, and menus are presentation that is out of scope. Nothing stores or adds menu-bar entries.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#10/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no plugins and no menu state. No tool creates a menu.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#10/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no plugins and no stored keyboard shortcut bindings. No tool assigns a shortcut to an action.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#11/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no plugins and no editor right-click menu state. No tool adds editor context-menu entries.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#11/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no plugins and no editor right-click menu state. No tool removes context-menu entries.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#11/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no plugins and no editor right-click menu state. No tool renames or reorders context-menu entries.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#12/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents describe no plugins and no plugin panels or views. No state or tool lets the assistant click, type or choose inside a plugin's view.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#13/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no plugins or plugin dialogs in this release. No tool reads a plugin's form fields or submits values to a plugin.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#13/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no plugin message boxes. No tool shows or answers a plugin's confirm or cancel question.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#13/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no plugins or plugin notifications. No table or tool holds or shows a notice sent by a plugin.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#13/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no plugin file picker. No tool hands a chosen local file to a plugin.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#13/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no plugin dialogs or requests. No tool closes or dismisses a plugin's request.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#18/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no plugin system and no sync-start event or hook that a plugin can register on. joplin.sync_runs gives only state, not callbacks to plugins.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#18/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no plugin system and no sync-complete event that a plugin can subscribe to.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#18/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no plugin system. The sync run's errors are kept in joplin.sync_runs.report, but no event delivers them to a plugin.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#18/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no plugin system and no sync-finished-without-errors event for a plugin to act on.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#18/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents describe no plugin system, so there is no way to have a plugin react to sync events. joplin.sync_runs is runtime state and holds only the current state and the last run's report. Nothing stores a history of when each run started, finished or failed.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#21/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no plugins and no stored registry of import or export formats. Import is ENEX only (read_enex_notes) and export has one format (export_to_directory). No tool adds a plugin-provided format to the import or export choices.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#23/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No plugin system, no installed-plugin data and no start-up behaviour for plugins exist in the schema or the tools. Nothing can make plugins start when the app opens.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#23/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no plugins and no plugin data files or plugin data directory in the schema. The constants list only profileDir, resourceDir and tempDir, with no plugin storage.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#23/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No per-plugin data folder exists, because there are no plugins and no plugin directory constant or table.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#23/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no plugins, no plugin installation directory and no bundled plugin files that any tool can read.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#23/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no plugins and no dedicated place for plugin data that could be backed up or deleted.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#24/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The story asks for a plugin that queries the database, and this release has no plugin system. Running SQL as the assistant does not give the user a plugin capability.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#24/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The story asks for a plugin that writes to the database, and this release has no plugin system or plugin database access.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#11/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Keyboard shortcuts, including custom ones, are not stored in the schema. There is no keymap setting or table and no tool lists shortcuts with their commands.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#11/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No table, setting or library function holds the terminal app's keyboard shortcuts, the user's custom ones, or the command each one runs. The terminal GUI key bindings are presentation and out of scope, and there is no keymap setting.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#11/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The keys already in use (default and custom shortcuts) are not stored in any table or setting, and no tool can read them.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#11/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool or stored value maps commands to their shortcut keys, so the shortcut for a given command cannot be looked up.",
+    "check": "",
+    "rejudged": false
+   }
+  }
+ },
+ "state_only": {
+  "rejudged": [],
+  "control_differs_from_first": [],
+  "design_effect": [],
+  "changed": []
+ }
+}

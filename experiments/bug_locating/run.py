@@ -34,13 +34,17 @@ made (the bug versions, reports, sessions: not the repository), and writes nothi
                                                        Only when the first experiment has left b200's GPUs free:
                                                        scripts/casa.py run smoke --code C -- python3 -I run.py
                                                        solve-smoke wger_2_0_trial --n 3 --serve bl-smoke1 --recompose
-    python3 -I run.py bundle APP [--types T,..] [--scripts F]
+    python3 -I run.py bundle APP [--types T,..] [--scripts F] [--schema-op OP] [--conc-way W]
                                                        step 3: the bugs, with reports and regression halves
+                                                       (--schema-op: a state schema bug's change instead of the drawn
+                                                       one; --conc-way: cancel (default) or overwrite)
     python3 -I run.py code APP BUG CONDITION [--rep N] [--trace F | --diagnosis F | --fake] [--under DIR]
-                       [--scripts F | --trial-scripts]
+                       [--scripts F | --trial-scripts] [--effort E]
                                                        step 4: one coding-agent session (CONDITION trace or process;
                                                        process makes the diagnosis first, with the developer-role
-                                                       LLM answering the process's review questions)
+                                                       LLM answering the process's review questions; --effort: the
+                                                       coding agent's effort, default high, the design's; the
+                                                       session's record keeps it)
     python3 -I run.py grade APP BUG CONDITION [--rep N] [--under DIR] [--scripts F | --trial-scripts]
                                                        step 5: found and fixed for one session
     python3 -I run.py retrace APP BUG [--under DIR]    a bug's trace and kept databases made again from its folder
@@ -392,7 +396,7 @@ def bundle_cmd(a: argparse.Namespace) -> int:
         data = common.read_json(app_dir(a.app) / "spots.json")
         ctx = bundle.Ctx.load(app=a.app, out=app_dir(a.app), backend=backend, solver=solver_for(backend, a), llm=llm,
                               clean=clean, seed=data["seed"], log=app_dir(a.app) / "calls.jsonl",
-                              left_out=common.refinement(a.app))
+                              left_out=common.refinement(a.app), schema_op=a.schema_op, conc_way=a.conc_way)
         only = set(a.types.split(",")) if a.types else None
         ordered = data["ordered"]
         if a.spot:  # one spot of each named type (a trial of one place)
@@ -483,7 +487,7 @@ def code_cmd(a: argparse.Namespace) -> int:
         bug_version = Version.load(bug_dir / "version")
         rows = common.read_jsonl(bug_dir / "reference.jsonl")
         daemon = ag.Daemon(backend, bug_version, work, report, rows, sock)
-        rec = ag.run_session(work, run_dir, a.condition, daemon, python_home=PYTHON_HOME)
+        rec = ag.run_session(work, run_dir, a.condition, daemon, python_home=PYTHON_HOME, effort=a.effort)
         if a.condition == "trace" or a.fake or a.diagnosis:
             common.write_json(run_dir / "process.json", {"seconds": t_process, "fake": bool(a.fake)})
         print(json.dumps({k: rec[k] for k in ("elapsed_seconds", "timed_out", "tool_calls", "turns", "cost_usd",
@@ -537,8 +541,8 @@ def repro(a: argparse.Namespace) -> int:
                 problems.append(f"{s.parent.name}: no {need} in the record")
         if (prov.get("plan") or {}).get("uncommitted"):
             problems.append(f"{s.parent.name}: a plan document had uncommitted changes")
-        if rec.get("model") != common.MODEL or rec.get("effort") != common.CODING_EFFORT:
-            problems.append(f"{s.parent.name}: model or effort differs from common.py")
+        if rec.get("model") != common.MODEL or rec.get("effort") not in common.CODING_EFFORTS:
+            problems.append(f"{s.parent.name}: the model differs from common.py, or the record names no effort")
     for row in common.read_jsonl(app_dir(a.app) / "calls.jsonl"):
         if not row.get("model") or not row.get("effort"):
             problems.append(f"a call without model or effort: {row.get('call')}")
@@ -617,6 +621,10 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--scripts")
     s.add_argument("--count", type=int, help="bugs per type instead of the table's counts (a trial)")
     s.add_argument("--spot", help="only this spot (its id) of each type (a trial)")
+    s.add_argument("--schema-op", choices=("remove column", "turn round who fills it"),
+                   help="a state schema bug's change (default: drawn by the seed, bl/inject.py schema_bug)")
+    s.add_argument("--conc-way", choices=common.CONCURRENCY_WAYS, default="cancel",
+                   help="how a concurrency bug is put in (common.CONCURRENCY_WAYS; README step 3)")
     s = sub.add_parser("code")
     s.add_argument("app")
     s.add_argument("bug")
@@ -630,6 +638,8 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--under", help="the bug and its sessions are under OUT/APP/UNDER (a trial's folder)")
     s.add_argument("--rerun-server-code", action="store_true")
     s.add_argument("--no-session", action="store_true", help="process: stop after the diagnosis (a trial)")
+    s.add_argument("--effort", choices=common.CODING_EFFORTS, default=common.CODING_EFFORT,
+                   help="the coding agent's effort (default: the design's, common.CODING_EFFORT)")
     s = sub.add_parser("grade")
     s.add_argument("app")
     s.add_argument("bug")

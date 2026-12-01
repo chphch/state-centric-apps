@@ -203,6 +203,13 @@ def load_bodies(folder: Path | str) -> dict[str, Any]:
     they load."""
     bodies: dict[str, Any] = {}
     folder = str(Path(folder).resolve())
+    # A helper another folder's bodies imported under the same name (every app's `_common`) stays in sys.modules and would
+    # be the one `import _common` finds here, so a process that loads two apps' bodies (the driver runs several conditions
+    # of an app, which each have a server folder) must not keep it.
+    for helper in {p.stem for p in Path(folder).glob("_*.py") if not p.name.startswith("__")}:
+        loaded = sys.modules.get(helper)
+        if loaded is not None and Path(getattr(loaded, "__file__", None) or "").resolve().parent != Path(folder):
+            del sys.modules[helper]
     added = folder not in sys.path
     if added:
         sys.path.insert(0, folder)

@@ -32,7 +32,11 @@ SUPPORT = "experiments/story_support"
 OUT = HERE / "inputs" / "supported_sets.json"
 MEDIAN = HERE / "inputs" / "median_order.json"
 APPS = ("immich", "listenbrainz", "wger")
-HALF_WAY = {"immich": "v1.105.1", "listenbrainz": "v-2022-03-16.0", "wger": "2.0"}  # ../README.md §앱
+HALF_WAY = {"immich": "v1.105.1", "listenbrainz": "v-2022-03-16.0", "wger": "2.0",
+            "tasksorg": "8.7.1", "zotero": "3.0.8", "joplin": "v1.4.10"}  # ../README.md §앱
+# the apps of inputs/supported_sets.json, which is registered; an app added later (--app) has a file of its own,
+# inputs/supported_sets.<app>.json, so that the registered file does not change
+ORIGINAL_APPS = ("immich", "listenbrainz", "wger")
 CONDITIONS = ("api", "same", "random")  # conditions 1, 2, 3 (the figure's keys)
 
 
@@ -65,10 +69,10 @@ def _judgment(read: Callable[[str], bytes | None], app: str, name: str, files: d
                         for t in parts[0]["support"]}}
 
 
-def compute(read: Callable[[str], bytes | None], median: dict[str, Any]) -> dict[str, Any]:
+def compute(read: Callable[[str], bytes | None], median: dict[str, Any], apps: tuple[str, ...] = ORIGINAL_APPS) -> dict[str, Any]:
     """The sets of every app, from a reader of story_support's files and median_order.json's content."""
     result: dict[str, Any] = {"apps": {}}
-    for app in APPS:
+    for app in apps:
         files: dict[str, str] = {}
 
         def need_file(name: str) -> bytes:
@@ -124,35 +128,42 @@ def compute(read: Callable[[str], bytes | None], median: dict[str, Any]) -> dict
     return result
 
 
-def load_committed() -> dict[str, Any]:
-    return json.loads(OUT.read_text(encoding="utf-8"))
+def path_for(app: str | None) -> Path:
+    return OUT if app is None or app in ORIGINAL_APPS else OUT.with_name(f"supported_sets.{app}.json")
+
+
+def load_committed(app: str | None = None) -> dict[str, Any]:
+    return json.loads(path_for(app).read_text(encoding="utf-8"))
 
 
 def sets_for(app: str) -> dict[str, set[str]]:
     """The committed sets of one app, by condition key."""
-    return {k: set(v) for k, v in load_committed()["apps"][app]["sets"].items()}
+    return {k: set(v) for k, v in load_committed(app)["apps"][app]["sets"].items()}
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("cmd", choices=("write", "check"))
     ap.add_argument("--commit", default="HEAD", help="the story_support commit to read")
+    ap.add_argument("--app", choices=[x for x in HALF_WAY if x not in ORIGINAL_APPS],
+                    help="an app added after the registered file: its sets go to supported_sets.<app>.json")
     a = ap.parse_args()
     commit = head_commit(a.commit)
     median = json.loads(MEDIAN.read_text(encoding="utf-8"))
     result = {"story_support_commit": commit, "median_order_sha256": hashlib.sha256(MEDIAN.read_bytes()).hexdigest(),
-              **compute(git_reader(commit), median)}
+              **compute(git_reader(commit), median, (a.app,) if a.app else ORIGINAL_APPS)}
     for app, v in result["apps"].items():
         print(f"{app}: {v['count']} of {v['stories']} stories (the same-release set from {v['same_from']})")
     text = json.dumps(result, ensure_ascii=False, indent=1) + "\n"
+    target = path_for(a.app)
     if a.cmd == "write":
-        OUT.write_text(text, encoding="utf-8")
-        print(f"wrote {OUT.relative_to(REPO)}")
+        target.write_text(text, encoding="utf-8")
+        print(f"wrote {target.relative_to(REPO)}")
         return 0
-    if OUT.read_text(encoding="utf-8") != text:
-        print("inputs/supported_sets.json differs from what the commit gives", file=sys.stderr)
+    if target.read_text(encoding="utf-8") != text:
+        print(f"{target.relative_to(REPO)} differs from what the commit gives", file=sys.stderr)
         return 1
-    print("ok: inputs/supported_sets.json is what the commit gives")
+    print(f"ok: {target.relative_to(REPO)} is what the commit gives")
     return 0
 
 

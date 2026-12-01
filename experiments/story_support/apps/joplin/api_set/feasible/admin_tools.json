@@ -1,0 +1,135 @@
+{
+ "app": "joplin",
+ "releases": {
+  "v0.10.65": {
+   "operations": 32,
+   "supported": 123,
+   "host": {
+    "interfaces": [
+     "Joplin terminal app command line"
+    ],
+    "operations": 16,
+    "supported_naming_them": 62
+   },
+   "plug-in": {
+    "interfaces": [
+     "CLI command module loader (command-*.js)"
+    ],
+    "operations": 1,
+    "supported_naming_them": 87
+   }
+  },
+  "v1.0.180": {
+   "operations": 95,
+   "supported": 176,
+   "host": {
+    "interfaces": [
+     "Joplin terminal app command line"
+    ],
+    "operations": 32,
+    "supported_naming_them": 63
+   },
+   "plug-in": {
+    "interfaces": [
+     "Electron remote debugging port (desktop runtime)"
+    ],
+    "operations": 1,
+    "supported_naming_them": 36
+   }
+  },
+  "v1.4.10": {
+   "operations": 170,
+   "supported": 239,
+   "host": {
+    "interfaces": [
+     "Terminal CLI command-line API (joplin <command>)",
+     "Terminal app command-line interface (joplin CLI)"
+    ],
+    "operations": 59,
+    "supported_naming_them": 18
+   },
+   "plug-in": {
+    "interfaces": [
+     "Electron remote debugging (Chrome DevTools Protocol)",
+     "Electron remote debugging port (desktop runtime)",
+     "Plugin API (joplin.* for desktop plugins)",
+     "Plugin API (joplin.* sandbox API)",
+     "Plugin content scripts (Markdown-it and CodeMirror plug-in code run inside the app)",
+     "Plugin content scripts (Markdown-it renderer plugins)"
+    ],
+    "operations": 57,
+    "supported_naming_them": 115
+   }
+  },
+  "v2.8.6": {
+   "operations": 224,
+   "supported": 268,
+   "host": {
+    "interfaces": [
+     "Joplin terminal app command line",
+     "Terminal app command-line interface (joplin CLI)"
+    ],
+    "operations": 67,
+    "supported_naming_them": 27
+   },
+   "plug-in": {
+    "interfaces": [
+     "Electron remote debugging port (desktop runtime)",
+     "Electron runtime code-loading switches (desktop app binary)",
+     "Plugin API (joplin.* sandbox API)",
+     "Plugin content scripts (Markdown-it and CodeMirror)",
+     "Plugin content scripts (Markdown-it renderer and CodeMirror editor)"
+    ],
+    "operations": 20,
+    "supported_naming_them": 46
+   }
+  },
+  "v3.0.14": {
+   "operations": 240,
+   "supported": 289,
+   "host": {
+    "interfaces": [
+     "Joplin terminal app command line (joplin <command>)",
+     "Terminal app command-line interface (joplin CLI)"
+    ],
+    "operations": 70,
+    "supported_naming_them": 31
+   },
+   "plug-in": {
+    "interfaces": [
+     "Electron remote debugging port (desktop runtime)",
+     "Electron runtime debugging / Node hooks (desktop)",
+     "Plugin API (joplin.* sandbox API)",
+     "Plugin API (joplin.*)",
+     "Plugin content scripts (Markdown-it and CodeMirror plug-in code run inside the app)",
+     "Plugin content scripts (Markdown-it renderer and CodeMirror editor)"
+    ],
+    "operations": 61,
+    "supported_naming_them": 119
+   }
+  },
+  "v3.7.22": {
+   "operations": 290,
+   "supported": 320,
+   "host": {
+    "interfaces": [
+     "Joplin terminal app command line (joplin <command>)",
+     "Terminal app command-line interface (joplin CLI)"
+    ],
+    "operations": 70,
+    "supported_naming_them": 33
+   },
+   "plug-in": {
+    "interfaces": [
+     "Electron remote debugging port (desktop runtime)",
+     "Electron runtime code-loading switches (desktop app binary)",
+     "Plugin API (joplin.* sandbox API)",
+     "Plugin content scripts (Markdown-it and CodeMirror plug-in code run inside the app)",
+     "Plugin content scripts (Markdown-it renderer and CodeMirror editor)"
+    ],
+    "operations": 50,
+    "supported_naming_them": 138
+   }
+  }
+ }
+}

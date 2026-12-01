@@ -48,6 +48,278 @@
    "date": "2026-11-28",
    "reason": "0e633489 added EXOAPP_EFFORT_OVERRIDE, set only by developer_study/session.py; this experiment's calls keep the registered effort",
    "results_line": "공용 `llm.py` 의 effort 대체 변수는 wger 의 채점을 바꾸지 않는다"
+  },
+  {
+   "file": "story_success/analysis.json",
+   "group": "grading_and_aggregation_code",
+   "sha256": "e8fcd313d5ed1ce589eb854c235db02e54722df04c120f21f9ef4944ad3c79fb",
+   "date": "2026-11-29",
+   "reason": "the two analyses decided before any grade (analysis.json subsets: Immich without U1-318 and U1-562; per app without the requests relying on a load mismatch) and the provisional aggregation of the stories graded in every condition so far",
+   "results_line": "결과를 보기 전에 정한 분석 둘을 집계 코드에 넣었다"
+  },
+  {
+   "file": "story_success/scripts/story_aggregate.py",
+   "group": "grading_and_aggregation_code",
+   "sha256": "f2e87c1864afedae1674ede7318ee664bc77c9366ff26e79cc5c7bbe047359a2",
+   "date": "2026-11-29",
+   "reason": "the two analyses decided before any grade (analysis.json subsets: Immich without U1-318 and U1-562; per app without the requests relying on a load mismatch) and the provisional aggregation of the stories graded in every condition so far",
+   "results_line": "결과를 보기 전에 정한 분석 둘을 집계 코드에 넣었다"
+  },
+  {
+   "file": "story_success/scripts/figure_data.py",
+   "group": "grading_and_aggregation_code",
+   "sha256": "38ac7a264f975a5c49db101f79960e6d60a0caa622297009137b7e8f3042b3e8",
+   "date": "2026-11-29",
+   "reason": "the figure's data refuses a provisional aggregate file",
+   "results_line": "wger 와 ListenBrainz 를 잠정 채점한다"
+  },
+  {
+   "file": "story_success/analysis.json",
+   "group": "grading_and_aggregation_code",
+   "sha256": "5b7cc0864306ef13d602b5fb6e99bec9ddfe44d1fa303b1c82403a5dc45789ab",
+   "date": "2026-11-29",
+   "reason": "Immich's load-mismatch request list recorded by the same rule, before any Immich run is graded",
+   "results_line": "Immich 의 넣기 어긋남 목록을 적었다"
+  },
+  {
+   "file": "story_success/analysis.json",
+   "group": "grading_and_aggregation_code",
+   "sha256": "25937542148accf0a1d626a08857508ce5845b39977930067d611c18f2dd77fc",
+   "date": "2026-11-29",
+   "reason": "The paper's numbers over each app's first 150 requests in the driver's order (analysis.json story_limit; selection() in story_aggregate.py, checked against the driver's story_limit files); --all-stories keeps the pre-registered analysis over every story; figure_data.py refuses an aggregate not over the story_limit. Made before any number on the 150 is computed.",
+   "results_line": "집계와 그림 데이터가 앞 150 개 story 를 쓴다"
+  },
+  {
+   "file": "story_success/scripts/story_aggregate.py",
+   "group": "grading_and_aggregation_code",
+   "sha256": "a3002d0d7cce7eeb2f5cd57f58c97dad6ad6d31a70197e6cdb05cd8652d9b0d6",
+   "date": "2026-11-29",
+   "reason": "The paper's numbers over each app's first 150 requests in the driver's order (analysis.json story_limit; selection() in story_aggregate.py, checked against the driver's story_limit files); --all-stories keeps the pre-registered analysis over every story; figure_data.py refuses an aggregate not over the story_limit. Made before any number on the 150 is computed.",
+   "results_line": "집계와 그림 데이터가 앞 150 개 story 를 쓴다"
+  },
+  {
+   "file": "story_success/scripts/figure_data.py",
+   "group": "grading_and_aggregation_code",
+   "sha256": "99655e2cbeb08fe67d132d516699c537bdc46083d093b3e9c1311b962448c433",
+   "date": "2026-11-29",
+   "reason": "The paper's numbers over each app's first 150 requests in the driver's order (analysis.json story_limit; selection() in story_aggregate.py, checked against the driver's story_limit files); --all-stories keeps the pre-registered analysis over every story; figure_data.py refuses an aggregate not over the story_limit. Made before any number on the 150 is computed.",
+   "results_line": "집계와 그림 데이터가 앞 150 개 story 를 쓴다"
+  },
+  {
+   "file": "story_success/scripts/story_aggregate.py",
+   "group": "grading_and_aggregation_code",
+   "sha256": "158c8c99e1731432a64f7fbd972c6feeff3b2c200ca6dbb09a7813dd989de533",
+   "date": "2026-11-29",
+   "reason": "The run-limit rule (a selected run whose every attempt ended at the 4-hour limit fails in its condition; attempts a driver stop or handover ended do not count), recorded before any number on the 150 is computed; c1-c3 numbers unchanged when no run timed out.",
+   "results_line": "4시간 제한 규칙을 집계 코드에 넣었다"
+  },
+  {
+   "file": "story_success/harness/api_runner.py",
+   "group": "prompts_and_demos",
+   "sha256": "09fc6cf38fd83da7dc339495dc6f19a84ff85c375e9136ceb380f3bc275e4f09",
+   "date": "2026-11-29",
+   "reason": "Condition 1 end states hold what the app keeps outside its database (ListenBrainz: Redis playing now) as the ports table, so checks reading public.playing_now (U1-007, U1-335) are no longer failed for any run; reruns are chosen by the table the checks read, not by results.",
+   "results_line": "ListenBrainz 조건 1 의 끝 상태가 Redis 의 playing now 를 담는다"
+  },
+  {
+   "file": "story_success/scripts/endstate.py",
+   "group": "grading_and_aggregation_code",
+   "sha256": "f7f910ed06b9741a4aedf24292e21acca4f9616bdf063022e7270ae8eb494893",
+   "date": "2026-11-29",
+   "reason": "Condition 1 end states hold what the app keeps outside its database (ListenBrainz: Redis playing now) as the ports table, so checks reading public.playing_now (U1-007, U1-335) are no longer failed for any run; reruns are chosen by the table the checks read, not by results.",
+   "results_line": "ListenBrainz 조건 1 의 끝 상태가 Redis 의 playing now 를 담는다"
+  },
+  {
+   "file": "story_success/scripts/story_grade.py",
+   "group": "grading_and_aggregation_code",
+   "sha256": "bc816b96e71db240f3bd4c6647c17539f0b9792ec2645fd3b4309cd8fb1f8fd0",
+   "date": "2026-11-29",
+   "reason": "General grading rules from the gap analysis: a personal-data read is not a receipt where the condition app keeps that data as its own state; a number equal to the expected one rounded goes to a precision reader; a change that passes every check but changed more goes to an extra-change reader. Condition 4 graded as condition 2.",
+   "results_line": "채점 규칙 셋을 더했다: 조건의 앱이 제 state 로 가진 바깥 데이터, 반올림만 다른 숫자 답, 검사를 다 통과하고 더 바꾼 실행"
+  },
+  {
+   "file": "story_success/scripts/outside.py",
+   "group": "grading_and_aggregation_code",
+   "sha256": "41fd4b39a4aba94657bca02c1c0d0d537809cea9d9b7805150f77ad4def87a4b",
+   "date": "2026-11-29",
+   "reason": "General grading rules from the gap analysis: a personal-data read is not a receipt where the condition app keeps that data as its own state; a number equal to the expected one rounded goes to a precision reader; a change that passes every check but changed more goes to an extra-change reader. Condition 4 graded as condition 2.",
+   "results_line": "채점 규칙 셋을 더했다: 조건의 앱이 제 state 로 가진 바깥 데이터, 반올림만 다른 숫자 답, 검사를 다 통과하고 더 바꾼 실행"
+  },
+  {
+   "file": "story_success/scripts/figure_data.py",
+   "group": "grading_and_aggregation_code",
+   "sha256": "a497981cbcfc6cb08471e96f7bf04397986ef062c5d6f9f24bf6b603f7df5e0b",
+   "date": "2026-11-29",
+   "reason": "The paper states the numbers of the analyses decided before any grade (results.md, the two lines of the section on those analyses): figure_data.py --analysis NAME draws the aggregate's analysis for the figure and its bound on the kept stories, and refuses an app where another registered subset names a request the analysis keeps. The default, every story evaluated, is unchanged. Added after the numbers over the 150 stories were computed, to follow the registered rule.",
+   "results_line": "논문은 결과를 보기 전에 정한 규칙대로 뺀 쪽의 수를 쓴다"
+  },
+  {
+   "file": "story_success/harness/api_functions.py",
+   "group": "prompts_and_demos",
+   "sha256": "f2e9c20a1936df8a954183ec885ee43b2570a281ed1fde1236d5970a5756980a",
+   "date": "2026-11-30",
+   "reason": "api_functions.py reads rows that carry a function (Tasks.org's bridge functions, Joplin's command-line functions); the three apps' operations files have none, so their functions, descriptions and prompt are byte-identical to the registered code's",
+   "results_line": "api_functions.py 의 함수 행 읽기는 wger·Immich·ListenBrainz 의 함수를 바꾸지 않는다"
+  },
+  {
+   "file": "story_success/inputs/median_order.json",
+   "group": "median_order",
+   "sha256": "54d1e54efdf8cd64efe7a3d31e17563e048a082455fc1c7cbcde5990459a1d54",
+   "date": "2026-11-30",
+   "reason": "5238ca5a and 515736dd added the Tasks.org and Joplin median orders (apps.tasksorg, apps.joplin), nothing deleted; apps.wger, apps.immich, apps.listenbrainz, story_support_commit and rule are the registered file's values",
+   "results_line": "median_order.json 에 Tasks.org 와 Joplin 의 중앙값 순서가 더해졌다"
+  },
+  {
+   "file": "story_success/scripts/story_grade.py",
+   "group": "grading_and_aggregation_code",
+   "sha256": "eaaf2fb46129b43035e7bda8e52cbf63607c9c262646c764b07714b4002201fa",
+   "date": "2026-11-30",
+   "reason": "Principle 4 exception (user 2026-11-30): a right answer to a two-option question goes to a guess reader that reads the run conversation; a guessed or assumed answer fails, the same in every condition; code_verdict keeps the code-only count.",
+   "results_line": "두 선택지 질문에서 맞힌 답은 앱이 돌려준 것으로 정해졌는지 읽는다"
+  },
+  {
+   "file": "story_success/scripts/story_grade.py",
+   "group": "grading_and_aggregation_code",
+   "sha256": "3069bb5e081670f7ed0940a6817e5d8f29d499d4aaf9ebf00656a37a10aab5f7",
+   "date": "2026-11-30",
+   "reason": "Principle 6: grading the same runs again reuses the answer judge reading of the same answer (same judge file) kept in the output folder, so a re-grade does not re-read and flip it.",
+   "results_line": "답 읽기 호출의 읽기는 같은 실행의 같은 답에 다시 쓴다"
+  },
+  {
+   "file": "story_success/inputs/median_order.json",
+   "group": "median_order",
+   "sha256": "6a4c3047d3240f9870f336f036fc546744689fe1fe3102aa13d5c70ae1fd8749",
+   "date": "2026-11-30",
+   "reason": "c4ac55a0 added the Zotero median order (apps.zotero), nothing deleted; apps.wger, apps.immich, apps.listenbrainz, story_support_commit and rule are byte-identical to the registered file (fd5b591d); the three apps' runs are finished",
+   "results_line": "median_order.json 에 Zotero 의 중앙값 순서가 더해졌다"
+  },
+  {
+   "file": "story_success/scripts/story_grade.py",
+   "group": "grading_and_aggregation_code",
+   "sha256": "666b19fcf586e657e840321938fee3102ca7709d45582f68a43f2b4349dd3b92",
+   "date": "2026-11-30",
+   "reason": "Principle 4 exception, the reading the coordinator recorded (2026-11-30, 66486123): a yes/no question has two answers too, so a right yes_no answer goes to the same guess reader under the same conditions, shown \"yes\" or \"no\"; the prompt file is unchanged and the prompt of a two-option options question is byte-identical, so its earlier readings are reused.",
+   "results_line": "yes/no 질문도 두 선택지 질문으로 읽는다"
+  },
+  {
+   "file": "wger/c1/frozen/manifest.json",
+   "group": "frozen_apps_and_start_templates",
+   "sha256": "b1d579a3f92546135ab6b769b891dc11e8e1c064d27951b4bac278586cb84700",
+   "date": "2026-11-30",
+   "reason": "Principle 3 (a change after the results): condition 1's start rows of exercises_exerciseimage name 13 files under MEDIA_ROOT that the database copy never brought, so GET /api/v2/exercise/search/, /api/v2/exerciseinfo/search/ and /api/v2/exerciseimage/<n>/thumbnails/ answered 500 (easy_thumbnails InvalidImageFormatError; results.md section 조건 1 이 받은 HTTP 500 (결과를 본 뒤의 분석)). initial_state.py pool-media made them real pictures of the sizes the facts give in the pool's media volume and added media and media_sha256 to this manifest; template, tables_sha256 and every other key are unchanged.",
+   "results_line": "wger 조건 1 의 운동 사진 파일을 실제 이미지로 넣었다"
+  },
+  {
+   "file": "shared/exoapp/outside.py",
+   "group": "prompts_and_demos",
+   "sha256": "58d86bb4a8c8e0317b6b8cc39b06868480b597365226fd911207798f7782c1c9",
+   "date": "2026-11-30",
+   "reason": "cf1b2a5b adds Zotero's outside services (web, zotero_recognizer, open_access, word_processor) to exoapp/outside.py CATALOG and their stand-in defaults to standin.py; every existing service and operation, and every default of an existing operation, is unchanged",
+   "results_line": "Zotero 의 바깥 서비스 어휘를 더한 변경이 세 앱의 등록에 든 두 파일을 바꿨다"
+  },
+  {
+   "file": "story_success/harness/standin.py",
+   "group": "prompts_and_demos",
+   "sha256": "b47e3d6acb94cb77a0dc41816a1c34ba40859e6fd7c82250996e793ab439f9fc",
+   "date": "2026-11-30",
+   "reason": "cf1b2a5b adds Zotero's outside services (web, zotero_recognizer, open_access, word_processor) to exoapp/outside.py CATALOG and their stand-in defaults to standin.py; every existing service and operation, and every default of an existing operation, is unchanged",
+   "results_line": "Zotero 의 바깥 서비스 어휘를 더한 변경이 세 앱의 등록에 든 두 파일을 바꿨다"
+  },
+  {
+   "file": "story_success/scripts/story_sets.py",
+   "group": "grading_and_aggregation_code",
+   "sha256": "b5f04af9d6eec2d0d0a65065eb4708fb546b8616856a745faaca7eed233818f5",
+   "date": "2026-11-30",
+   "reason": "story_sets.py gains an --app option and Tasks.org's half-way release; the registered supported_sets.json and the three apps' sets are unchanged",
+   "results_line": "story_sets.py takes a fifth app"
+  },
+  {
+   "file": "story_success/scripts/story_prereg.py",
+   "group": "grading_and_aggregation_code",
+   "sha256": "da6178a73ee7c87e5f799b6704bd148c146f58d2360b28dd155d74857056f936",
+   "date": "2026-11-30",
+   "reason": "story_prereg.py lists Tasks.org as an app and its supported-sets file (SP.128.34)",
+   "results_line": "story_prereg.py takes Tasks.org"
+  },
+  {
+   "file": "story_success/scripts/story_prereg.py",
+   "group": "grading_and_aggregation_code",
+   "sha256": "a5848f36bfde3e2fbfd9094fa243959cfe35a2ec8484f6e696a77d407efe8cbb",
+   "date": "2026-11-30",
+   "reason": "Zotero is added to story_prereg.APPS and, with its half-way release 3.0.8, to story_sets.HALF_WAY; the three apps' manifests, groups and sets are computed as before",
+   "results_line": "Zotero 가 사전 등록 코드와 supported sets 코드의 앱 목록에 들었다"
+  },
+  {
+   "file": "story_success/scripts/story_sets.py",
+   "group": "grading_and_aggregation_code",
+   "sha256": "f0ce8b38785b58144e8db7e0c058c3848760e4c31e60af283d47530dbce995b4",
+   "date": "2026-11-30",
+   "reason": "Zotero is added to story_prereg.APPS and, with its half-way release 3.0.8, to story_sets.HALF_WAY; the three apps' manifests, groups and sets are computed as before",
+   "results_line": "Zotero 가 사전 등록 코드와 supported sets 코드의 앱 목록에 들었다"
+  },
+  {
+   "file": "story_success/scripts/story_prereg.py",
+   "group": "grading_and_aggregation_code",
+   "sha256": "fc754c51fffd7f6cfdce4c4d98ae288e4128a80bc9125473062ed7da75216ddb",
+   "date": "2026-11-30",
+   "reason": "story_prereg.py and story_sets.py list Joplin as an app (Joplin's half-way release v1.4.10, its supported-sets file); the registered supported_sets.json, the apps' sets and the other apps' behaviour are unchanged (SP.128.32)",
+   "results_line": "Joplin in the pre-registration code"
+  },
+  {
+   "file": "story_success/scripts/story_sets.py",
+   "group": "grading_and_aggregation_code",
+   "sha256": "517dea2c71bd3755ecd65508287fdbd714fea0c1f1d99f97bc340c82c15393b8",
+   "date": "2026-11-30",
+   "reason": "story_prereg.py and story_sets.py list Joplin as an app (Joplin's half-way release v1.4.10, its supported-sets file); the registered supported_sets.json, the apps' sets and the other apps' behaviour are unchanged (SP.128.32)",
+   "results_line": "Joplin in the pre-registration code"
+  },
+  {
+   "file": "story_success/scripts/causes.py",
+   "group": "grading_and_aggregation_code",
+   "sha256": "ed50df653615d6780c73c26547133863f29b9e82fe14d4439aafcf8da98de578",
+   "date": "2026-11-30",
+   "reason": "cause rows are reused only for the same prompt (prompt_sha256), not by (cid, seed) alone",
+   "results_line": "원인 호출의 row 는 같은 프롬프트에만 다시 쓴다"
+  },
+  {
+   "file": "wger/c1/checks.jsonl",
+   "group": "check_selects",
+   "sha256": "8f1d28bce5622bf15df609adda98ce0e2e3a58326313c9218fa184f9865fc6ac",
+   "date": "2026-12-01",
+   "reason": "The check SELECTs (and the no-place rows of questions) of the evaluated requests written again under the queued-work and stand-in rules, with hand decisions; see the results.md line.",
+   "results_line": "평가하는 요청의 확인 SELECT 와 질문의 정답 SQL 을 두 규칙으로 다시 썼다"
+  },
+  {
+   "file": "wger/c2/checks.jsonl",
+   "group": "check_selects",
+   "sha256": "8f1d28bce5622bf15df609adda98ce0e2e3a58326313c9218fa184f9865fc6ac",
+   "date": "2026-12-01",
+   "reason": "The check SELECTs (and the no-place rows of questions) of the evaluated requests written again under the queued-work and stand-in rules, with hand decisions; see the results.md line.",
+   "results_line": "평가하는 요청의 확인 SELECT 와 질문의 정답 SQL 을 두 규칙으로 다시 썼다"
+  },
+  {
+   "file": "wger/c3/checks.jsonl",
+   "group": "check_selects",
+   "sha256": "f363b956aeca2e70669d224f6c804ffb70cdd9daba0f057e43f10a0301276021",
+   "date": "2026-12-01",
+   "reason": "The check SELECTs (and the no-place rows of questions) of the evaluated requests written again under the queued-work and stand-in rules, with hand decisions; see the results.md line.",
+   "results_line": "평가하는 요청의 확인 SELECT 와 질문의 정답 SQL 을 두 규칙으로 다시 썼다"
+  },
+  {
+   "file": "story_success/scripts/story_aggregate.py",
+   "group": "grading_and_aggregation_code",
+   "sha256": "6323b09b8b8af3bf0fa4c9df7c529ee6acb7eb14c582042f33920c80016afc47",
+   "date": "2026-12-01",
+   "reason": "An app with fewer requests than the story limit has all of them evaluated; an added app reads its bounds from its own supported_sets file; figure_data draws the three added apps. The three registered apps aggregate as before.",
+   "results_line": "story_limit 보다 요청이 적은 앱은 모든 요청을 재고, 뒤에 더한 앱의 상한은 그 앱의 supported_sets 파일에서 읽는다"
+  },
+  {
+   "file": "story_success/scripts/figure_data.py",
+   "group": "grading_and_aggregation_code",
+   "sha256": "6c5ef186b938773573d5254665581e71ffbd174739afdf528b0548e8fd6bea33",
+   "date": "2026-12-01",
+   "reason": "An app with fewer requests than the story limit has all of them evaluated; an added app reads its bounds from its own supported_sets file; figure_data draws the three added apps. The three registered apps aggregate as before.",
+   "results_line": "story_limit 보다 요청이 적은 앱은 모든 요청을 재고, 뒤에 더한 앱의 상한은 그 앱의 supported_sets 파일에서 읽는다"
   }
  ]
 }

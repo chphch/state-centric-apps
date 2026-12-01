@@ -25,7 +25,8 @@ _categories = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_categories)
 
 # The app's category name (DATAACT_CATEGORY) per app.
-NAME = {"immich": "photos", "listenbrainz": "listening", "wger": "fitness"}
+NAME = {"immich": "photos", "listenbrainz": "listening", "wger": "fitness", "tasksorg": "tasks",
+        "zotero": "references", "joplin": "notes"}
 
 WORDS = {
     "photos": dict(
@@ -99,6 +100,69 @@ WORDS = {
         READ_COUNTS="a warm-up set, a set logged twice, a skipped exercise, a meal that was planned but not eaten",
         OUTSIDE_EXAMPLES="a food database that looks up nutrition values, a barcode scanner, a phone or watch that "
                          "records workouts, a server the app syncs with",
+    ),
+    "tasks": dict(  # the words of ../../shared/categories/todo.py (the to-do category of the first experiments)
+        STUDY="how people in the United States keep track of their personal to-dos",
+        APP="to-do app", AN_APP="a to-do app", APPS="to-do apps", ASSISTANT="to-do assistant", THINGS="to-dos",
+        ITEMS="to-dos", ITEM="to-do", AN_ITEM="a to-do", TOPIC="the things they need to do",
+        OPTIONS_EXAMPLE="recycling or general?",
+        OVERRIDES="items get done, moved, handed off or dropped",
+        EITHER_OR="Is it due today, or do I have till later?",
+        EITHER_OR_OPTION="due today",
+        PLAIN_OR="Is anything due Friday or Saturday?",
+        READ_COVERS="all of them or some, a parent to-do or its steps too",
+        READ_RECORDED="on a line of the title or in a note; in a list, a tag or a section; as a reminder or a due time",
+        READ_MEANS='"top of my list" by due date or by the person\'s own order; "my normal night time"; "this week"',
+        READ_COUNTS="done late, done by someone else, checked off but kept",
+        OUTSIDE_EXAMPLES="a map or an address lookup, the phone's location, the phone's calendar, a sync server the "
+                         "app's lists are kept on",
+    ),
+    "references": dict(
+        STUDY="how researchers and students in the United States keep track of the papers, books and web pages they "
+              "read and cite",
+        APP="reference manager", AN_APP="a reference manager", APPS="reference managers",
+        ASSISTANT="research assistant", THINGS="papers, books and notes", ITEMS="items", ITEM="item", AN_ITEM="an item",
+        TOPIC="their research reading: the papers, books and web pages they collect, the notes, tags and "
+              "collections they organize them with, and the citations they make",
+        OPTIONS_EXAMPLE="the thesis collection or the reading list collection?",
+        OVERRIDES="items get retagged, moved to another collection, merged as duplicates, trashed or restored, and "
+                  "notes and attachments get edited or removed",
+        EITHER_OR="Is that paper in my thesis collection, or did I only tag it?",
+        EITHER_OR_OPTION="in my thesis collection",
+        PLAIN_OR="Do I have any papers by Kahneman or Tversky from before 2000?",
+        READ_COVERS="every item or only top-level items, a paper's notes and attachments too, items in the trash or "
+                    "not",
+        READ_RECORDED="as a field of an item, a creator, a tag, a note or an attachment; in a collection or a saved "
+                      "search",
+        READ_MEANS='"recent" as added lately or published lately; "my papers" as items I wrote or items I own; "this '
+                   'year" as the calendar year or the last twelve months',
+        READ_COUNTS="a duplicate copy, an item in the trash, a note under an item, a linked file that is missing",
+        OUTSIDE_EXAMPLES="a publisher's site or a DOI lookup that fills in an item's details, a word processor that "
+                          "cites items, a sync server the library is kept on, a PDF viewer that opens an attachment",
+    ),
+    "notes": dict(
+        STUDY="how people in the United States keep and look back on their notes",
+        APP="note-taking app", AN_APP="a note-taking app", APPS="note-taking apps", ASSISTANT="notes assistant",
+        THINGS="notes, notebooks and to-dos", ITEMS="notes", ITEM="note", AN_ITEM="a note",
+        TOPIC="their notes: the notebooks and tags they file them under, the to-dos and reminders among them, the "
+              "files attached to them, their older versions, and what they share with others",
+        OPTIONS_EXAMPLE="the meeting notes or the project notes?",
+        OVERRIDES="notes get edited, moved to another notebook, retagged, copied, moved to the trash or restored, "
+                  "to-dos get checked off or reopened, attachments get added or removed, and notebooks get renamed, "
+                  "merged or deleted",
+        EITHER_OR="Is the recipe note still in the trash, or did I restore it?",
+        EITHER_OR_OPTION="still in the trash",
+        PLAIN_OR="Do I have any notes about taxes or insurance from last year?",
+        READ_COVERS="notes only or to-dos too, notes in the trash or not, notes in a notebook only or in its "
+                    "sub-notebooks too, a note's older versions or only its current text",
+        READ_RECORDED="in the title or in the body; in a notebook, with a tag, as a to-do or as an attachment; in "
+                      "an older version of the note",
+        READ_MEANS='"recent" as created lately or changed lately; "my notes" as the notes in one notebook or all of '
+                   'them; "this week" as since Monday or the last seven days',
+        READ_COUNTS="a note in the trash, a to-do that is checked off, an older version of a note, a conflicting "
+                    "copy a sync left behind",
+        OUTSIDE_EXAMPLES="a sync service the notes are kept on, a text editor or other program that opens a note or "
+                         "an attachment, the phone's clipboard or share menu, a web page a note is published to",
     ),
 }
 

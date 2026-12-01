@@ -90,7 +90,7 @@ def amendments(app: str | None) -> tuple[dict[tuple[str, str], set[str]], list[s
     return allowed, bad
 
 
-APPS = ("immich", "listenbrainz", "wger")
+APPS = ("immich", "listenbrainz", "tasksorg", "wger", "zotero", "joplin")
 CONDS = ("c1", "c2", "c3")
 
 # (group, root, patterns). root "repo": from experiments/; root "out": from $STORY_SUCCESS_OUT, {app} and {cond} filled.
@@ -99,7 +99,7 @@ CONDS = ("c1", "c2", "c3")
 # matches nothing is pending until the files are there. Edit a pattern here only before `write`.
 GROUPS: list[tuple[str, str, list[str]]] = [
     ("stories", "repo", ["story_success/apps/{app}/stories.jsonl", "story_success/apps/{app}/stories.json",
-                         "story_success/inputs/supported_sets.json"]),
+                         "story_success/inputs/supported_sets.json", "story_success/inputs/supported_sets.{app}.json"]),
     ("median_order", "repo", ["story_success/inputs/median_order.json", "story_success/inputs/condition3/{app}/map.json",
                               "story_success/inputs/condition3/{app}/stories.md"]),
     ("facts_tables", "out", ["{app}/facts/table.json", "{app}/facts/excluded.jsonl"]),

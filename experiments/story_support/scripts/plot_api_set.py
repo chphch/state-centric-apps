@@ -120,7 +120,7 @@ ax.plot(xs, pct([s0] + t["latest"]), color="#7FA3D6", lw=1.1, ls=(0, (4, 2)), la
 steps = t["steps"]
 sx = [100 * z["x"] / n for z in steps]
 ax.plot(sx, [100 * z["exoapp"] / n for z in steps], color="#C0504D", lw=1.2, marker="o", ms=3,
-        label="ExoApp, in the API's order")
+        label="ExoApp, each release's state in the API's order")
 ax.plot(sx, [100 * z["api"] / n for z in steps], color="#555555", lw=1.6, marker="s", ms=3.5,
         label="API (real releases)")
 tags: dict[tuple, list[str]] = {}

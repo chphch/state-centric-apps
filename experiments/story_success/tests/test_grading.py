@@ -6,6 +6,7 @@ and end states (no agent, no PostgreSQL, no model: the answer-reading and cause 
 from __future__ import annotations
 
 import gzip
+import shutil
 import json
 import sys
 import tempfile
@@ -17,6 +18,7 @@ HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE / "scripts"))
 import causes  # noqa: E402
 import figure_data  # noqa: E402
+THREE = ["immich", "listenbrainz", "wger"]  # the apps these tests make aggregates for
 import story_prereg as prereg  # noqa: E402
 import story_aggregate as agg  # noqa: E402
 import story_grade as sg  # noqa: E402
@@ -232,6 +234,74 @@ class Grading(unittest.TestCase):
         self.assertEqual(done[0]["final"], "disputed")
 
 
+class ExtraTables(unittest.TestCase):
+    """What the app keeps outside its database (condition 1 of ListenBrainz: Redis's playing now) is built as a table
+    from end/extra.json, so the checks read it and its rows are compared as a changed table's are."""
+    PN = {"columns": [["user_id", "bigint"], ["user_name", "text"], ["track_metadata", "jsonb"],
+                      ["expires_at", "timestamp(0) with time zone"]], "key": ["user_id"]}
+    FOOL = {"user_id": 1, "user_name": "mira", "track_metadata": {"artist_name": "Adrianne Lenker", "track_name": "Fool"},
+            "expires_at": "2026-10-19T16:34:00+00:00"}
+    PLAYING = req("p1", "s9", "f9", "S", "change_one",
+                  checks=[{"question": "Is Fool playing now?", "type": "yes_no", "before": "no", "after": "yes"}])
+    SQL = ("SELECT CASE WHEN EXISTS (SELECT 1 FROM playing_now WHERE user_id = 1 AND expires_at > "
+           "'2026-10-19T16:30:00+00:00') THEN 'yes' ELSE 'no' END")
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        (self.root / "start.json").write_text(json.dumps(START))
+        self.reader = endstate.JsonScratch(self.root / "start.json")
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def run_with(self, seed, start, end):
+        write_run(self.root / "runs", "p1", seed, answer="done")
+        d = self.root / "runs" / "p1" / f"seed{seed}"
+        (d / "end" / "extra.json").write_text(json.dumps({"tables": {"playing_now": {**self.PN, "start": start,
+                                                                                         "end": end}}}))
+        return d
+
+    def test_built_compared_and_read_by_the_checks(self):
+        same = self.run_with(100, [self.FOOL], [self.FOOL])
+        got = self.reader.evaluate(same / "end", [self.SQL])
+        self.assertEqual((got["rows"], got["diff"]), ([[["yes"]]], {}))
+        nothing = self.run_with(101, [], [])
+        self.assertEqual(self.reader.evaluate(nothing / "end", [self.SQL])["rows"], [[["no"]]])
+        set_now = self.run_with(102, [], [self.FOOL])
+        got = self.reader.evaluate(set_now / "end", [self.SQL])
+        self.assertEqual(got["rows"], [[["yes"]]])
+        self.assertEqual(got["cells"]["playing_now"]["added"], ["[1]"])
+        allowed = {"cid": "p1", "sql": [self.SQL], "touched": ["playing_now"]}
+        self.assertEqual(sg.grade_run(set_now / "run.json", self.PLAYING, allowed, None, self.reader, set())["verdict"],
+                         "correct")
+        elsewhere = {"cid": "p1", "sql": [self.SQL], "touched": []}
+        r = sg.grade_run(set_now / "run.json", self.PLAYING, elsewhere, None, self.reader, set())
+        self.assertIn("leaves alone: playing_now", r["reason"])
+
+    def test_condition_one_rows_from_redis(self):
+        sys.path.insert(0, str(HERE / "harness"))
+        import pools  # noqa: PLC0415
+        lb = pools.ListenBrainzPool
+        self.assertEqual([lb.pn_seconds(m) for m in (
+            {"additional_info": {"duration": 240}}, {"additional_info": {"duration": "200"}},
+            {"additional_info": {"duration": 0, "duration_ms": 90000}}, {"additional_info": {"duration_ms": 90500}},
+            {"additional_info": {"duration": True}}, {"additional_info": {"duration": "3.5"}}, {})],
+            [240, 200, 600, 90, 600, 600, 600])
+        now = pools.dt.datetime.fromisoformat("2026-10-19T09:30:00-07:00")
+        wrote = {"user_id": 1, "user_name": "mira", "track_metadata": self.FOOL["track_metadata"], "left": 240}
+        inst = {"playing_now": [wrote]}
+        kept = json.dumps({k: wrote[k] for k in ("user_id", "user_name", "track_metadata")})
+        start, end = lb.pn_rows(inst, now, [("listenbrainz:pn.1", kept, 21_000_000)])
+        self.assertEqual(start, end)
+        self.assertEqual(start[0]["expires_at"], "2026-10-19T16:34:00+00:00")
+        other = json.dumps({"user_id": 1, "user_name": "mira",
+                            "track_metadata": {"artist_name": "Weyes Blood", "track_name": "Andromeda",
+                                               "additional_info": {"duration_ms": 290000}}})
+        _, end = lb.pn_rows(inst, now, [("listenbrainz:pn.1", other, 289_000), ("listenbrainz:pn.2", "x", -1)])
+        self.assertEqual([(r["user_id"], r["expires_at"]) for r in end], [(1, "2026-10-19T16:34:50+00:00")])
+
+
 class CellRule(unittest.TestCase):
     """A change request's run changes nothing in the reference's tables that the reference leaves (README §채점):
     rows, columns, deletions and added rows, the columns the app fills itself left out."""
@@ -357,7 +427,9 @@ def make_condition(root: Path, app: str, date: str, cond: str, rates: dict[str, 
 STORIES = {f"s{i}": (f"U1-{i:03d}", f"f{i // 2}") for i in range(1, 9)}  # 8 stories, 4 features of two
 
 
-class Aggregation(unittest.TestCase):
+class AggregationSetup(unittest.TestCase):
+    """A fake app's request set, sets, median order and plan, and run_agg."""
+
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(self.tmp.name)
@@ -389,6 +461,8 @@ class Aggregation(unittest.TestCase):
         with mock.patch.object(agg, "SETS", self.sets), mock.patch.object(agg, "MEDIAN", self.median):
             return agg.aggregate("wger", self.runs, "d", self.requests, None, self.plan)
 
+
+class Aggregation(AggregationSetup):
     def test_rates_bound_split_and_same_draws(self):
         out = self.run_agg()
         c = out["conditions"]
@@ -438,6 +512,72 @@ class Aggregation(unittest.TestCase):
                 agg.aggregate("wger", self.runs, "d", self.requests, None, self.plan)
         self.assertIn("seeds [101] are not the plan's [100]", str(e.exception))
 
+    def test_subsets_leave_their_requests_stories_out(self):
+        plan = json.loads(self.plan.read_text())
+        plan["subsets"] = {
+            "without_developer_seen": {"apps": {"immich": {"requests": ["U1-001"]}}},  # another app: no analysis
+            "without_load_mismatch": {"apps": {"wger": {
+                "c12": {"facts_left": {"facts": ["F1"], "requests": ["U1-001"]},
+                        "found_writing_checks": {"facts": ["F2"], "requests": ["U1-005", "U1-099"]}},
+                "c3": {"facts_left": {"facts": [], "requests": []},
+                       "found_writing_checks": {"facts": ["F2"], "requests": ["U1-005"]}}}}}}
+        self.plan.write_text(json.dumps(plan))
+        out = self.run_agg()
+        self.assertEqual(set(out["analyses"]), {"without_load_mismatch"})
+        a = out["analyses"]["without_load_mismatch"]
+        # U1-001 (s1) and U1-005 (s5) out; U1-099 is an excluded request, so no story of the set
+        self.assertEqual((a["requests_listed"], a["requests_listed_in_the_set"], a["stories_left_out"], a["stories"]),
+                         (3, 2, 2, 6))
+        self.assertAlmostEqual(a["conditions"]["c1"]["success"]["mean"], 1 / 6)  # s2 of s2,s3,s4,s6,s7,s8
+        self.assertAlmostEqual(a["conditions"]["c2"]["success"]["mean"], 3 / 6)
+        self.assertAlmostEqual(a["differences"]["c2-c1"]["mean"], 2 / 6)
+        self.assertAlmostEqual(out["conditions"]["c1"]["success"]["mean"], 3 / 8)  # the full set unchanged
+        self.assertIn("without the requests that rely on a load mismatch", agg.results_text([out]))
+
+    def test_a_subset_not_recorded_or_naming_an_unknown_request_stops(self):
+        for entry, said in (("not recorded yet: x", "not recorded yet"), ({"requests": ["U1-777"]}, "U1-777")):
+            plan = json.loads(self.plan.read_text())
+            plan["subsets"] = {"s": {"apps": {"wger": entry}}}
+            self.plan.write_text(json.dumps(plan))
+            with self.assertRaises(SystemExit) as e:
+                self.run_agg()
+            self.assertIn(said, str(e.exception))
+            shutil.rmtree(self.runs)
+            self.runs.mkdir()
+
+    def test_provisional_keeps_the_stories_graded_everywhere(self):
+        make_condition(self.runs, "wger", "d", "c1", {sid: 1.0 for sid in STORIES})
+        make_condition(self.runs, "wger", "d", "c2", {sid: 0.0 for sid in STORIES})
+        d = make_condition(self.runs, "wger", "d", "c3", {sid: 1.0 for sid in STORIES})
+        rows = [json.loads(x) for x in (d / "grades.jsonl").read_text().splitlines()]
+        rows = [r for r in rows if r["sid"] != "s8"]  # s8 not graded in c3 yet
+        rows[0]["decided_by"] = "pending"  # s1 waits in c3
+        (d / "grades.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+        plan = json.loads(self.plan.read_text())
+        plan["subsets"] = {"s": {"apps": {"wger": "not recorded yet: x"}}}
+        self.plan.write_text(json.dumps(plan))
+        with mock.patch.object(agg, "SETS", self.sets), mock.patch.object(agg, "MEDIAN", self.median):
+            out = agg.aggregate("wger", self.runs, "d", self.requests, None, self.plan, provisional=True)
+        self.assertTrue(out["provisional"])
+        self.assertEqual((out["stories"], out["not_yet"]["stories"]), (6, 2))
+        self.assertEqual(out["left_out"]["stories"], 2)  # the trajectory's 10 less the set's 8, not the stories kept
+        self.assertEqual(out["analyses"]["s"], {"pending": "not recorded yet: x"})
+        self.assertAlmostEqual(out["conditions"]["c1"]["success"]["mean"], 1.0)
+        self.assertEqual(sum(out["conditions"]["c3"]["verdicts"].values()), 6)  # counts over the stories kept
+        self.assertIn("Provisional", agg.results_text([out], provisional=True))
+        target = self.root / "results.md"
+        target.write_text("# r\n\n" + agg.BEGIN + "\nfinal\n" + agg.END + "\n")
+        agg.write_results([out], target, provisional=True)
+        text = target.read_text()
+        self.assertIn("final", text)
+        self.assertIn(agg.PBEGIN, text)
+        for app in ("immich", "listenbrainz"):
+            (self.runs / f"{app}-all-d").mkdir()
+            (self.runs / f"{app}-all-d" / "aggregate.json").write_text(
+                (self.runs / "wger-all-d" / "aggregate.json").read_text())
+        with self.assertRaises(SystemExit):  # the figure is never drawn from a provisional file
+            figure_data.build(self.runs, "d", self.plan, only=THREE)
+
     def test_results_and_figure_data_on_a_temporary_path(self):
         out = self.run_agg()
         self.assertIn("| wger |", agg.results_text([out]))
@@ -446,13 +586,329 @@ class Aggregation(unittest.TestCase):
             (self.runs / f"{app}-all-d" / "aggregate.json").write_text(
                 (self.runs / "wger-all-d" / "aggregate.json").read_text())
         target = self.root / "story_success.json"
-        data = figure_data.build(self.runs, "d")
+        data = figure_data.build(self.runs, "d", self.plan, only=THREE)
         target.write_text(json.dumps(data))
         self.assertTrue(data["measured"])
         w = next(a for a in data["apps"] if a["key"] == "wger")
         self.assertEqual(w["bound"], {"api": 2, "same": 4, "random": 6})
         self.assertEqual(set(w["interval"]), {"api", "same", "random"})
         self.assertEqual(len(data["aggregate_sha256"]), 3)
+
+
+def driver_order(app: str, cids, k: int) -> list[str]:
+    """The rule written out again, apart from the code: sha256 of "2026|<app>|<cid>|100", the first k."""
+    import hashlib  # noqa: PLC0415
+    return sorted(cids, key=lambda c: hashlib.sha256(f"2026|{app}|{c}|100".encode()).hexdigest())[:k]
+
+
+class StoryLimit(AggregationSetup):
+    """The plan's story_limit: each app's first k requests in the driver's order."""
+    RULE = {"k": 5, "order_seed": 2026, "seed": 100, "driver_tag": "dtag"}
+
+    def setUp(self):
+        super().setUp()
+        plan = json.loads(self.plan.read_text())
+        plan["story_limit"] = self.RULE
+        self.plan.write_text(json.dumps(plan))
+        self.chosen = driver_order("wger", [cid for cid, _ in STORIES.values()], 5)
+
+    def test_selection_is_the_drivers_order(self):
+        rows = [json.loads(x) for x in self.requests.read_text().splitlines()]
+        self.assertEqual(agg.selection("wger", rows, self.RULE), self.chosen)
+        self.assertIsNone(agg.selection("wger", rows, None))
+        sys.path.insert(0, str(HERE / "harness"))
+        import driver  # noqa: PLC0415
+        units = driver.order({"wger": [cid for cid, _ in STORIES.values()], "immich": ["U1-001", "U1-002"]},
+                             ["c1", "c2", "c3"], [100], 2026)
+        ranked = list(dict.fromkeys(u.cid for u in units if u.app == "wger"))  # as driver.story_limit ranks them
+        self.assertEqual(ranked[:5], self.chosen)
+        twice = rows[:2] + [{**rows[1], "cid": "U1-777"}]  # two requests of one story
+        with self.assertRaises(SystemExit):
+            agg.selection("wger", twice, self.RULE)
+        # fewer requests than k (as Tasks.org, Zotero and Joplin have): k does not bind, all of them in that order
+        self.assertEqual(agg.selection("wger", rows, {**self.RULE, "k": len(ranked) + 1}), ranked)
+
+    def test_numbers_over_the_first_k_and_the_grades_outside_unread(self):
+        out = self.run_agg()  # every planned request is graded; the three outside are not read
+        sids = {sid for sid, (cid, _) in STORIES.items() if cid in self.chosen}
+        self.assertEqual(out["stories"], 5)
+        self.assertEqual(set(out["conditions"]["c1"]["per_story"]), sids)
+        self.assertFalse(out["all_stories"])
+        self.assertEqual((out["selection"]["cids"], out["selection"]["planned"]), (self.chosen, 8))
+        self.assertFalse(out["selection"]["driver_check"]["checked"])
+        self.assertEqual(out["left_out"]["outside_story_limit"], 3)
+        self.assertEqual(out["left_out"]["stories"], 2)  # the trajectory's 10 less the plan's 8, as before
+        sets = {"api": {"s1", "s2"}, "same": {"s1", "s2", "s3", "s4"}, "random": {f"s{i}" for i in range(1, 7)}}
+        self.assertEqual(out["bound"], {k: len(v & sids) for k, v in sets.items()})
+        c1 = {"s1", "s2", "s5"}  # c1's done stories in run_agg
+        self.assertAlmostEqual(out["conditions"]["c1"]["success"]["mean"], len(c1 & sids) / 5)
+        self.assertEqual(sum(out["conditions"]["c1"]["verdicts"].values()), 5)
+        self.assertEqual(json.loads((self.runs / "wger-c1-d" / "summary.json").read_text())["stories"], 5)
+        self.assertIn("first k of the measured plan's requests", agg.results_text([out]))
+
+    def test_all_stories_beside_it(self):
+        self.run_agg()
+        with mock.patch.object(agg, "SETS", self.sets), mock.patch.object(agg, "MEDIAN", self.median):
+            every = agg.aggregate("wger", self.runs, "d", self.requests, None, self.plan, all_stories=True)
+        self.assertEqual((every["stories"], every["all_stories"], every["selection"]), (8, True, None))
+        self.assertTrue((self.runs / "wger-every-d" / "aggregate.json").exists())
+        self.assertTrue((self.runs / "wger-c1-d" / "summary.every.json").exists())
+        self.assertEqual(json.loads((self.runs / "wger-c1-d" / "summary.json").read_text())["stories"], 5)
+        self.assertEqual(json.loads((self.runs / "wger-all-d" / "aggregate.json").read_text())["stories"], 5)
+        rule = self.RULE
+        self.assertTrue(agg.same_stories(every, rule, True))
+        self.assertFalse(agg.same_stories(every, rule, False))
+        self.assertFalse(agg.same_stories({"stories": 8}, rule, True))  # made before the story_limit: neither
+        target = self.root / "results.md"
+        target.write_text("# r\n\n" + agg.BEGIN + "\nfinal\n" + agg.END + "\n")
+        agg.write_results([every], target, all_stories=True)
+        text = target.read_text()
+        self.assertIn(agg.markers(all_stories=True)[0], text)
+        self.assertIn("final", text)
+        self.assertIn("every story of each app's measured plan", text)
+        for app in ("immich", "listenbrainz"):  # the figure refuses an every-story aggregate
+            (self.runs / f"{app}-all-d").mkdir()
+            (self.runs / f"{app}-all-d" / "aggregate.json").write_text(json.dumps(every))
+        with self.assertRaises(SystemExit) as e:
+            figure_data.build(self.runs, "d", self.plan, only=THREE)
+        self.assertIn("story_limit", str(e.exception))
+        for app in ("immich", "listenbrainz"):
+            (self.runs / f"{app}-all-d" / "aggregate.json").write_text(
+                (self.runs / "wger-all-d" / "aggregate.json").read_text())
+        data = figure_data.build(self.runs, "d", self.plan, only=THREE)
+        self.assertEqual({a["n"] for a in data["apps"]}, {5})
+        self.assertEqual(data["story_limit"], self.RULE)
+
+    def test_driver_files_checked(self):
+        folder = self.runs / "dtag"
+        folder.mkdir()
+        (folder / "story_limit.wger.json").write_text(json.dumps({"app": "wger", "k": 5, "cids": self.chosen}))
+        (folder / "story_limit.jsonl").write_text(
+            json.dumps({"at": "t1", "app": "wger", "k": 0, "cids": []}) + "\n"
+            + json.dumps({"at": "t2", "app": "wger", "k": 5, "cids": self.chosen}) + "\n"
+            + json.dumps({"at": "t2", "app": "immich", "k": 5, "cids": ["U1-999"]}) + "\n")
+        out = self.run_agg()
+        self.assertTrue(out["selection"]["driver_check"]["checked"])
+        self.assertEqual(len(out["selection"]["driver_check"]["entries"]), 2)
+        for cids, said in ((self.chosen[::-1], "first difference at place 1"), (self.chosen[:4] + ["U1-008"], "only")):
+            shutil.rmtree(self.runs)
+            folder.mkdir(parents=True)
+            (folder / "story_limit.wger.json").write_text(json.dumps({"app": "wger", "k": 5, "cids": cids}))
+            with self.assertRaises(SystemExit) as e:
+                self.run_agg()
+            self.assertIn(said, str(e.exception))
+        shutil.rmtree(self.runs)
+        folder.mkdir(parents=True)
+        (folder / "story_limit.wger.json").write_text(json.dumps({"app": "wger", "k": 7, "cids": self.chosen}))
+        with self.assertRaises(SystemExit) as e:
+            self.run_agg()
+        self.assertIn("no entry with k 5", str(e.exception))
+
+    def test_story_groups_counts_the_stories_outside(self):
+        import story_groups  # noqa: PLC0415
+        out = self.run_agg()
+        here = self.root / "here"
+        (here / "apps" / "wger").mkdir(parents=True)
+        (here / "apps" / "wger" / "stories.jsonl").write_text(
+            "".join(json.dumps({"sid": sid, "n": i}) + "\n" for i, sid in enumerate([*STORIES, "s99"])))
+        o = self.root / "out" / "wger" / "requests"
+        o.mkdir(parents=True)
+        shutil.copy(self.requests, o / "request_set.jsonl")
+        (o / "left_out.jsonl").write_text(json.dumps({"cid": "U1-099", "rule": "files only on the user's devices"})
+                                          + "\n")
+        with mock.patch.object(story_groups, "HERE", here), \
+                mock.patch.dict("os.environ", {"STORY_SUCCESS_OUT": str(self.root / "out")}):
+            counts = story_groups.left_out("wger", out)["by_reason"]
+            self.assertEqual((counts["remain"], counts[story_groups.OUTSIDE_LIMIT]), (5, 3))
+            self.assertEqual(story_groups.left_out("wger")["by_reason"]["remain"], 8)
+            bad = {**out, "selection": {**out["selection"], "cids": self.chosen[::-1]}}
+            with self.assertRaises(SystemExit):
+                story_groups.left_out("wger", bad)
+
+
+def drop_grade(folder: Path, cid: str) -> None:
+    rows = [json.loads(x) for x in (folder / "grades.jsonl").read_text().splitlines()]
+    (folder / "grades.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows if r["cid"] != cid))
+
+
+def attempt(tag: Path, cond: str, cid: str, stamp: str, rc=None, agent=None) -> Path:
+    d = tag / "wger" / cond / ".failed" / cid / f"seed100.{stamp}"
+    d.mkdir(parents=True)
+    if rc is not None:
+        (d / "harness.json").write_text(json.dumps({"worker_rc": rc, "times": {"agent": agent}}))
+    return d
+
+
+class RunLimit(AggregationSetup):
+    """A selected run with no grade whose every attempt ended at the run limit is a failure of its condition."""
+
+    def setUp(self):
+        super().setUp()
+        plan = json.loads(self.plan.read_text())
+        plan["story_limit"] = StoryLimit.RULE
+        self.plan.write_text(json.dumps(plan))
+        self.chosen = driver_order("wger", [cid for cid, _ in STORIES.values()], 5)
+        self.cid = self.chosen[0]
+        self.sid = next(sid for sid, (cid, _) in STORIES.items() if cid == self.cid)
+        self.tag = self.runs / "dtag"
+
+    def agg(self, provisional=False, stopped=None):
+        full = {sid: 1.0 for sid in STORIES}
+        for c in ("c1", "c2", "c3"):
+            if not (self.runs / f"wger-{c}-d").exists():
+                make_condition(self.runs, "wger", "d", c, full)
+        drop_grade(self.runs / "wger-c2-d", self.cid)
+        with mock.patch.object(agg, "SETS", self.sets), mock.patch.object(agg, "MEDIAN", self.median):
+            return agg.aggregate("wger", self.runs, "d", self.requests, None, self.plan, provisional=provisional,
+                                 stopped_path=stopped)
+
+    def test_the_limit_matches_the_runners(self):
+        import re  # noqa: PLC0415
+        for f in ("state_runner.py", "api_runner.py"):
+            m = re.search(r"^RUN_TIMEOUT = (\d+) \* (\d+)", (HERE / "harness" / f).read_text(), re.M)
+            self.assertEqual(int(m.group(1)) * int(m.group(2)), agg.RUN_TIMEOUT, f)
+        self.assertIn("return 124", (HERE / "harness" / "sandbox.py").read_text())
+
+    def test_timeouts_fail_and_stops_do_not_count(self):
+        attempt(self.tag, "c2", self.cid, "a", 137, 3600)  # a driver stop, named in --stopped
+        attempt(self.tag, "c2", self.cid, "b", 124, 14401.5)
+        stopped = self.root / "stopped.txt"
+        stopped.write_text(f"wger/c2/.failed/{self.cid}/seed100.a\n")
+        out = self.agg(stopped=stopped)
+        self.assertEqual(out["timeouts"], {"c2": [self.cid]})
+        self.assertEqual(out["stories"], 5)
+        self.assertEqual(out["conditions"]["c2"]["per_story"][self.sid]["rate"], 0.0)
+        self.assertAlmostEqual(out["conditions"]["c2"]["success"]["mean"], 4 / 5)
+        self.assertAlmostEqual(out["conditions"]["c1"]["success"]["mean"], 1.0)  # other conditions untouched
+        self.assertEqual(out["conditions"]["c2"]["verdicts"].get("timeout"), 1)
+
+    def test_what_cannot_be_told_stops(self):
+        for kind, made, said in (("stop not named", lambda: attempt(self.tag, "c2", self.cid, "a", 137, 3600),
+                                  "worker_rc 137"),
+                                 ("no harness.json", lambda: attempt(self.tag, "c2", self.cid, "a"),
+                                  "no readable harness.json"),
+                                 ("124 too early", lambda: attempt(self.tag, "c2", self.cid, "a", 124, 30),
+                                  "worker_rc 124, agent 30"),
+                                 ("no attempt", lambda: self.tag.mkdir(parents=True), "no failed attempt"),
+                                 ("live folder", lambda: (self.tag / "wger" / "c2" / self.cid / "seed100").mkdir(
+                                     parents=True), "run folder is there")):
+            made()
+            with self.assertRaises(SystemExit, msg=kind) as e:
+                self.agg()
+            self.assertIn(said, str(e.exception), kind)
+            shutil.rmtree(self.runs)
+            self.runs.mkdir()
+        attempt(self.tag, "c2", self.cid, "a", 137, 3600)
+        stopped = self.root / "stopped.txt"
+        stopped.write_text(f"wger/c2/.failed/{self.cid}/seed100.a\n")
+        with self.assertRaises(SystemExit) as e:
+            self.agg(stopped=stopped)
+        self.assertIn("every attempt was ended by a driver stop", str(e.exception))
+
+    def test_provisional_and_without_the_tag_folder_as_before(self):
+        attempt(self.tag, "c2", self.cid, "b", 124, 14401)
+        out = self.agg(provisional=True)
+        self.assertEqual((out["stories"], out["timeouts"]), (4, {}))
+        shutil.rmtree(self.tag)
+        with self.assertRaises(SystemExit) as e:
+            self.agg()
+        self.assertIn("0 grades", str(e.exception))
+
+    def test_a_timeout_needs_no_cause_row(self):
+        attempt(self.tag, "c2", self.cid, "b", 124, 14401)
+        make_condition(self.runs, "wger", "d", "c1", {sid: 1.0 for sid in STORIES})
+        d = make_condition(self.runs, "wger", "d", "c2", {sid: 1.0 for sid in STORIES})
+        (d / "causes.jsonl").write_text("")
+        out = self.agg()
+        self.assertEqual(out["conditions"]["c2"]["causes"]["timeouts"], 1)
+        self.assertEqual(out["conditions"]["c2"]["causes"]["failed_runs"], 0)
+
+
+class Condition4(AggregationSetup):
+    """Condition 4's aggregate beside experiment 1's (condition4_aggregate.py)."""
+
+    def setUp(self):
+        super().setUp()
+        import condition4_aggregate as c4  # noqa: PLC0415
+        self.c4 = c4
+        plan = json.loads(self.plan.read_text())
+        plan["story_limit"] = StoryLimit.RULE
+        self.plan.write_text(json.dumps(plan))
+        self.chosen = driver_order("wger", [cid for cid, _ in STORIES.values()], 5)
+        self.sid = {cid: sid for sid, (cid, _) in STORIES.items()}
+
+    def c4_folder(self, passed: set[str], rows: dict[str, dict]):
+        """story_grade passes the stories in passed; condition4.jsonl has the given rows (cid -> fields), else a
+        clean row, for every story."""
+        d = make_condition(self.runs, "wger", "d", "c4", {sid: 1.0 if sid in passed else 0.0 for sid in STORIES})
+        lines = []
+        for sid, (cid, _) in STORIES.items():
+            row = {"cid": cid, "seed": "seed100", "violations": {}, "view_errors": [], "app_writes": [],
+                   "fails": False, **rows.get(cid, {})}
+            row["fails"] = bool(row["violations"]) or bool(row["app_writes"])
+            lines.append(json.dumps(row) + "\n")
+        (d / "condition4.jsonl").write_text("".join(lines))
+        return d
+
+    def run_c4(self, **kw):
+        return self.c4.aggregate("wger", self.runs, "d", self.requests, self.plan, **kw)
+
+    def test_success_rule_breaks_and_the_base_draws(self):
+        base_out = self.run_agg()
+        base_path = self.runs / "wger-all-d" / "aggregate.json"
+        before = base_path.read_bytes()
+        a, b, c, d, e = self.chosen
+        self.c4_folder({self.sid[x] for x in (a, b, c, d)}, {
+            a: {"violations": {"sets.S1": ["7"]}},
+            b: {"app_writes": ["sets.done_at: left out"], "violations": {"across.S2": ["1"]}},
+            c: {"app_writes": ["the reference change fails on condition 2's app: boom"]},
+            e: {"app_writes": None}})
+        out = self.run_c4(base_path=base_path)
+        self.assertEqual(base_path.read_bytes(), before)  # experiment 1's aggregate is not written again
+        self.assertEqual((out["stories"], out["runs"]), (5, 5))
+        self.assertAlmostEqual(out["success"]["mean"], 1 / 5)  # d only: a, b, c fail the added checks, e story_grade
+        self.assertAlmostEqual(out["story_grade_only"]["mean"], 4 / 5)
+        self.assertEqual(out["passed_story_grade_failed_condition4"], 3)
+        rb = out["rule_breaks"]
+        self.assertEqual((rb["broke"]["runs"], rb["violation"]["runs"], rb["app_writes"]["runs"]), (3, 2, 1))
+        self.assertEqual((rb["reference_failed"], rb["not_compared"], rb["violation_and_app_writes"]), (1, 1, 1))
+        self.assertAlmostEqual(rb["broke"]["share"]["mean"], 3 / 5)
+        self.assertEqual(rb["by_constraint"], {"across.S2": 1, "sets.S1": 1})
+        bc2 = base_out["conditions"]["c2"]["success"]
+        self.assertEqual(out["base_success"]["c2"]["interval"], bc2["interval"])  # the same draws
+        self.assertAlmostEqual(out["differences"]["c2-c4"]["mean"], bc2["mean"] - 1 / 5)
+        self.assertIn("Condition 4", self.c4.results_text([out]))
+
+    def test_a_missing_row_stops_or_waits_and_all_stories(self):
+        self.c4_folder(set(STORIES), {})
+        d = self.runs / "wger-c4-d"
+        rows = [json.loads(x) for x in (d / "condition4.jsonl").read_text().splitlines()]
+        (d / "condition4.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows
+                                                    if r["cid"] != self.chosen[0]))
+        with self.assertRaises(SystemExit) as e:
+            self.run_c4()
+        self.assertIn("0 condition-4 rows", str(e.exception))
+        out = self.run_c4(provisional=True)
+        self.assertEqual((out["stories"], out["not_yet"]["stories"]), (4, 1))
+        (d / "condition4.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+        every = self.run_c4(all_stories=True)
+        self.assertEqual((every["stories"], every["all_stories"]), (8, True))
+        self.assertTrue((d / "aggregate.every.json").exists())
+
+    def test_a_timeout_fails_without_a_rule_break(self):
+        self.c4_folder(set(STORIES), {})
+        d = self.runs / "wger-c4-d"
+        cid = self.chosen[1]
+        drop_grade(d, cid)
+        rows = [json.loads(x) for x in (d / "condition4.jsonl").read_text().splitlines()]
+        (d / "condition4.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows if r["cid"] != cid))
+        t = self.runs / "e4" / "wger" / "c4" / ".failed" / cid / "seed100.x"
+        t.mkdir(parents=True)
+        (t / "harness.json").write_text(json.dumps({"worker_rc": 124, "times": {"agent": 14400.2}}))
+        out = self.run_c4()
+        self.assertEqual(out["timeouts"], [cid])
+        self.assertAlmostEqual(out["success"]["mean"], 4 / 5)
+        self.assertEqual((out["rule_breaks"]["timeouts"], out["rule_breaks"]["broke"]["runs"]), (1, 0))
 
 
 class Preregistration(unittest.TestCase):

@@ -146,31 +146,38 @@ def _word(statement: str) -> str:
     return " ".join(words[:2]).upper() if words else ""
 
 
-def committed(statements: list[dict[str, Any]]) -> list[str]:
-    """The statements that took effect: a transaction's when its COMMIT was taken and none of its statements was
-    refused, and a taken statement outside a transaction. A transaction the agent left open took no effect."""
-    out: list[str] = []
-    tx: list[str] | None = None
+def committed_pairs(statements: list[dict[str, Any]]) -> list[tuple[str, Any]]:
+    """The statements that took effect, each with what it answered (committed() without the answers): a transaction's
+    when its COMMIT was taken and none of its statements was refused, and a taken statement outside a transaction. A
+    transaction the agent left open took no effect."""
+    out: list[tuple[str, Any]] = []
+    tx: list[tuple[str, Any]] | None = None
     failed = False
     for s in statements:
         w, taken = _word(s["sql"]), s["outcome"] == "taken"
+        pair = (s["sql"], s.get("result"))
         if tx is None:
             if w in ("BEGIN", "START TRANSACTION", "BEGIN TRANSACTION", "BEGIN WORK") and taken:
-                tx, failed = [s["sql"]], False
+                tx, failed = [pair], False
             elif taken and w.split(" ")[0] not in ("COMMIT", "END", "ROLLBACK", "ABORT"):
-                out.append(s["sql"])
+                out.append(pair)
             continue
         head = w.split(" ")[0]
         if head in ("COMMIT", "END"):
             if taken and not failed:
-                out += tx + [s["sql"]]
+                out += tx + [pair]
             tx = None
         elif head in ("ROLLBACK", "ABORT") and "TO" not in w:
             tx = None
         else:
-            tx.append(s["sql"])
+            tx.append(pair)
             failed = failed or not taken
     return out
+
+
+def committed(statements: list[dict[str, Any]]) -> list[str]:
+    """The statements that took effect (committed_pairs)."""
+    return [sql for sql, _ in committed_pairs(statements)]
 
 
 def transaction_step(open_tx: bool, statement: str, taken: bool) -> tuple[bool, bool]:
@@ -305,4 +312,5 @@ class TestAgent:
             srv.close()
         statements = [h for h in history if "sql" in h]
         return {"statements": statements, "answer": answer, "ended": ended, "turns": len(calls), "calls": calls,
-                "committed": committed(statements)}
+                "committed": committed(statements),
+                "committed_results": [result for _, result in committed_pairs(statements)]}

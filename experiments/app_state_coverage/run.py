@@ -964,7 +964,7 @@ def _paper(checks: Checks, v: dict) -> None:
     writes there: the paragraph's "cannot do" number leaves them out and names them in the next sentence
     (results.md §목적 기준으로 다시 판정한 결과).
     """
-    doc = "paper/sections/3.architecture.tex"
+    doc = "paper/sections/3.model.tex"
     text = (HERE.parent.parent / doc).read_text()
     t = v["purpose_total"]
     english = {2: "two", 4: "four"}

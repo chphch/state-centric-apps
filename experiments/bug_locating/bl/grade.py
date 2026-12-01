@@ -187,7 +187,7 @@ def grade_run(backend: Backend, solver: Solver, bug_dir: Path, run_dir: Path, *,
     fix = {"fixed": False, "why": "timed out"} if timed_out else grade_fix(backend, solver, bug, bug_version, report,
                                                                           rows, run_dir, log)
     row = {"bug": bug["id"], "app": bug["app"], "type": bug["type"], "shape": bug["report_shape"],
-           "condition": condition, "rep": rep, "found": ok, "fixed": bool(fix["fixed"]), "fix_why": fix.get("why", ""),
+           "condition": condition, "rep": rep, "effort": session.get("effort"), "found": ok, "fixed": bool(fix["fixed"]), "fix_why": fix.get("why", ""),
            **notes, "timed_out": timed_out, "no_answer": answer is None,
            "tool_result_tokens": session.get("tool_result_tokens_estimate"),
            "elapsed_seconds": session.get("elapsed_seconds"), "turns": session.get("turns"),

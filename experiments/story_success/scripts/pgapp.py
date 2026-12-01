@@ -141,6 +141,249 @@ LB_MONTH = {
 }
 
 
+# Joplin (the fourth app): a device app whose state is one SQLite profile, mirrored row by row into the original app's
+# PostgreSQL database (shared/app_builder/apps/joplin/mirror.py), so every condition starts from the same rows of the
+# app's own tables. There is one person (the profile) and no accounts, so Spec has no person_account, registered,
+# solo, lookup or account. Joplin keeps a time as milliseconds since the epoch in integer columns and draws a row's id
+# at random (32 hex characters); the checks below are what a wrong insert of those shows (agent default 2026-11-30,
+# before the facts table of Joplin exists: tuned when the insert code first runs, as ListenBrainz's were).
+JOPLIN_INTEGRITY = (  # what holds in every release's tables (v0.10.65 has no note_resources and no folder parent)
+    ("every note's notebook (parent_id) has its folders row",
+     "SELECT n.id FROM public.notes n WHERE n.parent_id <> '' AND NOT EXISTS "
+     "(SELECT 1 FROM public.folders f WHERE f.id = n.parent_id) ORDER BY 1"),
+    ("every note_tags row names a note and a tag that exist",
+     "SELECT nt.id FROM public.note_tags nt WHERE NOT EXISTS (SELECT 1 FROM public.notes n WHERE n.id = nt.note_id) "
+     "OR NOT EXISTS (SELECT 1 FROM public.tags t WHERE t.id = nt.tag_id) ORDER BY 1"),
+    ("every id of a note, notebook, tag or resource is 32 lowercase hex characters",
+     "SELECT t || ' ' || id FROM (SELECT 'notes' t, id FROM public.notes UNION ALL SELECT 'folders', id FROM "
+     "public.folders UNION ALL SELECT 'tags', id FROM public.tags UNION ALL SELECT 'resources', id FROM "
+     "public.resources UNION ALL SELECT 'note_tags', id FROM public.note_tags) x WHERE id !~ '^[0-9a-f]{32}$' "
+     "ORDER BY 1"),
+    ("every time is in milliseconds, and none of a note, notebook or tag was left at the default 0 (1970) in its "
+     "user-visible times",
+     "SELECT t || ' ' || id FROM (SELECT 'notes' t, id, created_time, updated_time, user_created_time, "
+     "user_updated_time FROM public.notes UNION ALL SELECT 'folders', id, created_time, updated_time, "
+     "user_created_time, user_updated_time FROM public.folders UNION ALL SELECT 'tags', id, created_time, "
+     "updated_time, user_created_time, user_updated_time FROM public.tags) x WHERE least(created_time, updated_time, "
+     "user_created_time, user_updated_time) < 100000000000 ORDER BY 1"),
+)
+# What the facts table gives of Joplin as totals only (F024 the import of 862 notes and where they went, F068 the 64 Evernote
+# recipes, F121 the 14 notes of a finished project, F212 the 96 saved versions of the daily journal, F163 the 14 saved
+# versions of the design narrative, F061 the 5 of the home network note), which the insert code makes as many rows of by a
+# fixed rule (the totals rule of initial_state.py). A notebook may hold more notes than its import brought, so the import's
+# counts are lower bounds; the project and the journal's versions are exact (agent default 2026-11-30, 사용자 확인 전).
+_JOPLIN_AT_LEAST = (("Greenline (old job)", 4), ("Clients", 23), ("Proposals 2025", 17), ("Reading", 88),
+                    ("Archive", 730), ("Recipes", 64))
+JOPLIN_TOTALS = (
+    ("a notebook the import (F024, F068) filled holds fewer notes than the import brought",
+     "SELECT f.title || ': ' || count(n.id) || ' of at least ' || v.n FROM (VALUES " +
+     ", ".join(f"('{t}', {n})" for t, n in _JOPLIN_AT_LEAST) + ") v(t, n) JOIN public.folders f ON f.title = v.t "
+     "LEFT JOIN public.notes n ON n.parent_id = f.id AND n.is_conflict = 0 GROUP BY f.id, f.title, v.n "
+     "HAVING count(n.id) < v.n ORDER BY 1"),
+    ("a notebook the import named is missing",
+     "SELECT v.t FROM (VALUES " + ", ".join(f"('{t}')" for t, _ in _JOPLIN_AT_LEAST) + ") v(t) WHERE NOT EXISTS "
+     "(SELECT 1 FROM public.folders f WHERE f.title = v.t) ORDER BY 1"),
+    ("the finished project Alder Street Plaza does not hold its 14 notes (F121)",
+     "SELECT f.title || ': ' || count(n.id) FROM public.folders f LEFT JOIN public.notes n ON n.parent_id = f.id "
+     "WHERE f.title = 'Alder Street Plaza' GROUP BY f.id, f.title HAVING count(n.id) <> 14"),
+    ("the note Daily journal does not have its 96 saved versions (F212)",
+     "SELECT n.title || ': ' || count(r.id) FROM public.notes n LEFT JOIN public.revisions r ON r.item_id = n.id "
+     "WHERE n.title = 'Daily journal' GROUP BY n.id, n.title HAVING count(r.id) <> 96"),
+)
+JOPLIN_INTEGRITY_1_4 = JOPLIN_INTEGRITY + JOPLIN_TOTALS + (  # v1.4.10's folder tree and attachment links
+    ("every notebook's parent notebook, when it has one, has its folders row",
+     "SELECT f.id FROM public.folders f WHERE f.parent_id <> '' AND NOT EXISTS "
+     "(SELECT 1 FROM public.folders p WHERE p.id = f.parent_id) ORDER BY 1"),
+    ("every attachment link (note_resources) names a note and a resource that exist",
+     "SELECT nr.id::text FROM public.note_resources nr WHERE NOT EXISTS (SELECT 1 FROM public.notes n WHERE "
+     "n.id = nr.note_id) OR NOT EXISTS (SELECT 1 FROM public.resources r WHERE r.id = nr.resource_id) ORDER BY 1"),
+)
+# The aggregates the app shows or works out from its rows (the notebook list's counts, a tag's note count, the to-dos
+# done), for the insert check calls, which cannot add up many rows from the data they are shown.
+JOPLIN_DIGEST = (
+    ("notes per notebook (the notebook list's count)",
+     "SELECT f.title, count(n.id) FROM public.folders f LEFT JOIN public.notes n ON n.parent_id = f.id AND "
+     "n.is_conflict = 0 GROUP BY f.id, f.title ORDER BY 1, 2"),
+    ("notes per tag (tags_with_note_count)",
+     "SELECT t.title, count(n.id) FROM public.tags t JOIN public.note_tags nt ON nt.tag_id = t.id JOIN public.notes n "
+     "ON n.id = nt.note_id GROUP BY t.id, t.title ORDER BY 1, 2"),
+    ("to-dos: open and done per notebook",
+     "SELECT f.title, count(*) FILTER (WHERE n.todo_completed = 0), count(*) FILTER (WHERE n.todo_completed > 0) "
+     "FROM public.folders f JOIN public.notes n ON n.parent_id = f.id WHERE n.is_todo = 1 GROUP BY f.id, f.title "
+     "ORDER BY 1"),
+)
+JOPLIN_DIGEST_1_4 = JOPLIN_DIGEST + (  # v1.4.10 keeps saved versions and the change history in the mirror
+    ("notes with saved versions, and how many (the history the app keeps: revisions)",
+     "SELECT n.title, count(r.id) FROM public.notes n JOIN public.revisions r ON r.item_id = n.id GROUP BY n.id, n.title "
+     "HAVING count(r.id) > 1 ORDER BY 2 DESC, 1"),
+    ("rows of the change history (item_changes) and the earliest time in it",
+     "SELECT count(*), to_char(to_timestamp(min(created_time) / 1000.0) AT TIME ZONE 'America/Los_Angeles', "
+     "'YYYY-MM-DD HH24:MI') FROM public.item_changes"),
+    ("items that carry encryption (encryption_applied = 1) by table, and the master keys",
+     "SELECT t, count(*) FROM (SELECT 'notes' t FROM public.notes WHERE encryption_applied = 1 UNION ALL SELECT 'folders' "
+     "FROM public.folders WHERE encryption_applied = 1 UNION ALL SELECT 'tags' FROM public.tags WHERE encryption_applied = 1 "
+     "UNION ALL SELECT 'resources' FROM public.resources WHERE encryption_applied = 1 UNION ALL SELECT 'master_keys' FROM "
+     "public.master_keys) x GROUP BY t ORDER BY 1"),
+)
+
+# Joplin c3 (the v0.10.65 port widened by 106 stories) keeps what v1.4.10's mirror keeps that the facts table gives totals of:
+# saved versions (revisions, which name their note by note_id here, item_id there), the change history (item_changes) and
+# the master keys. Its checks are v1.4.10's with that column and without what c3's tables lack (a folder's parent, the
+# attachment links: a note links an attachment from its body). Added before the first insert of c3, as v1.4.10's were
+# before its first (README §초기 상태, 대조 줄; agent default 2026-11-30, 사용자 확인 전).
+
+
+def _joplin_c3(q: str) -> str:
+    """A query of v1.4.10's mirror made for c3's tables: a saved version names its note by note_id, and
+    encryption_applied, an integer in the mirror, is a boolean in c3."""
+    for a, b in (("r.item_id", "r.note_id"), ("encryption_applied = 1", "encryption_applied IS TRUE")):
+        q = q.replace(a, b)
+    return q
+
+
+# the encryption facts make three master keys (F045 the laptop key of 2026-06-14, F073 the phone key of 2026-07-28, F077 the
+# laptop key of 2026-08-03, which is the active one after F076 turned encryption off and F077 on again)
+JOPLIN_C3_KEYS_INTEGRITY = (
+    ("the facts make three master keys (F045, F073, F077)",
+     "SELECT count(*) || ' master keys, the facts give 3' FROM public.master_keys HAVING count(*) <> 3"),
+    ("the active master key is the newest one, made by F077 (encryption turned back on)",
+     "SELECT 'the active key is ' || coalesce(nullif(s.value, ''), 'none') FROM public.settings s WHERE "
+     "s.\"key\" = 'encryption.activeMasterKeyId' AND s.value IS DISTINCT FROM (SELECT id FROM public.master_keys "
+     "ORDER BY created_time DESC, id LIMIT 1)"),
+)
+JOPLIN_C3_INTEGRITY = tuple((t, _joplin_c3(q)) for t, q in JOPLIN_INTEGRITY + JOPLIN_TOTALS) + JOPLIN_C3_KEYS_INTEGRITY
+JOPLIN_C3_DIGEST = tuple((t, _joplin_c3(q)) for t, q in JOPLIN_DIGEST_1_4)
+
+# Joplin c3: the notes, edits and plugins the facts write queue work for the app (README §초기 상태, 사실을 넣는
+# 쓰기가 남긴 처리). The change history trigger (item_changes.T1) adds one plugin_events row for every change and every plugin
+# that subscribes to it, so the facts' 1,013 notes and their edits left some 68,000 pending events; the plugins that were running
+# handled them when the changes happened, so those events are delivered at the moment they were added, and the events of a
+# plugin that was not running failed with the app's own message (deliver_plugin_event); the facts' 37 plugins are all
+# enabled and stopped here (nothing runs a plugin's code in this app), so all of them failed so. The other queues (a geolocation lookup
+# for every note, the AI index of the notes) the server-side workers finish (Spec.drain_rounds). Agent default 2026-11-30, 사용자
+# 확인 전; Immich c3's upload processing is the precedent.
+JOPLIN_C3_SETTLE = (
+    "UPDATE public.plugin_events e SET state = 'delivered', delivered_time = e.created_time WHERE e.state = 'pending' AND "
+    "EXISTS (SELECT 1 FROM public.plugins p WHERE p.id = e.plugin_id AND p.enabled IS TRUE AND p.state = 'running')",
+    "UPDATE public.plugin_events e SET state = 'failed', error = 'Plugin ' || e.plugin_id || ' is not running' "
+    "WHERE e.state = 'pending'",
+)
+
+
+# The master password: the facts say it is "set" (F045) and never give it, and the app makes a master key only for a
+# generate_key request that finds the password in its keychain item `encryption.masterPassword` (run_encryption_request).
+# The insert code wrote the requests before it stored any password, so all three failed with "No master password" and the
+# start held no key, while conditions 1 and 2 hold the three (README §초기 상태: every condition starts from the same
+# facts). joplin_c3_keys replaces those failed attempts with the facts' own order of writes, the password stored first
+# (a made-up value: the facts do not give one; agent default 2026-11-30, 사용자 확인 전).
+JOPLIN_C3_MASTER_PASSWORD = "okafor-household-master-pw"
+JOPLIN_C3_MASTER_PASSWORD_2 = "okafor-household-master-pw-2"  # the password F128 changed it to on 2026-10-02
+
+
+def joplin_c3_keys(c: Any, db: str, moment_of: Callable[[str], dt.datetime]) -> dict[str, Any]:
+    """On a Joplin c3 database where the insert code's generate_key requests had no master password (they stay pending
+    until a worker runs them, and then fail): take out those requests and the empty keychain row, then, as the person at each fact's moment, store the master
+    password (F045), make the laptop key (F045) and the phone key (F073), empty the active key (F076, encryption off) and
+    make the laptop key of 2026-08-03 (F077), which the app makes the active one, and change the master password (F128;
+    the app keeps no record of which key is on which password, so that part of F128 has no place). Returns what it did."""
+    with c.cluster.connect(db) as conn:
+        with conn.transaction():
+            conn.execute("SET LOCAL session_replication_role = replica")  # the app's own bookkeeping stays as it was
+            failed = conn.execute("DELETE FROM public.encryption_requests WHERE action = 'generate_key' AND state IN "
+                                  "('pending', 'failed')").rowcount  # the code's own, which no worker has run or which failed
+            kept = conn.execute("DELETE FROM public.keychain_items WHERE \"key\" = 'encryption.masterPassword' AND "
+                                "value IS NULL AND profile_value IS NULL").rowcount
+    steps = (("F045", ("INSERT INTO joplin.keychain_items (\"key\", value) VALUES ('encryption.masterPassword', "
+                       f"{pg.literal(JOPLIN_C3_MASTER_PASSWORD)})", "INSERT INTO joplin.encryption_requests (action) "
+                       "VALUES ('generate_key')")),
+             ("F073", ("INSERT INTO joplin.encryption_requests (action) VALUES ('generate_key')",)),
+             ("F076", ("UPDATE joplin.settings SET value = '' WHERE \"key\" = 'encryption.activeMasterKeyId'",)),
+             ("F077", ("INSERT INTO joplin.encryption_requests (action) VALUES ('generate_key')",)),
+             ("F128", ("UPDATE joplin.keychain_items SET value = %s WHERE \"key\" = 'encryption.masterPassword'"
+                       % pg.literal(JOPLIN_C3_MASTER_PASSWORD_2),)))
+    done: list[str] = []
+    with Writes(c, db) as w:
+        person = c.interface(db, c.person)
+        try:
+            for fid, statements in steps:
+                moment = moment_of(fid)
+                w.set(moment)
+                for sql in statements:
+                    person.execute(sql)
+                # the server-side worker runs the key request at its moment; the other queues wait for the freeze, which
+                # runs them at the runs' moment as for every other fact's rows
+                drain(c, db, moment, only=("run_encryption_request",))
+                done.append(fid)
+        finally:
+            person.close()
+    # what the device does with the secret before each write commits (keychain_store, which the insert harness's device
+    # does not do), as of the last write (F128): the password is moved out of `value` into the profile, as a device without a password store keeps an
+    # app's own secret, so no statement reads it and the app's workers (run_encryption_request) still can
+    with c.cluster.connect(db) as conn:
+        with conn.transaction():
+            conn.execute("SET LOCAL session_replication_role = replica")
+            conn.execute("UPDATE public.keychain_items SET value = NULL, profile_value = %s, stored_in = 'profile', "
+                         "stored_time = %s, error = NULL WHERE \"key\" = 'encryption.masterPassword'",
+                         [JOPLIN_C3_MASTER_PASSWORD_2, int(moment_of("F128").timestamp() * 1000)])
+    return {"removed_failed_requests": failed, "removed_empty_keychain_rows": kept, "facts": done}
+
+
+def joplin_first_start(c: Any, db: str, moment: dt.datetime) -> None:
+    """Joplin's first start over the frozen rows (apps/joplin/joplin_env.py first_start): the app builds its search index
+    and selects its notebook, as it does at the start of every run, so that a run that does nothing leaves every table as
+    the start state has it (the first-experiment README §초기 상태, 얼린 초기 상태). The release is the one whose
+    PostgreSQL the condition's cluster is."""
+    sys.path.insert(0, str(BUILDER / "apps" / "joplin"))
+    import joplin_env  # noqa: PLC0415
+    port = int(c.A.d["deploy"]["cluster"]["port"])
+    release = next((r for r in joplin_env.RELEASES.values() if r.db_port == port), None)
+    if release is None:
+        raise SystemExit(f"pgapp.py: no Joplin release has its PostgreSQL on port {port}")
+    joplin_env.first_start(release, db, moment)
+
+
+# Zotero (the sixth app): a Firefox extension whose state is one SQLite profile, mirrored row by row into the original app's
+# PostgreSQL database (shared/app_builder/apps/zotero/mirror.py). There is one person (the profile; 3.0.8's group libraries
+# are rows of `libraries` and `groups` in the same database), so Spec has no person_account, registered, solo, lookup or
+# account. What a wrong insert of Zotero's state shows (agent default 2026-11-30, tuned when the insert code first runs, as
+# ListenBrainz's were): rows that name an item, tag, collection or creator that is not there, and an item or value count
+# the table of facts gives.
+ZOTERO_INTEGRITY = (  # what holds in every release's tables
+    ("every itemData row names an item, a field and a value that exist",
+     'SELECT d."itemID" || \'/\' || d."fieldID" FROM public."itemData" d WHERE NOT EXISTS (SELECT 1 FROM public.items i '
+     'WHERE i."itemID" = d."itemID") OR NOT EXISTS (SELECT 1 FROM public."itemDataValues" v WHERE v."valueID" = d."valueID") '
+     'OR NOT EXISTS (SELECT 1 FROM public.fields f WHERE f."fieldID" = d."fieldID") ORDER BY 1'),
+    ("every note's and attachment's parent item (sourceItemID), when it has one, is an item",
+     'SELECT n."itemID"::text FROM (SELECT "itemID", "sourceItemID" FROM public."itemNotes" UNION ALL SELECT "itemID", '
+     '"sourceItemID" FROM public."itemAttachments") n WHERE n."sourceItemID" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM '
+     'public.items i WHERE i."itemID" = n."sourceItemID") ORDER BY 1'),
+    ("every collection membership, tag link and creator link names rows that exist",
+     'SELECT x FROM (SELECT \'collectionItems \' || ci."collectionID" || \'/\' || ci."itemID" AS x FROM public."collectionItems" ci '
+     'WHERE NOT EXISTS (SELECT 1 FROM public.collections c WHERE c."collectionID" = ci."collectionID") OR NOT EXISTS (SELECT 1 '
+     'FROM public.items i WHERE i."itemID" = ci."itemID") UNION ALL SELECT \'itemTags \' || it."itemID" || \'/\' || it."tagID" '
+     'FROM public."itemTags" it WHERE NOT EXISTS (SELECT 1 FROM public.tags t WHERE t."tagID" = it."tagID") OR NOT EXISTS '
+     '(SELECT 1 FROM public.items i WHERE i."itemID" = it."itemID") UNION ALL SELECT \'itemCreators \' || ic."itemID" || \'/\' '
+     '|| ic."creatorID" FROM public."itemCreators" ic WHERE NOT EXISTS (SELECT 1 FROM public.creators c WHERE c."creatorID" = '
+     'ic."creatorID") OR NOT EXISTS (SELECT 1 FROM public.items i WHERE i."itemID" = ic."itemID")) y ORDER BY 1'),
+    ("every item has a date added and a type",
+     'SELECT "itemID"::text FROM public.items WHERE "dateAdded" IS NULL OR "dateAdded" = \'\' OR "itemTypeID" IS NULL ORDER BY 1'),
+)
+# The aggregates the app shows or works out from its rows (a collection's items, a tag's items, the items of each type), for
+# the insert check calls, which cannot add up many rows from the data they are shown.
+ZOTERO_DIGEST = (
+    ("items per collection",
+     'SELECT c."collectionName", count(ci."itemID") FROM public.collections c LEFT JOIN public."collectionItems" ci ON '
+     'ci."collectionID" = c."collectionID" GROUP BY c."collectionID", c."collectionName" ORDER BY 1, 2'),
+    ("items per item type (top-level items, notes and attachments each count)",
+     'SELECT t."typeName", count(*) FROM public.items i JOIN public."itemTypes" t ON t."itemTypeID" = i."itemTypeID" GROUP BY '
+     't."typeName" ORDER BY 1'),
+    ("notes and attachments per parent item",
+     'SELECT p."itemID", count(*) FROM (SELECT "sourceItemID" AS "itemID" FROM public."itemNotes" WHERE "sourceItemID" IS NOT '
+     'NULL UNION ALL SELECT "sourceItemID" FROM public."itemAttachments" WHERE "sourceItemID" IS NOT NULL) p GROUP BY 1 '
+     'ORDER BY 1'),
+)
+
+
 def _q(s: str) -> str:
     return "'" + s.replace("'", "''") + "'"
 
@@ -399,6 +642,15 @@ def django_account(c: Any, username: str, signup: dict[str, dict[str, Any]]) -> 
     return uid
 
 
+def zotero_c3_account(c: Any, username: str, signup: dict[str, dict[str, Any]]) -> int:
+    """A new Zotero person for condition 3 (the port with users and groups): a row of `users` with the next free user
+    number (the person is 1), added as the app does, as the tables' owner; the triggers of the table (users.T1) give
+    profileOwner. The profile's owner is the person, so this account is a member of groups and no more."""
+    uid = c.execute('SELECT greatest(coalesce(max("userID"::int), 0), 1) + 1 FROM public.users').fetchone()[0]
+    c.execute('INSERT INTO public.users ("userID", username) VALUES (%s, %s)', [str(uid), username])
+    return uid
+
+
 def lb_account(c: Any, username: str, signup: dict[str, dict[str, Any]]) -> int:
     """A new ListenBrainz listener as its sign-up makes one (listenbrainz.db.user.get_or_create, as lb_env's MAKE_USER
     calls it, then the listen_user_metadata row its listens API reads through): a copy of the person's own "user" row
@@ -451,6 +703,11 @@ class Spec:
                                        # built (initial_state.py prepare): Immich 1.6.0's users have no name or admin
     settle: tuple[str, ...] = ()  # the app's writes run at freeze before the drain, which mark done the queue rows the
                                   # facts' own uploads left (../README.md §초기 상태): the facts give a processed library
+    finish: Callable[[Any, str, Callable[[str], dt.datetime]], dict[str, Any]] | None = None  # a step on a try's database
+                                    # once the insert code has run (initial_state.py Loading.run; `finish` runs it on the
+                                    # kept database): (the condition, the database, a fact id's moment); what it did
+    drain_rounds: int = 1  # how many times freeze runs the server-side drain (each is at most five passes of the
+                           # workers); more when the facts' own writes left more queue rows than one drain finishes
     integrity: tuple[tuple[str, str], ...] = ()  # (what must hold, a SELECT of the keys that break it): run on each
                                                  # try's database, each key a problem for the insert code's fixes
     digest: tuple[tuple[str, str], ...] = ()  # (title, SELECT): aggregates the app works out from its rows, shown to
@@ -462,9 +719,25 @@ class Spec:
     kept: tuple[str, ...] = ()  # tables of the person's rows the environment made for its own API (a credential):
                                 # kept in the start, not the facts', and not copied into other accounts
     account: Callable[[Any, str, dict], int] | None = None  # makes another person's account as sign-up does
+    first_start: Callable[[Any, str, dt.datetime], None] | None = None  # the app run once over the frozen rows, at
+                                                                       # freeze (initial_state.py): (the condition, the
+                                                                       # start database, the runs' moment)
 
 
 CONDITIONS: dict[tuple[str, str], Spec] = {
+    # Tasks.org 8.7.1's port (the half-way release; an Android app, so its "original app's database" is the mirror of
+    # its SQLite file, apps/tasksorg/tasksorg_env.py), final at its twin run with 0 differences (2 writes,
+    # the API's only writes), with its step 3 at 20261130-132911-deploy. One local account and no other user: the
+    # person is user 1 and there is nothing to register, look up or clean; its template is the mirror of a fresh install
+    # (the app's tables empty), which the environment's snapshot makes.
+    ("tasksorg", "c2"): Spec(app_json="apps/tasksorg/8.7.1/app.json", three="tasksorg/8.7.1/step3/20261130-132911-deploy",
+                             template="ss_tasksorg_c2_tmpl", snapshot="apps/tasksorg/8.7.1/pg_env.py"),
+    # the port of the first measured release 4.6.8 extended by the median order's 72 stories (apps/tasksorg/c3/), final
+    # at step 4 run 20261130-152552-all (64 of 71 stories; the 10 failed criteria are criteria, tests and the agent,
+    # none the state spec or a translation), all 89 rules passing, its step 3 at 20261130-152550-deploy
+    ("tasksorg", "c3"): Spec(app_json="apps/tasksorg/c3/app.json",
+                             three="tasksorg_c3/4.6.8-stories/step3/20261130-152550-deploy",
+                             template="ss_tasksorg_c3_tmpl", snapshot="apps/tasksorg/c3/pg_env.py"),
     # wger 2.0's port, final at step-4 run 20261127-205525-twin (0 differences in 55 cases); its step 3 again at
     # 20261127-222401-deploy, the deployment checked for reads of PostgreSQL's own clock (pg.clock_report), with
     # the same schema.md, rules.compiled.json and agent_description.md as the twin run's. The original app runs with
@@ -540,6 +813,36 @@ CONDITIONS: dict[tuple[str, str], Spec] = {
                                   "lower(u.email) = x.n OR lower(u.name) = x.n OR split_part(lower(u.email), '@', 1) = "
                                   "split_part(x.n, '@', 1) OR lower(split_part(u.name, ' ', 1)) = split_part(x.n, '@', 1) "
                                   "ORDER BY u.\"createdAt\" LIMIT 1"),
+    # Joplin v1.4.10's port (the half-way release; SP.128.32 step 1): the template is a snapshot of the environment's
+    # baseline database (the blank profile's rows: apps/joplin/joplin_env.py snapshot), which holds the profile's own
+    # rows (settings, the schema's table_fields and version) and none of the person's, so nothing is cleaned; there are
+    # no accounts. Its step 3 is the deploy run of the frozen port (step 4's twin test 20261130-133019-twin passed over it).
+    ("joplin", "c2"): Spec(app_json="apps/joplin/v1.4.10/app.json", three="joplin/v1.4.10/step3/20261130-131551-deploy",
+                           template="ss_joplin_c2_tmpl", snapshot="apps/joplin/v1.4.10/pg_env.py",
+                           integrity=JOPLIN_INTEGRITY_1_4, digest=JOPLIN_DIGEST_1_4, first_start=joplin_first_start),
+    # Joplin v0.10.65's port extended by the median order's stories (SP.128.32 step 2): apps/joplin/c3/ is made then,
+    # as apps/wger/c3/ is, over the release's own environment (the template is its snapshot). No first_start: the
+    # condition runs the port's server, not the original app, so no start of the app selects a notebook or builds an index
+    # (the facts already name a notebook that exists as activeFolderId, which is all the start would have written), and
+    # the original app's mirror cannot push a database that holds c3's added tables (joplin_env.first_start fails there).
+    ("joplin", "c3"): Spec(app_json="apps/joplin/c3/app.json", three="joplin_c3/v0.10.65-stories/step3/20261130-163550-deploy",
+                           template="joplin_c3_start", snapshot="apps/joplin/c3/pg_env.py",
+                           integrity=JOPLIN_C3_INTEGRITY, digest=JOPLIN_C3_DIGEST,
+                           settle=JOPLIN_C3_SETTLE, drain_rounds=60, finish=joplin_c3_keys),
+    # Zotero 3.0.8's port (the half-way release; SP.128.35 step 1): the template is a snapshot of the environment's baseline
+    # database (the blank profile's rows: apps/zotero/zotero_env.py snapshot), which holds the app's own reference rows
+    # (item types, fields, creator types, ...) and the quick-start guide's item, and none of the person's; the app's first
+    # start over the frozen rows (zotero_env.py has none to do: an idle run changes no table, checked at the first freeze).
+    ("zotero", "c2"): Spec(app_json="apps/zotero/3.0.8/app.json", three="zotero/3.0.8/step3/20261130-132706-deploy",
+                           template="ss_zotero_c2_tmpl", snapshot="apps/zotero/3.0.8/pg_env.py",
+                           integrity=ZOTERO_INTEGRITY, digest=ZOTERO_DIGEST),
+    # Zotero 1.0.0's port extended by the median order's stories (SP.128.35 step 2): apps/zotero/c3/ over the release's own
+    # environment (the template is its snapshot).
+    ("zotero", "c3"): Spec(app_json="apps/zotero/c3/app.json", three="zotero_c3/1.0.0-stories/step3/20261130-154521-deploy",
+                           template="zotero_c3_start", snapshot="apps/zotero/c3/pg_env.py",
+                           integrity=ZOTERO_INTEGRITY, digest=ZOTERO_DIGEST,
+                           account=zotero_c3_account,
+                           lookup='SELECT "userID"::int FROM public.users WHERE username = %s'),
 }
 
 
@@ -604,6 +907,11 @@ class Cond:
 
     def stored_tables(self) -> list[str]:
         return [t.name for t in self.schema.tables if t.state == "stored"]
+
+    def person_tables(self) -> list[str]:
+        """Every table that holds the person's app state: the stored tables and the runtime ones (the notes the device
+        watches, the alarms it schedules), so a change to either is a change to the person's data."""
+        return [t.name for t in self.schema.tables if t.state in ("stored", "runtime")]
 
 
 def psycopg_idle() -> Any:
@@ -993,9 +1301,10 @@ def _plain_value(v: Any) -> Any:
     return v
 
 
-def drain(cond: Cond, db: str, moment: dt.datetime) -> list[dict[str, Any]]:
+def drain(cond: Cond, db: str, moment: dt.datetime, only: tuple[str, ...] | None = None) -> list[dict[str, Any]]:
     """The server side of the minimal code library on `db` at `moment`, as state_runner.py runs it after every run
-    (runtime_tester.drain_queues with the app's bodies); nothing when the app has no bodies."""
+    (runtime_tester.drain_queues with the app's bodies); nothing when the app has no bodies. `only` names the bodies
+    to run, for a step that must not run the other queues at its own moment."""
     if not cond.A.bodies:
         return []
     from exoapp import server_worker  # noqa: PLC0415
@@ -1004,4 +1313,6 @@ def drain(cond: Cond, db: str, moment: dt.datetime) -> list[dict[str, Any]]:
     os.environ.setdefault("EXOAPP_RUN_DIR", str(Path("/tmp") / f"ss-drain-{os.getpid()}"))
     Path(os.environ["EXOAPP_RUN_DIR"]).mkdir(parents=True, exist_ok=True)
     bindings = server_worker.bind(cond.schema, server_worker.load_bodies(cond.A.bodies))
+    if only is not None:
+        bindings = [b for b in bindings if b.function in only]
     return RT.drain_queues(cond.cluster, db, cond.schema, bindings, base=cond.base, owner=cond.owner)

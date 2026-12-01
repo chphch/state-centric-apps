@@ -1,0 +1,35 @@
+{
+ "name": "joplin_c3",
+ "title": "Joplin",
+ "what": "a note-taking app that keeps notes, notebooks, tags, attachments and to-dos in a profile on the user's own device",
+ "prefix": "joplin",
+ "version": "v0.10.65-stories",
+ "work": "/data/users/hyunwoojung/work/app-builder/work/joplin_c3/v0.10.65-stories",
+ "ui_tables": false,
+ "stories": "stories.md",
+ "base": {
+  "app_json": "../v0.10.65/app.json"
+ },
+ "rule_checker": {
+  "setup": "../v0.10.65/pg_setup.sql",
+  "base": "public",
+  "me_type": "integer",
+  "owner": "joplin_owner"
+ },
+ "deploy": {
+  "port": 18199,
+  "device_wait": 10,
+  "users": [
+   "1"
+  ],
+  "cluster": {
+   "port": 55521,
+   "password_file": "~/.cache/joplin-v0.10.65/pg_password"
+  },
+  "template": "joplin_c3_start",
+  "env": "pg_env.py",
+  "base": "public",
+  "owner": "joplin_owner",
+  "bodies": "server"
+ }
+}

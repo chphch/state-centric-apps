@@ -1,0 +1,231 @@
+{
+ "app": "immich",
+ "stories": [
+  "v1.58.0#19/3",
+  "v1.108.0#25/1",
+  "v1.108.0#25/2",
+  "v1.108.0#25/3",
+  "v1.108.0#39/2",
+  "v1.108.0#39/3"
+ ],
+ "releases": [
+  {
+   "tag": "v1.6.0_10-dev",
+   "date": "2022-04-05",
+   "operations": 101,
+   "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b"
+  }
+ ],
+ "support": {
+  "v1.6.0_10-dev": {
+   "v1.58.0#19/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "../library/mobile.py mime_type_for_path",
+      "for": "gets the content type the app would send for each file path in the folder"
+     },
+     {
+      "tool": "../library/upload_files.py accepts_upload_mime",
+      "for": "checks each content type against the server's upload filter (assets.R3), which shows the files the server would refuse"
+     },
+     {
+      "tool": "../library/upload_files.py unsupported_type_message",
+      "for": "gives the server's 'Unsupported file type <extension>' message for each refused file"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false,
+    "paired": {
+     "control": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "../library/mobile.py mime_type_for_path",
+        "for": "gives the content type the mobile would send for each file path in the folder (for example image/heic or video/quicktime)"
+       },
+       {
+        "tool": "../library/upload_files.py accepts_upload_mime",
+        "for": "checks each file's content type against the server's upload filter (assets.R3); files it rejects are the unsupported ones"
+       },
+       {
+        "tool": "../library/upload_files.py unsupported_type_message",
+        "for": "gives the 'Unsupported file type <extension>' text the server would answer for each rejected file"
+       }
+      ],
+      "missing": ""
+     },
+     "state_only": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "runs one SELECT that calls the App code functions over each file path of the batch the user names, and returns which files the server would refuse"
+       },
+       {
+        "tool": "mime_type_for_path",
+        "for": "gives each file's content type from its path, as the mobile works it out for an upload"
+       },
+       {
+        "tool": "accepts_upload_mime",
+        "for": "says whether the server's upload filter (assets.R3) accepts that content type; false marks the file as an unsupported format"
+       },
+       {
+        "tool": "unsupported_type_message",
+        "for": "gives the server's refusal text \"Unsupported file type <extension>\" for each refused file"
+       }
+      ],
+      "missing": ""
+     },
+     "design_effect": false
+    }
+   },
+   "v1.108.0#25/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool finds a place by its name. reverse_geocode only goes from coordinates to place names. immich.exif holds coordinates only for places in the user's own photos, so it cannot look up a town in general.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#25/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool searches places by name or lists the places that match a name with their regions. Only reverse geocoding from coordinates exists, and the user's exif rows cover only their own photos.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#25/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool lists places that match a typed name. There is no forward or fuzzy place search; reverse_geocode needs coordinates, and curated_locations covers only cities in the user's own photos.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#39/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "../library/upload_files.py accepts_upload_mime",
+      "for": "tests whether each image content type is accepted. The documents list the accepted subtypes as jpg, jpeg, png, gif, mp4, x-msvideo, quicktime, heic, heif, dng and webp (assets.R3)"
+     },
+     {
+      "tool": "../library/mobile.py mime_type_for_path",
+      "for": "maps the user's raw file names to the content type an upload would carry, so each can be tested"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false,
+    "paired": {
+     "control": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "../library/upload_files.py accepts_upload_mime",
+        "for": "confirms which image content types the server accepts. The full accepted set is a fixed rule in assets.R3: subtypes jpg, jpeg, png, gif, heic, heif, dng and webp for images. The assistant can also test the user's raw types (for example image/x-canon-cr2), which it rejects."
+       },
+       {
+        "tool": "../library/mobile.py mime_type_for_path",
+        "for": "maps the user's raw file names to the content types that are checked"
+       }
+      ],
+      "missing": ""
+     },
+     "state_only": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "runs a SELECT that calls accepts_upload_mime on image content types: the subtypes assets.R3 lists (jpg, jpeg, png, gif, heic, heif, dng, webp) and any raw type the user asks about, such as one built from a file name with mime_type_for_path"
+       },
+       {
+        "tool": "accepts_upload_mime",
+        "for": "says whether the server's upload filter accepts each image content type; this gives the accepted image types and whether the user's raw files will be taken"
+       },
+       {
+        "tool": "mime_type_for_path",
+        "for": "maps one of the user's raw file names to the content type the upload would carry, so that type can be checked"
+       }
+      ],
+      "missing": ""
+     },
+     "design_effect": false
+    }
+   },
+   "v1.108.0#39/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "../library/upload_files.py accepts_upload_mime",
+      "for": "tests whether each video content type is accepted (documented subtypes include mp4, x-msvideo and quicktime)"
+     },
+     {
+      "tool": "../library/mobile.py mime_type_for_path",
+      "for": "maps the user's clip file names to their content type, so the ones needing conversion can be found"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false,
+    "paired": {
+     "control": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "../library/upload_files.py accepts_upload_mime",
+        "for": "confirms which video content types the server accepts. The fixed set in assets.R3 is video subtypes mp4, x-msvideo and quicktime. Other clip types, such as video/x-matroska or video/3gpp, are rejected and need converting."
+       },
+       {
+        "tool": "../library/mobile.py mime_type_for_path",
+        "for": "maps each clip's file name to the content type that is checked"
+       }
+      ],
+      "missing": ""
+     },
+     "state_only": {
+      "supported": true,
+      "tools": [
+       {
+        "tool": "apis.sql.execute",
+        "for": "runs a SELECT that calls accepts_upload_mime on video content types: video/mp4, video/x-msvideo and video/quicktime from assets.R3, plus the types of the user's clips"
+       },
+       {
+        "tool": "accepts_upload_mime",
+        "for": "says whether the server's upload filter accepts each video content type, so the user sees which clips must be converted first"
+       },
+       {
+        "tool": "mime_type_for_path",
+        "for": "maps each clip's file name to the content type the upload would send, so its acceptance can be checked"
+       }
+      ],
+      "missing": ""
+     },
+     "design_effect": false
+    }
+   }
+  }
+ },
+ "state_only": {
+  "rejudged": [
+   "v1.108.0#39/2",
+   "v1.108.0#39/3",
+   "v1.58.0#19/3"
+  ],
+  "control_differs_from_first": [],
+  "design_effect": [],
+  "changed": []
+ }
+}

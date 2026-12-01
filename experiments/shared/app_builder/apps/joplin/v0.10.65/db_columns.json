@@ -1,0 +1,88 @@
+{
+ "deleted_items": [
+  "id",
+  "item_type",
+  "item_id",
+  "deleted_time",
+  "sync_target"
+ ],
+ "folders": [
+  "id",
+  "title",
+  "created_time",
+  "updated_time",
+  "user_created_time",
+  "user_updated_time"
+ ],
+ "note_tags": [
+  "id",
+  "note_id",
+  "tag_id",
+  "created_time",
+  "updated_time",
+  "user_created_time",
+  "user_updated_time"
+ ],
+ "notes": [
+  "id",
+  "parent_id",
+  "title",
+  "body",
+  "created_time",
+  "updated_time",
+  "is_conflict",
+  "latitude",
+  "longitude",
+  "altitude",
+  "author",
+  "source_url",
+  "is_todo",
+  "todo_due",
+  "todo_completed",
+  "source",
+  "source_application",
+  "application_data",
+  "order",
+  "user_created_time",
+  "user_updated_time"
+ ],
+ "resources": [
+  "id",
+  "title",
+  "mime",
+  "filename",
+  "created_time",
+  "updated_time",
+  "user_created_time",
+  "user_updated_time"
+ ],
+ "settings": [
+  "key",
+  "value"
+ ],
+ "sync_items": [
+  "id",
+  "sync_target",
+  "sync_time",
+  "item_type",
+  "item_id"
+ ],
+ "table_fields": [
+  "id",
+  "table_name",
+  "field_name",
+  "field_type",
+  "field_default"
+ ],
+ "tags": [
+  "id",
+  "title",
+  "created_time",
+  "updated_time",
+  "user_created_time",
+  "user_updated_time"
+ ],
+ "version": [
+  "version"
+ ]
+}

@@ -1,0 +1,14 @@
+{
+ "note": "Per app, the tables the app changes on its own in a run, which story_grade.py leaves out of every comparison of what a run changed (../../README.md §채점). ListenBrainz has none, and wger had none (decided 2026-11-29 before any of their runs was graded, results.md §사전 등록과 변경 기록): in their recorded runs of the requests that only ask (wger 136, 137 and 137 in c1, c2, c3; ListenBrainz 110, 112 and 113) no table changed, apart from one ListenBrainz c1 run that changed user_relationship, so no table changes without the agent's writes; and the start states are frozen after the queues were drained once. Immich's entry is written before its runs are graded. wger's entry, added 2026-11-30 before the condition-1 environment rerun (tag e2wger-c1env) was graded: the thumbnail cache that wger's exercise search and thumbnail endpoints fill on a read once the exercise photos are present (results.md §사전 등록과 변경 기록, the line about wger's thumbnail tables); conditions 2 and 3 have no such tables. Tasks.org's entry, added 2026-12-01 after its first grading (condition 1 graded 0/128, principle 3): the notification table, which the original app on the emulator writes on its own as it shows reminders; 48 condition-1 runs changed it, 27 of them runs of requests that only ask, and 21 failed on it alone; no check SELECT or reference change of the evaluated requests reads it, and no condition-2 or -3 run changed it (results.md §사전 등록과 변경 기록, the line about Tasks.org's notification table).",
+ "wger": [
+  "easy_thumbnails_source",
+  "easy_thumbnails_thumbnail",
+  "easy_thumbnails_thumbnaildimensions"
+ ],
+ "listenbrainz": [],
+ "tasksorg": [
+  "notification"
+ ],
+ "zotero": [],
+ "joplin": []
+}

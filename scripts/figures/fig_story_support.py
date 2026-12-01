@@ -8,9 +8,9 @@ set built from the latest API's features, with the release added to the measured
 experiment's inputs/apps.json, and writes paper/figures/fig_story_support.tex, as TikZ so the figure uses the paper's
 fonts: the apps four per row, from the largest gap between the median of the random orders and the API (the areas
 under the two curves) to the smallest. Both axes are shares of the app's stories, since the apps have 85 to 732
-stories. The API holds its value from one measured release until the stories of the next one have come in, so its
-curve is steps; the state-centric curves are drawn through every story, and the one in the API's order through its
-value at each measured release.
+stories. The API's curve and the one with each release's state (the state that release holds plus the state of the
+stories that arrived by then in the API's order) are straight lines between their values at the measured releases;
+the other state-centric curves are drawn through every story.
 Standard library only; run from anywhere: python3 scripts/figures/fig_story_support.py [--out DIR]
 """
 import argparse
@@ -105,11 +105,8 @@ def panel(lines: list[str], t: dict, ox: float, oy: float, w: float, h: float, y
                  + " -- ".join(f"({X(q['x']):.3f}, {Y(q['exoapp']):.3f})" for q in steps) + ";")
     for q in steps:
         lines.append(f"  \\fill[sideOrder] ({X(q['x']):.3f}, {Y(q['exoapp']):.3f}) circle ({MARK:.3f});")
-    pts = [(X(0), Y(steps[0]["api"]))]
-    for p, q in zip(steps, steps[1:]):
-        pts += [(X(q["x"]), Y(p["api"])), (X(q["x"]), Y(q["api"]))]
     lines.append(f"  \\draw[sideApi, line width=0.9pt, line join=round] "
-                 + " -- ".join(f"({px:.3f}, {py:.3f})" for px, py in pts) + ";")
+                 + " -- ".join(f"({X(q['x']):.3f}, {Y(q['api']):.3f})" for q in steps) + ";")
     for q in steps:
         lines.append(f"  \\filldraw[draw=white, fill=sideApi, line width=0.3pt] ({X(q['x']) - MARK:.3f}, "
                      f"{Y(q['api']) - MARK:.3f}) rectangle ({X(q['x']) + MARK:.3f}, {Y(q['api']) + MARK:.3f});")
@@ -126,8 +123,8 @@ def legend(lines: list[str], x: float, y: float) -> None:
         lx += 0.48 + 0.115 * len(label.replace("\\", "")) + 0.35
     lines.append(f"  \\draw[sideOrder, line width=0.7pt] ({lx:.3f}, {y:.3f}) -- ({lx + 0.4:.3f}, {y:.3f});")
     lines.append(f"  \\fill[sideOrder] ({lx + 0.2:.3f}, {y:.3f}) circle ({MARK:.3f});")
-    lines.append(f"  \\node[anchor=west, inner sep=0pt] at ({lx + 0.48:.3f}, {y:.3f}) {{in the API's order}};")
-    lx += 0.48 + 0.115 * len("in the API's order") + 0.6
+    lines.append(f"  \\node[anchor=west, inner sep=0pt] at ({lx + 0.48:.3f}, {y:.3f}) {{each release's state}};")
+    lx += 0.48 + 0.115 * len("each release's state") + 0.6
     lines.append(f"  \\draw[sideApi, line width=0.9pt] ({lx:.3f}, {y:.3f}) -- ({lx + 0.4:.3f}, {y:.3f});")
     lines.append(f"  \\filldraw[draw=white, fill=sideApi, line width=0.3pt] ({lx + 0.2 - MARK:.3f}, {y - MARK:.3f}) "
                  f"rectangle ({lx + 0.2 + MARK:.3f}, {y + MARK:.3f});")

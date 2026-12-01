@@ -74,12 +74,18 @@ def _belongs(entry: dict[str, Any], report: dict[str, Any]) -> bool:
 
 
 def trace_until(trace: Path, report: dict[str, Any]) -> list[str]:
-    """The trace's lines up to and including the last entry of the report's request, as the server wrote them."""
+    """The trace's lines up to and including the last entry of the report's request, as the server wrote them, and of
+    the rival transaction that ran with it (a concurrency bug's, common.rival_session). The rival of the overwrite way
+    commits after the request's last statement; without its lines the trace condition would lack what the process
+    reads, which is the whole trace file (process.diagnose_for), against README §목표 (the two conditions' information
+    comes from the same trace)."""
     lines = Path(trace).read_text(encoding="utf-8").splitlines()
+    rival = common.rival_session(common.opaque(report.get("candidate", "")))
     last = 0
     for i, line in enumerate(lines, 1):
         try:
-            if _belongs(json.loads(line), report):
+            e = json.loads(line)
+            if _belongs(e, report) or e.get("session") == rival:
                 last = i
         except json.JSONDecodeError:
             continue

@@ -1,4 +1,4 @@
-"""Confirm the three fixes of ../images/1.105.1/patches.js on the original app (README.md here): the writes run on a
+"""Confirm the four fixes of ../images/1.105.1/patches.js on the original app (README.md here): the writes run on a
 copy of the served database, and the database is served again at the end. Run from the deployed code's app_builder
 folder on casablanca, before and after the image is rebuilt with the fixes:
 
@@ -6,7 +6,8 @@ folder on casablanca, before and after the image is rebuilt with the fixes:
 
 Unfixed, the album's owner gets no_permission for the member's asset, the deleted user's row is still there (the
 deletion job failed), and a library change refused for its import path is saved anyway; fixed, the asset leaves the
-album, the row is gone, and the refused change leaves the library's import paths as they were.
+album, the row is gone, and the refused change leaves the library's import paths as they were. Unfixed, listing
+the memories of a person who has one answers HTTP 500; fixed, it answers 200 with the memory and its asset.
 """
 from __future__ import annotations
 
@@ -80,6 +81,19 @@ def main() -> int:
             answer = str(e)[:90]
         print("3. a library change with a path that does not exist:", answer, "| stored importPaths:",
               psql(db, f"SELECT \"importPaths\" FROM libraries WHERE id = '{lib['id']}'"))
+
+        photo = person.call("POST /api/asset/upload", {"assetData": {"$jpeg": "probe-memory"}, "deviceAssetId": "mem1",
+                                                       **PHOTO})
+        memory = person.call("POST /api/memories", {"type": "on_this_day", "data": {"year": 2025},
+                                                     "memoryAt": "2026-11-19T00:00:00.000Z", "assetIds": [photo["id"]]})
+        try:
+            listed = person.call("GET /api/memories")
+            mine = [m for m in listed if m["id"] == memory["id"]]
+            answer = (f"HTTP 200, {len(listed)} memories; the new one's assets: "
+                      f"{[a['id'] == photo['id'] for a in mine[0]['assets']] if mine else 'missing'}")
+        except RuntimeError as e:
+            answer = str(e)[:90]
+        print("4. listing the memories:", answer)
     finally:
         person.stop()
         E.serve(R, E.DATABASE)

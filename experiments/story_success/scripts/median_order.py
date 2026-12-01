@@ -25,7 +25,8 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[3]
 OUT = REPO / "experiments" / "story_success" / "inputs" / "median_order.json"
-HALF_WAY = {"immich": "v1.105.1", "listenbrainz": "v-2022-03-16.0", "wger": "2.0"}  # ../README.md §앱
+HALF_WAY = {"immich": "v1.105.1", "listenbrainz": "v-2022-03-16.0", "wger": "2.0",
+            "tasksorg": "8.7.1", "joplin": "v1.4.10", "zotero": "3.0.8"}  # ../README.md §앱
 
 
 def git(*args: str) -> str:
@@ -89,6 +90,9 @@ def replay(need: dict, stories: list[str], base: frozenset, orders: int, seed: i
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--commit", default="HEAD", help="the story_support commit to read (default HEAD)")
+    ap.add_argument("--only", nargs="+", help="draw only these apps and put them into the file as it is (the other apps' "
+                                              "entries and the commit they were drawn at stay; give the commit they "
+                                              "were drawn at, the file's story_support_commit)")
     a = ap.parse_args()
     commit = git("rev-parse", a.commit)
     result = {"story_support_commit": commit,
@@ -108,7 +112,7 @@ def main() -> int:
             return original(need, stories, base)
 
         trajectory.random_orders = catching
-        for app, tag in HALF_WAY.items():
+        for app, tag in {k: v for k, v in HALF_WAY.items() if not a.only or k in a.only}.items():
             caught.clear()
             out = trajectory.run(app)
             step = next(s for s in out["steps"] if s["tag"] == tag)
@@ -125,6 +129,12 @@ def main() -> int:
                                    "order_index": got["index"], "stories": got["stories"]}
             print(f"{app}: N={n_at} of {out['n']}, median supported {got['median']} "
                   f"({got['ties']} orders reach it), order #{got['index']}")
+    if a.only:
+        kept = json.loads(OUT.read_text(encoding="utf-8"))
+        if kept["story_support_commit"] != commit:
+            raise SystemExit(f"--only draws at the file's commit {kept['story_support_commit']}, not {commit}")
+        kept["apps"].update(result["apps"])
+        result = kept
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(result, ensure_ascii=False, indent=1) + "\n")
     print(f"wrote {OUT.relative_to(REPO)}")

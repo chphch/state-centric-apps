@@ -22,7 +22,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parents[1]  # experiments/story_success
 EXPERIMENTS = HERE.parent
 SHARED_REQUESTS = EXPERIMENTS / "shared" / "requests" / "scripts"
-APPS = ("immich", "listenbrainz", "wger")
+APPS = ("immich", "listenbrainz", "wger", "zotero", "tasksorg", "joplin")
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import categories  # noqa: E402

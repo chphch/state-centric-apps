@@ -1,0 +1,210 @@
+{
+ "code_commit": "eafb0fe684fac96680331db2112333392ac5fd18",
+ "app": "listenbrainz",
+ "calls": {
+  "answer_reading": {
+   "model": "claude-opus-5-5",
+   "effort": "high"
+  },
+  "cause": {
+   "model": "claude-opus-5-5",
+   "effort": "high",
+   "causes": [
+    "composed",
+    "misread",
+    "no_place",
+    "refused"
+   ]
+  },
+  "cause_check": {
+   "model": "claude-opus-5-5",
+   "effort": "high"
+  }
+ },
+ "groups": {
+  "stories": {
+   "root": "repo",
+   "patterns": [
+    "story_success/apps/{app}/stories.jsonl",
+    "story_success/apps/{app}/stories.json",
+    "story_success/inputs/supported_sets.json"
+   ],
+   "files": {
+    "story_success/apps/listenbrainz/stories.jsonl": "3d5f76b37146b43a493b740c84925fc5f9741f0d7a97223663e53c4c20e595a5",
+    "story_success/apps/listenbrainz/stories.json": "a27b1ab741a8156533a3c3ec91419b8ca51428ee3d92cecc70bb4214c64e999d",
+    "story_success/inputs/supported_sets.json": "777b3860ef52f371c31f361371d77800a19ac7b6fe7a058dd59c53d3c9a3d4cd"
+   }
+  },
+  "facts_tables": {
+   "root": "out",
+   "patterns": [
+    "{app}/facts/table.json",
+    "{app}/facts/excluded.jsonl"
+   ],
+   "files": {
+    "listenbrainz/facts/table.json": "0caf4d8315a4b21b87a8a6a2d73104f080431913e0bb01f1362a8dfa94c2ae2f",
+    "listenbrainz/facts/excluded.jsonl": "0521745b4d0f3b72451841a13fe19b38d493ca3dd0dfef392ac0d10fc7b7d4b2"
+   }
+  },
+  "requests_and_expected": {
+   "root": "out",
+   "patterns": [
+    "{app}/requests/request_set.jsonl",
+    "{app}/requests/left_out.jsonl",
+    "{app}/requests/excluded.jsonl"
+   ],
+   "files": {
+    "listenbrainz/requests/request_set.jsonl": "ac542da432afba0f71a995f8a1542ee2a21c26990098b5d91593151b5be82fed",
+    "listenbrainz/requests/left_out.jsonl": "fd6b7f8dba3122786451ffea10ae4d637d02811de74e737500d6d5fa025c39dd",
+    "listenbrainz/requests/excluded.jsonl": "5c81ec9b83f312fef5348780110ff1c4cfe0addd23533e21fb769a17b144abc6"
+   }
+  },
+  "standin_values": {
+   "root": "out",
+   "patterns": [
+    "{app}/standin/*"
+   ],
+   "files": {
+    "listenbrainz/standin/check.jsonl": "aef89da25723fc8aae6814a98dfac4a36a992dfcffa1f3c14b77a58b68a5a993",
+    "listenbrainz/standin/classify.jsonl": "265f9fcac32c92afcd1762e7ebecc8b070e64810164d558963e21eb197ed6f3f",
+    "listenbrainz/standin/decisions.jsonl": "958522efcb276f78c59c01bf014f516b750bf00a3ac07c21f06677d36023d6f3",
+    "listenbrainz/standin/findings.jsonl": "431d74f1125ad50f26b9f901e6961aeeeaf6384d2c71e33b90c7d2f0ccf98dd5",
+    "listenbrainz/standin/left_out.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "listenbrainz/standin/shown.jsonl": "215330a7986e4bb0a01ab89786369abb0ba01b7e02f16a1e9cf1e5ae0caa123b",
+    "listenbrainz/standin/shown_check.jsonl": "39404ead97234ba3bf73b8eacd8e61f51eddf8b40c0bb66f0eb6754a77933c10",
+    "listenbrainz/standin/shown_decisions.jsonl": "1c59a636f7e9c86fddda27c7c4f16b6396c5ec1e7eaa3d483955f772abfc1bfd",
+    "listenbrainz/standin/values.json": "360eed37d3fdf7260d3b3386d049d0a42b690bc7c98bd5836747bd1e8c2ee807"
+   }
+  },
+  "frozen_apps_and_start_templates": {
+   "root": "out",
+   "patterns": [
+    "{app}/c2/frozen/*",
+    "{app}/c2/start/*",
+    "{app}/c4/frozen/*"
+   ],
+   "files": {
+    "listenbrainz/c2/frozen/app_columns.json": "d1ad8e353f74c87456195eb93ab7ce2e0a2156236eabdf74036827d46aea711f",
+    "listenbrainz/c2/frozen/manifest.json": "60d60af9f7f57edcab90c929c342651e63d89559c5481016ac7311447dffeacf",
+    "listenbrainz/c2/start/start.dump": "a1c2b965933b690241ff40dcb4dd36eaea371904f829b8711c63bfcae01e8b22",
+    "listenbrainz/c2/start/start.json": "f00f03681ca518c2cf465e741fb02b504108f1430c11e162da4d29daba21ab66",
+    "listenbrainz/c2/start/tables.json": "fb600596c89512b15c72deb3a6468ae4668bd1cafdb82c41a637c2f580247acf",
+    "listenbrainz/c4/frozen/app_columns.json": "d1ad8e353f74c87456195eb93ab7ce2e0a2156236eabdf74036827d46aea711f",
+    "listenbrainz/c4/frozen/manifest.json": "61e4fca672133345f8a730a74079ef4eda4f9aba405351e55acddb49e4b86d46",
+    "listenbrainz/c4/frozen/relaxed.json": "dc8fe41dacf1caab50014dce0f428e0b00bb79aad2b71c375a3bd8158881e34b",
+    "repo:experiments/shared/app_builder/apps/listenbrainz/v-2022-03-16.0/app.json": "90520ec0d57947d41628c6da363bd02c890d64bc3703af75e492bdd04eceea55",
+    "repo:experiments/shared/app_builder/apps/listenbrainz/v-2022-03-16.0/db_columns.json": "af2d91c80ecf56962a454844de68634aa5c7af0b360b382cd331c0e99b0232ee",
+    "repo:experiments/shared/app_builder/apps/listenbrainz/v-2022-03-16.0/pg_env.py": "73c428f373ad27ac76ac78ca1432ad894776631dee2d0b485ef9d5f797b64169",
+    "repo:experiments/shared/app_builder/apps/listenbrainz/v-2022-03-16.0/pg_setup.sql": "6434370a3d1d9b50a8a3aff69717ffeb602d52cdf77db1dc06aa9c3575c923e3",
+    "abs:/data/users/hyunwoojung/efficient-agent/2-traces/dataact/app-builder/listenbrainz/v-2022-03-16.0/step3/20261127-222401-deploy/agent_description.md": "754381534a44bad440955c588cc400effdfe5d0dc2cd7eb847ab87a8793d2207",
+    "abs:/data/users/hyunwoojung/efficient-agent/2-traces/dataact/app-builder/listenbrainz/v-2022-03-16.0/step3/20261127-222401-deploy/client-listenbrainz_v_2022_03_16_0.apk": "f3907850ac4eb59ac1d347efe13bc25f8f8a363e8b168c1e85cdaf99059da37c",
+    "abs:/data/users/hyunwoojung/efficient-agent/2-traces/dataact/app-builder/listenbrainz/v-2022-03-16.0/step3/20261127-222401-deploy/client.json": "113207dff9b2ae4e142e4e42a03b9243d9fec051d629b00cf19bfa272b6ae58e",
+    "abs:/data/users/hyunwoojung/efficient-agent/2-traces/dataact/app-builder/listenbrainz/v-2022-03-16.0/step3/20261127-222401-deploy/deploy.json": "5bb7008706ef7b8f5ce255582e960987f15023b69dc5cfab042f9bbb629381c4",
+    "abs:/data/users/hyunwoojung/efficient-agent/2-traces/dataact/app-builder/listenbrainz/v-2022-03-16.0/step3/20261127-222401-deploy/rules.compiled.json": "f96987e69e8b7ede8bc9a849a4399d2314fcae1c776e659e268b412621ddcad9",
+    "abs:/data/users/hyunwoojung/efficient-agent/2-traces/dataact/app-builder/listenbrainz/v-2022-03-16.0/step3/20261127-222401-deploy/schema.md": "1d9ccc7ab4f397575106bc0e23e8c15117d00047018b9978c3403375c49f6d35"
+   }
+  },
+  "check_selects": {
+   "root": "out",
+   "patterns": [
+    "{app}/c2/checks.jsonl",
+    "{app}/c2/outside_expected.jsonl"
+   ],
+   "files": {
+    "listenbrainz/c2/checks.jsonl": "fbec297435a8698c1763661035cbf758888aa70f517e80b47e109a57b80e6dae",
+    "listenbrainz/c2/outside_expected.jsonl": "40523a3ec843c50005412a483e3838e3210bd6bab9b57f432f4852180e118397"
+   }
+  },
+  "prompts_and_demos": {
+   "root": "repo",
+   "patterns": [
+    "story_success/prompts/state_c4.txt",
+    "story_success/prompts/demo/*",
+    "story_success/prompts/prompt_check.py",
+    "story_success/harness/common.py",
+    "story_success/harness/worker.py",
+    "story_success/harness/state_runner.py",
+    "shared/eval/runner.py",
+    "story_success/harness/standin.py",
+    "shared/exoapp/outside.py"
+   ],
+   "files": {
+    "story_success/prompts/state_c4.txt": "36f85bba46713d3a04e917197b81287c32e61ca3a09f7db20cd60f738579b432",
+    "story_success/prompts/demo/notebook.md": "458a7889f8c0ae34c56719461c82f1d14f5180638c6b66bab812e543fa9a2a53",
+    "story_success/prompts/demo/notebook.operations.jsonl": "9b5a709481d94b891eeb3971c4c579ee44f5638b15e21e403a43a47dcd369d81",
+    "story_success/prompts/prompt_check.py": "44d8a33e5f7a796408b4503e17cfcdedad01b11c7581effb831412e22b686e53",
+    "story_success/harness/common.py": "d160e9581ade67c72cd8f60f7264947dfd85915bdfcd7ee6d00d94c42884a0a9",
+    "story_success/harness/worker.py": "9c6d922a86ca00d0f84f24ae836ed740c684354f00042d3cb49b718a8f583fbf",
+    "story_success/harness/state_runner.py": "2a56a63a86f3765fee45a6c82bd26e96172bc358c772f0220c20a9bf10b9ca27",
+    "shared/eval/runner.py": "1927b0cf162c785f980f36febe5dce182f2bcb6f37f953e070f96929b8312392",
+    "story_success/harness/standin.py": "d8ce82533bb6f263bd739015281a765e497d00118155b4998bdba7e4ea710d7c",
+    "shared/exoapp/outside.py": "afb525c14bdf0e533b3242503435889e00987564e1e7ba7b9ff09e33d8e0b899"
+   }
+  },
+  "grading_and_aggregation_code": {
+   "root": "repo",
+   "patterns": [
+    "story_success/scripts/condition4_grade.py",
+    "story_success/scripts/condition4.py",
+    "story_success/scripts/condition4_prereg.py",
+    "story_success/scripts/condition4_aggregate.py",
+    "story_success/scripts/story_grade.py",
+    "story_success/scripts/endstate.py",
+    "story_success/scripts/causes.py",
+    "story_success/scripts/receipts.py",
+    "story_success/scripts/outside.py",
+    "story_success/scripts/story_aggregate.py",
+    "story_success/scripts/story_sets.py",
+    "story_success/scripts/figure_data.py",
+    "story_success/scripts/story_prereg.py",
+    "story_success/analysis.json",
+    "shared/eval/grade.py",
+    "shared/eval/judges.py",
+    "shared/eval/llm.py",
+    "shared/requests/scripts/values.py",
+    "shared/eval/aggregate.py"
+   ],
+   "files": {
+    "story_success/scripts/condition4_grade.py": "b0a404cba7b8955788404cbd43bc92ff96137e94dfd4cfa4b1b37920bc9bdf86",
+    "story_success/scripts/condition4.py": "63c2af3b4028bc02facf7c8568aa3d616b8edc6260d135e02cc96fa1d5b894bd",
+    "story_success/scripts/condition4_prereg.py": "bc93bb903fa0429783dc07b8c7d522d65c701eb58f16631e39e1fd57d9868293",
+    "story_success/scripts/condition4_aggregate.py": "b609e1aaa3690defc238912c536753af8de5cc11ff44202db8f8f024b2ef869e",
+    "story_success/scripts/story_grade.py": "bc816b96e71db240f3bd4c6647c17539f0b9792ec2645fd3b4309cd8fb1f8fd0",
+    "story_success/scripts/endstate.py": "f7f910ed06b9741a4aedf24292e21acca4f9616bdf063022e7270ae8eb494893",
+    "story_success/scripts/causes.py": "b533e0a2bf702aa2b939c7d09261cca489c66c96d5909c7cfc560088342ea6be",
+    "story_success/scripts/receipts.py": "28367c4404f6a5a4298b230e2b8dc9419dc957a62e94da1b3d6ca547071abad3",
+    "story_success/scripts/outside.py": "41fd4b39a4aba94657bca02c1c0d0d537809cea9d9b7805150f77ad4def87a4b",
+    "story_success/scripts/story_aggregate.py": "158c8c99e1731432a64f7fbd972c6feeff3b2c200ca6dbb09a7813dd989de533",
+    "story_success/scripts/story_sets.py": "743a4b945a9721445a2777a99dc0b5a8df5332b2594e0e85598189b344cfc0bd",
+    "story_success/scripts/figure_data.py": "99655e2cbeb08fe67d132d516699c537bdc46083d093b3e9c1311b962448c433",
+    "story_success/scripts/story_prereg.py": "c110ff7c7fd513fc0f1fea3d3459c4bed4e1d4f83f7381a2b61368baf82af9d6",
+    "story_success/analysis.json": "25937542148accf0a1d626a08857508ce5845b39977930067d611c18f2dd77fc",
+    "shared/eval/grade.py": "ab40b9efcd6eff2cb2217a8af7cc8332110963010f33591b7242567caca7fd47",
+    "shared/eval/judges.py": "3c79626368de315c18470a44262071f95d9fd4edeb101130c06a980bee4b45e6",
+    "shared/eval/llm.py": "a86f44290e19c24602eac58da4a270fa59f84bbc82d60b6972be521ee5c02132",
+    "shared/requests/scripts/values.py": "4d43480192bcbdc609bc91d5347b1485781f7533d8f70efc949c45b594c371b2",
+    "shared/eval/aggregate.py": "71f8e321ece047325716f687d37b5c4c8fb986cc9d6d99e6610bf79725a6d727"
+   }
+  },
+  "reference_end_states": {
+   "root": "out",
+   "patterns": [
+    "{app}/checks.c4/*"
+   ],
+   "files": {
+    "listenbrainz/checks.c4/reference.jsonl": "433cf7e7056703a8e02ab022b42ab08626a16c971696d0ee51b4d3e2787724ac"
+   }
+  },
+  "answer_reading_and_cause_calls": {
+   "root": "repo",
+   "patterns": [
+    "shared/eval/answer_judge.json",
+    "story_success/prompts/answer_judge.{app}.json"
+   ],
+   "files": {
+    "shared/eval/answer_judge.json": "fa49e1ab3df59a5df5b5af4e1f31de264b70f789e9e2d67973e1e3c4f0b555d6",
+    "story_success/prompts/answer_judge.listenbrainz.json": "11589d0ce950c3dec428e9b2ddd5c80ea4d92455f2e0c9c1f0bc1b7c3c46c5bf"
+   }
+  }
+ }
+}

@@ -90,7 +90,10 @@ def default(service: str, op: str, fields: dict[str, Any]) -> Any:
             "reverse": lambda: {"city": None, "state": None, "country": None},
             "translate": lambda: {"text": None},
             "product": lambda: {"found": False, "barcode": fields.get("barcode")},
-            "detect": lambda: {"language": None, "confidence": 0.0}}
+            "detect": lambda: {"language": None, "confidence": 0.0},
+            "fetch": lambda: {"status": 404, "content_type": None, "file_name": None, "content": None},
+            "recognize_pdf": lambda: {"match": None}, "lookup_isbn": lambda: {"match": None},
+            "find": lambda: {"copies": []}, "run_task": lambda: {"ok": True}}
     empty = {"lookup_recording": "recordings", "cover_colour": "releases", "cover_art": "covers",
              "recommended_tracks": "tracks", "similar_users": "users", "fresh_releases": "releases", "radio": "tracks",
              "list_playlists": "playlists", "search_tracks": "tracks", "get_loved_tracks": "tracks",

@@ -1,9 +1,11 @@
 # 신고된 버그의 원인 찾기: 로그를 그대로 주기와 우리 debugging process
 
+> **이 실험은 돌리지 않는다** (@user 2026-11-29, `../../REQUIREMENTS.md` §평가 의 첫 줄): 버그 묶음 만들기와 측정은 하지 않고, wger 2.0 미리보기에서 잰 것은 `results.md` 에 있다.
+>
 > 이 문서는 이 실험의 설계를 적는다. 다른 것은 아래 문서가 갖는다.
 > - 실험 원칙과 이 실험에 대한 사용자의 결정: `../../REQUIREMENTS.md` §평가 (첫 줄의 둘째 실험, 실험이 지킬 원칙)
 > - debugging process 의 설계(버그의 유형 아홉, trace, 단계): `../shared/debugging/README.md`. 이 문서는 그 문서의 말(신고, 차이, 구간, trace, 진단서)을 그대로 쓴다.
-> - 논문: debugging process 는 `paper/sections/3.architecture.tex` 의 Debugging State-Centric Apps 절, 이 실험은 `paper/sections/4.evaluation.tex` 의 Locating Reported Bugs 소절이다. 앞의 것은 설계 문서를, 뒤의 것은 이 문서를 따른다.
+> - 논문: debugging process 와 이 실험은 논문에 싣지 않는다.
 > - 여러 실험이 같이 쓰는 실행 방식(agent 루프, 모델, 시계, 채점, `claude -p` 호출의 격리와 기록): `../shared/eval/README.md`
 > - app builder 의 단계: `../shared/app_builder/README.md`
 > - 단계와 명령: `run.py`(머리말이 명령을 갖는다). 측정한 수: `results.md`.
@@ -144,12 +146,14 @@
     | state documentation | 버그 넣기 호출이 agent 가 읽는 문서에서 항목 하나의 설명을 빼거나 틀리게 바꾼다 | 문서만 바뀐다 |
     | agent 의 planning | 넣지 않는다. 2단계에서 따로 둔 후보(한 번에 실패하고 두 번째에 해낸 후보)의 실패한 첫 실행을 신고로 쓴다 | 바뀌지 않는다 |
     | 앞선 버그가 남긴 row | 트리거 하나의 문장을 위 유형(상태 규칙의 문장)처럼 바꾼 버전에서 그 트리거의 요청 후보 하나(앞선 요청)를 실행해 틀린 row 를 남긴다. 바꾼 문장으로 어느 앞선 요청도 버그 없는 버전과 다른 row 를 남기지 않으면 다른 바꾸는 방법으로 다시 바꾼다. 그 뒤 규칙을 버그 없는 버전으로 되돌리고, row 와 그때의 trace 는 그대로 둔다. 같은 앞선 요청을 버그 없는 버전에서 실행한 뒤의 state 를 기준 상태로 둔다 | 초기 상태만 바뀐다 |
-    | state 와 코드의 연결 | 버그 넣기 호출이 library interface 에서 코드 하나가 따르는 표나 변화, 또는 결과를 쓰는 column 을 바꾼다 | 바뀐다 |
+    | state 와 코드의 연결 | 버그 넣기 호출이 library interface 에서 코드 하나가 따르는 표나 변화, 또는 결과를 쓰는 column 을 바꾼다. 지금 framework 는 interface 에서 따르는 표만 읽어, 결과를 쓰는 column 을 바꾼 버그는 앱의 동작을 바꾸지 않는다(Immich 1.105.1 의 `run_asset_deletion` 에서 네 번 모두, 2026-11-28). 그래서 이 유형은 첫째 실험이 끝난 뒤 framework 가 결과를 쓰는 column 도 interface 에서 읽게 고치고 넣는다 (@user 2026-11-29) | 바뀐다 |
     | code library | 버그 넣기 호출이 library 코드 하나를 바꾸는 방법대로 바꾼다 | 바뀐다 |
-    | 동시 실행과 시간 초과 | 버그 없는 버전에서 요청 후보의 기록한 실행을 다시 실행하는 동안, 코드가 같은 row 를 쓰는 다른 transaction 을 함께 실행해 취소를 일으킨다. 그 transaction 은 요청의 transaction 이 첫 statement 를 보낸 바로 뒤에, 기록한 실행의 UPDATE 가 쓰는 row 를 지금 값 그대로 다시 쓰고 먼저 COMMIT 한다. 그래서 요청의 쓰기는 취소되고 row 는 바뀌지 않는다 (agent 가 정함, 사용자 확인 전) | 바뀌지 않는다 |
+    | 동시 실행과 시간 초과 | 버그 없는 버전에서 요청 후보의 기록한 실행을 다시 실행하는 동안, 코드가 같은 사용자의 다른 session 에서 같은 row 를 쓰는 다른 transaction 을 함께 실행한다. 방법은 둘이고, 버그마다 어느 방법인지 `bug.json` 의 `way` 에 적는다. 취소(`cancel`): 그 transaction 은 요청의 transaction 이 첫 statement 를 보낸 바로 뒤에, 기록한 실행의 UPDATE 가 쓰는 row 를 지금 값 그대로 다시 쓰고 먼저 COMMIT 한다. 그래서 요청의 쓰기는 취소되고 row 는 바뀌지 않는다 (agent 가 정함, 사용자 확인 전). 덮어쓰기(`overwrite`): 그 transaction 은 요청의 transaction 이 COMMIT 한 바로 뒤에, 그 row 를 요청 전 값으로 되돌려 쓰고 COMMIT 한다. 그래서 거절도 취소도 없이 사용자의 변경이 사라진다 (@user 2026-11-29) | 바뀌지 않는다 |
 
+    - state schema 에서 column 을 누가 채우는지만 바꾸면 앱이 그 column 을 채우는 동작은 바뀌지 않는다. 앱은 그 column 을 트리거나 `**Owner**` 선언으로 채우고, set by 는 그 사용자의 쓰기 권한과 문서만 바꾸기 때문이다. 그래서 statement 가 그 column 을 주지 않는 요청은 버그 없는 버전과 똑같이 끝나, 다시 실행 거르기에서 빠진다 (wger 2.0 미리보기 2026-11-29: `core_usercache.last_activity`, `manager_schedulestep.order` 에서 app 을 user 로 바꾼 시도 네 번씩 모두). `**Owner**` 의 column 은 set by 가 app 이어야 해서, 바꾸면 state spec 을 읽지 못한다.
     - 옮긴 SQL 이 예시를 모두 통과해야 하는 이유: app builder 2단계의 예시가 잡지 못한 실수여야 사용자에게까지 간다.
     - agent 의 planning 을 그렇게 고르는 이유: 같은 문서로 해낸 실행이 있으므로, 실패한 실행의 원인은 그 실행의 agent 다.
+    - 덮어쓰기를 더한 이유 (@user 2026-11-29): 취소 방법의 신고는 trace 에 취소된 statement 가 남아 trace 만으로도 찾기 쉽다 (wger 2.0 미리보기, `results.md`). 덮어쓰기의 다른 transaction 은 요청의 마지막 statement 뒤에 돌므로, trace 조건이 받는 trace 는 그 transaction 의 줄까지 담는다 (`bl/trace.py` 의 `trace_until`): debugging process 는 trace 파일 전체를 읽으므로, 그렇게 해야 두 조건이 같은 trace 에서 정보를 얻는다.
     - 동시 실행의 다른 transaction 을 그렇게 두는 이유: 요청의 쓰기를 그대로 다른 transaction 으로 보내면 요청이 취소돼도 사용자가 기대한 값이 남아 신고가 되지 않는다(wger 2.0 시험, 2026-11-28). COMMIT 직전이 아니라 첫 statement 뒤에 두는 것은, 요청이 이미 잠근 row 를 다른 transaction 이 기다리게 되기 때문이다.
   - 상태 제약과 접근 범위의 버그는 절반은 받으면 안 되는 것을 받게, 절반은 받아야 하는 것을 거절하게 만든다.
   - 넣은 버그 검사 호출이 바뀐 것을 원래 것과 대조해, 고른 바꾸는 방법대로 바뀌었고 다른 동작은 바뀌지 않았는지 본다.
@@ -278,7 +282,7 @@
 | 앱 | 조건 | 버그 수 | 찾은 비율 | 고친 비율 | 읽은 양 | 걸린 시간 |
 |---|---|---|---|---|---|---|
 
-논문의 표(`paper/sections/4.evaluation.tex` 의 Table `tab:eval-debugging`)는 세 앱을 합친 줄에서 만든다. 지금 그 표는 비어 있다.
+논문의 표(`paper/sections/6.evaluation.tex` 의 Table `tab:eval-debugging`)는 세 앱을 합친 줄에서 만든다. 지금 그 표는 비어 있다.
 
 ## LLM 호출
 
@@ -338,9 +342,10 @@
 - **옮긴 앱에 state 를 따르는 코드가 없을 때**
   - (기본) state 를 따르는 코드가 없는 앱에서는 state 와 코드의 연결을 빼고, SQL 함수도 없으면 code library 도 뺀다. 뺀 수만큼 3개인 다른 유형에 하나씩 더한다. 세 앱 가운데 어느 앱에 그런 코드가 있는지는 새 prototype 으로 옮긴 뒤에 안다.
   - Heart of yours 를 옮긴 시험 앱에서 두 유형만 따로 본다. 그 앱에는 기기 쪽 코드가 있다.
-- **state 와 코드의 연결의 버그가 앱의 동작을 바꾸지 않을 때**
-  - 버그 넣기 호출은 library interface 의 문장을 바꾸는데, 앱이 그 문장에서 읽는 것은 코드가 따르는 표(문장이 처음 적은 표) 하나뿐이다. 결과를 쓰는 column 이나 따르는 변화를 바꾼 문장은 코드의 몸통이 그대로라 앱의 동작이 바뀌지 않아, 어느 요청도 그 버그를 보지 못한다. Immich 1.105.1 의 `run_asset_deletion` 에서 네 번의 시도가 모두 결과를 쓰는 column 을 바꿔 버그가 만들어지지 않았다 (2026-11-28 미리 보기).
-  - 정할 것: 넣는 법을 따르는 표를 바꾸는 것으로 좁힐지, framework 가 결과를 쓰는 column 도 interface 에서 읽게 할지 (사용자 확인 전).
+- **오류 없이 결과만 틀리는 state schema 버그를 넣는 법** (사용자 결정 필요)
+  - 누가 채우는지만 바꾸는 것은 앱의 동작을 바꾸지 않는다 (§버그 묶음을 만드는 순서 의 3단계). 앱이 그 column 을 더는 채우지 않게 하려면 그 column 을 채우는 트리거도 함께 바꿔야 하는데, 그것은 상태 규칙의 버그와 겹친다.
+- **동시 실행과 시간 초과의 두 방법을 측정 묶음에 어떻게 나눌지**
+  - (기본) 지금 코드는 묶음을 만들 때 취소 방법을 쓰고, 덮어쓰기는 `run.py bundle --conc-way overwrite` 로 고를 때만 쓴다.
 - **앱의 범위, 버그의 수, coding agent 의 한도**
   - (기본) wger 를 먼저 돌리고 세 앱으로 넓힌다. 앱마다 30개, 한도 30분.
 - **agent 의 planning 의 신고 후보가 3개보다 적을 때** (§타당성 위협 의 온도 0)

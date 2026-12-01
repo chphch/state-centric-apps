@@ -4,6 +4,7 @@ without the run's database, which is dropped. Standard library and psycopg (casa
 
     hashes = table_hashes(cluster, db, base)                      the start template's, once per template
     summary = capture(cluster, db, base, template_hashes, out)    writes out/tables.json and out/rows/<table>.jsonl.gz
+    write_extra(out, pool.extra_tables(instance, now))            out/extra.json: what the app keeps outside it
 
 `base` is the app's schema, or several separated by commas as app.json's deploy.base names them (ListenBrainz keeps
 tables in public, statistics, recommendation, playlist and api_compat). A table of the first schema is named by its
@@ -75,3 +76,14 @@ def capture(cluster: Any, db: str, base: str, start: dict[str, dict[str, Any]], 
     tmp.write_text(json.dumps(summary, indent=1) + "\n", encoding="utf-8")
     os.replace(tmp, out / "tables.json")
     return summary
+
+
+def write_extra(out: Path, extra: dict[str, dict[str, Any]]) -> None:
+    """What the app keeps outside its database, as tables of the port (pools.py extra_tables: each table's columns
+    and key, the rows the instance's start put there and the rows there at the end), in out/extra.json beside
+    tables.json. Grading builds each one in its scratch database (scripts/endstate.py) and compares it there."""
+    if not extra:
+        return
+    tmp = Path(out) / "extra.json.tmp"
+    tmp.write_text(json.dumps({"tables": extra}, indent=1, ensure_ascii=False, default=str) + "\n", encoding="utf-8")
+    os.replace(tmp, Path(out) / "extra.json")

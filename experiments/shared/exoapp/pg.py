@@ -493,7 +493,7 @@ def to_base(sql: str, app: str, base: str, tables: list[str]) -> str:
         return clock_sql(sql)
     names = "|".join(sorted((re.escape(t) for t in tables), key=len, reverse=True))
     if base == FULL:
-        sql = re.sub(rf"(?<![\w.\"]){re.escape(app)}\.({names})\b(?!\s*\()", lambda m: f"{FULL}.{m.group(1)}", sql)
+        sql = re.sub(rf"(?<![\w.\"]){re.escape(app)}\.({names})\b(?!\s*\()", lambda m: f"{FULL}.{ident(m.group(1))}", sql)  # a camelCase table (Zotero's groupMembers) must be quoted, or it folds to lower case
     else:
         sql = re.sub(rf"(?<![\w.\"]){re.escape(app)}\.({names})\b(?!\s*\()", lambda m: base_rel(base, m.group(1)), sql)
     return clock_sql(sql)
@@ -1427,7 +1427,8 @@ def _delete_conditions(t: Table, rules: Rules, app: str, names: list[str], row: 
 def _soft_delete(t: Table, rules: Rules, app: str, base: str, owner: str, names: list[str],
                  trace: bool = False) -> list[str]:
     """**Delete**: a user's DELETE through the agent's view keeps the row and sets the declared column to the
-    transaction's time, unless it is set already. It is an INSTEAD OF trigger on the view, so the DELETE counts every
+    transaction's time, unless it is set already (a numeric column that an app keeps 0 in for "not deleted", as Tasks.org's
+    epoch-millisecond `deleted` is, counts 0 as not set). It is an INSTEAD OF trigger on the view, so the DELETE counts every
     row it reached (a BEFORE trigger that skipped the delete would report DELETE 0, the silent zero REQUIREMENTS.md
     forbids), and it reaches only the rows the user sees (the view reads the full table as the user). Inside, as the
     owner, it applies the table's delete sentences to the full row, as the access trigger would, refusing with their
@@ -1454,13 +1455,13 @@ def _soft_delete(t: Table, rules: Rules, app: str, base: str, owner: str, names:
             f"{checks}\n"
             f"  IF NOT exoapp_ok THEN\n    RAISE EXCEPTION USING ERRCODE = '42501', MESSAGE = {literal(verb)}, "
             f"DETAIL = {literal(sentences)};\n  END IF;\n"
-            f"  UPDATE {q} SET {d} = {{now}} WHERE {{pk}} AND {d} IS NULL;\n"
+            f"  UPDATE {q} SET {d} = {{now}} WHERE {{pk}} AND {{unset}};\n"
             "  RETURN OLD;\nEND")
     create = (f"CREATE FUNCTION {fq}() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER "
               f"SET search_path = exoapp, pg_catalog, {FULL}, {ident(app)} AS {dollar(body)}")
     shown_array = "ARRAY[" + ", ".join(literal(c) for c in shown) + "]::text[]"
     return [f"-- {t.qualified}: **Delete** {t.delete}, a user's delete keeps the row and sets it",
-            "DO $soft$\nDECLARE pk text; missing text; ty text; now_sql text;\nBEGIN\n"
+            "DO $soft$\nDECLARE pk text; missing text; ty text; now_sql text; unset_sql text;\nBEGIN\n"
             "  SELECT string_agg(format('%I = OLD.%I', a.attname, a.attname), ' AND ' ORDER BY k.n),\n"
             f"         string_agg(a.attname::text, ', ') FILTER (WHERE NOT a.attname::text = ANY ({shown_array}))\n"
             "    INTO pk, missing\n"
@@ -1474,7 +1475,9 @@ def _soft_delete(t: Table, rules: Rules, app: str, base: str, owner: str, names:
             "  now_sql := CASE WHEN ty LIKE 'timestamp%' OR ty = 'date' THEN 'exoapp.now()'\n"
             f"                 WHEN ty IN ('smallint', 'integer', 'bigint', 'numeric', 'real', 'double precision') THEN {literal(numeric_now)}\n"
             f"                 ELSE {literal(text_now)} END;\n"
-            f"  EXECUTE replace(replace({literal(create)}, '{{pk}}', pk), '{{now}}', now_sql);\n"
+            f"  unset_sql := CASE WHEN ty IN ('smallint', 'integer', 'bigint', 'numeric', 'real', 'double precision')\n"
+            f"                    THEN {literal(f'({d} IS NULL OR {d} = 0)')} ELSE {literal(f'{d} IS NULL')} END;\n"
+            f"  EXECUTE replace(replace(replace({literal(create)}, '{{pk}}', pk), '{{now}}', now_sql), '{{unset}}', unset_sql);\n"
             "END $soft$;",
             f"ALTER FUNCTION {fq}() OWNER TO {ident(owner)};",
             f"CREATE TRIGGER d0_delete INSTEAD OF DELETE ON {view} FOR EACH ROW EXECUTE FUNCTION {fq}();"]

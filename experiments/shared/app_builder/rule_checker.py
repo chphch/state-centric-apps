@@ -91,7 +91,8 @@ own "permission denied for table <t>", which counts as a refusal by that table's
 refusal is 23514 at COMMIT and names the constraints. Any other error is an error, not a refusal. A broken example
 runs no statement: its given rows are loaded the same way, and the constraint's translated violation query (its view in
 exoapp_sys.constraints) must return the keys in violations and no others. A rule passes when every one of its examples
-passes and none of the kinds it needs is missing (coverage_problems): a confirmed "allows_all_visible" claim stands in
+passes and none of the kinds it needs is missing (coverage_problems; a read that calls a function counts as its
+call): a confirmed "allows_all_visible" claim stands in
 for the refused write, a confirmed "kept_by_rule" claim with a passing broken example does; a claim not confirmed fails
 with the confirming call's reason and leaves the refused example missing, as if the claim had not been made.
 """
@@ -138,9 +139,9 @@ KIND_WORDS = {"read": "access sentence that says which rows the user sees (a rea
               "declaration": "declaration of the table, which the frame carries out the same way on every table that "
                              "has it (not a translated rule)"}
 ROLE_LOCK = threading.Lock()  # pg.user_sql grants a role; two databases granting the same one at once collide
-ACCESS_ID = re.compile(r"\b[a-z_][a-z0-9_]*\.A\d+\b")
-CONSTRAINT_ID = re.compile(r"\b[a-z_][a-z0-9_]*\.S\d+\b")
-DENIED_TABLE = re.compile(r"permission denied for (?:table|view|relation) \"?([a-z_][a-z0-9_]*)\"?")
+ACCESS_ID = re.compile(r"\b[A-Za-z_][A-Za-z0-9_]*\.A\d+\b")  # a table name may be camelCase (Zotero's itemData)
+CONSTRAINT_ID = re.compile(r"\b[A-Za-z_][A-Za-z0-9_]*\.S\d+\b")
+DENIED_TABLE = re.compile(r"permission denied for (?:table|view|relation) \"?([A-Za-z_][A-Za-z0-9_]*)\"?")
 
 
 # ── where things are kept ────────────────────────────────────────────────────────────────────────────────────────
@@ -1252,11 +1253,21 @@ def example_problems(schema: S.StateSchema, ex: dict[str, Any]) -> list[str]:
     return p
 
 
+def calls_function(name: str, example: dict[str, Any]) -> bool:
+    """A read example whose statements call the SQL function name (e.g. `SELECT … FROM nb.suggest_foods(NULL, 10)`)."""
+    call = re.compile(rf"(?<!\w){re.escape(name)}\s*\(")
+    return example.get("kind") == "read" and any(call.search(str(s)) for s in example.get("statements") or [])
+
+
 def coverage_problems(rid: str, kind: str, examples: list[dict[str, Any]]) -> list[str]:
     """What a rule's examples leave out: a read for A1, a refused and an accepted write for a write sentence and a
-    constraint, an accepted write for a trigger, a call for a function. A confirmed claim that no write breaks the
-    rule stands in for the refused write: "allows_all_visible" alone, "kept_by_rule" with a broken example."""
+    constraint, an accepted write for a trigger, a call for a function. A read that calls the function counts as its
+    call (@user 2026-11-30): a function that returns rows is tested by given rows and the rows a read over it returns,
+    which one value cannot hold. A confirmed claim that no write breaks the rule stands in for the refused write:
+    "allows_all_visible" alone, "kept_by_rule" with a broken example."""
     kinds = {e.get("kind") for e in examples}
+    if kind == "function" and any(calls_function(rid, e) for e in examples):
+        kinds.add("function")
     need = {"read": {"read"}, "write": {"refuse", "accept"}, "constraint": {"refuse", "accept"},
             "trigger": {"accept"}, "function": {"function"}, "declaration": {"accept"}}.get(kind, set())
     claim = claim_of(examples)
@@ -1708,7 +1719,7 @@ def find_culprit(db: Database, schema: S.StateSchema, data: dict[str, Any], file
         if near and at >= 0 and at <= len(near) <= at + len(sql) + 2:
             return name
     guess = None
-    for m in re.finditer(r"\b(?:[a-z_][a-z0-9_]*|across)\.[ATS]\d+\b", near):
+    for m in re.finditer(r"\b(?:[A-Za-z_][A-Za-z0-9_]*|across)\.[ATS]\d+\b", near):
         if m.group(0) in data["rules"]:
             guess = m.group(0)
     if guess and builds_with({guess}):

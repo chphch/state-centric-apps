@@ -27,8 +27,9 @@ def said(entry: dict[str, Any]) -> str:
             "promised": lambda: "promised" if a.get("promised") else "not promised",
             "must_hold": lambda: "must hold it" if a.get("must_hold") else "need not hold it",
             "meant": lambda: "what was meant" if a.get("meant") else "not what was meant",
-            "which_rule": lambda: f"change {a['rule']}" if a.get("rule") else "a new rule is needed",
-            "rare": lambda: "rare: a one-off" if a.get("rare") else "not rare"}.get(entry["kind"], lambda: "")()
+            "schema_meant": lambda: "what was meant" if a.get("meant") else "not what was meant",
+            "which_rule": lambda: f"change {a['rule']}" if a.get("rule") else "a new rule is needed"
+            }.get(entry["kind"], lambda: "")()
     return head + (f" ({a['why']})" if a.get("why") else "")
 
 
@@ -80,8 +81,8 @@ def fix(cand: dict[str, Any], kind: str, ex: Execution, events: list[dict[str, A
     if kind == "leftover_rows":
         found = next((t for t in cand.get("tests") or [] if t["test"] == "find_leftover_rows"), {})
         rows = [{k: r.get(k) for k in ("table", "key", "writer", "version")} for r in found.get("rows") or []]
-        what = (f"A statement that fixes the rows an earlier version of {place} wrote, which the developer reviews "
-                "before it runs; the rules stay as they are.") if place else what
+        what = (f"A statement that fixes the rows an earlier version of {place} wrote; the rules stay as "
+                "they are.") if place else what
     elif kind == "rule_sentence" and cand["ref"].get("new_rule"):
         tables = tables_in(str((cand["ref"].get("statement") or {}).get("sql") or ""), schema)
         what = (f"A new state rule{' on ' + ', '.join(tables) if tables else ''} that refuses the write (app builder "
@@ -91,11 +92,6 @@ def fix(cand: dict[str, Any], kind: str, ex: Execution, events: list[dict[str, A
                 for r in rows_of_rule(place, ex, events, schema, copies)]
         what = (f"The sentence of {place} (app builder step 1); step 2 translates it again." if kind == "rule_sentence"
                 else f"Add the failing write as an example of {place} and translate it again (app builder step 2).")
-    elif kind == "concurrency_timeout" and cand.get("one_off") is not None:
-        what = ("Nothing: the developer counts this failure as rare, so the request is run again." if cand["one_off"]
-                else "The framework: the developer counts this failure as frequent, so narrow what the check reads or "
-                     "lengthen the time it waits.")
-        artifact = "nothing" if cand["one_off"] else "framework"
     elif kind == "state_schema" and place:
         what = f"{place} in the state schema (app builder step 1); the rows that exist move with it."
     elif kind == "state_documentation" and place:

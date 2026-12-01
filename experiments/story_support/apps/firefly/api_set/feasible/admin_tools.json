@@ -1,0 +1,114 @@
+{
+ "app": "firefly",
+ "releases": {
+  "3.0.0": {
+   "operations": 5,
+   "supported": 0,
+   "host": {
+    "interfaces": [
+     "Artisan command-line interface"
+    ],
+    "operations": 5,
+    "supported_naming_them": 0
+   },
+   "plug-in": {
+    "interfaces": [],
+    "operations": 0,
+    "supported_naming_them": 0
+   }
+  },
+  "4.6.5": {
+   "operations": 18,
+   "supported": 2,
+   "host": {
+    "interfaces": [
+     "Artisan command-line interface",
+     "artisan firefly commands"
+    ],
+    "operations": 18,
+    "supported_naming_them": 2
+   },
+   "plug-in": {
+    "interfaces": [],
+    "operations": 0,
+    "supported_naming_them": 0
+   }
+  },
+  "4.7.9": {
+   "operations": 159,
+   "supported": 561,
+   "host": {
+    "interfaces": [
+     "Artisan command-line interface",
+     "Artisan console commands",
+     "Cron trigger URL",
+     "Cron trigger endpoint"
+    ],
+    "operations": 27,
+    "supported_naming_them": 0
+   },
+   "plug-in": {
+    "interfaces": [],
+    "operations": 0,
+    "supported_naming_them": 0
+   }
+  },
+  "5.4.0": {
+   "operations": 221,
+   "supported": 620,
+   "host": {
+    "interfaces": [
+     "Artisan command-line interface",
+     "Console command auto-discovery (drop-in commands)",
+     "Cron trigger URL",
+     "Cron trigger endpoint"
+    ],
+    "operations": 49,
+    "supported_naming_them": 36
+   },
+   "plug-in": {
+    "interfaces": [],
+    "operations": 0,
+    "supported_naming_them": 0
+   }
+  },
+  "v6.0.26": {
+   "operations": 406,
+   "supported": 705,
+   "host": {
+    "interfaces": [
+     "Artisan command-line interface",
+     "Console command auto-discovery (drop-in commands)",
+     "Cron trigger URL",
+     "Cron trigger endpoint"
+    ],
+    "operations": 66,
+    "supported_naming_them": 39
+   },
+   "plug-in": {
+    "interfaces": [],
+    "operations": 0,
+    "supported_naming_them": 0
+   }
+  },
+  "v6.7.9": {
+   "operations": 466,
+   "supported": 732,
+   "host": {
+    "interfaces": [
+     "Artisan command-line interface",
+     "Console command auto-discovery (drop-in commands)",
+     "Cron trigger endpoint",
+     "Laravel service-provider and package auto-discovery"
+    ],
+    "operations": 90,
+    "supported_naming_them": 2
+   },
+   "plug-in": {
+    "interfaces": [],
+    "operations": 0,
+    "supported_naming_them": 0
+   }
+  }
+ }
+}

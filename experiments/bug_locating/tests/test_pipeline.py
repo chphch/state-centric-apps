@@ -214,6 +214,33 @@ class Bundle(unittest.TestCase):
         self.assertIsNotNone(c, common.read_jsonl(self.ctx.out / "skipped.jsonl"))
         self.assertTrue((self.ctx.out / "bugs" / "fake-conc-01" / "history.json").exists())
 
+    def test_concurrency_overwrite_way_is_silent(self):
+        # README step 3, 동시 실행과 시간 초과: the rival writes the row back right after the request committed, so the
+        # user's change is gone and nothing is refused
+        c = bundle.bug_concurrency(self.ctx, 0, "fake-conc-02", way="overwrite")
+        self.assertIsNotNone(c, common.read_jsonl(self.ctx.out / "skipped.jsonl"))
+        folder = self.ctx.out / "bugs" / "fake-conc-02"
+        bug = common.read_json(folder / "bug.json")
+        self.assertEqual((bug["way"], bug["rival_at"]), ("overwrite", "after commit"))
+        failed = common.read_json(folder / "failed_runs.json")[0]
+        self.assertTrue(all(s["outcome"] == "taken" for s in failed["outcomes"]))
+        self.assertEqual(common.read_json(folder / "report.json")["shape"], "wrong value")
+        self.assertTrue(all(json.loads(x)["ok"] for x in (folder / "trace.jsonl").read_text().splitlines()))
+        cancel = bundle.bug_concurrency(self.ctx, 0, "fake-conc-01")
+        self.assertEqual(common.read_json(self.ctx.out / "bugs" / cancel["id"] / "bug.json")["way"], "cancel")
+
+    def test_trace_until_keeps_the_rival_after_the_request(self):
+        from bl import trace as tr
+        req = common.opaque("cand-1")
+        rows = [{"session": req, "kind": "statement"}, {"session": common.rival_session(req), "kind": "statement"},
+                {"session": "req-other", "kind": "statement"}]
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "trace.jsonl"
+            p.write_text("".join(json.dumps(r) + "\n" for r in rows))
+            lines = tr.trace_until(p, {"candidate": "cand-1"})
+        self.assertEqual(len(lines), 2)
+        self.assertEqual(tr.request_range(lines, {"candidate": "cand-1"}), {"first": 1, "last": 1})
+
     def test_remake_makes_the_trace_and_start_states_again(self):
         # run.py retrace: the trace and kept start states of a bug made again from its folder, also for a bug made
         # before finish kept failed_runs.json and history/ (made from what its maker used)
@@ -247,10 +274,10 @@ class Bundle(unittest.TestCase):
         self.assertEqual([s["id"] for s in got["rule sentence"]], ["t.S2"])
         self.assertEqual([s["id"] for s in got["code library"]], ["bonus"])
         self.assertEqual(common.refinement("an app without a file"), {"spots": {}, "candidates": []})
-        shipped = common.refinement("wger_2_0")  # the eight bugs of the wger 2.0 preview
+        shipped = common.refinement("wger_2_0")  # the nine bugs of the wger 2.0 previews
         self.assertEqual(sorted(shipped["spots"]), ["code library", "rule sentence", "stale row", "state documentation",
                                                     "state schema", "translated sql"])
-        self.assertEqual(len(shipped["candidates"]), 2)
+        self.assertEqual(len(shipped["candidates"]), 3)  # agent planning, and the two concurrency bugs
         planning = sorted(r["candidate"]["id"] for r in self.ctx.planning)
         self.assertTrue(planning)
         self.ctx.left_out = {"candidates": planning}

@@ -125,6 +125,19 @@ CATALOG: dict[str, dict[str, dict[str, Any]]] = {
                                    unordered=("events",),
                                    takes='calendar its name; events [{"date": "YYYY-MM-DD", "title": "..."}, ...], '
                                          'an all-day event each, a timed one with "time": "HH:MM" too')},
+    # references: Zotero's requests (the app's server asks the web, Zotero's recognizer, the open-access resolver and a word processor)
+    "web": {"fetch": _op(["url"], '{"status": 200, "content_type": "...", "file_name": "...", "content": "<the file, base64>"}')},
+    "zotero_recognizer": {
+        "recognize_pdf": _op(["text"], '{"match": {"itemType": "journalArticle", "title": "...", "creators": [{"firstName": "...", '
+                                       '"lastName": "..."}], "date": "YYYY-MM-DD", "doi": "...", "publication": "..."} or null}'),
+        "lookup_isbn": _op(["isbn"], '{"match": {"itemType": "book", "title": "...", "creators": [{"firstName": "...", "lastName": '
+                                     '"..."}], "publisher": "...", "date": "YYYY-MM-DD", "isbn": "..."} or null}')},
+    "open_access": {"find": _op(["doi", "url"], '{"copies": [{"url": "...", "version": "publishedVersion" or "acceptedVersion" or '
+                                                '"submittedVersion"}]}')},
+    "word_processor": {"run_task": _op(["processor", "document", "kind", "citation", "note", "style", "locale"],
+                                       '{"ok": true} or {"ok": false, "error": "..."}', effect=True,
+                                       takes="kind insertCitation, removeCitation, refresh, insertBibliography, removeBibliography, "
+                                             "insertNote, unlink or export")},
     # any app
     "email": {"send": _op(["to", "subject", "text"], '{"accepted": true}', effect=True,
                           takes="to the address")},

@@ -23,14 +23,18 @@ def gaps(app: str) -> str:
     d = HERE / "apps" / app / "api_set"
     t = json.loads((d / "trajectory.json").read_text())
     rows = {r["sid"]: r for r in map(json.loads, (d / "stories.jsonl").read_text().splitlines())}
+    # the API judgments the trajectory's order comes from: rechecked as trajectories when the count is feasible.py's
+    src = d / "feasible" if t.get("model") == "feasible" else d
     sup: dict[str, dict[str, bool]] = {}
-    for name in ("api_support.json", "api_support_x.json"):
-        for tag, per in json.loads((d / name).read_text())["support"].items():
+    for name in ("api_support.json", "api_support_x.json", "api_support_n.json"):
+        if not (src / name).exists():
+            continue
+        for tag, per in json.loads((src / name).read_text())["support"].items():
             sup.setdefault(tag, {}).update({s: v["supported"] for s, v in per.items()})
     tags = [v["tag"] for v in json.loads((HERE / "inputs" / app / "versions.json").read_text())["versions"]]
     early, late = Counter(), Counter()
     for s in t["real_order"]:
-        feat, first = rows[s]["release"], next(tag for tag in tags if sup[tag][s])
+        feat, first = rows[s]["release"], next(tag for tag in tags if sup[tag].get(s))
         if tags.index(first) < tags.index(feat):
             early[f"{first} <- {feat}"] += 1
         elif tags.index(first) > tags.index(feat):

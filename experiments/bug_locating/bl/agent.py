@@ -3,7 +3,7 @@ report, the app's files, the visible regression requests, the tools, and, in the
 gives (the trace as it is, or the diagnosis). The two conditions' instructions are the same text except for the input
 paragraph (render_task); the work folders differ in `input/` only.
 
-The session runs `claude` (Claude Code, claude-opus-5-5, effort high) with its own tools off and one MCP tool, `shell`
+The session runs `claude` (Claude Code, claude-opus-5-5, effort high unless a run names another) with its own tools off and one MCP tool, `shell`
 (sandbox_mcp.py), that runs commands in a sandbox with no network. The replay daemon (Daemon) answers the sandbox's
 tools/sql and tools/replay on a unix socket: it is how the agent reaches the buggy app, the way a developer reaches
 a running app, and the only way."""
@@ -194,10 +194,13 @@ def summarize_stream(lines: list[str]) -> dict[str, Any]:
             "result_text": str(result.get("result") or "")[:2000]}
 
 
-def session_command(system: Path, mcp: Path) -> list[str]:
+def session_command(system: Path, mcp: Path, effort: str = common.CODING_EFFORT) -> list[str]:
     """The Claude Code command of a session: the model and effort named in the list (check_llm_calls.py reads it), its
-    own tools off, only our MCP server, no settings, skills or memory of the machine."""
-    return ["claude", "-p", "--model", common.MODEL, "--effort", common.CODING_EFFORT,
+    own tools off, only our MCP server, no settings, skills or memory of the machine. The effort is the design's
+    (common.CODING_EFFORT) unless a run names another of common.CODING_EFFORTS."""
+    if effort not in common.CODING_EFFORTS:
+        raise ValueError(f"effort {effort!r} is not one of {common.CODING_EFFORTS}")
+    return ["claude", "-p", "--model", common.MODEL, "--effort", effort,
             "--output-format", "stream-json", "--verbose", "--tools", "", "--mcp-config", str(mcp),
             "--strict-mcp-config", "--allowedTools", "mcp__sandbox__shell", "--permission-mode", "bypassPermissions",
             "--system-prompt-file", str(system), "--setting-sources", "", "--disable-slash-commands",
@@ -205,9 +208,10 @@ def session_command(system: Path, mcp: Path) -> list[str]:
 
 
 def run_session(work: Path, run_dir: Path, condition: str, daemon: Daemon, *, python_home: str | None,
-                limit: int = common.CODING_LIMIT_SECONDS) -> dict[str, Any]:
-    """Run one session and keep what it made in run_dir: the raw stream, the session record, the answer, the app's
-    files after (app_after/) and the row fix if any. The session is stopped at `limit` seconds."""
+                limit: int = common.CODING_LIMIT_SECONDS, effort: str = common.CODING_EFFORT) -> dict[str, Any]:
+    """Run one session and keep what it made in run_dir: the raw stream, the session record (with the effort it ran
+    at), the answer, the app's files after (app_after/) and the row fix if any. The session is stopped at `limit`
+    seconds."""
     run_dir.mkdir(parents=True, exist_ok=True)
     system = run_dir / "system.md"
     system.write_text(render_task(condition), encoding="utf-8")
@@ -217,7 +221,7 @@ def run_session(work: Path, run_dir: Path, condition: str, daemon: Daemon, *, py
                                                        "args": [str(Path(__file__).with_name("sandbox_mcp.py")),
                                                                 "--work", str(work), "--sock", str(sock_dir)]
                                                        + (["--python", python_home] if python_home else [])}}})
-    cmd = common.shared_llm().launch(session_command(system, mcp))
+    cmd = common.shared_llm().launch(session_command(system, mcp, effort))
     daemon.start()
     t0 = time.monotonic()
     timed_out = False
@@ -244,7 +248,7 @@ def run_session(work: Path, run_dir: Path, condition: str, daemon: Daemon, *, py
     for name in ("answer.json", "row_fix.sql"):
         if (work / "out" / name).exists():
             shutil.copy(work / "out" / name, run_dir / name)
-    record = {"condition": condition, "model": common.MODEL, "effort": common.CODING_EFFORT, "limit_seconds": limit,
+    record = {"condition": condition, "model": common.MODEL, "effort": effort, "limit_seconds": limit,
               "elapsed_seconds": round(elapsed, 1), "timed_out": timed_out, "returncode": proc.returncode,
               "daemon_calls": daemon.calls, **summary, "provenance": common.provenance()}
     common.write_json(run_dir / "session.json", record)

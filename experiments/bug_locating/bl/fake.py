@@ -6,7 +6,8 @@ pipeline is tested with fakes and run for real on casablanca). The app has numbe
 and the version's parts decide what happens: a state constraint `<id>.S1` refuses a commit whose state has k above N
 (its SQL reads `WHERE s.k > N`), a column missing from the state spec refuses a statement on it, the code library's
 `bonus` function sets the factor SETBONUS multiplies by, and the documentation holds a line per column. A "rival"
-transaction (another session that wrote the same name first) makes the commit fail with a serialization failure."""
+transaction (another session that wrote the same name first) makes the commit fail with a serialization failure; a
+rival run "after commit" (the overwrite way, common.CONCURRENCY_WAYS) runs its SETs right after the request's commit."""
 from __future__ import annotations
 
 import hashlib
@@ -79,14 +80,19 @@ class FakeBackend:
     def render_doc(self, version: Version) -> dict[str, Any]:
         return render_doc(version)
 
-    def run_state(self, version: Version, statements: list[str], initial: str | None, rival: list[str] | None
-                  ) -> tuple[list[dict[str, Any]], dict[str, int], dict[str, int]]:
+    def run_state(self, version: Version, statements: list[str], initial: str | None, rival: list[str] | None,
+                  rival_at: str | None = None) -> tuple[list[dict[str, Any]], dict[str, int], dict[str, int]]:
         state = dict(self.initials[initial or version.initial or "start"])
         start = dict(state)
         known = columns(version.schema)
         factor = int((re.search(r"factor=(\d+)", version.rules["functions"].get("bonus", "")) or [0, 1])[1])
         out, in_tx, pending, rival_done = [], False, dict(state), False
+        after_commit = rival_at == "after commit"
         for sql in statements:
+            if after_commit and rival and not rival_done and out and out[-1]["outcome"] == "taken" and not in_tx \
+                    and out[-1]["sql"].split()[0].upper() in ("COMMIT", "SET", "ADD", "SETBONUS"):
+                rival_done = True  # the rival writes its values right after the request's commit
+                state = self._overwrite(state, rival)
             parts = sql.split()
             op = parts[0].upper() if parts else ""
             rec: dict[str, Any] = {"sql": sql, "outcome": "taken", "result": None, "error": None, "error_kind": None}
@@ -94,7 +100,7 @@ class FakeBackend:
                 in_tx, pending = True, dict(state)
             elif op in ("COMMIT", "ROLLBACK"):
                 if op == "COMMIT":
-                    if rival and not rival_done:
+                    if rival and not rival_done and not after_commit:
                         rival_done = True
                         for r in rival:
                             rp = r.split()
@@ -134,7 +140,19 @@ class FakeBackend:
             else:
                 rec.update(outcome="refused", error="syntax error")
             out.append(rec)
+        if after_commit and rival and not rival_done and out and out[-1]["outcome"] == "taken" and not in_tx \
+                and out[-1]["sql"].split()[0].upper() in ("COMMIT", "SET", "ADD", "SETBONUS"):
+            state = self._overwrite(state, rival)
         return out, start, state
+
+    @staticmethod
+    def _overwrite(state: dict[str, int], rival: list[str]) -> dict[str, int]:
+        state = dict(state)
+        for r in rival:
+            rp = r.split()
+            if len(rp) == 3 and rp[0].upper() == "SET" and rp[1] in state:
+                state[rp[1]] = int(rp[2])
+        return state
 
     @staticmethod
     def violated(version: Version, state: dict[str, int]) -> str | None:
@@ -145,14 +163,18 @@ class FakeBackend:
         return None
 
     def replay(self, version: Version, statements: list[str], user: str, now: str, *, initial: str | None = None,
-               rival: list[str] | None = None, checks: list[str] | None = None) -> dict[str, Any]:
+               rival: list[str] | None = None, rival_at: str | None = None, checks: list[str] | None = None
+               ) -> dict[str, Any]:
         self.calls += 1
-        out, start, end = self.run_state(version, statements, initial, rival)
+        out, start, end = self.run_state(version, statements, initial, rival, rival_at)
         rows = []
         for c in checks or []:
             m = re.match(r"(?i)select (\w+)", c)
             rows.append([[end.get(m.group(1))]] if m else [])
-        return {"statements": out, "state_hash": h(end), "start_hash": h(start), "check_rows": rows}
+        got = {"statements": out, "state_hash": h(end), "start_hash": h(start), "check_rows": rows}
+        if rival:
+            got["rival"] = [{"sql": r, "outcome": "taken", "error": None} for r in rival]
+        return got
 
     def examples_pass(self, version: Version, rule_id: str) -> dict[str, Any]:
         lim = limit(version, rule_id)
@@ -165,6 +187,12 @@ class FakeBackend:
         """The made-up app's rival (bundle.bug_concurrency): its writes of the same names (run_state adds one)."""
         writes = [s for s in statements if s.split()[:1] and s.split()[0].upper() in ("SET", "ADD", "SETBONUS")]
         return ["BEGIN", *writes, "COMMIT"] if writes else None
+
+    def restore_of(self, version: Version, rec: dict[str, Any]) -> list[str] | None:
+        """The overwrite way's rival (bundle.bug_concurrency): each name the request SETs, set back to its start value."""
+        start = self.initials[version.initial or "start"]
+        names = [s.split()[1] for s in rec["recorded"]["statements"] if s.split()[:1] == ["SET"]]
+        return ["BEGIN", *[f"SET {k} {start[k]}" for k in names], "COMMIT"] if names else None
 
     def stamp(self, version: Version) -> dict[str, Any]:
         return version.rules  # the made-up app does not check which spec its rules came from
@@ -197,7 +225,8 @@ class FakeBackend:
         p = Path(path)
         p.unlink(missing_ok=True)
         for st in steps:
-            out = self.run_state(st["version"], st["statements"], st.get("initial"), st.get("rival"))[0]
+            out = self.run_state(st["version"], st["statements"], st.get("initial"), st.get("rival"),
+                                 st.get("rival_at"))[0]
             with open(p, "a", encoding="utf-8") as f:
                 for i, rec in enumerate(out):
                     f.write(json.dumps({"kind": "statement", "txn": f"{st['request_id']}-{i}", "user": st["user"],

@@ -1,0 +1,8 @@
+{
+ "note": "Per app, {table: {column: reason}}: the columns a server fills on its own outside the state spec (condition 1's original server), which story_grade.py leaves out of the cell comparison as it leaves out the frozen apps' app_columns.json (../../README.md §채점). wger and ListenBrainz have none (decided 2026-11-29 before any of their runs was graded, results.md §사전 등록과 변경 기록): the twin tests of step 4 (wger 2.0: 55 cases, no difference, nothing left out; ListenBrainz v-2022-03-16.0: only the times the two sides' clocks stamp and the ids the app draws at random were left out) found no column the original server keeps that the port does not, every condition's runs stamp times by the same frozen clock, and the columns of an added row are compared only by the check SELECTs. Immich's entry is written before its runs are graded.",
+ "wger": {},
+ "listenbrainz": {},
+ "tasksorg": {},
+ "zotero": {},
+ "joplin": {}
+}

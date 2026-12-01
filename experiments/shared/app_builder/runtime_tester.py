@@ -582,15 +582,36 @@ def _shown(result: Any) -> str:
     return json.dumps(result, default=str)[:200]
 
 
-def run_statements(iface: Any, statements: list[str]) -> list[dict[str, Any]]:
+# An id the app draws at random (a 32-character hex string or a UUID) differs between the agent's own copy and the
+# port's copy the agent's statements are run on again, and the agent writes the id its own copy gave a row into the
+# statements that follow ("... WHERE id = '<id>'"). The ids a statement's answer holds are read in order, in the agent's
+# answer and in the replay's, and where they differ the agent's id is put for the replay's in the statements after.
+RANDOM_ID = re.compile(r"\b[0-9a-f]{32}\b|\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b")
+
+
+def _ids(result: Any) -> list[str]:
+    return RANDOM_ID.findall(json.dumps(result, default=str))
+
+
+def run_statements(iface: Any, statements: list[str], asked: list[Any] | None = None) -> list[dict[str, Any]]:
     """Each statement through the agent interface, with what it did; a transaction the case leaves open is rolled
-    back, so the next case starts clean."""
+    back, so the next case starts clean. `asked` (an agent's committed statements: their answers in its own copy, test_agent's
+    committed_results) lets a random id the agent got from its own copy stand for the one this copy drew (RANDOM_ID):
+    "sent" and "asked" of an entry are the agent's statement and answer, which a replay gives again."""
     out = []
-    for s in statements:
+    swap: dict[str, str] = {}
+    for i, s in enumerate(statements):
+        sent = RANDOM_ID.sub(lambda m: swap.get(m.group(0), m.group(0)), s) if swap else s
+        extra = {"sent": s, "asked": asked[i]} if asked is not None and i < len(asked) else {}
         try:
-            out.append({"sql": s, "outcome": "taken", "result": _shown(iface.apis.sql.execute(s))})
+            raw = iface.apis.sql.execute(sent)
+            out.append({"sql": sent, "outcome": "taken", "result": _shown(raw), **extra})
+            if extra and extra["asked"] is not None:
+                theirs, ours = _ids(extra["asked"]), _ids(raw)
+                if len(theirs) == len(ours):
+                    swap.update({a: b for a, b in zip(theirs, ours, strict=True) if a != b})
         except Exception as e:  # noqa: BLE001 - a refusal is an outcome to compare
-            out.append({"sql": s, "outcome": "refused", "error": str(e).strip()[:600]})
+            out.append({"sql": sent, "outcome": "refused", "error": str(e).strip()[:600], **extra})
     if _transaction_left_open(statements):
         try:
             iface.apis.sql.execute("ROLLBACK")
@@ -807,7 +828,7 @@ def run_twin(cases: list[Case], api: AppAPI, *, cluster: Cluster, template: str,
                     if attempt is None:  # one pair of copies: from where the earlier cases left the port's copy
                         ifaces.close()
                         attempt = solve_on_copy(agent, cluster, port_db, case, schema)
-                    ran = run_statements(ifaces(case.user), attempt["committed"])
+                    ran = run_statements(ifaces(case.user), attempt["committed"], attempt.get("committed_results"))
                 else:
                     ran = run_statements(ifaces(case.user), case.sql)
                 worked = drain_queues(cluster, port_db, schema, bindings, base=base, owner=owner) if bindings else []
@@ -904,9 +925,10 @@ def replay(report: Report, case_name: str, *, cluster: Cluster, template: str, s
         ifaces = _Interfaces(cluster, db, schema, rules, device, device_wait)
         outcomes = []
         for c in ran:
-            sent = [s["sql"] for s in c["statements"] if not (s["sql"] == "ROLLBACK" and s.get("result") ==
-                                                              "the case left its transaction open")]
-            outcomes = run_statements(ifaces(c["user"]), sent)
+            kept = [s for s in c["statements"] if not (s["sql"] == "ROLLBACK" and s.get("result") ==
+                                                       "the case left its transaction open")]
+            outcomes = run_statements(ifaces(c["user"]), [s.get("sent", s["sql"]) for s in kept],
+                                      [s.get("asked") for s in kept] if any("asked" in s for s in kept) else None)
             if bindings:
                 drain_queues(cluster, db, schema, bindings, base=base, owner=owner)
         # the tables the run compared: those the app's database holds (the template), not the port's own tables that
@@ -998,7 +1020,7 @@ def involved(schema: S.StateSchema, case: dict[str, Any], diffs: list[dict[str, 
     """The tables a triage call reads: those whose rows differ and those a refusal names a rule of."""
     names = {d["table"] for d in diffs}
     for s in case["statements"] + (case.get("agent") or {}).get("sent", []):
-        for rid in re.findall(r"\b([a-z_][a-z0-9_]*)\.[ATS]\d+\b", s.get("error", "")):
+        for rid in re.findall(r"\b([A-Za-z_][A-Za-z0-9_]*)\.[ATS]\d+\b", s.get("error", "")):
             names.add(rid)
     return [t for t in schema.tables if t.name in names]
 

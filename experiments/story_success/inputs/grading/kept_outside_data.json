@@ -1,0 +1,28 @@
+{
+ "note": "For each app and condition, the reads of the person's own data at an outside service (exoapp/outside.py CATALOG: personal, no effect) that the condition's app keeps as its own state, so it answers them without calling the service: scripts/outside.py write asks no receipt of such a read in that condition (results.md, the 2026-11-29 outside-call line). Written by hand from each condition's state spec; a condition not named keeps none. Conditions 1 and 2 of ListenBrainz keep none: the 2022 release and its port have no table of these services' playlists.",
+ "listenbrainz": {
+  "c3": {
+   "spotify": {
+    "ops": [
+     "list_playlists",
+     "get_playlist_tracks"
+    ],
+    "where": "condition 3's state spec keeps the person's playlists on Spotify, Apple Music and SoundCloud, with their tracks, as its own tables listenbrainz.external_playlist and listenbrainz.external_playlist_track, which the SQL functions external_playlists(service) and external_playlist_tracks(service, external_playlist_id) read; no code of that app calls these services to read them (its App code calls Spotify, Apple Music and SoundCloud only in export_playlist, to write)"
+   },
+   "apple_music": {
+    "ops": [
+     "list_playlists",
+     "get_playlist_tracks"
+    ],
+    "where": "condition 3's state spec keeps the person's playlists on Spotify, Apple Music and SoundCloud, with their tracks, as its own tables listenbrainz.external_playlist and listenbrainz.external_playlist_track, which the SQL functions external_playlists(service) and external_playlist_tracks(service, external_playlist_id) read; no code of that app calls these services to read them (its App code calls Spotify, Apple Music and SoundCloud only in export_playlist, to write)"
+   },
+   "soundcloud": {
+    "ops": [
+     "list_playlists",
+     "get_playlist_tracks"
+    ],
+    "where": "condition 3's state spec keeps the person's playlists on Spotify, Apple Music and SoundCloud, with their tracks, as its own tables listenbrainz.external_playlist and listenbrainz.external_playlist_track, which the SQL functions external_playlists(service) and external_playlist_tracks(service, external_playlist_id) read; no code of that app calls these services to read them (its App code calls Spotify, Apple Music and SoundCloud only in export_playlist, to write)"
+   }
+  }
+ }
+}

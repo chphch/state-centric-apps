@@ -1,0 +1,126 @@
+{
+ "app": "zotero",
+ "releases": {
+  "1.0.0": {
+   "operations": 48,
+   "supported": 119,
+   "host": {
+    "interfaces": [],
+    "operations": 0,
+    "supported_naming_them": 0
+   },
+   "plug-in": {
+    "interfaces": [
+     "Zotero XPCOM service (@zotero.org/Zotero;1)",
+     "gecko-add-ons"
+    ],
+    "operations": 29,
+    "supported_naming_them": 119
+   }
+  },
+  "1.0.1": {
+   "operations": 65,
+   "supported": 125,
+   "host": {
+    "interfaces": [],
+    "operations": 0,
+    "supported_naming_them": 0
+   },
+   "plug-in": {
+    "interfaces": [
+     "Zotero XPCOM service (@zotero.org/Zotero;1)",
+     "gecko-add-ons"
+    ],
+    "operations": 39,
+    "supported_naming_them": 125
+   }
+  },
+  "3.0.8": {
+   "operations": 79,
+   "supported": 166,
+   "host": {
+    "interfaces": [
+     "Command-line handler",
+     "command-line"
+    ],
+    "operations": 7,
+    "supported_naming_them": 12
+   },
+   "plug-in": {
+    "interfaces": [
+     "Zotero XPCOM service (Zotero object for extensions)",
+     "gecko-add-ons",
+     "translators"
+    ],
+    "operations": 10,
+    "supported_naming_them": 128
+   }
+  },
+  "4.0.29.19": {
+   "operations": 102,
+   "supported": 154,
+   "host": {
+    "interfaces": [
+     "Zotero command-line handler",
+     "command-line"
+    ],
+    "operations": 10,
+    "supported_naming_them": 2
+   },
+   "plug-in": {
+    "interfaces": [
+     "Zotero XPCOM service and window globals (extension access)",
+     "gecko-add-ons",
+     "translators"
+    ],
+    "operations": 22,
+    "supported_naming_them": 130
+   }
+  },
+  "6.0.0": {
+   "operations": 102,
+   "supported": 202,
+   "host": {
+    "interfaces": [
+     "Command-line interface",
+     "command-line"
+    ],
+    "operations": 13,
+    "supported_naming_them": 0
+   },
+   "plug-in": {
+    "interfaces": [
+     "Zotero XPCOM service and window globals (extension access)",
+     "gecko-add-ons",
+     "remote-debugger",
+     "translators"
+    ],
+    "operations": 13,
+    "supported_naming_them": 41
+   }
+  },
+  "10.0.7": {
+   "operations": 185,
+   "supported": 221,
+   "host": {
+    "interfaces": [
+     "Command-line interface",
+     "command-line"
+    ],
+    "operations": 13,
+    "supported_naming_them": 28
+   },
+   "plug-in": {
+    "interfaces": [
+     "Plugins (bootstrapped extensions)",
+     "Zotero XPCOM service and window globals (extension access)",
+     "gecko-add-ons",
+     "remote-debugger",
+     "translators"
+    ],
+    "operations": 16,
+    "supported_naming_them": 25
+   }
+  }
+ }
+}

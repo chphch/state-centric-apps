@@ -1,0 +1,277 @@
+{
+ "app": "wger",
+ "stories": [
+  "1.7#5/3",
+  "1.7#14/2",
+  "2.1#15/2",
+  "2.7#19/1",
+  "2.7#19/2",
+  "2.7#19/3",
+  "2.7#19/4",
+  "2.7#19/5"
+ ],
+ "releases": [
+  {
+   "tag": "1.7",
+   "date": "2016-02-28",
+   "operations": 296,
+   "commit": "04b3a811d9bb09fdb0a8c46453e0faffd40d7055",
+   "judged": 6
+  },
+  {
+   "tag": "1.9",
+   "date": "2020-06-29",
+   "operations": 305,
+   "commit": "04b3a811d9bb09fdb0a8c46453e0faffd40d7055",
+   "judged": 6
+  },
+  {
+   "tag": "2.0",
+   "date": "2021-05-01",
+   "operations": 156,
+   "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b",
+   "judged": 6
+  },
+  {
+   "tag": "2.1",
+   "date": "2022-10-11",
+   "operations": 273,
+   "commit": "04b3a811d9bb09fdb0a8c46453e0faffd40d7055",
+   "judged": 6
+  },
+  {
+   "tag": "2.7",
+   "date": "2026-09-03",
+   "operations": 441,
+   "commit": "04b3a811d9bb09fdb0a8c46453e0faffd40d7055",
+   "judged": 0
+  }
+ ],
+ "support": {
+  "1.7": {
+   "1.7#14/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "wger.nutrition_ingredient has no barcode column, so there is no barcode value to look up. No tool fetches products from Open Food Facts or adds them; library/outside.py has no such function.",
+    "check": "",
+    "rejudged": false
+   },
+   "2.1#15/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no body measurement table. The only body data table, wger.weight_weightentry, holds date and weight only, with no notes or source column. No tool imports values from Google or Apple.",
+    "check": "",
+    "rejudged": false
+   },
+   "2.7#19/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No function detects the language of a text. library/text.py only cleans or strips HTML, and the app code offers nothing else that checks whether a description is in the claimed language.",
+    "check": "",
+    "rejudged": false
+   },
+   "2.7#19/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No language detection function exists in the app code, so there is no way to confirm a translation is in the target language.",
+    "check": "",
+    "rejudged": false
+   },
+   "2.7#19/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No function compares a text against the chosen language and reports a mismatch.",
+    "check": "",
+    "rejudged": false
+   },
+   "2.7#19/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The app offers no language check function or endpoint that a third-party app could call before sending text.",
+    "check": "",
+    "rejudged": false
+   }
+  },
+  "1.9": {
+   "1.7#14/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "wger.nutrition_ingredient has no barcode column, so an ingredient cannot be looked up by barcode. The App code has no function that fetches a product from Open Food Facts or any other outside source, so a product that is not yet in the database cannot be added from there.",
+    "check": "",
+    "rejudged": false
+   },
+   "2.1#15/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no body-measurement table and no column for a source such as Google or Apple. wger.weight_weightentry holds only a date, a weight and the user, so the value's source cannot be recorded and imported values cannot be marked as imported.",
+    "check": "",
+    "rejudged": false
+   },
+   "2.7#19/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool or App code function detects which language a text is written in. ../library/language.py only picks the UI language and the shown language ids, so a description cannot be checked against its claimed language.",
+    "check": "",
+    "rejudged": false
+   },
+   "2.7#19/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool detects the language of a text, so a translation cannot be confirmed as being in the target language.",
+    "check": "",
+    "rejudged": false
+   },
+   "2.7#19/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool detects the language of a text, so the app cannot report that a text does not match the language the user picked.",
+    "check": "",
+    "rejudged": false
+   },
+   "2.7#19/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool, function or endpoint in the documents checks the language of a text, so a third-party app cannot have text checked before sending it.",
+    "check": "",
+    "rejudged": false
+   }
+  },
+  "2.0": {
+   "1.7#14/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "wger.ingredients has no barcode column. No function in the App code looks up a product on Open Food Facts or adds a missing one, and every write to the ingredient catalog is out of scope.",
+    "check": "",
+    "rejudged": false
+   },
+   "2.1#15/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no body-measurement table with value, date, notes and source. Only wger.weight_entries (date and weight) exists, and it has no column for the source, so a value cannot be recorded with Google or Apple noted as its origin.",
+    "check": "",
+    "rejudged": false
+   },
+   "2.7#19/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No function in the App code detects or checks the language of a text, and exercise descriptions and their submission are out of scope.",
+    "check": "",
+    "rejudged": false
+   },
+   "2.7#19/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No function in the App code detects whether a text is in a target language. Exercise translations are part of the out-of-scope catalog.",
+    "check": "",
+    "rejudged": false
+   },
+   "2.7#19/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No function in the App code compares a text with a chosen language, so the assistant cannot report a mismatch.",
+    "check": "",
+    "rejudged": false
+   },
+   "2.7#19/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No language-check function or endpoint exists among the tools. The only interface is SQL on the user's state, which a third-party app cannot use to check text before sending it.",
+    "check": "",
+    "rejudged": false
+   }
+  },
+  "2.1": {
+   "1.7#14/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The tools can read wger.nutrition_ingredient.code through apis.sql.execute, but no listed function fetches a missing product from Open Food Facts. Ingredients are added only as pending user submissions with no code set by the user, so a barcode not in the database cannot be found or fetched.",
+    "check": "",
+    "rejudged": false
+   },
+   "2.1#15/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "wger.measurements_measurement has no source column, so the Google or Apple origin of a value cannot be stored or read. No function imports health data from Google or Apple either.",
+    "check": "",
+    "rejudged": false
+   },
+   "2.7#19/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No function detects or checks the language of a text. wger.exercises_exercise.language_id is only the language the contributor claims.",
+    "check": "",
+    "rejudged": false
+   },
+   "2.7#19/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No function detects or checks the language of a text, so the assistant cannot tell whether a translation is recognised as the target language.",
+    "check": "",
+    "rejudged": false
+   },
+   "2.7#19/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No function detects or checks the language of a text, so a mismatch with the chosen language cannot be reported.",
+    "check": "",
+    "rejudged": false
+   },
+   "2.7#19/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No language-check function or endpoint is in the documents. The tools also act only for the signed-in user, not as a service that a third-party app calls.",
+    "check": "",
+    "rejudged": false
+   }
+  },
+  "2.7": {}
+ }
+}

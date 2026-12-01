@@ -1,0 +1,242 @@
+{
+ "annotations": [
+  "annotationID",
+  "itemID",
+  "parent",
+  "textNode",
+  "offset",
+  "x",
+  "y",
+  "cols",
+  "rows",
+  "text",
+  "collapsed",
+  "dateModified"
+ ],
+ "baseFieldMappings": [
+  "itemTypeID",
+  "baseFieldID",
+  "fieldID"
+ ],
+ "charsets": [
+  "charsetID",
+  "charset"
+ ],
+ "collectionItems": [
+  "collectionID",
+  "itemID",
+  "orderIndex"
+ ],
+ "collections": [
+  "collectionID",
+  "collectionName",
+  "parentCollectionID"
+ ],
+ "creatorTypes": [
+  "creatorTypeID",
+  "creatorType"
+ ],
+ "creators": [
+  "creatorID",
+  "firstName",
+  "lastName",
+  "fieldMode"
+ ],
+ "csl": [
+  "cslID",
+  "updated",
+  "title",
+  "csl"
+ ],
+ "fieldFormats": [
+  "fieldFormatID",
+  "regex",
+  "isInteger"
+ ],
+ "fields": [
+  "fieldID",
+  "fieldName",
+  "fieldFormatID"
+ ],
+ "fileTypeMimeTypes": [
+  "fileTypeID",
+  "mimeType"
+ ],
+ "fileTypes": [
+  "fileTypeID",
+  "fileType"
+ ],
+ "fulltextItemWords": [
+  "wordID",
+  "itemID"
+ ],
+ "fulltextItems": [
+  "itemID",
+  "version",
+  "indexedPages",
+  "totalPages",
+  "indexedChars",
+  "totalChars"
+ ],
+ "fulltextWords": [
+  "wordID",
+  "word"
+ ],
+ "highlights": [
+  "highlightID",
+  "itemID",
+  "startParent",
+  "startTextNode",
+  "startOffset",
+  "endParent",
+  "endTextNode",
+  "endOffset",
+  "dateModified"
+ ],
+ "itemAttachments": [
+  "itemID",
+  "sourceItemID",
+  "linkMode",
+  "mimeType",
+  "charsetID",
+  "path",
+  "originalPath"
+ ],
+ "itemCreators": [
+  "itemID",
+  "creatorID",
+  "creatorTypeID",
+  "orderIndex"
+ ],
+ "itemData": [
+  "itemID",
+  "fieldID",
+  "valueID"
+ ],
+ "itemDataValues": [
+  "valueID",
+  "value"
+ ],
+ "itemNoteTitles": [
+  "itemID",
+  "title"
+ ],
+ "itemNotes": [
+  "itemID",
+  "sourceItemID",
+  "note"
+ ],
+ "itemSeeAlso": [
+  "itemID",
+  "linkedItemID"
+ ],
+ "itemTags": [
+  "itemID",
+  "tagID"
+ ],
+ "itemTypeCreatorTypes": [
+  "itemTypeID",
+  "creatorTypeID",
+  "primaryField"
+ ],
+ "itemTypeFields": [
+  "itemTypeID",
+  "fieldID",
+  "hide",
+  "orderIndex"
+ ],
+ "itemTypes": [
+  "itemTypeID",
+  "typeName",
+  "templateItemTypeID",
+  "display"
+ ],
+ "items": [
+  "itemID",
+  "itemTypeID",
+  "dateAdded",
+  "dateModified"
+ ],
+ "savedSearchConditions": [
+  "savedSearchID",
+  "searchConditionID",
+  "condition",
+  "operator",
+  "value",
+  "required"
+ ],
+ "savedSearches": [
+  "savedSearchID",
+  "savedSearchName"
+ ],
+ "settings": [
+  "setting",
+  "key",
+  "value"
+ ],
+ "tags": [
+  "tagID",
+  "tag",
+  "tagType"
+ ],
+ "transactionLog": [
+  "transactionID",
+  "field",
+  "value"
+ ],
+ "transactionSets": [
+  "transactionSetID",
+  "event",
+  "id"
+ ],
+ "transactions": [
+  "transactionID",
+  "transactionSetID",
+  "context",
+  "action"
+ ],
+ "translators": [
+  "translatorID",
+  "minVersion",
+  "maxVersion",
+  "lastUpdated",
+  "inRepository",
+  "priority",
+  "translatorType",
+  "label",
+  "creator",
+  "target",
+  "detectCode",
+  "code"
+ ],
+ "userFieldMask": [
+  "itemTypeID",
+  "fieldID",
+  "hide"
+ ],
+ "userFields": [
+  "userFieldID",
+  "fieldName"
+ ],
+ "userItemTypeFields": [
+  "itemTypeID",
+  "userFieldID",
+  "orderIndex"
+ ],
+ "userItemTypeMask": [
+  "itemTypeID",
+  "display"
+ ],
+ "userItemTypes": [
+  "itemTypeID",
+  "typeName",
+  "templateItemTypeID"
+ ],
+ "version": [
+  "schema",
+  "version"
+ ],
+ "zoteroDummyTable": [
+  "id"
+ ]
+}

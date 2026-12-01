@@ -4,7 +4,9 @@
 
 ## state spec 의 구성
 
-state spec 은 Markdown 문서 하나다. state spec 은 state schema 와 상태 규칙으로 이뤄진다: state schema 는 표마다의 한 줄 설명과 column 의 뜻이고, 상태 규칙은 표마다의 접근 범위(Access)·트리거(Triggers)·상태 제약(State constraints)과 표 사이 상태 제약이다. minimal code library 와 skill 도 state spec 에 적는다 (`../../../REQUIREMENTS.md` §논문 서술 의 용어 줄). 앱의 state 를 담는 표마다 항목을 하나씩 쓰고, 표 항목들 뒤에 표 사이 상태 제약, minimal code library, skill, 범위 밖을 차례로 둔다. 표는 stored 표와 runtime 표를 다 든다. 둘 다 서버의 같은 DB 에 있고, 값이 바뀌었을 때 일어나는 일로 가른다 (`../../../REQUIREMENTS.md` §논문 서술 의 runtime state 줄). stored 표의 값은 바뀌면 DB 안에서 끝난다. runtime 표의 값은 앱의 돌고 있는 부분(사용자 기기의 앱, 또는 서버에서 계속 도는 코드)이 따르므로, 바뀌면 그 동작도 바뀌어야 한다. 예: `heart.rest` 의 휴식이 끝나는 시각이 바뀌면 기기에 걸린 휴식 끝 알림도 옮겨져야 한다. 그래서 runtime 표에 쓴 것은 그 동작을 맡은 쪽이 반영한 뒤에 COMMIT 된다. 따라 움직이는 동작이 없는 표는 앱이 돌 때만 쓰는 값(방금 체크한 세트)이라도 stored 로 쓰고, 서버 쪽 코드가 COMMIT 뒤에 처리하는 queue 표도 stored 로 쓴다. runtime 표 가운데 화면이 따르는 state(지금 열린 화면 등)를 담는 것은 UI 표다.
+자동 처리 규칙(Automation rules)은 데이터가 바뀔 때 앱이 자동으로 수행할 추가 변경을 정한다. 예를 들어 세트를 완료로 표시하면 완료 시각을 기록하고 해당 운동의 휴식을 시작한다. 상태 제약(State constraints)은 변경을 마친 상태가 만족해야 하는 조건을 정한다. 이 문서의 파일 형식에서 `**Triggers**`는 자동 처리 규칙을 담는 기존 표시이고, DB 구현 장치인 trigger와 구분한다. 논문은 조회 범위 규칙(Visibility rules)과 접근 권한 규칙(Access rules)을 나누어 설명하고, 파일의 `**Access**`는 둘을 함께 담는다.
+
+state spec 은 Markdown 문서 하나다. state spec 은 state schema 와 상태 규칙으로 이뤄진다: state schema 는 표마다의 한 줄 설명과 column 의 뜻이고, 상태 규칙은 표마다의 접근 범위(Access)·자동 처리 규칙(Automation rules)·상태 제약(State constraints)과 표 사이 상태 제약이다. minimal code library 와 skill 도 state spec 에 적는다 (`../../../REQUIREMENTS.md` §논문 서술 의 용어 줄). 앱의 state 를 담는 표마다 항목을 하나씩 쓰고, 표 항목들 뒤에 표 사이 상태 제약, minimal code library, skill, 범위 밖을 차례로 둔다. 표는 stored 표와 runtime 표를 다 든다. 둘 다 서버의 같은 DB 에 있고, 값이 바뀌었을 때 일어나는 일로 가른다 (`../../../REQUIREMENTS.md` §논문 서술 의 runtime state 줄). stored 표의 값은 바뀌면 DB 안에서 끝난다. runtime 표의 값은 앱의 돌고 있는 부분(사용자 기기의 앱, 또는 서버에서 계속 도는 코드)이 따르므로, 바뀌면 그 동작도 바뀌어야 한다. 예: `heart.rest` 의 휴식이 끝나는 시각이 바뀌면 기기에 걸린 휴식 끝 알림도 옮겨져야 한다. 그래서 runtime 표에 쓴 것은 그 동작을 맡은 쪽이 반영한 뒤에 COMMIT 된다. 따라 움직이는 동작이 없는 표는 앱이 돌 때만 쓰는 값(방금 체크한 세트)이라도 stored 로 쓰고, 서버 쪽 코드가 COMMIT 뒤에 처리하는 queue 표도 stored 로 쓴다. runtime 표 가운데 화면이 따르는 state(지금 열린 화면 등)를 담는 것은 UI 표다.
 
 | 부분 | 담는 것 | 파일에서 |
 |---|---|---|
@@ -13,8 +15,8 @@ state spec 은 Markdown 문서 하나다. state spec 은 state schema 와 상태
 | column | column 마다 뜻, 저장 모양, 누가 쓰는지 | column 표 |
 | 선언 | 여러 표에 똑같이 붙는 앱 동작 둘: 사용자가 더한 row 의 주인 column 을 앱이 채우는 것, 사용자가 지운 row 를 남기고 지운 시각만 적는 것 | `**Owner**`, `**Delete**` |
 | 접근 범위 | 사용자 쪽이 그 표에서 읽고 쓸 수 있는 것과 쓰기의 조건 | `**Access**` |
-| 트리거 | 쓰기가 오면 앱이 함께 하는 일 | `**Triggers**` |
-| 상태 제약 | 쓰기를 마친 state 가 지킬 조건 | `**State constraints**` |
+| 자동 처리 규칙 | 데이터가 바뀔 때 앱이 자동으로 수행할 추가 변경 | `**Triggers**` |
+| 상태 제약 | 변경을 마친 상태가 만족해야 하는 조건 | `**State constraints**` |
 | Keys | row 하나가 key 하나인 표(앱 설정 등)의 key | `**Keys**` |
 | 표 사이 상태 제약 | 여러 표를 읽는 상태 제약 | `## State constraints across tables` |
 | minimal code library | state spec 으로 나타낼 수 없어 코드가 맡는 일. 함수마다 SQL 함수인지, state 를 따르는 코드(서버 쪽·기기 쪽)인지 | `## App code` |
@@ -25,29 +27,29 @@ state spec 은 Markdown 문서 하나다. state spec 은 state schema 와 상태
 
 ## 쓰기가 지나는 차례
 
-사용자 쪽 statement 는 사용자의 agent 나 앱 화면이 보내는 statement 이고, 앱의 쓰기는 트리거의 동작과 minimal code library 의 함수가 하는 쓰기다. 쓰기의 조건은 사용자 쪽 쓰기가 지켜야 하는 조건이다(§접근 범위). ExoApp 은 사용자 쪽 statement 를 받을 때마다 아래 차례로 다룬다.
+사용자 쪽 statement 는 사용자의 agent 나 앱 화면이 보내는 statement 이고, 앱의 쓰기는 자동 처리 규칙의 동작과 minimal code library 의 함수가 하는 쓰기다. 쓰기의 조건은 사용자 쪽 쓰기가 지켜야 하는 조건이다(§접근 범위). ExoApp 은 사용자 쪽 statement 를 받을 때마다 아래 차례로 다룬다.
 
 | 차례 | 언제 | 무엇을 보나 | 결과 |
 |---|---|---|---|
-| 1. 접근 범위 | statement 가 들어오자마자, 트리거보다 먼저 | 그 사용자가 그 row·column 을 읽거나 쓸 수 있는지, 쓰기가 쓰기의 조건을 지키는지 | 그 사용자가 볼 수 없는 row 는 그 statement 에 없는 것과 같다(읽기에 나오지 않고 쓰기도 닿지 않는다). 볼 수 있는 row 에 접근 범위 밖의 쓰기를 하면 그 statement 를 거절한다. 선언이 있는 표에서는 여기서 선언의 동작도 한다: 더하는 row 의 주인 column 을 채우고(쓰기의 조건은 채운 값을 본다), 지울 수 있는 row 를 지우는 쓰기는 row 를 남기고 지운 시각을 적는 쓰기로 바꾼다(§선언) |
-| 2. 트리거 | 접근 범위를 지난 쓰기마다, 같은 statement 안에서 | 그 쓰기가 트리거의 조건에 맞는지 | 조건에 맞으면 앱이 그 동작을 한다 |
-| 3. 저장 때 트리거 | transaction 을 COMMIT 할 때, 상태 제약보다 먼저 | 그 transaction 이 바꾼 row 들이 어느 묶음에 드는지 | 바뀐 묶음마다 한 번 앱이 그 동작을 한다. 그 동작의 쓰기도 2번의 트리거를 거친다 |
-| 4. 상태 제약 | transaction 을 COMMIT 할 때, 저장 때 트리거 뒤에 | 끝난 state 가 상태 제약을 지키는지 | 상태 제약을 깬 row 가 새로 생겼으면 그 COMMIT 을 거절한다 |
+| 1. 접근 범위 | statement 가 들어오자마자, 자동 처리 규칙보다 먼저 | 그 사용자가 그 row·column 을 읽거나 쓸 수 있는지, 쓰기가 쓰기의 조건을 지키는지 | 그 사용자가 볼 수 없는 row 는 그 statement 에 없는 것과 같다(읽기에 나오지 않고 쓰기도 닿지 않는다). 볼 수 있는 row 에 접근 범위 밖의 쓰기를 하면 그 statement 를 거절한다. 선언이 있는 표에서는 여기서 선언의 동작도 한다: 더하는 row 의 주인 column 을 채우고(쓰기의 조건은 채운 값을 본다), 지울 수 있는 row 를 지우는 쓰기는 row 를 남기고 지운 시각을 적는 쓰기로 바꾼다(§선언) |
+| 2. 자동 처리 규칙 | 접근 범위를 지난 쓰기마다, 같은 statement 안에서 | 그 쓰기가 자동 처리 규칙의 조건에 맞는지 | 조건에 맞으면 앱이 그 동작을 한다 |
+| 3. 저장 때 자동 처리 규칙 | transaction 을 COMMIT 할 때, 상태 제약보다 먼저 | 그 transaction 이 바꾼 row 들이 어느 묶음에 드는지 | 바뀐 묶음마다 한 번 앱이 그 동작을 한다. 그 동작의 쓰기도 2번의 자동 처리 규칙을 거친다 |
+| 4. 상태 제약 | transaction 을 COMMIT 할 때, 저장 때 자동 처리 규칙 뒤에 | 끝난 state 가 상태 제약을 지키는지 | 상태 제약을 깬 row 가 새로 생겼으면 그 COMMIT 을 거절한다 |
 
 - 읽기는 1번에서 끝난다. ExoApp 은 그 사용자가 볼 수 있는 row 와 column 만 바로 돌려준다.
 - 볼 수 있지만 쓸 수 없는 row(남의 공개 글)에 오는 쓰기는 건너뛰지 않고 거절하며, 거절에 그 접근 범위 문장의 id 를 댄다. 이유: 건너뛰면 agent 는 바뀐 row 가 0 개라는 것만 받아 실패한 줄 모른다.
 - 앱의 쓰기는 접근 범위로 검사하지 않는다. 그래서 좋아요가 남의 글의 좋아요 수를 올리듯, 앱은 남의 row 에도 쓴다. 상태 제약은 앱의 쓰기까지 포함해, 누가 썼든 검사한다.
-- 접근 범위와 트리거가 statement 마다 도는 것은, 읽기가 결과를 바로 돌려주고 같은 transaction 의 다음 statement 가 앞 statement 의 트리거가 남긴 state 를 읽기 때문이다.
+- 접근 범위와 자동 처리 규칙이 statement 마다 도는 것은, 읽기가 결과를 바로 돌려주고 같은 transaction 의 다음 statement 가 앞 statement 의 자동 처리 규칙이 남긴 state 를 읽기 때문이다.
 - 상태 제약은 끝난 state 만 보므로, 쓰기 전 값과 비교해야 하는 조건(추가한 뒤 바뀌지 않는 column 등)과 누가 썼는지에 달린 조건은 상태 제약으로 검사할 수 없다. 이런 조건은 접근 범위의 쓰기의 조건으로 쓴다.
-- 저장 때 트리거가 상태 제약보다 먼저 도는 것은, 그것이 쓴 row 도 상태 제약의 검사를 받게 하려는 것이다. runtime 표의 변경이 있으면 기기가 그것을 반영하는 것은 상태 제약 다음이고, 그 뒤에 COMMIT 된다.
+- 저장 때 자동 처리 규칙이 상태 제약보다 먼저 도는 것은, 그것이 쓴 row 도 상태 제약의 검사를 받게 하려는 것이다. runtime 표의 변경이 있으면 기기가 그것을 반영하는 것은 상태 제약 다음이고, 그 뒤에 COMMIT 된다.
 
 예: set s1 은 barbell exercise 의 set 이고 weight 60, reps 8 이 들어 있다 (§완성된 항목 하나 의 `heart.sets`). 사용자의 agent 가 s1 을 체크하는 쓰기(completed 를 0 에서 1 로)를 보낸다.
 
 1. 접근 범위: s1 은 그 사용자의 workout 에 있는 set 이고(`sets.A1`) 사용자는 set 을 바꿀 수 있으므로(`sets.A2`), ExoApp 은 이 statement 를 받는다.
-2. 트리거: 이 쓰기가 `sets.T1` 의 조건에 맞으므로, 앱이 completed_at 을 찍고, s1 을 heart.ticked 의 row 로 하고, workout 이 멈춰 있었으면 이어 가고, s1 의 exercise 에 rest timer 가 있으면 휴식을 시작한다. completed_at 은 사용자 쪽이 쓸 수 없는 column 이지만, 이 쓰기는 앱의 쓰기라 접근 범위로 검사하지 않는다.
+2. 자동 처리 규칙: 이 쓰기가 `sets.T1` 의 조건에 맞으므로, 앱이 completed_at 을 찍고, s1 을 heart.ticked 의 row 로 하고, workout 이 멈춰 있었으면 이어 가고, s1 의 exercise 에 rest timer 가 있으면 휴식을 시작한다. completed_at 은 사용자 쪽이 쓸 수 없는 column 이지만, 이 쓰기는 앱의 쓰기라 접근 범위로 검사하지 않는다.
 3. 상태 제약: COMMIT 할 때 ExoApp 은 끝난 state 로 `sets.S1` 과 `across.S1` 을 검사한다. weight 와 reps 가 있으므로 둘 다 지켜지고, ExoApp 은 COMMIT 을 받는다.
 
-같은 agent 가 그 뒤에 s1 의 weight 를 비우는 쓰기를 보내면, ExoApp 은 접근 범위에서 이 statement 를 받고, 이 쓰기는 `sets.T1` 의 조건에 맞지 않아 트리거는 돌지 않는다. COMMIT 할 때 체크한 barbell set 에 weight 가 없으므로 `across.S1` 을 깨고, ExoApp 은 그 COMMIT 을 거절한다.
+같은 agent 가 그 뒤에 s1 의 weight 를 비우는 쓰기를 보내면, ExoApp 은 접근 범위에서 이 statement 를 받고, 이 쓰기는 `sets.T1` 의 조건에 맞지 않아 자동 처리 규칙은 돌지 않는다. COMMIT 할 때 체크한 barbell set 에 weight 가 없으므로 `across.S1` 을 깨고, ExoApp 은 그 COMMIT 을 거절한다.
 
 ## 어디에 쓰나
 
@@ -55,17 +57,17 @@ state spec 은 Markdown 문서 하나다. state spec 은 state schema 와 상태
 |---|---|
 | 날짜와 시각이 어느 시간대 기준인지 | 시간대 (§시간대) |
 | 표가 담는 것, column 마다의 뜻·저장 모양·누가 쓰는지 | 표와 column |
-| 사용자가 row 를 더할 때 앱이 주인 column 을 그 사용자로 채우는 것 | 선언 `**Owner**` (§선언). 트리거 문장으로 따로 쓰지 않는다 |
-| 사용자가 row 를 지울 때 앱이 row 를 남기고 지운 시각만 적는 것 | 선언 `**Delete**` (§선언). 트리거 문장으로 따로 쓰지 않는다 |
-| 여러 row 가 다 갖춰진 뒤에 한 번 해야 하는 앱 동작(거래 기록과 그 거래 row 들이 다 들어온 뒤의 후처리) | 저장 때 트리거 (§트리거) |
+| 사용자가 row 를 더할 때 앱이 주인 column 을 그 사용자로 채우는 것 | 선언 `**Owner**` (§선언). 자동 처리 규칙 문장으로 따로 쓰지 않는다 |
+| 사용자가 row 를 지울 때 앱이 row 를 남기고 지운 시각만 적는 것 | 선언 `**Delete**` (§선언). 자동 처리 규칙 문장으로 따로 쓰지 않는다 |
+| 여러 row 가 다 갖춰진 뒤에 한 번 해야 하는 앱 동작(거래 기록과 그 거래 row 들이 다 들어온 뒤의 후처리) | 저장 때 자동 처리 규칙 (§자동 처리 규칙) |
 | 화면이 기억하는 state(지금 열린 탭, 지금 보이는 화면) | UI 표 |
 | 그 사용자가 볼 수 있는 row | 접근 범위의 읽기 |
 | 앱만 쓰고 아무 사용자에게도 보이지 않는 column(비밀번호 hash·토큰) | column 표의 type 끝의 `hidden` (§파일 모양) |
 | row 를 보는 사용자 가운데 일부에게만 보여야 하는 column(이메일은 본인만, 생일은 친구만) | 그 column 을 따로 둔 표와, 그 표의 접근 범위의 읽기 (§표와 column) |
 | 사용자 쪽이 할 수 있는 쓰기와 그 쓰기를 할 수 있는 row, 바꿀 수 있는 column | 접근 범위의 쓰기 |
 | 사용자 쪽의 쓰기에만 거는 조건(누가 썼는지에 달린 조건): 쓰기 전 값과 비교해야 하는 조건, 앱이 state 로 지키지 않는 조건 | 접근 범위의 쓰기의 조건 |
-| 트리거 때문에 막아야 하는 사용자 쪽 쓰기 | 접근 범위: 그 트리거를 일으키는 statement 의 조건 |
-| 쓰기가 오면 앱이 함께 하는 일 | 트리거 |
+| 자동 처리 규칙 때문에 막아야 하는 사용자 쪽 쓰기 | 접근 범위: 그 자동 처리 규칙을 일으키는 statement 의 조건 |
+| 데이터가 바뀔 때 앱이 자동으로 수행할 추가 변경 | 자동 처리 규칙 |
 | 쓰기를 마친 state 가 지킬 조건(한 값의 범위, 데이터 사이의 조건) 가운데 그 표만 읽는 것 | 상태 제약 |
 | 쓰기를 마친 state 가 지킬 조건 가운데 다른 표도 읽는 것 | 표 사이 상태 제약 |
 | row 하나가 key 하나인 표의 key 와 그 값의 모양 | Keys |
@@ -87,17 +89,17 @@ app builder 는 이 값으로 DB 의 시간대(사용자마다의 시간대면 t
 
 ## 선언
 
-여러 표에 똑같이 붙는 앱 동작 둘은 트리거 문장 대신 표 항목에 선언 한 줄로 적는다 (`../../../REQUIREMENTS.md` §논문 서술 의 state spec 표 항목 줄). 파일에서는 column 표 다음, `**Access**` 앞에 둔다. ExoApp 컴파일러는 선언이 있는 모든 표에 같은 SQL 을 만들고, 선언한 동작은 트리거 문장으로 따로 쓰지 않는다. 이유: 같은 동작을 표마다 트리거 문장으로 쓰면 몇몇 표에서 빠지거나 다르게 쓰인다.
+여러 표에 똑같이 붙는 앱 동작 둘은 자동 처리 규칙 문장 대신 표 항목에 선언 한 줄로 적는다 (`../../../REQUIREMENTS.md` §논문 서술 의 state spec 표 항목 줄). 파일에서는 column 표 다음, `**Access**` 앞에 둔다. ExoApp 컴파일러는 선언이 있는 모든 표에 같은 SQL 을 만들고, 선언한 동작은 자동 처리 규칙 문장으로 따로 쓰지 않는다. 이유: 같은 동작을 표마다 자동 처리 규칙 문장으로 쓰면 몇몇 표에서 빠지거나 다르게 쓰인다.
 
-- **Owner** — ``**Owner** `<column>` ``: 사용자 쪽이 row 를 더할 때 앱이 그 column 을 더한 사용자(`me()`)로 채운다. 그 column 의 set by 는 `app` 이다. 그래서 사용자 쪽 INSERT 는 그 column 을 주지 않고, 접근 범위의 쓰기의 조건은 채운 값을 본다. 앱의 쓰기(트리거, minimal code library)가 더하는 row 에는 하지 않는다: 앱이 스스로 채운다. 예: Firefly III 의 `user_id` 는 그 row 를 더한 사용자다. 앱이 채우는 값이 사용자가 아니면(Firefly III 의 `user_group_id` 는 그 사용자의 지금 관리 단위) 트리거 문장으로 쓴다.
-- **Delete** — ``**Delete** `<column>` ``: 사용자 쪽이 접근 범위가 지우게 하는 row 를 지우면, 앱은 row 를 남기고 그 column 에 그 transaction 의 시각을 그 column 의 저장 모양으로 적는다. 그 column 의 set by 는 `app` 이고 type 은 `time` 이다. 사용자가 지운 row 를 되살리는 쓰기(그 column 을 비우는 것)가 있으면 set by 는 `user, app` 이고, 누가 어느 row 를 되살리는지는 접근 범위의 쓰기 문장이 정한다(예: Immich v1.105.1 의 휴지통에서 사진 되살리기; agent 기본값 2026-11-27, 사용자 확인 전). 지운 row 도 DELETE 의 결과에 센다(바뀐 row 0 개로 지나가지 않는다). 이미 시각이 적힌 row 는 그 시각을 그대로 둔다. 지운 row 가 그 사용자에게 계속 보이는지는 그 표의 `A1` 이 말한다(예: "…that are not deleted"). 지운 row 에 대해 앱이 함께 하는 일(딸린 row 도 지움 등)은 트리거로 쓰고, 그 트리거는 이 column 이 비어 있다가 시각이 적히는 쓰기에서 돈다.
+- **Owner** — ``**Owner** `<column>` ``: 사용자 쪽이 row 를 더할 때 앱이 그 column 을 더한 사용자(`me()`)로 채운다. 그 column 의 set by 는 `app` 이다. 그래서 사용자 쪽 INSERT 는 그 column 을 주지 않고, 접근 범위의 쓰기의 조건은 채운 값을 본다. 앱의 쓰기(자동 처리 규칙, minimal code library)가 더하는 row 에는 하지 않는다: 앱이 스스로 채운다. 예: Firefly III 의 `user_id` 는 그 row 를 더한 사용자다. 앱이 채우는 값이 사용자가 아니면(Firefly III 의 `user_group_id` 는 그 사용자의 지금 관리 단위) 자동 처리 규칙 문장으로 쓴다.
+- **Delete** — ``**Delete** `<column>` ``: 사용자 쪽이 접근 범위가 지우게 하는 row 를 지우면, 앱은 row 를 남기고 그 column 에 그 transaction 의 시각을 그 column 의 저장 모양으로 적는다. 그 column 의 set by 는 `app` 이고 type 은 `time` 이다. 사용자가 지운 row 를 되살리는 쓰기(그 column 을 비우는 것)가 있으면 set by 는 `user, app` 이고, 누가 어느 row 를 되살리는지는 접근 범위의 쓰기 문장이 정한다(예: Immich v1.105.1 의 휴지통에서 사진 되살리기; agent 기본값 2026-11-27, 사용자 확인 전). 지운 row 도 DELETE 의 결과에 센다(바뀐 row 0 개로 지나가지 않는다). 이미 시각이 적힌 row 는 그 시각을 그대로 둔다. 지운 row 가 그 사용자에게 계속 보이는지는 그 표의 `A1` 이 말한다(예: "…that are not deleted"). 지운 row 에 대해 앱이 함께 하는 일(딸린 row 도 지움 등)은 자동 처리 규칙으로 쓰고, 그 자동 처리 규칙은 이 column 이 비어 있다가 시각이 적히는 쓰기에서 돈다.
 
-선언은 SQL 로 옮기지 않는다: 2단계는 선언마다 그 동작을 보이는 예시(Owner 면 그 column 을 주지 않은 INSERT 뒤에 그 column 에 사용자가 있는 row, Delete 면 지운 뒤에도 남아 그 column 에 시계의 시각이 있는 row)를 트리거의 예시처럼 돌려 시험한다.
+선언은 SQL 로 옮기지 않는다: 2단계는 선언마다 그 동작을 보이는 예시(Owner 면 그 column 을 주지 않은 INSERT 뒤에 그 column 에 사용자가 있는 row, Delete 면 지운 뒤에도 남아 그 column 에 시계의 시각이 있는 row)를 자동 처리 규칙의 예시처럼 돌려 시험한다.
 
 ## 표와 column
 
 - **표**: 이름, stored 인지 runtime 인지, 그리고 한 줄 설명. 한 줄 설명은 그 표의 row 하나가 담는 정보를 나열하고, 모든 표가 같은 방식을 따른다.
-  - **UI 표**: 화면이 기억하는 state(지금 열린 탭, 지금 보이는 화면)를 담는 runtime 표. 앱 화면은 이 표를 따라 그려지고, 사용자가 화면을 조작하면 앱 화면이 이 표에 쓴다. 다른 표처럼 column, 접근 범위, 트리거, 상태 제약을 쓴다. 예: 운동 기록 앱의 `heart.screen` 은 지금 열린 탭과, 진행 중인 workout 을 보이고 있는지를 담는다.
+  - **UI 표**: 화면이 기억하는 state(지금 열린 탭, 지금 보이는 화면)를 담는 runtime 표. 앱 화면은 이 표를 따라 그려지고, 사용자가 화면을 조작하면 앱 화면이 이 표에 쓴다. 다른 표처럼 column, 접근 범위, 자동 처리 규칙, 상태 제약을 쓴다. 예: 운동 기록 앱의 `heart.screen` 은 지금 열린 탭과, 진행 중인 workout 을 보이고 있는지를 담는다.
 - **column**: column 마다
   - 뜻
   - 저장 모양: type, 값 목록, 인코딩, 단위, 쓸 수 있는 이름
@@ -122,16 +124,16 @@ app builder 는 이 값으로 DB 의 시간대(사용자마다의 시간대면 t
   - 쓰기 전 값과 비교해야 참인지 아는 조건. 예: 추가한 뒤에는 바뀌지 않는 column, 정해진 값으로만 바꿀 수 있는 column, 더하고 지울 수만 있고 고칠 수는 없는 row.
   - 앱이 state 로 지키지 않는 조건. 예: 목록을 지워도 앱이 마지막으로 본 목록 설정을 고치지 않는다면, 그 설정은 "쓰기는 이 설정을 있는 목록으로만 정한다"로 쓴다.
     - 이유: 상태 제약으로 쓰면 앱이 받아 주는 쓰기(그 목록 지우기)를 ExoApp 이 거절하게 되어, 상태 제약이 앱이 지키는 것보다 많이 말한다.
-  - 트리거 때문에 막아야 하는 쓰기. 앱의 쓰기는 접근 범위로 다시 검사하지 않으므로, 그 트리거를 일으키는 statement 의 조건으로 막는다. 예: 하위 항목이 부모를 따라 부모의 목록으로 옮겨지는 앱이라면, 사용자가 바꿀 수 없는 목록의 항목은 부모로 정할 수 없다고 쓴다. 트리거가 남의 row 에 쓰는 것(댓글이 글쓴이에게 알림을 남김)이 앱의 동작이면 막지 않는다. 막아야 할 때만 이렇게 쓴다.
+  - 자동 처리 규칙 때문에 막아야 하는 쓰기. 앱의 쓰기는 접근 범위로 다시 검사하지 않으므로, 그 자동 처리 규칙을 일으키는 statement 의 조건으로 막는다. 예: 하위 항목이 부모를 따라 부모의 목록으로 옮겨지는 앱이라면, 사용자가 바꿀 수 없는 목록의 항목은 부모로 정할 수 없다고 쓴다. 자동 처리 규칙이 남의 row 에 쓰는 것(댓글이 글쓴이에게 알림을 남김)이 앱의 동작이면 막지 않는다. 막아야 할 때만 이렇게 쓴다.
 
-## 트리거
+## 자동 처리 규칙
 
-조건 → 동작 쌍을 쓴다. 파일에서는 `**Triggers**` 아래에 둔다. 조건은 이 표에 오는 쓰기이고, 동작은 앱이 그 쓰기와 함께 하는 일이다. 트리거는 도는 때가 둘이다 (`../../../REQUIREMENTS.md` §논문 서술 의 트리거가 도는 때 줄).
+자동 처리 규칙마다 어떤 변경에 반응해 앱이 추가로 무엇을 하는지 쓴다. 파일에서는 `**Triggers**` 아래에 둔다. 조건은 이 표에 오는 쓰기이고, 동작은 앱이 자동으로 수행할 추가 상태 변경이다. 자동 처리 규칙은 도는 때가 둘이다 (`../../../REQUIREMENTS.md` §논문 서술 의 트리거가 도는 때 줄).
 
-- **statement 안에서 도는 트리거**: `When <쓰기의 조건>, <앱이 함께 하는 일>.` 그 쓰기와 같은 statement 안에서 돈다.
-- **저장 때 트리거**: `At COMMIT, once for each <묶음> whose rows in <앱 접두어>.<표> (or …) changed, <앱이 하는 일>.` transaction 을 COMMIT 할 때, 그 transaction 이 바꾼 묶음마다 한 번, 상태 제약 검사보다 먼저 돈다. 무엇을 한 묶음으로 보는지(같은 거래 기록에 딸린 row 들)와 어느 표의 row 가 바뀌면 그 묶음이 바뀐 것인지를 문장이 적고, 그 표의 이름을 모두 쓴다. 여러 row 가 다 갖춰진 뒤에 한 번 해야 하는 앱 동작을 이것으로 쓴다. 예: Firefly III 의 "At COMMIT, once for each journal whose rows in fireflyiii.transaction_journals or fireflyiii.transactions changed, the app computes the journal's duplicate-check hash from its two transactions." 이유: statement 마다 도는 트리거로 쓰면 "두 row 가 처음 다 갖춰졌을 때, 한 statement 에 함께 와도 한 번만" 같은 우회 문장이 든다. 저장 때 트리거가 쓴 row 도 statement 안의 트리거와 상태 제약을 거친다. 같은 transaction 에서 한 묶음은 한 번만 돌고, 그것이 다시 바꾼 묶음이 또 돌지는 않는다.
+- **statement 안에서 도는 자동 처리 규칙**: `When <쓰기의 조건>, <앱이 함께 하는 일>.` 그 쓰기와 같은 statement 안에서 돈다.
+- **저장 때 자동 처리 규칙**: `At COMMIT, once for each <묶음> whose rows in <앱 접두어>.<표> (or …) changed, <앱이 하는 일>.` transaction 을 COMMIT 할 때, 그 transaction 이 바꾼 묶음마다 한 번, 상태 제약 검사보다 먼저 돈다. 무엇을 한 묶음으로 보는지(같은 거래 기록에 딸린 row 들)와 어느 표의 row 가 바뀌면 그 묶음이 바뀐 것인지를 문장이 적고, 그 표의 이름을 모두 쓴다. 여러 row 가 다 갖춰진 뒤에 한 번 해야 하는 앱 동작을 이것으로 쓴다. 예: Firefly III 의 "At COMMIT, once for each journal whose rows in fireflyiii.transaction_journals or fireflyiii.transactions changed, the app computes the journal's duplicate-check hash from its two transactions." 이유: statement 마다 도는 자동 처리 규칙으로 쓰면 "두 row 가 처음 다 갖춰졌을 때, 한 statement 에 함께 와도 한 번만" 같은 우회 문장이 든다. 저장 때 자동 처리 규칙이 쓴 row 도 statement 안의 자동 처리 규칙과 상태 제약을 거친다. 같은 transaction 에서 한 묶음은 한 번만 돌고, 그것이 다시 바꾼 묶음이 또 돌지는 않는다.
 - 동작이 될 수 있는 것: 새 row 의 기본값, 함께 바뀌는 row(다른 표의 것 포함), 앱이 채우는 값, runtime state 의 변화, 또는 아무것도 하지 않고 넘기기(이미 있는 것을 또 더하는 쓰기).
-- 받는 쓰기와 거절은 트리거에 쓰지 않는다. 받는 쓰기는 접근 범위에, 거절은 접근 범위나 상태 제약에 쓴다.
+- 받는 쓰기와 거절은 자동 처리 규칙에 쓰지 않는다. 받는 쓰기는 접근 범위에, 거절은 접근 범위나 상태 제약에 쓴다.
 - 시각이나 기기의 사건에 맞춰 앱이 하는 일(쓰기가 오지 않아도 일어나는 일)과 되돌릴 수 없는 앱 밖의 일은 minimal code library 의 함수 설명에 쓴다.
 
 ## 상태 제약
@@ -142,7 +144,7 @@ app builder 는 이 값으로 DB 의 시간대(사용자마다의 시간대면 t
 - ExoApp 이 거절하는 것은 그 transaction 전에는 없던, 상태 제약을 깬 row 가 생길 때뿐이다. 이미 상태 제약을 깨고 있던 row 가 DB 에 있어도(옮긴 앱의 DB 처럼), 그 row 에 손대지 않는 쓰기는 받는다.
 - 상태 제약은 앱이 받아 주는 사용자 쪽 쓰기를 거절하지 않게 쓴다.
 - 쓰기 전 값과 비교해야 알 수 있는 조건과 누가 썼는지에 달린 조건은 상태 제약으로 검사할 수 없으므로, 접근 범위의 쓰기의 조건에 쓴다.
-- 앱이 그 조건을 스스로 지키면 그 일을 하는 트리거도 쓴다. 예: 마감을 지우면 마감 기준 알림도 지우는 앱이라면, 그 트리거가 "마감 기준 알림은 마감이 있는 항목에만 있다"는 상태 제약을 지킨다.
+- 앱이 그 조건을 스스로 지키면 그 일을 하는 자동 처리 규칙도 쓴다. 예: 마감을 지우면 마감 기준 알림도 지우는 앱이라면, 그 자동 처리 규칙이 "마감 기준 알림은 마감이 있는 항목에만 있다"는 상태 제약을 지킨다.
 - 옮기기에서 앱의 DB 정의가 이미 statement 에서 거절하는 조건(column 의 길이·type, unique key, NOT NULL)은 상태 제약으로 쓰지 않고 그 column 의 글에 적는다. 예: "설명은 80자까지", "사용자마다 날짜 하나에 기록 하나(DB 가 두 번째를 거절한다)". 이유: 그런 쓰기는 statement 에서 DB 의 오류로 거절되어 COMMIT 때 검사에 닿지 않으므로, 상태 제약으로 써도 그 SQL 을 시험할 쓰기가 없다. 옮긴 앱은 앱의 column type 과 key 를 그대로 두고, column 의 글은 state documentation 에 남아 agent 가 그 제한을 안다.
 - 다른 표를 읽는 상태 제약은 표 사이 상태 제약에 쓴다.
 
@@ -164,7 +166,7 @@ row 하나가 key 하나인 표(앱 설정 등)에만 둔다. key 마다 값의 
 state spec 으로 나타낼 수 없어 코드가 맡는 일을 함수마다 쓴다. 파일에서는 `## App code` 아래에 둔다. agent 와 GUI 는 이 함수들을 따로 부르지 않고 state 만 읽고 쓴다 (`../../../REQUIREMENTS.md` §논문 서술 의 minimal code library 줄).
 
 - 함수마다 갈래, 인자, 하는 일, 무엇이 부르는지를 쓴다: SQL 함수면 그것을 부르는 규칙과 statement, state 를 따르는 코드면 따르는 표와 그 변화(행이 생김·바뀜·지워짐), 그리고 결과를 다시 쓰는 column. state 를 따르는 코드는 따르는 표를 글에서 가장 먼저 `follows <앱 접두어>.<표>` 로 이름 댄다: 서버 쪽은 저장된 queue 표, 기기 쪽은 runtime 표다(형식 검사가 본다). UI 표가 아닌 runtime 표는 모두 그것을 따르는 기기 쪽 함수가 있어야 한다(형식 검사가 본다): 따르는 코드가 없는 표는 runtime 이 아니라 stored 다(§state spec 의 구성).
-- **SQL 함수**: state spec 으로 나타낼 수 없는 계산 가운데 부작용이 없는 것(은행이 공개하지 않는 사기 거래 탐지 점수, 사진 속 얼굴 인식). DB 안에서 돌고, 트리거·상태 제약·agent 의 statement 가 부른다. 글에 그 모양 `<이름>(<인자>, …)` 을 보인다.
+- **SQL 함수**: state spec 으로 나타낼 수 없는 계산 가운데 부작용이 없는 것(은행이 공개하지 않는 사기 거래 탐지 점수, 사진 속 얼굴 인식). DB 안에서 돌고, 자동 처리 규칙·상태 제약·agent 의 statement 가 부른다. 글에 그 모양 `<이름>(<인자>, …)` 을 보인다.
 - **state 를 따르는 코드, 서버 쪽**: 앱 밖으로 나가는 되돌릴 수 없는 일(결제, 메시지 보내기, 파일 내보내기). agent 는 그 일을 queue 표(예: `heart.outbox`)에 행으로 쓰고, 서버 쪽 코드가 그 행이 COMMIT 된 뒤에 따라 실행하며, 결과(보냄, 실패와 그 이유)를 같은 행에 다시 쓴다. 그래서 그 일은 그것을 일으킨 쓰기가 확정될 때만 일어나고, 규칙이 그 행을 검사할 수 있다.
 - **state 를 따르는 코드, 기기 쪽**: 음악 재생·알람·카메라처럼 기기의 OS 기능을 쓰는 일. 서버의 runtime row 가 바뀌면 그 row 를 따르는 기기의 앱이 부르고, 그 결과(곡이 끝남 등)를 같은 row 에 다시 쓴다.
 - 시각에 따라 달라지는 state 는 저장된 시각과 지금 시각으로 나타내고(예: 휴식은 끝 시각 전까지 돌고 있다), 시각에 맞춰 도는 예약 작업은 두지 않는다. 정해진 시각에 할 앱 밖의 일은 queue 행의 시각 column 으로 쓴다. 상태 규칙을 검사할 때 지금 시각은 그 transaction 이 시작한 시각이다 (@user 2026-11-24): 한 transaction 의 statement 와 검사가 모두 같은 시각을 본다.
@@ -180,17 +182,17 @@ state spec 으로 나타낼 수 없어 코드가 맡는 일을 함수마다 쓴�
 
 앱이 하지 않는 일과 그 이유를 쓴다. 파일에서는 `## Out of scope` 아래에 둔다. 새 앱이면 받지 않기로 한 요청이 여기 든다.
 
-## 접근 범위·트리거·상태 제약에 붙이는 것
+## 접근 범위·자동 처리 규칙·상태 제약에 붙이는 것
 
-- **id**: 접근 범위는 `<표>.A<번호>`, 트리거는 `<표>.T<번호>`, 상태 제약은 `<표>.S<번호>`, 표 사이 상태 제약은 `across.S<번호>`. ExoApp 컴파일러가 만든 검사·trigger 의 이름, 시험, 거절 메시지, 확인 기록이 이 id 를 쓴다.
-- **SQL 예시**: 접근 범위의 읽기 문장마다 보일 row 와 안 보일 row 를 함께 담은 읽기를, 쓰기에 대한 접근 범위 문장마다 그리고 상태 제약마다 거절될 쓰기와 받을 쓰기를 하나 이상씩, 트리거마다 그 쓰기와 뒤에 남는 state 를 하나 이상, 실제 값으로 둔다. 예시마다 그것을 보내는 사용자를 정하고, 처음 row 에는 다른 사용자의 row 도 넣는다. 남의 row 가 보이는 표면, 볼 수 있지만 쓸 수 없는 row 에 오는 쓰기를 거절 예시로 넣는다.
+- **id**: 접근 범위는 `<표>.A<번호>`, 자동 처리 규칙은 `<표>.T<번호>`, 상태 제약은 `<표>.S<번호>`, 표 사이 상태 제약은 `across.S<번호>`. ExoApp 컴파일러가 만든 검사·trigger 의 이름, 시험, 거절 메시지, 확인 기록이 이 id 를 쓴다.
+- **SQL 예시**: 접근 범위의 읽기 문장마다 보일 row 와 안 보일 row 를 함께 담은 읽기를, 쓰기에 대한 접근 범위 문장마다 그리고 상태 제약마다 거절될 쓰기와 받을 쓰기를 하나 이상씩, 자동 처리 규칙마다 그 쓰기와 뒤에 남는 state 를 하나 이상, 실제 값으로 둔다. 예시마다 그것을 보내는 사용자를 정하고, 처음 row 에는 다른 사용자의 row 도 넣는다. 남의 row 가 보이는 표면, 볼 수 있지만 쓸 수 없는 row 에 오는 쓰기를 거절 예시로 넣는다.
   - state spec 을 쓰는 쪽은 SQL 예시를 쓰지 않는다. ExoApp 컴파일러가 SQL 을 보지 않고 문장에서 써서 이 파일 옆의 examples 파일(§파일 모양)에 두고, 서버와 같은 DB 와 접근 장치에서, 모든 상태 규칙을 켜고 예시의 사용자의 연결로 돌린다.
   - 실패한 예시마다 SQL 도 예시도 쓰지 않은 호출이 고칠 곳을 찾는다: SQL 이면 다시 옮기고, 예시면 다시 쓴다. 문장이 모호하면 답을 정해 주는 글(옮기기면 앱의 코드, 새 앱이면 acceptance criteria)이 정해 주는 대로 LLM 이 문장을 고치고, 정해 주지 않으면 개발자에게 묻는다.
   - ExoApp 컴파일러는 예시를 모두 통과한 SQL 만 확정한다.
 - **근거**: 옮기기에서는 문장마다 그것을 받치는 앱 코드의 자리(파일·함수)를 단다.
 - **확인 못 함**: 근거나 요청으로 확인하지 못한 문장에는 `[unverified: 모르는 것]` 을 단다. ExoApp 컴파일러는 표시가 남은 문서로 앱을 만들지 않으므로, 쓰는 쪽이 더 읽어 풀거나 그 일을 범위 밖으로 옮긴다.
 
-agent 가 읽는 설명(state documentation)은 ExoApp 컴파일러가 이 문서에서 만들고, 표·column·트리거·상태 제약의 문장과 id, 접근 범위 가운데 쓰기의 문장, 시간대, 그리고 선언을 말로 푼 것(더한 row 의 그 column 은 앱이 채우니 주지 않는다, 지워도 row 가 남고 그 column 에 시각이 적힌다)을 담는다. 누가 어느 row 를 보는지(접근 범위의 읽기)와 감추는 column 은 담지 않는다: agent 의 표에는 그 사용자가 볼 수 있는 row 와 감추지 않는 column 만 있다. 남의 row 도 보이는 표면 row 의 주인 column 을 적어, agent 가 `me()` 와 견주어 자기 row 를 가린다. 무엇을 남기고 빼는지는 `../../../REQUIREMENTS.md` §논문 서술 의 state documentation 줄이 갖는다. 상태 제약은 그 검사가 읽는 표마다 옮겨 적는다 (§표 사이 상태 제약). SQL 예시, 근거, 확인 못 함 표시는 넣지 않는다 (예시를 빼는 이유도 그 줄이 갖는다).
+agent 가 읽는 설명(state documentation)은 ExoApp 컴파일러가 이 문서에서 만들고, 표·column·자동 처리 규칙·상태 제약의 문장과 id, 접근 범위 가운데 쓰기의 문장, 시간대, 그리고 선언을 말로 푼 것(더한 row 의 그 column 은 앱이 채우니 주지 않는다, 지워도 row 가 남고 그 column 에 시각이 적힌다)을 담는다. 누가 어느 row 를 보는지(접근 범위의 읽기)와 감추는 column 은 담지 않는다: agent 의 표에는 그 사용자가 볼 수 있는 row 와 감추지 않는 column 만 있다. 남의 row 도 보이는 표면 row 의 주인 column 을 적어, agent 가 `me()` 와 견주어 자기 row 를 가린다. 무엇을 남기고 빼는지는 `../../../REQUIREMENTS.md` §논문 서술 의 state documentation 줄이 갖는다. 상태 제약은 그 검사가 읽는 표마다 옮겨 적는다 (§표 사이 상태 제약). SQL 예시, 근거, 확인 못 함 표시는 넣지 않는다 (예시를 빼는 이유도 그 줄이 갖는다).
 
 ## 쓰지 않는 것
 
@@ -248,7 +250,7 @@ state spec 은 Markdown 파일 하나다. ExoApp 컴파일러가 이 모양으�
 
 - **Time zone**: 제목 다음 줄에 꼭 쓴다(§시간대). IANA 이름은 `America/Los_Angeles`·`Asia/Seoul`·`UTC` 처럼 쓴다.
 - **Owner**·**Delete**: column 표 다음, `**Access**` 앞에 한 줄씩, 그 column 이름을 backtick 에 쓴다. 그 column 의 set by 는 `app` 이고(Delete 의 column 은 되살리는 쓰기가 있으면 `user, app`), Delete 의 column 은 `time` 이다(§선언).
-- **At COMMIT**: 저장 때 트리거는 `At COMMIT, once for each ` 로 시작하고 ` changed, ` 뒤에 앱이 하는 일을 쓰며, 바뀌면 묶음이 바뀌는 표의 이름을 `<앱 접두어>.<표>` 로 쓴다(§트리거).
+- **At COMMIT**: 저장 때 자동 처리 규칙은 `At COMMIT, once for each ` 로 시작하고 ` changed, ` 뒤에 앱이 하는 일을 쓰며, 바뀌면 묶음이 바뀌는 표의 이름을 `<앱 접두어>.<표>` 로 쓴다(§자동 처리 규칙).
 - **앱 접두어**: 표 이름 앞에 붙여 그 앱의 표를 묶는 짧은 이름이다(예: `heart.sets` 의 `heart`).
 - **여러 schema 의 표**: 옮기는 앱의 DB 가 표를 여러 schema 에 두면, 앱이 기본으로 쓰는 schema 의 표는 그 이름 그대로 쓰고, 다른 schema 의 표는 `<schema>__<표>` 로 이름 짓는다(밑줄 둘). 예: 기본 schema 가 `public` 인 앱의 `stats.daily` 는 `<앱 접두어>.stats__daily` 다. 어느 schema 가 기본이고 어느 것이 더 있는지는 1단계의 DB 검사가 알린다. 이유: 표 이름에는 점을 쓸 수 없고, 여러 schema 에 같은 이름의 표가 있을 수 있다.
 - **type** 의 첫 낱말은 `text`·`integer`·`real`·`bool`(0 또는 1)·`time`·`json`·`blob` 가운데 하나다. `time` 은 괄호에 저장 모양과 유형을 쓴다. 예: `time (epoch ms; day or moment)` 는 날짜만이거나 날짜와 시각, `time (epoch ms; moment)` 는 늘 시각까지.
@@ -361,9 +363,9 @@ ExoApp 컴파일러가 쓴 SQL 예시(시험을 통과한 것). 처음 row: alic
 
 ## 한국어로 쓰는 state spec
 
-app.json 이 `"language": "ko"` 인 앱(개발자 대상 실험처럼 개발자가 한국어를 읽는 앱)은 state spec 의 글을 모두 자연스러운 한국어로 쓴다: 표마다의 한 줄 설명, column 의 뜻, 접근 범위·트리거·상태 제약의 문장, minimal code library 함수의 글, 범위 밖의 항목. 다른 앱은 위의 예시처럼 영어로 쓰고, 그런 앱의 1단계가 받는 안내문에는 이 절이 없다.
+app.json 이 `"language": "ko"` 인 앱(개발자 대상 실험처럼 개발자가 한국어를 읽는 앱)은 state spec 의 글을 모두 자연스러운 한국어로 쓴다: 표마다의 한 줄 설명, column 의 뜻, 접근 범위·자동 처리 규칙·상태 제약의 문장, minimal code library 함수의 글, 범위 밖의 항목. 다른 앱은 위의 예시처럼 영어로 쓰고, 그런 앱의 1단계가 받는 안내문에는 이 절이 없다.
 
 - **그대로 두는 것**: ExoApp 컴파일러가 읽는 §파일 모양 의 표시는 영어 그대로 쓴다. 제목 줄, 절 제목(`## <앱 접두어>.<표> · stored`, `## State constraints across tables`, `## App code`, `## Skills`, `## Out of scope`), `**Time zone**`, `**Owner**`, `**Delete**`, `**Access**`, `**Triggers**`, `**State constraints**`, `**Keys**`, id, column 표의 머리 줄과 type·set by 칸, `· sql`·`· server`·`· device`, `follows <앱 접두어>.<표>`, `[unverified: …]` 가 그렇다. 표와 column 의 이름, 앱이 저장하는 값(값 목록의 낱말), SQL 도 그대로 쓴다. 표 이름에 조사를 붙일 때는 띄어 쓴다(`nb.meals` 의 row).
-- **statement 안에서 도는 트리거**: `<쓰기의 조건> 때, <앱이 함께 하는 일>.` 조건은 "때," 로 끝난다. 예: "사용자가 식사를 더할 때, 날짜가 비어 있으면 앱은 그 사용자의 시간대로 오늘 날짜를 넣는다." 영어의 `When <쓰기의 조건>, <앱이 함께 하는 일>.` 과 같다.
-- **저장 때 트리거**: `COMMIT 할 때, <앱 접두어>.<표> (또는 …) 의 row 가 바뀐 <묶음>마다 한 번, <앱이 하는 일>.` 예: "COMMIT 할 때, `nb.meals` 또는 `nb.meal_foods` 의 row 가 바뀐 식사마다 한 번, 앱은 그 식사의 상태를 음식마다의 반응에 맞춘다." 영어의 `At COMMIT, once for each <묶음> whose rows in <표> changed, <앱이 하는 일>.` 과 같다(§트리거).
-- 형식 검사(`../exoapp/schema.py`)는 트리거의 영어 꼴과 이 두 꼴을 모두 받는다. 질문 목록, story 마다의 목록, 바뀐 것의 목록도 한국어로 쓴다. 4단계의 acceptance criteria 도 한국어로 쓰이고, 요청의 시각은 "오늘은 2026년 11월 27일 금요일이고, 지금은 저녁 8시입니다." 처럼 쓴다 (`../app_builder/README.md` §단계 의 4단계).
+- **statement 안에서 도는 자동 처리 규칙**: `<쓰기의 조건> 때, <앱이 함께 하는 일>.` 조건은 "때," 로 끝난다. 예: "사용자가 식사를 더할 때, 날짜가 비어 있으면 앱은 그 사용자의 시간대로 오늘 날짜를 넣는다." 영어의 `When <쓰기의 조건>, <앱이 함께 하는 일>.` 과 같다.
+- **저장 때 자동 처리 규칙**: `COMMIT 할 때, <앱 접두어>.<표> (또는 …) 의 row 가 바뀐 <묶음>마다 한 번, <앱이 하는 일>.` 예: "COMMIT 할 때, `nb.meals` 또는 `nb.meal_foods` 의 row 가 바뀐 식사마다 한 번, 앱은 그 식사의 상태를 음식마다의 반응에 맞춘다." 영어의 `At COMMIT, once for each <묶음> whose rows in <표> changed, <앱이 하는 일>.` 과 같다(§자동 처리 규칙).
+- 형식 검사(`../exoapp/schema.py`)는 자동 처리 규칙의 영어 꼴과 이 두 꼴을 모두 받는다. 질문 목록, story 마다의 목록, 바뀐 것의 목록도 한국어로 쓴다. 4단계의 acceptance criteria 도 한국어로 쓰이고, 요청의 시각은 "오늘은 2026년 11월 27일 금요일이고, 지금은 저녁 8시입니다." 처럼 쓴다 (`../app_builder/README.md` §단계 의 4단계).

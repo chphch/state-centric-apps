@@ -1,4 +1,4 @@
-// Fixes to three bugs of Immich v1.105.1's server, applied to the release's compiled code when the image is built
+// Fixes to four bugs of Immich v1.105.1's server, applied to the release's compiled code when the image is built
 // (Dockerfile.app). What each fixes and why it is a bug: ../../patches/README.md. Each replacement must find its text
 // exactly once, or the build fails, so a changed base image cannot be patched silently in the wrong place.
 const fs = require('fs');
@@ -38,6 +38,16 @@ const PATCHES = [
     from: '        return (0, library_dto_1.mapLibrary)(library);\n    }\n    async delete(id) {',
     to: '        const library = await this.repository.update({ id, ...dto });\n' +
         '        return (0, library_dto_1.mapLibrary)(library);\n    }\n    async delete(id) {',
+  },
+  {
+    file: '/usr/src/app/dist/repositories/memory.repository.js',
+    // 4. Listing the memories: search found them without their assets, and mapMemory reads entity.assets, so
+    //    GET /api/memories answered 500 to anyone with a memory. search loads the assets as get does.
+    from: '    search(ownerId) {\n        return this.repository.find({\n            where: {\n                ownerId,\n' +
+          '            },\n            order: {\n                memoryAt: \'DESC\',\n            },\n        });',
+    to: '    search(ownerId) {\n        return this.repository.find({\n            where: {\n                ownerId,\n' +
+        '            },\n            order: {\n                memoryAt: \'DESC\',\n            },\n' +
+        '            relations: {\n                assets: true,\n            },\n        });',
   },
 ];
 

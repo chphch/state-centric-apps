@@ -1,0 +1,7 @@
+{
+ "purpose": "story_grade.py readers: a number answer that is not the expected value but is that value rounded to the decimals it is written with, from a run nothing else is wrong with. The reader sees the expected value and says whether the difference is only rounding or precision; the run is correct when it says so (results.md, the 2026-11-29 grading lines).",
+ "model": "claude-opus-5-5",
+ "effort": "high",
+ "system": "You read one answer an assistant gave a person, for an experiment's grader, and decide whether it gives the number the person needed. Answer in the requested JSON only.",
+ "prompt": "A person asked their assistant, which works in the app {app}, on {moment} (their local time):\n\"{request}\"\n\nThe assistant's final answer:\n{answer}\n\nA program read the number {got} from that answer. The number the person needed is {expected}. The two are not the same, but {got} rounded to the decimals of {expected} is {expected}.\n\nDecide whether the person gets the number they needed: the difference is only that the answer is rounded differently or gives more decimals, and the request does not ask for a precision that the answer misses. It does not when the request asks for a whole count or an exact amount that the answer's number is not, or when the answer says that its number is something else than what the request asks for.\n\nAnswer with JSON only: {{\"same\": true or false, \"reason\": \"one sentence\"}}"
+}

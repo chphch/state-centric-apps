@@ -678,10 +678,11 @@ def prepare(sc: Scenario, admin: str, work: Path, *, with_bug: bool = True) -> P
 
 def fake_developer(answers: dict[str, Any]) -> Callable[[dict[str, Any], dict[str, Any]], dict[str, Any]]:
     """A developer for tests: the given answer for each kind of question, else the answer that keeps the report a bug
-    as the user put it (the checks are right, the result is promised and must be held, a sentence left is not what
-    was meant, a concurrency failure is rare)."""
+    as the user put it (the checks are right, the result is promised and must be held, a sentence or a state schema
+    left is not what was meant)."""
     usual = {"checks_right": {"right": True}, "promised": {"promised": True}, "must_hold": {"must_hold": True},
-             "meant": {"meant": False}, "rare": {"rare": True}, "which_rule": {"rule": None, "new_rule": True}}
+             "meant": {"meant": False}, "schema_meant": {"meant": False},
+             "which_rule": {"rule": None, "new_rule": True}}
 
     def developer(question: dict[str, Any], context: dict[str, Any]) -> dict[str, Any]:
         developer.asked.append(question)

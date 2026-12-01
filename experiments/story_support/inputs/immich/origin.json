@@ -35,5 +35,22 @@
   "from": "experiments/release_coverage/apps/immich/releases/v1.105.1/api",
   "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b",
   "run": "describe_added.py: that commit's code with this tag added to its versions.json"
+ },
+ "releases/v1.58.0/exoapp/state_schema/v1.58.0.md": {
+  "from": "experiments/release_coverage/apps/immich/releases/v1.58.0/exoapp/state_schema/v1.58.0.md",
+  "commit": "04b3a811d9bb09fdb0a8c46453e0faffd40d7055"
+ },
+ "releases/v1.108.0/exoapp/state_schema/v1.108.0.md": {
+  "from": "experiments/release_coverage/apps/immich/releases/v1.108.0/exoapp/state_schema/v1.108.0.md",
+  "commit": "04b3a811d9bb09fdb0a8c46453e0faffd40d7055"
+ },
+ "releases/v1.140.1/exoapp/state_schema/v1.140.1.md": {
+  "from": "experiments/release_coverage/apps/immich/releases/v1.140.1/exoapp/state_schema/v1.140.1.md",
+  "commit": "04b3a811d9bb09fdb0a8c46453e0faffd40d7055"
+ },
+ "releases/v1.105.1/exoapp/state_schema/v1.105.1.md": {
+  "from": "experiments/release_coverage/apps/immich/releases/v1.105.1/exoapp/state_schema/v1.105.1.md",
+  "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b",
+  "run": "release_states.py: that commit's exoapp_port.py with this tag added to its versions.json"
  }
 }

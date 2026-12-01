@@ -1,0 +1,171 @@
+{
+ "app": "wger",
+ "stories": {
+  "1.7#19/5": {
+   "class": "out_of_scope",
+   "part": "deleting exercise translations under the administrator permission exercises.delete_exercise",
+   "items": [],
+   "why": "exercises_translation.R7 says users do not delete translations, and Out of scope lists deleting translations under exercises.delete_exercise as site administration of shared data.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "1.7#21/5": {
+   "class": "out_of_scope",
+   "part": "deleting exercise pictures under the administrator permission exercises.delete_exercise",
+   "items": [],
+   "why": "exercises_exerciseimage.R1 lets only accounts holding exercises.delete_exercise delete pictures, and Out of scope puts that administrator path outside the state.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "1.7#23/4": {
+   "class": "in_state",
+   "part": "the comment's text, which any trustworthy user may change; editing it needs no record of who wrote it",
+   "items": [
+    "exercises_exercisecomment.comment"
+   ],
+   "why": "exercises_exercisecomment.C1 lets a trustworthy user change comments and R1 limits this by trustworthiness, not authorship, so the reader's UPDATE of exercises_exercisecomment.comment carries out the story.",
+   "passed": true,
+   "check": "",
+   "answered_again": true
+  },
+  "2.1#5/4": {
+   "class": "out_of_scope",
+   "part": "deleting exercises under the administrator permission exercises.delete_exercise",
+   "items": [],
+   "why": "exercises_exercise.R5 says users do not delete exercises, and Out of scope names deleting exercises as site administration of shared data.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "2.1#5/5": {
+   "class": "out_of_scope",
+   "part": "deleting an exercise and merging it into a replacement (Exercise.delete), an administrator path",
+   "items": [],
+   "why": "Out of scope names 'deleting or merging exercises and their media' and `wger/exercises/models/base.py#Exercise.delete` as reachable only by accounts with Django model permissions.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "2.1#6/4": {
+   "class": "out_of_scope",
+   "part": "deleting exercise translations under the administrator permission exercises.delete_exercise",
+   "items": [],
+   "why": "exercises_translation.R7 says users do not delete translations, and Out of scope lists deleting them under exercises.delete_exercise.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "2.1#6/5": {
+   "class": "out_of_scope",
+   "part": "deleting exercise translations under the administrator permission exercises.delete_exercise",
+   "items": [],
+   "why": "exercises_translation.R7 says users do not delete translations, and Out of scope places deleting them under exercises.delete_exercise outside the state.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "2.1#7/4": {
+   "class": "out_of_scope",
+   "part": "deleting exercise aliases under the administrator permission exercises.delete_exercise",
+   "items": [],
+   "why": "exercises_alias.R1 says users do not delete aliases, and Out of scope lists deleting aliases under exercises.delete_exercise as administration.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "2.1#7/5": {
+   "class": "out_of_scope",
+   "part": "deleting exercise aliases under the administrator permission exercises.delete_exercise",
+   "items": [],
+   "why": "exercises_alias.R1 says users do not delete aliases, and Out of scope names that deletion as an administrator-only path.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "2.1#8/4": {
+   "class": "out_of_scope",
+   "part": "deleting exercise pictures under the administrator permission exercises.delete_exercise",
+   "items": [],
+   "why": "exercises_exerciseimage.R1 lets only exercises.delete_exercise holders delete pictures, and Out of scope places those administrator accounts outside the state.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "2.1#8/5": {
+   "class": "out_of_scope",
+   "part": "deleting exercise images under the administrator permission exercises.delete_exercise",
+   "items": [],
+   "why": "exercises_exerciseimage.R1 says only an account holding exercises.delete_exercise deletes pictures, and the Out of scope section lists deleting exercises' media under that permission as site administration.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "2.1#9/5": {
+   "class": "out_of_scope",
+   "part": "deleting exercise videos under the administrator permission exercises.delete_exercise",
+   "items": [],
+   "why": "exercises_exercisevideo.R1 says users do not delete videos, and the Out of scope section names deleting exercise media under exercises.delete_exercise as administrator-only.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "2.1#20/3": {
+   "class": "in_state",
+   "part": "when each ingredient was last written, which selects the ingredients changed since the last download",
+   "items": [
+    "nutrition_ingredient.last_update"
+   ],
+   "why": "nutrition_ingredient.last_update holds when each ingredient was last written, so filtering on it returns only the ingredients changed since the user's last download, which is what the story asks.",
+   "passed": true,
+   "check": "",
+   "answered_again": true
+  },
+  "2.7#17/1": {
+   "class": "out_of_scope",
+   "part": "the deletion log of deleted or merged exercises",
+   "items": [],
+   "why": "The Out of scope section lists deleting or merging exercises and their media, together with the deletion log those actions write, as site administration.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "2.7#17/2": {
+   "class": "out_of_scope",
+   "part": "the deletion log of deleted exercise translations",
+   "items": [],
+   "why": "Deleting translations happens only under exercises.delete_exercise, and the Out of scope section leaves out the deletion log these actions write.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "2.7#17/3": {
+   "class": "out_of_scope",
+   "part": "the deletion log of deleted exercise images and videos",
+   "items": [],
+   "why": "The Out of scope section names deleting exercises' media and the deletion log it writes as administrator-only parts left outside the state.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "2.7#17/4": {
+   "class": "out_of_scope",
+   "part": "the deletion times recorded in the deletion log",
+   "items": [],
+   "why": "The deletion log, including when each deletion happened, is written by the administrator deletion and merge paths the Out of scope section excludes.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  },
+  "2.7#17/5": {
+   "class": "out_of_scope",
+   "part": "the replacement exercise recorded in the deletion log when an exercise is merged",
+   "items": [],
+   "why": "Merging exercises and the deletion log naming what replaced them are listed in the Out of scope section as site administration.",
+   "passed": true,
+   "check": "",
+   "answered_again": false
+  }
+ }
+}

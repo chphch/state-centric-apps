@@ -38,6 +38,13 @@ class Instructions(unittest.TestCase):
         self.assertEqual(cmd[cmd.index("--tools") + 1], "")
         self.assertEqual(cmd[cmd.index("--allowedTools") + 1], "mcp__sandbox__shell")
 
+    def test_session_effort_is_high_by_default_and_a_run_can_name_another(self):
+        cmd = ag.session_command(Path("/s"), Path("/m"), "medium")
+        self.assertEqual(cmd[cmd.index("--effort") + 1], "medium")
+        self.assertEqual(common.CODING_EFFORT, "high")
+        with self.assertRaises(ValueError):
+            ag.session_command(Path("/s"), Path("/m"), "")
+
 
 class Work(unittest.TestCase):
     def setUp(self):

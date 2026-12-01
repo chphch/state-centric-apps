@@ -35,8 +35,8 @@ FIX: dict[str, tuple[int | None, str, str]] = {
     "rule_sentence": (1, "state spec", "The rule's sentence (app builder step 1); step 2 translates it again."),
     "rule_translation": (2, "translated rules", "Add the failing write as an example of the rule and translate the "
                          "rule again (app builder step 2)."),
-    "leftover_rows": (None, "rows", "A statement that fixes the rows an earlier version of the rule wrote, which the "
-                      "developer reviews before it runs; the rules stay as they are."),
+    "leftover_rows": (None, "rows", "A statement that fixes the rows an earlier version of the rule wrote; the rules "
+                      "stay as they are."),
     "state_code_connection": (1, "state spec", "The library interface's declaration of what the code follows or "
                               "writes (app builder step 1), or the part that connects the code to its table (step 3)."),
     "library_code": (3, "library code", "The library code: code that follows the state goes back to app builder step "

@@ -926,8 +926,8 @@ def pick_top(confirmed: list[dict[str, Any]]) -> list[dict[str, Any]]:
 def decide(cands: list[dict[str, Any]], seat: Any, ctx: Context
            ) -> tuple[list[dict[str, Any]], str | None, dict[str, Any] | None]:
     """The diagnosis' answer after step 2's review (README.md, 2단계): the causes, the reason when there are several,
-    and the conclusion that it is not a bug (the developer says a sentence the tests leave says what was meant, so the
-    app does not promise the expected result). With no developer the defaults stand (seat.ask)."""
+    and the conclusion that it is not a bug (the developer says a sentence or a state schema the tests leave says what
+    was meant, so the app does not promise the expected result). With no developer the defaults stand (seat.ask)."""
     note = None
     passed = [c for c in cands if c["ref"].get("passed")]
     if passed and all(c["verdict"] == "ruled_out" for c in passed):
@@ -954,20 +954,26 @@ def decide(cands: list[dict[str, Any]], seat: Any, ctx: Context
                 return [], None, {"conclusion": "not_promised", "why": f"the developer says the sentence of "
                                   f"{c['place']} says what was meant, so the app does not promise the expected result"
                                   + (f": {ans.get('why')}" if ans.get("why") else "")}
+        # A state schema left after the tests is, like a sentence, the developer's intent written down: whether it is
+        # what was meant is the developer's (README.md, 2단계, @user 2026-11-29). A check that could not be written
+        # was asked in step 1 (must_hold), so it is not asked again.
+        if c["verdict"] == "state_schema" and "No column of the state schema" not in c["why"]:
+            ans = seat.ask(2, "schema_meant", f"After the tests, {c['place']} in the state schema is left as the "
+                           "cause: the expected result does not fit what the state schema says there. Is the state "
+                           "schema there what you meant?",
+                           {"place": c["place"], "what the tests found": c.get("reason"),
+                            "the failed checks": failing_shown(c, ctx)},
+                           "taken as not what you meant: the expected result is what the app promises, so the state "
+                           "schema the tests leave is the one at fault")
+            if ans is not None and ans["meant"]:
+                c["verdict"] = "ruled_out"
+                c["reason"] = (c.get("reason") or "") + "; the developer says the state schema says what was meant"
+                return [], None, {"conclusion": "not_promised", "why": f"the developer says {c['place']} in the "
+                                  "state schema says what was meant, so the app does not promise the expected result"
+                                  + (f": {ans.get('why')}" if ans.get("why") else "")}
     for c in confirmed:
         if c not in top and not any(c["id"] in x.get("merged", []) for x in top):
             c["explained_by"] = top[0]["verdict"]
-    for c in top:
-        if c["verdict"] == "concurrency_timeout":
-            alone = test_of(c, "replay_alone")
-            ans = seat.ask(2, "rare", "The request failed because of another transaction running at the same time or "
-                           "a timeout, and sent again alone it does what the user expected. Is this failure rare "
-                           "enough to count as a one-off, so the request is just run again?",
-                           {"failure": alone.get("failure"), "transactions in the trace ended by the same failure":
-                            alone.get("same_failures"), "transactions in the trace": alone.get("transactions"),
-                            "alone": alone.get("result")},
-                           "not answered: the diagnosis gives how often it happened")
-            c["one_off"] = None if ans is None else bool(ans["rare"])
     if len(top) > 1 and note is None:
         note = "several candidates of the same kind passed their tests: " + ", ".join(
             f"{c['verdict']} {c['place']}" for c in top)

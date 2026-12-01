@@ -375,12 +375,18 @@ class Heart(unittest.TestCase):
                          ["s_bench2 has 10 reps (as the developer wrote it)"])
         self.assertEqual(got["got"], got["expected"])
 
-    def test_a_developer_who_counts_the_concurrency_failure_rare(self):
+    def test_a_concurrency_failure_is_not_asked_of_the_developer(self):
         dev = H.fake_developer({})
         got = self.run_with("concurrency_timeout", developer=dev)
         self.assertEqual(got["got"], got["expected"])
-        self.assertEqual(got["diagnosis"]["causes"][0]["fix"]["artifact"], "nothing")
-        self.assertIn("rare", [q["kind"] for q in dev.asked])
+        self.assertEqual(got["diagnosis"]["causes"][0]["fix"]["artifact"], "framework")
+        self.assertNotIn(2, [q["step"] for q in dev.asked])
+
+    def test_a_developer_who_says_the_state_schema_is_what_was_meant_ends_it(self):
+        dev = H.fake_developer({"schema_meant": {"meant": True}})
+        d = self.run_with("state_schema", developer=dev)["diagnosis"]
+        self.assertEqual((d["found"], d["not_a_bug"]["conclusion"]), (False, "not_promised"))
+        self.assertIn("schema_meant", [q["kind"] for q in dev.asked])
 
     def test_the_developer_role_llm_reads_the_app_files_and_the_question(self):
         from debugging import developer as V
@@ -390,7 +396,7 @@ class Heart(unittest.TestCase):
             seen.append((prompt, system))
             kind = next(k for k, form in V.FORMS.items() if form in prompt)
             return {"checks_right": {"right": True}, "promised": {"promised": True}, "meant": {"meant": False},
-                    "which_rule": {"rule": "sets.S1", "new_rule": False}, "rare": {"rare": True},
+                    "which_rule": {"rule": "sets.S1", "new_rule": False}, "schema_meant": {"meant": False},
                     "must_hold": {"must_hold": True}}[kind]
         answer.sees_system = True
         sc = H.SCENARIOS["rule_sentence_lets_through"]

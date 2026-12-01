@@ -1,0 +1,2011 @@
+{
+ "app": "tasksorg",
+ "stories": [
+  "4.9.8#2/1",
+  "4.9.8#2/2",
+  "4.9.8#2/3",
+  "4.9.8#2/4",
+  "4.9.8#2/5",
+  "4.9.8#3/1",
+  "4.9.8#3/2",
+  "4.9.8#3/3",
+  "4.9.8#3/4",
+  "4.9.8#3/5",
+  "4.9.8#4/1",
+  "4.9.8#4/2",
+  "4.9.8#4/4",
+  "4.9.8#4/5",
+  "4.9.8#5/2",
+  "4.9.8#5/3",
+  "4.9.8#5/4",
+  "4.9.8#5/5",
+  "6.3.1#1/5",
+  "6.3.1#2/2",
+  "6.3.1#2/3",
+  "6.3.1#2/4",
+  "6.3.1#2/5",
+  "11.2#1/1",
+  "11.2#1/2",
+  "11.2#1/3",
+  "11.2#1/4",
+  "11.2#1/5",
+  "11.2#2/1",
+  "11.2#2/2",
+  "11.2#2/3",
+  "11.2#2/4",
+  "11.2#2/5",
+  "11.2#3/1",
+  "11.2#3/2",
+  "11.2#3/3",
+  "11.2#3/4",
+  "11.2#4/2",
+  "11.2#4/3",
+  "11.2#4/4",
+  "11.2#4/5",
+  "11.2#5/1",
+  "11.2#5/2",
+  "11.2#5/3",
+  "11.2#5/4",
+  "11.2#5/5",
+  "13.4#1/1",
+  "13.4#1/2",
+  "13.4#1/3",
+  "13.4#2/3",
+  "13.4#2/4",
+  "13.4#3/1",
+  "13.4#3/2",
+  "13.4#3/3",
+  "13.4#3/4",
+  "13.4#3/5",
+  "13.4#4/2",
+  "13.4#4/5",
+  "15.13#1/3",
+  "15.13#1/4",
+  "15.13#1/5",
+  "15.13#2/1",
+  "15.13#2/2",
+  "15.13#2/3",
+  "15.13#2/4",
+  "15.13#3/1",
+  "15.13#3/2",
+  "15.13#3/3",
+  "15.13#3/4",
+  "15.13#4/1",
+  "15.13#4/2",
+  "15.13#4/3",
+  "15.13#4/4",
+  "15.13#4/5",
+  "15.13#5/1",
+  "15.13#5/2",
+  "15.13#5/3",
+  "15.13#5/4",
+  "15.13#5/5",
+  "15.13#6/1",
+  "15.13#6/2",
+  "15.13#6/3",
+  "15.13#6/4",
+  "15.13#6/5",
+  "15.13#7/2",
+  "15.13#8/1",
+  "15.13#8/2",
+  "15.13#8/3",
+  "15.13#8/4",
+  "15.13#8/5",
+  "15.13#9/2",
+  "15.13#9/3",
+  "15.13#9/4",
+  "15.13#9/5",
+  "15.13#10/1",
+  "15.13#10/2",
+  "15.13#10/3",
+  "15.13#10/4",
+  "15.13#10/5",
+  "15.13#11/1",
+  "15.13#11/2",
+  "15.13#11/3",
+  "15.13#11/4",
+  "15.13#11/5",
+  "15.13#12/1",
+  "15.13#12/2",
+  "15.13#12/3",
+  "15.13#12/4",
+  "15.13#12/5",
+  "15.13#13/1",
+  "15.13#13/2",
+  "15.13#13/3",
+  "15.13#13/4",
+  "15.13#13/5",
+  "15.13#14/1",
+  "15.13#14/2",
+  "15.13#14/3",
+  "15.13#14/4",
+  "15.13#14/5",
+  "15.13#15/1",
+  "15.13#15/2",
+  "15.13#15/3",
+  "15.13#15/4",
+  "15.13#15/5",
+  "15.13#16/1",
+  "15.13#16/2",
+  "15.13#16/3",
+  "15.13#16/4",
+  "15.13#16/5",
+  "15.13#17/1",
+  "15.13#17/2",
+  "15.13#17/3",
+  "15.13#17/4",
+  "15.13#17/5",
+  "15.13#18/1",
+  "15.13#18/2",
+  "15.13#18/3",
+  "15.13#18/4",
+  "15.13#18/5",
+  "15.13#19/1",
+  "15.13#19/2",
+  "15.13#19/3",
+  "15.13#19/4",
+  "15.13#19/5",
+  "15.13#20/1",
+  "15.13#20/2",
+  "15.13#20/3",
+  "15.13#20/4",
+  "15.13#20/5",
+  "15.13#21/1",
+  "15.13#21/2",
+  "15.13#21/3",
+  "15.13#21/4",
+  "15.13#21/5"
+ ],
+ "releases": [
+  {
+   "tag": "4.6.8",
+   "date": "2013-09-15",
+   "judged": 0,
+   "judged_new": 0
+  },
+  {
+   "tag": "4.6.9",
+   "date": "2013-09-26",
+   "judged": 0,
+   "judged_new": 0
+  },
+  {
+   "tag": "4.9.8",
+   "date": "2016-11-17",
+   "judged": 42,
+   "judged_new": 1
+  },
+  {
+   "tag": "6.3.1",
+   "date": "2018-11-07",
+   "judged": 40,
+   "judged_new": 1
+  },
+  {
+   "tag": "8.7.1",
+   "date": "2020-03-31",
+   "judged": 34,
+   "judged_new": 1
+  },
+  {
+   "tag": "11.2",
+   "date": "2020-12-30",
+   "judged": 18,
+   "judged_new": 0
+  },
+  {
+   "tag": "13.4",
+   "date": "2023-07-16",
+   "judged": 15,
+   "judged_new": 0
+  },
+  {
+   "tag": "15.13",
+   "date": "2026-10-13",
+   "judged": 0,
+   "judged_new": 0
+  }
+ ],
+ "support": {
+  "4.6.8": {},
+  "4.6.9": {},
+  "4.9.8": {
+   "6.3.1#1/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The Tasker/Locale plugin is out of scope, so there is no automation entry point that creates tasks. The schema also has no default location setting: places exist only as per-task geofence metadata rows, and no preference gives a location for new tasks.",
+    "check": "",
+    "rejudged": false
+   },
+   "6.3.1#2/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Nothing syncs a task to a list's account. Google Tasks sync is out of scope, and the schema has no other sync accounts. Subtasks exist only as manual-order trees, not as a parent link on the task. The other-app access (content providers) is also out of scope.",
+    "check": "",
+    "rejudged": false
+   },
+   "6.3.1#2/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no store of the user's saved places to choose from; geofence rows belong to single tasks. The interface other apps would use to add tasks (content providers) is out of scope.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#1/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "DAVx5, EteSync, DecSync and Infomaniak accounts and their task lists are not in the schema. No table or function brings those lists into the app.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#1/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no synced lists from external sync apps and no sync mechanism, so their names cannot be kept up to date.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#1/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no synced lists from external sync apps and no sync mechanism, so their colors cannot be kept up to date.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#1/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No list in the schema has access rights (read-only or shared), and no sync mechanism keeps them up to date.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#1/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no synced lists and no way to learn that a list was removed in the sync app.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#2/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No sync app integration exists. The content providers that other apps would read and write through are out of scope, and nothing sends task changes to a server.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#3/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Lists (tagdata) have a name and color but no icon. Exposing lists to another app or widget goes through content providers and the widget, which are out of scope.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#3/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Lists (tasksorg.tagdata) store no user-arranged order. The drawer always sorts them alphabetically by UPPER(name), so there is no deliberate list order to read or show.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#3/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Lists have no account. tasksorg.tagdata holds only uuid, name, color, deleted and tagOrdering, and Google Tasks lists and accounts are out of scope, so lists cannot be shown or filtered by account.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#3/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Lists have no access level and there are no read-only shared lists. Nothing records whether a list can be changed, so lists cannot be shown or narrowed by it.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#4/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "A list's color can be read from tasksorg.tagdata.color, but no list icon is stored anywhere, so the icon cannot be given.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#4/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No stored list order exists; lists are only sorted by name. There is no position of a list in a user-arranged order to look up.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#4/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Lists have no access level or permission. Nothing says whether the user may change tasks in a given list.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#5/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Tasks carry no account or sync-service information. Google Tasks sync and its account data are out of scope, so an agenda cannot tell, show or hide tasks by account or sync service.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#1/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The app has no Siri or Shortcuts integration; it is an Android app and the documents give no iPhone entry point. Adding a task from Siri or Shortcuts is not possible with these tools.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#5/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool indexes tasks into iPhone search (Spotlight). The documents describe no such integration.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#6/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Lists belong to no account; tags are local only and Google Tasks lists are out of scope. A list cannot be created on a chosen account, and no Shortcuts entry point exists.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#6/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Lists are tags (tasksorg.tagdata), and a tag stores only a color, no icon, so a list's icon cannot be read or changed. Even the color is limited: by tagdata.R2, setting it to 2 or more needs purchased_themes = true.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#11/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads every tasksorg.metadata row with key = 'geofence' (value = place name), grouped across tasks. These rows are the only places the app keeps; each place exists only as attached to a task."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#11/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "A place (metadata geofence row) stores only its name, latitude, longitude and radius. No column holds a place's address.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#11/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No column holds a place's phone number or website. Geofence rows keep only name, coordinates and radius.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#11/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads value (name), value2 (latitude) and value3 (longitude) of the tasksorg.metadata rows with key = 'geofence'."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#11/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads value4 (the radius chosen when the place was picked) of the geofence metadata rows, and the geolocation_radius row of tasksorg.preferences, which is the radius actually registered for every place."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#12/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no saved-places store. A place exists only as a geofence metadata row of one task, so a standalone place cannot be saved by coordinates for later use with tasks.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#12/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "A place has no address, phone or website column, so these cannot be changed. Only the name (metadata value) exists.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#12/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "A place's own radius (value4) is not what is registered: every geofence uses the single global geolocation_radius preference. So changing value4 does not change when that place's reminder triggers, and there is no per-place radius that takes effect.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#12/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Places have no color or icon column.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#12/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "read the tasksorg.metadata rows with KEY = 'geofence' and the place's name (value) or coordinates (value2/value3) to find every task filed there, then delete those rows so no task stays tied to the place"
+     },
+     {
+      "tool": "platform.cancel_geofences",
+      "for": "unregister the geofences named by the deleted rows' _id values, run by writing a row of its arguments to its own table through apis.sql.execute"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#16/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool notifies another app of changes. Content providers and other apps' surfaces are out of scope, and no table or function broadcasts reminder changes to other apps.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#16/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool notifies other apps of tag or list changes, and sync (Google Tasks) is out of scope.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#16/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool notifies another app when places change. Content providers and other apps' surfaces are out of scope.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#16/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no sync accounts in the in-scope state, and no tool notifies other apps of account changes.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#18/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Lists (tasksorg.tagdata) have no icon column, so there is no list icon to change.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#18/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "find the list in tasksorg.tagdata by name and set its color to -1 (none), which makes it plain; lists have no icon in this release, so there is no icon to clear"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#18/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Syncing list changes to an account (Google Tasks) is out of scope, and no tool sends changes to a server account.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#21/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "read an existing tasksorg.metadata 'geofence' row for the saved place (name, latitude, longitude, radius) and insert a 'geofence' row with those values for the task"
+     },
+     {
+      "tool": "platform.register_geofences",
+      "for": "register the task's new place, run by writing its arguments to its own table through apis.sql.execute"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#21/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "read the saved place's 'geofence' values and insert one 'geofence' metadata row per chosen task in a single INSERT ... SELECT over those tasks"
+     },
+     {
+      "tool": "platform.register_geofences",
+      "for": "register the new place rows of the active tasks, run through its own argument table via apis.sql.execute"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#21/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads the chosen tasks from tasksorg.tasks (_id, completed, deleted) and their current `geofence` rows in tasksorg.metadata. For a place to attach, it reads the place's name, latitude, longitude and radius from an existing `geofence` row, or uses the values the user gives. It inserts one tasksorg.metadata row per task with key `geofence`: value = place name, value2 = latitude, value3 = longitude, value4 = the radius (`geolocation_radius` read from tasksorg.preferences), deleted = 0, following metadata.R7. To clear places it deletes the tasks' `geofence` rows."
+     },
+     {
+      "tool": "platform.register_geofences",
+      "for": "Reached through apis.sql.execute by writing a row with its arguments to the function's own table. It registers the new `geofence` rows of the active tasks with Android, as metadata.C3 does on save, so entering the place shows the reminder."
+     },
+     {
+      "tool": "platform.cancel_geofences",
+      "for": "Reached through apis.sql.execute by writing a row with its arguments to the function's own table. It unregisters the geofences named by the metadata `_id`s of the `geofence` rows being removed."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#16/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents give no way to notify another app when tasks change. Widgets, DashClock and the content providers that would broadcast or serve changes to other apps are out of scope. No table or function delivers change notifications to an outside app: platform.py has no broadcast or notify-other-app call. A one-time SQL read cannot keep a widget refreshed by itself.",
+    "check": "",
+    "rejudged": false
+   }
+  },
+  "6.3.1": {
+   "6.3.1#1/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no default location for new tasks. tasksorg.locations rows are only places picked per task; p_def_location_radius and p_def_location_reminders only set values of a newly picked place. So an automation-added task cannot be given a default location.",
+    "check": "",
+    "rejudged": false
+   },
+   "6.3.1#2/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "A subtask cannot be stored in a CalDAV list. tasksorg.caldav_tasks has no parent or indent column; only Google Tasks memberships (tasksorg.google_tasks.parent) and tag/My Tasks/Today trees hold a parent. So a task cannot be placed as a subtask of an existing task in any list the user chooses and synced that way to the list's account.",
+    "check": "",
+    "rejudged": false
+   },
+   "6.3.1#2/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no table of saved places. tasksorg.locations holds only per-task places picked from the place picker, so a task cannot be added 'at one of my saved places'.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#1/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no DAVx5, EteSync, DecSync or Infomaniak accounts and no way to read their task lists. Only direct CalDAV and Google Tasks accounts exist, synced through platform.caldav_sync and platform.google_tasks_sync.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#1/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no integration with lists of DAVx5, EteSync, DecSync or Infomaniak, so their list names cannot be read or kept up to date.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#1/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no integration with lists of DAVx5, EteSync, DecSync or Infomaniak, so their list colors cannot be read or kept up to date.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#1/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No list table has an access-rights or read-only column, and there is no integration with those sync apps' lists.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#1/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no integration with those sync apps' lists, so a list removed there cannot be detected and removed here.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#2/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no interface through which an external sync app reads the tasks or receives local edits. Only the app's own Google Tasks and CalDAV sync exist; the third-party sync-app provider is absent.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#3/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Lists have no icon column. There is also no interface that lets a separate app or widget read the lists; the read-only content provider is out of scope.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#3/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents store no list order the user arranges. Tags (tasksorg.tagdata) are sorted by UPPER(name) and saved filters by title. CalDAV lists (tasksorg.caldav_calendar) have no order column at all. Only Google lists carry remote_order, and that is the server's position. So there is no deliberate order of all lists to read.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#3/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads each list with its account: tasksorg.google_task_lists (title, color, account) and tasksorg.caldav_calendar (name, color, account) joined to tasksorg.caldav_account (name, username). Tags are shown as local lists with no account. A WHERE clause on the account narrows the result to one account's lists."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#3/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No table stores an access level or read-only flag for a list. tasksorg.google_task_lists, tasksorg.caldav_calendar and tasksorg.tagdata have no such column, so lists cannot be shown or filtered by whether they can be changed.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#4/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "A list's color can be read (the color column of tagdata, google_task_lists or caldav_calendar), but no list icon is stored anywhere in the schema.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#4/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no user-arranged list order to find a list's position in. Tags and filters are sorted by name, CalDAV lists have no order column, and only Google lists have the server's remote_order.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#4/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No access level or write permission is stored for any list, so whether the user may change tasks in a list cannot be read.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#5/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Selects tasks from tasksorg.tasks by any condition. Joins each task's active membership (deleted = 0) to find where it lives: tasksorg.google_tasks to tasksorg.google_task_lists, whose account is the Google account, or tasksorg.caldav_tasks to tasksorg.caldav_calendar to tasksorg.caldav_account (name, username). This gives the sync service and account of each task. A WHERE clause on the account shows or hides whole accounts."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#1/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Nothing in the documents connects to Siri or Shortcuts on iPhone. The app and its platform functions are Android only. No tool looks up a place's coordinates from what the user says either; places come only from the in-app place picker, so a place reminder row cannot be filled in.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#5/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool or platform function indexes tasks into iPhone search (Spotlight); the documents describe no such integration.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#6/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "platform.google_list_create (through apis.sql.execute)",
+      "for": "Creates the list on the chosen Google account's server with the title. It runs by writing a row of its arguments to its own table, and the new remote id is read back from that row."
+     },
+     {
+      "tool": "platform.caldav_make_collection (through apis.sql.execute)",
+      "for": "Creates the collection on a CalDAV account's server with the name. It runs the same way, and the result (collection URL) is read back."
+     },
+     {
+      "tool": "ids.new_uuid (through apis.sql.execute)",
+      "for": "Computes a new uuid for a CalDAV list row."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads the accounts from tasksorg.google_task_accounts and tasksorg.caldav_account. Then inserts the local list row: tasksorg.google_task_lists (title, remote_id, color, account NULL until sync attaches it) or tasksorg.caldav_calendar (account uuid, new uuid, name, color, url)."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#6/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Lists have a stored color (tasksorg.tagdata.color, tasksorg.google_task_lists.color, tasksorg.caldav_calendar.color), but no list table has an icon column, so a list's icon cannot be read or changed.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#11/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "SELECT the rows of tasksorg.locations (each a place a task is tied to). The assistant can group rows with identical name, address and coordinates in code to list each place once."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#11/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "SELECT name and address from tasksorg.locations for every saved place."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#11/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "SELECT latitude and longitude (with name) from tasksorg.locations for every saved place."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#11/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "SELECT radius (in meters, with name) from tasksorg.locations for every saved place."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#12/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no store of standalone saved places. A tasksorg.locations row is always one place reminder of one task (locations.R1: task must name a task row), so a place cannot be saved by its coordinates on its own for tasks to be tied to later.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#12/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "UPDATE tasksorg.locations to set name, address, phone and url on the row(s) of the place, and set modified = now on the owning tasks in tasksorg.tasks."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#12/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "UPDATE tasksorg.locations to set radius (within 75..1000) on the place's rows, and set modified on the owning tasks."
+     },
+     {
+      "tool": "platform.geofence_cancel / platform.geofence_register (through apis.sql.execute)",
+      "for": "cancel the old geofences of those location ids, then register them again with the new radius for tasks that are not completed or deleted."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#12/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "tasksorg.locations has no color or icon column, so a place's color and icon cannot be stored or changed.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#12/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "SELECT the tasksorg.locations rows of the place, DELETE them (which unties the place from every task filed there), and set modified on those tasks."
+     },
+     {
+      "tool": "platform.geofence_cancel (through apis.sql.execute)",
+      "for": "cancel the geofences of the deleted location ids."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#16/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "None of the tools can notify another app when reminders (alarms, reminder flags, the reminder queue) are added, changed or removed. The platform functions cover calendar, geofences, the app's own notifications, work scheduling, files, backup and sync servers, but nothing that broadcasts or delivers a change notice to a companion app.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#16/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool tells other apps that tags or lists changed through sync, or for any other reason. No platform function sends a change notice to another program.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#16/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool notifies another app when saved places (tasksorg.locations) change. geofence_register and geofence_cancel only manage the app's own geofences; they do not inform a separate location app.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#16/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool notifies other apps when Google or CalDAV accounts are added or removed. There is no broadcast or change-notification function.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#18/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Lists have no icon. tasksorg.tagdata, tasksorg.google_task_lists and tasksorg.caldav_calendar store only name or title and color, so there is no icon value to change.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#18/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "A list's color could be cleared by setting color = -1, but lists have no icon value in any list table, so the icon cannot be removed.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#18/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no way to save list color or icon changes to the account. Lists have no icon at all, and color is stored only locally; no platform function pushes a list's color to Google or CalDAV. A CalDAV list cannot be renamed by the user either: caldav_calendar.C2 allows at most trimming the name, and no function renames the server collection. Only platform.google_list_rename covers names, and only for Google lists.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#21/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Read the chosen place's columns (name, address, phone, url, latitude, longitude, radius, arrival, departure) from tasksorg.locations, and read the target tasks from tasksorg.tasks (their _id, completed and deleted). Then insert one tasksorg.locations row per target task with those values, and set modified = now on each task, as locations.C1 does."
+     },
+     {
+      "tool": "platform.geofence_register",
+      "for": "Register the geofences of the newly inserted place rows for tasks that are not completed or deleted. It is called by writing the location rows to its own function table through apis.sql.execute."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#21/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Read the batch of tasks and their current tasksorg.locations rows. Insert the place rows to be set and delete the rows to be cleared. Set modified = now on each changed task."
+     },
+     {
+      "tool": "platform.geofence_cancel",
+      "for": "Cancel the geofences of the removed location rows, by their _id. It is called through its function table."
+     },
+     {
+      "tool": "platform.geofence_register",
+      "for": "Register the geofences of the newly set places for tasks that are not completed or deleted. It is called through its function table."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#16/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The tools cannot notify another app when data changes. apis.sql.execute only runs one statement when called and returns its result to the assistant. It gives no trigger, subscription or callback that fires on later changes made by sync, the app or other programs. None of the App code functions sends a change notification or broadcast to another app: platform.notify only posts a status-bar notification, platform.set_badge only sets the launcher count, and the read-only content provider and DashClock are out of scope. So there is no way to make the widget or dashboard app be told whenever tasks change.",
+    "check": "",
+    "rejudged": false
+   }
+  },
+  "8.7.1": {
+   "6.3.1#2/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Syncing the new task to the list's Google Tasks or CalDAV account is out of scope: the documents give no tool or stored value that pushes a task to a remote server. The local rows (tasks, google_tasks or caldav_tasks, parent) could be written, but the sync this story needs cannot be done or confirmed.",
+    "check": "",
+    "rejudged": false
+   },
+   "6.3.1#2/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads tasksorg.places to find the saved place's uid and the settings in tasksorg.app_settings (defaults, p_def_location_radius, p_def_location_reminders). Inserts the tasksorg.tasks row with a new remoteId, created and modified set to now, and completed set to now when it is added already completed. Inserts its tasksorg.geofences row with that place, radius, arrival and departure."
+     },
+     {
+      "tool": "device_effects.register_geofence",
+      "for": "Called through its own table via apis.sql.execute, with device_effects.merged_geofence computed in a SELECT, to register the place's platform geofence for the new active task (geofences.C3)."
+     },
+     {
+      "tool": "reminders.next_reminder",
+      "for": "Called inside a SELECT to compute the new task's 'reminder' row, which is then written to tasksorg.reminder_queue (none for a completed task)."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#1/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Lists reach Tasks.org from DAVx5, EteSync, DecSync or Infomaniak only through account sign-in and sync, which are out of scope. The documents give no tool that discovers those accounts' lists.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#1/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "List names change through the server or sync (caldav_lists.C1, google_task_lists.C1 say out of scope). No tool reads the current name from the sync app.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#1/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Synced list colors are updated through the server or sync, which is out of scope. No tool reads the sync app's current color.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#1/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No table stores a list's access rights (read-only or shared), and sync is out of scope, so access rights can be neither read nor kept up to date.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#1/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Learning that a list was removed in the sync app needs sync with the remote side, which is out of scope. Only the local follow-up of deleting a list is described.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#2/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Sending local adds, changes, completions and deletions back to the server through a sync app is out of scope. No tool pushes them.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#3/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads every list with its name, color and icon: tasksorg.google_task_lists (gtl_title, gtl_color, gtl_icon), tasksorg.caldav_lists (cdl_name, cdl_color, cdl_icon), tasksorg.tagdata (name, color, td_icon), tasksorg.filters (title, f_color, f_icon) and tasksorg.places (name, place_color, place_icon)."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#3/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No stored value holds a user-arranged order of lists. Lists are only sorted by name (gtl_title, cdl_name, UPPER(name)), and the navigation-drawer arrangement is out of scope.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#3/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads tasksorg.google_task_lists (gtl_title, gtl_account) and tasksorg.caldav_lists joined to tasksorg.caldav_accounts (cdl_name, cdl_account, cda_name) to show each list's account. A WHERE on the account keeps one account's lists."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#3/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No table stores an access level or read-only flag for a list, so the assistant cannot tell which lists can be changed or narrow the lists by it.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#4/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads the color and icon of one list from its row: gtl_color/gtl_icon in tasksorg.google_task_lists, cdl_color/cdl_icon in tasksorg.caldav_lists, color/td_icon in tasksorg.tagdata, or f_color/f_icon in tasksorg.filters."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#4/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No stored value holds a user-arranged order of lists. Lists are only ordered by name (gtl_title, cdl_name, tag name), and gtl_remote_order is sync bookkeeping, so a list's place in the user's own order cannot be read.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#4/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No column records whether a list is writable or read-only for the user, so the assistant cannot check whether tasks in a list may be changed.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#5/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Selects tasks from tasksorg.tasks by any condition. Joins tasksorg.google_tasks (gt_deleted = 0) to google_task_lists for gtl_account, which marks Google Tasks as the service. Joins tasksorg.caldav_tasks (cd_deleted = 0) to caldav_lists and caldav_accounts for cda_name and cda_account_type (CalDAV or EteSync). Tasks with neither row are local."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#1/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads tasksorg.places to find the place's uid, or inserts a new place with name, latitude and longitude. Inserts the task into tasksorg.tasks (the app fills the defaults per tasks.C1). Inserts a tasksorg.geofences row with the task's _id, the place uid, a radius and arrival = 1, which the app registers with the platform per geofences.C3."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#5/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool or stored value indexes tasks into iPhone (Spotlight) search; the schema has no search indexing at all.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#6/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Google Tasks and CalDAV lists can only be created through the remote server, which is out of scope. No tool creates a list on an account.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#6/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Google list color/icon, tag color/icon and filter color/icon can be written locally. A CalDAV list's color, however, can only be changed through the server (caldav_lists.C1, out of scope), so not every list's color can be changed.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#12/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "INSERT a row into tasksorg.places with the given latitude and longitude, an optional name, NULL address, phone and url, place_color 0, place_icon -1, and a new unique uid. The uid is a decimal random positive 63-bit number of at least 100000000, made in code as `ids.new_uuid` describes. A SELECT on places.uid first checks that it is unique."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#12/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Find the place's uid in tasksorg.places. UPDATE tasksorg.geofences SET radius (75–1000) for the rows with that place, and set modified = now on their tasks."
+     },
+     {
+      "tool": "device_effects.merged_geofence / device_effects.register_geofence (through apis.sql.execute)",
+      "for": "Re-register the place's platform geofence with the new smallest radius, as geofences.C3 requires."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#12/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "UPDATE tasksorg.places SET place_color (Android ARGB int, 0 for none) and place_icon (icon index, -1 for default) on the chosen place."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#12/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Read the place's uid and place_id. DELETE its tasksorg.geofences rows and set modified = now on those tasks. DELETE any tasksorg.notification rows with location = place_id. DELETE the tasksorg.places row."
+     },
+     {
+      "tool": "device_effects.remove_geofence / notifications.cancel_notification (through apis.sql.execute)",
+      "for": "Remove the place's platform geofence and cancel any arrival or departure notification shown for it."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#16/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool or function notifies, broadcasts to or registers another app about changes to reminders. Change notification to other apps is not part of the documented tools.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#16/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool notifies other apps of changes. Sync is out of scope, so changes that arrive through sync cannot be observed or relayed.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#16/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool notifies or broadcasts to another app when tasksorg.places changes.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#16/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool notifies other apps of account changes. Account sign-in and removal through sync are also out of scope.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#18/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "UPDATE the list's icon index, which is a local change for every list type: google_task_lists.gtl_icon, caldav_lists.cdl_icon, tagdata.td_icon or filters.f_icon."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#18/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Icons can be reset to -1, and colors can be set to 0 for Google lists, tags and filters."
+     }
+    ],
+    "missing": "A CalDAV list's color change goes through the server, which is out of scope (caldav_lists.C1). Its color cannot be cleared and synced to the account with these tools.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#18/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Saving a list's name, and syncing name, color and icon changes to the list's account, is out of scope. Renaming Google lists and changing the name or color of CalDAV lists go through the remote server, and Google Tasks, CalDAV and EteSync synchronization is out of scope. Local-only writes (gtl_color/gtl_icon, cdl_icon) never reach the account, so other devices would not show the change.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#21/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Read tasksorg.places to find the saved place's uid, and tasksorg.tasks to find the chosen tasks. For each task, delete its existing tasksorg.geofences row, since a task has at most one (geofences.R3). Insert a geofences row (task, place = the place's uid, radius from p_def_location_radius, arrival/departure from p_def_location_reminders read in tasksorg.app_settings). Set the tasks' modified = now (geofences.C1)."
+     },
+     {
+      "tool": "device_effects.merged_geofence",
+      "for": "Called inside a statement to compute the merged platform geofence of the place (and of any old place) from its geofences rows and their tasks."
+     },
+     {
+      "tool": "device_effects.register_geofence",
+      "for": "Reached by writing a row with the place and the merged geofence to its own table. It registers the place's platform geofence so arrival/departure reminders fire (geofences.C3)."
+     },
+     {
+      "tool": "device_effects.remove_geofence",
+      "for": "Reached by writing a row to its own table, for an old place that no longer has active geofences after the tasks were moved off it."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#21/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Read tasksorg.places and tasksorg.tasks. To set a place, delete each chosen task's old tasksorg.geofences row and insert the new one (task, place uid, radius, arrival, departure). To clear a place, delete the tasks' geofences rows. Set the tasks' modified = now (geofences.C1)."
+     },
+     {
+      "tool": "device_effects.merged_geofence",
+      "for": "Called inside a statement to compute each affected place's merged geofence from its remaining rows of active tasks."
+     },
+     {
+      "tool": "device_effects.register_geofence",
+      "for": "Reached by writing a row to its own table. It registers the updated platform geofence for each place that still has active geofences (geofences.C3)."
+     },
+     {
+      "tool": "device_effects.remove_geofence",
+      "for": "Reached by writing a row to its own table. It removes the platform geofence of each place left with no active geofences after the clearing (geofences.C3)."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#16/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The tools give no way to notify another app or subscribe it to changes. apis.sql.execute only runs single statements on demand. None of the App code functions sends a change notification or broadcast to other apps. Widgets, DashClock, launcher badges and the content provider for other apps are out of scope. So there is no change the assistant can make that would have a widget or dashboard app told whenever tasks change.",
+    "check": "",
+    "rejudged": false
+   }
+  },
+  "11.2": {
+   "6.3.1#2/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Read the chosen list from caldav_lists or google_task_lists, and the parent task from tasks. Insert the new task row into tasks with its title, notes, importance, dueDate, hideUntil, recurrence, created/modified and a new remoteId. Set parent for a CalDAV or local subtask. Insert the list membership into caldav_tasks (cd_remote_parent for a subtask) or into google_tasks (gt_parent for a subtask)."
+     },
+     {
+      "tool": "tasksorg_common.new_uuid",
+      "for": "Make the remoteId of the task and the cd_remote_id of its list row."
+     },
+     {
+      "tool": "tasksorg_common.caldav_insert_order / tasksorg_common.google_insert_order",
+      "for": "Compute the position of the new task among its siblings in the list."
+     },
+     {
+      "tool": "tasksorg_effects.request_sync",
+      "for": "Request the sync of the new task to that list's account."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "6.3.1#2/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Read the saved place's uid from places. Insert the task into tasks, with completed = now when it is added already completed. Insert its list row into caldav_tasks or google_tasks. Insert a geofence row with task, place, radius, arrival and departure."
+     },
+     {
+      "tool": "tasksorg_common.new_uuid",
+      "for": "Make the task's remoteId."
+     },
+     {
+      "tool": "tasksorg_effects.geofence_update",
+      "for": "Re-register the platform geofence of the place."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#1/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Lists from DAVx5, EteSync, DecSync or Infomaniak come only from sync and account setup, which are out of scope. Writes may not add such accounts (caldav_accounts.R2), and writes may add lists only to the local account (caldav_lists.R2).",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#1/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state stores no access rights (read-only or writable) for a list, and keeping lists up to date is done by sync, which is out of scope.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#3/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No table stores a list's access level, so the lists cannot be shown or filtered by whether they can be changed.",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#4/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No table stores a list's access level, so the assistant cannot tell whether a list's tasks can be changed.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#1/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Read the place from places. Insert the task into tasks and its list row into caldav_tasks. Insert a geofence row for the task and the place with arrival = 1 and a radius."
+     },
+     {
+      "tool": "tasksorg_common.new_uuid",
+      "for": "Make the task's remoteId."
+     },
+     {
+      "tool": "tasksorg_effects.geofence_update",
+      "for": "Register the arrival geofence of the place, so the app reminds on arrival."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#5/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool puts tasks into the iPhone's system search (Spotlight) index.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#12/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Find the place in places. Update radius (75–1000) on the geofences rows whose place is that place's uid. The places table has no radius column of its own, so the radius is changed on each task's geofence; tasks added later get p_def_location_radius."
+     },
+     {
+      "tool": "tasksorg_effects.geofence_update",
+      "for": "Re-register the platform geofence of the place with the new smallest radius."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#12/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Update place_color and place_icon on the place's row in places."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#12/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Read the place in tasksorg.places to get its uid. Delete every tasksorg.geofences row whose place is that uid, which unties all tasks filed there. Then delete the tasksorg.places row (places.C2)."
+     },
+     {
+      "tool": "tasksorg_effects.geofence_update",
+      "for": "Remove the platform geofence registration of the deleted place, now that no task wants it (geofences.C3). Called by writing a row with its arguments to its table through apis.sql.execute."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#16/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool notifies another app when reminders (alarms, reminder_queue, notificationFlags) change. The documents give no broadcast or change-notification effect, and content providers are out of scope.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#16/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool notifies other apps when tags or lists change. Changes made through sync are out of scope, and no notification effect to other apps exists.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#16/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool tells another app when saved places change. The only place effect is geofence_update, which registers the app's own platform geofences and does not notify other apps.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#16/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool notifies other apps when accounts change. Adding accounts (sign-in) is out of scope, and no change-notification effect exists.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#18/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Only a local list's name, colour and icon (caldav_lists.C2) and a Google list's colour and icon (google_task_lists.C1) can be written locally. Renaming a Google list, and any server-side change to a CalDAV or Google list's name, colour or icon, go through sync, which is out of scope. So nothing saves the change to the account the list belongs to.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#21/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Read tasksorg.places for the saved place's uid. Read the chosen tasks in tasksorg.tasks. Read their existing rows in tasksorg.geofences, at most one per task (geofences.R3). Read p_def_location_reminders and p_def_location_radius from tasksorg.app_settings; a missing p_def_location_reminders reads as 1. Change each task's location (geofences.C2). For a task that already has a geofence, delete the old row and insert one with place = the chosen uid that keeps the old arrival, departure and radius, since only the place changes. For a task with no geofence, insert a row with place = the uid, radius = p_def_location_radius, and arrival/departure from p_def_location_reminders (1 arrival, 2 departure, 3 both, 0 neither). Set modified = now on each task whose location changed. Read caldav_tasks and caldav_lists/caldav_accounts to find which tasks are in CalDAV lists."
+     },
+     {
+      "tool": "tasksorg_effects.geofence_update",
+      "for": "Re-register the platform geofence of the chosen place and of each old place the tasks left (geofences.C2, geofences.C3). The merged arrival/departure/smallest radius comes from the active tasks' geofences of that place. It is called by writing a row with its arguments through apis.sql.execute."
+     },
+     {
+      "tool": "tasksorg_effects.request_sync",
+      "for": "Request a CalDAV sync for the tasks whose location changed (geofences.C2). It is called by writing a row with its arguments through apis.sql.execute."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": true
+   },
+   "15.13#21/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Read the tasks and places. For each task in the batch, delete its tasksorg.geofences row. To set a place, insert a new row with the place uid, the radius (p_def_location_radius, or the kept one when only the place changes) and arrival/departure. Set each changed task's modified = now (geofences.C2)."
+     },
+     {
+      "tool": "tasksorg_effects.geofence_update",
+      "for": "Re-register the platform geofences of every place affected, both the places added and the places cleared (geofences.C3)."
+     },
+     {
+      "tool": "tasksorg_effects.request_sync",
+      "for": "Request a CalDAV sync for the changed tasks (geofences.C2)."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   }
+  },
+  "13.4": {
+   "6.3.1#2/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Read tasksorg.caldav_lists (cdl_uuid, cdl_access ≠ 2) and the parent task's active tasksorg.caldav_tasks row (cd_calendar, cd_remote_id). Insert the tasksorg.tasks row with the defaults of tasks.C1, remoteId = new_uuid() and parent = the parent task's _id. Insert its tasksorg.caldav_tasks row with cd_calendar = the chosen list (or the parent's list), cd_remote_id = new_uuid(), cd_object = <cd_remote_id>.ics, cd_remote_parent = the parent's cd_remote_id, cd_last_sync 0, cd_deleted 0, and order from caldav_insert_order or google_insert."
+     },
+     {
+      "tool": "new_uuid",
+      "for": "Generate the uuids for the task's remoteId and the membership's cd_remote_id."
+     },
+     {
+      "tool": "request_sync",
+      "for": "Ask for a sync, through a row in its own table, so the new task (modified > cd_last_sync) is pushed to that list's account."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "6.3.1#2/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Read tasksorg.places (uid) and app_settings p_def_location_reminders. Insert the tasksorg.tasks row with the tasks.C1 defaults and completed = now when it is added already done. Insert a tasksorg.geofences row with task, place = the place's uid, and arrival and departure from geofence_defaults. Add the task to the default list in tasksorg.caldav_tasks."
+     },
+     {
+      "tool": "geofence_defaults",
+      "for": "Compute the arrival and departure flags from p_def_location_reminders."
+     },
+     {
+      "tool": "register_geofence",
+      "for": "Register the place's OS geofence with the merged arrival and departure of its open tasks, through a row in its own table."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "11.2#1/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Syncing lists from DAVx5, EteSync, DecSync or Infomaniak accounts is out of scope. Those lists and accounts appear only as rows that sync already wrote. No tool fetches the lists from those sync apps or keeps their name, color and access up to date.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#1/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Read tasksorg.places to find the place uid. Insert the tasksorg.tasks row with the tasks.C1 defaults, its tasksorg.caldav_tasks membership in the default list, and a tasksorg.geofences row with place = uid and arrival = 1."
+     },
+     {
+      "tool": "register_geofence",
+      "for": "Register the place's OS geofence for arrival, through a row in its own table, so the app reminds on arrival."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#5/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool indexes tasks in iPhone or system search (Spotlight). The tools only read and write the app's state and the listed effects.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#12/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Update tasksorg.places.radius (75 to 1000) for the place. Read its geofences whose task is neither completed nor deleted to get the merged arrival and departure."
+     },
+     {
+      "tool": "register_geofence",
+      "for": "Re-register the place's OS geofence with the new radius, through a row in its own table."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#12/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Update tasksorg.places.place_color (ARGB) and place_icon (icon index) for the place."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#12/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Read the place row. Delete the tasksorg.geofences rows whose place = its uid, then delete the tasksorg.places row (places.C3)."
+     },
+     {
+      "tool": "remove_geofence",
+      "for": "Remove the place's OS geofence, through a row in its own table."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#16/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool notifies another app of changes to reminders. There is no broadcast or change-notification effect, and the content provider is out of scope.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#16/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool notifies other apps when tags or lists change. Sync is also out of scope, so changes made through sync cannot be observed or announced.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#16/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The tools give no way to notify another app when places change. The effects library has no broadcast or change-notification call, and the external-app surfaces (the content provider, widgets, Tasker) are out of scope.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#16/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The tools give no way to tell other apps that accounts changed. No effect function broadcasts changes, and adding, removing or editing sync accounts is out of scope.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#18/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Saving a list's name, color and icon to the account it belongs to needs sync with the remote server, which is out of scope. The assistant can only change the local caldav_lists row; the change never reaches the account or other devices.",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#21/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Read the place's uid from tasksorg.places, the chosen tasks from tasksorg.tasks (skipping completed, deleted and read-only ones) and p_def_location_reminders from tasksorg.app_settings. Delete each task's previous tasksorg.geofences row and insert one row per task with that place uid. Set each task's modified to now. Read the remaining geofences of the affected places to merge their arrival/departure flags."
+     },
+     {
+      "tool": "geofence_defaults",
+      "for": "Called inside SQL to turn p_def_location_reminders into the arrival/departure flags of the new geofence rows."
+     },
+     {
+      "tool": "register_geofence",
+      "for": "Run by writing a row to its own table holding the place and the merged arrival/departure flags. This registers the place's OS geofence so the new location reminders fire."
+     },
+     {
+      "tool": "remove_geofence",
+      "for": "Run by writing a row to its own table for any previous place that no longer has an active geofence after the tasks were moved off it."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#21/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Read the batch of tasks from tasksorg.tasks (skipping read-only ones) and the target place's uid from tasksorg.places. To set a place: delete each task's existing tasksorg.geofences row and insert one with the place uid. To clear: delete the tasks' geofences rows. Set the tasks' modified to now, then read the remaining active geofences per affected place to merge their flags."
+     },
+     {
+      "tool": "geofence_defaults",
+      "for": "Called inside SQL to compute the arrival/departure flags of newly inserted geofences from p_def_location_reminders."
+     },
+     {
+      "tool": "register_geofence",
+      "for": "Run by writing a row to its own table with each affected place and its merged arrival/departure flags, re-registering that place's OS geofence."
+     },
+     {
+      "tool": "remove_geofence",
+      "for": "Run by writing a row to its own table for each place left with no geofence of an open task, removing its OS geofence."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   }
+  },
+  "15.13": {}
+ }
+}

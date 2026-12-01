@@ -1,0 +1,209 @@
+{
+ "code_commit": "eafb0fe684fac96680331db2112333392ac5fd18",
+ "app": "wger",
+ "calls": {
+  "answer_reading": {
+   "model": "claude-opus-5-5",
+   "effort": "high"
+  },
+  "cause": {
+   "model": "claude-opus-5-5",
+   "effort": "high",
+   "causes": [
+    "composed",
+    "misread",
+    "no_place",
+    "refused"
+   ]
+  },
+  "cause_check": {
+   "model": "claude-opus-5-5",
+   "effort": "high"
+  }
+ },
+ "groups": {
+  "stories": {
+   "root": "repo",
+   "patterns": [
+    "story_success/apps/{app}/stories.jsonl",
+    "story_success/apps/{app}/stories.json",
+    "story_success/inputs/supported_sets.json"
+   ],
+   "files": {
+    "story_success/apps/wger/stories.jsonl": "b749822970151d5af201c9160bd65709236b05893583a57c8043da9f30004a70",
+    "story_success/apps/wger/stories.json": "a9b7afec5f0c3249eeb970d216d3af634cb06b62320c2001301a6097b0eddb52",
+    "story_success/inputs/supported_sets.json": "777b3860ef52f371c31f361371d77800a19ac7b6fe7a058dd59c53d3c9a3d4cd"
+   }
+  },
+  "facts_tables": {
+   "root": "out",
+   "patterns": [
+    "{app}/facts/table.json",
+    "{app}/facts/excluded.jsonl"
+   ],
+   "files": {
+    "wger/facts/table.json": "06d1a90714deb4594ba682cbc5fa75d034c640a2f42d9765729ca36e19013883",
+    "wger/facts/excluded.jsonl": "4e48d1d0d0aad31fef72c1af847b819d6a9e12f6fd5f41180eeaff9c7547579b"
+   }
+  },
+  "requests_and_expected": {
+   "root": "out",
+   "patterns": [
+    "{app}/requests/request_set.jsonl",
+    "{app}/requests/left_out.jsonl",
+    "{app}/requests/excluded.jsonl"
+   ],
+   "files": {
+    "wger/requests/request_set.jsonl": "7aa24b191d16b470a13f98966a8d8f3deddda2056f29d32af8976ff338de619d",
+    "wger/requests/left_out.jsonl": "ec9513687d854501a3a165d70aca5420730968b47324869e6c93261048ab0f91",
+    "wger/requests/excluded.jsonl": "b0c7c3be66c7f52d4b02081898730867d8fafdbf31f4a9ca85387c22b4f23413"
+   }
+  },
+  "standin_values": {
+   "root": "out",
+   "patterns": [
+    "{app}/standin/*"
+   ],
+   "files": {
+    "wger/standin/check.jsonl": "585d46cc307a2b37ad3f87c18ae79bf64039d9f40ce4952a546151f03e51cb94",
+    "wger/standin/classify.jsonl": "ccfa15ecde90d1a57035fa7ddedb6b26a91032fd8bf987ef05392cbe8c2a3f4d",
+    "wger/standin/decisions.jsonl": "c1120cd417af51be3f441e6985eb20cd68ffe61b5593361398cd3685085634a5",
+    "wger/standin/findings.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "wger/standin/left_out.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "wger/standin/shown.jsonl": "594b46cb71904e97819cefd8c11e604745c204185feadd1ff3bd147a38b8153d",
+    "wger/standin/shown_check.jsonl": "ca25f7aeb6317c05a38f9b9891a9c21241094227e9cff689e88eafd605384ec1",
+    "wger/standin/values.json": "f2c6120e2575fff099392b4c51d9f2fef63f2936e44440178c5ed50bad34286d"
+   }
+  },
+  "frozen_apps_and_start_templates": {
+   "root": "out",
+   "patterns": [
+    "{app}/c2/frozen/*",
+    "{app}/c2/start/*",
+    "{app}/c4/frozen/*"
+   ],
+   "files": {
+    "wger/c2/frozen/app_columns.json": "6c44b574f6a623c726b2b8e26db4051be1eaf3c733123bf2446fb5e2e3b70603",
+    "wger/c2/frozen/manifest.json": "a792d4f9545bd829371a7687552204d893c7abb24e217614b0b83795c579b4fd",
+    "wger/c2/start/start.dump": "ec70178fe814ad94077d53ab5a8e741a674781e60a033c6d63f0eb30aa8f30d5",
+    "wger/c2/start/start.json": "3417d87ff3ea04c1a828dc55ffbab3fc27726e56d6f0a81df10594501adcc251",
+    "wger/c2/start/tables.json": "6fc05f43111480b0ce7f9329ef4af309595a3cb5b167edc1f8632fd6ed7933d3",
+    "wger/c4/frozen/app_columns.json": "6c44b574f6a623c726b2b8e26db4051be1eaf3c733123bf2446fb5e2e3b70603",
+    "wger/c4/frozen/manifest.json": "8bae5bb364aa7252c12d3d60bba2715d2af6583cbd68f5cd9d20144a6795becd",
+    "wger/c4/frozen/relaxed.json": "1c1ed20f65ac8f689eea1815b7df4eaef7a2e7ee43fccf64b05e48277acd1dbe",
+    "repo:experiments/shared/app_builder/apps/wger/2.0/app.json": "22c8ef7dddf86bf8f4488a7938a04535402ecd2cfc0ed78338fc5f2d6ce86e2a",
+    "repo:experiments/shared/app_builder/apps/wger/2.0/db_columns.json": "9b9f7c0e111d2423b8b4b36686e0845c932bcb9ffd18b5a05c6d742929e8bc20",
+    "repo:experiments/shared/app_builder/apps/wger/2.0/pg_env.py": "3b1d20115fbbb6c279972f2dabc79bd49cf780bd7f036bb5798d0d16c80d1e47",
+    "repo:experiments/shared/app_builder/apps/wger/2.0/pg_setup.sql": "c5aad34151ccc3f83d357d80b15a4f6614025293b794e0b7bec96edaeec56458",
+    "abs:/data/users/hyunwoojung/efficient-agent/2-traces/dataact/app-builder/wger/2.0/step3/20261127-222401-deploy/agent_description.md": "16c362ae3f31eb1878070f10d2e233b35395c8e217597bf69d7442d04daa81c5",
+    "abs:/data/users/hyunwoojung/efficient-agent/2-traces/dataact/app-builder/wger/2.0/step3/20261127-222401-deploy/client-wger_2_0.apk": "33419965b25393ba3c5f63f8f925b2873fa7b183cd01574c0022a94e9a6c1413",
+    "abs:/data/users/hyunwoojung/efficient-agent/2-traces/dataact/app-builder/wger/2.0/step3/20261127-222401-deploy/client.json": "2553a8b687281cd113fd4e7b7f4a59251da0fb1ef631b106486ce513924aa728",
+    "abs:/data/users/hyunwoojung/efficient-agent/2-traces/dataact/app-builder/wger/2.0/step3/20261127-222401-deploy/deploy.json": "9b7dac07b038c2208b2f8925cc04fb283849e9340ab6203fe3a3da530338d75a",
+    "abs:/data/users/hyunwoojung/efficient-agent/2-traces/dataact/app-builder/wger/2.0/step3/20261127-222401-deploy/rules.compiled.json": "aed145f72b984431a8e0130cf256dac73a6c62f312601ce9125bb3eec48911ba",
+    "abs:/data/users/hyunwoojung/efficient-agent/2-traces/dataact/app-builder/wger/2.0/step3/20261127-222401-deploy/schema.md": "ea0b585b55dcd57e32fb539d0e1d6c956e012d299b81f6a843611a6c27bcc71c"
+   }
+  },
+  "check_selects": {
+   "root": "out",
+   "patterns": [
+    "{app}/c2/checks.jsonl",
+    "{app}/c2/outside_expected.jsonl"
+   ],
+   "files": {
+    "wger/c2/checks.jsonl": "bb56922bd8125c506c6e595ce2fd8d2139e146f4f41d547957c04293d7a67a41",
+    "wger/c2/outside_expected.jsonl": "a22f15d9d2cbd273821266c93b0a41084f60e76f34217ca9414cb3ba54419d1c"
+   }
+  },
+  "prompts_and_demos": {
+   "root": "repo",
+   "patterns": [
+    "story_success/prompts/state_c4.txt",
+    "story_success/prompts/demo/*",
+    "story_success/prompts/prompt_check.py",
+    "story_success/harness/common.py",
+    "story_success/harness/worker.py",
+    "story_success/harness/state_runner.py",
+    "shared/eval/runner.py",
+    "story_success/harness/standin.py",
+    "shared/exoapp/outside.py"
+   ],
+   "files": {
+    "story_success/prompts/state_c4.txt": "36f85bba46713d3a04e917197b81287c32e61ca3a09f7db20cd60f738579b432",
+    "story_success/prompts/demo/notebook.md": "458a7889f8c0ae34c56719461c82f1d14f5180638c6b66bab812e543fa9a2a53",
+    "story_success/prompts/demo/notebook.operations.jsonl": "9b5a709481d94b891eeb3971c4c579ee44f5638b15e21e403a43a47dcd369d81",
+    "story_success/prompts/prompt_check.py": "44d8a33e5f7a796408b4503e17cfcdedad01b11c7581effb831412e22b686e53",
+    "story_success/harness/common.py": "d160e9581ade67c72cd8f60f7264947dfd85915bdfcd7ee6d00d94c42884a0a9",
+    "story_success/harness/worker.py": "9c6d922a86ca00d0f84f24ae836ed740c684354f00042d3cb49b718a8f583fbf",
+    "story_success/harness/state_runner.py": "2a56a63a86f3765fee45a6c82bd26e96172bc358c772f0220c20a9bf10b9ca27",
+    "shared/eval/runner.py": "1927b0cf162c785f980f36febe5dce182f2bcb6f37f953e070f96929b8312392",
+    "story_success/harness/standin.py": "d8ce82533bb6f263bd739015281a765e497d00118155b4998bdba7e4ea710d7c",
+    "shared/exoapp/outside.py": "afb525c14bdf0e533b3242503435889e00987564e1e7ba7b9ff09e33d8e0b899"
+   }
+  },
+  "grading_and_aggregation_code": {
+   "root": "repo",
+   "patterns": [
+    "story_success/scripts/condition4_grade.py",
+    "story_success/scripts/condition4.py",
+    "story_success/scripts/condition4_prereg.py",
+    "story_success/scripts/condition4_aggregate.py",
+    "story_success/scripts/story_grade.py",
+    "story_success/scripts/endstate.py",
+    "story_success/scripts/causes.py",
+    "story_success/scripts/receipts.py",
+    "story_success/scripts/outside.py",
+    "story_success/scripts/story_aggregate.py",
+    "story_success/scripts/story_sets.py",
+    "story_success/scripts/figure_data.py",
+    "story_success/scripts/story_prereg.py",
+    "story_success/analysis.json",
+    "shared/eval/grade.py",
+    "shared/eval/judges.py",
+    "shared/eval/llm.py",
+    "shared/requests/scripts/values.py",
+    "shared/eval/aggregate.py"
+   ],
+   "files": {
+    "story_success/scripts/condition4_grade.py": "b0a404cba7b8955788404cbd43bc92ff96137e94dfd4cfa4b1b37920bc9bdf86",
+    "story_success/scripts/condition4.py": "63c2af3b4028bc02facf7c8568aa3d616b8edc6260d135e02cc96fa1d5b894bd",
+    "story_success/scripts/condition4_prereg.py": "bc93bb903fa0429783dc07b8c7d522d65c701eb58f16631e39e1fd57d9868293",
+    "story_success/scripts/condition4_aggregate.py": "b609e1aaa3690defc238912c536753af8de5cc11ff44202db8f8f024b2ef869e",
+    "story_success/scripts/story_grade.py": "bc816b96e71db240f3bd4c6647c17539f0b9792ec2645fd3b4309cd8fb1f8fd0",
+    "story_success/scripts/endstate.py": "f7f910ed06b9741a4aedf24292e21acca4f9616bdf063022e7270ae8eb494893",
+    "story_success/scripts/causes.py": "b533e0a2bf702aa2b939c7d09261cca489c66c96d5909c7cfc560088342ea6be",
+    "story_success/scripts/receipts.py": "28367c4404f6a5a4298b230e2b8dc9419dc957a62e94da1b3d6ca547071abad3",
+    "story_success/scripts/outside.py": "41fd4b39a4aba94657bca02c1c0d0d537809cea9d9b7805150f77ad4def87a4b",
+    "story_success/scripts/story_aggregate.py": "158c8c99e1731432a64f7fbd972c6feeff3b2c200ca6dbb09a7813dd989de533",
+    "story_success/scripts/story_sets.py": "743a4b945a9721445a2777a99dc0b5a8df5332b2594e0e85598189b344cfc0bd",
+    "story_success/scripts/figure_data.py": "99655e2cbeb08fe67d132d516699c537bdc46083d093b3e9c1311b962448c433",
+    "story_success/scripts/story_prereg.py": "c110ff7c7fd513fc0f1fea3d3459c4bed4e1d4f83f7381a2b61368baf82af9d6",
+    "story_success/analysis.json": "25937542148accf0a1d626a08857508ce5845b39977930067d611c18f2dd77fc",
+    "shared/eval/grade.py": "ab40b9efcd6eff2cb2217a8af7cc8332110963010f33591b7242567caca7fd47",
+    "shared/eval/judges.py": "3c79626368de315c18470a44262071f95d9fd4edeb101130c06a980bee4b45e6",
+    "shared/eval/llm.py": "a86f44290e19c24602eac58da4a270fa59f84bbc82d60b6972be521ee5c02132",
+    "shared/requests/scripts/values.py": "4d43480192bcbdc609bc91d5347b1485781f7533d8f70efc949c45b594c371b2",
+    "shared/eval/aggregate.py": "71f8e321ece047325716f687d37b5c4c8fb986cc9d6d99e6610bf79725a6d727"
+   }
+  },
+  "reference_end_states": {
+   "root": "out",
+   "patterns": [
+    "{app}/checks.c4/*"
+   ],
+   "files": {
+    "wger/checks.c4/reference.jsonl": "83d6b8a53efe56603f8c121dfe6cd9017a677d2744f316ef403a35c1aa501e45"
+   }
+  },
+  "answer_reading_and_cause_calls": {
+   "root": "repo",
+   "patterns": [
+    "shared/eval/answer_judge.json",
+    "story_success/prompts/answer_judge.{app}.json"
+   ],
+   "files": {
+    "shared/eval/answer_judge.json": "fa49e1ab3df59a5df5b5af4e1f31de264b70f789e9e2d67973e1e3c4f0b555d6",
+    "story_success/prompts/answer_judge.wger.json": "3bb746142e9175f0022d6d8847316546fb019ebfab3c6f143dc7f22ae46c71e3"
+   }
+  }
+ }
+}

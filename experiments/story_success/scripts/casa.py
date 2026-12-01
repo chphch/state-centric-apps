@@ -53,7 +53,10 @@ SENT = ["experiments/shared", "experiments/extended_app_success/scripts", "exper
         # the half-way releases' API descriptions: the API agent's functions are made from them (harness/api_functions.py)
         "experiments/story_support/inputs/wger/releases/2.0/api",
         "experiments/story_support/inputs/immich/releases/v1.105.1/api",
-        "experiments/story_support/inputs/listenbrainz/releases/v-2022-03-16.0/api"]
+        "experiments/story_support/inputs/listenbrainz/releases/v-2022-03-16.0/api",
+        "experiments/story_support/inputs/joplin/releases/v1.4.10/api",
+        # the first measured release's operation rows, which apps/joplin/api_operations.py (its port's step 4) reads
+        "experiments/story_support/inputs/joplin/releases/v0.10.65/api"]
 OUT = str(runs.ROOT.parent / "story_success")  # beside the app builder's archive folder (runs.ROOT) on casablanca
 SUFFIX = "-ss"
 

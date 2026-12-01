@@ -1,0 +1,35 @@
+{
+ "name": "zotero_c3",
+ "title": "Zotero",
+ "what": "a reference manager that keeps a library of papers, books and other items with their notes, attachments, tags and collections in a profile on the user's own computer",
+ "prefix": "zotero",
+ "version": "1.0.0-stories",
+ "work": "/data/users/hyunwoojung/work/app-builder/work/zotero_c3/1.0.0-stories",
+ "ui_tables": false,
+ "stories": "stories.md",
+ "base": {
+  "app_json": "../1.0.0/app.json"
+ },
+ "rule_checker": {
+  "setup": "../1.0.0/pg_setup.sql",
+  "base": "public",
+  "me_type": "text",
+  "owner": "zotero_owner"
+ },
+ "deploy": {
+  "port": 18565,
+  "device_wait": 10,
+  "users": [
+   "1"
+  ],
+  "cluster": {
+   "port": 55561,
+   "password_file": "~/.cache/zotero-1.0.0/pg_password"
+  },
+  "template": "zotero_c3_start",
+  "env": "pg_env.py",
+  "base": "public",
+  "owner": "zotero_owner",
+  "bodies": "server"
+ }
+}

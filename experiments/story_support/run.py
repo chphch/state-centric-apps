@@ -41,11 +41,14 @@ STAGES = [
     Stage("api-set", "macmini", (f"cd scripts && python3 run_api_set.py {ALL}",),
           reads=("inputs/", "~/work/<app>-history (git clones)",
                  "~/work/dataact-added-docs (a git worktree of commit 149ba466, describe_added.py)"),
-          writes=(f"{OUT}/", "inputs/<app>/releases/<added tag>/"), llm=True,
+          writes=(f"{OUT}/", "inputs/<app>/releases/<added tag>/",
+                  "inputs/<app>/releases/<tag>/exoapp/state_schema/ (release_states.py)"), llm=True,
           notes="Per app, run_api_set.steps(): operation 짝짓기와 기능 묶기, story, 셀, API 판정, 궤적, 측정 릴리스 더하기 "
                 "(add_release.py, no model), 더한 릴리스의 API 설명과 minimal library (describe_added.py: commit 149ba466's "
                 "api_docs.py and exoapp_port.py in a worktree, claude-opus-5-5 · high; skipped when inputs/ has it), "
-                "그 판정, 궤적과 그림. Every model answer of the story set is kept in apps/<app>/api_set/cache/; the "
+                "그 판정, 궤적, 측정 릴리스마다 ExoApp 으로 옮긴 state schema (release_states.py: 날짜로 고른 릴리스는 "
+                "commit 04b3a811 에서, 더한 릴리스는 commit 149ba466 의 exoapp_port.py 로) 와 그 판정 (api_support.py "
+                "--way exoapp-release), 궤적과 그림. Every model answer of the story set is kept in apps/<app>/api_set/cache/; the "
                 "runner waits through usage limits and carries on from the first step not done. code_ops.py clones "
                 "each app's history to ~/work/<app>-history when it is missing."),
     Stage("dating", "macmini", (f"cd scripts && python3 dating.py {ALL}",),
@@ -66,17 +69,35 @@ def _load(module: str, folder: Path):
     return mod
 
 
+# Outputs a rebuild keeps as they are, like the answers, instead of making them again. The per-release judgments of the
+# five apps that api_support.py --way exoapp-release judged (2026-11-24) are kept: the count that judges by feasible
+# trajectories reuses them (feasible.py release), and the step that made them now runs only for those apps. That
+# count's own per-release judgments (feasible.py release) are kept for every app: the step judges only the stories
+# it has no verdict for, and it ran again each time the story set or what a story needs changed (the API recheck
+# without the operator's tools, the stories without a mark, the never step's sorting), so a run from scratch would
+# batch the stories otherwise and miss the kept answers.
+KEPT_APPS = ("firefly", "grocy", "joplin", "wger", "zotero")
+KEPT_FILES = ("release_support.json", "release_support_x.json")
+KEPT = {f"apps/{a}/api_set/feasible/{f}" for a in APPS
+        for f in ("release_support.json", "release_judged/release_support.json")}
+
+
 def repro() -> bool:
     """Rebuild every output under apps/ in a copy of this folder from the frozen files only: each app's cache/ and
-    calls.jsonl, inputs/ and each app's git history. A `claude` that always fails comes first on PATH, so a step that
-    needs an answer not kept fails. Then every file git tracks under apps/ is compared with the copy byte for byte."""
+    calls.jsonl, inputs/, each app's git history and the first experiment's pre-registered inputs
+    (../story_success/inputs/, read by feasible.py place). A `claude` that always fails comes first on PATH, so a step
+    that needs an answer not kept fails. Then every file git tracks under apps/ is compared with the copy byte for
+    byte."""
     tracked = subprocess.run(["git", "ls-files", "apps"], cwd=HERE, capture_output=True, text=True,
                              check=True).stdout.split()
-    keep = lambda rel: "/cache/" in rel or rel.endswith("calls.jsonl")
+    keep = lambda rel: "/cache/" in rel or rel.endswith("calls.jsonl") or rel in KEPT or any(
+        rel == f"apps/{a}/api_set/{f}" for a in KEPT_APPS for f in KEPT_FILES)
     tmp = Path(tempfile.mkdtemp(prefix="story_support_repro_"))
     exp = tmp / "experiments"
     exp.mkdir()
     (exp / "shared").symlink_to(EXP / "shared")
+    (exp / "story_success").mkdir()
+    (exp / "story_success" / "inputs").symlink_to(EXP / "story_success" / "inputs")
     dst = exp / HERE.name
     shutil.copytree(HERE, dst, ignore=shutil.ignore_patterns("logs", "__pycache__"))
     removed = [rel for rel in tracked if not keep(rel)]

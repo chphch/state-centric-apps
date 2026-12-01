@@ -27,7 +27,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "shared"))
 from stages import Stage, main  # noqa: E402
 
-APPS = ("immich", "listenbrainz", "wger")
+APPS = ("immich", "listenbrainz", "wger", "joplin", "zotero")
 PY = "python3 -I"
 O = "$STORY_SUCCESS_OUT"
 
@@ -70,6 +70,15 @@ def app_stages(app: str) -> list[Stage]:
         Stage(f"requests-regrade-{app}", "casablanca", (f"{PY} scripts/requests.py {app} regrade",),
               writes=(f"{o}/requests/feedback.jsonl",),
               notes="then draft → expected → answer-forms → outside → assemble → gradable → readings → assemble."),
+        Stage(f"requests-standin-{app}", "casablanca",
+              tuple(f"{PY} scripts/outside.py {app} {x}" for x in ("classify", "check", "redo", "check", "shown",
+                                                                    "shown-check", "write")),
+              reads=(f"{o}/requests/request_set.jsonl",),
+              writes=(f"{o}/standin/values.json", f"{o}/c1/outside_expected.jsonl", f"{o}/c2/outside_expected.jsonl",
+                      f"{o}/c3/outside_expected.jsonl"), llm=True,
+              notes="바깥 일 가르기, 검사, 보일 값 (claude-opus-5-5 · high); run after the last assemble; a request "
+                    "the check disputes after the redo needs a hand decision in standin/decisions.jsonl; "
+                    "standin/left_out.jsonl and findings.jsonl wait for a hand review (scripts/left_out.py add)."),
     ]
 
 
@@ -154,11 +163,21 @@ def grading_stages() -> list[Stage]:
         out.append(Stage(
             f"aggregate-{app}", "macmini",
             (f"{PY} scripts/story_aggregate.py aggregate --app {app} --date $DATE "
-             f"--requests {o}/{app}/requests/request_set.jsonl --left-out {o}/{app}/requests/left_out.jsonl",),
-            reads=(f"runs/{app}-c1|c2|c3-$DATE/grades.jsonl", "analysis.json", "inputs/supported_sets.json"),
-            writes=(f"runs/{app}-all-$DATE/aggregate.json", f"runs/{app}-c1|c2|c3-$DATE/summary.json")))
-    out.append(Stage("results", "macmini", (f"{PY} scripts/story_aggregate.py results --date $DATE",),
-                     reads=("runs/<app>-all-$DATE/aggregate.json",), writes=("results.md",),
+             f"--requests {o}/{app}/requests/request_set.jsonl --left-out {o}/{app}/requests/left_out.jsonl "
+             f"--driver-folder {o}/runs/e2wger",
+             f"{PY} scripts/story_aggregate.py aggregate --app {app} --date $DATE --all-stories "
+             f"--requests {o}/{app}/requests/request_set.jsonl --left-out {o}/{app}/requests/left_out.jsonl"),
+            reads=(f"runs/{app}-c1|c2|c3-$DATE/grades.jsonl", "analysis.json", "inputs/supported_sets.json",
+                   f"{o}/runs/e2wger/story_limit.{app}.json"),
+            writes=(f"runs/{app}-all-$DATE/aggregate.json", f"runs/{app}-c1|c2|c3-$DATE/summary.json",
+                    f"runs/{app}-every-$DATE/aggregate.json", f"runs/{app}-c1|c2|c3-$DATE/summary.every.json"),
+            notes="The first: the paper's numbers, over analysis.json's story_limit (the first 150 requests in the "
+                  "driver's order, checked against the driver's story_limit files). The second: the pre-registered "
+                  "analysis over every story of the plan."))
+    out.append(Stage("results", "macmini", (f"{PY} scripts/story_aggregate.py results --date $DATE",
+                                            f"{PY} scripts/story_aggregate.py results --date $DATE --all-stories"),
+                     reads=("runs/<app>-all-$DATE/aggregate.json", "runs/<app>-every-$DATE/aggregate.json"),
+                     writes=("results.md",),
                      notes="The tables of results.md are written by this code between its markers."))
     out.append(Stage("figure-data", "macmini", (f"{PY} scripts/figure_data.py write --date $DATE --redraw",),
                      reads=("runs/<app>-all-$DATE/aggregate.json",),

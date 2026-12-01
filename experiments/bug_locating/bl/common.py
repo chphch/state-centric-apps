@@ -21,7 +21,8 @@ SHARED = EXPERIMENTS / "shared"
 REPO = EXPERIMENTS.parent
 PROMPTS = HERE / "prompts"
 MODEL = "claude-opus-5-5"
-CODING_EFFORT = "high"
+CODING_EFFORT = "high"  # the design (README §coding agent); `run.py code --effort` runs a session at another
+CODING_EFFORTS = ("low", "medium", "high", "xhigh", "max")  # what `claude --effort` takes
 CODING_LIMIT_SECONDS = 30 * 60  # README §coding agent: the limit; a session past it counts as not found, not fixed
 
 # Where the experiment's outputs stay (the bug versions, reports, session records): casablanca, not the repository
@@ -47,6 +48,28 @@ SHAPES = ("unexpected change", "wrong value", "missing change", "accept-refuse r
 # Which types change the app, so the replay filter applies (README step 3); the others change the document, the
 # start state, or nothing.
 APP_CHANGING = ("state schema", "rule sentence", "translated sql", "state-code link", "code library")
+
+# README step 3, 동시 실행과 시간 초과: the two ways a concurrency bug is put in, and when each one's rival transaction
+# (another session of the same user) runs in the reported request's replay. "cancel": right after the first statement
+# of the request's transaction, writing the same rows with the values they hold, so the request's writes are cancelled
+# (a serialization failure). "overwrite": right after the request's transaction committed, writing the rows back to
+# the values they held before, so the request's change is gone with no error.
+CONCURRENCY_WAYS = ("cancel", "overwrite")
+RIVAL_AT = ("first statement", "after commit")
+WAY_RIVAL_AT = dict(zip(CONCURRENCY_WAYS, RIVAL_AT))
+
+
+def rival_session(request_id: str | None) -> str:
+    """The trace session of a request's rival transaction (real.py replay)."""
+    return f"rival-{request_id}"
+
+
+def writes(sql: str) -> bool:
+    """Whether a statement may change the state (anything but a read or a transaction control)."""
+    first = sql.lstrip().split(None, 1)[0].upper() if sql.strip() else ""
+    return bool(first) and first not in ("SELECT", "GET", "WITH", "SHOW", "BEGIN", "START", "COMMIT", "ROLLBACK",
+                                        "END", "SAVEPOINT", "RELEASE")
+
 
 # One effort per call, written here so a run's code names it (check_llm_calls.py reads the literal command lists).
 EFFORT = {"request writer": "high", "bug injector": "high", "injection check": "high"}

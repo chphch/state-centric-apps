@@ -87,7 +87,7 @@ START_ROWS = 50  # rows of one table shown to the writer
 SHOWN = 300  # characters of one value in WRITES.md
 BATCH = 20  # writes one session checks
 SECRET = re.compile(r"password|token|secret|remember|api_key|apikey|private|salt", re.I)
-CALL = re.compile(r"^(GET|POST|PUT|PATCH|DELETE) (/\S*)$")
+CALL = re.compile(r"^((GET|POST|PUT|PATCH|DELETE|TASKER|INTENT|BROADCAST) (/\S*)|CLI [\w-]+)$")  # CLI <command>: a terminal app's command (Joplin)
 VERDICTS = ("explained", "changed", "question")
 VERDICT_FILE = "writes_verdicts.json"  # in WORK/out, where the session writes it
 

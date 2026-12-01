@@ -10,6 +10,8 @@ description is the row's name, arguments and returns, nothing else: the row's co
 files and tables, which the API agent does not see (§정할 것 1). Path parameters are its required parameters; any other
 argument goes in the query (GET, HEAD, DELETE) or the JSON body, as worker.py's http_function sends it.
 
+A row with a "function" ({"name", "path", "parameters"}) is that function whatever it says (an app whose API is not
+HTTP: Tasks.org's calls go to the bridge program, apps/tasksorg/helper, over HTTP on the device's forwarded port).
 Rows that are not HTTP requests (command-line and console tasks, management commands, settings loading) are
 operator-only: a user of the app cannot call them, so they are left out and counted by interface (the open choice's
 default in ../README.md §정할 것 1). A row that names several requests at once (a viewset's POST, PUT, PATCH and
@@ -69,7 +71,8 @@ def functions(rows: list[dict[str, Any]]) -> dict[str, Any]:
     made: dict[tuple[str, str], dict[str, Any]] = {}
     combined: list[tuple[dict[str, Any], tuple[str, str]]] = []
     left_out: dict[str, int] = {}
-    for row in rows:
+    explicit = [r for r in rows if r.get("function")]  # a row that names its own function (Tasks.org's bridge)
+    for row in [r for r in rows if not r.get("function")]:
         reqs = requests_of(row)
         if not reqs:
             left_out[row.get("interface", "?")] = left_out.get(row.get("interface", "?"), 0) + 1
@@ -99,6 +102,14 @@ def functions(rows: list[dict[str, Any]]) -> dict[str, Any]:
                                    f"{row.get('returns') or 'not stated'}",
                     "parameters": [{"name": p, "type": "any", "required": True,
                                     "description": f"the {p} in the path"} for p in params]})
+    for row in explicit:
+        f = row["function"]
+        names.add(f["name"])
+        out.append({"name": f["name"], "method": f.get("method", "POST"), "path": f["path"], "path_params": [],
+                    "operation": row.get("id"),
+                    "description": f"{row['name']}\nArguments: {row.get('arguments') or 'none'}\nReturns: "
+                                   f"{row.get('returns') or 'not stated'}",
+                    "parameters": f.get("parameters") or []})
     out.sort(key=lambda f: (f["path"], f["method"]))
     return {"functions": out, "left_out": left_out, "from_combined_rows": added_from_combined}
 

@@ -1,0 +1,856 @@
+{
+ "app": "zotero",
+ "stories": [
+  "3.0.8#1/1",
+  "3.0.8#2/3",
+  "3.0.8#6/1",
+  "3.0.8#6/2",
+  "3.0.8#6/3",
+  "3.0.8#6/4",
+  "3.0.8#6/5",
+  "3.0.8#7/1",
+  "3.0.8#7/2",
+  "3.0.8#7/3",
+  "3.0.8#7/4",
+  "3.0.8#7/5",
+  "3.0.8#8/1",
+  "3.0.8#8/2",
+  "3.0.8#8/3",
+  "3.0.8#8/4",
+  "3.0.8#8/5",
+  "3.0.8#9/2",
+  "3.0.8#9/3",
+  "4.0.29.19#1/1",
+  "4.0.29.19#1/2",
+  "4.0.29.19#1/3",
+  "4.0.29.19#1/4",
+  "4.0.29.19#1/5",
+  "4.0.29.19#2/1",
+  "4.0.29.19#2/2",
+  "4.0.29.19#2/3",
+  "4.0.29.19#2/4",
+  "4.0.29.19#2/5",
+  "6.0.0#1/1",
+  "6.0.0#1/2",
+  "6.0.0#1/3",
+  "6.0.0#1/4",
+  "6.0.0#1/5",
+  "6.0.0#2/2",
+  "6.0.0#4/5",
+  "6.0.0#5/1",
+  "6.0.0#5/2",
+  "6.0.0#5/3",
+  "6.0.0#5/4",
+  "6.0.0#5/5",
+  "6.0.0#6/1",
+  "6.0.0#6/2",
+  "6.0.0#6/3",
+  "6.0.0#6/4",
+  "6.0.0#6/5",
+  "6.0.0#8/1",
+  "6.0.0#8/2",
+  "6.0.0#8/3",
+  "6.0.0#8/4",
+  "6.0.0#8/5",
+  "10.0.7#2/1",
+  "10.0.7#2/2",
+  "10.0.7#2/3",
+  "10.0.7#2/4",
+  "10.0.7#3/1",
+  "10.0.7#3/2",
+  "10.0.7#3/3",
+  "10.0.7#3/4",
+  "10.0.7#3/5",
+  "10.0.7#4/1",
+  "10.0.7#4/2",
+  "10.0.7#4/3",
+  "10.0.7#4/5",
+  "10.0.7#5/1",
+  "10.0.7#5/2",
+  "10.0.7#5/3",
+  "10.0.7#5/4",
+  "10.0.7#5/5",
+  "10.0.7#6/1",
+  "10.0.7#6/2",
+  "10.0.7#6/3",
+  "10.0.7#6/4",
+  "10.0.7#6/5",
+  "10.0.7#7/1",
+  "10.0.7#7/2",
+  "10.0.7#7/3",
+  "10.0.7#7/4",
+  "10.0.7#7/5",
+  "10.0.7#8/1",
+  "10.0.7#8/2",
+  "10.0.7#8/3",
+  "10.0.7#8/4",
+  "10.0.7#8/5",
+  "10.0.7#9/1",
+  "10.0.7#9/2",
+  "10.0.7#9/3",
+  "10.0.7#9/4",
+  "10.0.7#9/5",
+  "10.0.7#10/1",
+  "10.0.7#10/2",
+  "10.0.7#10/3",
+  "10.0.7#10/4",
+  "10.0.7#10/5",
+  "10.0.7#11/1",
+  "10.0.7#11/2",
+  "10.0.7#11/3",
+  "10.0.7#11/4",
+  "10.0.7#11/5",
+  "10.0.7#12/1",
+  "10.0.7#12/2",
+  "10.0.7#12/3",
+  "10.0.7#12/4",
+  "10.0.7#12/5",
+  "10.0.7#13/1",
+  "10.0.7#13/2",
+  "10.0.7#13/3",
+  "10.0.7#13/4",
+  "10.0.7#13/5",
+  "10.0.7#14/1",
+  "10.0.7#14/2",
+  "10.0.7#14/3",
+  "10.0.7#14/4",
+  "10.0.7#14/5",
+  "10.0.7#15/1",
+  "10.0.7#15/2",
+  "10.0.7#15/3",
+  "10.0.7#15/4",
+  "10.0.7#15/5",
+  "10.0.7#16/1",
+  "10.0.7#16/2",
+  "10.0.7#16/3",
+  "10.0.7#16/4",
+  "10.0.7#16/5",
+  "10.0.7#17/1",
+  "10.0.7#17/2",
+  "10.0.7#17/3",
+  "10.0.7#17/4",
+  "10.0.7#17/5",
+  "10.0.7#18/1",
+  "10.0.7#18/2",
+  "10.0.7#18/3",
+  "10.0.7#18/4",
+  "10.0.7#18/5",
+  "10.0.7#19/4",
+  "10.0.7#19/5",
+  "10.0.7#21/1",
+  "10.0.7#21/2",
+  "10.0.7#21/4",
+  "10.0.7#21/5",
+  "10.0.7#22/1",
+  "10.0.7#22/2",
+  "10.0.7#22/3",
+  "10.0.7#22/4",
+  "10.0.7#22/5",
+  "10.0.7#23/1",
+  "10.0.7#23/2",
+  "10.0.7#23/3",
+  "10.0.7#23/4",
+  "10.0.7#23/5",
+  "10.0.7#24/1",
+  "10.0.7#24/2",
+  "10.0.7#24/3",
+  "10.0.7#24/4",
+  "10.0.7#24/5",
+  "10.0.7#25/1",
+  "10.0.7#25/3",
+  "10.0.7#25/4",
+  "10.0.7#25/5",
+  "10.0.7#26/5"
+ ],
+ "releases": [
+  {
+   "tag": "1.0.1",
+   "date": "2007-11-01",
+   "operations": 206,
+   "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b",
+   "judged": 48
+  },
+  {
+   "tag": "3.0.8",
+   "date": "2012-07-04",
+   "operations": 240,
+   "commit": "04b3a811d9bb09fdb0a8c46453e0faffd40d7055",
+   "judged": 12
+  },
+  {
+   "tag": "4.0.29.19",
+   "date": "2017-05-09",
+   "operations": 237,
+   "commit": "04b3a811d9bb09fdb0a8c46453e0faffd40d7055",
+   "judged": 11
+  },
+  {
+   "tag": "6.0.0",
+   "date": "2022-03-17",
+   "operations": 415,
+   "commit": "04b3a811d9bb09fdb0a8c46453e0faffd40d7055",
+   "judged": 0
+  },
+  {
+   "tag": "10.0.7",
+   "date": "2026-10-29",
+   "operations": 341,
+   "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b",
+   "judged": 0
+  }
+ ],
+ "support": {
+  "1.0.1": {
+   "3.0.8#1/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema puts the word-processor integration and citation formatting out of scope (xpcom/integration.js and the CSL engine). No tool inserts, edits or refreshes citations in a Word, LibreOffice or web document, and none launches Zotero to do so.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#2/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The note text in zotero.itemNotes can be read with apis.sql.execute, but no tool places it into a word-processor document. The schema puts the integration with documents out of scope.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#7/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents give no link scheme or handler that opens Zotero with a collection selected from outside the app. pane.view is only the runtime selection in the browser window, and nothing makes a clickable link that sets it.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#7/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents give no link scheme or handler that opens Zotero with a given saved search selected. No tool creates or opens such a link.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#7/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no group libraries, only one library per profile. It also has no link that selects items or collections.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#8/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents define no link to an attachment that opens its file from another document. No tool creates or resolves such a link.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#8/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Notes are plain text and the documents define no link to an attachment. Nothing in a note can open another item's attachment.",
+    "check": "",
+    "rejudged": false
+   },
+   "4.0.29.19#1/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no group libraries, no editability or read-only state for a library or collection, and no browser connector that reports the current selection.",
+    "check": "",
+    "rejudged": false
+   },
+   "4.0.29.19#1/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Collections can be listed from zotero.collections, but no record of recently used save destinations is stored; only pref lastViewedFolder holds the last viewed row. There are no other libraries and no connector view of save targets.",
+    "check": "",
+    "rejudged": false
+   },
+   "4.0.29.19#1/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no read-only libraries and no option that switches a save to My Library when the selection is read-only.",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#5/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has a single library per Firefox profile and no group or shared library ('one library per Firefox profile and no other user'). No table or value lets an item be moved to another library.",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#6/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no user-configured institutional proxy. zotero.proxy_hosts is runtime state that the app keeps only from EZproxy 302 redirects it observes (access: none). No table or tool sets up a proxy or makes the browser route journal pages through one.",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#6/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The app stores no proxy configuration that a browser extension could reuse. zotero.proxy_hosts is app-kept runtime state with no user access, and there is no proxy setup to share.",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#6/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Proxies with their own host lists do not exist. proxy_hosts holds only observed proxied/proper host pairs, written by the app. No table holds a per-proxy host list, and nothing applies proxies per site in the browser.",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#6/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No proxy host lists exist, and there is no mechanism to route only listed sites through a proxy. proxy_hosts is app-kept runtime state that the assistant cannot change.",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#6/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no editable proxies in the app, and no browser-extension proxy behaviour exists that could follow them. proxy_hosts has no user access.",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#8/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no link scheme and no reader that opens a PDF at a given page. zotero_files.open_attachment takes only a path or URL, with no page location, and PDFs open in Firefox or the system viewer rather than an app reader.",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#8/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no link that opens an attachment at an annotation. Annotations are sticky notes on snapshot pages, and viewing an attachment (annotation_sessions.C1) takes no annotation target. No link form is given.",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#8/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "EPUB attachments have no reader and no location-based opening, and the documents give no link scheme for them.",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#8/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents define no link (URI scheme) that opens a saved snapshot from notes or other documents, and there is no app reader. Snapshots are only viewed in a Firefox tab from the item list.",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#8/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents define no link form (URL scheme or address) that opens an attachment in the app. zotero_files.open_attachment only shows a file when the assistant calls it. It does not give a reusable link the user can put in task lists or documents.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#3/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no group libraries: the documents describe one library per Firefox profile and no other user. The personal library could be listed, but group-library items cannot be read.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#3/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no trash, since deleting erases items permanently (items.C5), and no 'My Publications' set. Only collections exist, so items in publications or in the trash cannot be listed.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#4/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Formatting citations and bibliographies is out of scope because it needs the CSL engine. No tool produces formatted output in a chosen locale. Only the pref export.bibliographyLocale can be stored.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#5/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no group libraries and no trash. Items cannot be moved to the trash or restored from it, and group-library items cannot be reached.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#6/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no group libraries or shared members: there is one library per profile. Items of a group library cannot be erased for everyone in the group.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#7/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no group libraries. zotero.collections holds only the single personal library's collections.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#9/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no group libraries. Also, running a saved search into its result list is out of scope, because only the conditions are stored.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#11/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no trash, since deleted items are erased at once, so there are no trashed items whose tags could be listed.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#12/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no group libraries. Tags exist only in the single personal library, so tags cannot be removed from a group library's items.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#13/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no group libraries. There is one library per Firefox profile and no other user, so no attachment belongs to a group library and there is none to locate or open.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#14/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no group libraries or shared collaborators in the schema (one library per profile, no other user). Also, no function uploads or replaces a file in an existing attachment with a content check; the file functions only import, copy, rename, delete or download.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#15/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No stored value marks when an attachment's indexed text changed. zotero.fulltextItems has only a version that is always 1 and the counts, with no timestamp or change version. items.dateModified is not touched by indexing. So 'changed since a point' cannot be found.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#15/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no group libraries in the schema (one library per profile, no other user), so there are no group attachments whose text could be read.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#16/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no group libraries or other group members in the schema. Also, indexing derives the words from the attachment's own file; there is no way to supply outside text that becomes the attachment's searchable text.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#17/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no groups or group memberships (one library per profile, no other user), so there is nothing to list.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#17/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No group names or descriptions are stored; the schema has no groups.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#17/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No groups exist in the schema, so no item count per group can be read.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#17/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no group record to look up; the schema has no groups.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#17/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No group membership is stored, so it cannot be checked whether the user still belongs to a group.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#21/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The app never creates an item from a saved PDF's content, so there is no recognized item and no title to read. A PDF saved from the browser stays a top-level attachment (itemAttachments.C6) and gets no parent.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#21/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The app never creates an item from a saved document's content, so there is no recognized item type to read. Saved PDFs stay attachments of type 14, and nothing records a recognized kind.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#21/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The app does not recognize documents from their content, so there is no result to read. The tools also offer no way to show anything in the browser after a save.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#21/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The app makes no attempt to create an item from a saved document's content, and it stores no record of recognition success or failure.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#23/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state has no group libraries; there is one library per profile. Collections have no 'related' links: zotero.collections holds only id, name and parent.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#23/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Collections have no version or modification stamp to check a change against. The app has a single user, so there are no collaborators or shared collections.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#24/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state has no group libraries; there is one personal library per profile. Saved searches in a group library therefore cannot be created or updated.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#25/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state has no group libraries and no group members. The full-text tables are written only by the app's own indexing, and no write path accepts text supplied by another program.",
+    "check": "",
+    "rejudged": false
+   }
+  },
+  "3.0.8": {
+   "3.0.8#1/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Inserting citations into Word, LibreOffice or online documents is out of scope (word-processor integration, citeproc). No tool writes a citation into an outside document.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#2/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The note text can be read from zotero.itemNotes, but no tool places it into a word-processor draft. That draft is outside the app's state.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#8/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool opens an attachment file in a viewer, and no link scheme resolves to an attachment. Opening a file from a link is an action outside the database.",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#6/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Proxies can be stored in zotero.proxies, but redirection while browsing (Proxies.observe) is out of scope. No tool makes the browser route pages through the proxy.",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#6/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no browser extension state in the documents, and browser proxy redirection is out of scope. No tool makes a browser extension use the app's zotero.proxies rows.",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#6/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Host lists can be stored per proxy in zotero.proxyHosts, but how the browser applies them is out of scope (browser integration). No tool gives that behaviour.",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#6/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Which sites the browser routes through a proxy is browser integration and out of scope. Only the stored hosts are reachable, not the routing.",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#6/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No browser extension exists in the documents to follow the current proxy settings. Browser redirection is out of scope.",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#8/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no reader, no link format and no way to open an attachment at an annotation. Annotation rows (zotero.annotations) can be read, but nothing opens a file at a position.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#3/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Collection items (zotero.collectionItems) and trash items (zotero.deletedItems) can be listed with apis.sql.execute. However, there is no 'My Publications' set anywhere in the schema, so the publications listing cannot be read.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#4/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no way to produce citations or a bibliography at all, so a locale cannot be applied either. The documents put citations and bibliographies (citeproc, Quick Copy output, styles) out of scope. No App code function formats items in a citation style or a locale, and no table stores or applies a citation locale.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#15/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Nothing records when an attachment's indexed text changed. zotero.fulltextItems holds only a constant version (1) and page/character counts, with no timestamp or changing version. zotero.fulltextItemWords is only a set of words, with no time. The item's dateModified does not follow reindexing. storageFiles.modificationTime covers only imported files' modification times, not linked files, and it does not mark changes to the extracted text. So the tools cannot list the attachments whose text changed since a given point.",
+    "check": "",
+    "rejudged": false
+   }
+  },
+  "4.0.29.19": {
+   "3.0.8#1/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents put word-processor integration (inserting, editing and refreshing citations, bibliographies and document citation styles in Word, LibreOffice or web documents) and citation formatting out of scope. No tool writes a citation into a document or launches Zotero for it.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#2/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The note text can be read from zotero.itemNotes through apis.sql.execute. However, inserting it into a word-processor document needs word-processor integration, which is out of scope. No tool changes the user's document.",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#8/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Opening, viewing and locating attachment files from a link (external viewers) is out of scope. No tool opens a PDF or handles such a link.",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#6/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Proxy redirection of browser requests is out of scope. The saved proxies can be read and written in zotero.proxies, but no tool makes the browser route pages through them.",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#6/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool gives the browser extension the app's proxies or controls how the browser uses them. Browser proxy redirection and the connector server are out of scope.",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#6/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Per-proxy host lists are stored (zotero.proxyHosts), but applying each proxy to its hosts in the browser is browser network behaviour. That is out of scope, and no tool does it.",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#6/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Limiting the browser's proxy routing to the listed hosts is browser network behaviour. That is out of scope, and no tool controls it.",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#6/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Proxies can be edited in zotero.proxies and zotero.proxyHosts, but keeping the browser extension in step with them is browser and connector behaviour. That is out of scope, and no tool does it.",
+    "check": "",
+    "rejudged": false
+   },
+   "6.0.0#8/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Opening an attachment in a reader at a given annotation from a link is out of scope (opening and viewing attachments). No tool opens an attachment or follows such a link.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#3/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "reads the items of a collection (zotero.collectionItems joined to zotero.items and zotero.itemData) and the items in the trash (zotero.deletedItems)"
+     }
+    ],
+    "missing": "The schema has no 'My Publications' concept: no table, column or flag marks items as the user's publications. That list cannot be read.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#4/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents place citations and bibliographies (CSL styles, locales, Quick Copy output) out of scope, and no App code function formats citations or bibliographies in a chosen locale. The settings table only stores per-site Quick Copy format JSON (quickcopy.site_value takes a locale) but nothing produces the formatted output, so the localized citation and bibliography text cannot be obtained.",
+    "check": "",
+    "rejudged": false
+   }
+  },
+  "6.0.0": {},
+  "10.0.7": {}
+ }
+}

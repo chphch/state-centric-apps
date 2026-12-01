@@ -1,0 +1,181 @@
+{
+ "app": "firefly",
+ "stories": [
+  "v6.7.9#12/2",
+  "v6.7.9#12/3"
+ ],
+ "releases": [
+  {
+   "tag": "3.0.0",
+   "date": "2014-08-28",
+   "operations": 5,
+   "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b"
+  },
+  {
+   "tag": "4.6.5",
+   "date": "2017-09-09",
+   "operations": 18,
+   "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b"
+  },
+  {
+   "tag": "4.7.9",
+   "date": "2018-12-23",
+   "operations": 159,
+   "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b"
+  },
+  {
+   "tag": "5.4.0",
+   "date": "2020-09-21",
+   "operations": 221,
+   "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b"
+  },
+  {
+   "tag": "v6.0.26",
+   "date": "2023-09-24",
+   "operations": 406,
+   "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b"
+  },
+  {
+   "tag": "v6.7.9",
+   "date": "2026-10-11",
+   "operations": 466,
+   "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b"
+  }
+ ],
+ "support": {
+  "3.0.0": {
+   "v6.7.9#12/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "None of the tools checks or evaluates a rule action expression. The documented artisan commands are db:seed, down/up, key:generate, optimize and clear-compiled. None of them reads, validates or returns any result for a rule action's calculated value.",
+    "check": "",
+    "rejudged": false
+   },
+   "v6.7.9#12/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool takes a rule action expression and reports whether it is valid. None works with rules at all. The artisan commands given only seed the database, toggle maintenance mode, set the app key, or build or clear compiled class files.",
+    "check": "",
+    "rejudged": false
+   }
+  },
+  "4.6.5": {
+   "v6.7.9#12/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "None of the documented artisan commands validates or evaluates a rule action expression. No tool takes an expression string and returns whether it is valid or what it calculates. The import commands only run already-stored active rules on 'store-journal' and do not report expression validity.",
+    "check": "",
+    "rejudged": false
+   },
+   "v6.7.9#12/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool checks whether a rule action's calculated value, such as an amount split or added fee, is written correctly. No command accepts an expression or returns a validation result for one. Rules can only be run indirectly through imports, and that applies them to real journals instead of checking them.",
+    "check": "",
+    "rejudged": false
+   }
+  },
+  "4.7.9": {
+   "v6.7.9#12/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool checks or evaluates a rule action expression. POST /rules and PUT /rules/{rule} only store action type/value pairs, and only from a fixed list of action types; none of them computes a value. GET /rules/{rule}/test only reports which transactions match the rule's triggers and never runs the actions. So there is no way to check whether a calculated value in an action is valid before saving the rule.",
+    "check": "",
+    "rejudged": false
+   },
+   "v6.7.9#12/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The rule actions available (set_category, set_description, link_to_bill, convert_* and so on) include no calculated or amount-setting action, and no tool evaluates or validates such a calculation. Rule testing (GET /rules/{rule}/test, GET /rule_groups/{ruleGroup}/test) only lists trigger matches and does not compute any action result. So the validity of a calculation such as splitting a cost or adding a fee cannot be checked.",
+    "check": "",
+    "rejudged": false
+   }
+  },
+  "5.4.0": {
+   "v6.7.9#12/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents describe no endpoint or function that checks a calculated value (expression) for a rule action. POST/PUT /api/v1/rules only store action types and plain string values and give no separate validation call. The rules.rule_action_value_valid function only checks fixed values: budget, bill or account names and numeric update_piggy amounts. No expression syntax exists to check before saving.",
+    "check": "",
+    "rejudged": false
+   },
+   "v6.7.9#12/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool validates or evaluates a calculated amount expression for a rule action. There is also no rule action that sets an amount from a calculation, such as splitting a cost or adding a fee. The listed action types and the value check in rules.rule_action_value_valid cover only fixed values, so a calculation's validity cannot be checked.",
+    "check": "",
+    "rejudged": false
+   }
+  },
+  "v6.0.26": {
+   "v6.7.9#12/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool checks a rule action's calculated value (expression) before saving. The documented API (v6.0.26) has no endpoint for rule action expressions. POST /api/v1/rules and PUT /api/v1/rules/{id} only store literal action values. rules.validate_rule_action_value only checks whether a budget, bill, account or piggy bank name exists; it does not parse or check expressions.",
+    "check": "",
+    "rejudged": false
+   },
+   "v6.7.9#12/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no way to check that a calculated amount expression, such as splitting a cost or adding a fee, is valid. Rule actions in these documents take only literal values, and no tool parses or evaluates an expression. GET /api/v1/rules/{id}/test only shows which transactions a saved rule's triggers match; it does not check action calculations.",
+    "check": "",
+    "rejudged": false
+   }
+  },
+  "v6.7.9": {
+   "v6.7.9#12/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /api/v1/rules/validate-expression",
+      "for": "Sends the draft action value. When the 'enable_expression_engine' setting is on, it returns {valid:true} or a 422 with the syntax error."
+     }
+    ],
+    "missing": "The check gives a real answer only when the administrator has turned on the 'enable_expression_engine' setting, which is off by default. With it off, the endpoint always returns {valid:true}, and rule actions store '=' values as literal text, so no calculated value exists. That setting is not among the configuration keys the API can read (GET /api/v1/configuration) or change (PUT /api/v1/configuration). So the assistant cannot tell whether a 'valid' reply means the expression was checked, and cannot turn the check on.",
+    "check": "",
+    "rejudged": false
+   },
+   "v6.7.9#12/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "GET /api/v1/rules/validate-expression",
+      "for": "Syntax lint of the expression, and only when the expression engine setting is on."
+     },
+     {
+      "tool": "GET /api/v1/rules/{rule}/test",
+      "for": "Lists which transactions a saved rule would match, without changing anything."
+     }
+    ],
+    "missing": "No tool works out what an action expression would produce for a transaction. The validate endpoint only checks syntax, the rule test only lists matching transactions, not the resulting amounts, and with the engine off by default the endpoint always says valid. The 'enable_expression_engine' setting cannot be read or changed through the API, so the assistant cannot confirm that a calculated amount is correct or will be calculated at all.",
+    "check": "",
+    "rejudged": false
+   }
+  }
+ }
+}

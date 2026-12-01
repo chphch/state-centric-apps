@@ -60,5 +60,22 @@
   "from": "experiments/release_coverage/apps/wger/releases/2.0/exoapp/library",
   "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b",
   "run": "describe_added.py: that commit's code with this tag added to its versions.json"
+ },
+ "releases/1.7/exoapp/state_schema/1.7.md": {
+  "from": "experiments/release_coverage/apps/wger/releases/1.7/exoapp/state_schema/1.7.md",
+  "commit": "04b3a811d9bb09fdb0a8c46453e0faffd40d7055"
+ },
+ "releases/1.9/exoapp/state_schema/1.9.md": {
+  "from": "experiments/release_coverage/apps/wger/releases/1.9/exoapp/state_schema/1.9.md",
+  "commit": "04b3a811d9bb09fdb0a8c46453e0faffd40d7055"
+ },
+ "releases/2.1/exoapp/state_schema/2.1.md": {
+  "from": "experiments/release_coverage/apps/wger/releases/2.1/exoapp/state_schema/2.1.md",
+  "commit": "04b3a811d9bb09fdb0a8c46453e0faffd40d7055"
+ },
+ "releases/2.0/exoapp/state_schema/2.0.md": {
+  "from": "experiments/release_coverage/apps/wger/releases/2.0/exoapp/state_schema/2.0.md",
+  "commit": "149ba466d516f2bca81c530c9a8ea204daecdf2b",
+  "run": "describe_added.py: that commit's code with this tag added to its versions.json"
  }
 }
