@@ -1138,7 +1138,7 @@ Inputs: wger aggregate dd0407ef5e; listenbrainz aggregate f86a4085c8; supported_
 
 ## 서버 부하 (성공률을 본 뒤 더한 측정)
 
-> 설계는 `README.md` §서버 부하. 2026-11-29 에 사용자가 성공률의 잠정 결과와 호출 수를 본 뒤 더하자고 한 측정이다(`../../REQUIREMENTS.md` §평가 의 첫째 실험 줄). 조건 1 과 조건 2 가 최종 채점(`runs/<앱>-<조건>-20261201/`)에서 둘 다 성공한 요청의 호출을 모델 없이 다시 보내 쟀다. 출력은 casablanca `server_load/<앱>/` (`summary.json`, `per_request.json`, `units.jsonl`), 코드는 `harness/server_load.py` 다. 요청마다 조건마다 세 번 재 중앙값을 썼고, 아무것도 보내지 않을 때의 CPU 속도를 뺐다. 서버가 있는 세 앱(wger, ListenBrainz, Immich)만 잰다. Tasks.org·Zotero·Joplin 의 원래 앱은 사용자 기기나 컴퓨터의 SQLite 파일에 state 를 두고 API 도 그 앱 안에서 돌아, 클라우드 서버의 CPU 라는 이 지표가 정해지지 않는다 (2026-12-01, agent 기본값, 사용자 확인 전).
+> 설계는 `README.md` §서버 부하. 2026-11-29 에 사용자가 성공률의 잠정 결과와 호출 수를 본 뒤 더하자고 한 측정이다(`../../REQUIREMENTS.md` §평가 의 첫째 실험 줄). 조건 1 과 조건 2 가 최종 채점(`runs/<앱>-<조건>-20261201/`)에서 둘 다 성공한 요청의 호출을 모델 없이 다시 보내 쟀다. 출력은 casablanca `server_load/<앱>/` (`summary.json`, `per_request.json`, `units.jsonl`), 코드는 `harness/server_load.py` 다. 요청마다 조건마다 세 번 재 중앙값을 썼고, 아무것도 보내지 않을 때의 CPU 속도를 뺐다. 서버가 있는 세 앱(wger, ListenBrainz, Immich)만 잰다. Tasks.org·Zotero·Joplin 의 원래 앱은 사용자 기기나 컴퓨터의 SQLite 파일에 state 를 두고 API 도 그 앱 안에서 돌아, 클라우드 서버의 CPU 라는 이 지표가 정해지지 않는다 (@user 2026-12-01).
 
 평가하는 150 개 story 가운데 두 조건이 다 해낸 요청 (비는 두 조건의 합의 비, 조건 1 ÷ 조건 2; 구간은 요청을 다시 뽑는 bootstrap 10,000 번의 95%):
 
