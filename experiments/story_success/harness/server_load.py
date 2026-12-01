@@ -33,7 +33,11 @@ after the calls:
 A replay matches when every call has the run's outcome: condition 1 the same method, path and status of every HTTP
 request; condition 2 the same taken or refused and the same number of rows of every statement (summary checks the
 rows, from the replay's server.jsonl and the run's). Each (request, condition, repetition) is one line
-of OUT/server_load/<app>/units.jsonl; a line already there is not measured again.
+of OUT/server_load/<app>/units.jsonl; a line already there is not measured again while the run it replayed is still
+the graded one (replays_current_run: a rerun that replaced the run.json makes it measured again, and summary reads
+only the last line of each measurement of a graded run). The graded run of a request is looked up through merged
+gradings (run_folders), and a run is replayed only on a stack holding the start it started from (stack.json's
+tables_sha256 against the run folder's start.<template>.tables.json).
 """
 from __future__ import annotations
 
@@ -256,6 +260,7 @@ docker network connect --alias immich-machine-learning {pool.KEY}-net {pool.ml}"
     password = sh(f"cat {pool.SECRETS}/pg_password").strip()
     roles = copy_roles(src2, cluster, json.loads(app_json.read_text(encoding="utf-8"))["prefix"],
                        RT.users_password(password))
+    starts: dict[str, str] = {}
     for cond, src, db, want in (("c1", src1, m1["template"], m1["tables_sha256"]),
                                 ("c2", src2, m2["start"], m2["tables_sha256"])):
         dump, made = connectable_copy(src, db, OUT / "runs" / tag / app / cond)
@@ -268,6 +273,7 @@ docker network connect --alias immich-machine-learning {pool.KEY}-net {pool.ml}"
         got = tables_sha256(cluster, db, base)
         if got != want:
             raise SystemExit(f"server_load: {db} copied into {me} hashes to {got}, the manifest says {want}")
+        starts[cond] = got
         print(f"[up] {cond}: {db} copied from {src}, its tables as the manifest's")
     if app == "immich":  # condition 1's template is a database and its upload library (pools.py snapshot)
         src_lib, lib = pools.pool_for(app, m1["release"]).library(m1["template"]), pool.library(m1["template"])
@@ -275,6 +281,15 @@ docker network connect --alias immich-machine-learning {pool.KEY}-net {pool.ml}"
 docker volume create {lib} >/dev/null
 docker run --rm -v {src_lib}:/from:ro -v {lib}:/to {pool.helper} sh -c 'cp -a /from/. /to/'""")
         print(f"[up] c1: the library {src_lib} copied to {lib}")
+    if hasattr(pool, "media"):  # wger: the exercise images the start rows name (initial_state.py pool-media)
+        src_pool = pools.pool_for(app, m1["release"])
+        src_media, media = src_pool.media(m1["template"]), pool.media(m1["template"])
+        sh(f"""docker volume rm {media} >/dev/null 2>&1 || true
+docker volume create {media} >/dev/null
+docker run --rm --network none -v {src_media}:/from:ro -v {media}:/to {pool.env.image} sh -c 'cp -a /from/. /to/'""")
+        if pool.media_sha256(m1["template"]) != m1["media_sha256"]:
+            raise SystemExit(f"server_load: {media} copied from {src_media} does not hold the manifest's media files")
+        print(f"[up] c1: the media files {src_media} copied to {media}, as the manifest's")
     now = dt.datetime.fromisoformat(m1["now"])
     extra = {}
     if getattr(pool, "STATE_ROWS", None):  # as driver.py's state_rows reads them, from condition 2's start
@@ -284,7 +299,7 @@ docker run --rm -v {src_lib}:/from:ro -v {lib}:/to {pool.helper} sh -c 'cp -a /f
     f = folder(app)
     f.mkdir(parents=True, exist_ok=True)
     meta = {"app": app, "key": pool.KEY, "db_container": me, "template": m1["template"], "start": m2["start"],
-            "now": now.isoformat(), "instances": instances, "roles": roles,
+            "tables_sha256": starts, "now": now.isoformat(), "instances": instances, "roles": roles,
             "admin_port": pool.DB_PORT, "made": dt.datetime.now().isoformat(timespec="seconds"),
             "commit": common.commit()}
     (f / "stack.json").write_text(json.dumps(meta, indent=1) + "\n", encoding="utf-8")
@@ -460,22 +475,69 @@ def measure_c2(s: Stack, run_dir: Path, unit_dir: Path, cid: str) -> dict[str, A
 
 
 # ── which requests ──────────────────────────────────────────────────────────────────────────────────────────────
-def both_solved(app: str, date: str) -> tuple[list[str], dict[str, Path], set[str]]:
+def run_folders(grading: Path) -> list[Path]:
+    """The run folders a grading graded, in the order to look a request up: its grading.json's source, then those of
+    the gradings it was merged from (merged_from.json: a grading of some reruns joined to an earlier grading of every
+    other run, each run graded against the start it started from)."""
+    out = [Path(json.loads((grading / "grading.json").read_text(encoding="utf-8"))["source"])]
+    merged = grading / "merged_from.json"
+    if merged.exists():
+        out += run_folders(OUT / "runs" / json.loads(merged.read_text(encoding="utf-8"))["merged_from"])
+    return out
+
+
+def run_folder(folders: list[Path], cid: str) -> Path:
+    """The folder holding the run of `cid` that the grading graded: the first of `folders` that has it."""
+    for f in folders:
+        if (f / cid / "seed100" / "run.json").exists():
+            return f
+    raise SystemExit(f"server_load: no run of {cid} in {[str(f) for f in folders]}")
+
+
+def both_solved(app: str, date: str) -> tuple[list[str], dict[str, dict[str, Path]], set[str]]:
     """The requests whose condition 1 and condition 2 runs are graded correct (grades.jsonl of runs/<app>-<c>-<date>),
-    each condition's run folder (grading.json's source) and the 150 the paper reports (story_limit.<app>.json)."""
-    verdict, source = {}, {}
+    for each condition and request the folder of the graded run, and the 150 the paper reports (story_limit.<app>.json,
+    in the tag folder of condition 1's first source)."""
+    verdict, folders = {}, {}
     for c in ("c1", "c2"):
         g = OUT / "runs" / f"{app}-{c}-{date}"
-        source[c] = Path(json.loads((g / "grading.json").read_text(encoding="utf-8"))["source"])
+        folders[c] = run_folders(g)
         for line in (g / "grades.jsonl").read_text(encoding="utf-8").splitlines():
             if line.strip():
                 r = json.loads(line)
                 verdict[(r["cid"], c)] = r["verdict"]
     cids = sorted({cid for cid, _ in verdict if all(verdict.get((cid, c)) == "correct" for c in ("c1", "c2"))})
-    tag = source["c1"].parents[1]
-    limit = tag / f"story_limit.{app}.json"
-    first = set(json.loads(limit.read_text(encoding="utf-8"))["cids"]) if limit.exists() else set()
+    source = {c: {cid: run_folder(folders[c], cid) for cid in cids} for c in ("c1", "c2")}
+    first: set[str] = set()
+    for f in folders["c1"]:
+        limit = f.parents[1] / f"story_limit.{app}.json"
+        if limit.exists():
+            first = set(json.loads(limit.read_text(encoding="utf-8"))["cids"])
+            break
     return cids, source, first
+
+
+def file_sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def run_start_sha256(folder_: Path, cid: str) -> str:
+    """The table hash of the start the run of `cid` started from: its harness.json's start database (condition 1's
+    `template`, condition 2's `start`), whose table hashes the driver wrote beside the runs
+    (start.<name>.tables.json), hashed as the manifests hash them."""
+    harness = json.loads((folder_ / cid / "seed100" / "harness.json").read_text(encoding="utf-8"))
+    template = harness.get("template") or harness["start"]
+    tables = json.loads((folder_ / f"start.{template}.tables.json").read_text(encoding="utf-8"))
+    return hashlib.sha256(json.dumps(tables, sort_keys=True).encode()).hexdigest()
+
+
+def replays_current_run(line: dict[str, Any], run_json: Path) -> bool:
+    """A measured line counts only while the run it replayed is the graded one: the same run.json bytes (run_sha256),
+    or, for a line measured before the hash was recorded, a run.json not written after the measurement (a rerun that
+    replaced it came later)."""
+    if "run_sha256" in line:
+        return line["run_sha256"] == file_sha256(run_json)
+    return dt.datetime.fromtimestamp(run_json.stat().st_mtime) <= dt.datetime.fromisoformat(line["at"])
 
 
 def run(app: str, date: str, reps: int, only: list[str] | None) -> None:
@@ -483,16 +545,20 @@ def run(app: str, date: str, reps: int, only: list[str] | None) -> None:
     cids, source, first = both_solved(app, date)
     if only:
         cids = [c for c in cids if c in only]
-    functions = {f["name"]: f for f in json.loads((source["c1"] / "functions.json").read_text())["functions"]}
+    functions: dict[Path, dict[str, dict[str, Any]]] = {}  # condition 1's functions, per run folder
+    stack_starts = s.meta.get("tables_sha256") or {}
     out = s.f / "units.jsonl"
     done = set()
     if out.exists():
         for line in out.read_text(encoding="utf-8").splitlines():
             if line.strip():
                 r = json.loads(line)
-                done.add((r["cid"], r["cond"], r["rep"]))
-    print(f"[run] {app}: {len(cids)} requests both conditions solved, {len(done)} measurements already there",
-          flush=True)
+                src = source[r["cond"]].get(r["cid"])
+                # a failed measurement is tried again; summary reads the last line of each measurement
+                if src and "error" not in r and replays_current_run(r, src / r["cid"] / "seed100" / "run.json"):
+                    done.add((r["cid"], r["cond"], r["rep"]))
+    print(f"[run] {app}: {len(cids)} requests both conditions solved, {len(done)} measurements of their graded runs "
+          f"already there", flush=True)
     for rep in range(reps):
         order = cids[:]
         random.Random(f"{app}-{rep}").shuffle(order)  # each repetition in its own order, so drift is not tied to one
@@ -500,16 +566,28 @@ def run(app: str, date: str, reps: int, only: list[str] | None) -> None:
             for cond in (("c1", "c2") if rep % 2 == 0 else ("c2", "c1")):
                 if (cid, cond, rep) in done:
                     continue
-                run_dir = source[cond] / cid / "seed100"
+                src = source[cond][cid]
+                run_dir = src / cid / "seed100"
+                start = run_start_sha256(src, cid)
                 try:
+                    if stack_starts.get(cond) != start:
+                        # the stack holds another start than the run's (a rerun from a start frozen again): `down`
+                        # and `up` copy the manifest's current start
+                        raise RuntimeError(f"the run started from tables {start[:16]}, the stack holds "
+                                           f"{str(stack_starts.get(cond))[:16]}")
                     if cond == "c1":
-                        got = measure_c1(s, run_dir, functions)
+                        if src not in functions:
+                            functions[src] = {f["name"]: f for f in json.loads(
+                                (src / "functions.json").read_text(encoding="utf-8"))["functions"]}
+                        got = measure_c1(s, run_dir, functions[src])
                     else:
                         got = measure_c2(s, run_dir, s.f / "units" / cid / f"rep{rep}", cid)
                 except Exception as e:  # noqa: BLE001 - one failed measurement is recorded; the others go on
                     got = {"error": f"{type(e).__name__}: {str(e)[:500]}"}
                 line = {"app": app, "cid": cid, "cond": cond, "rep": rep, "in_150": cid in first,
-                        "at": dt.datetime.now().isoformat(timespec="seconds"), "commit": common.commit(), **got}
+                        "at": dt.datetime.now().isoformat(timespec="seconds"), "commit": common.commit(),
+                        "source": str(src), "run_sha256": file_sha256(run_dir / "run.json"), "start_sha256": start,
+                        **got}
                 with open(out, "a", encoding="utf-8") as fh:
                     fh.write(json.dumps(line) + "\n")
                 print(f"[run] {cid} {cond} rep{rep}: " + (got.get("error") or
@@ -559,11 +637,21 @@ def summary(app: str, date: str, only_150: bool = True) -> dict[str, Any]:
     requests a later grade no longer counts as solved by both are left out)."""
     f = folder(app)
     solved, source, _ = both_solved(app, date)
-    rows = [json.loads(x) for x in (f / "units.jsonl").read_text(encoding="utf-8").splitlines() if x.strip()]
-    rows = [r for r in rows if r["cid"] in set(solved)]
+    lines = [json.loads(x) for x in (f / "units.jsonl").read_text(encoding="utf-8").splitlines() if x.strip()]
+    last: dict[tuple[str, str, int], dict[str, Any]] = {}  # the last line of each measurement of a graded run
+    replaced = 0
+    for r in lines:
+        if r["cid"] not in set(solved):
+            continue
+        src = source[r["cond"]][r["cid"]]
+        if replays_current_run(r, src / r["cid"] / "seed100" / "run.json"):
+            last[(r["cid"], r["cond"], r["rep"])] = r
+        else:
+            replaced += 1
+    rows = list(last.values())
     for r in rows:  # condition 2's statement-by-statement check (same_rows) on top of the outcomes the run checked
         if r["cond"] == "c2" and r.get("matched"):
-            r["matched"] = same_rows(app, r["cid"], r["rep"], source["c2"])
+            r["matched"] = same_rows(app, r["cid"], r["rep"], source["c2"][r["cid"]])
     rate = json.loads((f / "idle.json").read_text()) if (f / "idle.json").exists() else {}
     by: dict[tuple[str, str], list[dict[str, Any]]] = {}
     for r in rows:
@@ -599,7 +687,7 @@ def summary(app: str, date: str, only_150: bool = True) -> dict[str, Any]:
         return [vals[int(0.025 * n)], vals[int(0.975 * n) - 1]]
 
     out: dict[str, Any] = {"app": app, "grades": date, "only_150": only_150, "requests_both_solved": len(cids), "kept": len(kept),
-                           "dropped_unmatched": dropped, "idle": rate}
+                           "dropped_unmatched": dropped, "lines_of_replaced_runs": replaced, "idle": rate}
     if kept:
         for key in ("calls", "app_ms", "ml_ms", "db_ms", "total_ms", "rows_read", "pages"):
             out[key] = {"c1_median": st.median(x["c1"][key] for x in kept),

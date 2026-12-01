@@ -11,6 +11,36 @@
 - 논문 설정·서론·성공률 분석·부록 D·결론을 이 집계에 맞췄다. 부록은 사전 등록 당시의 story 집합을 사용함을 밝힌다. 채점 모델이 판정한 수는 앱·조건당 최대 23개이고, 코드만으로 채점한 성공률과의 차이는 최대 7/134, 곧 5.2 percentage points다. 이 셈에는 두 선택지 답이 앱에서 읽은 정보에 근거하는지 검사하는 호출도 들어간다. 본문의 운동 합치기와 국가별 음악가 비율 예시도 최신 채점에서 여전히 실패하는지 확인했다.
 - 서버 부하의 기존 결과는 이전 채점의 공통 성공 요청을 대상으로 한 기록이다. 새 채점의 공통 성공 집합과 실행 출처를 검증하기 전에는 그 수를 새 성공률 집계의 부하 측정값으로 갱신하지 않는다. Tasks.org·Zotero·Joplin의 부하 측정도 아직 끝나지 않았다.
 
+## 2026-12-01 토큰 (Original 과 Ported 가 둘 다 해낸 story)
+
+논문 §6.2 의 토큰 문단의 수다 (@user 2026-12-01: 공정한 비교를 위해 Original 과 Ported 만, 둘 다 맞힌 요청에서만 잼). 사전 등록한 분석이 아니고, 성공률을 본 뒤 더한 집계다 (`REQUIREMENTS.md` §평가 의 실험 원칙 3). 다시 내는 법: casablanca 에서 `STORY_SUCCESS_OUT=<출력 root> python3 -I scripts/token_use.py --runs-dir <root>/runs --date 20261201 --out <root>/runs/token_use-20261201.json`. story 집합은 `story_gains.py` 와 같은 `without_load_mismatch` 의 658 개이고, 셈법(합계, 캐시되지 않은 prompt, 생성 토큰 등)은 스크립트 머리말이 갖는다. 생성 토큰은 vLLM 의 `completion_tokens` 라 thinking 이 들어간다 (실행 하나에서 step 합과 reasoning·답 글 길이로 확인).
+
+| 앱 | 둘 다 해낸 story | Ported 가 합계를 덜 쓴 story | story 마다 합계 비 (Ported ÷ Original) 의 중앙값 |
+|---|---|---|---|
+| immich | 54 | 37 | 0.60 |
+| listenbrainz | 51 | 24 | 1.09 |
+| wger | 44 | 36 | 0.59 |
+| tasksorg | 9 | 1 | 2.03 |
+| zotero | 13 | 10 | 0.48 |
+| joplin | 18 | 16 | 0.63 |
+| 모두 | 189 | 124 (생성 토큰은 112) | 0.72 |
+
+여섯 앱을 합친 요청당 값 (평균 / 중앙값):
+
+| 항목 | Original | Ported |
+|---|---|---|
+| 합계 토큰 | 159.6K / 84.7K | 76.1K / 59.6K |
+| prompt 토큰 | 153.8K / 81.4K | 72.3K / 56.9K |
+| 캐시되지 않은 prompt 토큰 | 85.8K / 20.7K | 17.4K / 7.3K |
+| 생성 토큰 | 5.8K / 2.9K | 3.8K / 2.5K |
+| model 호출 수 | 10.5 / 9 | 9.4 / 8 |
+| 첫 prompt 토큰 | 2.4K / 2.4K | 3.9K / 4.1K |
+| agent 에게 돌아온 출력 (글자) | 51.0K / 24.6K | 26.3K / 25.0K |
+| `apis.api_docs` 호출 | 6.9 / 7 | 0 / 0 |
+
+- 둘 다 해낸 story 는 그 릴리스의 API 로 되는 story 이므로, 이 비교는 두 interface 가 모두 하는 일에서의 비용이다.
+- 모든 실행(658 개 요청, 맞고 틀림 무관)으로 세면 요청당 평균 합계는 Original 365K, Ported 317K, Built 174K 이고, 생성 토큰은 Original 19.6K, Ported 19.8K, Built 9.5K 다. Ported 가 둘 다 해낸 story 에서 덜 생성하는데 전체에서 비슷한 것은, Original 이 못 하는 요청에서 Ported 의 실패한 실행이 길기 때문으로 보인다 (확인하지 않음).
+
 > 설계는 `README.md`. 아래 표는 `scripts/story_aggregate.py results` 가 집계 파일에서 쓰고, 표시 줄 사이만 다시 쓴다. 맨 위 표는 앱마다 driver 의 차례에서 앞 150 개 story 로 낸 수다(아래 §사전 등록과 변경 기록 의 "세 앱 모두 driver 의 차례에서 앞 150 개 요청만 잰다" 줄). 논문이 쓰는 수는 그 150 개에서 결과를 보기 전에 정한 규칙대로 story 를 뺀 수(`analyses`, `story_groups:without_load_mismatch` 표시 줄 사이의 표; 같은 사전 등록 분석 절의 두 줄, 아래 "논문은 결과를 보기 전에 정한 규칙대로 뺀 쪽의 수를 쓴다" 줄)이고, 150 개 모두로 낸 수는 그 옆에 둔다. 모든 story 로 낸 수는 사전 등록한 분석으로 §모든 story 로 낸 결과 에 둔다. 표 밖의 글은 실행 전의 준비(초기 상태, 뺀 요청, 확인 SELECT), 실행 중 있었던 일, 결과를 보기 전에 정한 분석이다.
 
 <!-- story_aggregate:begin (written by scripts/story_aggregate.py results; do not edit by hand) -->
