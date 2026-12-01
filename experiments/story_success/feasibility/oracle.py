@@ -379,6 +379,13 @@ def prepare(app: str, cond: str) -> dict[str, Any]:
                     f"docker run --rm -v {src}:/from:ro -v {dst}:/to {pool.helper} sh -c 'cp -a /from/. /to/'; }}")
             if pool._library_sum(dst) != pool._library_sum(src):
                 raise SystemExit(f"{app}/c1: the library volume {dst} differs from {src}")
+        if hasattr(pool, "media"):  # wger: the template's media volume (initial_state.py pool-media), as for Immich
+            src, dst = pool.media(template), pool.media(start)
+            pool.sh(f"docker volume inspect {dst} >/dev/null 2>&1 || {{ docker volume create {dst} >/dev/null && "
+                    f"docker run --rm --network none -v {src}:/from:ro -v {dst}:/to {pool.env.image} "
+                    f"sh -c 'cp -a /from/. /to/'; }}")
+            if pool.media_sha256(start) != pool.media_sha256(template):
+                raise SystemExit(f"{app}/c1: the media volume {dst} differs from {src}")
         now = dt.datetime.fromisoformat(next(iter(rows(app).values()))["now"])
         title, what = about(app)
         extra = {}
