@@ -1,9 +1,338 @@
 # 첫째 실험 결과
 
+## 2026-12-01 여섯 앱의 최종 성공률
+
+새 채점 규칙으로 여섯 앱의 채점·실패 원인 분류·집계를 마쳤다. 논문에서 보고하는 658개 story에서 Original은 195개(29.6%), Ported는 275개(41.8%), Built는 470개(71.4%)를 성공했다. Ported는 Original의 성공 가운데 6개를 잃고 86개를 더 성공했다. Built가 Original보다 더 성공한 300개 가운데 252개는 두 원인 판정 호출이 `no_place`에 동의했고, 그 가운데 115개는 앱을 만들 때 받은 story가 아니다. 이 원인 분류는 별도 세션이 담당하는 요청별 실행 상한과 구분한다. Built의 실패 188개 중 두 호출이 다른 원인에 동의한 것은 68개이고, 원인이 갈린 1개까지 더한 기존 `failed_with_a_place` 필드는 69개다.
+
+- 원본은 casablanca의 `story_success/runs/<app>-<c>-20261201/{grades,causes}.jsonl`, 최종 집계는 `<app>-all-20261201/aggregate.json`이다. 앱은 `immich`, `listenbrainz`, `wger`, `tasksorg`, `zotero`, `joplin`이고 조건은 `c1`, `c2`, `c3`다. 집계 여섯 개의 `grades_sha256`을 최신 채점 파일과 비교해 모두 일치함을 확인했다. 분석은 `story_groups-20261201.json`, `story_groups-20261201.without_load_mismatch.json`, `story_gains-20261201.json`이다. 모델과 effort는 기존 채점·원인 분류의 `claude-opus-5-5`, high를 유지했다.
+- Joplin은 306개 실행이 모두 기록된 뒤 초기 DB와의 해시 검증을 거쳐 채점했다. 성공은 조건 순서대로 20/102, 20/102, 56/102이고, 채점·원인 분류·집계 작업 `finish-joplin-20261201`은 종료 코드 0으로 끝났다. 중간 시도의 시간 초과를 최종 실패로 세지 않았다.
+- ListenBrainz 조건 1은 서로 다른 초기 DB에서 채점한 결과 254개를 합친 폴더에 이전 207개의 실행 링크가 없어 원인 분류가 중단됐었다. `scripts/restore_grade_inputs.py`가 `listenbrainz-c1-20261201old`의 채점 행과 현재 행이 정확히 같고 원본 실행 기록이 완성됐는지 확인한 뒤 링크를 복구했다. 채점 결과나 초기 DB는 바꾸지 않았다. 출처와 실행·기록 파일 해시는 `listenbrainz-c1-20261201/restored_inputs.json`에 남겼다. 복구와 후속 원인 분류·집계는 커밋 `4bfc58c5fb36452f7513330d5b88edc332b14916`의 도구로 실행했고 종료 코드 0이다.
+- 결과 표는 기존 `story_aggregate.write_results`에 여섯 최종 집계를 앱 순서대로 넘겨 생성했고, 두 story group 표는 `story_groups.py results --json`으로 위 분석 파일에서 생성했다. 그림의 성공률 원본은 `figure_data.py write --date 20261201 --analysis without_load_mismatch --apps immich listenbrainz wger tasksorg zotero joplin`의 출력 `runs/figure_data-20261201.without_load_mismatch.json`이다. `figure_success.py --measured <그 출력> --out scripts/figures/data/story_success.json`으로 성공률만 갱신하고 기존 그림 생성기를 실행했다. 상한 필드, Figure 2 참고 눈금과 그 출처는 변경 전후 값이 같음을 검증했다. 논문은 기존의 한 줄 여섯 앱 배치와 막대 폭을 유지한다.
+- 논문 설정·서론·성공률 분석·부록 D·결론을 이 집계에 맞췄다. 부록은 사전 등록 당시의 story 집합을 사용함을 밝힌다. 채점 모델이 판정한 수는 앱·조건당 최대 23개이고, 코드만으로 채점한 성공률과의 차이는 최대 7/134, 곧 5.2 percentage points다. 이 셈에는 두 선택지 답이 앱에서 읽은 정보에 근거하는지 검사하는 호출도 들어간다. 본문의 운동 합치기와 국가별 음악가 비율 예시도 최신 채점에서 여전히 실패하는지 확인했다.
+- 서버 부하의 기존 결과는 이전 채점의 공통 성공 요청을 대상으로 한 기록이다. 새 채점의 공통 성공 집합과 실행 출처를 검증하기 전에는 그 수를 새 성공률 집계의 부하 측정값으로 갱신하지 않는다. Tasks.org·Zotero·Joplin의 부하 측정도 아직 끝나지 않았다.
+
 > 설계는 `README.md`. 아래 표는 `scripts/story_aggregate.py results` 가 집계 파일에서 쓰고, 표시 줄 사이만 다시 쓴다. 맨 위 표는 앱마다 driver 의 차례에서 앞 150 개 story 로 낸 수다(아래 §사전 등록과 변경 기록 의 "세 앱 모두 driver 의 차례에서 앞 150 개 요청만 잰다" 줄). 논문이 쓰는 수는 그 150 개에서 결과를 보기 전에 정한 규칙대로 story 를 뺀 수(`analyses`, `story_groups:without_load_mismatch` 표시 줄 사이의 표; 같은 사전 등록 분석 절의 두 줄, 아래 "논문은 결과를 보기 전에 정한 규칙대로 뺀 쪽의 수를 쓴다" 줄)이고, 150 개 모두로 낸 수는 그 옆에 둔다. 모든 story 로 낸 수는 사전 등록한 분석으로 §모든 story 로 낸 결과 에 둔다. 표 밖의 글은 실행 전의 준비(초기 상태, 뺀 요청, 확인 SELECT), 실행 중 있었던 일, 결과를 보기 전에 정한 분석이다.
 
 <!-- story_aggregate:begin (written by scripts/story_aggregate.py results; do not edit by hand) -->
+
+Stories: each app's first k of the measured plan's requests in the driver's order (analysis.json story_limit): immich 150 of 478, listenbrainz 150 of 258, wger 150 of 225, tasksorg 128 of 128 (not checked against the driver's file), zotero 35 of 35 (not checked against the driver's file), joplin 102 of 102 (not checked against the driver's file).
+
+## Story success by condition (mean over stories; 95% interval from the feature bootstrap)
+
+| app | stories (X) | features | c1: API agent | c2: same release, ported | c3: extended, random order | c2 − c1 | c3 − c2 | c3 − c1 |
+|---|---|---|---|---|---|---|---|---|
+| immich | 150 (6) | 86 | 40.7% (31.1–50.7) | 42.7% (33.1–52.7) | 70.0% (61.3–78.0) | 2.0% (0.0–4.6) | 27.3% (15.0–38.8) | 29.3% (17.0–40.8) |
+| listenbrainz | 150 (20) | 59 | 39.3% (27.5–51.1) | 43.3% (30.9–55.4) | 67.3% (57.0–76.7) | 4.0% (0.6–8.3) | 24.0% (12.1–35.9) | 28.0% (16.9–39.4) |
+| wger | 150 (1) | 62 | 30.0% (20.3–40.7) | 32.7% (22.4–43.5) | 76.0% (67.4–83.8) | 2.7% (0.0–5.9) | 43.3% (30.2–56.1) | 46.0% (33.1–58.4) |
+| tasksorg | 128 (1) | 35 | 7.8% (3.1–13.4) | 57.0% (45.2–68.1) | 75.8% (67.5–83.3) | 49.2% (37.4–60.8) | 18.8% (10.2–27.3) | 68.0% (58.3–76.7) |
+| zotero | 35 (2) | 20 | 37.1% (15.2–55.9) | 57.1% (34.2–77.1) | 80.0% (65.5–92.7) | 20.0% (8.8–34.5) | 22.9% (5.4–45.7) | 42.9% (25.6–65.6) |
+| joplin | 102 (2) | 42 | 19.6% (11.2–29.0) | 19.6% (10.3–29.7) | 54.9% (42.6–66.3) | 0.0% (-4.1–3.8) | 35.3% (18.1–50.9) | 35.3% (19.4–49.6) |
+
+## Code-only success (an answer the answer-reading call read counts as a failure)
+
+| app | c1 | c2 | c3 | runs the answer-reading call read (c1, c2, c3) |
+|---|---|---|---|---|
+| immich | 41.3% (31.8–51.3) | 44.0% (34.4–54.0) | 70.7% (61.9–78.7) | 1, 1, 0 |
+| listenbrainz | 40.0% (28.1–51.8) | 43.3% (30.9–55.4) | 68.0% (57.6–77.4) | 0, 2, 1 |
+| wger | 34.7% (24.2–45.6) | 35.3% (25.0–46.0) | 76.0% (67.2–84.1) | 2, 2, 2 |
+| tasksorg | 8.6% (3.8–14.3) | 57.8% (46.0–68.7) | 77.3% (69.5–84.6) | 1, 0, 0 |
+| zotero | 37.1% (15.2–55.9) | 57.1% (34.2–77.1) | 77.1% (61.9–92.1) | 0, 0, 0 |
+| joplin | 14.7% (7.7–22.5) | 21.6% (12.3–31.5) | 54.9% (43.4–65.4) | 0, 1, 1 |
+
+## Against the LLM-judged bound (success on the stories the judgment counts as supported, and on the others)
+
+| app | condition | bound (stories of the set) | success on supported | success on the others |
+|---|---|---|---|---|
+| immich | c1 | 81 of 150 | 69.1% (57.4–80.7) | 7.2% (1.5–14.3) (69 stories) |
+| immich | c2 | 102 of 150 | 59.8% (48.9–70.5) | 6.2% (0.0–14.3) (48 stories) |
+| immich | c3 | 145 of 150 | 71.7% (63.2–79.7) | 20.0% (0.0–100.0) (5 stories) |
+| listenbrainz | c1 | 76 of 150 | 68.4% (55.1–80.6) | 9.5% (2.0–19.6) (74 stories) |
+| listenbrainz | c2 | 105 of 150 | 61.0% (46.9–74.1) | 2.2% (0.0–7.1) (45 stories) |
+| listenbrainz | c3 | 136 of 150 | 72.1% (62.1–81.0) | 21.4% (0.0–54.5) (14 stories) |
+| wger | c1 | 53 of 150 | 69.8% (54.9–84.2) | 8.2% (2.9–15.1) (97 stories) |
+| wger | c2 | 105 of 150 | 42.9% (29.9–56.1) | 8.9% (0.0–22.2) (45 stories) |
+| wger | c3 | 131 of 150 | 81.7% (74.0–88.4) | 36.8% (17.6–57.9) (19 stories) |
+| tasksorg | c1 | 2 of 128 | 100.0% (100.0–100.0) | 6.3% (2.3–11.0) (126 stories) |
+| tasksorg | c2 | 109 of 128 | 60.6% (48.6–71.4) | 36.8% (0.0–63.6) (19 stories) |
+| tasksorg | c3 | 126 of 128 | 77.0% (69.3–84.0) | 0.0% (0.0–0.0) (2 stories) |
+| zotero | c1 | 21 of 35 | 33.3% (9.5–58.3) | 42.9% (0.0–70.0) (14 stories) |
+| zotero | c2 | 31 of 35 | 61.3% (37.5–80.8) | 25.0% (0.0–100.0) (4 stories) |
+| zotero | c3 | 31 of 35 | 77.4% (61.3–91.4) | 100.0% (100.0–100.0) (4 stories) |
+| joplin | c1 | 63 of 102 | 20.6% (10.2–32.8) | 17.9% (6.5–33.3) (39 stories) |
+| joplin | c2 | 89 of 102 | 21.3% (11.1–32.3) | 7.7% (0.0–33.3) (13 stories) |
+| joplin | c3 | 94 of 102 | 57.4% (44.8–68.8) | 25.0% (0.0–75.0) (8 stories) |
+
+## Condition 3 on the stories it received (the median order's first N) and on the others
+
+| app | N received | success on received | success on the others |
+|---|---|---|---|
+| immich | 81 | 81.5% (72.6–89.4) | 56.5% (43.7–69.6) |
+| listenbrainz | 69 | 69.6% (56.2–81.7) | 65.4% (53.0–77.0) |
+| wger | 53 | 86.8% (75.6–95.1) | 70.1% (58.9–80.8) |
+| tasksorg | 63 | 84.1% (74.5–92.5) | 67.7% (56.9–77.4) |
+| zotero | 23 | 73.9% (57.1–91.2) | 91.7% (66.7–100.0) |
+| joplin | 66 | 66.7% (53.4–77.6) | 33.3% (16.7–51.4) |
+
+## Failed runs by cause (cause call; `disputed` = the check call did not agree)
+
+| app | condition | failed runs | misread | composed | refused | no_place | disputed | at the run limit |
+|---|---|---|---|---|---|---|---|---|
+| immich | c1 | 89 | 2 | 10 | 0 | 77 | 0 | 0 |
+| immich | c2 | 86 | 1 | 9 | 0 | 76 | 0 | 0 |
+| immich | c3 | 45 | 1 | 10 | 0 | 34 | 0 | 0 |
+| listenbrainz | c1 | 91 | 4 | 12 | 0 | 74 | 1 | 0 |
+| listenbrainz | c2 | 85 | 2 | 5 | 1 | 74 | 3 | 0 |
+| listenbrainz | c3 | 49 | 1 | 15 | 2 | 31 | 0 | 0 |
+| wger | c1 | 105 | 2 | 15 | 0 | 87 | 1 | 0 |
+| wger | c2 | 101 | 0 | 12 | 6 | 81 | 2 | 0 |
+| wger | c3 | 36 | 1 | 8 | 0 | 27 | 0 | 0 |
+| tasksorg | c1 | 118 | 1 | 5 | 0 | 108 | 4 | 0 |
+| tasksorg | c2 | 55 | 7 | 9 | 0 | 37 | 2 | 0 |
+| tasksorg | c3 | 31 | 1 | 14 | 0 | 15 | 1 | 0 |
+| zotero | c1 | 22 | 0 | 15 | 0 | 6 | 1 | 0 |
+| zotero | c2 | 15 | 0 | 7 | 0 | 8 | 0 | 0 |
+| zotero | c3 | 7 | 0 | 3 | 0 | 4 | 0 | 0 |
+| joplin | c1 | 82 | 1 | 8 | 0 | 73 | 0 | 0 |
+| joplin | c2 | 82 | 1 | 8 | 0 | 71 | 2 | 0 |
+| joplin | c3 | 46 | 3 | 12 | 3 | 28 | 0 | 0 |
+
+## The analyses decided before any grade (results.md §결과를 보기 전에 정한 분석)
+
+| app | analysis | stories (left out) | c1 | c2 | c3 | c2 − c1 | c3 − c2 | c3 − c1 | code only (c1, c2, c3) |
+|---|---|---|---|---|---|---|---|---|---|
+| immich | without the requests the developer seat saw | 149 (1) | 40.9% (31.1–50.7) | 43.0% (32.9–52.9) | 69.8% (61.0–77.9) | 2.0% (0.0–4.6) | 26.8% (14.2–38.8) | 28.9% (16.2–40.7) | 41.6, 44.3, 70.5 |
+| immich | without the requests that rely on a load mismatch | 125 (25) | 43.2% (32.2–54.0) | 45.6% (34.7–56.2) | 72.0% (62.1–80.9) | 2.4% (0.0–5.4) | 26.4% (12.6–39.7) | 28.8% (14.9–41.9) | 44.0, 47.2, 72.8 |
+| listenbrainz | without the requests that rely on a load mismatch | 134 (16) | 39.6% (27.1–52.4) | 42.5% (29.5–55.5) | 69.4% (58.4–79.4) | 3.0% (-0.7–7.6) | 26.9% (14.9–39.3) | 29.9% (18.1–42.0) | 40.3, 42.5, 70.1 |
+| wger | without the requests that rely on a load mismatch | 134 (16) | 33.6% (22.6–45.2) | 35.8% (24.4–47.8) | 79.1% (70.2–86.7) | 2.2% (-0.8–5.5) | 43.3% (28.9–57.2) | 45.5% (31.5–59.1) | 38.8, 38.8, 78.4 |
+
+## Stories left out
+
+| app | trajectory stories | in the experiment | left out | requests excluded | outside the story_limit | by reason |
+|---|---|---|---|---|---|---|
+| immich | 567 | 150 | 89 | 74 | 328 | files only on the user's devices: 15; its check SELECTs cannot be made to judge its end states rightly: 10; the result is reference data from outside the app that the facts do not hold: 5; the result needs real photo or video files on the app's server, or a face recogn: 29 |
+| listenbrainz | 340 | 150 | 82 | 68 | 108 | files only on the user's devices: 1; its check SELECTs cannot be made to judge its end states rightly: 4; its expected result needs data the facts table does not give: 5; its expected result relies on a result worked out over many other users' records: 7; the result is reference data from outside the app that the facts do not hold: 30 |
+| wger | 294 | 150 | 69 | 36 | 75 | files only on the user's devices: 15; its check SELECTs cannot be made to judge its end states rightly: 6; its expected answer counts or lists rows of a catalogue the app ships, which the: 4; the result is reference data from outside the app that the facts do not hold: 1; the result needs real photo or video files on the app's server, or a face recogn: 3 |
+| tasksorg | 153 | 128 | 25 | 21 | – | files only on the user's devices: 3; its check SELECTs cannot be made to judge its end states rightly: 4; the result happens in a program outside the app: 7 |
+| zotero | 85 | 35 | 50 | 48 | – | files only on the user's devices: 20; its check SELECTs cannot be made to judge its end states rightly: 3; the result happens in a program outside the app: 5; the result needs real photo or video files on the app's server, or a face recogn: 5 |
+| joplin | 162 | 102 | 60 | 59 | – | files only on the user's devices: 26; its check SELECTs cannot be made to judge its end states rightly: 1; the result happens in a program outside the app: 18; the result needs real photo or video files on the app's server, or a face recogn: 2 |
+
+Inputs: immich aggregate over grades 7b9e52d782/f91d7035c6/636eaee80d, story_support 8cac59b960, 10000 draws seed 20261127; listenbrainz aggregate over grades ec2d8543da/99ace8df2a/48cb95231f, story_support 8cac59b960, 10000 draws seed 20261127; wger aggregate over grades a152233afe/fd71ca250d/327b1917c6, story_support 8cac59b960, 10000 draws seed 20261127; tasksorg aggregate over grades 76fb6e815e/e0d6cf70de/67b90ec91e, story_support 83655d171f, 10000 draws seed 20261127; zotero aggregate over grades 9db50e535f/688c907ab5/9dd832ddcb, story_support 83655d171f, 10000 draws seed 20261127; joplin aggregate over grades e41fdefd6a/691a51704d/1ca59c13d4, story_support 83655d171f, 10000 draws seed 20261127
+
 <!-- story_aggregate:end -->
+
+<!-- story_groups:20261201:final:begin (written by scripts/story_groups.py results; do not edit by hand) -->
+
+Final (20261201), over each app's first 150 requests of the measured plan in the driver's order (analysis.json story_limit): immich 150 stories graded in all three conditions, 0 not yet, listenbrainz 150 stories graded in all three conditions, 0 not yet, wger 150 stories graded in all three conditions, 0 not yet, tasksorg 128 stories graded in all three conditions, 0 not yet, zotero 35 stories graded in all three conditions, 0 not yet, joplin 102 stories graded in all three conditions, 0 not yet. Group A: the stories inputs/supported_sets.json counts as supported for condition 1 (the half-way release's API); group B: the others. "No place": the request's row in the c1/c2 check file has no SELECT. Rates in % with the 95% interval of the feature bootstrap (story_aggregate.bootstrap), every condition on the same stories.
+
+### Success by story group
+
+| app | group | stories (features) | no place at the half-way release | c1 | c2 | c3 | c2 − c1 | c3 − c1 |
+|---|---|---|---|---|---|---|---|---|
+| immich | A: the half-way release's API supports | 81 (44) | 18 | 69.1 (57.1–80.3) | 70.4 (58.6–81.6) | 72.8 (60.9–83.8) | 1.2 (0.0–4.1) | 3.7 (-10.4–17.1) |
+| immich | A: the half-way release's API supports, with a place | 63 (39) | – | 88.9 (80.6–95.8) | 90.5 (82.8–96.9) | 81.0 (67.6–92.2) | 1.6 (0.0–5.3) | -7.9 (-22.6–3.4) |
+| immich | B: added in later releases | 69 (46) | 60 | 7.2 (1.5–14.1) | 10.1 (3.9–18.2) | 66.7 (53.5–78.8) | 2.9 (0.0–7.6) | 59.4 (45.8–71.8) |
+| immich | B: added in later releases, with a place | 9 (9) | – | 55.6 (22.2–88.9) | 77.8 (44.4–100.0) | 77.8 (44.4–100.0) | 22.2 (0.0–55.6) | 22.2 (0.0–55.6) |
+| listenbrainz | A: the half-way release's API supports | 76 (31) | 14 | 68.4 (55.2–80.6) | 76.3 (63.6–87.7) | 76.3 (65.3–85.7) | 7.9 (1.7–15.3) | 7.9 (-2.7–18.1) |
+| listenbrainz | A: the half-way release's API supports, with a place | 62 (28) | – | 83.9 (73.8–92.4) | 93.5 (87.0–98.5) | 87.1 (78.2–94.3) | 9.7 (1.9–18.8) | 3.2 (-6.7–13.4) |
+| listenbrainz | B: added in later releases | 74 (32) | 60 | 9.5 (2.4–19.4) | 9.5 (2.4–19.2) | 58.1 (41.8–72.9) | 0.0 (-4.0–3.9) | 48.6 (31.3–63.9) |
+| listenbrainz | B: added in later releases, with a place | 14 (9) | – | 50.0 (17.6–86.7) | 50.0 (17.6–85.7) | 57.1 (21.4–92.3) | 0.0 (-23.1–21.4) | 7.1 (-23.1–38.5) |
+| wger | A: the half-way release's API supports | 53 (27) | 9 | 69.8 (54.7–83.7) | 73.6 (58.0–87.0) | 71.7 (57.4–83.9) | 3.8 (0.0–8.9) | 1.9 (-13.2–17.6) |
+| wger | A: the half-way release's API supports, with a place | 44 (25) | – | 84.1 (73.0–93.5) | 88.6 (77.3–96.6) | 77.3 (62.5–88.7) | 4.5 (0.0–10.8) | -6.8 (-20.5–4.3) |
+| wger | B: added in later releases | 97 (45) | 79 | 8.2 (2.8–15.1) | 10.3 (4.2–17.8) | 78.4 (67.8–87.4) | 2.1 (-1.9–6.5) | 70.1 (57.0–81.5) |
+| wger | B: added in later releases, with a place | 18 (13) | – | 44.4 (19.0–76.2) | 55.6 (30.0–85.7) | 88.9 (72.2–100.0) | 11.1 (-11.1–33.3) | 44.4 (0.0–78.9) |
+| tasksorg | A: the half-way release's API supports | 2 (1) | 0 | 100.0 (100.0–100.0) | 50.0 (50.0–50.0) | 50.0 (50.0–50.0) | -50.0 (-50.0–-50.0) | -50.0 (-50.0–-50.0) |
+| tasksorg | A: the half-way release's API supports, with a place | 2 (1) | – | 100.0 (100.0–100.0) | 50.0 (50.0–50.0) | 50.0 (50.0–50.0) | -50.0 (-50.0–-50.0) | -50.0 (-50.0–-50.0) |
+| tasksorg | B: added in later releases | 126 (35) | 41 | 6.3 (2.3–11.0) | 57.1 (44.8–68.5) | 76.2 (67.6–83.7) | 50.8 (39.1–61.7) | 69.8 (61.3–77.7) |
+| tasksorg | B: added in later releases, with a place | 85 (26) | – | 9.4 (3.6–16.1) | 84.7 (77.8–91.1) | 89.4 (83.9–94.7) | 75.3 (65.9–84.0) | 80.0 (71.4–87.8) |
+| zotero | A: the half-way release's API supports | 21 (16) | 3 | 33.3 (9.5–59.1) | 61.9 (36.4–87.0) | 81.0 (61.1–95.7) | 28.6 (10.0–55.6) | 47.6 (21.1–75.0) |
+| zotero | A: the half-way release's API supports, with a place | 18 (14) | – | 38.9 (11.1–68.2) | 72.2 (44.4–100.0) | 94.4 (80.0–100.0) | 33.3 (11.5–64.3) | 55.6 (27.3–83.3) |
+| zotero | B: added in later releases | 14 (5) | 5 | 42.9 (0.0–66.7) | 50.0 (0.0–83.3) | 78.6 (53.8–100.0) | 7.1 (0.0–15.8) | 35.7 (12.5–87.5) |
+| zotero | B: added in later releases, with a place | 9 (4) | – | 66.7 (0.0–85.7) | 77.8 (0.0–100.0) | 100.0 (100.0–100.0) | 11.1 (0.0–18.8) | 33.3 (14.3–100.0) |
+| joplin | A: the half-way release's API supports | 63 (27) | 43 | 20.6 (10.3–32.8) | 20.6 (8.6–34.3) | 50.8 (35.4–65.2) | 0.0 (-6.8–5.8) | 30.2 (8.5–49.3) |
+| joplin | A: the half-way release's API supports, with a place | 20 (13) | – | 65.0 (43.5–85.0) | 65.0 (35.3–90.0) | 45.0 (23.8–70.6) | 0.0 (-21.1–17.4) | -20.0 (-43.5–5.6) |
+| joplin | B: added in later releases | 39 (24) | 29 | 17.9 (6.8–33.3) | 17.9 (6.8–33.3) | 61.5 (41.2–78.6) | 0.0 (0.0–0.0) | 43.6 (18.2–63.6) |
+| joplin | B: added in later releases, with a place | 10 (9) | – | 70.0 (44.4–100.0) | 70.0 (44.4–100.0) | 80.0 (50.0–100.0) | 0.0 (0.0–0.0) | 10.0 (-33.3–50.0) |
+
+### The judged-supported stories of each condition
+
+Each condition's own set in inputs/supported_sets.json (c1: api, c2: same, c3: random); "no place" by that condition's check file (c1 and c2 share theirs).
+
+| app | condition | judged supported | no place | with a place (features) | success on those with a place |
+|---|---|---|---|---|---|
+| immich | c1 | 81 | 18 | 63 (39) | 88.9 (80.4–95.7) |
+| immich | c2 | 102 | 34 | 68 (43) | 89.7 (82.3–95.9) |
+| immich | c3 | 145 | 32 | 113 (69) | 92.0 (87.2–96.5) |
+| listenbrainz | c1 | 76 | 14 | 62 (28) | 83.9 (73.8–92.3) |
+| listenbrainz | c2 | 105 | 36 | 69 (30) | 92.8 (86.3–98.4) |
+| listenbrainz | c3 | 136 | 25 | 111 (46) | 88.3 (81.8–93.9) |
+| wger | c1 | 53 | 9 | 44 (25) | 84.1 (73.5–93.2) |
+| wger | c2 | 105 | 52 | 53 (30) | 84.9 (74.5–93.5) |
+| wger | c3 | 131 | 16 | 115 (51) | 93.0 (88.4–97.2) |
+| tasksorg | c1 | 2 | 0 | 2 (1) | 100.0 (100.0–100.0) |
+| tasksorg | c2 | 109 | 32 | 77 (25) | 85.7 (78.5–92.3) |
+| tasksorg | c3 | 126 | 15 | 111 (34) | 87.4 (82.1–92.3) |
+| zotero | c1 | 21 | 3 | 18 (14) | 38.9 (11.1–68.2) |
+| zotero | c2 | 31 | 6 | 25 (16) | 76.0 (50.0–96.2) |
+| zotero | c3 | 31 | 4 | 27 (17) | 88.9 (73.7–100.0) |
+| joplin | c1 | 63 | 43 | 20 (13) | 65.0 (43.8–85.0) |
+| joplin | c2 | 89 | 61 | 28 (18) | 67.9 (45.2–87.1) |
+| joplin | c3 | 94 | 25 | 69 (32) | 78.3 (66.7–88.1) |
+
+### Stories of the §2.2 set not in the experiment, one reason a story
+
+| reason | immich | listenbrainz | wger | tasksorg | zotero | joplin |
+|---|---|---|---|---|---|---|
+| stories in the §2.2 set (apps/<app>/stories.jsonl) | 567 | 340 | 294 | 153 | 85 | 162 |
+| offline sync | – | – | 26 | – | – | – |
+| only on the user's devices | 20 | 4 | 17 | 4 | 20 | 29 |
+| reference data looked up outside the app | 5 | 30 | 1 | – | – | – |
+| result lives outside the app | – | 15 | 1 | 7 | 5 | 18 |
+| checks cannot judge the end state | 10 | 4 | 6 | 4 | 3 | 1 |
+| real files needed on the server | 29 | – | 3 | – | 5 | 2 |
+| counts of a catalogue the app ships | – | – | 4 | – | – | – |
+| relies on many other users' records | – | 7 | – | – | – | – |
+| facts table does not give the needed data | – | 5 | – | – | – | – |
+| request ambiguous | 3 | 3 | 4 | – | – | 2 |
+| request dropped when written (does not cover its story, or the facts give no data) | 15 | 14 | 7 | 4 | 2 | 1 |
+| outside the story limit (not among the first k requests in the driver's order) | 328 | 108 | 75 | – | – | – |
+| other | 7 | – | – | 6 | 15 | 7 |
+| **stories that remain** | **150** | **150** | **150** | **128** | **35** | **102** |
+
+Grouped by cause instead of by the record each reason is in, these stories belong to "result lives outside the app" too: listenbrainz: 3 of the stories dropped when written are also about a result outside the app (v-2024-07-08.0#5/1, v-2024-07-08.0#8/3, v-2024-07-08.0#8/5); wger: 1 of the stories dropped when written are also about a result outside the app (2.1#11/2).
+
+Inputs: immich aggregate 0adc8a456d; listenbrainz aggregate 7c76e6da3c; wger aggregate 4704c2dc0e; tasksorg aggregate ae2691defa; zotero aggregate fe2dbe8d22; joplin aggregate 02d87813e0; supported_sets 777b3860ef; plan 2593754214
+
+<!-- story_groups:20261201:final:end -->
+
+<!-- story_groups:without_load_mismatch:20261201:final:begin (written by scripts/story_groups.py results; do not edit by hand) -->
+
+Final (20261201), over each app's first 150 requests of the measured plan in the driver's order (analysis.json story_limit), without the stories of the registered analysis without_load_mismatch (results.md §결과를 보기 전에 정한 분석; the paper states these numbers): immich keeps 125 and leaves out 25, listenbrainz keeps 134 and leaves out 16, wger keeps 134 and leaves out 16, tasksorg keeps 128 and leaves out 0, zotero keeps 35 and leaves out 0, joplin keeps 102 and leaves out 0: immich 125 stories graded in all three conditions, 0 not yet, listenbrainz 134 stories graded in all three conditions, 0 not yet, wger 134 stories graded in all three conditions, 0 not yet, tasksorg 128 stories graded in all three conditions, 0 not yet, zotero 35 stories graded in all three conditions, 0 not yet, joplin 102 stories graded in all three conditions, 0 not yet. Group A: the stories inputs/supported_sets.json counts as supported for condition 1 (the half-way release's API); group B: the others. "No place": the request's row in the c1/c2 check file has no SELECT. Rates in % with the 95% interval of the feature bootstrap (story_aggregate.bootstrap), every condition on the same stories.
+
+### Success by story group
+
+| app | group | stories (features) | no place at the half-way release | c1 | c2 | c3 | c2 − c1 | c3 − c1 |
+|---|---|---|---|---|---|---|---|---|
+| immich | A: the half-way release's API supports | 64 (39) | 9 | 76.6 (64.4–87.1) | 78.1 (66.2–88.5) | 75.0 (60.7–87.9) | 1.6 (0.0–5.4) | -1.6 (-17.3–12.1) |
+| immich | A: the half-way release's API supports, with a place | 55 (35) | – | 89.1 (80.0–96.4) | 90.9 (82.5–98.0) | 81.8 (66.7–94.3) | 1.8 (0.0–6.0) | -7.3 (-22.8–3.9) |
+| immich | B: added in later releases | 61 (41) | 52 | 8.2 (1.7–16.4) | 11.5 (4.5–21.1) | 68.9 (54.7–81.5) | 3.3 (0.0–8.6) | 60.7 (45.8–73.7) |
+| immich | B: added in later releases, with a place | 9 (9) | – | 55.6 (22.2–88.9) | 77.8 (44.4–100.0) | 77.8 (44.4–100.0) | 22.2 (0.0–55.6) | 22.2 (0.0–55.6) |
+| listenbrainz | A: the half-way release's API supports | 67 (29) | 12 | 68.7 (53.7–82.0) | 76.1 (63.2–88.1) | 79.1 (66.7–89.5) | 7.5 (1.4–16.0) | 10.4 (0.0–21.9) |
+| listenbrainz | A: the half-way release's API supports, with a place | 55 (26) | – | 83.6 (71.4–93.2) | 92.7 (85.5–98.3) | 89.1 (80.0–96.5) | 9.1 (1.7–20.0) | 5.5 (-4.2–17.0) |
+| listenbrainz | B: added in later releases | 67 (31) | 54 | 10.4 (2.7–21.5) | 9.0 (1.4–19.6) | 59.7 (42.6–75.3) | -1.5 (-4.9–0.0) | 49.3 (31.5–66.2) |
+| listenbrainz | B: added in later releases, with a place | 13 (8) | – | 53.8 (18.8–92.3) | 46.2 (11.8–84.6) | 61.5 (25.0–92.9) | -7.7 (-30.0–0.0) | 7.7 (-25.0–42.9) |
+| wger | A: the half-way release's API supports | 48 (27) | 4 | 77.1 (63.8–89.1) | 81.2 (68.3–91.8) | 75.0 (60.9–86.8) | 4.2 (0.0–9.5) | -2.1 (-15.6–9.8) |
+| wger | A: the half-way release's API supports, with a place | 44 (25) | – | 84.1 (73.2–93.5) | 88.6 (77.8–97.3) | 77.3 (62.5–88.7) | 4.5 (0.0–10.5) | -6.8 (-20.9–4.3) |
+| wger | B: added in later releases | 86 (43) | 70 | 9.3 (3.3–17.1) | 10.5 (4.1–18.4) | 81.4 (71.2–90.1) | 1.2 (-2.5–5.4) | 72.1 (58.3–83.5) |
+| wger | B: added in later releases, with a place | 16 (12) | – | 50.0 (22.2–84.6) | 56.2 (27.8–92.3) | 87.5 (69.2–100.0) | 6.2 (-14.3–30.8) | 37.5 (-7.1–75.0) |
+| tasksorg | A: the half-way release's API supports | 2 (1) | 0 | 100.0 (100.0–100.0) | 50.0 (50.0–50.0) | 50.0 (50.0–50.0) | -50.0 (-50.0–-50.0) | -50.0 (-50.0–-50.0) |
+| tasksorg | A: the half-way release's API supports, with a place | 2 (1) | – | 100.0 (100.0–100.0) | 50.0 (50.0–50.0) | 50.0 (50.0–50.0) | -50.0 (-50.0–-50.0) | -50.0 (-50.0–-50.0) |
+| tasksorg | B: added in later releases | 126 (35) | 41 | 6.3 (2.3–11.2) | 57.1 (44.7–68.3) | 76.2 (67.9–83.7) | 50.8 (38.8–61.8) | 69.8 (61.3–77.7) |
+| tasksorg | B: added in later releases, with a place | 85 (26) | – | 9.4 (3.6–16.0) | 84.7 (77.8–91.1) | 89.4 (84.0–94.7) | 75.3 (66.2–84.0) | 80.0 (71.6–87.7) |
+| zotero | A: the half-way release's API supports | 21 (16) | 3 | 33.3 (10.0–59.1) | 61.9 (37.5–87.5) | 81.0 (61.1–95.5) | 28.6 (10.0–55.6) | 47.6 (21.1–75.0) |
+| zotero | A: the half-way release's API supports, with a place | 18 (14) | – | 38.9 (11.1–68.8) | 72.2 (44.4–100.0) | 94.4 (81.2–100.0) | 33.3 (12.5–64.3) | 55.6 (27.3–83.3) |
+| zotero | B: added in later releases | 14 (5) | 5 | 42.9 (0.0–66.7) | 50.0 (0.0–83.3) | 78.6 (53.8–100.0) | 7.1 (0.0–15.8) | 35.7 (12.5–87.5) |
+| zotero | B: added in later releases, with a place | 9 (4) | – | 66.7 (0.0–85.7) | 77.8 (0.0–100.0) | 100.0 (100.0–100.0) | 11.1 (0.0–18.8) | 33.3 (14.3–100.0) |
+| joplin | A: the half-way release's API supports | 63 (27) | 43 | 20.6 (10.1–32.7) | 20.6 (8.5–33.9) | 50.8 (35.2–65.5) | 0.0 (-7.0–5.8) | 30.2 (8.9–49.3) |
+| joplin | A: the half-way release's API supports, with a place | 20 (13) | – | 65.0 (43.5–85.0) | 65.0 (35.0–90.0) | 45.0 (23.8–70.6) | 0.0 (-22.2–17.6) | -20.0 (-43.5–5.6) |
+| joplin | B: added in later releases | 39 (24) | 29 | 17.9 (6.8–33.3) | 17.9 (6.8–33.3) | 61.5 (41.4–78.6) | 0.0 (0.0–0.0) | 43.6 (18.2–63.3) |
+| joplin | B: added in later releases, with a place | 10 (9) | – | 70.0 (44.4–90.0) | 70.0 (44.4–90.0) | 80.0 (50.0–100.0) | 0.0 (0.0–0.0) | 10.0 (-33.3–50.0) |
+
+### Success by condition on the kept stories
+
+| app | stories (features), left out | c1 | c2 | c3 | c2 − c1 | c3 − c2 | c3 − c1 |
+|---|---|---|---|---|---|---|---|
+| immich | 125 (77), 25 | 43.2 (32.2–54.0) | 45.6 (34.7–56.2) | 72.0 (62.1–80.9) | 2.4 (0.0–5.4) | 26.4 (12.6–39.7) | 28.8 (14.9–41.9) |
+| listenbrainz | 134 (56), 16 | 39.6 (27.1–52.4) | 42.5 (29.5–55.5) | 69.4 (58.4–79.4) | 3.0 (-0.7–7.6) | 26.9 (14.9–39.3) | 29.9 (18.1–42.0) |
+| wger | 134 (60), 16 | 33.6 (22.6–45.2) | 35.8 (24.4–47.8) | 79.1 (70.2–86.7) | 2.2 (-0.8–5.5) | 43.3 (28.9–57.2) | 45.5 (31.5–59.1) |
+| tasksorg | 128 (35), 0 | 7.8 (3.1–13.4) | 57.0 (45.2–68.1) | 75.8 (67.5–83.3) | 49.2 (37.4–60.8) | 18.8 (10.2–27.3) | 68.0 (58.3–76.7) |
+| zotero | 35 (20), 0 | 37.1 (15.2–55.9) | 57.1 (34.2–77.1) | 80.0 (65.5–92.7) | 20.0 (8.8–34.5) | 22.9 (5.4–45.7) | 42.9 (25.6–65.6) |
+| joplin | 102 (42), 0 | 19.6 (11.2–29.0) | 19.6 (10.3–29.7) | 54.9 (42.6–66.3) | 0.0 (-4.1–3.8) | 35.3 (18.1–50.9) | 35.3 (19.4–49.6) |
+
+### Stories the bound judges supported or not, and condition 3 on the stories it received
+
+Completed / stories, with the rate in % and its 95% interval.
+
+| app | condition | judged supported | judged unsupported |
+|---|---|---|---|
+| immich | c1 | 49 / 64, 76.6 (64.4–87.3) | 5 / 61, 8.2 (1.8–16.3) |
+| immich | c2 | 54 / 83, 65.1 (53.2–75.9) | 3 / 42, 7.1 (0.0–16.3) |
+| immich | c3 | 89 / 121, 73.6 (63.7–82.4) | 1 / 4, 25.0 (0.0–100.0) |
+| listenbrainz | c1 | 46 / 67, 68.7 (53.8–82.2) | 7 / 67, 10.4 (2.2–21.4) |
+| listenbrainz | c2 | 57 / 95, 60.0 (45.2–73.8) | 0 / 39, 0.0 (0.0–0.0) |
+| listenbrainz | c3 | 90 / 123, 73.2 (62.5–82.8) | 3 / 11, 27.3 (0.0–62.5) |
+| wger | c1 | 37 / 48, 77.1 (63.6–89.2) | 8 / 86, 9.3 (3.2–17.2) |
+| wger | c2 | 44 / 94, 46.8 (32.9–60.7) | 4 / 40, 10.0 (0.0–25.0) |
+| wger | c3 | 99 / 116, 85.3 (77.7–91.8) | 7 / 18, 38.9 (18.8–60.0) |
+| tasksorg | c1 | 2 / 2, 100.0 (100.0–100.0) | 8 / 126, 6.3 (2.3–11.0) |
+| tasksorg | c2 | 66 / 109, 60.6 (48.6–71.4) | 7 / 19, 36.8 (0.0–63.6) |
+| tasksorg | c3 | 97 / 126, 77.0 (69.3–84.0) | 0 / 2, 0.0 (0.0–0.0) |
+| zotero | c1 | 7 / 21, 33.3 (9.5–58.3) | 6 / 14, 42.9 (0.0–70.0) |
+| zotero | c2 | 19 / 31, 61.3 (37.5–80.8) | 1 / 4, 25.0 (0.0–100.0) |
+| zotero | c3 | 24 / 31, 77.4 (61.3–91.4) | 4 / 4, 100.0 (100.0–100.0) |
+| joplin | c1 | 13 / 63, 20.6 (10.2–32.8) | 7 / 39, 17.9 (6.5–33.3) |
+| joplin | c2 | 19 / 89, 21.3 (11.1–32.3) | 1 / 13, 7.7 (0.0–33.3) |
+| joplin | c3 | 54 / 94, 57.4 (44.8–68.8) | 2 / 8, 25.0 (0.0–75.0) |
+
+| app | c3 on the stories it received | c3 on the others |
+|---|---|---|
+| immich | 54 / 66, 81.8 (71.7–90.5) | 36 / 59, 61.0 (46.5–75.9) |
+| listenbrainz | 42 / 59, 71.2 (55.6–84.9) | 51 / 75, 68.0 (56.2–79.0) |
+| wger | 41 / 45, 91.1 (81.0–98.0) | 65 / 89, 73.0 (61.5–83.2) |
+| tasksorg | 53 / 63, 84.1 (74.5–92.5) | 44 / 65, 67.7 (56.9–77.4) |
+| zotero | 17 / 23, 73.9 (57.1–91.2) | 11 / 12, 91.7 (66.7–100.0) |
+| joplin | 44 / 66, 66.7 (53.4–77.6) | 12 / 36, 33.3 (16.7–51.4) |
+
+### Failed runs of the kept stories by cause
+
+| app | condition | failed runs | no place | composed | misread | refused | disputed |
+|---|---|---|---|---|---|---|---|
+| immich | c1 | 71 | 60 | 9 | 2 | 0 | 0 |
+| immich | c2 | 68 | 61 | 6 | 1 | 0 | 0 |
+| immich | c3 | 35 | 27 | 7 | 1 | 0 | 0 |
+| listenbrainz | c1 | 81 | 66 | 10 | 4 | 0 | 1 |
+| listenbrainz | c2 | 77 | 67 | 4 | 2 | 1 | 3 |
+| listenbrainz | c3 | 41 | 24 | 14 | 1 | 2 | 0 |
+| wger | c1 | 89 | 73 | 13 | 2 | 0 | 1 |
+| wger | c2 | 86 | 70 | 11 | 0 | 3 | 2 |
+| wger | c3 | 28 | 21 | 6 | 1 | 0 | 0 |
+| tasksorg | c1 | 118 | 108 | 5 | 1 | 0 | 4 |
+| tasksorg | c2 | 55 | 37 | 9 | 7 | 0 | 2 |
+| tasksorg | c3 | 31 | 15 | 14 | 1 | 0 | 1 |
+| zotero | c1 | 22 | 6 | 15 | 0 | 0 | 1 |
+| zotero | c2 | 15 | 8 | 7 | 0 | 0 | 0 |
+| zotero | c3 | 7 | 4 | 3 | 0 | 0 | 0 |
+| joplin | c1 | 82 | 73 | 8 | 1 | 0 | 0 |
+| joplin | c2 | 82 | 71 | 8 | 1 | 0 | 2 |
+| joplin | c3 | 46 | 28 | 12 | 3 | 3 | 0 |
+
+### The judged-supported stories of each condition
+
+Each condition's own set in inputs/supported_sets.json (c1: api, c2: same, c3: random); "no place" by that condition's check file (c1 and c2 share theirs).
+
+| app | condition | judged supported | no place | with a place (features) | success on those with a place |
+|---|---|---|---|---|---|
+| immich | c1 | 64 | 9 | 55 (35) | 89.1 (80.0–96.4) |
+| immich | c2 | 83 | 23 | 60 (39) | 90.0 (82.0–96.6) |
+| immich | c3 | 121 | 24 | 97 (62) | 91.8 (86.1–96.8) |
+| listenbrainz | c1 | 67 | 12 | 55 (26) | 83.6 (72.2–93.0) |
+| listenbrainz | c2 | 95 | 33 | 62 (28) | 91.9 (84.8–98.3) |
+| listenbrainz | c3 | 123 | 20 | 103 (44) | 87.4 (80.2–93.5) |
+| wger | c1 | 48 | 4 | 44 (25) | 84.1 (73.2–93.6) |
+| wger | c2 | 94 | 43 | 51 (29) | 86.3 (75.5–94.7) |
+| wger | c3 | 116 | 10 | 106 (48) | 93.4 (88.6–97.5) |
+| tasksorg | c1 | 2 | 0 | 2 (1) | 100.0 (100.0–100.0) |
+| tasksorg | c2 | 109 | 32 | 77 (25) | 85.7 (78.6–92.4) |
+| tasksorg | c3 | 126 | 15 | 111 (34) | 87.4 (82.3–92.4) |
+| zotero | c1 | 21 | 3 | 18 (14) | 38.9 (11.1–66.7) |
+| zotero | c2 | 31 | 6 | 25 (16) | 76.0 (50.0–96.0) |
+| zotero | c3 | 31 | 4 | 27 (17) | 88.9 (73.3–100.0) |
+| joplin | c1 | 63 | 43 | 20 (13) | 65.0 (44.4–85.0) |
+| joplin | c2 | 89 | 61 | 28 (18) | 67.9 (45.8–87.1) |
+| joplin | c3 | 94 | 25 | 69 (32) | 78.3 (66.7–87.9) |
+
+Inputs: immich aggregate 0adc8a456d; listenbrainz aggregate 7c76e6da3c; wger aggregate 4704c2dc0e; tasksorg aggregate ae2691defa; zotero aggregate fe2dbe8d22; joplin aggregate 02d87813e0; supported_sets 777b3860ef; plan 2593754214
+
+<!-- story_groups:without_load_mismatch:20261201:final:end -->
 
 <!-- story_groups:20261129r5:final:begin (written by scripts/story_groups.py results; do not edit by hand) -->
 
