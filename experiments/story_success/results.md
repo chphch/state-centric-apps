@@ -13,33 +13,34 @@
 
 ## 2026-12-01 토큰 (Original 과 Ported 가 둘 다 해낸 story)
 
-논문 §6.2 의 토큰 문단의 수다 (@user 2026-12-01: 공정한 비교를 위해 Original 과 Ported 만, 둘 다 맞힌 요청에서만 잼). 사전 등록한 분석이 아니고, 성공률을 본 뒤 더한 집계다 (`REQUIREMENTS.md` §평가 의 실험 원칙 3). 다시 내는 법: casablanca 에서 `STORY_SUCCESS_OUT=<출력 root> python3 -I scripts/token_use.py --runs-dir <root>/runs --date 20261201 --out <root>/runs/token_use-20261201.json`. story 집합은 `story_gains.py` 와 같은 `without_load_mismatch` 의 658 개이고, 셈법(합계, 캐시되지 않은 prompt, 생성 토큰 등)은 스크립트 머리말이 갖는다. 생성 토큰은 vLLM 의 `completion_tokens` 라 thinking 이 들어간다 (실행 하나에서 step 합과 reasoning·답 글 길이로 확인).
+논문 §6.2 의 토큰 문단의 수다 (@user 2026-12-01: 공정한 비교를 위해 Original 과 Ported 만, 둘 다 맞힌 요청에서만 재고, ODFuse 논문처럼 이상적인 prompt 캐시를 가정해 센다). 사전 등록한 분석이 아니고, 성공률을 본 뒤 더한 집계다 (`REQUIREMENTS.md` §평가 의 실험 원칙 3). 다시 내는 법: casablanca 에서 `STORY_SUCCESS_OUT=<출력 root> ~/MCP-Universe/.venv/bin/python -I scripts/token_use.py --runs-dir <root>/runs --date 20261201 --all-runs --out <root>/runs/token_use-20261201.json`. story 집합은 `story_gains.py` 와 같은 `without_load_mismatch` 의 658 개다. 셈법은 스크립트 머리말이 갖는다: model 호출마다 직전 호출의 prompt 와 그 호출의 보이는 출력을 캐시된 입력으로, 나머지 prompt 를 새 입력으로, 출력을 reasoning 과 행동(보이는 출력, Gemma tokenizer 로 셈)으로 나누고, ODFuse 의 Gemma-4-31B 단가(100만 토큰당 새 입력 $0.130, 캐시된 입력 $0.065, 출력 $0.40)로 비용을 낸다. GPU 서버 연결이 끊겨 답이 없던 호출은 토큰이 없어 세지 않는다.
 
-| 앱 | 둘 다 해낸 story | Ported 가 합계를 덜 쓴 story | story 마다 합계 비 (Ported ÷ Original) 의 중앙값 |
+| 앱 | 둘 다 해낸 story | Ported 가 더 싼 story | story 마다 비용 비 (Ported ÷ Original) 의 중앙값 |
 |---|---|---|---|
-| immich | 54 | 37 | 0.60 |
+| immich | 54 | 39 | 0.60 |
 | listenbrainz | 51 | 24 | 1.09 |
-| wger | 44 | 36 | 0.59 |
-| tasksorg | 9 | 1 | 2.03 |
-| zotero | 13 | 10 | 0.48 |
-| joplin | 18 | 16 | 0.63 |
-| 모두 | 189 | 124 (생성 토큰은 112) | 0.72 |
+| wger | 44 | 37 | 0.61 |
+| tasksorg | 9 | 1 | 1.21 |
+| zotero | 13 | 10 | 0.45 |
+| joplin | 18 | 15 | 0.65 |
+| 모두 | 189 | 126 | 0.72 |
 
 여섯 앱을 합친 요청당 값 (평균 / 중앙값):
 
 | 항목 | Original | Ported |
 |---|---|---|
-| 합계 토큰 | 159.6K / 84.7K | 76.1K / 59.6K |
-| prompt 토큰 | 153.8K / 81.4K | 72.3K / 56.9K |
-| 캐시되지 않은 prompt 토큰 | 85.8K / 20.7K | 17.4K / 7.3K |
-| 생성 토큰 | 5.8K / 2.9K | 3.8K / 2.5K |
-| model 호출 수 | 10.5 / 9 | 9.4 / 8 |
+| 비용 (USD) | 0.0139 / 0.0074 | 0.0068 / 0.0053 |
+| 새 입력 토큰 | 24.0K / 10.1K | 8.5K / 7.9K |
+| 캐시된 입력 토큰 | 129.8K / 67.3K | 63.7K / 48.8K |
+| reasoning 토큰 | 5.1K / 2.4K | 3.2K / 2.0K |
+| 행동 토큰 | 0.65K / 0.40K | 0.57K / 0.45K |
+| (참고) 캐시를 따지지 않은 합계 토큰 | 159.6K / 84.7K | 76.1K / 59.6K |
+| 답이 온 model 호출 수 | 10.3 / 9 | 9.4 / 8 |
 | 첫 prompt 토큰 | 2.4K / 2.4K | 3.9K / 4.1K |
-| agent 에게 돌아온 출력 (글자) | 51.0K / 24.6K | 26.3K / 25.0K |
 | `apis.api_docs` 호출 | 6.9 / 7 | 0 / 0 |
 
 - 둘 다 해낸 story 는 그 릴리스의 API 로 되는 story 이므로, 이 비교는 두 interface 가 모두 하는 일에서의 비용이다.
-- 모든 실행(658 개 요청, 맞고 틀림 무관)으로 세면 요청당 평균 합계는 Original 365K, Ported 317K, Built 174K 이고, 생성 토큰은 Original 19.6K, Ported 19.8K, Built 9.5K 다. Ported 가 둘 다 해낸 story 에서 덜 생성하는데 전체에서 비슷한 것은, Original 이 못 하는 요청에서 Ported 의 실패한 실행이 길기 때문으로 보인다 (확인하지 않음).
+- 모든 실행(658 개 요청, 맞고 틀림 무관)의 요청당 비용은 평균 / 중앙값으로 Original $0.0321 / $0.0135, Ported $0.0285 / $0.0105, Built $0.0155 / $0.0078 이다. reasoning 토큰 평균은 Original 18.3K, Ported 18.4K, Built 8.7K 로, 모든 실행에서는 Ported 가 Original 만큼 reasoning 한다.
 
 > 설계는 `README.md`. 아래 표는 `scripts/story_aggregate.py results` 가 집계 파일에서 쓰고, 표시 줄 사이만 다시 쓴다. 맨 위 표는 앱마다 driver 의 차례에서 앞 150 개 story 로 낸 수다(아래 §사전 등록과 변경 기록 의 "세 앱 모두 driver 의 차례에서 앞 150 개 요청만 잰다" 줄). 논문이 쓰는 수는 그 150 개에서 결과를 보기 전에 정한 규칙대로 story 를 뺀 수(`analyses`, `story_groups:without_load_mismatch` 표시 줄 사이의 표; 같은 사전 등록 분석 절의 두 줄, 아래 "논문은 결과를 보기 전에 정한 규칙대로 뺀 쪽의 수를 쓴다" 줄)이고, 150 개 모두로 낸 수는 그 옆에 둔다. 모든 story 로 낸 수는 사전 등록한 분석으로 §모든 story 로 낸 결과 에 둔다. 표 밖의 글은 실행 전의 준비(초기 상태, 뺀 요청, 확인 SELECT), 실행 중 있었던 일, 결과를 보기 전에 정한 분석이다.
 
