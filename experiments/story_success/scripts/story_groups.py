@@ -91,8 +91,29 @@ def no_place(row: dict[str, Any] | None) -> bool:
     return bool(row) and "missing" in row and not row.get("sql")
 
 
+def app_sets(app: str) -> dict[str, set[str]]:
+    path = agg.sets_path(app)
+    return {k: set(v) for k, v in json.loads(path.read_text(encoding="utf-8"))["apps"][app]["sets"].items()}
+
+
+def paper_set(app: str, aggregate: dict, plan: dict, name: str, requests: list[dict]) -> tuple[dict, set, set]:
+    """Apps added later have no registered exclusions; all of their evaluated stories remain."""
+    if name not in plan.get("subsets", {}):
+        raise SystemExit(f"the plan has no analysis {name}")
+    if app in plan["subsets"][name]["apps"]:
+        return figure_data.analysis_set(app, aggregate, plan, name, requests)
+    selected = set(aggregate["selection"]["cids"])
+    chosen = agg.selection(app, requests, plan["story_limit"])
+    if selected != set(chosen):
+        raise SystemExit(f"{app}: the request set differs from the aggregate's selection")
+    if any(cids & selected for cids in agg.subsets(plan, app, requests, False).values()):
+        raise SystemExit(f"{app}: another registered analysis leaves out evaluated requests")
+    kept = set(aggregate["conditions"]["c1"]["per_story"])
+    return {**aggregate, "requests_listed": 0, "requests_listed_in_the_set": 0}, kept, set()
+
+
 def split(app: str, aggregate: dict[str, Any], plan: dict[str, Any], tag: str = "") -> list[dict[str, Any]]:
-    sets = {k: set(v) for k, v in json.loads(SETS.read_text(encoding="utf-8"))["apps"][app]["sets"].items()}
+    sets = app_sets(app)
     first_n = set(json.loads(MEDIAN.read_text(encoding="utf-8"))["apps"][app]["stories"])
     checks = {r["cid"]: r for r in jl(out_root() / app / "c1" / "checks.jsonl")}
     cid = {r["sid"]: r["cid"] for r in jl(out_root() / app / "requests" / "request_set.jsonl") if not r.get("excluded")}
@@ -116,7 +137,7 @@ def split(app: str, aggregate: dict[str, Any], plan: dict[str, Any], tag: str = 
 def bounds(app: str, aggregate: dict[str, Any], plan: dict[str, Any], tag: str = "") -> list[dict[str, Any]]:
     """Per condition: its judged-supported stories, how many have no place for their request at its tables, and its
     rate on the ones with a place."""
-    sets = {k: set(v) for k, v in json.loads(SETS.read_text(encoding="utf-8"))["apps"][app]["sets"].items()}
+    sets = app_sets(app)
     first_n = set(json.loads(MEDIAN.read_text(encoding="utf-8"))["apps"][app]["stories"])
     cid = {r["sid"]: r["cid"] for r in jl(out_root() / app / "requests" / "request_set.jsonl") if not r.get("excluded")}
     ps = {c: aggregate["conditions"][c]["per_story"] for c in agg.CONDS}
@@ -191,13 +212,14 @@ def analysis_rows(app: str, aggregate: dict[str, Any], plan: dict[str, Any], nam
     """The analysis NAME of one app: its numbers again from the bootstrap (and checked against the aggregate's own, which
     drew the same way), the stories judged supported or not for each condition with how many of them each agent
     completed, condition 3 on the stories it received and the others, and the failed runs of the kept stories by cause."""
-    sets = {k: set(v) for k, v in json.loads(SETS.read_text(encoding="utf-8"))["apps"][app]["sets"].items()}
+    sets = app_sets(app)
     first_n = set(json.loads(MEDIAN.read_text(encoding="utf-8"))["apps"][app]["stories"])
     ps = {c: aggregate["conditions"][c]["per_story"] for c in agg.CONDS}
     stories = {sid: {"fid": ps["c1"][sid]["fid"], "class": ps["c1"][sid]["class"],
                      "rate": {c: ps[c][sid]["rate"] for c in agg.CONDS},
                      "code_rate": {c: ps[c][sid]["code_rate"] for c in agg.CONDS}} for sid in sorted(kept)}
-    res = agg.bootstrap(plan, stories, sets, first_n, f"{app}:{name}")
+    seed = f"{app}:{name}" if app in plan["subsets"][name]["apps"] else app
+    res = agg.bootstrap(plan, stories, sets, first_n, seed)
     cells = res["cells"]
     for c in agg.CONDS:  # the same stories and seed as the aggregate's analysis: the same numbers
         got = {k: cells[f"rate:{c}"][k] for k in ("mean", "interval")}
@@ -237,11 +259,12 @@ def compute(apps: list[str], runs_dir: Path, date: str, out: Path, all_stories: 
                              + "; aggregate it again")
         doc["provisional"] = doc["provisional"] or bool(a.get("provisional"))
         doc["apps"][app] = {"aggregate": str(path), "aggregate_sha256": agg.sha256(path), "stories": a["stories"],
+                            "supported_sets_sha256": agg.sha256(agg.sets_path(app)),
                             "not_yet": (a.get("not_yet") or {}).get("stories", 0), "left_out": left_out(app, a)}
         tag = ""
         if without:
             requests = agg.read_jsonl(out_root() / app / "requests" / "request_set.jsonl")
-            an, kept, dropped = figure_data.analysis_set(app, a, plan, without, requests)
+            an, kept, dropped = paper_set(app, a, plan, without, requests)
             a = {**a, "conditions": {c: {**a["conditions"][c], "per_story": {
                 s: v for s, v in a["conditions"][c]["per_story"].items() if s in kept}} for c in agg.CONDS}}
             doc["apps"][app]["stories"] = len(kept)

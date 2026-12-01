@@ -18,6 +18,8 @@ the failed runs' causes from RUNS/<app>-<c>-<D>/causes.jsonl ("final"), it count
           no_place (the ported app, which stores what the release stores, has no place for the data) or another
           cause, and the no_place ones by whether c3's app was built from the story.
 The request ids of each set are printed, so the paper's examples can be read from the requests and the runs.
+"all" adds each count up over the apps, with the three conditions' success rates over the apps' stories taken
+together: the paper's result paragraphs state these totals, not each app's (@user 2026-12-01).
 STORY_SUCCESS_OUT is the output root that holds <app>/requests/request_set.jsonl. Standard library.
 """
 from __future__ import annotations
@@ -43,7 +45,7 @@ def by_cid(path: Path) -> dict[str, dict]:
 def app_rows(app: str, runs: Path, date: str, plan: dict) -> dict:
     a = json.loads((runs / f"{app}-all-{date}" / "aggregate.json").read_text(encoding="utf-8"))
     requests = sg.jl(sg.out_root() / app / "requests" / "request_set.jsonl")
-    _, kept, _ = figure_data.analysis_set(app, a, plan, ANALYSIS, requests)
+    _, kept, _ = sg.paper_set(app, a, plan, ANALYSIS, requests)
     cid = {r["sid"]: r["cid"] for r in requests if not r.get("excluded")}
     done = {c: {s for s in kept if a["conditions"][c]["per_story"][s]["rate"] == 1} for c in agg.CONDS}
     grades = {c: by_cid(runs / f"{app}-{c}-{date}" / "grades.jsonl") for c in agg.CONDS}
@@ -63,6 +65,7 @@ def app_rows(app: str, runs: Path, date: str, plan: dict) -> dict:
         possible = [s for s in gained if cause("c1", s) != "no_place"]
         row[c] = {"lost": len(lost), "lost_cids": [cid[s] for s in lost],
                   "gained": len(gained), "gained_no_place": len(gained) - len(possible),
+                  "gained_no_place_cids": [cid[s] for s in gained if cause("c1", s) == "no_place"],
                   "gained_possible": len(possible), "possible_cids": [cid[s] for s in possible],
                   "possible_c1_calls_median": statistics.median([calls("c1", s) for s in possible]) if possible else None,
                   "possible_calls_median": statistics.median([calls(c, s) for s in possible]) if possible else None,
@@ -86,6 +89,31 @@ def app_rows(app: str, runs: Path, date: str, plan: dict) -> dict:
     return row
 
 
+def pooled(rows: dict[str, dict]) -> dict:
+    """The apps' counts added up, and each condition's success rate over all their stories."""
+    def total(*path: str) -> int:
+        out = 0
+        for r in rows.values():
+            v = r
+            for k in path:
+                v = v[k]
+            out += v
+        return out
+
+    stories = total("stories")
+    done = {c: total("completed", c) for c in agg.CONDS}
+    out: dict = {"apps": list(rows), "stories": stories, "completed": done,
+                 "rate": {c: done[c] / stories for c in agg.CONDS}}
+    for c in ("c2", "c3"):
+        out[c] = {k: total(c, k) for k in ("lost", "gained", "gained_no_place", "gained_possible")}
+    out["c3"]["gained_no_place_not_built_from"] = total("c3", "gained_no_place_not_built_from")
+    out["c3"]["failed"] = stories - done["c3"]
+    out["c3"]["failed_with_a_place"] = total("c3", "failed_with_a_place")
+    out["c3_over_c2"] = {k: total("c3_over_c2", k)
+                         for k in ("gained", "lost", "gained_no_place", "gained_no_place_not_built_from")}
+    return out
+
+
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("--runs-dir", type=Path, required=True)
@@ -96,6 +124,7 @@ def main() -> int:
     plan = json.loads(agg.PLAN.read_text(encoding="utf-8"))
     doc = {"date": args.date, "analysis": ANALYSIS,
            "apps": {app: app_rows(app, args.runs_dir, args.date, plan) for app in args.apps}}
+    doc["all"] = pooled(doc["apps"])
     text = json.dumps(doc, ensure_ascii=False, indent=1) + "\n"
     if args.out:
         args.out.write_text(text, encoding="utf-8")
@@ -110,6 +139,14 @@ def main() -> int:
         o = r["c3_over_c2"]
         print(f"  c3 over c2: gained {o['gained']}, lost {o['lost']} (no place in c2 {o['gained_no_place']}, "
               f"of those not built from {o['gained_no_place_not_built_from']}, other causes {o['gained_other_causes']})")
+    t = doc["all"]
+    print("all", t["stories"], t["completed"], {c: round(100 * v, 1) for c, v in t["rate"].items()})
+    for c in ("c2", "c3"):
+        print(f"  {c}: lost {t[c]['lost']}, gained {t[c]['gained']} (no place {t[c]['gained_no_place']}, possible "
+              f"{t[c]['gained_possible']})")
+    print(f"  c3 no-place gains not built from: {t['c3']['gained_no_place_not_built_from']}")
+    print(f"  c3 failed {t['c3']['failed']}, with a place {t['c3']['failed_with_a_place']}")
+    print(f"  c3 over c2: {t['c3_over_c2']}")
     return 0
 
 

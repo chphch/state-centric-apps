@@ -738,6 +738,26 @@ Inputs: wger aggregate dd0407ef5e; listenbrainz aggregate f86a4085c8; supported_
 
 **ListenBrainz 조건 1 의 초기 상태에 곡 매핑을 채웠다** (2026-11-30, 결과를 본 뒤). 위 표의 ListenBrainz 줄을 고친 것이다. 조건 1 의 초기 상태는 조건 2 의 start 에서 row 를 옮겨 만드는데(`scripts/initial_state.py` 의 `pool_template`), 조건 2 의 넣는 코드는 사실의 표가 스스로 매핑을 적은 곡(F094·F108 의 매핑 둘, F124·F125 의 no_match 둘)에만 `mbid_mapping` row 를 썼다. 조건 2·3 의 앱은 곡 이름을 이 표로 찾지 않아 그것으로 충분했지만, 릴리스는 곡 이름을 이 표로만 찾는다. 그래서 `pool_template` 이 ListenBrainz 의 조건 1 에서만, 서비스의 매핑 작업이 하듯 곡 목록(`mbid_mapping_metadata`) 893 곡 모두에 매핑 row 를 더한다(`lb_fill_mapping`): MessyBrainz 곡 가운데 아직 매핑되지 않았고 제목과 artist 가 곡 목록 row 와 같은 것(대소문자 무시) 33 개는 그 곡으로, 그래도 매핑이 없는 곡 863 개는 다른 사용자의 들은 기록으로 서비스가 가졌을 MessyBrainz id(곡 MBID 의 uuid5, MessyBrainz row 는 만들지 않음)로 잇고, 모두 `exact_match`, 시각은 곡 목록 row 의 것이다. 사실의 표가 정한 네 row 는 그대로다. 다른 37 개 표의 row 는 조건 2 의 start 와 같다(같은 비교를 매핑을 채운 뒤 다시 함). 새 template 의 `tables_sha256` 은 `fd8c6e84d0784374cdb09ada2eb036ff345801a217fcacb27eeac809e59a8e87`(옛 값 `dc25dd99…7432a`)이고, 새 template 에서 띄운 instance 에서 `feed/events` 가 200 과 곡 이름이 있는 pin event 를, `/pins`·`/pins/following`·`get-feedback?metadata=true` 가 모든 row 에 `track_metadata` 를 돌려준다. 조건 2·3 은 바뀌지 않는다. 바뀐 사전 등록 파일은 `inputs/prereg.listenbrainz.amend.json` 이 이 줄을 가리키며 적는다.
 
+## 조건 사이의 차이를 나눈 수 (결과를 본 뒤의 분석)
+
+> 논문 7.2 의 결과 문단이 쓰는 수다. 채점은 바꾸지 않는다. 코드는 `scripts/story_gains.py --date 20261129r5`, 출력은 casablanca `runs/story_gains-20261129r5.json` 이고, 사전 등록한 분석이 남긴 story(`without_load_mismatch`)에서 센다. 논문은 앱마다의 수를 늘어놓지 않고, 문단마다 세 앱을 더한 수(출력의 `all`) 한두 개를 그 문단의 주장을 받치는 근거로 쓴다(@user 2026-12-01, `../../REQUIREMENTS.md` §논문 서술 의 평가 절 줄). "자리 없음"은 실패한 실행의 원인 판정(`scripts/causes.py`)이 no_place, 곧 앱에 그 요청이 쓰거나 읽을 표·column·함수가 없다고 고른 것이다.
+
+| | Immich | ListenBrainz | wger | 세 앱 |
+|---|---|---|---|---|
+| 남긴 story | 125 | 134 | 134 | 393 |
+| 해낸 story (조건 1 / 2 / 3) | 58 / 61 / 91 | 55 / 60 / 96 | 48 / 52 / 108 | 161 / 173 / 295 (41.0% / 44.0% / 75.1%) |
+| 조건 1 이 해냈고 조건 2 가 실패한 story | 0 | 2 | 1 | 3 |
+| 조건 2 가 해냈고 조건 1 이 실패한 story | 3 | 7 | 5 | 15 |
+| 그 가운데 Figure 2 의 판정(`inputs/figure2_bound.json` 의 `sets.api`)이 그 릴리스의 API 로 지원하지 않는다고 본 story | 2 | 1 | 3 | 6 (40%) |
+| 조건 3 이 해냈고 조건 1 이 실패한 story | 40 | 44 | 68 | 152 |
+| 그 가운데 조건 1 의 실패 원인이 자리 없음 | 36 | 33 | 54 | 123 (81%) |
+| 그 가운데 조건 3 의 앱을 만들 때 받지 않은 story(`inputs/median_order.json` 밖) | 13 | 18 | 34 | 65 (123 의 53%) |
+| 조건 3 의 실패 / 그 가운데 원인이 자리 없음이 아닌 것 | 34 / 9 | 38 / 15 | 26 / 10 | 98 / 34 |
+
+- 논문의 예시는 조건 1 의 원인이 자리 없음인 조건 3 의 성공 가운데서 골랐고, 조건 2 의 원인도 자리 없음이다: Immich U1-423·U1-424(꼬리표 색), ListenBrainz U1-235·U1-237(사용자의 시간대), wger U1-203(계획한 세트를 모두 기록했을 때만 무게를 올림).
+- 조건 2 가 더 해낸 15 개를 Figure 2 의 판정으로 나눈 것은 `story_gains.py` 가 내지 않는다. 출력의 조건 2 `possible_cids`(15 개 모두, 조건 1 의 원인이 자리 없음인 것은 없음)를 요청 묶음의 story id 로 바꿔 `sets.api` 와 비교해 셌다(2026-12-01): Immich U1-450·U1-464, ListenBrainz U1-335, wger U1-062·U1-238·U1-208.
+- **요청별 API 대조로 확인한 수정** (2026-12-01): 위 6개는 story 단위 지원 판정으로 나눈 수이고 실제 요청에서 state가 막혔음을 확인한 수가 아니다. Immich U1-450은 응답에 업로드 시각이 없어도 `search/metadata`의 생성 시각 필터로 검색할 수 있고, wger U1-062·U1-238·U1-208도 API가 필요한 접근을 지원했다. Tasks.org에서는 작업 메모·태그 색·부모 관계·반복 규칙이 API에 노출되지 않지만 Ported가 직접 읽어 성공한 요청 네 개를 확인했다. 실행·필드·API 근거와 기존 여섯 요청의 대조는 [state_exposure_audit.md](state_exposure_audit.md)에 기록했다. 이 확인은 채점이나 기존 집계값을 바꾸지 않으며, 6/15를 검증된 접근 불가능 원인의 비율로 해석하지 않는다.
+
 ## 조건 3 이 자리가 있는데도 실패한 실행의 갈래 (결과를 본 뒤의 분석)
 
 > 2026-11-30, 사용자가 논문 7.2 의 한계 문단("State-centric agents do not succeed on every story that is possible in principle")의 근거를 묻고 나서 한 분석이다(research-radar task-tree SP.128.36). 채점은 바꾸지 않는다. 대상은 `story_gains.py --date 20261129r4` 의 조건 3 `failed_with_a_place_cids`(원인 판정이 no_place 가 아닌 실패) 34 개(Immich 9, ListenBrainz 15, wger 10)다. 갈래 여섯은 기록을 읽기 전에 정했다(`scripts/failure_kinds.py` 의 `KINDS`). 고르는 호출과, 고르지 않은 확인 호출이 같은 기록을 읽는다(원칙 5, 둘 다 claude-opus-5-5, effort high). 출력은 casablanca `runs/failure_kinds-20261129r4/<앱>/kinds.jsonl`.
@@ -752,8 +772,9 @@ Inputs: wger aggregate dd0407ef5e; listenbrainz aggregate f86a4085c8; supported_
 | 두 호출이 엇갈림 | 1 | 0 | 1 | 2 |
 
 - 여러 표에 걸친 앱 동작을 빠뜨린 실패(app_behavior)는 7 개로, 가장 흔한 갈래가 아니다. 가장 흔한 것은 답을 읽거나 계산하는 실수다(예: ListenBrainz U1-071 은 사용자의 시간대 없이 날짜를 잘랐다).
+- **API 내부 집계 로직과의 대조** (2026-12-01, §6.2 예시): ListenBrainz U1-089의 조건 3은 미국 음악가 38명을 전체 음악가 89명으로 나눴지만, 그 분모에는 MBID나 국가를 확인하지 못한 음악가도 포함되어 국가별 비율의 근거가 되지 못했다(`runs/listenbrainz-c3-20261129r5/grades.jsonl`, `guess_judge`; 위 `kinds.jsonl`의 `query_logic`). 릴리스 v-2022-03-16.0의 `GET /1/stats/user/<user_name>/artist-map`(입력 `story_support/inputs/listenbrainz/releases/v-2022-03-16.0/api/operations.jsonl`, O0053)은 이 로직을 내부에서 처리한다. 릴리스 코드 `listenbrainz/webserver/views/stats_api.py`의 `_get_artist_map_stats`는 음악가 MBID를 모으고, `_get_country_wise_counts`는 MBID로 국가를 찾아 유효한 국가가 있는 음악가만 국가별로 세어 반환한다(실행 중인 `lb22-app`의 릴리스 코드에서 확인). 같은 요청의 조건 1도 완료하지 못했으므로 이 예시는 API agent의 성공 사례가 아니라, SQL agent가 직접 구성해야 하는 로직과 API 함수에 구현된 로직의 대조다.
 - ListenBrainz U1-008(refused)·U1-009(unfinished)는 runtime 표 `live_subscription` 에 쓰는 statement 가 모두 "device did not answer within 10 s" 로 거절된 실행이다. 기기 쪽(에뮬레이터)의 응답 문제라면 agent 의 실패가 아니라 실행 환경의 문제일 수 있어 따로 확인해야 한다.
-- API agent 가 해낸 요청과 무엇이 다른지(쓰는 표의 수, 부수 효과)는 아직 세지 않았다(논문의 `\tbd`).
+- API agent 가 해낸 요청과 무엇이 다른지(쓰는 표의 수, 부수 효과)는 아직 세지 않았다. 논문의 실패 분석 문단은 관찰한 실패 예로 agent가 직접 구성해야 하는 작업을 설명하며, 이 추가 분석의 TBD는 두지 않는다 (@user 2026-12-01).
 
 ## 서버 부하 (성공률을 본 뒤 더한 측정)
 
@@ -783,6 +804,8 @@ Inputs: wger aggregate dd0407ef5e; listenbrainz aggregate f86a4085c8; supported_
 | | | DB 가 읽은 row | 60,510 | 14,669 | 4.65 (0.29–17.0) | 21 |
 | | | buffer page | 7,286 | 4,536 | 3.77 (0.35–14.8) | 22 |
 
+세 앱의 요청을 합친 수(`harness/server_load.py pooled --apps wger listenbrainz immich`, 출력 casablanca `server_load/pooled.json`; 논문은 앱마다의 수 대신 이것을 쓴다, @user 2026-12-01): 요청 151 개 가운데 조건 2 의 서버 CPU 합이 더 적은 요청이 117 개, 요청당 서버 CPU 의 중앙값은 조건 1 이 252.8 ms, 조건 2 가 71.9 ms 다. 조건 1 이 더 쓴 요청은 앱 서버로 139 개, DB 로 97 개다.
+
 모든 story 로 낸 수(`summary.every.json`): wger 64 요청(64 같음), 합의 비 3.84 (1.96–7.53), 앱 서버 29.2, DB 1.35 (0.77–2.57). ListenBrainz 81 요청(75 같음), 합의 비 13.7 (2.22–35.3), 앱 서버 36.8, DB 13.2 (2.15–34.6). Immich 는 평가하는 150 개 밖의 실행이 없어 같은 수다. Immich 의 ML 서비스(사진 검색의 문장 embedding)는 두 조건이 같은 container 를 쓰고, 그 CPU 를 두 조건의 합에 넣는다.
 
 - **다시 보낸 결과가 다른 요청** (빼고 센다): ListenBrainz 의 여섯(150 개 안의 넷). U1-024 는 조건 2 의 실행이 그때 DB 서버의 공유 메모리 오류(53100, research-radar task-tree SP.128.5.7.3)를 받은 statement 가 다시 보낼 때는 받아들여졌다. U1-054·U1-130·U1-121 은 조건 1 의 실행이 `GET /1/validate-token` 에서 받은 500 응답이, U1-033 은 시간 초과로 응답을 받지 못한 요청이 다시 보낼 때는 나오지 않았다. U1-065 는 조건 1 이 복사한 재생 목록을 그 무작위 id 로 고치는데, 다시 보낼 때는 복사본의 id 가 달라 404 가 났다. wger 는 모두 같았다. Immich 의 넷은 모두 조건 2 다. U1-002·U1-124·U1-143 은 실행 때 만든 앨범이나 묶음의 무작위 id 를 다음 statement 가 써서, 다시 보낼 때는 접근 범위 규칙이 그 쓰기를 거절했다. U1-274 는 166 번째 statement 가 닿은 row 수가 달랐다(56 대 156).
@@ -800,6 +823,12 @@ Inputs: wger aggregate dd0407ef5e; listenbrainz aggregate f86a4085c8; supported_
 - **4시간 안에 끝나지 않은 실행은 그 조건의 실패로 센다** (2026-11-29, 앞 150 개로 어느 수를 내기 전; 조정자의 결정, agent 기본값, 사용자 확인 전): 고른 실행 가운데 driver 의 마지막 바퀴까지 모든 시도가 실행 시간 제한(4시간)으로 끝난 실행은, 답도 바꾼 것도 없는 실패한 실행으로 센다. driver 를 멈추거나 넘겨받을 때 끝난 시도는 세지 않는다. 그 밖에 기록이 없는 고른 실행이 있으면 지금처럼 최종 집계를 쓰지 않는다. 규칙과 이유는 `README.md` §채점 의 같은 이름의 줄이 갖는다. 시간 제한으로 끝난 시도는 `.failed/` 에 남은 그 시도의 `harness.json` 이 `worker_rc` 124 이고 `times.agent` 가 4시간 이상인 것이고, 멈추거나 넘겨받을 때 끝난 시도는 `--stopped` 파일이 이름을 댄다(그 목록을 만드는 근거는 driver 를 맡은 쪽이 알려 준다). 어느 쪽인지 가리지 못하는 시도가 있으면 집계가 멈춘다.
 
 ## 사전 등록과 변경 기록
+
+- **Figure 2 의 수를 임시 참고 눈금으로 그대로 그린다** (2026-12-01, 위 중간 그림 뒤의 사용자 결정): 요청별 상한 판정이 끝나기 전에는 Figure 2 의 수를 넣자는 제안을 사용자가 승인했다. 여섯 앱 모두 `inputs/figure2_bound.json` 의 `count / stories` 를 그대로 쓴다. Figure 7 의 표본 요청과 교집합을 내거나 그 표본 수로 나누지 않고, Built 도 Figure 2 에 그려진 무작위 순서들의 중앙값(`count.random`)을 쓴다. `figure_data_available.py` 가 릴리스 일치를 확인하고 원본의 count·stories 와 SHA256 을 `figure2_reference`·`figure2_reference_source` 에 남긴다. 실행으로 판정하는 `bound` 는 여전히 null 이고, 참고 눈금과 섞지 않는다. 범례는 Fig. 2 support estimate, 캡션은 Figure 2 의 전체 story 집합에서 낸 참고 추정치라 막대가 눈금을 넘을 수 있고 요청별 상한이 아니라는 점을 밝힌다. 여섯 앱의 눈금 18개를 모두 그리고, Joplin 의 성공률만 TBD 로 둔다. 배치는 두 단 전체 폭에 여섯 앱 한 줄이고, 막대 폭은 종전보다 25% 줄였다(같은 대화의 사용자 결정).
+
+- **확정된 성공률부터 Figure 7 에 넣는다** (2026-12-01, 사용자 결정): 실패 원인 분류가 남아 있어도, 평가하는 요청마다 채점이 끝난 조건의 성공률은 그림에 넣는다. `scripts/figure_data_available.py` 가 사전 등록한 요청 선택·제외 규칙을 적용하고 최신 `grades.jsonl` 을 읽어 계산한다. 평가 요청의 채점이 하나라도 없거나 pending 이면 그 조건의 값은 null 이고 그림에는 TBD 로 보인다. 요청·채점·계획 파일의 SHA256 을 그림 데이터에 적는다. 실패 원인과 상한은 성공률 계산에 쓰지 않는다. 아직 실행으로 검증하지 않은 요청별 상한은 null 로 두고, Figure 2 의 눈금을 대신 넣지 않는다. 이번 중간 그림은 다섯 앱의 성공률을 검정 숫자로, Joplin 의 세 성공률과 상한 눈금은 TBD 로 표시한다. 여섯 앱은 세 앱씩 두 줄에 놓는다. 채점과 원인 분류가 모두 끝난 뒤의 최종 집계는 기존 등록된 스크립트로 별도로 만든다.
+
+- **채점 작업의 실패를 호출자에게 돌려준다** (2026-12-01, 새 채점 뒤 발견): `scripts/grade_all.sh` 는 채점·원인 분류·집계가 실패해도 마지막 `echo` 의 성공 코드를 반환했다. 10:57 의 `ss-qrule-gradeW` 가 Claude 계정 한도로 Immich 원인 분류를 마치지 못하고 집계도 실패했지만 종료 코드는 0 이었고, 뒤의 그림 데이터 생성은 앞선 집계를 읽었다. 이제 각 조건의 실패를 모아 하나라도 실패하면 집계 전에 작업을 실패로 끝내고, 집계 실패도 그대로 반환한다. 세 실패 경로와 정상 완료를 모델·DB 없이 재현하는 시험 네 개가 고치기 전에는 세 개 실패했고 고친 뒤 모두 통과했다(`tests/test_grade_all.py`). 성공 기준·프롬프트·실행 기록은 바뀌지 않는다. 같은 날 `grade_casa.py` 의 고정 릴리스 목록을 없애 Joplin 을 포함한 각 조건 1 의 frozen manifest 에서 릴리스를 읽도록 했다. `story_groups.py` 와 `story_gains.py` 도 새 앱의 별도 supported sets 와, 사전 등록한 제외 목록에 없는 앱은 평가한 요청 전부를 유지하는 규칙을 따른다. 이 네 실행·분석 보조 파일은 사전 등록의 해시 대상이 아니다. 이전 집계와 그림 데이터는 최종 결과로 쓰기 전에 새 grades 와 원인 분류에서 다시 만든다.
 
 - **앱마다 따로 등록한다; wger 를 먼저 등록하고 먼저 돌렸다** (2026-11-28): 앱마다 `inputs/prereg.<앱>.json`(공용 묶음 + 그 앱의 묶음)을 `scripts/story_prereg.py --app` 으로 등록한다. wger 는 넣기를 다시 한 뒤 02:53 에 등록하고(dataact 0cfcc44b) 그 뒤에 돌렸다. ListenBrainz 와 Immich 는 준비가 끝나면 같은 공용 코드로 등록한다. 앱을 등록한 뒤 그 매니페스트가 해시한 파일(공용 코드와 입력 포함)을 바꾸면 이 절에 무엇을 왜 언제 바꿨는지 한 줄을 적는다 (원칙 3).
 - **요청마다 세 번에서 한 번(seed 100)으로 줄였다** (2026-11-28 10:56, 사용자 결정; `../../REQUIREMENTS.md` §평가 의 첫 줄): 온도 0 이라 여러 번 돌려도 거의 같은데, b200 의 GPU 를 한두 개만 받는 동안 세 번씩 돌리면 마감 전에 끝나지 않는다(조건 1·2 의 실행 하나가 약 25분). wger 는 세 번으로 등록했고, 이 결정 때 실행 248개(그 가운데 seed 100 은 93개)가 기록돼 있었으며 채점한 것은 없었다. seed 101·102 의 기록은 지우지 않고 남기되 채점과 집계에 쓰지 않는다. driver 와 채점·집계를 바꾼 것은 아래 줄에 적는다.

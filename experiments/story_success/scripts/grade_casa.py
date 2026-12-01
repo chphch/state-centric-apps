@@ -42,8 +42,6 @@ import common  # noqa: E402  (../harness/common.py: copy_lock)
 
 HERE = Path(__file__).resolve().parents[1]
 SEEDS = tuple(json.loads((HERE / "analysis.json").read_text(encoding="utf-8"))["seeds"])
-POOL_RELEASE = {"tasksorg": "8.7.1", "wger": "2.0", "immich": "1.105.1", "listenbrainz": "v-2022-03-16.0",
-                "zotero": "3.0.8"}  # ../harness/pools.py
 SECRETS = Path.home() / ".ss-grade"
 
 
@@ -57,8 +55,8 @@ def where(app: str, cond: str) -> tuple[object, str, str, list[str] | None]:
     (None for condition 1's original app, whose copies the pool makes without prepare_copy)."""
     if cond == "c1":
         import pools  # noqa: PLC0415 - ../harness
-        pool = pools.pool_for(app, POOL_RELEASE[app])
         manifest = json.loads((env.app_out(app) / "c1" / "frozen" / "manifest.json").read_text(encoding="utf-8"))
+        pool = pools.pool_for(app, manifest["release"])
         return pool.cluster(), manifest["template"], pool.base_schema, None
     c = pgapp.Cond(app, cond)
     manifest = json.loads((env.app_out(app) / cond / "frozen" / "manifest.json").read_text(encoding="utf-8"))

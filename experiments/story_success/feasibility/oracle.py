@@ -18,23 +18,26 @@ the runner's model endpoint is a relay (relay.py) whose replies come from one Cl
 
 Run on casablanca from a deployed copy (scripts/casa.py run NAME -- python3 -I feasibility/oracle.py ...).
 
-The steps (research-radar .claude/plans/SP.128.5.18.md §B):
-  1. targets: for each app and condition, the evaluated stories (the driver's story_limit, k 150) whose run is
-     recorded and graded (runs/<app>-<cond>-<date>/grades.jsonl) and did not succeed. A run the driver will make again
-     (its record moved away) is not a target.
-  2. attempt, phase 1: the runner's run_unit (../harness/state_runner.py or api_runner.py, unchanged) on our own copy
-     of the condition's start (prepare), its model a relay. One `claude -p` process per run, claude-opus-5-5 at high
-     effort, with no tools (--safe-mode --tools ""), so it sees only what the run's worker sends: the run's whole
-     prompt (the demonstration and the task, as the experiment's agent gets it) and each code block's output. Its
-     reply is the next assistant message. It does not see the expected result.
-  3. attempt, phase 2, for a run that phase 1 did not get right: a new session that is also told the expected result
-     and shown phase 1's code, its outputs and why it was graded wrong. An answer must still be computed from what the
-     tools return; `computed` has another call check that on each correct phase-2 run of a question.
-  4. explain, for what neither phase got right: one call says whether a trajectory exists and, if not, why (the app
+The steps (the user's rule of 2026-12-01, ../../../REQUIREMENTS.md §평가, the first experiment's line):
+  1. targets: for each app and condition, the evaluated requests (the driver's story_limit, k 150, where it kept one;
+     every request it ran otherwise) whose run is recorded and graded (runs/<app>-<cond>-<date>/grades.jsonl, the
+     driver's tag from that grading's grading.json) and did not succeed. A failed run whose cause the experiment's
+     cause call and its check agreed is no_place (causes.jsonl) is outside the bound with no attempt; the others are
+     the targets. A run whose cause is not chosen yet, or that the driver will make again, is pending.
+  2. attempt, phase 2 (one attempt per target): the runner's run_unit (../harness/state_runner.py or api_runner.py,
+     unchanged) on our own copy of the condition's start (prepare), its model a relay. One `claude -p` process per
+     run, claude-opus-5-5 at high effort, with no tools (--safe-mode --tools ""), so it sees only what the run's worker
+     sends: the run's whole prompt (the demonstration and the task, as the experiment's agent gets it) and each code
+     block's output, and, in the first message, the expected result and an earlier failed attempt with why it was
+     graded wrong (a phase-1 run where there is one, else the experiment's own run). An answer must still be computed
+     from what the tools return; `computed` has another call check that on each correct phase-2 run of a question.
+     Phase 1 (the same session not told the expected result) ran only in the batch of 2026-11-29 (the first three
+     apps); its runs are kept and graded again with the current grading, and one that reaches the result counts.
+  3. explain, for a target no attempt got right: one call says whether a trajectory exists and, if not, why (the app
      has no place or function for it, the start lacks a fact the expected result needs, the request reads two ways,
-     the grading is wrong...); another call, which did not write it, checks it (principle 5).
-  5. sets: per app and condition, feasible = the experiment's successful runs + phase 1's + phase 2's that pass the
-     check; infeasible = explained and agreed; the rest undecided or pending.
+     the grading is wrong...); another call, which did not write it, checks it (principle 5). explain-<date>.jsonl.
+  4. sets: per app and condition, feasible = the experiment's successful runs + phase 1's + phase 2's that pass the
+     check; infeasible = no_place agreed in step 1, or explained and agreed; the rest undecided or pending.
 Every run is graded with scripts/story_grade.py, as the experiment's runs are, so a later change of the grading rules
 re-grades them the same way (grade again; nothing else changes).
 
@@ -84,15 +87,20 @@ from relay import Relay  # noqa: E402
 MODEL = "claude-opus-5-5"
 EFFORT = "high"
 SEED = 100
-DATE = "20261129"  # the experiment's grading of the runs the targets come from (runs/<app>-<cond>-DATE/)
-TAG = "e2wger"  # the driver's tag: its story_limit and its run folders, read only
-APPS = ("listenbrainz", "wger", "immich")
+DATE = "20261201"  # the experiment's grading of the runs the targets come from (runs/<app>-<cond>-DATE/)
+APPS = ("listenbrainz", "wger", "immich", "tasksorg", "zotero", "joplin")
 CONDS = ("c1", "c2", "c3")
-FIRST_INDEX, INSTANCES = 80, 4  # condition 1's own instances: pools.py instance(80..83), apart from the driver's
+# condition 1's own instances: pools.py instance(FIRST..FIRST+3), apart from the driver's (Tasks.org's pool has 28
+# emulator slots, the others 90 ports)
+FIRST_INDEX, INSTANCES = {"tasksorg": 20}, 4
+FIRST_DEFAULT = 80
 WORKERS = 8  # runs at a time, all apps and conditions together (the driver's limit)
-# runs the driver makes again (their first records failed for its own reason): pending, never targets (the driver's
-# session, 2026-11-29 17:56: ListenBrainz c2's five runs that failed with error 53100, a full /dev/shm)
-REDO = {("listenbrainz", "c2"): {"U1-024", "U1-121", "U1-140", "U1-175", "U1-203"}}
+# runs the driver makes again (their first records failed for its own reason): pending, never targets
+REDO: dict[tuple[str, str], set[str]] = {}
+# The user's rule of 2026-12-01 (../../../REQUIREMENTS.md §평가, the first experiment's line): a failed run whose cause,
+# chosen by the experiment's cause call and agreed by its check (scripts/causes.py: final), is that the condition's app
+# keeps nowhere the information the request needs, is outside the bound without another attempt.
+NO_PLACE = "no_place"
 FIRST_CALL_WAIT = 4200  # seconds for a run's first model call (a lease, a reset and the server start come first)
 NEXT_CALL_WAIT = 3600  # seconds between a reply and the next call (the code runs; an API call may take 300 s)
 TURN_TIMEOUT = 1500  # seconds one Claude turn may take (under relay.REPLY_WAIT)
@@ -161,8 +169,23 @@ def phase_dir(app: str, cond: str, phase: int) -> Path:
     return cdir(app, cond) / f"a{phase}"
 
 
+def graded_dir(app: str, cond: str, date: str = DATE) -> Path:
+    return env.out_root() / "runs" / f"{app}-{cond}-{date}"
+
+
+def tag_of(app: str, cond: str, date: str = DATE) -> str:
+    """The driver's tag of a condition's runs, as the experiment's grading of `date` recorded it (grading.json):
+    e2wger for the first three apps (ListenBrainz's condition 1: e2wger-c1env, its runs made again after the
+    environment's fixes), the new apps' own tags."""
+    return json.loads((graded_dir(app, cond, date) / "grading.json").read_text(encoding="utf-8"))["tag"]
+
+
 def driver_dir(app: str, cond: str) -> Path:
-    return env.out_root() / "runs" / TAG / app / cond
+    return env.out_root() / "runs" / tag_of(app, cond) / app / cond
+
+
+def first_index(app: str) -> int:
+    return FIRST_INDEX.get(app, FIRST_DEFAULT)
 
 
 def mine(app: str, cond: str, what: str) -> str:
@@ -196,7 +219,7 @@ class driver_lock:
 
     def __enter__(self):
         if not self.path.exists():
-            raise SystemExit(f"{self.path} is not there: is {TAG} the driver's tag?")
+            raise SystemExit(f"{self.path} is not there: is it the driver's run folder?")
         self.f = open(self.path, "r")
         fcntl.flock(self.f, fcntl.LOCK_EX)
         return self
@@ -237,8 +260,12 @@ def about(app: str) -> tuple[str, str]:
 
 
 def story_limit(app: str) -> list[str]:
-    d = json.loads((env.out_root() / "runs" / TAG / f"story_limit.{app}.json").read_text(encoding="utf-8"))
-    return list(d["cids"])
+    """The evaluated requests: the driver's first 150 where it kept a story_limit (the first three apps), else every
+    request it ran (the new apps ran their whole set: Tasks.org 128, Zotero 35, Joplin 102)."""
+    for path in (env.out_root() / "runs" / tag_of(app, c) / f"story_limit.{app}.json" for c in CONDS):
+        if path.exists():
+            return list(json.loads(path.read_text(encoding="utf-8"))["cids"])
+    return sorted({g["cid"] for c in CONDS for g in jl(graded_dir(app, c) / "grades.jsonl")})
 
 
 def sha256_file(path: Path) -> str | None:
@@ -256,10 +283,12 @@ def targets(apps: list[str], date: str = DATE) -> dict[str, Any]:
         reqs = request_rows(app)
         fresh[app] = {}
         for cond in CONDS:
-            gfile = env.out_root() / "runs" / f"{app}-{cond}-{date}" / "grades.jsonl"
+            gfile = graded_dir(app, cond, date) / "grades.jsonl"
             graded_at = gfile.stat().st_mtime if gfile.exists() else 0.0
             grades = {g["cid"]: g for g in jl(gfile) if int(g.get("seed", SEED)) == SEED}
-            failed, succeeded, pending = [], [], []
+            causes = {c["cid"]: c for c in jl(graded_dir(app, cond, date) / "causes.jsonl")
+                      if int(c.get("seed", SEED)) == SEED}
+            failed, succeeded, pending, no_place = [], [], [], []
             for cid in limit:
                 run = driver_dir(app, cond) / cid / f"seed{SEED}"
                 g = grades.get(cid)
@@ -270,8 +299,15 @@ def targets(apps: list[str], date: str = DATE) -> dict[str, Any]:
                     continue
                 item = {"cid": cid, "sid": reqs[cid]["sid"], "verdict": g.get("verdict"),
                         "run_sha256": sha256_file(run / "run.json")}
-                (succeeded if g.get("verdict") == "correct" else failed).append(item)
-            fresh[app][cond] = {"failed": failed, "succeeded": succeeded, "pending": pending}
+                if g.get("verdict") == "correct":
+                    succeeded.append(item)
+                elif cid not in causes:
+                    pending.append(cid)  # its cause not chosen yet: whether it is a target is not known
+                elif causes[cid].get("final") == NO_PLACE:
+                    no_place.append(item | {"reason": causes[cid].get("reason")})
+                else:
+                    failed.append(item | {"cause": causes[cid].get("final")})
+            fresh[app][cond] = {"failed": failed, "succeeded": succeeded, "pending": pending, "no_place": no_place}
     path = root() / "targets.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     with open(root() / ".targets.lock", "a") as lock:
@@ -281,7 +317,11 @@ def targets(apps: list[str], date: str = DATE) -> dict[str, Any]:
         for app in apps:
             out["apps"][app] = fresh[app]
             out["dates"][app] = date
-        out.update(made=dt.datetime.now().isoformat(timespec="seconds"), date=date, tag=TAG)
+        out.setdefault("tags", {})
+        for app in apps:
+            out["tags"][app] = {c: tag_of(app, c, date) for c in CONDS}
+        out.pop("tag", None)
+        out.update(made=dt.datetime.now().isoformat(timespec="seconds"), date=date)
         write_json(path, out)
     for app in apps:
         print(app, {c: {k: len(v) for k, v in d.items()} for c, d in fresh[app].items()}, flush=True)
@@ -342,7 +382,7 @@ def prepare(app: str, cond: str) -> dict[str, Any]:
             with sapp.cluster.connect(sm["start"]) as c:
                 extra["state_rows"] = [r[0] for r in c.execute(
                     f"SELECT row_to_json(t) FROM {pool.STATE_ROWS} t").fetchall()]
-        instances = pool.up(FIRST_INDEX + INSTANCES, start, now, first=FIRST_INDEX, **extra)
+        instances = pool.up(first_index(app) + INSTANCES, start, now, first=first_index(app), **extra)
         meta = {"app": app, "release": m["release"], "template": start, "now": now.isoformat(), "title": title,
                 "what": what, "instances": instances}
         for p in (1, 2):
@@ -545,13 +585,29 @@ def trajectory_text(run_dir: Path, cap: int = TRAJ_CAP) -> str:
                    f"{json.dumps(ran.get('answer'), ensure_ascii=False)}, stopped {ran.get('stopped')})")
 
 
-def grade_reason(app: str, cond: str, phase: int, cid: str) -> str:
-    g = next((x for x in jl(cdir(app, cond) / f"grade-a{phase}" / "grades.jsonl") if x["cid"] == cid), None)
+def _reason(g: dict[str, Any] | None) -> str:
     if g is None:
         return "(not graded)"
     comp = g.get("compared")
     reason = comp.get("reason") if isinstance(comp, dict) else comp
     return f"verdict {g.get('verdict')}: {reason}"
+
+
+def grade_reason(app: str, cond: str, phase: int, cid: str) -> str:
+    return _reason(next((x for x in jl(cdir(app, cond) / f"grade-a{phase}" / "grades.jsonl") if x["cid"] == cid), None))
+
+
+def earlier_attempt(app: str, cond: str, cid: str) -> tuple[str, Path, str]:
+    """The failed attempt a second attempt and the explanation are shown: phase 1's run where there is one (the
+    first three apps' batch of 2026-11-29), else the experiment's own run of the request (the rule of 2026-12-01: one
+    attempt only, which knows the expected result), with why each was graded wrong."""
+    if cid in valid_runs(app, cond, 1):
+        return ("A first attempt (by a model that did not know the right outcome)",
+                phase_dir(app, cond, 1) / cid / f"seed{SEED}", grade_reason(app, cond, 1, cid))
+    g = next((x for x in jl(graded_dir(app, cond) / "grades.jsonl") if x["cid"] == cid
+              and int(x.get("seed", SEED)) == SEED), None)
+    return ("The experiment's own run (by a smaller model that did not know the right outcome)",
+            driver_dir(app, cond) / cid / f"seed{SEED}", _reason(g))
 
 
 def runner_kwargs(app: str, cond: str, phase: int, row: dict[str, Any], state: Path) -> tuple[Any, dict[str, Any]]:
@@ -613,10 +669,11 @@ def attempt_unit(app: str, cond: str, cid: str, phase: int) -> dict[str, Any]:
         first = transcript(messages)
         if phase == 2:
             req = request_rows(app)[cid]
+            label, earlier, why = earlier_attempt(app, cond, cid)
             first += ("\n\n--- For this second attempt only ---\n"
                       f"What the request should lead to:\n{expected_text(req)}\n\n"
-                      f"The first attempt (shortened):{trajectory_text(phase_dir(app, cond, 1) / cid / f'seed{SEED}')}\n\n"
-                      f"Why it was judged wrong: {grade_reason(app, cond, 1, cid)}\n")
+                      f"{label}, shortened:{trajectory_text(earlier)}\n\n"
+                      f"Why it was judged wrong: {why}\n")
         text = session.turn(first)
         while True:
             relay.reply(text)
@@ -797,7 +854,8 @@ def computed(app: str, cond: str) -> None:
 def interface_text(app: str, cond: str, cid: str) -> str:
     """What the agent had to act with: the state documentation (c2, c3) or the API's functions (c1), from the run's
     spec (its token taken out)."""
-    spec_path = phase_dir(app, cond, 1) / cid / f"seed{SEED}" / "spec.json"
+    spec_path = next((p for p in (phase_dir(app, cond, ph) / cid / f"seed{SEED}" / "spec.json" for ph in (2, 1))
+                      if p.exists()), driver_dir(app, cond) / cid / f"seed{SEED}" / "spec.json")
     if not spec_path.exists():
         return "(no spec)"
     spec = json.loads(spec_path.read_text(encoding="utf-8"))
@@ -814,11 +872,11 @@ def interface_text(app: str, cond: str, cid: str) -> str:
 def explain_one(app: str, cond: str, cid: str, v2: dict[str, str]) -> dict[str, Any]:
     reqs = request_rows(app)
     v1 = verdicts(app, cond, 1)
+    label, earlier, why = earlier_attempt(app, cond, cid)
     record = (f"The person's request: {reqs[cid]['request']}\n\nWhat it should lead to:\n{expected_text(reqs[cid])}"
               f"\n\nThe interface the assistant had:\n{interface_text(app, cond, cid)[:60000]}\n\n"
-              f"First attempt (did not know the right outcome):"
-              f"{trajectory_text(phase_dir(app, cond, 1) / cid / f'seed{SEED}')}\n"
-              f"Judged: {grade_reason(app, cond, 1, cid)}\n\n"
+              f"{label}:{trajectory_text(earlier)}\n"
+              f"Judged: {why}\n\n"
               f"Second attempt (knew the right outcome):"
               f"{trajectory_text(phase_dir(app, cond, 2) / cid / f'seed{SEED}')}\n"
               f"Judged: {grade_reason(app, cond, 2, cid)}"
@@ -837,13 +895,15 @@ def explain(app: str, cond: str, workers: int = WORKERS) -> None:
     """For each run that neither phase got right: whether a trajectory exists and why not, and that decision's check
     (up to `workers` runs at once: these are model calls only)."""
     from concurrent.futures import ThreadPoolExecutor  # noqa: PLC0415
-    path = cdir(app, cond) / "explain.jsonl"
+    path = cdir(app, cond) / f"explain-{DATE}.jsonl"
     have = {r["cid"] for r in jl(path)}
     reqs = request_rows(app)
     v1, v2 = verdicts(app, cond, 1), verdicts(app, cond, 2)
     ok2 = {r["cid"]: r["computed"] for r in jl(cdir(app, cond) / "computed.jsonl")}
     valid1, valid2 = valid_runs(app, cond, 1), valid_runs(app, cond, 2)
-    todo = [cid for cid in sorted(valid2) if cid not in have and cid in valid1 and v1.get(cid) != "correct"
+    targets_now = {it["cid"] for it in load_targets()["apps"].get(app, {}).get(cond, {}).get("failed", [])}
+    todo = [cid for cid in sorted(valid2 & targets_now) if cid not in have
+            and not (cid in valid1 and v1.get(cid) == "correct")
             and not (v2.get(cid) == "correct" and ok2.get(cid, not reqs[cid].get("answer")))]
     with ThreadPoolExecutor(max_workers=max(1, min(workers, WORKERS))) as ex:
         futures = {ex.submit(explain_one, app, cond, cid, v2): cid for cid in todo}
@@ -864,20 +924,24 @@ def sets() -> dict[str, Any]:
     out: dict[str, Any] = {"made": dt.datetime.now().isoformat(timespec="seconds"), "rule": (
         "A story is feasible in a condition when a trajectory of that condition's agent actions reaches its expected "
         "result: the experiment's run succeeded, or the relay's phase-1 run, or its phase-2 run (a question's answer "
-        "computed from the APIs' output). Infeasible: neither phase did, and the explanation that no trajectory "
-        "exists was agreed by its check. Undecided: neither phase did and no agreed explanation. Pending: not yet "
-        "run or graded."), "targets_made": tg["made"], "date": tg["date"], "apps": {}}
+        "computed from the APIs' output). Infeasible: the experiment's cause call and its check agreed that the app "
+        "keeps nowhere the information the request needs (no_place, not attempted again; the user's rule of "
+        "2026-12-01), or no attempt did and the explanation that no trajectory exists was agreed by its check. "
+        "Undecided: no attempt did and no agreed explanation. Pending: not yet run or graded."),
+        "targets_made": tg["made"], "date": tg["date"], "apps": {}}
     for app, conds in tg["apps"].items():
         reqs = request_rows(app)
         out["apps"][app] = {}
         for cond, d in conds.items():
             v1, v2 = verdicts(app, cond, 1), verdicts(app, cond, 2)
             ok2 = {r["cid"]: r["computed"] for r in jl(cdir(app, cond) / "computed.jsonl")}
-            ex = {r["cid"]: r for r in jl(cdir(app, cond) / "explain.jsonl")}
+            ex = {r["cid"]: r for r in jl(cdir(app, cond) / f"explain-{DATE}.jsonl")}
             valid1, valid2 = valid_runs(app, cond, 1), valid_runs(app, cond, 2)
             res: dict[str, Any] = {"feasible": {}, "infeasible": {}, "undecided": {}, "pending": []}
             for it in d["succeeded"]:
                 res["feasible"][it["sid"]] = "run"
+            for it in d.get("no_place", []):
+                res["infeasible"][it["sid"]] = "no_place (cause call)"
             for it in d["failed"]:
                 cid, sid = it["cid"], it["sid"]
                 if cid in valid1 and v1.get(cid) == "correct":
@@ -922,9 +986,11 @@ def phase_units(app: str, cond: str, phase: int, limit: int | None, only: list[s
     cids = [it["cid"] for it in tg["failed"]]
     if only:
         cids = [c for c in cids if c in only]
-    if phase == 2:
-        v1, valid1 = verdicts(app, cond, 1), valid_runs(app, cond, 1)
-        cids = [c for c in cids if c in valid1 and v1.get(c) not in (None, "correct")]
+    v1, valid1, valid2 = verdicts(app, cond, 1), valid_runs(app, cond, 1), valid_runs(app, cond, 2)
+    if phase == 1:  # only the 2026-11-29 batch ran phase 1; from 2026-12-01 a target gets one attempt (phase 2)
+        cids = []
+    else:  # every target a phase-1 run did not reach, one attempt each (a run kept from before is not made again)
+        cids = [c for c in cids if not (c in valid1 and v1.get(c) == "correct") and c not in valid2]
     if limit:
         cids = cids[:limit]
     return [(app, cond, c, phase) for c in cids]

@@ -6,6 +6,7 @@ server's CPU time read before and after. Run it on casablanca. Standard library 
     python3 -I server_load.py idle    --app wger            the idle CPU rate of what is measured (idle.json)
     python3 -I server_load.py run     --app wger --date 20261129 [--reps 3] [--only CID ...]
     python3 -I server_load.py summary --app wger --date 20261129 [--every]    summary.json and a table
+    python3 -I server_load.py pooled  --apps wger listenbrainz immich [--every]    the apps' requests together
     python3 -I server_load.py down    --app wger
 
 Why a stack of its own: the runs' two database servers (the pool's and app.json's cluster) serve other jobs at the
@@ -618,6 +619,27 @@ def summary(app: str, date: str, only_150: bool = True) -> dict[str, Any]:
     return out
 
 
+def pooled(apps: list[str], only_150: bool = True) -> dict[str, Any]:
+    """The requests that summary kept for each app, taken together: the paper's server-load paragraph states these
+    totals, not each app's (@user 2026-12-01). For each measure, the medians over all the requests and on how many
+    the API (c1) spends more than the state-centric app (c2). Reads each app's per_request file; measures nothing."""
+    name = "per_request.json" if only_150 else "per_request.every.json"
+    kept = [x for app in apps for x in json.loads((folder(app) / name).read_text(encoding="utf-8"))]
+    out: dict[str, Any] = {"apps": apps, "only_150": only_150, "requests": len(kept)}
+    for key in ("calls", "app_ms", "ml_ms", "db_ms", "total_ms", "rows_read", "pages"):
+        out[key] = {"c1_median": st.median(x["c1"][key] for x in kept),
+                    "c2_median": st.median(x["c2"][key] for x in kept),
+                    "c1_more": sum(x["c1"][key] > x["c2"][key] for x in kept)}
+    (OUT / "server_load" / ("pooled.json" if only_150 else "pooled.every.json")).write_text(
+        json.dumps(out, indent=1) + "\n")
+    print(f"{'+'.join(apps)}: {len(kept)} requests")
+    for key in ("calls", "app_ms", "ml_ms", "db_ms", "total_ms", "rows_read", "pages"):
+        v = out[key]
+        print(f"  {key:10s} median c1 {v['c1_median']:10.1f}  c2 {v['c2_median']:10.1f}   c1 more in "
+              f"{v['c1_more']}/{len(kept)}")
+    return out
+
+
 def down(app: str) -> None:
     pool = load_pool(app)
     f = folder(app)
@@ -641,6 +663,9 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--only", nargs="+")
     sub.choices["summary"].add_argument("--date", required=True, help="the grading folders' date")
     sub.choices["summary"].add_argument("--every", action="store_true", help="every request both solved, not the 150")
+    p = sub.add_parser("pooled")
+    p.add_argument("--apps", nargs="+", required=True, choices=sorted(POOLS))
+    p.add_argument("--every", action="store_true", help="the summaries over every request both solved")
     a = ap.parse_args(argv)
     if a.cmd == "up":
         up(a.app, a.tag)
@@ -650,6 +675,8 @@ def main(argv: list[str] | None = None) -> int:
         run(a.app, a.date, a.reps, a.only)
     elif a.cmd == "summary":
         summary(a.app, a.date, only_150=not a.every)
+    elif a.cmd == "pooled":
+        pooled(a.apps, only_150=not a.every)
     else:
         down(a.app)
     return 0
