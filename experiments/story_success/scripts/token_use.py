@@ -13,9 +13,11 @@ counts vLLM returned):
   prompt:    prompt tokens (each call's prompt holds the conversation so far, so they grow with the steps);
   uncached:  prompt tokens minus the prefix-cached ones;
   generated: completion tokens (the thinking channel included: vLLM counts it in completion_tokens);
-  steps:     model calls; first: the first call's prompt tokens (instructions and, for c2, the state documentation);
-  observed:  characters of the outputs returned to the agent (every user message after the first);
-  doc_lookups: the agent's code blocks that call apis.api_docs (c1 reads an API's documentation this way).
+  steps:     model calls; first: the first call's prompt tokens (the instructions and the worked example before the
+             request; neither condition's holds the app's documentation, which the agent reads by calling for it);
+  observed:  characters of the outputs returned to the run's own code (the worked example's are not counted);
+  doc_lookups: the run's own code blocks that read documentation: apis.api_docs (c1) or apis.sql.show_table_* (c2);
+  max_obs:   the largest output of the run in tokens (a call's new input after the first call).
 It also splits every call's tokens the way the ODFuse paper does (odfuse experiments/paperkit/data_loader.py
 _add_derived_columns, an ideal prompt cache): a call's cached input is the previous call's prompt plus that call's
 visible output (its reasoning is not sent again), clipped to [0, prompt]; its new input is the rest of its prompt (the
@@ -23,10 +25,15 @@ first call's whole prompt, then what the tools returned); its output is split in
 the visible output) and action (the visible output, the assistant message's content counted with the Gemma
 tokenizer). The four are summed per run (new_input, cached_input, reasoning, action), and cost_usd prices them at
 ODFuse's Gemma-4-31B rates (USD per 1M tokens: new input 0.130, cached input 0.065, output 0.40; odfuse
-experiments/paperkit/pricing.py). A run's answered calls (model_steps without a failed attempt, which carries no
+experiments/paperkit/pricing.py). cost_usd is also split by where its tokens came from: each piece of the
+conversation costs its first billing (new input, or output for what the model wrote) plus the cached rate once for
+every later call that sends it again: cost_first (the first prompt), cost_doc (outputs of documentation reads),
+cost_error (outputs that report a failure: "Execution failed" or '"ok": false'), cost_data (every other output),
+cost_reasoning and cost_action (the visible code, sent again in later calls). The six add up to cost_usd. A run's answered calls (model_steps without a failed attempt, which carries no
 tokens) are matched to its last assistant messages, one each.
 Per app and for all apps together: each measure's mean and median per condition, the median of the per-story ratio
 c2/c1 of total tokens, and the stories on which c2 spends fewer total and fewer generated tokens.
+The JSON's "stories" keeps every paired story's measures (app, cid, sid, c1, c2), for picking runs to read.
 --all-runs adds each condition's means and medians over every run of the kept stories (c1, c2 and c3, completed or
 not). STORY_SUCCESS_OUT is the output root that holds <app>/requests/request_set.jsonl. Needs transformers (the Gemma
 tokenizer): on casablanca, ~/MCP-Universe/.venv/bin/python.
@@ -45,8 +52,11 @@ import story_groups as sg  # noqa: E402  (jl, out_root, paper_set)
 
 ANALYSIS = "without_load_mismatch"
 APPS = ["immich", "listenbrainz", "wger", "tasksorg", "zotero", "joplin"]
-MEASURES = ("total", "prompt", "uncached", "generated", "steps", "first", "observed", "doc_lookups",
-            "new_input", "cached_input", "reasoning", "action", "cost_usd")
+MEASURES = ("total", "prompt", "uncached", "generated", "steps", "first", "observed", "doc_lookups", "max_obs",
+            "new_input", "cached_input", "reasoning", "action", "cost_usd",
+            "cost_first", "cost_doc", "cost_data", "cost_error", "cost_reasoning", "cost_action")
+DOC_CALLS = ("apis.api_docs.", "apis.sql.show_table")
+FAILED = ("Execution failed", '"ok": false')
 PRICE = {"new": 0.130, "cached": 0.065, "out": 0.40}  # USD per 1M tokens, ODFuse's Gemma-4-31B row
 TOKENIZER = "google/gemma-4-31B-it"
 _tok = None
@@ -60,34 +70,52 @@ def ntok(text: str) -> int:
     return len(_tok.encode(text or "", add_special_tokens=False))
 
 
-def measures(run: dict) -> dict[str, int]:
+def measures(run: dict) -> dict[str, float]:
     steps = [s for s in run.get("model_steps") or [] if not s.get("failed") and s.get("prompt_tokens") is not None]
+    messages = run.get("messages") or []
+    at = [i for i, m in enumerate(messages) if m.get("role") == "assistant"][-len(steps):] if steps else []
+    if len(at) != len(steps):
+        raise SystemExit(f"{len(steps)} model calls but {len(at)} assistant messages")
+    calls = len(steps)
+    out = {k: 0.0 for k in ("new_input", "cached_input", "reasoning", "action", "cost_first", "cost_doc",
+                            "cost_data", "cost_error", "cost_reasoning", "cost_action")}
+    max_obs = 0
+    before = 0  # the previous call's prompt plus its visible output
+    for k, (step, i) in enumerate(zip(steps, at)):
+        p, c = step.get("prompt_tokens") or 0, step.get("completion_tokens") or 0
+        code = messages[i].get("content") or ""
+        visible = min(ntok(code), c)
+        cached = min(max(before, 0), p)
+        new = p - cached
+        later = calls - k - 1  # the calls that send this call's new input and visible output again
+        out["cached_input"] += cached
+        out["new_input"] += new
+        out["action"] += visible
+        out["reasoning"] += c - visible
+        piece = (new * PRICE["new"] + new * PRICE["cached"] * later) / 1e6
+        if k == 0:
+            out["cost_first"] += piece
+        else:
+            prev = messages[at[k - 1]].get("content") or ""
+            said = "\n".join(m.get("content") or "" for m in messages[at[k - 1] + 1:i])
+            kind = "doc" if any(d in prev for d in DOC_CALLS) else "error" if any(f in said for f in FAILED) else "data"
+            out["cost_" + kind] += piece
+            max_obs = max(max_obs, new)
+        out["cost_reasoning"] += (c - visible) * PRICE["out"] / 1e6
+        out["cost_action"] += (visible * PRICE["out"] + visible * PRICE["cached"] * later) / 1e6
+        before = p + visible
+    own = messages[at[0] + 1:] if at else []
     prompt = sum(s.get("prompt_tokens") or 0 for s in steps)
     generated = sum(s.get("completion_tokens") or 0 for s in steps)
-    messages = run.get("messages") or []
-    said = [m for m in messages if m.get("role") == "assistant"][-len(steps):] if steps else []
-    if len(said) != len(steps):
-        raise SystemExit(f"{len(steps)} model calls but {len(said)} assistant messages")
-    split = {"new_input": 0, "cached_input": 0, "reasoning": 0, "action": 0}
-    before = 0  # the previous call's prompt plus its visible output
-    for step, msg in zip(steps, said):
-        p, c = step.get("prompt_tokens") or 0, step.get("completion_tokens") or 0
-        visible = min(ntok(msg.get("content") or ""), c)
-        cached = min(max(before, 0), p)
-        split["cached_input"] += cached
-        split["new_input"] += p - cached
-        split["action"] += visible
-        split["reasoning"] += c - visible
-        before = p + visible
-    cost = (split["new_input"] * PRICE["new"] + split["cached_input"] * PRICE["cached"]
-            + (split["reasoning"] + split["action"]) * PRICE["out"]) / 1e6
-    return {**split, "cost_usd": cost, "total": prompt + generated, "prompt": prompt,
+    return {**out, "cost_usd": (out["new_input"] * PRICE["new"] + out["cached_input"] * PRICE["cached"]
+                                + (out["reasoning"] + out["action"]) * PRICE["out"]) / 1e6,
+            "total": prompt + generated, "prompt": prompt,
             "uncached": prompt - sum(s.get("cached_tokens") or 0 for s in steps),
-            "generated": generated, "steps": len(steps),
+            "generated": generated, "steps": calls,
             "first": (steps[0].get("prompt_tokens") or 0) if steps else 0,
-            "observed": sum(len(m.get("content") or "") for m in messages[1:] if m.get("role") == "user"),
-            "doc_lookups": sum(1 for m in messages
-                               if m.get("role") == "assistant" and "apis.api_docs" in (m.get("content") or ""))}
+            "observed": sum(len(m.get("content") or "") for m in own if m.get("role") == "user"),
+            "doc_lookups": sum(1 for i in at if any(d in (messages[i].get("content") or "") for d in DOC_CALLS)),
+            "max_obs": max_obs}
 
 
 def summary(pairs: list[tuple[dict, dict]]) -> dict:
@@ -118,7 +146,7 @@ def app_pairs(app: str, runs: Path, date: str, plan: dict) -> list[tuple[dict, d
         path = runs / f"{app}-{c}-{date}" / "input" / cid[s] / "seed100" / "run.json"
         return measures(json.loads(path.read_text(encoding="utf-8")))
 
-    return [(run("c1", s), run("c2", s)) for s in both]
+    return [(run("c1", s), run("c2", s), {"app": app, "cid": cid[s], "sid": s}) for s in both]
 
 
 def all_runs(apps: list[str], runs: Path, date: str, plan: dict) -> dict:
@@ -149,7 +177,8 @@ def main() -> int:
     plan = json.loads(agg.PLAN.read_text(encoding="utf-8"))
     pairs = {app: app_pairs(app, args.runs_dir, args.date, plan) for app in args.apps}
     doc = {"date": args.date, "analysis": ANALYSIS, "apps": {app: summary(v) for app, v in pairs.items()},
-           "all": summary([x for v in pairs.values() for x in v])}
+           "all": summary([x for v in pairs.values() for x in v]),
+           "stories": [{**ids, "c1": c1, "c2": c2} for v in pairs.values() for c1, c2, ids in v]}
     if args.all_runs:
         doc["all_runs"] = all_runs(args.apps, args.runs_dir, args.date, plan)
     if args.out:
