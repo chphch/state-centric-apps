@@ -58,9 +58,9 @@
     "random": 125
    },
    "bound": {
-    "api": 63,
-    "same": 64,
-    "random": 96
+    "api": 62,
+    "same": 63,
+    "random": 95
    },
    "measured": true,
    "figure2_reference": {
@@ -91,9 +91,9 @@
     "random": 95
    },
    "bound_undecided": {
-    "api": 1,
-    "same": 1,
-    "random": 1
+    "api": 0,
+    "same": 0,
+    "random": 0
    }
   },
   {
@@ -119,9 +119,9 @@
     "random": 134
    },
    "bound": {
-    "api": 62,
-    "same": 62,
-    "random": 102
+    "api": 61,
+    "same": 61,
+    "random": 100
    },
    "measured": true,
    "figure2_reference": {
@@ -147,14 +147,14 @@
     ]
    },
    "bound_confirmed": {
-    "api": 60,
+    "api": 61,
     "same": 61,
-    "random": 99
+    "random": 100
    },
    "bound_undecided": {
-    "api": 2,
-    "same": 1,
-    "random": 3
+    "api": 0,
+    "same": 0,
+    "random": 0
    }
   },
   {
@@ -180,8 +180,8 @@
     "random": 134
    },
    "bound": {
-    "api": 53,
-    "same": 57,
+    "api": 52,
+    "same": 54,
     "random": 111
    },
    "measured": true,
@@ -213,8 +213,8 @@
     "random": 111
    },
    "bound_undecided": {
-    "api": 1,
-    "same": 3,
+    "api": 0,
+    "same": 0,
     "random": 0
    }
   },
@@ -242,8 +242,8 @@
    },
    "bound": {
     "api": 11,
-    "same": 86,
-    "random": 109
+    "same": 85,
+    "random": 108
    },
    "measured": true,
    "figure2_reference": {
@@ -270,13 +270,13 @@
    },
    "bound_confirmed": {
     "api": 11,
-    "same": 84,
+    "same": 85,
     "random": 108
    },
    "bound_undecided": {
     "api": 0,
-    "same": 2,
-    "random": 1
+    "same": 0,
+    "random": 0
    }
   },
   {
@@ -302,9 +302,9 @@
     "random": 35
    },
    "bound": {
-    "api": 27,
-    "same": 26,
-    "random": 31
+    "api": 26,
+    "same": 25,
+    "random": 29
    },
    "measured": true,
    "figure2_reference": {
@@ -330,14 +330,14 @@
     ]
    },
    "bound_confirmed": {
-    "api": 25,
+    "api": 26,
     "same": 25,
     "random": 29
    },
    "bound_undecided": {
-    "api": 2,
-    "same": 1,
-    "random": 2
+    "api": 0,
+    "same": 0,
+    "random": 0
    }
   },
   {
@@ -363,9 +363,9 @@
     "random": 102
    },
    "bound": {
-    "api": 26,
-    "same": 26,
-    "random": 66
+    "api": 24,
+    "same": 25,
+    "random": 64
    },
    "measured": true,
    "figure2_reference": {
@@ -393,12 +393,12 @@
    "bound_confirmed": {
     "api": 24,
     "same": 25,
-    "random": 61
+    "random": 64
    },
    "bound_undecided": {
-    "api": 2,
-    "same": 1,
-    "random": 5
+    "api": 0,
+    "same": 0,
+    "random": 0
    }
   }
  ],
@@ -424,6 +424,8 @@
   "judgments_sha256": "30aed0992ec597c8f78c9e255d2bab8db51060200579101d69416fa5a78d3c05",
   "population": "experiments/story_success/inputs/feasibility_population.json",
   "population_sha256": "82ce5c9d23231b8d9f6bde1e76723b27d1f28f60e28760099513554c6dd54753",
-  "rule": "Same registered requests and exclusions as the bars. Lower endpoint: successful trajectories; upper endpoint: those plus unresolved judgments. Excluded: agreed no_place causes or an agreed no-trajectory judgment. These are empirical support estimates, not proven upper bounds. Figure 2 keeps its full-story estimates under the same feasibility criterion."
+  "rule": "Same registered requests, exclusions and expected outcomes as the bars. Successful trajectories plus independently audited witnesses; unresolved cases were audited against the original task context, interface, initial state and runtime, with focused replays. Every retained request is decided. Empirical support estimates, not proven upper bounds. Figure 2 keeps its full-story estimates under the same feasibility criterion.",
+  "resolutions": "experiments/story_success/inputs/feasibility_resolutions.json",
+  "resolutions_sha256": "d0a2bf8daf755347a2684b86ed9503ac4b3f8b57d461b05cdf6b06215621161f"
  }
 }

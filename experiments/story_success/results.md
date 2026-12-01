@@ -1088,18 +1088,24 @@ Inputs: wger aggregate dd0407ef5e; listenbrainz aggregate f86a4085c8; supported_
 
 기대 결과와 앞선 실패를 보고 한 번 더 시도한 실행을 현재 채점으로 판정하고, 답이 도구 출력에서 계산됐는지와 trajectory 가 없다는 이유를 별도 호출로 검사했다. 새 전체 실행 대상 164건은 모두 실행을 마쳤다. Joplin c2 U1-047 은 변경 이력 조회 출력이 약 414만 자가 되어 입력 한도를 넘었으나, 오류 기록을 보존한 뒤 같은 설정으로 재실행해 정상 종료했다. 정상 종료와 요청 성공은 다르며, 성공 여부는 채점 결과를 따른다. casablanca 작업은 `ss-fz-full`, `ss-fz-resume`, `ss-fz-joplin-retry` 이다.
 
-원본은 casablanca `story_success/runs/feasibility/feasible_sets.json` 이고, 최종 사본은 `inputs/feasible_sets.json` 이다. 그림의 모집단은 `inputs/feasibility_population.json` 에 기록했다. Figure 7 의 등록된 제외 뒤 658개 요청 × 세 조건에서 실행·채점 대기는 0건, 미결정은 29건이다. 아래 수의 아래끝은 실제 성공 trajectory 가 확인된 수이고, 위끝은 여기에 미결정을 더한 수다. 단일 수는 미결정이 없는 경우다. 이는 통계적 신뢰구간이나 증명된 상한이 아니다. `no_place` 원인 동의와 trajectory 없음의 두 호출 동의도 오판할 수 있다.
+원본은 casablanca `story_success/runs/feasibility/feasible_sets.json` 이고, 사본은 `inputs/feasible_sets.json` 이다. 그림의 모집단은 `inputs/feasibility_population.json` 에 기록했다. 최초 집계는 등록된 제외 뒤 658개 요청 × 세 조건에서 실행·채점 대기 0건, 미결정 29건이었다. 사용자의 추가 요청에 따라 29건을 원래 문맥·인터페이스·초기 상태·기록으로 재검토해 **가능 7건, 현재 등록된 결과로 가는 grounded trajectory 없음 22건, 미결정 0건**으로 결정했다. 아래는 결정 뒤의 지원 수이며 조건마다 수평선 하나로 그린다. 이는 증명된 상한이 아니며, 두 호출의 동의도 오판할 수 있다.
 
 | 앱 | 평가 요청 | Original | Ported | Built |
 |---|---:|---:|---:|---:|
-| Immich | 125 | 62–63 | 63–64 | 95–96 |
-| ListenBrainz | 134 | 60–62 | 61–62 | 99–102 |
-| wger | 134 | 52–53 | 54–57 | 111 |
-| Tasks.org | 128 | 11 | 84–86 | 108–109 |
-| Zotero | 35 | 25–27 | 25–26 | 29–31 |
-| Joplin | 102 | 24–26 | 25–26 | 61–66 |
+| Immich | 125 | 62 | 63 | 95 |
+| ListenBrainz | 134 | 61 | 61 | 100 |
+| wger | 134 | 52 | 54 | 111 |
+| Tasks.org | 128 | 11 | 85 | 108 |
+| Zotero | 35 | 26 | 25 | 29 |
+| Joplin | 102 | 24 | 25 | 64 |
 
-`scripts/figure_bound.py` 가 판정·모집단 사본에서 이 수를 계산하고 Figure 7 의 눈금만 갱신했다. 기존 성공률·구간·분모·성공 수와 Figure 2 참고 메타데이터는 보존했다. 성공한 실험 실행은 가능 trajectory 에 포함되므로 모든 막대는 범위의 아래끝 이하다. Figure 2 는 합의한 대로 전체 user story 에 대한 기존 추정치를 유지하며, Figure 7 은 같은 feasibility 원칙을 구체적인 평가 요청과 실제 앱에 적용한다. 두 그림의 모집단이 달라 백분율이 같아야 하는 것은 아니다. 종전 임시 Figure 2 참고 눈금에 대한 아래의 분석은 당시 결과의 이력으로 남긴다.
+재검토는 GPT-6.1 Sol · high 의 앱별 독립 호출과 별도 확인 호출이 맡았다. 추가 확인을 요구하거나 판정이 갈린 8건은 새 근거를 포함한 세 번째 독립 호출로 확인했다. `inputs/feasibility_resolutions.json` 은 각 호출의 세션 ID·내용·SHA256, 요청 문맥, 원본 판정·모집단 해시, 읽기 전용 진단과 재실행 기록을 담는다. 기존 원본 미결정 사본은 수정하지 않고 이 파일의 합의한 판정을 덧씌운다. 제외된 요청의 원본 미결정 6건은 그림의 모집단 밖이며 이 29건에 섞지 않았다.
+
+가능 7건 가운데 4건은 이미 기록에 grounded witness가 있었다: ListenBrainz c1 U1-071(원래 문맥의 Pacific 시간대), Tasks.org c2 U1-104(지정 장소 좌표 읽기), Joplin c3 U1-002(선언된 external_edits 상태 읽기)·U1-016(활성 암호화 키 읽기). 나머지 3건은 같은 Opus 5.5 · high, runner·도구·초기 상태·채점으로 별도 재실행해 통과했다: ListenBrainz c3 U1-109(요청하지 않은 선택 메모 생략), Zotero c1 U1-018(3.0.8이 받는 libraryID_KEY 링크), Joplin c3 U1-019(실제 master_keys·encryption_requests 문서와 전체 요청 이력 확인). 마지막 건의 첫 재실행은 불변성 문서를 읽지 않고 인용해 근거 판정에서 탈락했고, 그 기록도 보존한 뒤 필요한 문서를 실제로 읽는 경로가 채점과 computed 검사를 모두 통과했다. 실행 폴더는 casablanca `runs/feasibility-resolution-replays-20261201/` 및 `runs/feasibility-resolution-joplin-proof-20261201/` 이다.
+
+22건은 모두 앱 기능 자체가 불가능하다는 뜻은 아니다. **기대 결과 불일치 5건**은 별도로 표시했다: Immich c3 U1-176은 최신 스캔 필드의 10월 19일과 등록 답 10월 12일이 다르고, Tasks.org c3 U1-084는 요청한 목록 삭제 자체는 됐으나 초기 목록 수가 6개라 기대한 8→7개 대신 6→5개가 된다. Zotero U1-082의 세 조건은 누락된 컬렉션 이름뿐 아니라 설명의 기대 관계와 실제 SQL 검사가 서로 반대다. 요청의 일부만 달성하거나 SQL 허점을 이용한 통과를 전체 성공 증거로 세지 않았다. **runtime 동작 불가 2건**(ListenBrainz c3 U1-008, Zotero c3 U1-015)은 장치 확인이 필수인 쓰기인데 runner의 장치 인증 맵이 비어 있어 커밋할 수 없다. 나머지 15건은 요청 대상의 식별·선택·화면의 이미지 버전·검색 결과 등 필요한 관측이나 연산이 제공되지 않는다. 이 결함들을 숨기거나 성공률 채점을 바꿔 지원 수를 맞추지 않았다.
+
+`scripts/figure_bound.py` 가 원본·모집단·재검토 기록의 해시와 독립 판정 동의, 미결정 0건을 검사한 뒤 Figure 7의 눈금만 갱신했다. 기존 성공률·구간·분모·성공 수와 Figure 2 참고 메타데이터는 보존했다. 성공한 실험 실행은 가능 trajectory에 포함되므로 모든 막대는 지원 눈금 이하다. Figure 2는 전체 user story에 대한 기존 추정치를 유지하며, Figure 7은 같은 feasibility 원칙을 구체적인 평가 요청과 실제 앱에 적용한다. 두 그림의 모집단위가 달라 백분율이 같아야 하는 것은 아니다. 종전 임시 Figure 2 참고 눈금에 대한 아래의 분석은 당시 결과의 이력으로 남긴다.
 
 ## Figure 2 의 상한 밖에서 성공한 실행 (결과를 본 뒤의 분석)
 

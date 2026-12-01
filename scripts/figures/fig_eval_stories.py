@@ -63,7 +63,8 @@ def render(data):
     known = [tick(a, k) is not None for a in apps for k, _, _ in CONDITIONS]
     tx, h = AXIS_LEFT + 7.1, HEIGHT + 0.5
     if any(known):
-        label = "Estimated support range" if trajectory else ("Fig. 2 support estimate" if reference else "Request-level bound")
+        unresolved = trajectory and any(a.get("bound_undecided", {}).get(k, 0) for a in apps for k, _, _ in CONDITIONS)
+        label = ("Estimated support range" if unresolved else "Estimated support") if trajectory else ("Fig. 2 support estimate" if reference else "Request-level bound")
         lines += [f"  \\draw[black!80, line width=0.7pt] ({tx:.3f}, {h:.3f}) -- ({tx + 0.3:.3f}, {h:.3f});",
                   f"  \\node[anchor=west, inner sep=0pt] at ({tx + 0.38:.3f}, {h:.3f}) {{{label}}};"]
     if not all(known):

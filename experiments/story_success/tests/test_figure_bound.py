@@ -61,6 +61,57 @@ class Bounds(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     figure_bound.build(figure, judgments, population)
 
+    def resolution(self):
+        result = {"cases": [{"app": "example", "cond": cond, "cid": "c", "sid": "c",
+            "verdict": "feasible", "reason": "A grounded witness was independently verified.",
+            "basis": "recorded_witness", "evidence": ["actual task and tool output"],
+            "decision": {"verdict": "feasible", "reason": "Verified witness", "source_sha256": "first"},
+            "check": {"verdict": "feasible", "reason": "Independently verified", "source_sha256": "second"}}
+            for cond in figure_bound.KEY]}
+        result["review_records"] = {}
+        for source in ("decision", "check"):
+            record = {"source": source, "session_id": source, "content": {"app": "example", "cases": [
+                {"cond": cond, "cid": "c", "recommendation": "feasible"} for cond in figure_bound.KEY]}}
+            digest = figure_bound.review_hash(record)
+            result["review_records"][digest] = record
+            for row in result["cases"]:
+                row[source]["source_sha256"] = digest
+        return result
+
+    def test_agreed_resolution_draws_one_tick_without_changing_bars(self):
+        figure, judgments, population = self.fixture()
+        resolved = figure_bound.resolve(judgments, population, self.resolution())
+        result = figure_bound.build(figure, resolved, population)
+        self.assertEqual(result["apps"][0]["success"], figure["apps"][0]["success"])
+        self.assertEqual(result["apps"][0]["bound_undecided"], dict.fromkeys(figure_bound.KEY.values(), 0))
+        self.assertTrue(judgments["apps"]["example"]["c1"]["undecided"])
+        result["bound_source"] = {"kind": "request_trajectory"}
+        text = plot.render(result)
+        self.assertIn("Estimated support}", text)
+        self.assertNotIn("densely dotted", text)
+
+    def test_rejects_disagreement_duplicate_missing_and_unsuccessful_replay(self):
+        for defect in ("disagree", "duplicate", "missing", "replay", "same_review", "tampered_review"):
+            with self.subTest(defect=defect):
+                _, judgments, population = self.fixture()
+                resolutions = self.resolution()
+                first = resolutions["cases"][0]
+                if defect == "disagree":
+                    first["check"]["verdict"] = "infeasible"
+                elif defect == "duplicate":
+                    resolutions["cases"].append(copy.deepcopy(first))
+                elif defect == "missing":
+                    resolutions["cases"].pop()
+                elif defect == "same_review":
+                    first["check"]["source_sha256"] = first["decision"]["source_sha256"]
+                elif defect == "tampered_review":
+                    record = resolutions["review_records"][first["check"]["source_sha256"]]
+                    record["content"]["cases"][0]["recommendation"] = "infeasible"
+                else:
+                    first.update(basis="replay", replay={"verdict": "incorrect", "computed": False})
+                with self.assertRaises(ValueError):
+                    figure_bound.resolve(judgments, population, resolutions)
+
 
 if __name__ == "__main__":
     unittest.main()

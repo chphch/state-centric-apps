@@ -1,7 +1,6 @@
 """Project trajectory judgments onto Figure 7's registered population, preserving its measured bars.
 
-Unresolved judgments stay unresolved: bound is the number not ruled out, and bound_confirmed
-is the number with a successful trajectory. Their difference is drawn as an uncertainty range.
+Unresolved judgments stay unresolved unless a provenance-checked independent audit resolves them.
 Figure 2's story-level reference is retained as provenance, but is no longer drawn.
 """
 from __future__ import annotations
@@ -15,6 +14,57 @@ from pathlib import Path
 import tempfile
 
 KEY = {"c1": "api", "c2": "same", "c3": "random"}
+
+
+def review_hash(record: dict) -> str:
+    return hashlib.sha256(json.dumps(record, sort_keys=True, separators=(",", ":"),
+                                     ensure_ascii=False).encode()).hexdigest()
+
+
+def resolve(judgments: dict, population: dict, resolutions: dict) -> dict:
+    """Apply only agreed decisions about the retained, previously undecided requests."""
+    result = copy.deepcopy(judgments)
+    seen = set()
+    for row in resolutions["cases"]:
+        app, cond, cid, sid = (row[k] for k in ("app", "cond", "cid", "sid"))
+        identity = app, cond, cid
+        pop = population["apps"][app]
+        own = result["apps"][app][cond]
+        verdict = row["verdict"]
+        if (identity in seen or pop["selected"].get(cid) != sid or sid not in pop["kept"]
+                or sid not in own["undecided"]):
+            raise ValueError(f"{identity}: resolution is duplicated or does not identify a retained unknown")
+        if verdict not in ("feasible", "infeasible") or not row.get("reason") or not row.get("evidence"):
+            raise ValueError(f"{identity}: resolution needs a decision and evidence")
+        for review in ("decision", "check"):
+            if row[review].get("verdict") != verdict or not row[review].get("reason"):
+                raise ValueError(f"{identity}: independent judgments do not agree")
+            digest = row[review].get("source_sha256")
+            record = resolutions.get("review_records", {}).get(digest)
+            if not record or review_hash(record) != digest:
+                raise ValueError(f"{identity}: independent review record does not match its hash")
+            content = record["content"]
+            matches = [r for r in content["cases"] if r["cond"] == cond and r["cid"] == cid]
+            if content["app"] != app or len(matches) != 1 or matches[0]["recommendation"] != verdict:
+                raise ValueError(f"{identity}: referenced review does not establish this verdict")
+        if not row["decision"].get("source_sha256") or not row["check"].get("source_sha256") \
+                or row["decision"]["source_sha256"] == row["check"]["source_sha256"]:
+            raise ValueError(f"{identity}: independent review provenance is missing")
+        sessions = [resolutions["review_records"][row[r]["source_sha256"]].get("session_id")
+                    for r in ("decision", "check")]
+        if not all(sessions) or sessions[0] == sessions[1]:
+            raise ValueError(f"{identity}: reviews must come from separate sessions")
+        if row["basis"] == "replay" and (verdict != "feasible"
+                or row["replay"]["verdict"] != "correct" or not row["replay"]["computed"]):
+            raise ValueError(f"{identity}: replay did not establish a grounded successful trajectory")
+        seen.add(identity)
+        del own["undecided"][sid]
+        own[verdict][sid] = "resolution: " + row["reason"]
+    for app, pop in population["apps"].items():
+        for cond in KEY:
+            if set(result["apps"][app][cond]["undecided"]) & set(pop["kept"]):
+                raise ValueError(f"{app}/{cond}: unresolved requests remain; cannot draw a decided support tick")
+    return result
 
 
 def build(previous: dict, judgments: dict, population: dict) -> dict:
@@ -56,13 +106,30 @@ def main() -> None:
     p.add_argument("--figure", type=Path, required=True)
     p.add_argument("--judgments", type=Path, required=True)
     p.add_argument("--population", type=Path, required=True)
+    p.add_argument("--resolutions", type=Path, help="independent audit resolving the retained unknowns")
     a = p.parse_args()
     judgments_raw, population_raw = a.judgments.read_bytes(), a.population.read_bytes()
+    judgments, population = json.loads(judgments_raw), json.loads(population_raw)
+    resolutions_raw = a.resolutions.read_bytes() if a.resolutions else None
+    if resolutions_raw is not None:
+        resolutions = json.loads(resolutions_raw)
+        for name, raw in (("judgments", judgments_raw), ("population", population_raw)):
+            if resolutions[f"{name}_sha256"] != hashlib.sha256(raw).hexdigest():
+                raise ValueError(f"resolution audit refers to different {name}")
+        judgments = resolve(judgments, population, resolutions)
     with a.figure.with_suffix(".json.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         original = a.figure.read_text()
-        result = build(json.loads(original), json.loads(judgments_raw), json.loads(population_raw))
+        result = build(json.loads(original), judgments, population)
         result["bound_source"] = provenance(a.judgments, judgments_raw, a.population, population_raw)
+        if resolutions_raw is not None:
+            result["bound_source"].update(resolutions=str(a.resolutions),
+                resolutions_sha256=hashlib.sha256(resolutions_raw).hexdigest(),
+                rule="Same registered requests, exclusions and expected outcomes as the bars. Successful "
+                     "trajectories plus independently audited witnesses; unresolved cases were audited against "
+                     "the original task context, interface, initial state and runtime, with focused replays. "
+                     "Every retained request is decided. Empirical support estimates, not proven upper bounds. "
+                     "Figure 2 keeps its full-story estimates under the same feasibility criterion.")
         with tempfile.NamedTemporaryFile(mode="w", dir=a.figure.parent, delete=False) as temporary:
             temporary.write(json.dumps(result, indent=1, ensure_ascii=False) + "\n")
             pending = Path(temporary.name)

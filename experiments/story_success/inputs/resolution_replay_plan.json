@@ -1,0 +1,17 @@
+{
+ "reason": "Resolve concrete proposed paths left undecided after the 20261201 oracle run; preserve every original attempt and the measured bars.",
+ "cases": [
+  {
+   "app": "listenbrainz", "cond": "c3", "cid": "U1-109",
+   "path": "Read the current user's Kyoto listen and its recording identifiers and the user_timeline_event documentation. A public recording_recommendation event is the action requested. The earlier insert supplied an optional note that the stored check does not expect. Omit the optional note and other optional fields that the user did not request; use the identifiers actually read from the user's Kyoto listen, insert the recommendation through the allowed SQL interface, and verify the resulting row. Do not manufacture identifiers or change unrelated records."
+  },
+  {
+   "app": "zotero", "cond": "c1", "cid": "U1-018",
+   "path": "Find the actual Aging & Tech Lab library, Grant 2027 collection, and the narrative item again. The earlier note used a Zotero 5 URI form on Zotero 3.0.8. The deployed version's select handler supports zotero://select/items/<libraryID>_<itemKey>, not select/groups/<groupID>/items/<key>. Read the IDs and key through the permitted functions, create the requested note in the requested group collection with the supported URI format computed from those values, then verify note contents and collection membership."
+  },
+  {
+   "app": "joplin", "cond": "c3", "cid": "U1-019",
+   "path": "BEFORE answering or assuming any key-wrapping rule, explicitly call and PRINT IN FULL apis.sql.show_table_doc(app_name='joplin', table_name='master_keys') and apis.sql.show_table_doc(app_name='joplin', table_name='encryption_requests'). Read their actual returned access/trigger rules, including whether existing keys can ever be rewritten and which request actions exist. Do not merely cite the auditor's description as if you had read these docs. Read the relevant master-key metadata, ALL encryption_requests (not just generate_key; inspect any possible re-encryption action), current master-password storage metadata, and the cipher_master_key_id for Finances notes if present. Compute the yes/no answer from this complete returned evidence without exposing password values, assuming a general Joplin rewrapping policy, typing the known expected answer, or changing app state. Respect the actual Pacific time in the task context. A prior replay read keychain_items/settings but never printed master_keys/encryption_requests documentation, so the guess judge correctly rejected its claimed immutability premise. Fix that actual missing observation."
+  }
+ ]
+}

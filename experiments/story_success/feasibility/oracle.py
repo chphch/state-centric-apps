@@ -853,6 +853,16 @@ def valid_runs(app: str, cond: str, phase: int) -> set[str]:
     return ok
 
 
+def task_context(app: str, cond: str, cid: str) -> str:
+    """Use the actual task's temporal context in secondary judgments as well as the replay itself."""
+    spec_path = next((p for p in (phase_dir(app, cond, ph) / cid / f"seed{SEED}" / "spec.json" for ph in (2, 1))
+                      if p.exists()), run_of(app, cond, cid) / "spec.json")
+    if spec_path.exists():
+        return json.loads(spec_path.read_text(encoding="utf-8"))["prompt"].rsplit("\nUSER:\n", 1)[-1]
+    row = request_rows(app)[cid]
+    return f"Time: {row.get('now')}; timezone: {row.get('zone_text') or row.get('zone')}.\n{row['request']}"
+
+
 def computed(app: str, cond: str) -> None:
     """For each phase-2 run graded correct on a question: was its answer computed from what the APIs returned?"""
     path = cdir(app, cond) / "computed.jsonl"
@@ -862,7 +872,8 @@ def computed(app: str, cond: str) -> None:
         if v != "correct" or cid in have or not reqs[cid].get("answer"):
             continue
         run = phase_dir(app, cond, 2) / cid / f"seed{SEED}"
-        prompt = (f"The person's question: {reqs[cid]['request']}\n\nThe right answer, which the assistant was told: "
+        prompt = (f"The person's actual task context (including time and timezone): {task_context(app, cond, cid)}"
+                  f"\n\nThe right answer, which the assistant was told: "
                   f"{json.dumps(reqs[cid]['answer'].get('value'), ensure_ascii=False)}\n\n"
                   f"The assistant's run (its code and what the APIs returned):{trajectory_text(run, 60000)}")
         text, meta = llm.claude(prompt, COMPUTED_SYSTEM, effort=EFFORT)
@@ -874,8 +885,6 @@ def computed(app: str, cond: str) -> None:
 def interface_text(app: str, cond: str, cid: str) -> str:
     """What the agent had to act with: the state documentation (c2, c3) or the API's functions (c1), from the run's
     spec (its token taken out)."""
-    spec_path = next((p for p in (phase_dir(app, cond, ph) / cid / f"seed{SEED}" / "spec.json" for ph in (2, 1))
-                      if p.exists()), run_of(app, cond, cid) / "spec.json")
     if not spec_path.exists():
         return "(no spec)"
     spec = json.loads(spec_path.read_text(encoding="utf-8"))
@@ -893,7 +902,13 @@ def explain_one(app: str, cond: str, cid: str, v2: dict[str, str]) -> dict[str, 
     reqs = request_rows(app)
     v1 = verdicts(app, cond, 1)
     label, earlier, why = earlier_attempt(app, cond, cid)
-    record = (f"The person's request: {reqs[cid]['request']}\n\nWhat it should lead to:\n{expected_text(reqs[cid])}"
+    spec_path = next((p for p in (phase_dir(app, cond, ph) / cid / f"seed{SEED}" / "spec.json" for ph in (2, 1))
+                      if p.exists()), run_of(app, cond, cid) / "spec.json")
+    # The last USER section carries the person's time and timezone. Omitting it made the reviewers
+    # invent an Eastern-time interpretation of a task explicitly set in US Pacific time.
+    context = task_context(app, cond, cid)
+    record = (f"The person's original task context (including its time and timezone):\n{context}"
+              f"\n\nWhat it should lead to:\n{expected_text(reqs[cid])}"
               f"\n\nThe interface the assistant had:\n{interface_text(app, cond, cid)[:60000]}\n\n"
               f"{label}:{trajectory_text(earlier)}\n"
               f"Judged: {why}\n\n"
@@ -908,6 +923,7 @@ def explain_one(app: str, cond: str, cid: str, v2: dict[str, str]) -> dict[str, 
                               CHECK_SYSTEM, effort=EFFORT)
     check = llm.parse_json(text2)
     return {"cid": cid, "decision": first, "check": check, "meta": meta, "check_meta": meta2,
+            "context_sha256": hashlib.sha256(context.encode()).hexdigest(),
             "phase1_verdict": v1.get(cid), "phase2_verdict": v2.get(cid)}
 
 
