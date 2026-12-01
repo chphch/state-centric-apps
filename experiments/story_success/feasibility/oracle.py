@@ -92,8 +92,10 @@ APPS = ("listenbrainz", "wger", "immich", "tasksorg", "zotero", "joplin")
 CONDS = ("c1", "c2", "c3")
 # condition 1's own instances: pools.py instance(FIRST..FIRST+3), apart from the driver's (Tasks.org's pool has 28
 # emulator slots, the others 90 ports)
-FIRST_INDEX, INSTANCES = {"tasksorg": 20}, 4
-FIRST_DEFAULT = 80
+FIRST_INDEX, FIRST_DEFAULT = {"tasksorg": 20}, 80
+# Tasks.org's are emulators: four booting at once on a busy casablanca (load 43, 2026-12-01 15:11) failed to install
+# the APK on three of them (tasksorg_env.emu_up's five tries), so it starts two
+INSTANCES, INSTANCES_DEFAULT = {"tasksorg": 2}, 4
 WORKERS = 8  # runs at a time, all apps and conditions together (the driver's limit)
 # runs the driver makes again (their first records failed for its own reason): pending, never targets
 REDO: dict[tuple[str, str], set[str]] = {}
@@ -396,7 +398,8 @@ def prepare(app: str, cond: str) -> dict[str, Any]:
             with sapp.cluster.connect(sm["start"]) as c:
                 extra["state_rows"] = [r[0] for r in c.execute(
                     f"SELECT row_to_json(t) FROM {pool.STATE_ROWS} t").fetchall()]
-        instances = pool.up(first_index(app) + INSTANCES, start, now, first=first_index(app), **extra)
+        instances = pool.up(first_index(app) + INSTANCES.get(app, INSTANCES_DEFAULT), start, now,
+                            first=first_index(app), **extra)
         meta = {"app": app, "release": m["release"], "template": start, "now": now.isoformat(), "title": title,
                 "what": what, "instances": instances}
         for p in (1, 2):
