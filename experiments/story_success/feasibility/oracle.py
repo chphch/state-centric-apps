@@ -96,6 +96,9 @@ FIRST_INDEX, FIRST_DEFAULT = {"tasksorg": 20}, 80
 # Tasks.org's are emulators: four booting at once on a busy casablanca (load 43, 2026-12-01 15:11) failed to install
 # the APK on three of them (tasksorg_env.emu_up's five tries), so it starts two
 INSTANCES, INSTANCES_DEFAULT = {"tasksorg": 2}, 4
+# Tasks.org's emulators are processes of the job that started them (tasksorg_env.emu_up's nohup under the job's tmux
+# session) and end with it, unlike the other pools' containers: the pilot's ended at 16:03 on 2026-12-01 and the next
+# job's runs found no device. So prepare and run Tasks.org's condition 1 in one job: `down` it, then `run` it.
 WORKERS = 8  # runs at a time, all apps and conditions together (the driver's limit)
 # runs the driver makes again (their first records failed for its own reason): pending, never targets
 REDO: dict[tuple[str, str], set[str]] = {}
