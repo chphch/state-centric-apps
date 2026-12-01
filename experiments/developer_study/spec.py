@@ -18,7 +18,7 @@ from typing import Any
 # words, so they are the Korean words korean_view shows for the same parts (WORDS below).
 KIND_WORDS = {
     "time_zone": "시간대",
-    "table": "표",
+    "table": "Table",  # @user 2026-12-01: "Table", not 표, on the participant's page
     "column": "column",
     "declaration": "앱이 채우는 column",
     "access": "접근 권한 규칙",
@@ -227,11 +227,11 @@ _LABELS = (("**Access**", "**접근 권한 규칙**"), ("**Triggers**", "**자�
            ("**State constraints**", "**저장할 때 지켜야 할 조건**"), ("**Keys**", "**설정값**"),
            ("**Owner** ", "**row 를 더한 사용자를 앱이 채우는 column** "),
            ("**Delete** ", "**row 를 남기고 삭제 시각을 적는 column** "), ("**Time zone** ", "**시간대** "))
-_HEADINGS = (("## State constraints across tables", "## 여러 표에 걸쳐 지켜야 할 조건"),
+_HEADINGS = (("## State constraints across tables", "## 여러 Table에 걸쳐 지켜야 할 조건"),
              ("## App code", "## 추가 함수"), ("## Skills", "## AI 비서의 작업 절차"),
              ("## Out of scope", "## 앱이 제공하지 않는 기능"))
 # A stored table's heading shows no suffix (@user 2026-11-29); saving gives a heading without one " · stored" back.
-_STATES = ((" · runtime, ui", " · 화면 상태를 담는 표"), (" · runtime", " · 앱 동작에 반영되는 표"), (" · stored", ""))
+_STATES = ((" · runtime, ui", " · 화면 상태를 담는 Table"), (" · runtime", " · 앱 동작에 반영되는 Table"), (" · stored", ""))
 _HEADS = (("| column | type | set by | what it holds |", "| column | 자료형 | 입력 주체 | 내용 |"),
           ("| key | value form | default | what it does |", "| 설정 이름 | 값 형식 | 기본값 | 용도 |"))
 _SET_BY = (("user, app", "사용자 agent·앱"), ("user", "사용자 agent"), ("app", "앱"))  # @user 2026-11-30
@@ -246,13 +246,14 @@ _ZONE_EN = re.compile(r"^\*\*Time zone\*\* per user: (?P<col>`[^`]+`) in the row
                       r"else (?P<zone>.*)$")
 _ZONE_KO = re.compile(r"^\*\*시간대\*\* 사용자별: (?P<who>`[^`]+`) 가 그 사용자를 가리키는 row 의 (?P<col>`[^`]+`), "
                       r"없으면 (?P<zone>.*)$")
+_ZONE_IANA = re.compile(r"^\*\*시간대\*\* (UTC|[A-Z][A-Za-z_]+(/[A-Za-z0-9_+\-]+)+)$")  # one zone for the whole app
 _SIDE = re.compile(r"^(?P<head>- `[^`]+`) · (?P<side>[^:]+?)(?P<tail>:.*)?$")
 _NO_SIDE = re.compile(r"^(?P<head>- `[^`]+`)(?P<tail>:.*)?$")  # a SQL function as the view shows it
 _TABLE_LINE = re.compile(r"^## [a-z_][a-z0-9_]*\.[a-z_][a-z0-9_]*(?P<state> · .+?)\s*$")
 _BARE_TABLE = re.compile(r"^## [a-z_][a-z0-9_]*\.[a-z_][a-z0-9_]*(?P<state>)\s*$")  # a stored table, as shown
 # a table's heading in the Korean view: its name (with its prefix when shown_names keeps it), " 표" when the prefix
 # was left out, then the state's Korean suffix when the table is not stored
-_VIEW_TABLE = re.compile(r"^## (?P<name>[a-z_][a-z0-9_]*(?:\.[a-z_][a-z0-9_]*)?)(?: 표)?(?: · .+?)?\s*$")
+_VIEW_TABLE = re.compile(r"^## (?P<name>[a-z_][a-z0-9_]*(?:\.[a-z_][a-z0-9_]*)?)(?: 표| Table)?(?: · .+?)?\s*$")
 
 
 def _swap(value: str, pairs: tuple[tuple[str, str], ...], to_korean: bool) -> str | None:
@@ -384,16 +385,16 @@ def shown_names(text: str) -> dict[str, str]:
 
 def without_prefixes(text: str, names: dict[str, str]) -> str:
     """text with each table of names written without its prefix (nb.meals -> meals), and a table's heading as
-    "## meals 표"."""
+    "## meals Table" (a page drawn before 2026-12-01 said "## meals 표", which saving still reads)."""
     for name, pre in names.items():
-        text = re.sub(rf"^## {re.escape(pre)}\.{re.escape(name)}(?= · |\s*$)", f"## {name} 표", text, flags=re.MULTILINE)
+        text = re.sub(rf"^## {re.escape(pre)}\.{re.escape(name)}(?= · |\s*$)", f"## {name} Table", text, flags=re.MULTILINE)
         text = re.sub(rf"(?<![\w.]){re.escape(pre)}\.{re.escape(name)}(?!\w)", name, text)
     return text
 
 
 def _with_prefixes(text: str, names: dict[str, str]) -> str:
     for name, pre in names.items():
-        text = re.sub(rf"^## {re.escape(name)} 표(?= · |\s*$)", f"## {pre}.{name}", text, flags=re.MULTILINE)
+        text = re.sub(rf"^## {re.escape(name)} (?:표|Table)(?= · |\s*$)", f"## {pre}.{name}", text, flags=re.MULTILINE)
         text = re.sub(rf"(?<![\w.]){re.escape(name)}(?!\w)(?!\.[ATS]\d)", f"{pre}.{name}", text)
     return text
 
@@ -411,7 +412,7 @@ def english_form(text: str, current: str) -> str:
     text = _with_prefixes(text, shown_names(current))
     prefixes = {m["name"].split(".")[0] for m in map(_TABLE.match, current.split("\n")) if m}
     pre = f"{next(iter(prefixes))}." if len(prefixes) == 1 else ""  # a table added on the page: the app's prefix
-    text = re.sub(r"^## ([a-z_][a-z0-9_]*) 표(?= · |\s*$)", lambda m: f"## {pre}{m[1]}", text, flags=re.MULTILINE)
+    text = re.sub(r"^## ([a-z_][a-z0-9_]*) (?:표|Table)(?= · |\s*$)", lambda m: f"## {pre}{m[1]}", text, flags=re.MULTILINE)
     lines = text.split("\n")
     if title is not None:
         lines = [title.group(0) if line.rstrip() == VIEW_TITLE else line for line in lines]
@@ -495,7 +496,7 @@ def view_lines(view: str) -> tuple[list[dict[str, Any]], dict[str, dict[str, Any
             row.update(kind="zone", prefix="**시간대** ", segs=[line[len("**시간대** "):]])
         elif stripped in (ko for _, ko in _HEADINGS):
             row.update(kind="section", segs=[])
-            section = {"## 여러 표에 걸쳐 지켜야 할 조건": "across", "## 추가 함수": "functions",
+            section = {"## 여러 Table에 걸쳐 지켜야 할 조건": "across", "## 추가 함수": "functions",
                        "## AI 비서의 작업 절차": "skills", "## 앱이 제공하지 않는 기능": "out_of_scope"}.get(stripped)
             table, short, letter = None, None, "S" if section == "across" else None
             if section == "out_of_scope":
@@ -567,7 +568,10 @@ def sentences(text: str) -> list[str]:
 
 
 def _clean(text: str, cell: bool = False) -> str:
-    text = " ".join(str(text).replace("\r", "\n").split("\n")).strip()
+    # an editable span stores runs of typed spaces as no-break spaces (U+00A0): back to one plain space, so that a
+    # format line (the time zone's) still reads as the format (t1, 2026-12-01: step 2 stopped on such a line)
+    text = " ".join(str(text).replace("\r", "\n").split("\n")).replace("\xa0", " ")
+    text = re.sub(r" {2,}", " ", text).strip()
     return text.replace("|", "/") if cell else text
 
 
@@ -594,6 +598,10 @@ def apply_view_edits(view: str, edits: dict[str, Any]) -> str:
         r = editable.get(int(key))
         if r is not None and isinstance(segs, list):
             new = _line(r["kind"], r["prefix"], [str(s) for s in segs], r["suffix"])
+            if r["kind"] == "zone" and new != lines[r["i"]] and not (_ZONE_KO.match(new) or _ZONE_IANA.match(new)):
+                raise ValueError("시간대 줄은 'Asia/Seoul' 같은 시간대 이름 하나이거나, '사용자별: `user_id` 가 그 사용자를 "
+                                 "가리키는 row 의 `profiles.time_zone`, 없으면 Asia/Seoul' 모양이어야 합니다. "
+                                 "`` 안의 이름과 마지막 시간대 이름만 바꿔 주세요.")
             if new != lines[r["i"]]:
                 lines[r["i"]] = new
     taken = {m["id"] for m in map(_RULE_LINE.match, lines) if m}
@@ -643,17 +651,17 @@ def _new_function(segs: list[str], spot: dict[str, Any], after: int) -> list[str
 def _new_table(segs: list[str], a: dict[str, Any], rows: list[dict[str, Any]], taken: set[str]) -> list[str]:
     name = _clean(segs[0] if segs else "")
     if not _ID.match(name):
-        raise ValueError("새 표의 이름은 영문 소문자, 숫자, _ 로 적어 주세요 (예: meal_notes).")
+        raise ValueError("새 Table 의 이름은 영문 소문자, 숫자, _ 로 적어 주세요 (예: meal_notes).")
     have = {_VIEW_TABLE.match(r["text"])["name"].split(".")[-1] for r in rows if r["kind"] == "table"}
     if name in have:
-        raise ValueError(f"{name} 표는 이미 있습니다. 다른 이름을 적어 주세요.")
+        raise ValueError(f"{name} Table 은 이미 있습니다. 다른 이름을 적어 주세요.")
     desc = _clean(segs[1] if len(segs) > 1 else "")
-    out = ["", f"## {name} 표"] + ([desc] if desc else []) + ["", _HEADS[0][1], "|---|---|---|---|"]
+    out = ["", f"## {name} Table"] + ([desc] if desc else []) + ["", _HEADS[0][1], "|---|---|---|---|"]
     for cells in a.get("columns") or []:
         cells = [str(c) for c in cells]
         if any(_clean(c) for c in cells):
             if not _ID.match(_clean(cells[0])):
-                raise ValueError(f"{name} 표의 column 이름은 영문 소문자, 숫자, _ 로 적어 주세요.")
+                raise ValueError(f"{name} Table 의 column 이름은 영문 소문자, 숫자, _ 로 적어 주세요.")
             out.append(_line("column", "", cells, ""))
     letters = {v: k for k, v in _LETTER.items()}
     for letter in "ATS":

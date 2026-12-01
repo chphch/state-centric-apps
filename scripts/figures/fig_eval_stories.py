@@ -1,8 +1,9 @@
 """Figure 7 as TikZ: three conditions per app, six apps in one full-width row.
 
 Reads data/story_success.json and writes paper/figures/fig_eval_stories.tex.
-Null rates or ticks are TBD; no height or tick is invented. When the data names
-Figure 2 as the reference source, ticks use its full-story counts and denominator.
+Null rates or ticks are TBD; no height or tick is invented. Request trajectory
+estimates take precedence over the retained Figure 2 reference metadata.
+An interval below each tick separates confirmed trajectories from unresolved judgments.
 Known measured rates are black. Legacy expected values remain red. Intervals
 stored in the data are not drawn (REQUIREMENTS.md, evaluation writing rules).
 Standard library only; run with python3 scripts/figures/fig_eval_stories.py.
@@ -27,7 +28,8 @@ def y(share):
 
 def render(data):
     apps = data["apps"]
-    reference = "figure2_reference_source" in data
+    trajectory = data.get("bound_source", {}).get("kind") == "request_trajectory"
+    reference = "figure2_reference_source" in data and not trajectory
 
     def tick(app, key):
         if reference:
@@ -61,7 +63,7 @@ def render(data):
     known = [tick(a, k) is not None for a in apps for k, _, _ in CONDITIONS]
     tx, h = AXIS_LEFT + 7.1, HEIGHT + 0.5
     if any(known):
-        label = "Fig. 2 support estimate" if reference else "Request-level bound"
+        label = "Estimated support range" if trajectory else ("Fig. 2 support estimate" if reference else "Request-level bound")
         lines += [f"  \\draw[black!80, line width=0.7pt] ({tx:.3f}, {h:.3f}) -- ({tx + 0.3:.3f}, {h:.3f});",
                   f"  \\node[anchor=west, inner sep=0pt] at ({tx + 0.38:.3f}, {h:.3f}) {{{label}}};"]
     if not all(known):
@@ -95,6 +97,15 @@ def render(data):
             if share is not None:
                 b = y(share)
                 lines.append(f"  \\draw[black!80, line width=0.7pt] ({left:.3f}, {b:.3f}) -- ({left + BAR_WIDTH:.3f}, {b:.3f});")
+                if trajectory:
+                    low = app["bound_confirmed"][key] / app["n"]
+                    if not 0 <= rate <= low <= share <= 1:
+                        raise ValueError(f"{app['key']}/{key}: success and support range are inconsistent")
+                    if low < share:
+                        lines += [f"  \\draw[black!80, densely dotted, line width=0.6pt] "
+                                  f"({mid:.3f}, {y(low):.3f}) -- ({mid:.3f}, {b:.3f});",
+                                  f"  \\draw[black!80, line width=0.6pt] "
+                                  f"({mid - 0.09:.3f}, {y(low):.3f}) -- ({mid + 0.09:.3f}, {y(low):.3f});"]
         n_label = str(app["n"] - app.get("left_out", 0))
         expected = not measured and any(v is not None for v in app["success"].values())
         below = "\\\\[1pt]\\tbd{expected}" if expected else ""

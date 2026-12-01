@@ -141,10 +141,10 @@ class Step2Report(unittest.TestCase):
 
     def test_every_passed_rule_is_listed_under_its_table_with_its_sentence_only(self):
         listing = self.text.split("## 통과한 규칙")[1]
-        self.assertEqual(listing.splitlines()[2], "### 표 nb.profiles")
+        self.assertEqual(listing.splitlines()[2], "### nb.profiles Table")
         self.assertEqual([line.split("`")[1] for line in listing.splitlines() if line.startswith("- `")],
                          ["profiles.A1", "profiles.A2", "profiles.T1", "across.S1", "nb_food_key"])
-        self.assertIn("### 여러 표에 걸쳐 지켜야 할 조건", listing)
+        self.assertIn("### 여러 Table에 걸쳐 지켜야 할 조건", listing)
         self.assertNotIn("예시", listing)
 
     def test_plain_words_for_what_step_2_judged(self):
@@ -323,7 +323,7 @@ class InPlaceEdits(unittest.TestCase):
 
     def test_table_names_show_without_the_app_prefix_and_get_it_back(self):
         self.assertNotIn("nb.", self.view)
-        self.assertIn("## profiles 표", self.view.split("\n"))
+        self.assertIn("## profiles Table", self.view.split("\n"))
         rule = next(r for r in self.rows if r["kind"] == "rule" and r["prefix"].startswith("- `meals."))
         new = SP.apply_view_edits(self.view, {"set": {str(rule["i"]): ["`meals` 의 row 는 `meal_foods` 가 하나 이상이다."]}})
         english = SP.english_form(new, self.draft)

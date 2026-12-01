@@ -14,7 +14,7 @@
 **Owner** `user_id`
 
 **Access**
-- `profiles.A1` 그 사용자의 row.
+- `profiles.A1` 사용자는 자기 프로필 row 만 볼 수 있다.
 - `profiles.A2` 사용자는 자기 row 를 더하고 그 row 의 time_zone 을 바꾼다. row 를 지우지는 못한다.
 
 **Triggers**
@@ -37,7 +37,7 @@
 **Owner** `user_id`
 
 **Access**
-- `family_food_choices.A1` 그 사용자의 row.
+- `family_food_choices.A1` 사용자는 자기가 적은 가족의 음식 선택만 볼 수 있다.
 - `family_food_choices.A2` 사용자는 row 를 더하고, 자기 row 의 kind·item·note 를 바꾸고, 지운다.
 
 **State constraints**
@@ -58,14 +58,14 @@
 **Owner** `user_id`
 
 **Access**
-- `accepted_foods.A1` 그 사용자의 row.
+- `accepted_foods.A1` 사용자는 자기가 적은, 아이가 받아들이는 음식만 볼 수 있다.
 - `accepted_foods.A2` 사용자는 row 를 더하고, 자기 row 의 name·form·note 를 바꾸고, 지운다.
 
 **State constraints**
 - `accepted_foods.S1` name 은 앞뒤 공백을 뺀 뒤 빈 글자가 아니다.
 
 ## nb.meals · stored
-보호자가 아이에게 차린 식사 하나: 날짜, 식사 종류, 장소·상황, 음식 목록이 완성됐는지, 반응이 어디까지 적혔는지, 마지막 저장의 결과와 시각.
+보호자가 아이에게 차린 식사 하나: 날짜, 식사 종류, 장소·상황, 음식 목록이 완성됐는지, 반응이 어디까지 적혔는지, 마지막으로 저장한 시각.
 
 | column | type | set by | what it holds |
 |---|---|---|---|
@@ -74,22 +74,20 @@
 | `meal_date` | time (ISO 8601 text in local time; day) | user, app | 식사한 날짜(보호자의 시간대). 더할 때 비어 있으면 앱이 오늘 날짜를 넣는다(`meals.T1`). 둘러보기는 이 날짜의 최신순으로 정렬한다 |
 | `meal_type` | text | user | 식사 종류: `breakfast`, `lunch`, `dinner`, `snack`. 초안에서는 비어 있을(NULL) 수 있다. 같은 날짜 안에서는 이 차례로 정렬하고 빈 것은 맨 뒤다 |
 | `setting` | text | user | 선택 사항인 장소·상황을 적은 글(예: 집, 어린이집, 외식, 할머니 댁, 동생과 함께). 없으면 NULL |
-| `list_status` | text | user, app | 음식 목록의 상태: `draft`(끝나지 않은 초안) 또는 `complete`(완성된 음식 목록). 새 식사는 사용자가 주지 않으면 `draft` 다. 사용자가 `complete` 로 저장했는데 완성 조건이 모자라면 앱이 `draft` 로 되돌린다(`meals.T3`) |
+| `list_status` | text | user, app | 음식 목록의 상태: `draft`(끝나지 않은 초안) 또는 `complete`(완성된 음식 목록). 새 식사는 사용자가 주지 않으면 `draft` 다. |
 | `outcome_status` | text | app | 음식마다의 반응이 어디까지 적혔는지: `none`(반응이 적힌 음식이 없음, 음식이 없을 때도), `partial`(일부 음식만), `done`(모든 음식). 새 식사는 `none` 이다. 둘러보기에서 끝내지 못한 기록을 찾을 때 쓴다 |
-| `save_result` | text | app | 이 식사를 마지막으로 저장한 결과: `saved`(사용자가 정한 list_status 그대로 저장됨) 또는 `kept_as_draft`(`complete` 로 저장하려 했으나 모자라 초안으로 남김). 아직 저장 때 트리거가 돌지 않았으면 NULL |
-| `save_issue` | text | app | save_result 가 `kept_as_draft` 일 때 모자란 것을 이 차례로 쉼표로 이은 글: `meal_type`(식사 종류가 없음), `foods`(음식이 없음). 예: `meal_type,foods`. save_result 가 `saved` 이면 NULL |
 | `saved_at` | time (ISO 8601 text in UTC; moment) | app | 이 식사나 그 음식·재료·이유가 마지막으로 저장된 시각 |
 
 **Owner** `user_id`
 
 **Access**
-- `meals.A1` 그 사용자의 식사.
+- `meals.A1` 사용자는 자기가 적은 식사만 볼 수 있다.
 - `meals.A2` 사용자는 식사를 더하고, 자기 식사의 meal_date·meal_type·setting·list_status 를 바꾸고, 지운다.
 
 **Triggers**
 - `meals.T1` 사용자가 식사를 더할 때, meal_date 가 비어 있으면 앱은 그 사용자의 시간대로 오늘 날짜를 넣고, list_status 가 비어 있으면 `draft` 를, outcome_status 에 `none` 을 넣는다.
 - `meals.T2` 식사가 지워질 때, 앱은 그 식사의 `nb.meal_foods` 의 음식을 모두 지운다(그 음식의 재료와 이유는 `meal_foods.T1` 이 지운다).
-- `meals.T3` COMMIT 할 때, `nb.meals` 또는 `nb.meal_foods` 또는 `nb.food_ingredients` 또는 `nb.difficulty_reasons` 의 row 가 바뀐 식사마다 한 번, 앱은 그 식사가 남아 있으면 저장 결과를 맞춘다: list_status 가 `complete` 인데 meal_type 이 비었거나 `nb.meal_foods` 에 그 식사의 음식이 없으면 list_status 를 `draft` 로 되돌리고 save_result 를 `kept_as_draft` 로, save_issue 에 모자란 것을 적는다. 그렇지 않으면 save_result 를 `saved` 로 하고 save_issue 를 비운다. 그리고 `nb.meal_foods` 의 outcome 이 있는 음식의 수로 outcome_status 를 `none`·`partial`·`done` 으로 맞추고, saved_at 에 지금 시각을 적는다.
+- `meals.T3` COMMIT 할 때, `nb.meals` 또는 `nb.meal_foods` 또는 `nb.food_ingredients` 또는 `nb.difficulty_reasons` 의 row 가 바뀐 식사마다 한 번, 앱은 그 식사가 남아 있으면 `nb.meal_foods` 의 outcome 이 있는 음식의 수로 outcome_status 를 `none`·`partial`·`done` 으로 맞추고, saved_at 에 지금 시각을 적는다.
 
 **State constraints**
 - `meals.S1` meal_date 가 있다.
@@ -111,7 +109,7 @@
 | `outcome_note` | text | user | 일어난 일에 덧붙이는 말(예: 두 입 먹고 뱉음). 없으면 NULL |
 
 **Access**
-- `meal_foods.A1` `nb.meals` 에서 그 사용자의 식사에 있는 음식.
+- `meal_foods.A1` 사용자는 자기 식사(`nb.meals`)에 차린 음식만 볼 수 있다.
 - `meal_foods.A2` 사용자는 자기 식사에 음식을 더하고, 그 음식의 name·form·detail·outcome·outcome_note 를 바꾸고, 지운다. meal_id 는 더할 때 그 사용자의 식사로만 정하고, 더한 뒤에는 바꾸지 않는다.
 
 **Triggers**
@@ -133,7 +131,7 @@
 | `note` | text | user | 덧붙이는 말(예: 양파만 골라냄). 없으면 NULL |
 
 **Access**
-- `food_ingredients.A1` `nb.meal_foods` 와 `nb.meals` 에서 그 사용자의 식사에 있는 음식의 재료.
+- `food_ingredients.A1` 사용자는 자기 식사에 차린 음식(`nb.meal_foods`)의 재료만 볼 수 있다.
 - `food_ingredients.A2` 사용자는 자기 음식에 재료를 더하고, 그 재료의 name·outcome·note 를 바꾸고, 지운다. food_id 는 더할 때 그 사용자의 음식으로만 정하고, 더한 뒤에는 바꾸지 않는다.
 
 **Triggers**
@@ -155,7 +153,7 @@
 | `note` | text | user | 덧붙이는 말(예: 덩어리가 있으면 뱉는 것 같음). 없으면 NULL. reason 이 `other` 이면 꼭 있다 |
 
 **Access**
-- `difficulty_reasons.A1` `nb.meal_foods` 와 `nb.meals` 에서 그 사용자의 식사에 있는 음식의 이유.
+- `difficulty_reasons.A1` 사용자는 자기 식사에 차린 음식(`nb.meal_foods`)에 적힌 이유만 볼 수 있다.
 - `difficulty_reasons.A2` 사용자는 자기 음식에 이유를 더하고, 그 이유의 ingredient_id·reason·note 를 바꾸고, 지운다. food_id 는 더할 때 그 사용자의 음식으로만 정하고, 더한 뒤에는 바꾸지 않는다.
 
 **State constraints**
@@ -175,7 +173,6 @@
 ## Out of scope
 - 다른 보호자와 기록을 함께 보거나 나누기: 공유를 말하는 story 가 없어, 보호자마다 자기 기록만 보고 쓴다.
 - 한 계정에서 여러 아이를 따로 기록하기: story 가 한 아이를 말하므로 계정 하나가 아이 하나다.
-- 연결이 끊겨 서버에 닿지 못한 쓰기를 기기에 두었다가 다시 보내기: 서버에 닿지 않은 statement 는 state 에 남지 않으므로 state spec 이 다룰 수 없고, 이 앱은 UI 표를 두지 않는다. 저장이 완성 조건 때문에 실패하지 않게 하는 것은 `meals.T3` 가 맡는다.
 - 가능한 이유를 확정된 원인으로 판정하기: 보호자의 관찰은 가능성으로만 남기고 쓴다(s6).
 - 알레르기 진단, 영양 분석, 의학적 조언: story 가 요청하지 않았고, 앱은 `avoid` 로 적힌 것을 제안에서 뺄 뿐 의학적 판단을 하지 않는다.
 - 음식 사진 저장: story 가 요청하지 않았다.

@@ -113,6 +113,9 @@ MIRROR = Path(os.environ.get("DEVSTUDY_MIRROR") or Path.home() / ".local/share/r
 SERVER_PORTS, DB_PORTS = range(19600, 19700), range(55600, 55700)
 USER = "alice"  # the app user the participant is when they try requests
 STEP2 = ["--casablanca", "--workers", "4", "--rounds", "3"]  # as RUNNING.md runs step 2
+# Step 4 runs each criterion on its own copy of the app's database, so the 26 criteria run 13 at once and end in two
+# rounds (@user 2026-12-01: the test should come back fast); story_tester's default is 4.
+STEP4 = ["--workers", "13"]
 TOOL_FILES = ("session.py", "remote.py", "spec.py", "reports.py", "on_casablanca.py")
 KST = dt.timezone(dt.timedelta(hours=9))
 
@@ -168,7 +171,7 @@ def fixed_inputs(cas: R.Casablanca) -> dict[str, str]:
     rows = read_jsonl(out["criteria.jsonl"])
     stories = {s for s, _ in stories_of((NURTUREBITES / "stories.md").read_text(encoding="utf-8"))}
     bad = [r.get("id") for r in rows if (r.get("review") or {}).get("verdict") not in ("keep", "change")
-           or r.get("story") not in stories]
+           or r.get("story") not in stories or r.get("story") in LEFT_OUT]
     if not rows or bad:
         raise SystemExit(f"{INPUTS / 'criteria.jsonl'}: every criterion needs a story of the app and a review "
                          f"verdict keep or change (story_tester tests only those): {bad or 'no rows'}")
@@ -193,12 +196,17 @@ def fixed_inputs(cas: R.Casablanca) -> dict[str, str]:
     return out
 
 
+# Stories of the app the study leaves out (@user 2026-12-01): s7 (a clear save result and recovery path). The
+# participant does not see it, step 4 has no criterion for it, and the draft has nothing for it (inputs/provenance.json).
+LEFT_OUT = ("s7",)
+
+
 def shown_stories() -> str:
     """The stories as a participant reads them: the Korean version (INPUTS/stories_ko.md) as `- <id>: <story>` lines,
     without its title (the app's name is not shown); the app builder's calls get the English ones (stories.md). Its
-    ids must be the app's."""
+    ids must be the app's but those LEFT_OUT."""
     ko = stories_of((INPUTS / "stories_ko.md").read_text(encoding="utf-8"))
-    ids = [i for i, _ in stories_of((NURTUREBITES / "stories.md").read_text(encoding="utf-8"))]
+    ids = [i for i, _ in stories_of((NURTUREBITES / "stories.md").read_text(encoding="utf-8")) if i not in LEFT_OUT]
     if [i for i, _ in ko] != ids:
         raise SystemExit(f"{INPUTS / 'stories_ko.md'}: its story ids are not {ids}")
     return "".join(f"- {i}: {t}\n" for i, t in ko)
@@ -705,8 +713,9 @@ def test(p: Participant, cas: R.Casablanca, only: str | None) -> int:
         scope = ["--only", ",".join(sorted(picked))] if picked else []
         steps = []
         if faulted:
-            steps.append(("step4-tests-again", ["tests", "--deployed", "--force", "--only", ",".join(faulted)]))
-        steps += [("step4-tests", ["tests", "--deployed", *scope]), ("step4-run", ["run", "--deployed", *scope])]
+            steps.append(("step4-tests-again", ["tests", "--deployed", "--force", "--only", ",".join(faulted), *STEP4]))
+        steps += [("step4-tests", ["tests", "--deployed", *scope, *STEP4]),
+                  ("step4-run", ["run", "--deployed", *scope, *STEP4])]
         rc = 0
         for phase, args in steps:
             rc, _ = run_job(p, cas, rec, phase, app_builder("story_tester.py", p.app_json, *args))
@@ -718,7 +727,7 @@ def test(p: Participant, cas: R.Casablanca, only: str | None) -> int:
             if failed:
                 rc, _ = run_job(p, cas, rec, "step4-triage",
                                 app_builder("story_tester.py", p.app_json, "triage", "--deployed", "--only",
-                                            ",".join(failed)))
+                                            ",".join(failed), *STEP4))
         files = [p.latest("step4", s) for s in (".criteria.jsonl", ".tests.jsonl", ".story_results.jsonl",
                                                 ".story_triage.jsonl")]
         got = cas.read(files=files + [f"{p.folder}/stories.md", f"{p.folder}/stories_shown.md"])["files"]

@@ -1,0 +1,66 @@
+"""Bounds must use the bars' population and must never disguise unresolved cases as successes."""
+import copy
+import importlib.util
+from pathlib import Path
+import sys
+import unittest
+
+ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT / "experiments/story_success/scripts"))
+import figure_bound
+
+spec = importlib.util.spec_from_file_location("plot", ROOT / "scripts/figures/fig_eval_stories.py")
+plot = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(plot)
+
+
+class Bounds(unittest.TestCase):
+    def fixture(self):
+        keys = ("api", "same", "random")
+        figure = {"analysis": "filtered", "date": "day", "source_sha256": {
+            "analysis.json": "plan", "example/requests/request_set.jsonl": "requests"},
+            "figure2_reference_source": {}, "apps": [{"key": "example", "name": "Example", "n": 3,
+                "completed": dict.fromkeys(keys, 1), "success": dict.fromkeys(keys, 1/3), "measured": True,
+                "figure2_reference": {"stories": 100, "count": dict.fromkeys(keys, 1)}}]}
+        own = {"feasible": {"a": "run", "excluded": "phase 2"}, "infeasible": {"b": "no_place"},
+               "undecided": {"c": "disputed"}, "pending": []}
+        judgments = {"date": "day", "apps": {"example": {c: copy.deepcopy(own) for c in figure_bound.KEY}}}
+        population = {"analysis": "filtered", "plan_sha256": "plan", "apps": {"example": {
+            "requests_sha256": "requests", "selected": {s: s for s in ("a", "b", "c", "excluded")},
+            "kept": ["a", "b", "c"]}}}
+        return figure, judgments, population
+
+    def test_projection_preserves_bars_and_separates_unknown_from_confirmed(self):
+        figure, judgments, population = self.fixture()
+        result = figure_bound.build(figure, judgments, population)
+        own = result["apps"][0]
+        self.assertEqual(own["success"], figure["apps"][0]["success"])
+        self.assertEqual(own["bound"]["api"], 2)
+        self.assertEqual(own["bound_confirmed"]["api"], 1)
+        self.assertEqual(own["bound_undecided"]["api"], 1)
+        result["bound_source"] = {"kind": "request_trajectory"}
+        text = plot.render(result)
+        self.assertIn("Estimated support range", text)
+        self.assertIn("densely dotted", text)
+        self.assertNotIn("Fig. 2 support estimate", text)
+
+    def test_refuses_pending_overlapping_populations_and_stale_bars(self):
+        for kind in ("pending", "overlap", "bars", "requests"):
+            with self.subTest(kind=kind):
+                figure, judgments, population = self.fixture()
+                own = judgments["apps"]["example"]["c1"]
+                if kind == "pending":
+                    own["pending"] = ["c"]
+                    own["undecided"] = {}
+                elif kind == "overlap":
+                    own["infeasible"]["a"] = "wrong"
+                elif kind == "bars":
+                    figure["apps"][0]["completed"]["api"] = 0
+                else:
+                    population["apps"]["example"]["requests_sha256"] = "different"
+                with self.assertRaises(ValueError):
+                    figure_bound.build(figure, judgments, population)
+
+
+if __name__ == "__main__":
+    unittest.main()

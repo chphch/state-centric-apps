@@ -1084,6 +1084,23 @@ Inputs: wger aggregate dd0407ef5e; listenbrainz aggregate f86a4085c8; supported_
 - **채점·앱·실행 환경의 결함 (13).** 직접 확인한 것: ListenBrainz 조건 1 의 확인 SELECT 가 조건 1 DB 에 없는 `public.playing_now` 를 읽어 그 표에 기대는 요청 둘(U1-007·U1-335)은 무엇을 해도 실패한다, 조건 3 의 U1-308 은 state 검사를 모두 통과했는데 바깥 서비스 대역이 호출을 받지 않아 실패했고 U1-181 도 대역이 호출을 0 번 받아 실패했다(subagent 는 U1-182 도 같다고 읽었고, 이 옮긴 앱이 바깥 playlist 를 app state 로 두어 대역을 부르지 않는다고 본다), wger U1-027 은 공식대로 1773.25 를 답했고 기대값 1773 과 소수점에서 갈렸다, wger 조건 3 U1-069 는 검사 둘을 통과했는데 운동 type 을 바꾼 것이 요청 밖의 변경으로 잡혔다, 위 공유 메모리 오류(U1-121). subagent 만 읽은 것: wger 조건 3 U1-196 의 비슷한 요청 밖 변경, ListenBrainz 조건 3 의 기기 없는 runtime 쓰기 시간 초과(U1-008·U1-009)와 내보내기 worker 가 빈 곡 목록을 보냄(U1-186).
 - **agent 의 잘못 (20).** statement 나 호출을 잘못 씀 13(그 가운데 하루의 경계를 US Pacific 대신 UTC 로 잡음 5), 요청을 달리 읽음 3, 답하기 전에 멈춤 3, 앱이 맞게 거절한 쓰기를 우회하지 못함 1.
 
+## 요청별 trajectory 지원 추정치 (20261201 최종 실행)
+
+기대 결과와 앞선 실패를 보고 한 번 더 시도한 실행을 현재 채점으로 판정하고, 답이 도구 출력에서 계산됐는지와 trajectory 가 없다는 이유를 별도 호출로 검사했다. 새 전체 실행 대상 164건은 모두 실행을 마쳤다. Joplin c2 U1-047 은 변경 이력 조회 출력이 약 414만 자가 되어 입력 한도를 넘었으나, 오류 기록을 보존한 뒤 같은 설정으로 재실행해 정상 종료했다. 정상 종료와 요청 성공은 다르며, 성공 여부는 채점 결과를 따른다. casablanca 작업은 `ss-fz-full`, `ss-fz-resume`, `ss-fz-joplin-retry` 이다.
+
+원본은 casablanca `story_success/runs/feasibility/feasible_sets.json` 이고, 최종 사본은 `inputs/feasible_sets.json` 이다. 그림의 모집단은 `inputs/feasibility_population.json` 에 기록했다. Figure 7 의 등록된 제외 뒤 658개 요청 × 세 조건에서 실행·채점 대기는 0건, 미결정은 29건이다. 아래 수의 아래끝은 실제 성공 trajectory 가 확인된 수이고, 위끝은 여기에 미결정을 더한 수다. 단일 수는 미결정이 없는 경우다. 이는 통계적 신뢰구간이나 증명된 상한이 아니다. `no_place` 원인 동의와 trajectory 없음의 두 호출 동의도 오판할 수 있다.
+
+| 앱 | 평가 요청 | Original | Ported | Built |
+|---|---:|---:|---:|---:|
+| Immich | 125 | 62–63 | 63–64 | 95–96 |
+| ListenBrainz | 134 | 60–62 | 61–62 | 99–102 |
+| wger | 134 | 52–53 | 54–57 | 111 |
+| Tasks.org | 128 | 11 | 84–86 | 108–109 |
+| Zotero | 35 | 25–27 | 25–26 | 29–31 |
+| Joplin | 102 | 24–26 | 25–26 | 61–66 |
+
+`scripts/figure_bound.py` 가 판정·모집단 사본에서 이 수를 계산하고 Figure 7 의 눈금만 갱신했다. 기존 성공률·구간·분모·성공 수와 Figure 2 참고 메타데이터는 보존했다. 성공한 실험 실행은 가능 trajectory 에 포함되므로 모든 막대는 범위의 아래끝 이하다. Figure 2 는 합의한 대로 전체 user story 에 대한 기존 추정치를 유지하며, Figure 7 은 같은 feasibility 원칙을 구체적인 평가 요청과 실제 앱에 적용한다. 두 그림의 모집단이 달라 백분율이 같아야 하는 것은 아니다. 종전 임시 Figure 2 참고 눈금에 대한 아래의 분석은 당시 결과의 이력으로 남긴다.
+
 ## Figure 2 의 상한 밖에서 성공한 실행 (결과를 본 뒤의 분석)
 
 > 2026-11-30, Figure 7 의 상한을 `inputs/figure2_bound.json`(Figure 2 의 절반 지점 값, 사용자 결정 14:36)으로 바꾸던 세션이 찾았다: 앞 150 개 안에서 최종 채점(`20261129r4`)이 성공으로 센 실행 가운데 93 번은 그 조건의 집합(`sets.api`·`sets.same`·`sets.random`) 밖의 story 다. 항목마다의 사례(story, 요청, 확인 SELECT, 정답 변경, 실행의 호출, 그 조건의 schema)는 claude-opus-5-5 subagent 셋(앱마다 하나)이 읽어 원인을 가렸고, 채점이 틀렸다는 판정과 Figure 2 가 덜 셌다는 판정은 직접 다시 확인해 셋을 옮겼다. 항목마다의 원인과 근거는 casablanca `story_success/fig2_bound_vs_exp1_causes.json`.

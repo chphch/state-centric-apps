@@ -71,7 +71,7 @@ def changes_lines(changes: list[SP.Change]) -> list[str]:
         return ["변경된 내용이 없습니다.", ""]
     groups: dict[str, list[SP.Change]] = {}
     for c in changes:
-        groups.setdefault(f"표 {c.table}" if c.table else "표 밖", []).append(c)
+        groups.setdefault(f"{c.table} Table" if c.table else "Table 밖", []).append(c)
     out: list[str] = []
     for name, mine in groups.items():
         out += [f"### {name}", ""]
@@ -144,7 +144,7 @@ def apply_report(*, title: str, n: int, before: str, after: str, draft: str, edi
 RULE_KIND_WORDS = {"read": "접근 권한 규칙 · 읽기", "write": "접근 권한 규칙 · 쓰기", "trigger": SP.KIND_WORDS["trigger"],
                    "constraint": SP.KIND_WORDS["constraint"], "function": SP.KIND_WORDS["function"],
                    "declaration": SP.KIND_WORDS["declaration"]}
-RULE_STATUS = {"passed": PASS, "failed": FAIL, "not run": "미실행 (표를 만들지 못했습니다)",
+RULE_STATUS = {"passed": PASS, "failed": FAIL, "not run": "미실행 (Table 을 만들지 못했습니다)",
                "untranslated": "SQL 변환 실패"}
 EXAMPLE_KINDS = {"accept": "허용해야 하는 쓰기", "refuse": "거절해야 하는 쓰기", "read": "읽기", "function": "함수 호출",
                  "unviolable": "어떤 쓰기로도 어길 수 없다는 주장", "broken": "제약을 위반한 state"}
@@ -195,7 +195,7 @@ def targets(spec_text: str, statuses: dict[str, str]) -> list[tuple[str, str, st
     declaration, in the state spec's order; ids step 2 knows that the state spec does not name come last."""
     out: list[tuple[str, str, str]] = []
     for item in SP.parse(spec_text):
-        where = f"표 {item.table}" if item.table else "여러 표에 걸쳐 지켜야 할 조건"
+        where = f"{item.table} Table" if item.table else "여러 Table에 걸쳐 지켜야 할 조건"
         if item.kind in ("access", "trigger", "constraint"):
             out.append((item.label, where, re.sub(r"^- `[^`]+`\s*", "", item.text)))
         elif item.kind == "declaration":

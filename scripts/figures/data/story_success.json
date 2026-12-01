@@ -8,7 +8,7 @@
   "order_seed": 2026,
   "seed": 100,
   "driver_tag": "e2wger",
-  "what": "The stories the paper evaluates, per app: the first k of the measured plan's requests (the request set's rows not excluded, one request a story) in the driver's order, the sha256 of \"<order_seed>|<app>|<cid>|<seed>\" (harness/driver.py order()). The driver keeps the same cids, in order, in runs/<driver_tag>/story_limit.<app>.json; story_aggregate.py checks against it when it is there. `aggregate --all-stories` gives the pre-registered analysis over every story of the plan. The decision and its reason: ../../REQUIREMENTS.md \u00a7\ud3c9\uac00, the first experiment's line (@user 2026-11-29)."
+  "what": "The stories the paper evaluates, per app: the first k of the measured plan's requests (the request set's rows not excluded, one request a story) in the driver's order, the sha256 of \"<order_seed>|<app>|<cid>|<seed>\" (harness/driver.py order()). The driver keeps the same cids, in order, in runs/<driver_tag>/story_limit.<app>.json; story_aggregate.py checks against it when it is there. `aggregate --all-stories` gives the pre-registered analysis over every story of the plan. The decision and its reason: ../../REQUIREMENTS.md §평가, the first experiment's line (@user 2026-11-29)."
  },
  "source_sha256": {
   "analysis.json": "25937542148accf0a1d626a08857508ce5845b39977930067d611c18f2dd77fc",
@@ -58,9 +58,9 @@
     "random": 125
    },
    "bound": {
-    "api": null,
-    "same": null,
-    "random": null
+    "api": 63,
+    "same": 64,
+    "random": 96
    },
    "measured": true,
    "figure2_reference": {
@@ -84,6 +84,16 @@
      0.6212121212121212,
      0.8088235294117647
     ]
+   },
+   "bound_confirmed": {
+    "api": 62,
+    "same": 63,
+    "random": 95
+   },
+   "bound_undecided": {
+    "api": 1,
+    "same": 1,
+    "random": 1
    }
   },
   {
@@ -109,9 +119,9 @@
     "random": 134
    },
    "bound": {
-    "api": null,
-    "same": null,
-    "random": null
+    "api": 62,
+    "same": 62,
+    "random": 102
    },
    "measured": true,
    "figure2_reference": {
@@ -135,6 +145,16 @@
      0.584,
      0.7941176470588235
     ]
+   },
+   "bound_confirmed": {
+    "api": 60,
+    "same": 61,
+    "random": 99
+   },
+   "bound_undecided": {
+    "api": 2,
+    "same": 1,
+    "random": 3
    }
   },
   {
@@ -160,9 +180,9 @@
     "random": 134
    },
    "bound": {
-    "api": null,
-    "same": null,
-    "random": null
+    "api": 53,
+    "same": 57,
+    "random": 111
    },
    "measured": true,
    "figure2_reference": {
@@ -186,6 +206,16 @@
      0.7024793388429752,
      0.8666666666666667
     ]
+   },
+   "bound_confirmed": {
+    "api": 52,
+    "same": 54,
+    "random": 111
+   },
+   "bound_undecided": {
+    "api": 1,
+    "same": 3,
+    "random": 0
    }
   },
   {
@@ -211,9 +241,9 @@
     "random": 128
    },
    "bound": {
-    "api": null,
-    "same": null,
-    "random": null
+    "api": 11,
+    "same": 86,
+    "random": 109
    },
    "measured": true,
    "figure2_reference": {
@@ -237,6 +267,16 @@
      0.6752136752136753,
      0.8333333333333334
     ]
+   },
+   "bound_confirmed": {
+    "api": 11,
+    "same": 84,
+    "random": 108
+   },
+   "bound_undecided": {
+    "api": 0,
+    "same": 2,
+    "random": 1
    }
   },
   {
@@ -262,9 +302,9 @@
     "random": 35
    },
    "bound": {
-    "api": null,
-    "same": null,
-    "random": null
+    "api": 27,
+    "same": 26,
+    "random": 31
    },
    "measured": true,
    "figure2_reference": {
@@ -288,6 +328,16 @@
      0.6551724137931034,
      0.926829268292683
     ]
+   },
+   "bound_confirmed": {
+    "api": 25,
+    "same": 25,
+    "random": 29
+   },
+   "bound_undecided": {
+    "api": 2,
+    "same": 1,
+    "random": 2
    }
   },
   {
@@ -313,9 +363,9 @@
     "random": 102
    },
    "bound": {
-    "api": null,
-    "same": null,
-    "random": null
+    "api": 26,
+    "same": 26,
+    "random": 66
    },
    "measured": true,
    "figure2_reference": {
@@ -339,6 +389,16 @@
      0.42574257425742573,
      0.6633663366336634
     ]
+   },
+   "bound_confirmed": {
+    "api": 24,
+    "same": 25,
+    "random": 61
+   },
+   "bound_undecided": {
+    "api": 2,
+    "same": 1,
+    "random": 5
    }
   }
  ],
@@ -357,5 +417,13 @@
   "tasksorg-all-20261201/aggregate.json": "ae2691defabe0c3f79e3cd257e6c9ebde3779234fbef65ced4642b3a638a6573",
   "zotero-all-20261201/aggregate.json": "fe2dbe8d22949ddcc2c04338b5af55d136702ac898772c9753e79f701d4394ea",
   "joplin-all-20261201/aggregate.json": "02d87813e0221cb0a6422dadc73828da7c0c0f8328ed3f473af1dee378ec4898"
+ },
+ "bound_source": {
+  "kind": "request_trajectory",
+  "judgments": "experiments/story_success/inputs/feasible_sets.json",
+  "judgments_sha256": "30aed0992ec597c8f78c9e255d2bab8db51060200579101d69416fa5a78d3c05",
+  "population": "experiments/story_success/inputs/feasibility_population.json",
+  "population_sha256": "82ce5c9d23231b8d9f6bde1e76723b27d1f28f60e28760099513554c6dd54753",
+  "rule": "Same registered requests and exclusions as the bars. Lower endpoint: successful trajectories; upper endpoint: those plus unresolved judgments. Excluded: agreed no_place causes or an agreed no-trajectory judgment. These are empirical support estimates, not proven upper bounds. Figure 2 keeps its full-story estimates under the same feasibility criterion."
  }
 }

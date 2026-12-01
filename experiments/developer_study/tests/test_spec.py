@@ -94,3 +94,38 @@ def test_new_table_or_function_that_cannot_be_written():
             assert words in str(e)
         else:
             raise AssertionError(add)
+
+
+ZONED = ("# nb state schema — v1\n\n**Time zone** per user: `nb.profiles.time_zone` in the row whose `user_id` is the user, "
+         "else Asia/Seoul\n\n## nb.profiles · stored\n보호자.\n\n| column | type | set by | what it holds |\n|---|---|---|---|\n"
+         "| `user_id` | text, key | app | 보호자 |\n| `time_zone` | text | user | 시간대 |\n")
+
+
+def test_typed_spaces_keep_the_time_zone_line():
+    """t1 (2026-12-01): spaces typed into the time zone line came back as no-break spaces and step 2 stopped."""
+    view = SP.korean_view(ZONED)
+    r = next(r for r in SP.view_lines(view)[0] if r["kind"] == "zone")
+    seg = r["segs"][0].replace("그 사용자를 가리키는", "그 사용자를\xa0 \xa0 \xa0가리키는")
+    assert SP.english_form(SP.apply_view_edits(view, {"set": {str(r["i"]): [seg]}}), ZONED) == ZONED
+    seg = r["segs"][0].replace("Asia/Seoul", "Asia/Tokyo")
+    assert "else Asia/Tokyo" in SP.english_form(SP.apply_view_edits(view, {"set": {str(r["i"]): [seg]}}), ZONED)
+    assert "**Time zone** UTC" in SP.english_form(SP.apply_view_edits(view, {"set": {str(r["i"]): ["UTC"]}}), ZONED)
+
+
+def test_a_time_zone_line_out_of_its_form_is_refused():
+    view = SP.korean_view(ZONED)
+    r = next(r for r in SP.view_lines(view)[0] if r["kind"] == "zone")
+    try:
+        SP.apply_view_edits(view, {"set": {str(r["i"]): ["보호자마다 다른 시간대"]}})
+    except ValueError as e:
+        assert "시간대 줄은" in str(e)
+    else:
+        raise AssertionError("not refused")
+
+
+def test_a_heading_from_an_older_page_still_saves():
+    """A page drawn before 2026-12-01 showed "## meals 표"; saving its view gives the same spec."""
+    view = SP.korean_view(TABLES)
+    assert "## meals Table" in view.split("\n")
+    old = view.replace("## meals Table", "## meals 표")
+    assert SP.english_form(old, TABLES) == TABLES
