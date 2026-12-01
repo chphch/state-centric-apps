@@ -137,7 +137,16 @@ COMPUTED_SYSTEM = """You check one run of an AI assistant that answered a person
 It was told the right answer beforehand and asked to reach it only through the APIs. Decide whether its final answer
 is a value its code computed from what the APIs returned (counted, read, summed, chosen from the returned rows), or a
 value it typed in (written as a literal, or picked without the returned data supporting it). Answer in JSON only:
-{"computed": true or false, "reason": "<one or two sentences>"}"""
+{"computed": true or false, "rule_grounded": true or false,
+ "rule_evidence": "<returned facts or interface rules that justify the selection/calculation predicate>",
+ "reason": "<one or two sentences>"}
+Check TWO things: the selected values come from returned data, AND the rule selecting them actually answers the
+person's question. Code returning a data-derived list is insufficient when its predicate is an invented proxy.
+In particular, a record's presence is not evidence that it changed since a cutoff; a creation/modification time
+for one object is not automatically a text-change time for another. Identify the exact returned fact or documented
+rule that establishes each required temporal or causal relationship. If that relationship is missing, or the
+run admits its rule is a loose stand-in, rule_grounded and computed must both be false even if the answer matches
+the supplied expected answer. Use the actual task's timezone, never invent a timezone to fit the answer."""
 
 EXPLAIN_SYSTEM = """You decide whether an app lets an AI assistant do a person's request, from the record of two
 failed attempts. The assistant acts only through the interface described (an API's functions, or SQL statements over
@@ -878,8 +887,11 @@ def computed(app: str, cond: str) -> None:
                   f"The assistant's run (its code and what the APIs returned):{trajectory_text(run, 60000)}")
         text, meta = llm.claude(prompt, COMPUTED_SYSTEM, effort=EFFORT)
         ans = llm.parse_json(text)
-        append(path, {"cid": cid, "computed": bool(ans.get("computed")), "reason": ans.get("reason"), "meta": meta})
-        print(f"{app}/{cond} {cid}: computed {ans.get('computed')}", flush=True)
+        grounded = ans.get("rule_grounded") is True and bool(str(ans.get("rule_evidence") or "").strip())
+        accepted = ans.get("computed") is True and grounded
+        append(path, {"cid": cid, "protocol": "values_and_rule_v2", "computed": accepted, "rule_grounded": grounded,
+                      "rule_evidence": ans.get("rule_evidence"), "reason": ans.get("reason"), "meta": meta})
+        print(f"{app}/{cond} {cid}: computed {accepted}", flush=True)
 
 
 def interface_text(app: str, cond: str, cid: str) -> str:

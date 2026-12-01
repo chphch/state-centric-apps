@@ -302,7 +302,7 @@
     "random": 35
    },
    "bound": {
-    "api": 26,
+    "api": 25,
     "same": 25,
     "random": 29
    },
@@ -330,7 +330,7 @@
     ]
    },
    "bound_confirmed": {
-    "api": 26,
+    "api": 25,
     "same": 25,
     "random": 29
    },
@@ -426,6 +426,8 @@
   "population_sha256": "82ce5c9d23231b8d9f6bde1e76723b27d1f28f60e28760099513554c6dd54753",
   "rule": "Same registered requests, exclusions and expected outcomes as the bars. Successful trajectories plus independently audited witnesses; unresolved cases were audited against the original task context, interface, initial state and runtime, with focused replays. Every retained request is decided. Empirical support estimates, not proven upper bounds. Figure 2 keeps its full-story estimates under the same feasibility criterion.",
   "resolutions": "experiments/story_success/inputs/feasibility_resolutions.json",
-  "resolutions_sha256": "d0a2bf8daf755347a2684b86ed9503ac4b3f8b57d461b05cdf6b06215621161f"
+  "resolutions_sha256": "d0a2bf8daf755347a2684b86ed9503ac4b3f8b57d461b05cdf6b06215621161f",
+  "corrections": "experiments/story_success/inputs/feasibility_corrections.json",
+  "corrections_sha256": "dbf134c0629550e7bd30c4c0e8e4553ca601d8c505278e88bfd121e5ccf031b3"
  }
 }

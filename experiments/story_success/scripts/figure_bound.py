@@ -101,12 +101,31 @@ def build(previous: dict, judgments: dict, population: dict) -> dict:
     return result
 
 
+def correct_witnesses(judgments: dict, population: dict, corrections: dict) -> dict:
+    """Withdraw an invalid oracle witness after two independent no-trajectory audits; protect measured runs."""
+    result = copy.deepcopy(judgments)
+    seen = set()
+    for row in corrections["cases"]:
+        app, cond, sid = (row[k] for k in ("app", "cond", "sid"))
+        identity = app, cond, sid
+        own = result["apps"][app][cond]
+        previous = own["feasible"].get(sid)
+        if (identity in seen or previous not in ("phase 1", "phase 2")
+                or row.get("previous_reason") != previous or row["verdict"] != "infeasible"):
+            raise ValueError(f"{identity}: correction must identify an invalid oracle witness, never a measured run")
+        seen.add(identity)
+        del own["feasible"][sid]
+        own["undecided"][sid] = "previous witness withdrawn for independent audit"
+    return resolve(result, population, corrections)
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--figure", type=Path, required=True)
     p.add_argument("--judgments", type=Path, required=True)
     p.add_argument("--population", type=Path, required=True)
     p.add_argument("--resolutions", type=Path, help="independent audit resolving the retained unknowns")
+    p.add_argument("--corrections", type=Path, help="independent audit withdrawing invalid oracle witnesses")
     a = p.parse_args()
     judgments_raw, population_raw = a.judgments.read_bytes(), a.population.read_bytes()
     judgments, population = json.loads(judgments_raw), json.loads(population_raw)
@@ -117,10 +136,23 @@ def main() -> None:
             if resolutions[f"{name}_sha256"] != hashlib.sha256(raw).hexdigest():
                 raise ValueError(f"resolution audit refers to different {name}")
         judgments = resolve(judgments, population, resolutions)
+    corrections_raw = a.corrections.read_bytes() if a.corrections else None
+    if corrections_raw is not None:
+        if resolutions_raw is None:
+            raise ValueError("witness corrections require the original resolution audit")
+        corrections = json.loads(corrections_raw)
+        for name, raw in (("judgments", judgments_raw), ("population", population_raw), ("resolutions", resolutions_raw)):
+            if corrections[f"{name}_sha256"] != hashlib.sha256(raw).hexdigest():
+                raise ValueError(f"correction audit refers to different {name}")
+        judgments = correct_witnesses(judgments, population, corrections)
     with a.figure.with_suffix(".json.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         original = a.figure.read_text()
-        result = build(json.loads(original), judgments, population)
+        previous = json.loads(original)
+        for audit in ("resolutions", "corrections"):
+            if previous.get("bound_source", {}).get(audit) and getattr(a, audit) is None:
+                raise ValueError(f"existing {audit} audit must be supplied; refusing to discard reviewed decisions")
+        result = build(previous, judgments, population)
         result["bound_source"] = provenance(a.judgments, judgments_raw, a.population, population_raw)
         if resolutions_raw is not None:
             result["bound_source"].update(resolutions=str(a.resolutions),
@@ -130,6 +162,9 @@ def main() -> None:
                      "the original task context, interface, initial state and runtime, with focused replays. "
                      "Every retained request is decided. Empirical support estimates, not proven upper bounds. "
                      "Figure 2 keeps its full-story estimates under the same feasibility criterion.")
+        if corrections_raw is not None:
+            result["bound_source"].update(corrections=str(a.corrections),
+                corrections_sha256=hashlib.sha256(corrections_raw).hexdigest())
         with tempfile.NamedTemporaryFile(mode="w", dir=a.figure.parent, delete=False) as temporary:
             temporary.write(json.dumps(result, indent=1, ensure_ascii=False) + "\n")
             pending = Path(temporary.name)

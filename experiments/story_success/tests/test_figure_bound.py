@@ -1,8 +1,12 @@
 """Bounds must use the bars' population and must never disguise unresolved cases as successes."""
 import copy
 import importlib.util
+import hashlib
+import json
 from pathlib import Path
+import subprocess
 import sys
+import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -111,6 +115,51 @@ class Bounds(unittest.TestCase):
                     first.update(basis="replay", replay={"verdict": "incorrect", "computed": False})
                 with self.assertRaises(ValueError):
                     figure_bound.resolve(judgments, population, resolutions)
+
+    def test_invalid_oracle_witness_can_be_withdrawn_but_measured_success_cannot(self):
+        figure, judgments, population = self.fixture()
+        resolved = figure_bound.resolve(judgments, population, self.resolution())
+        own = resolved["apps"]["example"]["c1"]
+        del own["infeasible"]["b"]
+        own["feasible"]["b"] = "phase 2"
+        audit = {"cases": [], "review_records": {}}
+        row = {"app": "example", "cond": "c1", "cid": "b", "sid": "b",
+               "previous_reason": "phase 2", "verdict": "infeasible", "basis": "invalid_witness",
+               "reason": "The selection predicate has no supporting observation.", "evidence": ["returned data"]}
+        for source in ("decision", "check"):
+            record = {"session_id": source, "content": {"app": "example", "cases": [
+                {"cond": "c1", "cid": "b", "recommendation": "infeasible"}]}}
+            digest = figure_bound.review_hash(record)
+            audit["review_records"][digest] = record
+            row[source] = {"source_sha256": digest, "verdict": "infeasible", "reason": row["reason"]}
+        audit["cases"].append(row)
+        corrected = figure_bound.correct_witnesses(resolved, population, audit)
+        result = figure_bound.build(figure, corrected, population)
+        self.assertEqual(result["apps"][0]["completed"], figure["apps"][0]["completed"])
+        self.assertNotIn("b", corrected["apps"]["example"]["c1"]["feasible"])
+        for sid, previous in (("a", "run"), ("b", "wrong old reason")):
+            invalid = copy.deepcopy(audit)
+            invalid["cases"][0].update(cid=sid, sid=sid, previous_reason=previous)
+            with self.assertRaises(ValueError):
+                figure_bound.correct_witnesses(resolved, population, invalid)
+
+    def test_refresh_cannot_silently_drop_an_existing_correction_audit(self):
+        figure, judgments, population = self.fixture()
+        figure["bound_source"] = {"corrections": "reviewed.json"}
+        with tempfile.TemporaryDirectory() as folder:
+            paths = {name: Path(folder) / (name + ".json") for name in ("figure", "judgments", "population", "resolutions")}
+            for name, data in (("figure", figure), ("judgments", judgments), ("population", population)):
+                paths[name].write_text(json.dumps(data))
+            resolutions = self.resolution()
+            for name in ("judgments", "population"):
+                resolutions[name + "_sha256"] = hashlib.sha256(paths[name].read_bytes()).hexdigest()
+            paths["resolutions"].write_text(json.dumps(resolutions))
+            before = paths["figure"].read_bytes()
+            args = [arg for name, path in paths.items() for arg in ("--" + name, str(path))]
+            process = subprocess.run([sys.executable, str(Path(figure_bound.__file__)), *args], capture_output=True, text=True)
+            self.assertNotEqual(process.returncode, 0)
+            self.assertIn("refusing to discard reviewed decisions", process.stderr)
+            self.assertEqual(paths["figure"].read_bytes(), before)
 
 
 if __name__ == "__main__":

@@ -1096,8 +1096,10 @@ Inputs: wger aggregate dd0407ef5e; listenbrainz aggregate f86a4085c8; supported_
 | ListenBrainz | 134 | 61 | 61 | 100 |
 | wger | 134 | 52 | 54 | 111 |
 | Tasks.org | 128 | 11 | 85 | 108 |
-| Zotero | 35 | 26 | 25 | 29 |
+| Zotero | 35 | 25 | 25 | 29 |
 | Joplin | 102 | 24 | 25 | 64 |
+
+**Zotero Original>Ported 교정 (사용자 후속 질문).** 최초 결정 그림의 26 대 25 차이는 U1-063 (`10.0.7#15/3`) 한 건뿐이었다. 요청은 Obsidian이 마지막으로 읽은 10월 1일 08:00 이후 **본문이 바뀐** PDF를 찾는 것이지만, 두 oracle 시도 모두 변경 시각·이전 본문 증거 없이 `fulltextItems` 색인이 있는 세 파일을 골랐다. Original의 computed 판정은 스스로 “loose stand-in”이라고 쓰면서 이를 승인했고 Ported의 판정은 같은 대체 규칙을 거절했다. Original에서 추가로 확인한 파일·캐시·이력도 변경 사실을 제공하지 않았다. 별도 독립 검토 둘이 양쪽에서 근거 있는 경로가 없음을 확인해, 기존 원본을 보존한 `inputs/feasibility_corrections.json` 으로 잘못 승인한 Original witness만 제외했다. 따라서 최종 지원 추정치는 **Original=Ported=25/35 (71.4%)**다. 수를 강제로 같게 만든 것이 아니라 동일 요청·판정 기준의 불일치를 고친 것이다. 기존 29개 미결정 재판정과 이 추가 교정은 별도 기록이다. 새 computed 판정은 반환값뿐 아니라 그 값을 선택한 규칙의 근거도 요구한다.
 
 재검토는 GPT-6.1 Sol · high 의 앱별 독립 호출과 별도 확인 호출이 맡았다. 추가 확인을 요구하거나 판정이 갈린 8건은 새 근거를 포함한 세 번째 독립 호출로 확인했다. `inputs/feasibility_resolutions.json` 은 각 호출의 세션 ID·내용·SHA256, 요청 문맥, 원본 판정·모집단 해시, 읽기 전용 진단과 재실행 기록을 담는다. 기존 원본 미결정 사본은 수정하지 않고 이 파일의 합의한 판정을 덧씌운다. 제외된 요청의 원본 미결정 6건은 그림의 모집단 밖이며 이 29건에 섞지 않았다.
 
