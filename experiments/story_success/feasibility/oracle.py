@@ -184,6 +184,13 @@ def driver_dir(app: str, cond: str) -> Path:
     return env.out_root() / "runs" / tag_of(app, cond) / app / cond
 
 
+def run_of(app: str, cond: str, cid: str) -> Path:
+    """The experiment's run of a request as the grading of DATE read it: its input/ link (ListenBrainz c1's grading
+    merges the runs of e2wger and e2wger-c1env), else the driver's folder."""
+    link = graded_dir(app, cond) / "input" / cid / f"seed{SEED}"
+    return link if link.exists() else driver_dir(app, cond) / cid / f"seed{SEED}"
+
+
 def first_index(app: str) -> int:
     return FIRST_INDEX.get(app, FIRST_DEFAULT)
 
@@ -290,7 +297,7 @@ def targets(apps: list[str], date: str = DATE) -> dict[str, Any]:
                       if int(c.get("seed", SEED)) == SEED}
             failed, succeeded, pending, no_place = [], [], [], []
             for cid in limit:
-                run = driver_dir(app, cond) / cid / f"seed{SEED}"
+                run = run_of(app, cond, cid)
                 g = grades.get(cid)
                 record = run / "record.json"
                 if not record.exists() or g is None or record.stat().st_mtime > graded_at \
@@ -607,7 +614,7 @@ def earlier_attempt(app: str, cond: str, cid: str) -> tuple[str, Path, str]:
     g = next((x for x in jl(graded_dir(app, cond) / "grades.jsonl") if x["cid"] == cid
               and int(x.get("seed", SEED)) == SEED), None)
     return ("The experiment's own run (by a smaller model that did not know the right outcome)",
-            driver_dir(app, cond) / cid / f"seed{SEED}", _reason(g))
+            run_of(app, cond, cid), _reason(g))
 
 
 def runner_kwargs(app: str, cond: str, phase: int, row: dict[str, Any], state: Path) -> tuple[Any, dict[str, Any]]:
@@ -855,7 +862,7 @@ def interface_text(app: str, cond: str, cid: str) -> str:
     """What the agent had to act with: the state documentation (c2, c3) or the API's functions (c1), from the run's
     spec (its token taken out)."""
     spec_path = next((p for p in (phase_dir(app, cond, ph) / cid / f"seed{SEED}" / "spec.json" for ph in (2, 1))
-                      if p.exists()), driver_dir(app, cond) / cid / f"seed{SEED}" / "spec.json")
+                      if p.exists()), run_of(app, cond, cid) / "spec.json")
     if not spec_path.exists():
         return "(no spec)"
     spec = json.loads(spec_path.read_text(encoding="utf-8"))
