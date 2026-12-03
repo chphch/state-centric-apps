@@ -1,4 +1,4 @@
-"""Step 2 of the app builder, the Translation checker (README.md §단계 2; workflow.json parts 2a–2d): each state rule of a
+"""Step 2 of the app builder, the Translator (README.md §단계 2; workflow.json parts 2a–2d): each state rule of a
 state spec translated into SQL once, examples of it written by a call that never sees that SQL, every example run on
 PostgreSQL 16 with all the rules on, and the failed ones read by a call that wrote neither, to find what to fix.
 

@@ -1,4 +1,4 @@
-"""Tests of step 2, the Translation checker (../rule_checker.py). Offline: with a stand-in for the model call, what each
+"""Tests of step 2, the Translator (../rule_checker.py). Offline: with a stand-in for the model call, what each
 call is shown (the shared part first, no translation shown to the example writer), how answers become the compiled
 artifact and the examples, how an outcome is judged, and how 2d's verdicts are carried out. On a real PostgreSQL 16
 (skipped unless EXOAPP_PG_DSN names a throwaway superuser connection and psycopg is installed): the heart fixture's

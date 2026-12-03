@@ -56,7 +56,7 @@ EOF
 | 단계 | 명령 | 하는 일 | 낸 것 |
 |---|---|---|---|
 | 1 State spec writer | `py story_writer.py $APP all` | story 에서 state spec 과 질문 목록을 쓰고, 형식을 검사해 고치고, 개발자 자리가 질문에 답하고 검토한 뒤, 그 답대로 고친다 | `<version>.md`(state spec), `.questions.md`, `.answers.md` |
-| 2 Translation checker | `py rule_checker.py $APP all --casablanca --workers 4 --rounds 3` | 상태 규칙마다 SQL 로 옮기고, 지키는 예시와 어기는 예시로 시험하고, 실패한 것을 고쳐 다시 시험한다 | `<version>.compiled.json`(translated rules)과 규칙마다의 통과 여부 |
+| 2 Translator | `py rule_checker.py $APP all --casablanca --workers 4 --rounds 3` | 상태 규칙마다 SQL 로 옮기고, 지키는 예시와 어기는 예시로 시험하고, 실패한 것을 고쳐 다시 시험한다 | `<version>.compiled.json`(translated rules)과 규칙마다의 통과 여부 |
 | 3 App generator | `py deploy.py $APP up` | 표와 규칙을 PostgreSQL 에 만들고, 앱 서버를 띄우고, agent 가 읽을 state documentation 을 만든다 | 도는 서버, `agent_description.md` |
 | 4 Runtime tester | `py story_tester.py $APP all --deployed` | story 마다 acceptance criteria 를 Given–When–Then 으로 쓰고, 개발자 자리가 검토하고, 시험으로 바꿔, agent 가 그 요청을 앱에서 풀게 한 뒤 결과를 확인한다. 실패하면 원인과 돌아갈 단계를 적는다 | story 마다 통과 여부, 실패의 원인 |
 

@@ -40,7 +40,7 @@ class Design(unittest.TestCase):
         text = port.design_text()
         self.assertTrue(text.startswith("1. **State spec writer**"))
         self.assertIn("## 옮기기", text)
-        self.assertNotIn("2. **Translation checker**", text)
+        self.assertNotIn("2. **Translator**", text)
 
     def test_the_prompt_names_the_release_and_asks_for_interfaces_only(self):
         cfg = port.Config.load(FIREFLY)
