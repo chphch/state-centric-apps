@@ -29,10 +29,10 @@ KIND = {"tasksorg": "to-do list", "firefly": "personal finance", "zotero": "refe
         "joplin": "notes", "grocy": "household"}
 COLS = 4
 MARK = 0.05
-# (key in trajectory.json, TikZ style, legend label); drawn in this order, so the fastest order ends on top
-CURVES = [("latest", "sideData!70, line width=0.7pt, dash pattern=on 0.6pt off 1.2pt", "slowest order"),
+# (key in trajectory.json, TikZ style, legend label); drawn in this order, so the order that takes the stories with the most-shared state first (trajectory.json earliest, the fastest order; legend: shared state first) ends on top
+CURVES = [("latest", "sideData!70, line width=0.7pt, dash pattern=on 0.6pt off 1.2pt", "shared state last"),
           ("median", "sideData!55, line width=0.6pt", "random: median and 95\\%"),
-          ("earliest", "sideData!80!black, line width=0.8pt", "fastest order")]
+          ("earliest", "sideData!80!black, line width=0.8pt", "shared state first")]
 
 
 def gap(t: dict) -> float:
