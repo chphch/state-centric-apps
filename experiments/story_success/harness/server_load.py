@@ -581,10 +581,13 @@ def run(app: str, date: str, reps: int, only: list[str] | None) -> None:
                         raise RuntimeError(f"the run started from tables {start[:16]}, the stack holds "
                                            f"{str(stack_starts.get(cond))[:16]}")
                     if cond == "c1":
-                        if src not in functions:
-                            functions[src] = {f["name"]: f for f in json.loads(
-                                (src / "functions.json").read_text(encoding="utf-8"))["functions"]}
-                        got = measure_c1(s, run_dir, functions[src])
+                        # the driver writes functions.json beside its runs; a grading folder that links the runs
+                        # (grade_casa.py prepare) does not copy it, so read it where the run really is
+                        home = run_dir.resolve().parents[1]
+                        if home not in functions:
+                            functions[home] = {f["name"]: f for f in json.loads(
+                                (home / "functions.json").read_text(encoding="utf-8"))["functions"]}
+                        got = measure_c1(s, run_dir, functions[home])
                     else:
                         got = measure_c2(s, run_dir, s.f / "units" / cid / f"rep{rep}", cid)
                 except Exception as e:  # noqa: BLE001 - one failed measurement is recorded; the others go on

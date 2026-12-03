@@ -18,9 +18,9 @@ import os
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parents[1]
-DATES = {"immich": "20261201", "listenbrainz": "20261202", "wger": "20261202", "tasksorg": "20261201",
+DATES = {"immich": "20261203", "listenbrainz": "20261202", "wger": "20261202", "tasksorg": "20261201",
          "zotero": "20261201", "joplin": "20261201"}
-SAMPLE = {"immich"}
+SAMPLE: set[str] = set()
 SPLIT = {("listenbrainz", "c1"): ("old", "new")}
 CONDS = (("c1", "api"), ("c2", "same"), ("c3", "random"))
 

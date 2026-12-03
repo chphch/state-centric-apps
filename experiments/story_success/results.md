@@ -1148,6 +1148,25 @@ Inputs: wger aggregate dd0407ef5e; listenbrainz aggregate f86a4085c8; supported_
 - **채점·앱·실행 환경의 결함 (13).** 직접 확인한 것: ListenBrainz 조건 1 의 확인 SELECT 가 조건 1 DB 에 없는 `public.playing_now` 를 읽어 그 표에 기대는 요청 둘(U1-007·U1-335)은 무엇을 해도 실패한다, 조건 3 의 U1-308 은 state 검사를 모두 통과했는데 바깥 서비스 대역이 호출을 받지 않아 실패했고 U1-181 도 대역이 호출을 0 번 받아 실패했다(subagent 는 U1-182 도 같다고 읽었고, 이 옮긴 앱이 바깥 playlist 를 app state 로 두어 대역을 부르지 않는다고 본다), wger U1-027 은 공식대로 1773.25 를 답했고 기대값 1773 과 소수점에서 갈렸다, wger 조건 3 U1-069 는 검사 둘을 통과했는데 운동 type 을 바꾼 것이 요청 밖의 변경으로 잡혔다, 위 공유 메모리 오류(U1-121). subagent 만 읽은 것: wger 조건 3 U1-196 의 비슷한 요청 밖 변경, ListenBrainz 조건 3 의 기기 없는 runtime 쓰기 시간 초과(U1-008·U1-009)와 내보내기 worker 가 빈 곡 목록을 보냄(U1-186).
 - **agent 의 잘못 (20).** statement 나 호출을 잘못 씀 13(그 가운데 하루의 경계를 US Pacific 대신 UTC 로 잡음 5), 요청을 달리 읽음 3, 답하기 전에 멈춤 3, 앱이 맞게 거절한 쓰기를 우회하지 못함 1.
 
+## Joplin 의 막대와 눈금의 간극 (결과를 본 뒤의 분석)
+
+> 2026-12-03, 사용자가 Joplin 은 왜 agent 의 성공률과 이론적 상한(Figure 7 의 눈금)의 차이가 이렇게 큰지 물어 한 분석이다. 채점과 눈금은 바꾸지 않는다. 셈은 dataact `.context/joplin-gap/joplin_gap.py` 가 casablanca 의 `runs/joplin-c{1,2,3}-20261201/grades.jsonl` 과 `joplin/checks.c{12,3}/rows.jsonl` 의 사본으로 낸다. 확인 SELECT 파일에 행이 없는 요청은 실행 전에 자리가 없다고 정한 요청이다.
+
+간극은 agent 보다 눈금에서 온다. 눈금이 지원된다고 센 story 가운데 실행 전에 자리가 없다고 정한 요청, 곧 어떤 실행도 성공할 수 없는 요청이 Original·Ported 41 개 중 26 개, Built 의 실제 지원 집합 55 개 중 15 개다. 요청별 판정(`inputs/feasible_sets.json`)으로 보아도, 눈금이 센 story 가운데 불가능한 몫이 Joplin 은 Original·Ported 68%, Built 35% 이고 다른 다섯 앱은 0–26% 다. 해낼 수 있는 요청에서 agent 가 해낸 몫(같은 파일의 `run` ÷ `feasible`, 뜻의 자리 검사 전 채점)은 Joplin 이 83 / 80 / 92% 로, 다른 앱(Zotero Original 52% 를 빼면 83–97%)과 같다.
+
+| 65 개 공통 story | Original | Ported | Built |
+|---|---:|---:|---:|
+| 눈금 | 41 | 41 | 56 (실제 앱의 지원 집합 55) |
+| 그 가운데 실행 전에 자리가 없다고 정한 요청 | 26 | 26 | 15 |
+| 그 가운데 해낼 수 있는 요청 / 해낸 요청 | 15 / 5 | 15 / 7 | 40 / 30 |
+| 눈금 밖에서 해낸 요청 | 5 | 6 | 0 |
+| 막대 | 10 | 13 | 30 |
+
+- **Original·Ported 의 26 개가 눈금에 든 까닭.** Figure 2 의 v1.4.10 API 판정(`../story_support/apps/joplin/api_set/feasible/api_support*.json`)은 그 릴리스의 operation 170 개를 모두 쓸 수 있다고 보고 판정했다. 조건 1 agent 는 그 가운데 headless 터미널 앱이 여는 Data REST API 경로와 명령만 함수로 받는다(`scripts/joplin_functions.py`). 26 개는 셋으로 갈린다. (1) 노트의 저장된 버전 12(U1-088·089·090·094–097·114–118): Figure 2 는 모두 Electron 데스크톱 앱의 원격 디버깅 포트(O0168, 앱 안에서 JavaScript 를 돌려 모든 표에 닿음)로만 지원된다고 봤다. v1.4.10 의 REST API 에는 revision 경로가 없고, Ported 의 State catalog 는 `joplin.revisions` 를 읽기만 하게 둔다. 읽는 요청이 기대는 저장된 버전은 넣는 단계가 건너뛰어, 처음 상태에는 Daily journal 의 96 개만 있다. Built 는 12 개 가운데 10 개를 해냈다. (2) 돌고 있는 데스크톱·휴대폰 앱의 상태 9(외부 편집기 감시 U1-003·004·025·026, 열린 노트 U1-033·034, 선택한 노트 U1-141, 휴대폰이 다시 켜진 뒤의 알림 U1-083·085): Figure 2 는 데스크톱 앱에서만 도는 REST 서비스(`/services/externalEditWatcher`·`/services/resourceEditWatcher`) 4, 플러그인 API 1, 노트 REST 4 로 판정했다. 실험의 headless 터미널 앱에서는 외부 편집기 서비스가 404 를 돌려주고(조건 1 의 U1-003), 열린 노트·선택한 노트·휴대폰의 알림이 어느 표에도 없다. (3) 처음 상태에 없는 데이터 5(다른 profile 의 암호화 U1-014, 항목마다 암호화한 키 U1-018, 새 마스터 비밀번호 U1-021, Android 공유로 받을 메일 U1-030, 첨부 파일의 내용 U1-072). 26 개 가운데 18 개는 Figure 2 가 조건 1 agent 가 부를 수 없는 통로(원격 디버깅 포트 12, 데스크톱 전용 서비스 4, 플러그인 1, Android 공유 1)로 판정했다.
+- **Ported 눈금이 Original 눈금과 같은 까닭.** Ported 눈금(빨간 선)은 그 릴리스의 API 가 지원하는 story 를 모두 담는데, Joplin 에서는 State catalog 판정과 그 릴리스가 가진 항목이 API 밖의 story 를 하나도 더하지 않았다. 그래서 두 눈금이 같은 41 개이고, Ported 눈금도 위 26 개를 센다.
+- **Built 의 15 개.** 넣는 단계가 대조 호출을 통과한 채 빠뜨린 사실에 기대는 요청 5(U1-077·085·092·094·103, §Joplin 의 "대조 호출이 통과시킨 넣기 잘못"), 실제 Built 앱의 `joplin.folders` 에 상위 노트북 column 이 없어 노트북을 옮기지 못함 3(U1-005·006·010), 앱만 바꾸는 마스터 키 3(U1-018·021·022), 앱 밖 데이터 3(U1-011·030·122), 공유 서버 없음 1(U1-158).
+- **해낼 수 있었는데 놓친 요청.** Original 10 개의 원인 판정은 composed 6, misread 1, no_place 2(U1-010 은 v1.4.10 에 없는 휴지통으로 옮기라는 요청, U1-019 는 키마다의 마스터 비밀번호가 기록되지 않음), disputed 1 이다. Ported 8 개는 composed 7·misread 1, Built 10 개는 composed 7·misread 1·refused 2 이고, refused 둘(U1-025·026)은 기기가 10 초 안에 답하지 않아 모든 시도가 되돌려진 실행이다. 시간대를 잘못 잡은 실수(UTC 와 US Pacific)가 여러 조건에 되풀이된다(U1-019·089·091·092).
+
 ## 요청별 trajectory 지원 추정치 (20261201 최종 실행)
 
 > Figure 7 은 이 절의 추정치를 그리지 않는다. Figure 7 의 눈금은 Figure 2 의 판정이고(`../../REQUIREMENTS.md` §논문 서술 의 Figure 7 줄, 2026-12-02), 지금의 값은 아래 §Figure 7 의 현재 Figure 2 눈금 이 갖는다. 이 절의 요청별 판정과 재실행 기록은 보존한다.
@@ -1208,6 +1227,26 @@ Inputs: wger aggregate dd0407ef5e; listenbrainz aggregate f86a4085c8; supported_
 ## Figure 7 의 현재 Figure 2 눈금 (2026-12-02 사용자 결정)
 
 > 아래 표들의 original stories 눈금은 빨간 선을 고치기 전의 값이다. 지금 값은 §Figure 2 빨간 선과 옮긴 앱의 차이.
+
+### Immich 를 모든 story 로 (2026-12-03 19:00)
+
+Immich 의 150 개 밖 328 요청 × 세 조건도 채점해(`runs/immich-c{1,2,3}-20261203`, 뜻의 자리 검사 포함, `scripts/grade_folders.sh`), Figure 7 의 Immich 를 공통 story 379 개로 바꿨다(`scripts/shared_counts.py` 의 `DATES`·`SAMPLE`). 이제 여섯 앱 모두 공통 story 로 센다.
+
+- 확인 SELECT (`../../REQUIREMENTS.md` §평가 의 2026-12-03 줄, 원칙 6 의 예외): Original·Ported 표는 150 개 밖 220 요청을 새 규칙으로 다시 썼다. Built 표는 새 규칙이 바꿀 수 있는 74 요청만 다시 쓰고(옛 확인 SELECT 가 작업·요청 대기 표, workflow, status·pending column, 자리표시를 읽거나 옛 쓰기에서 검토 대기로 남은 것; 코드의 패턴 검사로 고름), 나머지 242 요청은 옛 확인 SELECT 를 `checks.c3.outside150` 에서 되살렸다(`scripts/checks.py restore`, 빠진 것 0). 다시 쓴 74 요청: U1-060 U1-093 U1-095 U1-102 U1-106 U1-107 U1-108 U1-109 U1-114 U1-115 U1-125 U1-136 U1-146 U1-147 U1-193 U1-221 U1-224 U1-226 U1-227 U1-229 U1-234 U1-235 U1-237 U1-247 U1-322 U1-328 U1-341 U1-345 U1-366 U1-373 U1-374 U1-380 U1-389 U1-429 U1-432 U1-435 U1-455 U1-456 U1-466 U1-479 U1-480 U1-481 U1-482 U1-484 U1-486 U1-487 U1-489 U1-493 U1-510 U1-511 U1-512 U1-516 U1-525 U1-526 U1-527 U1-530 U1-531 U1-533 U1-534 U1-535 U1-536 U1-537 U1-538 U1-539 U1-540 U1-542 U1-543 U1-545 U1-546 U1-547 U1-548 U1-554 U1-557 U1-559. U1-328 은 정답 statement 하나가 한 시간 넘게 끝나지 않아 그 query 를 취소했고(`pg_cancel_backend`), 검토 대기로 남아 Built 에서 확인 SELECT 가 없는 요청 하나다. 뜻이 다른 자리로 대신한 성공은 채점의 뜻의 자리 검사가 걸렀다(실패로 바꾼 것 Original 8, Ported 8, Built 13).
+- Built 확인 SELECT 파일(`immich/c3/checks.jsonl`): 477 행, 확인 SELECT 233, 자리 없음 114 + 손으로 정한 57, 검토 대기 1, 행 없음 1.
+- 채점(478 요청, 성공 수 Original / Ported / Built): 177 / 189 / 311; 코드만으로는 187 / 202 / 325.
+- Figure 7 의 눈금은 그 뒤 Ported 눈금을 그 릴리스 자체의 state 로 다시 낸 Figure 2 빨간 선의 고침(dataact 81418138, 아래 §Figure 2 빨간 선과 옮긴 앱의 차이)을 따른다.
+
+| 앱 | 막대 분모 | 성공 수 (Original / Ported / Built) | 눈금 (Original / Ported / Built) | 지원 집합 밖 성공 (Original / Ported / Built 실제 앱) |
+|---|---:|---:|---:|---:|
+| Immich | 379 | 152 / 159 / 265 | 181/379 · 186/379 · 337/379 | 13 / 10 / 28 |
+| ListenBrainz | 229 | 83 / 87 / 138 | 106/229 · 117/229 · 178/229 | 14 / 2 / 23 |
+| wger | 204 | 45 / 50 / 148 | 64/204 · 66/204 · 157/204 | 7 / 9 / 12 |
+| Tasks.org | 124 | 2 / 71 / 93 | 3/124 · 105/124 · 116/124 | 1 / 6 / 4 |
+| Zotero | 35 | 9 / 17 / 23 | 19/35 · 19/35 · 25/35 | 3 / 6 / 2 |
+| Joplin | 65 | 10 / 13 / 30 | 41/65 · 41/65 · 56/65 | 5 / 6 / 0 |
+
+열여덟 막대가 모두 눈금 아래다. 합계는 1,036 개 중 301 / 397 / 697 개(29.1 / 38.3 / 67.3%)이고, 초록의 배수는 697 ÷ 301 = 2.32 다. §6 의 짝 지은 수(`figure7_counts.json`, 여섯 앱 합): Ported 는 Original 이 해낸 301 개 가운데 20 개를 놓치고, Original 이 못 한 116 개를 해내며 그 가운데 79 개는 Figure 2 의 API 지원 집합 밖이다. Built 가 Original 보다 더 해낸 434 개 가운데 356 개(82%)는 Original 의 실패 원인이 `no_place` 이고, 그 356 개 가운데 176 개(49%)는 앱을 넓힐 때 받지 않은 story 다. Built 의 실패 339 개 가운데 147 개는 `no_place` 와 `disputed` 가 아닌 원인이다. 판정 호출이 정한 story 는 한 조건에서 많아야 44 개(ListenBrainz Built)이고, 코드만으로 채점하면 성공률이 많아야 11.8 점(wger Original) 달라진다.
 
 ### 뜻의 자리 검사와 2026-12-03 Figure 2 재판정을 반영한 갱신 (2026-12-03 11:20)
 
