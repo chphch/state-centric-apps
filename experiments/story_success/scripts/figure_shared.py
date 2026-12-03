@@ -24,6 +24,17 @@ DATA = HERE.parents[1] / "scripts/figures/data/story_success.json"
 COUNTS = HERE / "figure7_counts.json"
 SHARED = HERE / "inputs/shared_stories.json"
 DROPPED = ("bound", "bound_confirmed", "bound_undecided", "interval", "figure2_reference", "analysis_left_out")
+# Provenance of the writers before this one (figure_data.py's aggregates, figure_bound.py's request-level bound,
+# figure_success.py's reference ticks); none of it feeds the bars or ticks this file now holds.
+DROPPED_TOP = ("bound_source", "figure2_reference_source", "success_aggregate_sha256")
+
+
+def population_source(data: dict) -> dict:
+    """The recorded evaluated-sample population (figure2_ticks.with_sources checks the file against it)."""
+    if "population_source" in data:
+        return data["population_source"]
+    old = data["bound_source"]
+    return {"path": old["population"], "sha256": old["population_sha256"]}
 
 
 def build(data: dict, counts: dict, shared_raw: bytes) -> dict:
@@ -35,8 +46,15 @@ def build(data: dict, counts: dict, shared_raw: bytes) -> dict:
     data["note"] = ("Place-checked grades on the shared story populations"
                     + (f", except {', '.join(sample)}, which keeps its earlier evaluated sample until its full "
                        "grading is in." if sample else "."))
-    data["source_sha256"]["shared_stories.json"] = hashlib.sha256(shared_raw).hexdigest()
-    data["source_sha256"]["figure7_counts.json"] = hashlib.sha256(COUNTS.read_bytes()).hexdigest()
+    if sample:
+        data["population_source"] = population_source(data)
+    else:
+        data.pop("population_source", None)
+    for field in DROPPED_TOP:
+        data.pop(field, None)
+    # Only what this writer reads; the grade files' hashes are each app's grade_source_sha256.
+    data["source_sha256"] = {"shared_stories.json": hashlib.sha256(shared_raw).hexdigest(),
+                             "figure7_counts.json": hashlib.sha256(COUNTS.read_bytes()).hexdigest()}
     for app in data["apps"]:
         name, values = app["key"], counts[app["key"]]
         app["grade_source_sha256"] = values["hashes"]
@@ -54,7 +72,6 @@ def build(data: dict, counts: dict, shared_raw: bytes) -> dict:
             app["completed"][key] = values["completed"][index]
             app["success"][key] = values["completed"][index] / n
             app["graded"][key] = n
-        data.get("success_aggregate_sha256", {}).pop(name, None)
     return figure2_ticks.with_sources(data)
 
 

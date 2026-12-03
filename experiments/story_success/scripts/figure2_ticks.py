@@ -65,7 +65,9 @@ def with_sources(data, figure2_path=INPUTS / "figure2_bound.json", shared_path=I
     if any("shared_stories" not in app for app in data["apps"]):
         path = INPUTS / "feasibility_population.json"
         evaluated = read(path)
-        if data.get("bound_source", {}).get("population_sha256") != sources[path.name]:
+        recorded = (data.get("population_source", {}).get("sha256")
+                    or data.get("bound_source", {}).get("population_sha256"))
+        if recorded != sources[path.name]:
             raise ValueError("the archived population is not the one recorded for this snapshot")
     result = attach(data, figure2, shared, evaluated)
     result["figure2_tick_source"] = {

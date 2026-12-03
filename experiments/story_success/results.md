@@ -1150,6 +1150,8 @@ Inputs: wger aggregate dd0407ef5e; listenbrainz aggregate f86a4085c8; supported_
 
 ## 요청별 trajectory 지원 추정치 (20261201 최종 실행)
 
+> Figure 7 은 이 절의 추정치를 그리지 않는다. Figure 7 의 눈금은 Figure 2 의 판정이고(`../../REQUIREMENTS.md` §논문 서술 의 Figure 7 줄, 2026-12-02), 지금의 값은 아래 §Figure 7 의 현재 Figure 2 눈금 이 갖는다. 이 절의 요청별 판정과 재실행 기록은 보존한다.
+
 기대 결과와 앞선 실패를 보고 한 번 더 시도한 실행을 현재 채점으로 판정하고, 답이 도구 출력에서 계산됐는지와 trajectory 가 없다는 이유를 별도 호출로 검사했다. 새 전체 실행 대상 164건은 모두 실행을 마쳤다. Joplin c2 U1-047 은 변경 이력 조회 출력이 약 414만 자가 되어 입력 한도를 넘었으나, 오류 기록을 보존한 뒤 같은 설정으로 재실행해 정상 종료했다. 정상 종료와 요청 성공은 다르며, 성공 여부는 채점 결과를 따른다. casablanca 작업은 `ss-fz-full`, `ss-fz-resume`, `ss-fz-joplin-retry` 이다.
 
 원본은 casablanca `story_success/runs/feasibility/feasible_sets.json` 이고, 사본은 `inputs/feasible_sets.json` 이다. 그림의 모집단은 `inputs/feasibility_population.json` 에 기록했다. 최초 집계는 등록된 제외 뒤 658개 요청 × 세 조건에서 실행·채점 대기 0건, 미결정 29건이었다. 사용자의 추가 요청에 따라 29건을 원래 문맥·인터페이스·초기 상태·기록으로 재검토해 **가능 7건, 현재 등록된 결과로 가는 grounded trajectory 없음 22건, 미결정 0건**으로 결정했다. 아래는 결정 뒤의 지원 수이며 조건마다 수평선 하나로 그린다. 이는 증명된 상한이 아니며, 두 호출의 동의도 오판할 수 있다.
@@ -1177,7 +1179,7 @@ Inputs: wger aggregate dd0407ef5e; listenbrainz aggregate f86a4085c8; supported_
 
 ### 뜻의 자리 검사와 2026-12-03 Figure 2 재판정을 반영한 갱신 (2026-12-03 11:20)
 
-여섯 앱의 성공한 실행을 모두 뜻의 자리 검사(아래 §자리를 거쳤는지 다시 읽은 채점)로 다시 읽은 채점으로, 눈금은 사용자가 관리자만 하는 쓰기를 S story 로 센 Figure 2 재판정(`inputs/figure2_bound.json` dataact db076aa2, `inputs/shared_stories.json` f74b244e)으로 다시 낸다. ListenBrainz 는 공통 story 가 229 개, wger 는 204 개가 됐다. Immich 의 눈금은 그 뒤 v1.105.1 재판정(`GET /api/memories` 설명을 고친 뒤, dataact 5e2c9c54·695685bd, 공통 story 381 → 379)을 반영했다. Immich 는 나머지 확인 SELECT 다시 쓰기와 채점이 끝날 때까지 앞 150 개에서 낸 125 개 막대를 쓰고, 그 150 개 채점에도 같은 검사를 돌렸다(`immich-c{1,2,3}-20261201`, 실패로 바뀐 실행 3 / 3 / 6 개). 셈은 `.context/shared-counts-20261203.py`, 그림 데이터는 `.context/refresh-fig7-20261203.py` 가 낸다.
+여섯 앱의 성공한 실행을 모두 뜻의 자리 검사(아래 §자리를 거쳤는지 다시 읽은 채점)로 다시 읽은 채점으로, 눈금은 사용자가 관리자만 하는 쓰기를 S story 로 센 Figure 2 재판정(`inputs/figure2_bound.json` dataact db076aa2, `inputs/shared_stories.json` f74b244e)으로 다시 낸다. ListenBrainz 는 공통 story 가 229 개, wger 는 204 개가 됐다. Immich 의 눈금은 그 뒤 v1.105.1 재판정(`GET /api/memories` 설명을 고친 뒤, dataact 5e2c9c54·695685bd, 공통 story 381 → 379)을 반영했다. Immich 는 나머지 확인 SELECT 다시 쓰기와 채점이 끝날 때까지 앞 150 개에서 낸 125 개 막대를 쓰고, 그 150 개 채점에도 같은 검사를 돌렸다(`immich-c{1,2,3}-20261201`, 실패로 바뀐 실행 3 / 3 / 6 개). 셈은 `scripts/shared_counts.py` 가 casablanca 의 채점 폴더에서 `figure7_counts.json` 으로 내고, 그림 데이터는 `scripts/figure_shared.py` 가 그 파일과 `scripts/figure2_ticks.py` 의 눈금으로 낸다(`run.py repro-check` 가 `figure_shared.py --check` 로 대조).
 
 | 앱 | 막대 분모 | 성공 수 (Original / Ported / Built) | 눈금 (Original / Ported / Built) | 지원 집합 밖 성공 (Original / Ported / Built 실제 앱) |
 |---|---:|---:|---:|---:|
@@ -1196,9 +1198,11 @@ Inputs: wger aggregate dd0407ef5e; listenbrainz aggregate f86a4085c8; supported_
 
 서버 부하(`harness/server_load.py summary --figure7`, `pooled --figure7`, casablanca `server_load/pooled.figure7.json`): 세 앱의 둘 다 해낸 요청 가운데 다시 보낸 결과가 원래와 같은 141 개(Immich 48 / 51, ListenBrainz 60 / 74, wger 33 / 38)에서, 서버 CPU 시간 합은 106 개에서 state-centric 앱이 적고, 중앙값은 73.6 ms 대 235.2 ms 다. 앱 서버 몫은 126 개, DB 몫은 88 개에서 적다. 새로 잰 요청은 없고, 앞서 잰 측정을 이 집단과 뜻의 자리 검사를 거친 채점으로 다시 골랐다. 세 casablanca 산출물의 sha256 은 `outputs_sha256.json` 이 갖고 `run.py repro-check` 가 casablanca 에서 대조한다.
 
-### 전체 실행을 반영한 막대 갱신 (2026-12-03)
+### 뜻의 자리 검사 전의 막대 (2026-12-03 오전, 53 개 검토의 출처)
 
-ListenBrainz와 wger는 각각 258개와 225개 요청을 세 조건 모두 실행하고 채점했다. Figure 7은 그중 Figure 2와 공유하는 story를 그린다. Tasks.org, Zotero, Joplin도 같은 공통 집합 규칙을 적용한다. Immich는 나머지 실행과 채점이 끝날 때까지 기존 125개 막대를 유지한다. 보조 판정 완료 여부, story ID와 요청 ID의 일치, seed 100의 중복·누락 여부를 확인했으며, 사용한 채점 파일의 해시는 `scripts/figures/data/story_success.json`에 있다.
+> 이 표는 뜻의 자리 검사 전의 채점과 2026-12-03 Figure 2 재판정 전의 눈금으로 낸 수이고, Figure 7 은 이 수를 그리지 않는다(지금의 수는 위 절). 막대가 눈금을 넘은 네 경우(wger Original·Built, Tasks.org Original, Zotero Built)의 지원 집합 밖 성공 15 + 25 + 9 + 4 = 53 개가 아래 §자리를 거쳤는지 다시 읽은 채점 이 검토한 요청이다.
+
+ListenBrainz와 wger는 각각 258개와 225개 요청을 세 조건 모두 실행하고 채점했다. 표는 그중 Figure 2와 공유하는 story를 센다. Tasks.org, Zotero, Joplin도 같은 공통 집합 규칙을 적용하고, Immich는 앞 150 개 표본의 125개다. 보조 판정 완료 여부, story ID와 요청 ID의 일치, seed 100의 중복·누락 여부를 확인했다. 다섯 앱의 이 채점은 각 채점 폴더의 `grades.before-place.jsonl` 에 남아 있다.
 
 | 앱 | 막대 분모 | 성공 수 (Original / Ported / Built) | 눈금 (Original / Ported / Built) | 지원 집합 밖 성공 (Original / Ported / Built 실제 앱) |
 |---|---:|---:|---:|---:|
@@ -1243,7 +1247,7 @@ ListenBrainz와 wger는 각각 258개와 225개 요청을 세 조건 모두 실�
 | zotero-c1 / c2 / c3-20261201 | 13 → 9 / 20 → 17 / 28 → 23 |
 | joplin-c1 / c2 / c3-20261201 | 20 → 15 / 20 → 18 / 56 → 49 |
 
-합계는 1,010 → 891 이다. 실패로 바뀐 119 개의 갈래는 guess 59, computed 24, substitute 16, part_not_done 15, check_lenient 4, free_text 1 이다. 판정 호출 비용은 $89.87 이고, 이 폴더들에 남은 첫 판 검증 호출을 포함한다. Figure 7 과 `scripts/figures/data/story_success.json` 은 아직 이 채점으로 다시 만들지 않았다(`story_aggregate.py aggregate` 를 다시 돌린 뒤 figure data).
+합계는 1,010 → 891 이다. 실패로 바뀐 119 개의 갈래는 guess 59, computed 24, substitute 16, part_not_done 15, check_lenient 4, free_text 1 이다. 판정 호출 비용은 $89.87 이고, 이 폴더들에 남은 첫 판 검증 호출을 포함한다. Figure 7 과 `scripts/figures/data/story_success.json` 은 이 채점으로 만들었다(위 §뜻의 자리 검사와 2026-12-03 Figure 2 재판정을 반영한 갱신).
 
 ## Figure 2 의 상한 밖에서 성공한 실행 (결과를 본 뒤의 분석)
 

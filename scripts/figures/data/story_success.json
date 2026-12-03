@@ -11,28 +11,6 @@
   "what": "The stories the paper evaluates, per app: the first k of the measured plan's requests (the request set's rows not excluded, one request a story) in the driver's order, the sha256 of \"<order_seed>|<app>|<cid>|<seed>\" (harness/driver.py order()). The driver keeps the same cids, in order, in runs/<driver_tag>/story_limit.<app>.json; story_aggregate.py checks against it when it is there. `aggregate --all-stories` gives the pre-registered analysis over every story of the plan. The decision and its reason: ../../REQUIREMENTS.md \u00a7\ud3c9\uac00, the first experiment's line (@user 2026-11-29)."
  },
  "source_sha256": {
-  "analysis.json": "25937542148accf0a1d626a08857508ce5845b39977930067d611c18f2dd77fc",
-  "immich/requests/request_set.jsonl": "e2ab4a9f436ec6126031dabdd47b7812a7d65440bcc2485e8f78b405d8526a6e",
-  "immich-c1-20261201/grades.jsonl": "7b9e52d7826148c3f0ebdc3a6ab6a3f55434b8f2a45055d77dfc7d287b8c64aa",
-  "immich-c2-20261201/grades.jsonl": "f91d7035c6dd368d401f7c3c482e84b2188e9c0dd1da2f3a1cb4bcd6cca0e056",
-  "immich-c3-20261201/grades.jsonl": "636eaee80d4a452e66913b11907d3d260f38d68080ecb06df3e38e8d083e45cb",
-  "listenbrainz/requests/request_set.jsonl": "ac542da432afba0f71a995f8a1542ee2a21c26990098b5d91593151b5be82fed",
-  "listenbrainz-c1-20261201/grades.jsonl": "ec2d8543da09b2acc1757fea7967d161adf32662a14dc2705a96d3ce37a60a5d",
-  "listenbrainz-c2-20261201/grades.jsonl": "99ace8df2a727022eb39ef58cfd16eca01c19184cc0f5a90b8f309705a5dea44",
-  "listenbrainz-c3-20261201/grades.jsonl": "48cb95231f42548b34e84e4b5dd1d870a9a8bb2b1fbd3c2f353ac090a8e31c8a",
-  "wger/requests/request_set.jsonl": "7aa24b191d16b470a13f98966a8d8f3deddda2056f29d32af8976ff338de619d",
-  "wger-c1-20261201/grades.jsonl": "a152233afe6a414cc04ee4c9ce79a0b7fdf47351773f79b73ec3c0adee1c76b8",
-  "wger-c2-20261201/grades.jsonl": "fd71ca250d97440ec1432983cea9139ac99b60c68cbae15e7899888afd3fc0e5",
-  "wger-c3-20261201/grades.jsonl": "327b1917c65de07904c24f59ab7caf85eeda873af8a904faf03bd02321d37d46",
-  "tasksorg/requests/request_set.jsonl": "5ddbb4ada8aff34c55418c399ef837c79659ae7e3aa75d57af39fa46999705dc",
-  "tasksorg-c1-20261201/grades.jsonl": "76fb6e815e28ed9c8f1124108473fbe5eab252da02d05ac7906980d805284819",
-  "tasksorg-c2-20261201/grades.jsonl": "e0d6cf70de56f4130718361159e4e8af72334a858b2d4ee54302b38a7d531768",
-  "tasksorg-c3-20261201/grades.jsonl": "67b90ec91e8036d2bfdfa2dbf6c4e6079d83d781f13084120ff6a8a40aa26737",
-  "zotero/requests/request_set.jsonl": "9ac5f6e19ec3cfd6eddaf535d2276cc98f37021347cdc1e7560702c7fc195197",
-  "zotero-c1-20261201/grades.jsonl": "9db50e535ff320183f4b4e381a651ba2b2cdac21fafd9fb6a656a14cecdd6841",
-  "zotero-c2-20261201/grades.jsonl": "688c907ab57f742a0bdadaf2c930b1dd2f34de6c8ce11395d1dc8a8632e4526b",
-  "zotero-c3-20261201/grades.jsonl": "9dd832ddcb4e4d772da33f869f9333010ff46de4548f83f698997f3065dcd10c",
-  "joplin/requests/request_set.jsonl": "7a1826a5e1d9425148ea710858b78d2c90f15d5628c6437061b7ad9e61721a44",
   "shared_stories.json": "b185f9bfa9b70719d90ff8c64252ba36a182cf0e9e0bcf3c1e2237fb2a375b62",
   "figure7_counts.json": "eb16d2cec5f711a452442e9baf65e64dfa464f4727ac220c71a12a309384f1cd"
  },
@@ -958,34 +936,6 @@
    }
   }
  ],
- "figure2_reference_source": {
-  "path": "experiments/story_success/inputs/figure2_bound.json",
-  "sha256": "7848b3e25711e2b50a2f139eb3bfeec37d87de1e6e72e76e379a82812680f086",
-  "rule": "count / stories at the measured release, copied from Figure 2; the full story population, not the evaluated requests or the condition-3 median-order support set. Reference estimates, not request-level upper bounds."
- },
- "success_aggregate_sha256": {
-  "immich-all-20261201/aggregate.json": "0adc8a456dd6dd585cebdb490218b3b6993de0760eef462c61ad835f37445d8a",
-  "immich/requests/request_set.jsonl": "e2ab4a9f436ec6126031dabdd47b7812a7d65440bcc2485e8f78b405d8526a6e",
-  "listenbrainz-all-20261201/aggregate.json": "7c76e6da3cc1d43fa02ca0e2abf2dac96ab9a018d766de16096436444ff42c17",
-  "listenbrainz/requests/request_set.jsonl": "ac542da432afba0f71a995f8a1542ee2a21c26990098b5d91593151b5be82fed",
-  "wger-all-20261201/aggregate.json": "4704c2dc0e2ef1814a649e33304b379dbc88806f8b7ce20c5a377d3f9569519a",
-  "wger/requests/request_set.jsonl": "7aa24b191d16b470a13f98966a8d8f3deddda2056f29d32af8976ff338de619d",
-  "tasksorg-all-20261201/aggregate.json": "ae2691defabe0c3f79e3cd257e6c9ebde3779234fbef65ced4642b3a638a6573",
-  "zotero-all-20261201/aggregate.json": "fe2dbe8d22949ddcc2c04338b5af55d136702ac898772c9753e79f701d4394ea",
-  "joplin-all-20261201/aggregate.json": "02d87813e0221cb0a6422dadc73828da7c0c0f8328ed3f473af1dee378ec4898"
- },
- "bound_source": {
-  "kind": "request_trajectory",
-  "judgments": "experiments/story_success/inputs/feasible_sets.json",
-  "judgments_sha256": "30aed0992ec597c8f78c9e255d2bab8db51060200579101d69416fa5a78d3c05",
-  "population": "experiments/story_success/inputs/feasibility_population.json",
-  "population_sha256": "82ce5c9d23231b8d9f6bde1e76723b27d1f28f60e28760099513554c6dd54753",
-  "rule": "Same registered requests, exclusions and expected outcomes as the bars. Successful trajectories plus independently audited witnesses; unresolved cases were audited against the original task context, interface, initial state and runtime, with focused replays. Every retained request is decided. Empirical support estimates, not proven upper bounds. Figure 2 keeps its full-story estimates under the same feasibility criterion.",
-  "resolutions": "experiments/story_success/inputs/feasibility_resolutions.json",
-  "resolutions_sha256": "d0a2bf8daf755347a2684b86ed9503ac4b3f8b57d461b05cdf6b06215621161f",
-  "corrections": "experiments/story_success/inputs/feasibility_corrections.json",
-  "corrections_sha256": "dbf134c0629550e7bd30c4c0e8e4553ca601d8c505278e88bfd121e5ccf031b3"
- },
  "figure2_tick_source": {
   "inputs_sha256": {
    "figure2_bound.json": "58a6f4ec6f0e48e6b9c83e2b72080cfbd606880f2142ec7403fc67732129b04a",
@@ -993,5 +943,9 @@
    "feasibility_population.json": "82ce5c9d23231b8d9f6bde1e76723b27d1f28f60e28760099513554c6dd54753"
   },
   "rule": "Original/Ported: Figure 2 support within the evaluated shared stories. Built: the plotted Figure 2 random-order median, count.random / stories, unchanged."
+ },
+ "population_source": {
+  "path": "experiments/story_success/inputs/feasibility_population.json",
+  "sha256": "82ce5c9d23231b8d9f6bde1e76723b27d1f28f60e28760099513554c6dd54753"
  }
 }
