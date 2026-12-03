@@ -1,7 +1,7 @@
 """The classification of the agent functions that open-source Android apps declare through AppFunctions, by whether
 an agent can do each function's work through the app's state (README.md): its stages in order, and a repro-check
-that recomputes from the stored files every number that README.md and results.md report. The paper reports none of
-them now; Section 3.1's scope paragraph will (README.md §보일 것), and its check goes into _paper() then.
+that recomputes from the stored files every number that README.md and results.md report, and the numbers that the
+paper's Section 3 scope paragraph states from it (_paper(), README.md §보일 것).
 
 The judgments were made by Claude Code subagents reading each function's code, and settled by an adjudicating
 subagent or by the session that ran them; none of this is a script, and a re-run would give other labels. Their
@@ -832,7 +832,7 @@ def _reproduction(checks: Checks, text: str, v: dict) -> None:
     checks.ok(bool(pairs) and m.group(1) == WORD[len(pairs)] and all(v["a3"].get(f) == lab for f, lab in pairs),
               "the functions A3 relabelled carry those labels in passes/a3.tsv",
               f"{doc} names {pairs}" if m else f"{doc} no longer names them in its form")
-    m = re.search(r"두 다시 판정이 읽은 판의 예는 (.*?) 이고 모두 최종 기호와 같다", text)
+    m = re.search(r"두 다시 판정이 읽은 버전의 예는 (.*?) 이고 모두 최종 기호와 같다", text)
     pairs = re.findall(r"([\w-]+)\.(\w+) ([NURWEXC])\b", m.group(1)) if m else []
     checks.ok(len(pairs) == 8 and all(v["final"].get((app, fn)) == lab for app, fn, lab in pairs),
               "the rules' example functions carry their stated labels in final.tsv", f"{doc} names {pairs}")
@@ -844,7 +844,7 @@ def _reproduction(checks: Checks, text: str, v: dict) -> None:
     (x_app, x_fn), (c_app, c_fn) = ((seen.get(label) or ["?.?"])[0].split(".", 1) for label in "XC")
     x_labels = {v["passes_by_name"][p].get((x_app, x_fn)) for p in "ab"}
     checks.stated(text, doc, "the X and C examples of the README the passes read, and how they were labelled",
-                  r"첫 판정의 갈래들이 읽은 판의 X 예는 ([\w-]+)\.(\w+) 였고\(두 갈래 모두 (\w)\), C 예는 ([\w-]+) 의 (\w+) "
+                  r"첫 판정의 갈래들이 읽은 버전의 X 예는 ([\w-]+)\.(\w+) 였고\(두 갈래 모두 (\w)\), C 예는 ([\w-]+) 의 (\w+) "
                   r"였다\(최종 (\w)\)",
                   (x_app, x_fn, x_labels.pop() if len(x_labels) == 1 else "split", c_app, c_fn,
                    v["final"].get((c_app, c_fn))))
@@ -957,28 +957,25 @@ def _prompts(checks: Checks, text: str) -> None:
 
 
 def _paper(checks: Checks, v: dict) -> None:
-    """The numbers that Section 3.1's scope paragraph states from this classification (README.md §보일 것).
+    """The numbers that Section 3's scope paragraph states from this classification (README.md §보일 것).
 
     The paper keeps the GUI's state in the state schema (dataact REQUIREMENTS.md §목표, @user 2026-11-18), so the
     functions judged to need the screen itself, which only show or close one of the app's own screens, count as
-    writes there: the paragraph's "cannot do" number leaves them out and names them in the next sentence
-    (results.md §목적 기준으로 다시 판정한 결과).
+    writes there: the paragraph's "beyond state" number leaves them out (results.md §목적 기준으로 다시 판정한 결과).
+    The paragraph no longer names those screen functions, so nothing checks their number in the paper.
     """
     doc = "paper/sections/3.model.tex"
     text = (HERE.parent.parent / doc).read_text()
     t = v["purpose_total"]
-    english = {2: "two", 4: "four"}
-    checks.stated(text, doc, "the scope paragraph's functions, apps and those the state cannot do",
-                  r"Of the (\d+) functions that (\d+) open-source Android apps open to agents through AppFunctions"
-                  r"~\\cite\{android2026appfunctions\}, an agent cannot do (\d+) by reading and writing",
-                  (v["counted"], v["apps"], v["counted"] - v["purpose_covered"] - t["screen"]))
-    checks.stated(text, doc, "the scope paragraph's external tools and app computations",
-                  r": (\d+) need an external tool, such as another service, another app or the operating system, "
-                  r"and (\w+) need the app's own computation\.",
-                  (t["external"], english.get(t["special"], t["special"])))
-    checks.stated(text, doc, "the scope paragraph's functions that only show or close the app's own screens",
-                  r"\n(\w+) more only show or close one of the app's own screens",
-                  (english.get(t["screen"], t["screen"]).capitalize(),))
+    beyond = v["counted"] - v["purpose_covered"] - t["screen"]
+    checks.ok(beyond == t["external"] + t["special"], "the functions beyond state are the external tools and the "
+              "app's own computations", f"{beyond} against {t['external']} + {t['special']}")
+    checks.stated(text, doc, "the scope paragraph's functions, apps and those beyond state",
+                  r"In our analysis of (\d+) functions exposed by (\d+) open-source Android apps through AppFunctions"
+                  r"~\\cite\{android2026appfunctions\}, (\d+) require behavior beyond state",
+                  (v["counted"], v["apps"], beyond))
+    checks.stated(text, doc, "the scope paragraph's external tools",
+                  r"beyond state, including (\d+) that depend on external tools or services\.", (t["external"],))
 
 
 def _readme(checks: Checks, v: dict) -> None:
