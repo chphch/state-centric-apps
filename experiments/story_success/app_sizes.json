@@ -1,0 +1,98 @@
+{
+ "immich": {
+  "c2": {
+   "build": "immich/1.105.1",
+   "tables": 30,
+   "state_rules": 133,
+   "library_functions": 13,
+   "questions": 28
+  },
+  "c3": {
+   "build": "immich_c3/1.6.0_10-dev-stories",
+   "tables": 53,
+   "state_rules": 266,
+   "library_functions": 35,
+   "questions": 42
+  }
+ },
+ "listenbrainz": {
+  "c2": {
+   "build": "listenbrainz/v-2022-03-16.0",
+   "tables": 28,
+   "state_rules": 114,
+   "library_functions": 4,
+   "questions": 31
+  },
+  "c3": {
+   "build": "listenbrainz_c3/1",
+   "tables": 31,
+   "state_rules": 140,
+   "library_functions": 22,
+   "questions": 38
+  }
+ },
+ "wger": {
+  "c2": {
+   "build": "wger/2.0",
+   "tables": 37,
+   "state_rules": 101,
+   "library_functions": 7,
+   "questions": 14
+  },
+  "c3": {
+   "build": "wger_c3/1.0-stories",
+   "tables": 51,
+   "state_rules": 198,
+   "library_functions": 18,
+   "questions": 30
+  }
+ },
+ "tasksorg": {
+  "c2": {
+   "build": "tasksorg/8.7.1",
+   "tables": 19,
+   "state_rules": 86,
+   "library_functions": 2,
+   "questions": 29
+  },
+  "c3": {
+   "build": "tasksorg_c3/4.6.8-stories",
+   "tables": 15,
+   "state_rules": 81,
+   "library_functions": 6,
+   "questions": 22
+  }
+ },
+ "zotero": {
+  "c2": {
+   "build": "zotero/3.0.8",
+   "tables": 38,
+   "state_rules": 129,
+   "library_functions": 4,
+   "questions": 29
+  },
+  "c3": {
+   "build": "zotero_c3/1.0.0-stories",
+   "tables": 53,
+   "state_rules": 210,
+   "library_functions": 16,
+   "questions": 27
+  }
+ },
+ "joplin": {
+  "c2": {
+   "build": "joplin/v1.4.10",
+   "tables": 17,
+   "state_rules": 60,
+   "library_functions": 3,
+   "questions": 24
+  },
+  "c3": {
+   "build": "joplin_c3/v0.10.65-stories",
+   "tables": 46,
+   "state_rules": 196,
+   "library_functions": 27,
+   "questions": 44
+  }
+ }
+}

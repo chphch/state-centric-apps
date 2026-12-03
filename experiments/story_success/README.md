@@ -1,12 +1,12 @@
 # 절반 지점 릴리스에서의 user story 성공률 — API agent 와 state-centric 앱 둘
 
-> 이 문서는 논문 평가 절의 첫째 실험(§4.2 User Story Success at the Half-Way Release, `paper/sections/6.evaluation.tex`)의 설계를 적는다. 다른 것은 아래 문서가 갖는다.
+> 이 문서는 논문 평가 절의 첫째 실험(소절 Supporting Operations Beyond Predefined Interfaces `sec:eval-stories` 와, 같은 실행으로 잰 토큰 비용과 서버 부하의 소절 Resource Usage `sec:eval-resources`; `paper/sections/6.evaluation.tex`)의 설계를 적는다. 다른 것은 아래 문서가 갖는다.
 > - 실험이 지킬 원칙과 이 실험을 정한 결정: `../../REQUIREMENTS.md` §평가 (첫 줄, 실험이 지킬 원칙, 실행 환경 줄)
 > - 여러 실험이 같이 쓰는 실행 방식(agent 루프, 모델, 시계, 채점 틀, `claude -p` 호출의 격리): `../shared/eval/README.md`
 > - 앱을 만들고 옮기는 과정(app builder): `../shared/app_builder/README.md`
-> - story 묶음, LLM 이 판정한 상한, 무작위 순서: `../story_support/README.md`
+> - story 묶음, Figure 2 의 판정, 무작위 순서: `../story_support/README.md`
 > - 사실의 표·요청·기대 결과를 쓰는 절차의 본보기: `../extended_app_success/README.md` §초기 상태와 요청
-> - 단계와 명령: `run.py`, 잰 수: `results.md` (둘 다 아직 없다)
+> - 단계와 명령: `run.py`, 잰 수: `results.md`
 > - 진행: research-radar task-tree `SP.128.5`(이 실험), `SP.128.7`(두 실험이 같이 쓰는 준비물)
 > - §정할 것 의 기본값은 사용자가 검토하기 전에 agent 가 낸 제안이다.
 
@@ -18,9 +18,9 @@
   3. 무작위 순서로 넓힌 앱: 첫 측정 릴리스를 옮긴 앱을, API 가 그때까지 구현한 것과 같은 수의 story 를 무작위 순서로 받아 넓힌 state-centric 앱을 쓰는 state-centric agent.
   4. 규칙을 글로만 준 앱 (strawman, @user 2026-11-29): 조건 2 의 앱에서 쓰기 검사와 트리거를 끄고, 상태 규칙을 agent 가 state documentation 에서 읽어 스스로 지키게 한 앱. 사용자가 2026-11-29 23:34 에 취소해, 돈 실행은 채점하지 않고 결과에 쓰지 않는다 (§조건 4).
 - 이 실험이 더하는 것: `../story_support/` 는 판정만 했다. 이 실험은 세 앱을 실제로 만들고, 같은 요청을 세 앱에서 실제 agent 로 푼다.
-- 결과: 앱마다 조건마다 story 성공률 하나와 그 95% 구간이다. 성공률은 논문의 user story 성공률 그림(`fig:eval-stories`, `paper/figures/fig_eval_stories.tex`, 그림의 데이터는 `scripts/figures/data/story_success.json`)이 되고, 구간은 `results.md` 에만 둔다 (`../../REQUIREMENTS.md` §논문 서술 의 평가 절 줄). 함께 내는 수: 조건마다 판정이 지원한다고 본 story 가운데 agent 가 해낸 몫, 판정이 지원하지 않는다고 본 story 가운데 agent 가 해낸 수, 실패한 story 의 원인별 수.
+- 결과: 앱마다 조건마다 story 성공률 하나다. 성공률은 논문 Figure 7(`fig:eval-stories`, `paper/figures/fig_eval_stories.tex`, 그림의 데이터는 `../../scripts/figures/data/story_success.json`)의 막대가 되고, 막대마다 Figure 2 에서 온 지원 추정치를 눈금으로 함께 그린다(§Figure 2 에서 온 상한). 논문은 구간을 쓰지 않는다 (`../../REQUIREMENTS.md` §논문 서술 의 평가 절 줄). 함께 내는 수: 조건마다 Figure 2 의 지원 집합 밖에서 해낸 story 수, 두 조건을 짝 지은 수(Ported 가 Original 이 해낸 것 가운데 놓친 것과 더 해낸 것, Built 가 더 해낸 것과 그 원인), 실패한 story 의 원인별 수, 조건 1·2 의 토큰 비용(§토큰 비용), 조건 1·2 의 서버 부하(§서버 부하).
 - 성공률이 얼마 이상이면 성공이라는 기준은 미리 두지 않는다.
-- 둘째 실험(`../bug_locating/`)은 이 실험의 조건 2 앱에 버그를 넣어 쓴다.
+- 둘째 실험(`../bug_locating/`, 돌리지 않는다)의 설계는 이 실험의 조건 2 앱에 버그를 넣어 쓴다.
 
 ## 이 문서에서 쓰는 말
 
@@ -29,7 +29,8 @@
 - **N**: 절반 지점 릴리스까지 API 로 구현된 story 의 수다. 조건 3 이 받는 story 의 수가 된다.
 - **중앙값 순서**: `../story_support/` 가 지원되는 story 의 궤적을 그리려고 만든 무작위 순서 10,000개 가운데, story 를 N 개 받았을 때 지원되는 story 의 수가 10,000개의 중앙값과 같은 순서 하나다 (고르는 법은 §조건 3).
 - **옮긴 앱**: 원래 앱의 한 릴리스를 app builder 의 옮기기(1–4단계)로 만든 state-centric 앱이다. **넓힌 앱**: 옮긴 앱을 user story 로 app builder 의 새 앱 만들기 단계를 거쳐 넓힌 앱이다.
-- **상한**: 조건마다, 평가하는 story 가운데 그 조건의 agent 가 쓸 수 있는 행동만으로 그 조건의 앱과 초기 상태에서 요청의 기대 결과에 닿는 feasible 한 trajectory 가 있는 story 의 몫이다 (@user 2026-11-29). 판정하는 법은 아래 §상한을 feasible trajectory 로 판정하기 가 갖는다. Figure 2 의 판정(`../story_support/`)도 같은 원칙이지만, 릴리스와 순서마다의 state 를 실행 없이 판정한 것이라 이 실험의 상한과 같은 수가 아니다.
+- **평가하는 story**: 앱마다 Figure 2 와 Figure 7 이 함께 세는 story(`inputs/shared_stories.json`)다. 정하는 규칙은 §채점 의 평가하는 story 줄이 갖는다.
+- **상한(눈금)**: Figure 7 의 막대마다 그리는 눈금이고, 그 조건이 지원한다고 Figure 2 가 추정한 story 의 몫이다 (`../../REQUIREMENTS.md` §논문 서술 의 Figure 7 줄). Original·Ported 는 평가하는 story 가운데 Figure 2 의 판정이 그 릴리스의 API 로(`sets.api`), 그 릴리스의 state 로(`sets.same`) 지원된다고 본 몫이고, Built 는 Figure 2 가 그 릴리스의 가로축 자리에 그린 무작위 순서 중앙값의 몫(`count.random / stories`) 그대로다. 판정과 시뮬레이션에서 나온 추정치이지 증명된 상한이 아니므로, 막대가 눈금을 넘을 수 있다. 값의 출처는 §Figure 2 에서 온 상한 이 갖는다. 요청마다 실행으로 판정한 지원(§상한을 feasible trajectory 로 판정하기)은 기록으로 남고 그림에 그리지 않는다.
 - **사실의 표, 초기 상태, 요청, 기대 결과, 채점**: `../extended_app_success/README.md` §이 문서에서 쓰는 말 의 정의를 그대로 쓴다. 사실의 표는 사용자 한 사람이 앱에 넣어 둘 만한 데이터를 앱과 무관하게 적은 표이고, 초기 상태는 그것을 앱에 넣은 결과다. 요청은 story 마다 사실의 표 위에서 쓴, 사용자가 agent 에게 하는 말이고, 기대 결과는 요청을 해낸 뒤의 app state 나 답의 값이다.
 
 ## 전체 흐름
@@ -42,28 +43,30 @@
 | 4 | 세 조건의 앱에 사실의 표를 넣어 초기 상태를 만들고, 요청마다 확인 SELECT 를 쓴다 | Claude 호출들, 코드 | §초기 상태, §채점 |
 | 5 | 사전 등록한다 | 코드 | §측정 |
 | 6 | 요청마다 조건마다 agent 를 한 번 돌린다 | API agent, state-centric agent (b200 의 Gemma) | §측정 |
-| 7 | 실행마다 채점하고 앱마다 조건마다 집계한다 | 코드, 답 읽기 호출 | §채점 |
+| 7 | 실행마다 채점하고(보조 판정 호출 포함) 평가하는 story 에서 앱마다 조건마다 센다 | 코드, 판정 호출들 | §채점, §결과 |
+| 8 | 조건 1·2 가 둘 다 해낸 story 에서 토큰 비용과 서버 부하를 잰다 | 코드 | §토큰 비용, §서버 부하 |
 
 ## 실험 대상
 
 ### 앱
 
 - Immich(사진 보관), ListenBrainz(음악 청취 기록), wger(운동·식단 기록) 셋이고 (@user 2026-11-27), Tasks.org(할 일), Joplin(노트), Zotero(참고문헌 관리)를 더했다 (@user 2026-11-30).
-- 고른 규칙: §2.2 의 여덟 앱 가운데 공식 Android 앱이 있는 여섯에서, 측정 릴리스가 50% 지점에 가장 가까운 셋이다. Tasks.org(그 지점의 API 는 selection 을 무시하는 읽기 전용 content provider 인 `Astrid2TaskProvider` 와 Tasker plug-in 의 broadcast 등이다. SQL 을 그대로 실행하는 content provider 인 `SqlContentProvider`·`Astrid3ContentProvider` 는 4.9.8 까지만 열려 있었다: `../story_support/inputs/tasksorg/releases/<태그>/api/interfaces.json`)와 Zotero(API 가 내부 객체를 확장 프로그램에 넘김)는 이 규칙으로는 고르지 않았다. 결과를 보기 전에 정한 규칙으로 고른 것이다 (원칙 8). 세 앱의 결과를 본 뒤 사용자가 2026-11-30 06:42 에 공식 Android 앱이 있는 나머지 셋(Tasks.org, Joplin, Zotero)을 같은 설계로 더했다 (`../../REQUIREMENTS.md` §평가 의 첫째 실험 줄): 이 셋은 위 규칙으로 고른 것이 아니라 여섯을 다 재려고 더한 것이다. 아래 표와 §앱 별 절이 그 셋의 릴리스를 적는다.
+- 고른 규칙: §2.2 의 여덟 앱 가운데 공식 Android 앱이 있는 여섯에서, 측정 릴리스가 50% 지점에 가장 가까운 셋이다. Tasks.org(그 지점의 API 는 selection 을 무시하는 읽기 전용 content provider 인 `Astrid2TaskProvider` 와 Tasker plug-in 의 broadcast 등이다. SQL 을 그대로 실행하는 content provider 인 `SqlContentProvider`·`Astrid3ContentProvider` 는 4.9.8 까지만 열려 있었다: `../story_support/inputs/tasksorg/releases/<태그>/api/interfaces.json`)와 Zotero(API 가 내부 객체를 확장 프로그램에 넘김)는 이 규칙으로는 고르지 않았다. 결과를 보기 전에 정한 규칙으로 고른 것이다 (원칙 8). 세 앱의 결과를 본 뒤 사용자가 2026-11-30 06:42 에 공식 Android 앱이 있는 나머지 셋(Tasks.org, Joplin, Zotero)을 같은 설계로 더했다 (`../../REQUIREMENTS.md` §평가 의 첫째 실험 줄): 이 셋은 위 규칙으로 고른 것이 아니라 여섯을 다 재려고 더한 것이다. 아래 표가 여섯 앱의 릴리스를 적고, 서버 없는 앱의 실행 환경은 Tasks.org·Zotero 는 아래 두 절, Joplin 은 `results.md` 의 Joplin 절(§실행 전의 준비)이 적는다.
 
-| 앱 | story (S, X) | 첫 측정 릴리스 | 절반 지점 릴리스 | N (몫) | Figure 2 의 판정이 센 수 (story 수): API · 같은 릴리스의 state · 중앙값 순서 |
-|---|---|---|---|---|---|
-| Immich | 567 (519, 48) | v1.6.0_10-dev (2022-04-05) | v1.105.1 (2024-05-14) | 275 (48.5%) | 272 · 372 · 528 |
-| ListenBrainz | 340 (275, 65) | v-2017-07-27 (2017-07-28) | v-2022-03-16.0 (2022-03-16) | 158 (46.5%) | 156 · 225 · 298 |
-| wger | 294 (287, 7) | 1.0 (2012-10-16) | 2.0 (2021-05-01) | 118 (40.1%) | 101 · 195 · 252 |
-| Tasks.org | 153 (139, 14) | 4.6.8 (2013-09-15) | 8.7.1 (2020-03-31) | 72 (47.1%) | 5 · 122 · 145 |
-| Zotero | 85 (56, 29) | 1.0.0 (2007-11-01) | 3.0.8 (2012-07-04) | 50 (58.8%) | 48 · 64 · 64 |
+| 앱 | 첫 측정 릴리스 | 절반 지점 릴리스 | N (등록한 story 수 가운데 몫) |
+|---|---|---|---|
+| Immich | v1.6.0_10-dev (2022-04-05) | v1.105.1 (2024-05-14) | 275 (567 의 48.5%) |
+| ListenBrainz | v-2017-07-27 (2017-07-28) | v-2022-03-16.0 (2022-03-16) | 158 (340 의 46.5%) |
+| wger | 1.0 (2012-10-16) | 2.0 (2021-05-01) | 118 (294 의 40.1%) |
+| Tasks.org | 4.6.8 (2013-09-15) | 8.7.1 (2020-03-31) | 72 (153 의 47.1%) |
+| Joplin | v0.10.65 (2017-11-01) | v1.4.10 (2020-11-14) | 106 (162 의 65.4%) |
+| Zotero | 1.0.0 (2007-11-01) | 3.0.8 (2012-07-04) | 50 (85 의 58.8%) |
 
-- 수는 커밋된 `../story_support/apps/<앱>/api_set/trajectory.json` 에서 옮겼다(2026-11-27 의 HEAD). 상한은 그 파일의 절반 지점 릴리스 step 의 `api`·`exoapp` 과, 같은 가로축 자리의 무작위 순서 중앙값(`random.median`)이다. `../story_support/` 를 다시 돌려 수가 바뀌면 이 표와 아래 고른 것을 다시 정하고, 그때 쓴 커밋을 `results.md` 에 적는다.
+- 절반 지점 릴리스, N, 등록한 story 수는 사전 등록한 `inputs/median_order.json` 이 갖는다(읽은 `../story_support/` 의 커밋도 그 파일에 있다). 지금 Figure 2 가 세는 story 수, 그 릴리스의 가로축 자리, 세 판정의 수는 `inputs/figure2_bound.json` 의 `stories`·`N`·`count` 가 갖고, Figure 2 를 trajectory 로 판정하고 Figure 7 과 같은 story 를 세게 한 값이라 등록한 값과 다르다. 조건 3 의 story 예산과 측정 릴리스는 등록한 대로 두고, 그 어긋남은 그대로 밝힌다 (`../../REQUIREMENTS.md` §평가 의 Figure 2 와 Figure 7 의 집합 줄).
 
 ### Tasks.org: 서버 없는 기기 앱 (@user 2026-11-30)
 
-- 사용자가 2026-11-30 06:42 에 공식 Android 앱이 있는 나머지 셋(Tasks.org·Joplin·Zotero)을 더하기로 했고, 결과는 앞 세 앱과 같은 설계로 낸다. Tasks.org 의 절반 지점 릴리스는 위 규칙대로 정한 8.7.1 이다(가로축이 4.9.8 은 46.4%, 8.7.1 은 47.1%; 결과를 보기 전에 정했고 API 를 보고 고르지 않는다, 원칙 8). 위 표의 Tasks.org 행의 첫 수(5)가 말하듯, 이 릴리스의 API 는 지원하는 story 가 적다.
+- 사용자가 2026-11-30 06:42 에 공식 Android 앱이 있는 나머지 셋(Tasks.org·Joplin·Zotero)을 더하기로 했고, 결과는 앞 세 앱과 같은 설계로 낸다. Tasks.org 의 절반 지점 릴리스는 위 규칙대로 정한 8.7.1 이다(가로축이 4.9.8 은 46.4%, 8.7.1 은 47.1%; 결과를 보기 전에 정했고 API 를 보고 고르지 않는다, 원칙 8). Figure 2 의 API 판정(`inputs/figure2_bound.json` 의 `count.api`)이 말하듯, 이 릴리스의 API 는 지원하는 story 가 적다.
 - 원래 앱은 사용자 기기의 Android 앱이라 서버와 PostgreSQL 이 없고 state 가 앱의 SQLite 파일이다. 조건 1 의 원래 앱은 그 릴리스의 공식 APK(8.7.1 은 F-Droid 의 빌드, 4.6.8 은 프로젝트의 release APK)를 casablanca 의 Android 에뮬레이터에서 돌린 것이고, instance 하나가 에뮬레이터 하나다(`../shared/app_builder/apps/tasksorg/tasksorg_env.py`, `harness/pool_tasksorg.py`). 4.6.8 의 APK 는 ARM 에만 있는 음성 메모 인코더 라이브러리를 같은 이름의 빈 x86_64 라이브러리로 바꿔 x86_64 에뮬레이터가 받게 했다(`make_apk_468.sh`).
 - 조건 1 의 API 는 그 릴리스의 manifest 가 다른 프로그램에 연 것 그대로다: content provider 의 읽기, Tasker/Locale plug-in 의 broadcast, Gmail AUTO_SEND 의 activity intent. API agent 의 함수는 판정이 읽은 operation 행의 name·arguments·returns 를 그대로 쓴다(§정할 것 1, `scripts/tasksorg_functions.py`). 함수는 기기 위의 bridge 프로그램에 닿고, bridge 는 제3자 앱이 하는 Android 호출(ContentResolver.query, sendBroadcast, startActivity)만 하며 앱의 DB 나 파일을 읽지 않는다. DashClock extension(host 프로그램이 extension 프로토콜로 service 를 묶어야 한다)과 위젯 갱신 broadcast(그리기만 하고 답이 없다)는 함수로 주지 않는다.
 - 옮긴 앱이 짓는 "원래 앱의 DB"는 앱의 SQLite 표를 같은 이름·column 의 PostgreSQL 표로 옮긴 mirror 이고, 쌍둥이 시험과 조건 1 의 초기 상태는 mirror 의 row 를 앱의 SQLite 파일로 풀어 넣고, 끝 상태는 그 파일의 row 를 다시 mirror 로 적어 읽는다. 앱이 DB 밖에 두는 state 는 설정 파일(SharedPreferences) 하나이고 API 로는 바뀌지 않아 실행마다 새로 설치한 것의 파일로 되돌린다.
@@ -76,13 +79,13 @@
 - 원래 앱은 사용자 컴퓨터의 Firefox 확장이라 서버와 PostgreSQL 이 없고 state 가 profile 의 SQLite 파일(`zotero/zotero.sqlite`)이다. 두 릴리스를 casablanca 의 Firefox 12(가상 화면, libfaketime 으로 멈춘 시계)에 확장으로 올려 돌린다(`../shared/app_builder/apps/zotero/zotero_env.py`). Firefox 2 와 3.6 은 이 container 에서 뜨지 않아(몇 가지로 시험했고 시작하자마자 끝났다), 1.0.0 은 Firefox 4 가 없앤 호출 몇 곳을 맞춘 사본으로 돈다(`prepare_src.py` 의 `COMPAT`: extension manager 의 두 호출, 언어 속성, 떼어 낸 XPCOM 메서드 호출, 컴포넌트의 등록; Zotero 의 동작은 바꾸지 않는다). 원래 앱을 릴리스 때보다 새 Firefox 에서 돌리는 것은 §타당성 위협 의 새 DB 줄과 같은 종류의 위협이고, 조건 사이의 비교에는 들지 않는다.
 - 바깥 확장이 하는 호출은 앱 안에 둔 bridge 확장이 받는다(`apps/zotero/bridge/`): 로컬 소켓으로 JavaScript 를 받아 `Zotero` 객체 위에서 실행하고 결과를 JSON 으로 돌려준다. container 의 HTTP 문(`images/proxy.py`)이 token 을 확인하고 bridge 와 connector server 에 전한다(앱 자신은 자격이 없다).
 - 옮긴 앱이 짓는 "원래 앱의 DB"는 SQLite 표를 같은 이름·column 의 PostgreSQL 표로 옮긴 mirror 다(`apps/zotero/mirror.py`; 앱이 시작 때 files 에서 다시 만드는 `translatorCache` 는 옮기지 않는다). 쌍둥이 시험과 조건 1 의 초기 상태는 mirror 의 row 를 새 profile 의 SQLite 파일로 풀어 넣고, 끝 상태는 그 파일의 row 를 다시 mirror 로 적어 읽는다. 앱이 DB 밖에 두는 state 는 첨부 파일의 bytes(`storage/`)와 설정이고, 둘 다 끝 상태에 담지 않는다(첨부 파일을 읽거나 만들어야 하는 요청은 §사실의 표·요청·기대 결과 의 규칙대로 뺀다).
-- **평가하는 story 가 150보다 적다**: 요청 규칙(기기에만 있는 것, 앱 밖 프로그램의 결과, 실제 파일, 두 가지 읽기)을 쓰고, 조건 3 에서 확인 SELECT 를 쓸 수 없는 셋(U1-017·U1-025·U1-027)을 모든 조건에서 뺀 뒤 요청이 35개 남는다(`results.md` 의 Zotero 절). 그래서 150 개의 한도는 이 앱에 닿지 않고, 평가하는 story 는 남은 요청 전부다.
+- **평가하는 story 가 적다**: 요청 규칙(기기에만 있는 것, 앱 밖 프로그램의 결과, 실제 파일, 두 가지 읽기)을 쓰고, 조건 3 에서 확인 SELECT 를 쓸 수 없는 셋(U1-017·U1-025·U1-027)을 모든 조건에서 뺀 뒤 남는 요청이 평가하는 story 다(수는 `inputs/shared_stories.json`, 뺀 것은 `results.md` 의 Zotero 절).
 
 ### story
 
-- `../story_support/` 의 궤적이 세는 story 전부를 쓴다: 셀 표시가 있는 S story 와 모든 X story 가운데, 마지막 측정 릴리스의 API 가 지원하고 첫 측정 릴리스의 API 는 지원하지 않는 것 (`../story_support/README.md` §지원되는 story 의 궤적). U story 와, 첫 측정 릴리스의 API 로 이미 되던 story 는 쓰지 않는다.
+- 실험이 등록한 story 는 등록 때 `../story_support/` 의 궤적이 센 story 전부다: 셀 표시가 있는 S story 와 모든 X story 가운데, 마지막 측정 릴리스의 API 가 지원하고 첫 측정 릴리스의 API 는 지원하지 않는 것 (`../story_support/README.md` §지원되는 story 의 궤적). U story 와, 첫 측정 릴리스의 API 로 이미 되던 story 는 쓰지 않는다. 요청은 등록한 story 마다 쓰고 돌리며, 논문의 수는 그 가운데 평가하는 story(Figure 2 와 함께 세는 story, §채점 의 평가하는 story 줄)에서 낸다.
 - 세 조건 모두 같은 story 의 같은 요청을 푼다. 조건의 앱이 그 story 를 지원하는지와 상관없이 모든 story 를 푼다: 지원하지 않는 story 를 agent 가 못 하는 것이 이 실험이 재려는 차이다.
-- **wger 의 오프라인 sync story 는 뺀다** (@user 2026-11-27): 휴대폰에서 오프라인으로 쓴 기록을 나중에 서버와 맞추는 기능의 story(시험 실행이 센 것은 26개)는 세 조건 모두에서 뺀다. 우리 시스템은 기기에 app state 를 두지 않아 이 기능을 근본적으로 지원하지 않는다(`../../REQUIREMENTS.md` §목표 의 서버 축 줄). 뺀 story 의 목록과 수는 `results.md` 에 적고, 그림의 상한도 남은 story 로 다시 센다. 논문의 평가는 뺐다는 것만 쓰고, 그 한계는 Discussion 이 쓴다.
+- **wger 의 오프라인 sync story 는 뺀다** (@user 2026-11-27): 휴대폰에서 오프라인으로 쓴 기록을 나중에 서버와 맞추는 기능의 story(시험 실행이 센 것은 26개)는 세 조건 모두에서 뺀다. 우리 시스템은 기기에 app state 를 두지 않아 이 기능을 근본적으로 지원하지 않는다(`../../REQUIREMENTS.md` §목표 의 서버 축 줄). 뺀 story 의 목록과 수는 `results.md` 에 적고, Figure 2 도 이 story 를 세지 않는다. 논문의 평가는 뺐다는 것만 쓰고, 그 한계는 Discussion 이 쓴다.
 
 ## 세 조건
 
@@ -179,7 +182,7 @@
 ## 측정
 
 - **agent**: 두 agent 모두 CodeAct 루프이고, b200 의 `google/gemma-4-31B-it` 을 thinking 을 켜고 온도 0 으로 쓴다 (`../shared/eval/README.md` §agent 실행).
-- **실행**: story 마다 요청 하나를, 조건마다 한 번(seed 100) 돌린다 (@user 2026-11-28; 이유는 `../../REQUIREMENTS.md` §평가 의 첫 줄: 온도 0 이라 여러 번 돌려도 거의 같고, 세 번이면 GPU 시간이 마감에 맞지 않는다). 실행마다 초기 상태의 새 사본에서 시작한다. 앱마다 평가하는 story(§채점 의 평가하는 story 줄)의 실행만 돌리고, 그 밖의 실행은 시작하지 않는다. 한 실행은 40 단계까지 간다.
+- **실행**: story 마다 요청 하나를, 조건마다 한 번(seed 100) 돌린다 (@user 2026-11-28; 이유는 `../../REQUIREMENTS.md` §평가 의 첫 줄: 온도 0 이라 여러 번 돌려도 거의 같고, 세 번이면 GPU 시간이 마감에 맞지 않는다). 실행마다 초기 상태의 새 사본에서 시작한다. 앱마다 등록한 모든 story 의 실행을 세 조건 모두 돌린다 (@user 2026-12-02). 실행은 driver 의 차례(§채점 의 평가하는 story 줄)로 돌아, 그 차례의 앞 150 개가 먼저 돈다. 한 실행은 40 단계까지 간다.
 - **세 조건이 같은 조건에서 돈다**: 세 조건의 실행은 한 seed 로 섞은 차례로 같은 모델 서버들에 번갈아 간다. 그래서 서버의 부하와 cache 상태가 조건마다 같다. 모든 실행은 같은 모델 snapshot 과 서버 설정으로 돌고, 단계마다 어느 서버가 답했는지 남긴다.
 - **agent 의 코드는 앱에 그 사용자로만 닿는다**: agent 가 쓴 코드는 앱과 따로 떨어진 곳에서 돌고, 조건 1 은 그 사용자의 API 자격으로, 조건 2·3 은 그 사용자의 연결로만 앱에 닿는다. DB 나 앱의 비밀값에 직접 닿지 않는다.
 - **실행마다 남기는 것**: 대화(코드, 출력, 마지막 답), 부른 함수나 statement 와 그 결과, 실행이 끝난 뒤의 DB, 대역이 받은 것, 단계 수, 토큰 수, 걸린 시간.
@@ -199,6 +202,7 @@
 - **반올림만 다른 숫자 답** (같은 날, 같은 결정): 숫자 답이 기대값과 다르지만 기대값이 적힌 자릿수로 반올림하면 같고 다른 잘못이 없는 실행은, 기대값을 보는 호출이 그 차이가 반올림이나 자릿수뿐인지 판정하고, 그렇다고 하면 성공이다(`scripts/story_grade.py` 의 `rounds_to`, `prompts/precision_judge.json`). 이유: wger 조건 2 의 U1-027 은 공식대로 1773.25 kcal 을 답했는데 기대값 1773 과 자릿수에서만 갈렸다.
 - **검사를 다 통과하고 더 바꾼 실행** (같은 날, 같은 결정): 바꾸는 요청의 확인 SELECT 가 모두 기대 결과를 내지만 정답 변경이 그대로 두는 것(`touched` 밖의 표, 아래 줄의 row 와 column)을 바꿨고 다른 잘못이 없는 실행은, 더 바꾼 것마다 그 값과 그 표의 state spec 절을 보는 호출이 요청이 바란 것인지 판정하고, 모두 바란 것이면 성공이다(`scripts/story_grade.py` 의 `extra_changes`, `prompts/extra_change_judge.json`). 이유: wger 조건 3 의 U1-069 는 "45초 버티기로" 바꾸며 운동 종류도 isometric hold 로 바꿨고, U1-196 은 세트를 5 개로 맞추며 세트를 더하는 규칙을 지웠는데, 비교는 그것을 요청 밖의 변경으로 셌다.
 - **두 선택지 질문에서 맞힌 답** (2026-11-30, 사용자 결정; `../../REQUIREMENTS.md` 원칙 4 의 예외): 답이 둘 가운데 하나인 묻는 요청(답의 형식이 yes_no 이거나 선택지 둘인 options; yes_no 를 넣은 것은 agent 의 해석이고 사용자 확인 전이다)에서 코드가 맞다고 본 실행은, 그 실행의 대화(코드와 앱이 돌려준 것)를 읽는 호출이 앱이 돌려준 것으로 그 답이 정해졌는지 판정하고, 짐작하거나 가정한 답이면 실패로 센다(`scripts/story_grade.py` 의 `two_choice`, `prompts/guess_judge.json`; yes_no 질문에는 두 답을 "yes" 와 "no" 로 보인다). 대화는 원인 호출이 읽는 모양 그대로다(`scripts/causes.py` 의 `conversation`). 판정은 세 조건에 같게 하고, 코드만으로 낸 성공률은 이 판정 전의 것이다. 이유: 두 선택지 질문은 앱에서 그 정보를 읽지 못해도 반은 맞혀, 성공률과 상한이 함께 부푼다(wger 조건 1 의 U1-042 는 그림의 양식을 담는 column 이 API 에 없는데 ".png 파일은 대개 선 그림"이라며 맞혔다).
+- **뜻의 자리를 거친 답과 쓰기** (`../../REQUIREMENTS.md` §평가 의 첫째 실험 줄의 '그 뜻을 가진 자리' 규칙과, 2026-12-03 줄의 (1)): 다른 판정을 다 거친 뒤에도 성공인 실행은 모두 자리 판정 호출이 다시 읽는다. 호출은 그 실행의 agent 가 받은 interface(조건 1 은 그 릴리스의 API 함수, 조건 2·3 은 state documentation; 실행의 `spec.json`), 요청, 기대 결과, 확인 SELECT 와 그 값, 답, 대화를 보고, 그 조건의 앱에 요청이 묻거나 바꾸는 뜻을 가진 자리(설명이 그 뜻을 준 함수, 표, column)가 있고 답이나 쓰기가 그 자리를 거쳤는지 판정한다. 아래는 실패다: 앱에 없는 개념을 자유 글 칸(comment, note, name, description)에 적거나 거기서 읽음(free_text; 사람이 스스로 적은 내용을 적은 자리에서 읽는 것은 성공), 뜻이 다른 기능으로 대신함(substitute), 앱에 자리가 없는 개념의 값을 다른 데이터에서 셈해 냄(computed), 앱이 돌려준 것이 아니라 짐작으로 정함(guess), 그런 우회를 받아들인 확인 SELECT 로 통과함(check_lenient), 앱이 할 길이 없어 요청의 한 부분을 하지 않음(part_not_done). 판정은 세 조건에 같게 한다. 실패로 바꾼 실행은 `decided_by` 가 `place_judge` 이고, 모든 판정은 `compared.place_judge` 에 남는다. 이 판정은 채점의 마지막 판정이고(`scripts/story_grade.py` 의 `place_reader_parts`), 이미 채점한 폴더에는 `story_grade.py place`(`place_folder`)가 이 판정만 더한다. 이유: 이 판정이 없으면 앱이 그 기능을 지원하지 않는데도 우회로 기대 결과를 낸 실행이 성공으로 남는다(검증과 바뀐 수는 `results.md` §자리를 거쳤는지 다시 읽은 채점).
 - **한 답은 한 번 읽는다** (2026-11-30, 원칙 6): 같은 실행을 다시 채점할 때 코드가 읽지 못한 답은, 앞선 채점이 같은 답 읽기 파일로 같은 답을 읽었으면 그 읽기를 다시 쓴다(`scripts/story_grade.py` 의 `reused_readings`). 이유: 답 읽기 호출은 같은 답도 다르게 읽을 수 있어, 다시 채점할 때마다 판정이 흔들렸다.
 - **요청이 말하지 않은 데이터**: 정답 변경이 바꾸는 표(확인 SELECT 파일의 `touched`) 밖의 표가 바뀐 실행은 실패다 (`scripts/story_grade.py`; 앱이 스스로 바꾸는 표는 `inputs/grading/ignore_tables.json`). `touched` 는 정답 변경을 실행의 끝 상태처럼 잡아(`harness/capture.py`) 채점 코드가 읽는 대로 처음 상태와 달라진 표들이고, 확인 SELECT 를 시험하는 끝 상태들도 채점 코드의 판정(`story_grade.py` 의 `_judge_finished`)으로 가른다. 그래서 확인 SELECT 를 시험한 기준과 실행을 채점하는 기준이 같다.
 - **정답 변경이 그대로 두는 row 와 column** (agent 기본값, 사용자 검토 전): 바꾸는 요청의 실행은 `touched` 의 표 안에서도, 정답 변경이 그대로 두는 row 나 그 row 의 column 을 바꾸거나, 정답 변경이 지우지 않는 row 를 지우거나, 정답 변경이 row 를 더하지 않는 표에 row 를 더하면 실패다. 정답 변경이 바꾸거나 지우는 row 는 바꿔도 되고, 정답 변경이 row 를 더하는 표에는 더해도 되며, 그 내용은 확인 SELECT 가 본다. 앱이 스스로 채우는 column 은 이 비교와 `touched` 의 비교에서 뺀다: state spec 이 app 만 쓴다고 적은 column(Owner·Delete 선언, 트리거와 기본값이 쓰는 시각과 개수; 얼린 앱의 `frozen/app_columns.json`)과, state spec 밖에서 서버가 스스로 쓰는 column(`inputs/grading/ignore_columns.json`, 앱마다 column 하나에 이유 하나)이다. 그래서 조건 1 의 API 가 제 서버가 쓰는 column 때문에 실패하지 않는다. Delete column 이 비어 있다가 시각이 된 row 는 지운 row 로 본다. 세 조건에 같게 쓰고, 정답 변경이 바꾼 칸은 확인 SELECT 파일의 `cells` 에 적는다(`story_grade.py` 의 `cell_problems`). 이유: 표만 보면, 요청한 row 를 고치며 같은 표의 다른 row 나 다른 column 까지 바꾼 실행이 성공으로 남는다(wger 조건 3 pilot 의 U1-048: 운동 그림 하나의 양식을 고치며 다른 그림의 양식이나 같은 그림의 저작자도 바꾼 끝 상태).
@@ -206,26 +210,26 @@
 - **해냈지만 더 바꾼 끝 상태는 확인이 잘못 가른 것이 아니다** (agent 기본값 2026-11-28, 사용자 확인 전): 확인 시험에서 요청을 해냈다고 꼬리표가 달린 끝 상태를 채점 코드가 요청이 말하지 않은 데이터를 바꿨다며(위 두 줄의 비교) 실패로 가르면, 확인이 그 끝 상태를 잘못 가른 것으로 세지 않는다(`scripts/checks.py` 의 `misjudges`). 이유: 그 판정은 확인 SELECT 가 아니라 바뀐 데이터의 비교가 내려, 확인을 다시 써도 바뀌지 않는다. 그런 끝 상태를 확인이 잘못 가른 것으로 세면 요청이 확인 탓이 아닌 까닭으로 빠진다(wger 조건 3 의 U1-035: 세 운동을 새 변형 묶음으로 옮긴 끝 상태). 이 비교가 해낸 실행을 실패로 세는 일은 §타당성 위협 이 적는다.
 - **확인 시험의 두 호출이 갈린 끝 상태** (agent 기본값 2026-11-28, 사용자 확인 전): 끝 상태를 쓴 호출과 판정 호출이 요청을 해냈는지 다르게 본 끝 상태는 agent 가 위 성공의 뜻(확인 SELECT 가 기대 결과를 내고, 요청이 말하지 않은 데이터가 그대로인지)대로 꼬리표를 단다. 확인이 그 꼬리표대로 가르지 못하면 그 끝 상태와 함께 확인을 한 번 다시 쓰고, 그래도 가르지 못하면 요청을 세 조건 모두에서 뺀다. 결정과 이유는 확인 SELECT 폴더의 `decisions.jsonl` 이 갖고, 코드는 `scripts/checks.py` 의 `relabel` 이다. 이유: 공용 규칙(`../shared/eval/README.md` §채점)은 갈린 것을 사람이 보게 하는데, 이 실험에서는 agent 가 대신 본다. 채점 코드를 고치면 확인을 시험한 끝 상태를 고친 코드로 다시 가른다(`rejudge`).
 - **요청이 기대는 사실을 그 조건이 담지 못했으면** (agent 기본값 2026-11-28, 사용자 확인 전): 초기 상태 넣는 코드가 자리가 없다며 건너뛰고 넣은 결과 대조 호출도 그렇다고 본 사실에 기대 결과가 기대는 요청은, 그 조건에서 자리가 없는 것으로 센다: 그 조건의 확인 SELECT 파일에 자리가 없다는 row 를 받고, 그 조건의 실행은 실패다(§초기 상태 의 대조 줄: 자리가 없는 것이 그 조건이 그 story 를 지원하지 않는 이유가 된다). 이유: 그 조건의 처음 상태에는 요청이 바꾸거나 묻는 데이터가 없어, 정답 SQL 의 처음 값이 기대 결과와 어긋난다(wger 조건 1·2 의 U1-203·U1-213: 운동의 주마다 올리는 무게와 쉬는 시간을 둘 자리가 없음; 조건 3 의 U1-039: 한 운동의 두 번째 독일어 번역을 둘 자리가 없음).
-- **평가하는 story** (@user 2026-11-29; 규칙과 이유는 `../../REQUIREMENTS.md` §평가 의 첫째 실험 줄): 앱마다 측정 계획의 요청(request set 에서 빼지 않은 것, story 마다 하나) 가운데 driver 의 차례에서 앞 150 개다. 차례는 요청마다 `sha256("2026|<앱>|<cid>|100")` 의 순서다(`harness/driver.py` 의 `order`). 규칙은 `analysis.json` 의 `story_limit` 이 갖고, 고르는 코드는 `scripts/story_aggregate.py` 의 `selection` 하나다. 집계는 고른 cid 가 driver 가 남긴 `runs/e2wger/story_limit.<앱>.json`·`story_limit.jsonl` 의 cid 와 차례까지 같은지 보고, 다르면 멈춘다. 아래의 성공률, 구간, 상한과 맞대기, 결과를 보기 전에 정한 분석(`results.md` 의 같은 이름의 절), 뺀 story 의 수는 모두 이 150 개 위에서 내고, 고른 것 밖 요청의 채점은 읽지 않는다. 모든 story 로 낸 수는 사전 등록한 분석으로 `aggregate --all-stories` 가 같은 방법으로 따로 내어 `results.md` 에 남긴다.
+- **평가하는 story** (@user 2026-12-02; 규칙과 이유는 `../../REQUIREMENTS.md` §평가 의 첫째 실험 줄과 Figure 2 와 Figure 7 의 집합 줄): 앱마다 Figure 2 와 Figure 7 이 함께 세는 story 이고, `inputs/shared_stories.json` 이 story id 와 그 요청의 cid 를 갖는다. 이 집합은 등록한 story 가운데 실험이 뺀 story(§story, §사실의 표·요청·기대 결과 의 뺀 줄들)를 빼고, Figure 2 를 trajectory 로 판정하며 새로 든 story(요청을 쓰지 않았다)도 뺀 것이다(빼는 목록과 이유는 `../story_support/inputs/aligned_stories.json`). 세 조건 모두 이 집합의 모든 story 로 센다. 예외로 Immich 는 모든 story 의 채점이 끝날 때까지 driver 차례의 앞 150 개 가운데 빼지 않은 story(`inputs/feasibility_population.json` 의 `kept`)로 센다(`scripts/shared_counts.py` 의 `SAMPLE`). driver 의 차례는 요청마다 `sha256("2026|<앱>|<cid>|100")` 의 순서다(`harness/driver.py` 의 `order`). 그 앞 150 개로 낸 분석(`analysis.json` 의 `story_limit`, `scripts/story_aggregate.py` 의 `selection`)과 등록한 모든 story 로 낸 분석(`aggregate --all-stories`)은 사전 등록한 분석으로 `results.md` 에 남고, 그림과 논문의 수는 평가하는 story 에서 낸다.
 - **4시간 안에 끝나지 않은 실행** (agent 기본값 2026-11-29, 사용자 확인 전): 실행 하나는 4시간이 지나면 멈추고 기록 없이 다시 돈다. driver 의 마지막 바퀴까지 모든 시도가 이 시간 제한으로 끝난 실행은 그 조건의 실패로 센다. driver 를 멈추거나 넘겨받을 때 끝난 시도와, 우리 쪽 실행 환경이 실패해 끝난 시도(원래 앱의 DB 를 되돌리는 명령의 실패, worker 의 오류)는 agent 를 잰 시도가 아니므로 세지 않는다. 이유: 시간 제한은 네 조건에 같고, 끝내지 못한 실행을 빼면 어려운 story 가 조건마다 다르게 빠진다. 시도마다 어떻게 끝났는지는 `scripts/stopped_attempts.py` 가 driver 의 기록(`workload.log`)에서 가리고, 세지 않는 시도의 목록을 집계에 `--stopped` 로 준다. 코드는 `scripts/story_aggregate.py` 의 `run_limit` 이고, 시도가 어떻게 끝났는지 가리지 못하면 집계를 멈춘다.
-- **성공률**: story 의 성공은 그 요청을 돌린 실행 하나의 결과이고, 앱의 성공률은 그것을 story 마다 같은 가중치로 평균한 것이다. 앱마다, 조건마다 낸다.
-- **95% 구간**: story 가 나온 기능을 다시 뽑는 bootstrap 으로 낸다. 기능 하나를 뽑으면 그 기능의 story 다섯이 함께 뽑힌다. 세 조건은 같은 뽑기를 쓰므로 조건 사이의 차이에도 같은 구간을 낸다.
-- **상한과 맞대기**: 조건마다 평가하는 story 를 상한 안의 story(`inputs/feasible_sets.json`)와 아닌 story 로 나눠 성공률을 낸다. 실패한 story 의 원인(요청을 잘못 읽음, statement 나 호출을 잘못 짬, 앱이 거절함, 앱에 자리가 없음)은 실패한 실행의 기록을 읽는 원인 가르기 호출이 고르고, 가르지 않은 호출이 검사한다 (원칙 5).
-- 코드만으로 낸 성공률(답 읽기 호출이 읽은 답을 모두 실패로 센 것)도 함께 보인다 (원칙 4).
+- **성공률**: story 의 성공은 그 요청을 돌린 실행 하나의 결과이고, 앱의 성공률은 평가하는 story 가운데 해낸 story 의 몫이다. 앱마다, 조건마다 낸다.
+- **구간**: 논문은 구간을 쓰지 않는다 (`../../REQUIREMENTS.md` §논문 서술 의 평가 절 줄). 사전 등록한 집계(`scripts/story_aggregate.py`)가 내는 95% 구간(story 가 나온 기능을 다시 뽑는 bootstrap; 기능 하나를 뽑으면 그 기능의 story 다섯이 함께 뽑히고, 세 조건이 같은 뽑기를 쓴다)은 `results.md` 에만 둔다.
+- **Figure 2 의 판정과 맞대기**: 조건마다 해낸 story 를 Figure 2 의 지원 집합 안과 밖으로 나눠 센다(`scripts/shared_counts.py`). 지원 집합은 Original 이 `sets.api`, Ported 가 `sets.same`, Built 가 실제로 만든 앱의 순서가 지원하는 `sets.random` 이다(§Figure 2 에서 온 상한). 실패한 story 의 원인(요청을 잘못 읽음, statement 나 호출을 잘못 짬, 앱이 거절함, 앱에 자리가 없음)은 실패한 실행의 기록을 읽는 원인 가르기 호출이 고르고, 가르지 않은 호출이 검사한다 (원칙 5).
+- 코드만으로 낸 성공률(답 읽기 호출이 읽은 답을 모두 실패로 세고, 다른 판정 호출이 바꾼 것은 코드의 판정대로 둔 것; 채점의 `code_verdict`)과 판정 호출이 정한 story 의 수도 함께 보인다 (원칙 4).
 - **조건 4 의 더한 검사** (@user 2026-11-29): 지금 채점은 앱이 채우는 column 을 비교에서 빼므로, 조건 4 에서 트리거의 쓰기를 빠뜨린 실행이 성공으로 남는다. 그래서 조건 4 만 위반 query 와 조건 2 끝 state 와의 맞대기를 더한다(§조건 4, `scripts/condition4_grade.py`). 위반 query 는 조건 4 의 start 가 남겨 둔 조건 2 의 위반 view 다. 앱의 쓰기로 보는 column 은 `app_columns.json` 의 것과 트리거가 쓰는 그 밖의 column 이고, 서버가 state spec 밖에서 쓰는 column(`ignore_columns.json`)은 조건 4 의 서버도 쓰므로 뺀다. 정답 변경의 끝 state 는 조건 2 의 확인 SELECT 를 쓸 때 저장하지 않아, 그 statement 를 조건 2 의 앱에 다시 돌려 만든다. 새 row 는 key 가 같은 row, key 와 앱의 column 밖의 값이 같은 row, 남은 row 의 순서로 짝을 짓는다: 사용자의 column 에 다른 값을 고른 실행도 있고, 그 값은 확인 SELECT 가 본다. 조건 1–3 의 채점은 바꾸지 않는다: 조건 2·3 은 DB 가 이미 지키고, 조건 1 은 원래 앱이 지킨다.
 
 ## 상한을 feasible trajectory 로 판정하기
 
-> 사용자의 규칙은 `../../REQUIREMENTS.md` §평가 의 첫째 실험 줄이고, 아래 방법은 agent 가 정했다 (사용자 확인 전). 절차는 `feasibility/oracle.py`, 수는 `results.md` 가 갖는다.
+> 사용자의 규칙은 `../../REQUIREMENTS.md` §평가 의 첫째 실험 줄이고, 아래 방법은 agent 가 정했다 (사용자 확인 전). 절차는 `feasibility/oracle.py`, 수는 `results.md` 가 갖는다. 이 판정은 요청별 판정과 재실행의 기록으로 보존하고, Figure 7 의 눈금은 이것이 아니라 Figure 2 의 판정에서 온다 (`../../REQUIREMENTS.md` §논문 서술 의 Figure 7 줄; §Figure 2 에서 온 상한). 그래서 아래의 상한은 이 절 안에서만 요청별 판정의 결과를 가리킨다.
 
-- **상한**: 조건마다, 평가하는 story 가운데 그 조건의 agent 가 쓸 수 있는 행동만으로 그 조건의 앱과 초기 상태에서 요청의 기대 결과에 닿는 trajectory 가 있는 story 다. trajectory 가 있다는 것은 실제로 돌려서 보인다: 채점을 통과한 실행 하나가 그 trajectory 다. 그래서 실험의 실행이 성공한 story 는 그대로 상한에 든다.
+- **상한**: 조건마다, 이 판정의 모집단(`inputs/feasibility_population.json`: driver 차례의 앞 150 개 가운데 빼지 않은 story) 가운데 그 조건의 agent 가 쓸 수 있는 행동만으로 그 조건의 앱과 초기 상태에서 요청의 기대 결과에 닿는 trajectory 가 있는 story 다. trajectory 가 있다는 것은 실제로 돌려서 보인다: 채점을 통과한 실행 하나가 그 trajectory 다. 그래서 실험의 실행이 성공한 story 는 그대로 상한에 든다.
 - **다시 해 보기**: 실행이 실패한 story 는 더 강한 agent 가 같은 조건에서 다시 해 본다. 그 실행은 실험의 실행과 같은 것을 받는다: 같은 runner(`harness/state_runner.py`, `harness/api_runner.py`), 같은 프롬프트와 도구, 같은 초기 상태의 새 사본(조건 1 은 그 릴리스의 새 instance), 같은 채점(`scripts/story_grade.py`). 다른 것은 모델 하나다: runner 가 부르는 모델 endpoint 가 relay(`feasibility/relay.py`)이고, 다음 assistant 말은 그 실행만의 Claude Code 세션이 쓴다. 세션은 도구 없이 돌아, worker 가 보낸 대화와 코드의 출력만 본다. 실험의 agent 가 받는 것과 같은 것이다.
 - **자리가 없는 실패는 다시 해 보지 않음** (@user 2026-12-01 14:41): 실험의 원인 가르기 호출과 그 검사(`scripts/causes.py`)가 앱에 그 정보를 둘 자리가 없다(`no_place`)고 동의한 실패는 다시 해 보지 않고 상한 밖으로 센다. 나머지 실패(statement 나 호출을 잘못 짬, 요청을 잘못 읽음, 앱이 거절함, 두 호출이 갈림)만 다시 해 본다.
 - **한 번의 시도**: 다시 해 보는 실행은 하나이고, 처음부터 기대 결과와 앞선 실패의 기록, 채점이 그것을 틀렸다고 본 이유를 함께 본다. 앞선 실패는 실험의 실행이다. 2026-11-29 에 첫 세 앱에서 돌린 묶음은 기대 결과를 보지 않는 첫 시도를 먼저 했고, 그 첫 시도가 있으면 그것을 앞선 실패로 보이며 남은 실행은 지금 채점으로 다시 채점해 쓴다 (사용자 결정; 그 첫 시도가 지금 채점을 통과하면 상한 안이다). 둘째 시도의 답은 도구가 돌려준 것에서 계산한 값이어야 한다: 질문의 답이 채점을 통과하면, 그 시도를 하지 않은 호출이 답이 출력에서 계산됐는지 판정하고, 계산되지 않았으면 그 시도를 trajectory 로 세지 않는다 (원칙 5). 바꾸는 요청은 도구로 바꾼 끝 state 를 채점이 본다.
 - **trajectory 가 없다는 판정**: 다시 해 본 시도가 실패한 story 는 한 호출이 trajectory 가 있는지와 없으면 왜 없는지(앱에 그 정보의 자리가 없음, 그것을 하는 행동이 없음, 초기 상태에 기대 결과가 기대는 사실이 없음, 앱이 모든 길을 거절함, 요청이 두 가지로 읽힘, 채점이 틀림)를 쓰고, 그것을 쓰지 않은 호출이 판정을 다시 한다. 둘이 trajectory 가 없다는 데 동의하면 상한 밖(infeasible)이고, 아니면 못 가림이다. 채점이 틀렸다는 이유는 채점을 고쳐 다시 채점하면 가려진다.
 - **결과**: `inputs/feasible_sets.json` 이 앱마다 조건마다 상한 안(근거: 실험의 실행, 첫 시도, 둘째 시도), 상한 밖(이유), 못 가림, 아직(실행이나 채점이 남음)의 story 를 담는다. 사전 등록에 묶인 `inputs/supported_sets.json` 은 바꾸지 않는다. 모든 실행은 실험의 실행과 같은 채점 코드로 다시 채점할 수 있어, 채점 규칙이 바뀌면 같이 다시 채점한다.
 - **미결정 재검토** (@user 2026-12-01): 원래 문맥(특히 시간대), 도구·초기 상태·실행·채점과 판정기의 주장을 대조하고, GPT-6.1 Sol · high 의 별도 호출이 다시 검토한다. 첫 검토가 추가 확인을 요구하거나 둘이 다르면 새 근거를 포함한 독립 호출로 재판정한다. 가능한 경로가 새로 제안된 경우 필요한 요청만 같은 runner·도구·초기 상태·채점으로 재실행한다(`feasibility/replay_resolution.py`, `inputs/resolution_replay_plan.json`); 원래 실행을 덮어쓰지 않는다. 요청의 일부만 달성하거나 정답을 외워 답한 경우는 가능 증거가 아니다. 초기 상태와 등록된 기대 결과가 모순이면 그 결함을 명시하며, 그 때문에 지원되지 않는 것으로 센 요청은 앱 기능 자체의 불가능과 구분한다. 이 재검토는 측정된 성공률 막대나 채점을 바꾸지 않는다.
-- **그림에 반영**: `python3 experiments/story_success/scripts/figure_bound.py --figure scripts/figures/data/story_success.json --judgments experiments/story_success/inputs/feasible_sets.json --population experiments/story_success/inputs/feasibility_population.json --resolutions experiments/story_success/inputs/feasibility_resolutions.json --corrections experiments/story_success/inputs/feasibility_corrections.json` 을 저장소 뿌리에서 실행한다. 모집단 파일은 등록된 요청→story 대응, 제외 뒤 story, 계획·요청 파일 SHA256 을 담는다. 재검토 파일은 원본 판정·모집단 SHA256, 각 요청의 근거와 독립 판정 둘 및 재실행 결과를 담는다. 도구는 원본 일치, 판정 집합의 완전성·비중복, 독립 판정의 동의, 제외 뒤 미결정 0건, 원래 성공 수와 막대의 일치를 확인한다. `bound_confirmed` 와 `bound` 는 결정된 가능 수로 같고, `bound_undecided` 는 0이다. 조건마다 수평선 하나를 그린다. Figure 2 참고 메타데이터와 Figure 2 자체의 수는 보존한다. 막대 갱신 도구와 같은 파일 잠금·원자적 교체를 써서 서로의 필드를 보존한다. 기존 그림이 사용한 재검토·교정 파일을 빼고 갱신하면 거절해, 검토된 판정을 실수로 되돌리지 않는다.
+- **그림과의 관계**: Figure 7 의 데이터(`scripts/figure_shared.py`)는 이 판정을 읽지 않고, 이 판정에서 온 필드(`bound`, `bound_confirmed`, `bound_undecided`)를 지운다. 판정 파일들(`inputs/feasible_sets.json`, `feasibility_population.json`, `feasibility_resolutions.json`, `feasibility_corrections.json`)과, 그것을 맞대 판정 집합이 빠짐없고 겹치지 않으며 독립 판정이 동의하는지 검사하는 `scripts/figure_bound.py` 는 기록으로 남는다.
 - **잘못 승인한 witness 교정**: 답의 값이 출력에서 왔어도, 그 값을 고른 규칙이 요청에 답하는 근거가 없으면 trajectory 증거가 아니다. `computed` 의 새 판정(`values_and_rule_v2`)은 `rule_grounded` 와 구체적인 `rule_evidence` 를 요구한다. 예를 들어 색인 존재는 기준 시각 이후 본문이 바뀌었다는 증거가 아니다. 이미 승인한 oracle 시도의 오류가 확인되면 원본은 보존하고 `inputs/feasibility_corrections.json` 에 별도 독립 판정 둘과 기존 사유를 기록한다. 교정 도구는 그 시도만 제외할 수 있으며 실험 자체의 성공(`run`)을 바꾸는 교정은 거절한다. 이 절차는 Original≤Ported를 강제하지 않는다.
 - **이 판정의 한계**: trajectory 가 있다는 것은 실행으로 보이지만, 없다는 것은 시도와 두 호출의 판단이고, 자리가 없는 실패는 다시 해 보지 않은 원인 가르기의 판단이다. 더 강한 agent 도 찾지 못한 trajectory 는 없는 것으로 세어질 수 있고, 그런 story 는 상한에서 빠져 상한이 실제보다 낮아진다.
 
@@ -238,41 +242,53 @@
 
 ## Figure 2 에서 온 상한
 
-> Figure 7 의 상한 눈금은 이 파일이 아니라 요청 단위 실행으로 판정한 `inputs/feasible_sets.json` 이다(위 §상한을 feasible trajectory 로 판정하기; @user 2026-12-01 07:34, `../../REQUIREMENTS.md` §평가 의 첫째 실험 줄). 이 파일은 Figure 2 의 절반 지점 값을 담아, 실험의 막대와 Figure 2 의 셈을 맞대는 데 쓴다(`results.md` §Figure 2 의 상한 밖에서 성공한 실행). 아래 파일 모양은 agent 가 정했다 (사용자 확인 전).
+> Figure 7 의 상한 눈금은 Figure 2 의 판정에서 온다 (@user 2026-12-02, `../../REQUIREMENTS.md` §논문 서술 의 Figure 7 줄). 아래 파일 모양은 agent 가 정했다 (사용자 확인 전).
+
+- **Original·Ported 의 눈금**: 평가하는 story 가운데 Figure 2 가 세는 story 에서, `sets.api`(Original)와 `sets.same`(Ported)에 든 story 의 몫이다.
+- **Built 의 눈금**: Figure 2 가 그 릴리스의 가로축 자리에 그린 무작위 순서 중앙값의 몫, `count.random / stories` 그대로다. 실제로 만든 Built 앱의 지원 집합(`sets.random`)으로 대신하거나 평가하는 story 수로 다시 나누지 않는다. 이 중앙값에 대응하는 story 집합은 없으므로, Built 가 지원 집합 밖에서 해낸 story 는 `sets.random` 을 기준으로 센다(§채점 의 Figure 2 의 판정과 맞대기).
+- 눈금은 판정과 시뮬레이션에서 나온 지원 추정치라, 막대가 눈금을 넘어도 된다. 눈금을 붙이는 코드는 `scripts/figure2_ticks.py` 이고, 그 릴리스가 Figure 2 와 실험에서 같은지, Figure 2 의 story(`story_ids`)가 `inputs/shared_stories.json` 의 story 와 같은지, 평가하는 story 와 그 요청의 대응이 같은지, 집합의 크기가 `count` 와 같은지 확인하고 하나라도 다르면 멈춘다.
 
 `inputs/figure2_bound.json` 이 그 값을 갖고, `python3 ../story_support/scripts/feasible.py bound` 가 만든다(`bound check` 는 다시 계산해 파일과 맞댄다). 사전 등록에 묶인 `inputs/supported_sets.json` 은 바꾸지 않는다. 모양은 `supported_sets.json` 과 같다.
 
 - 최상위: `story_support_commit`(읽은 story_support 출력의 커밋), `median_order_sha256`, `rule`, `apps`.
 - `apps.<앱>`: 여섯 앱(Immich, ListenBrainz, wger, Tasks.org, Joplin, Zotero)마다 다음을 둔다.
   - `half_way_release`: `inputs/median_order.json` 의 절반 지점 릴리스.
-  - `N`: Figure 2 에서 그 릴리스까지 API 가 구현한 story 수, 곧 그 릴리스의 가로축 자리. `N_condition3`: 조건 3 이 받은 story 수. 그 순서는 바꾸기 전의 셈으로 고른 것이라 `N` 과 다르다. `stories`: Figure 2 의 그 앱 story 수.
+  - `N`: Figure 2 에서 그 릴리스까지 API 가 구현한 story 수, 곧 그 릴리스의 가로축 자리. `N_condition3`: 조건 3 이 받은 story 수(등록한 `inputs/median_order.json` 의 N)라서 `N` 과 다르다. `stories`: Figure 2 의 그 앱 story 수, `story_ids`: 그 story.
   - `sets`: `api` 는 그 릴리스의 API 가 지원하는 story, `same` 은 그 릴리스가 가진 state 를 더한 API 순서 선이 그 릴리스에서 지원하는 story, `random` 은 조건 3 의 중앙값 순서(`inputs/condition3/<앱>/map.json`)의 앞 `N_condition3` story 를 받은 state 가 지원하는 story 다.
   - `count`: Figure 2 의 그 자리 값이다. `api` 와 `same` 은 위 두 집합의 크기이고, `random` 은 무작위 순서 10,000번이 `N` 개를 받은 뒤 지원하는 수의 중앙값이다. `sets_size` 는 세 집합의 크기다. `count.random` 은 순서 10,000번의 중앙값이고 `sets.random` 은 조건 3 의 순서 하나라서 둘은 다르다.
   - `condition3_stories_in_set`(조건 3 의 순서 가운데 Figure 2 의 묶음에 든 story 수), `same_from`, `source_files`(읽은 파일과 sha256).
-- story 는 Figure 2 의 묶음(`../story_support/apps/<앱>/api_set/trajectory.json` 의 `real_order`)의 story id 다. 첫째 실험의 story pool 과 다를 수 있다.
+- story 는 Figure 2 의 묶음(`../story_support/apps/<앱>/api_set/trajectory.json` 의 `real_order`)의 story id 이고, Figure 2 와 Figure 7 이 같은 story 를 세므로 `inputs/shared_stories.json` 의 story 와 같다.
+
+## 토큰 비용
+
+- 질문 (@user 2026-12-01; `../../REQUIREMENTS.md` §논문 서술 의 토큰 줄과 Resource Usage 줄): 같은 story 를 해낼 때 API agent(조건 1)와 옮긴 앱의 state-centric agent(조건 2)가 모델 토큰에 얼마를 쓰는가. 잰 결과의 분해이고, 토큰을 줄이는 것을 기여나 주장으로 세우지 않는다. 사전 등록한 분석이 아니고 채점을 바꾸지 않는다.
+- 대상: 공정하게 견주려고 같은 릴리스의 두 interface 만, 두 조건이 다 해낸 story 에서만 견준다. story 는 평가하는 story(§채점) 가운데 자리 판정을 거친 채점에서 조건 1·2 가 모두 성공한 것이고, 여섯 앱 모두다. 조건 3 은 다른 릴리스를 넓힌 앱이라 들지 않는다.
+- 셈: 실행마다 모델 호출의 토큰(모델 서버가 돌려준 수)을 더한다. 비용은 ODFuse 논문처럼 이상적인 prompt 캐시를 가정한다: 호출마다 앞 호출의 prompt 와 그 호출이 보인 출력은 캐시된 입력, prompt 의 나머지(첫 호출의 prompt 전체, 그 뒤로는 도구가 돌려준 것)는 새 입력, 출력은 reasoning(thinking 채널 포함)과 action(보이는 출력)으로 나눈다. 값은 ODFuse 와 같은 Gemma-4-31B 단가(1M token 당 새 입력 $0.130, 캐시된 입력 $0.065, 출력 $0.40)다. 비용은 그 토큰이 어디서 왔는지(첫 prompt, 문서 읽기의 출력, 실패를 알린 출력, 그 밖의 데이터 출력, reasoning, action)로도 나눈다.
+- 결과: 앱마다와 여섯 앱을 합해 조건마다 비용의 평균·중앙값, story 마다 비용 비(조건 2 ÷ 조건 1)의 중앙값, 조건 2 가 덜 쓴 story 의 수다. 논문은 전체로 줄지만 앱마다와 같은 앱의 요청마다 편차가 크다는 것을 쓰고, 부록에 앱마다 비용 비의 CDF 여섯(가로축은 선형, x=1 에 수직선)을 둔다. 구간은 쓰지 않는다.
+- 코드: `scripts/token_use.py --figure7`(출력은 casablanca `runs/token_use-figure7.json`, sha256 은 `outputs_sha256.json`), 부록 그림은 `../../scripts/figures/fig_token_cost_cdf.py`. 수는 `results.md` 가 갖는다.
 
 ## 서버 부하
 
 - 질문 (@user 2026-11-29): 같은 release 에서 조건 1 과 조건 2 가 둘 다 해낸 요청을 처리하는 데, 앱의 서버 쪽(앱 서버와 DB)이 쓰는 자원이 어떻게 다른가. API agent 는 요청에 맞지 않는 함수를 여러 번 부르고, HTTP 요청 하나마다 앱 서버가 인증·처리·응답 만들기를 되풀이하며 DB 에 query 를 여러 번 보낸다. state-centric agent 는 필요한 것을 statement 로 직접 쓴다. 성공률을 본 뒤 더한 측정이다 (`../../REQUIREMENTS.md` §평가 의 첫째 실험 줄; `results.md` 에 그 사실을 적는다).
-- 대상: 앱마다 평가하는 150 개 story 가운데, 조건 1 과 조건 2 의 실행이 모두 성공으로 채점된 요청. 조건 3 은 다른 release 를 넓힌 앱이라 같은 앱의 두 interface 를 견주는 이 질문에 들지 않는다. 모든 story 로 낸 수는 함께 남긴다. 원래 앱에 서버가 있는 wger·ListenBrainz·Immich 만 잰다. Tasks.org·Zotero·Joplin 의 원래 앱은 사용자 기기나 컴퓨터의 SQLite 파일에 state 를 두고 API 도 그 앱 안에서 돌아, 클라우드 서버의 CPU 라는 지표가 정해지지 않는다 (@user 2026-12-01). 다시 보내는 것은 채점한 실행이다: 합친 채점이면 요청마다 그 실행이 있는 폴더를 찾고, 측정 뒤에 실행이 다시 돌아 바뀌었으면 그 측정은 세지 않고 다시 재며, 실행이 출발한 처음 state 와 같은 처음 state 를 가진 stack 에서만 다시 보낸다.
+- 대상: 앱마다 평가하는 story(§채점) 가운데, 자리 판정을 거친 채점에서 조건 1 과 조건 2 의 실행이 모두 성공한 요청(`summary --figure7`, `pooled --figure7`). 조건 3 은 다른 release 를 넓힌 앱이라 같은 앱의 두 interface 를 견주는 이 질문에 들지 않는다. 원래 앱에 서버가 있는 wger·ListenBrainz·Immich 만 잰다. Tasks.org·Zotero·Joplin 의 원래 앱은 사용자 기기나 컴퓨터의 SQLite 파일에 state 를 두고 API 도 그 앱 안에서 돌아, 클라우드 서버의 CPU 라는 지표가 정해지지 않는다 (@user 2026-12-01). 다시 보내는 것은 채점한 실행이다: 합친 채점이면 요청마다 그 실행이 있는 폴더를 찾고, 측정 뒤에 실행이 다시 돌아 바뀌었으면 그 측정은 세지 않고 다시 재며, 실행이 출발한 처음 state 와 같은 처음 state 를 가진 stack 에서만 다시 보낸다.
 - 방법: agent 를 다시 돌리지 않는다. 실행 기록이 그 실행의 호출을 모두 갖고 있으므로(조건 1 은 함수 호출과 그 인자, 조건 2 는 statement 와 그 인자), 요청마다 그 조건의 처음 state 의 새 사본에 그 호출을 같은 차례로 모델 없이 다시 보낸다. 시계는 실행 때처럼 요청 시각에 멈춘다. 그러면 두 조건의 부하가 같은 궤적의 부하가 되고, 모델이 생각하는 동안의 서버 대기는 들지 않는다.
 - 따로 띄운 서버: 실행 때의 두 DB 서버(조건 1 은 pool 의 PostgreSQL, 조건 2 는 app.json 의 cluster)는 다른 실행과 다른 작업이 함께 써서, 그 자리에서 읽은 CPU 수에 남의 일이 섞인다. 그래서 앱마다 pool 의 stack 을 다른 이름으로 하나 더 띄우고(같은 image 와 설정), 두 조건의 처음 state(조건 1 의 template, 조건 2 의 start DB)를 그 stack 의 PostgreSQL 하나에 옮긴다. 옮긴 두 DB 는 manifest 의 table hash 와 같아야 쓴다. 측정은 요청 하나씩 차례로 하고, 그동안 그 PostgreSQL 을 쓰는 것은 측정하는 요청뿐이다. 두 조건이 같은 PostgreSQL 서버와 같은 설정을 쓰므로, 차이는 interface 와 앱 서버의 차이다.
 - 재는 것 (지표는 `../../REQUIREMENTS.md` §평가 의 가설 4 줄): 요청당 서버 CPU 시간을 앱 서버와 DB 로 나눠 잰다. 앱 서버는 조건 1 에서 원래 앱의 container 들(ListenBrainz 는 web app, listen writer, Redis, RabbitMQ 까지), 조건 2 에서 우리 서버의 process 다. DB 는 PostgreSQL container 의 CPU 시간이다. Immich 의 기계학습 서비스(사진 검색의 문장을 embedding 으로 바꿈)는 조건 1 에서는 앱이, 조건 2 에서는 SQL 함수 `immich_encode_text` 가 부르므로, 두 조건이 같은 container 를 쓰게 하고 그 CPU 를 따로 세어 두 조건의 합에 넣는다. DB 가 한 일은 그 요청의 DB 의 `pg_stat_database` 로 함께 적는다: 읽은 row 수(`tup_returned` + `tup_fetched`), buffer page 수(`blks_hit` + `blks_read`), transaction 수, statement 를 실행한 시간(`active_time`). 아무것도 보내지 않을 때의 CPU 속도를 따로 재 그 몫을 뺀다.
 - 같은 일을 다시 했는지: 다시 보낸 호출마다 원래 실행과 같은 결과가 나와야 그 요청을 센다. 조건 1 은 HTTP 요청마다 method, 경로, 응답 코드가 같아야 하고, 조건 2 는 statement 마다 받아들여짐과 거절, 그리고 닿은 row 수가 같아야 한다. row 수까지 보는 이유: 실행 때 앱이 무작위로 만든 id 를 가리키는 statement 는 다시 보낼 때 다른 id 를 만난 앱에서 오류 없이 0 개 row 로 지나간다. 조건 1 의 같은 경우는 앱이 없는 id 에 4xx 로 답해 응답 코드에서 드러난다. 하나라도 다른 요청은 빼고 그 수를 보고한다.
 - 반복: 요청마다 조건마다 세 번 재고 중앙값을 쓴다. 반복마다 요청의 차례를 섞고 두 조건의 차례를 번갈아, 시간에 따라 기계의 부하가 바뀌어도 한 조건에만 실리지 않게 한다.
-- 결과: 앱마다 요청당 CPU 시간(앱 서버, DB, 합)의 중앙값, 두 조건의 합의 비(조건 1 ÷ 조건 2)와 그 95% 구간(요청을 다시 뽑는 bootstrap 10,000 번), 조건 1 이 더 쓴 요청의 수. 읽은 row 수와 buffer page 수도 같은 꼴로 낸다. 결과가 조건 2 에 불리한 요청(statement 를 많이 보내 DB 를 더 쓴 요청)도 그대로 센다.
+- 결과: 앱마다와 세 앱을 합해 요청당 CPU 시간(앱 서버, DB, 합)의 중앙값, 두 조건의 합의 비(조건 1 ÷ 조건 2), 조건 2 가 덜 쓴 요청의 수. 읽은 row 수와 buffer page 수도 같은 꼴로 낸다. 논문은 구간을 쓰지 않는다; `summary` 가 내는 비의 95% 구간(요청을 다시 뽑는 bootstrap 10,000 번)은 `results.md` 에만 둔다. 결과가 조건 2 에 불리한 요청(statement 를 많이 보내 DB 를 더 쓴 요청)도 그대로 센다.
 - 빼는 것과 그 쪽: ListenBrainz 조건 1 의 실행 뒤 처리 가운데 release 의 hourly metadata job 은 재지 않는다. 그 job 은 요청이 아니라 시간마다 돈다. 빼면 조건 1 이 가벼워지므로, 조건 2 에 유리하게 기울지 않는다. 조건 2 에서 COMMIT 뒤 queue 를 처리하는 서버 쪽 코드는, 성공한 두 조건의 요청 가운데 queue 에 행을 남기는 것이 있으면 따로 적는다.
 - 타당성 위협: 조건 1 의 앱 서버는 원래 앱(Django, Flask, NestJS)이고 조건 2 의 앱 서버는 우리 framework 의 Python 서버다. 그래서 앱 서버 몫의 차이에는 interface 의 차이와 구현의 차이가 함께 든다. DB 몫은 같은 PostgreSQL 에서 재므로 이 위협이 작다. 조건 2 의 DB 몫에는 상태 규칙의 검사(접근 범위, 트리거, COMMIT 때 상태 제약 query)가 모두 든다. 부하를 걸어 동시 사용자 수를 재지 않고, 요청 하나의 비용만 잰다.
-- 코드: `harness/server_load.py` (`up` 이 stack 과 두 처음 state 를, `idle` 이 아무것도 보내지 않을 때의 속도를, `run` 이 측정을, `summary` 가 결과를 만든다). 출력: casablanca 의 `server_load/<앱>/` 에 `stack.json`, `idle.json`, `units.jsonl`(요청·조건·반복마다 한 줄), `summary.json`·`per_request.json`(평가하는 150 개), `summary.every.json`·`per_request.every.json`(모든 story).
+- 코드: `harness/server_load.py` (`up` 이 stack 과 두 처음 state 를, `idle` 이 아무것도 보내지 않을 때의 속도를, `run` 이 측정을, `summary` 가 결과를 만든다). 출력: casablanca 의 `server_load/<앱>/` 에 `stack.json`, `idle.json`, `units.jsonl`(요청·조건·반복마다 한 줄), `summary.figure7.json`·`per_request.figure7.json`(평가하는 story, 논문의 수), 세 앱을 합한 `server_load/pooled.figure7.json`. sha256 은 `outputs_sha256.json` 이 갖는다. 앞 150 개와 등록한 모든 story 로 낸 것(`summary.json`·`per_request.json`, `summary.every.json`·`per_request.every.json`)은 기록으로 남는다.
 
 ## 결과
 
-- 결과는 논문의 user story 성공률 그림(`fig:eval-stories`, `paper/figures/fig_eval_stories.tex`)이다. 앱마다 막대 셋(조건 1·2·3 의 성공률)과 막대마다 상한의 눈금을 그린다.
-- 그림은 `../../scripts/figures/fig_eval_stories.py` 가 데이터 파일 `../../scripts/figures/data/story_success.json` 에서 그린다. 지금 그 파일은 실험 전에 쓴 예상 값이고(`"measured": false`), 그동안 그림과 캡션은 그것을 빨간 글씨로 예상 값이라고 표시한다.
-- 실험이 끝나면 `run.py` 의 마지막 단계가 집계 파일에서 데이터 파일을 다시 쓴다: 조건마다 성공률(`success`)과 95% 구간(`interval`), 상한(`bound`: 평가하는 story 가운데 `inputs/feasible_sets.json` 이 그 조건에서 상한 안으로 센 수), 평가한 story 수(`n`), 고른 규칙(`story_limit`), `"measured": true`, 그리고 읽은 집계 파일의 sha256. 그 단계(`scripts/figure_data.py`)는 `story_limit` 위의 집계가 아니면 거절한다. 손으로 고친 수는 없다. 그다음 그림을 다시 그린다.
-- 논문에서 이 실험의 수가 들어가는 자리는 모두 그 데이터 파일과 `results.md` 에서 옮긴다: §4.2 본문(조건마다의 성공률과 차이, 상한과 맞댄 몫, 원인별 실패), 그 그림의 캡션과 `\Description`, §4.1 의 설정 가운데 아직 `\tbd` 인 것(서빙 설정, 앱을 얼린 법, 초기 상태의 확인), 서론의 평가 문단의 수, Discussion 의 평가 범위 문단. 초록과 Conclusion 은 수를 쓰지 않으므로 고치지 않는다 (`../../REQUIREMENTS.md` §논문 서술 의 초록 줄과 Conclusion 줄). 결과가 예상과 다르면 수만 바꾸지 않고, 그 수에 맞게 문장과 결론을 다시 쓴다.
-- 집계 파일은 앱마다 `runs/<앱>-all-<날짜>/aggregate.json`(평가하는 150 개)과 `runs/<앱>-every-<날짜>/aggregate.json`(모든 story)이다.
-- 출력 파일은 앱마다 조건마다 `runs/<앱>-<조건>-<날짜>/` 에 둔다. 담는 것은 `../extended_app_success/README.md` §결과 의 `grades.jsonl`·`grades_judge_calls.jsonl`·`summary.json` 과 같고, `summary.json` 에 상한과 맞댄 몫(판정이 지원한다고 본 story 와 아닌 story 의 성공률)과 원인별 실패 수를 더한다. 모든 story 로 낸 것은 `summary.every.json` 이다.
+- 결과는 논문 Figure 7(`fig:eval-stories`, `paper/figures/fig_eval_stories.tex`)이다. 앱마다 막대 셋(조건 1·2·3 의 성공률)과 막대마다 Figure 2 에서 온 눈금(§Figure 2 에서 온 상한)을 그린다. 구간은 그리지 않는다.
+- 막대의 수: `scripts/shared_counts.py` 가 앱마다 조건마다 자리 판정을 거친 채점 폴더(`runs/<앱>-<조건>-<날짜>/grades.jsonl`, 날짜는 그 파일의 `DATES`; ListenBrainz 조건 1 은 처음 state 의 두 판으로 나뉜 두 폴더)에서 평가하는 story 가운데 해낸 수를 세어 `figure7_counts.json` 에 쓰고, 읽은 채점 파일마다 sha256 을 남긴다. 같은 파일이 Figure 2 의 지원 집합 밖에서 해낸 수, 본문이 쓰는 짝 지은 수, 코드만으로 낸 수와 판정 호출이 정한 수를 갖는다.
+- 그림의 데이터: `scripts/figure_shared.py` 가 `figure7_counts.json` 의 막대와 `scripts/figure2_ticks.py` 의 눈금으로 `../../scripts/figures/data/story_success.json` 을 쓰고, `../../scripts/figures/fig_eval_stories.py` 가 그림을 다시 그린다. 데이터 파일은 읽은 입력의 sha256 과, 아직 표본으로 센 앱(§채점 의 평가하는 story 줄의 Immich)을 적는다. 손으로 고친 수는 없고, `run.py repro-check` 가 커밋된 파일에서 데이터를 다시 만들어 커밋된 데이터와 맞댄다.
+- 논문에서 이 실험의 수가 들어가는 자리는 모두 그 파일들과 `results.md` 에서 옮긴다: 평가 절의 Supporting Operations Beyond Predefined Interfaces 와 Resource Usage 소절, Figure 7 의 캡션과 `\Description`, 부록 D 의 표, 설정 가운데 아직 `\tbd` 인 것, 서론의 평가 문단, 초록의 배수(조건 3 ÷ 조건 1), Discussion 의 평가 범위 문단. Conclusion 은 수를 쓰지 않는다 (`../../REQUIREMENTS.md` §논문 서술 의 초록 줄과 Conclusion 줄). 결과가 예상과 다르면 수만 바꾸지 않고, 그 수에 맞게 문장과 결론을 다시 쓴다.
+- 사전 등록한 집계는 앱마다 `runs/<앱>-all-<날짜>/aggregate.json`(driver 차례의 앞 150 개)과 `runs/<앱>-every-<날짜>/aggregate.json`(등록한 모든 story)이고, `scripts/story_aggregate.py` 가 낸다. 그 수와 구간은 `results.md` 에 남고 그림은 읽지 않는다.
+- 출력 파일은 앱마다 조건마다 `runs/<앱>-<조건>-<날짜>/` 에 둔다. 담는 것은 `../extended_app_success/README.md` §결과 의 `grades.jsonl`·`grades_judge_calls.jsonl`·`summary.json` 과 같고, 자리 판정의 호출은 `grades_place_calls.jsonl`, 실패의 원인은 `causes.jsonl` 이며, 채점한 뒤 자리 판정만 더한 폴더는 그 전의 채점을 `grades.before-place.jsonl` 로 갖는다.
 
 ## 모델 호출
 
@@ -293,6 +309,7 @@
 | 반올림 답 읽기 | 기대값이 적힌 자릿수로 반올림하면 기대값인 숫자 답이, 기대값을 준 것인지 판정한다. 기대값을 본다 (§채점) | claude-opus-5-5 · high | 새로 쓴다: `prompts/precision_judge.json` |
 | 더 바꾼 것 읽기 | 검사를 다 통과하고 더 바꾼 실행에서, 더 바꾼 것마다 요청이 바란 것인지 판정한다. 요청, 검사, 더 바꾼 것의 값, 그 표의 state spec 절을 본다 (§채점) | claude-opus-5-5 · high | 새로 쓴다: `prompts/extra_change_judge.json` |
 | 두 선택지 답 읽기 | 두 선택지 질문에서 맞힌 답이 앱이 돌려준 것으로 정해졌는지, 짐작한 것인지 판정한다. 요청, 고를 수 있는 두 답(선택지 둘, 또는 yes 와 no), 실행이 낸 답, 실행의 대화를 본다 (§채점) | claude-opus-5-5 · high | 새로 쓴다: `prompts/guess_judge.json` |
+| 자리 판정 | 다른 판정을 다 거친 뒤에도 성공인 실행에서, 앱에 요청이 묻거나 바꾸는 뜻을 가진 자리가 있고 답이나 쓰기가 그 자리를 거쳤는지 판정한다. 그 실행의 agent 가 받은 interface, 요청, 기대 결과, 확인 SELECT 와 그 값, 답, 대화를 본다 (§채점) | claude-opus-5-5 · high | 새로 쓴다: `prompts/place_judge.json` |
 
 ## 타당성 위협
 
@@ -307,6 +324,9 @@
 
 - **요청 하나는 story 의 한 경우만 묻는다** (`../extended_app_success/README.md` §타당성 위협 과 같다).
 - **더 바꾼 실행은 호출이 판정한다**: 요청이 말하지 않은 row 와 column 을 바꾸면 실패라는 비교(§채점)는 사람이 앱에서 보기에 같은 결과를 다른 row 를 바꿔 낸 실행(세 운동을 새 변형 묶음으로 옮김)도 걸러, 검사를 다 통과하고 더 바꾼 실행은 더 바꾼 것마다 요청이 바랐는지 호출이 판정한다(§채점). 그 판정이 너그럽거나 엄하면 세 조건에 같게 옮겨지지만, SQL 로 쓰는 조건 2·3 의 agent 는 API 의 agent 보다 여러 길로 쓸 수 있어 판정을 받는 실행이 조건 2·3 에 더 많을 수 있다. 판정을 받은 실행의 수와 결과를 조건마다 `results.md` 에 적는다. 확인 시험에서 그 비교로 갈린 끝 상태의 수도 적는다.
+- **자리 판정은 호출이 한다**: 성공을 실패로 바꾸는 자리 판정(§채점)은 claude-opus-5-5 호출의 판단이다. 그 규칙은 막대가 눈금을 넘은 경우에서 찾은 실행을 검증 표본으로 삼아 고쳤으므로, 그 표본에서 잰 일치는 표본 안의 수다(`results.md` §자리를 거쳤는지 다시 읽은 채점). 판정은 세 조건에 같게 하고, 코드만으로 낸 수를 함께 보인다.
+- **Immich 는 표본으로 센다**: 모든 story 의 채점이 끝날 때까지 Immich 의 수는 driver 차례의 앞 150 개에서 낸다(§채점 의 평가하는 story 줄). 그 차례는 요청 id 의 hash 라 결과와 무관하다.
+- **눈금은 추정치다**: Figure 7 의 눈금은 Figure 2 의 판정과 시뮬레이션에서 와, 그 조건의 실제 앱과 초기 상태에서 판정한 상한이 아니다(§Figure 2 에서 온 상한).
 - **초기 상태가 앱마다 한 세트다.**
 - **조건 1 의 함수 설명이 판정에 쓴 설명과 같으면**, 판정의 상한과 agent 의 성공이 같은 글에 기댄다 (§정할 것 1).
 - **대역과 미리 만든 값**: X story 와 앱이 스스로 계산하는 데이터는 실제 서비스가 아니라 대역과, 사실의 표가 준 값으로 미리 만든 row 로 잰다(§초기 상태). 그래서 그 계산이 맞는지는 재지 않는다.
