@@ -1573,23 +1573,26 @@
     "feasible": false,
     "steps": [
      {
-      "tool": "query/insert/update/delete content://org.tasks.opentasks/tasklists",
-      "arguments": "query on content://org.tasks.opentasks/tasklists with READ_TASKS granted. projection null; selection \"sync_enabled=1 AND account_type IN ('bitfire.at.davdroid','com.etesync.syncadapter','org.decsync.tasks')\" (the account types the documents name); selectionArgs null; sortOrder null.",
-      "takes": "Each list the sync app put in the provider: _id, account_name, account_type, list_name, list_color, access_level, _sync_id. These are the lists OpenTasksSynchronizer mirrors by itself. With Pro it creates caldav_accounts with cda_uuid \"<account_type>:<account_name>\" and caldav_lists with cdl_url = _sync_id."
+      "tool": "query content://org.tasks.opentasks/tasklists",
+      "arguments": "ContentResolver.query(Uri.parse(\"content://org.tasks.opentasks/tasklists\"), null, null, null, null) with org.tasks.permission.READ_TASKS granted. No selection is given, so the assistant sees every list held by the embedded provider.",
+      "takes": "The sync apps' task lists: _id, account_name, account_type, list_name, list_color, access_level, _sync_id and sync_enabled. The app mirrors only lists with account_type bitfire.at.davdroid (DAVx5), com.etesync.syncadapter (EteSync) or org.decsync.tasks (DecSync) and sync_enabled=1."
+     },
+     {
+      "tool": "insert/update/delete content://org.tasks.opentasks/tasklists",
+      "arguments": "Run only for DAVx5, EteSync or DecSync lists from step 1 that have sync_enabled=0. Call ContentResolver.update(content://org.tasks.opentasks/tasklists/<_id from step 1>?caller_is_syncadapter=true&account_name=<account_name from step 1>&account_type=<account_type from step 1>, ContentValues{sync_enabled=\"1\"}, null, null) with org.tasks.permission.WRITE_TASKS granted.",
+      "takes": "The number of rows changed. With Pro, OpenTasksSynchronizer then mirrors these lists into caldav_accounts and caldav_lists (name, colour, access, URL) by itself. This covers only the three supported account types."
      },
      {
       "tool": "query content://org.tasks/lists",
-      "arguments": "Uri content://org.tasks/lists; projection, selection, args and sort all null (they are ignored).",
-      "takes": "cdl_account, cdl_url, cdl_name and cda_name for every list. For each provider list from step 1, find the row with cdl_account = \"<account_type>:<account_name>\" and cdl_url = _sync_id. This confirms the list appears in Tasks.org. Lists whose URL already belongs to a non-OpenTasks account are skipped by design."
+      "arguments": "ContentResolver.query(Uri.parse(\"content://org.tasks/lists\"), null, null, null, null) with org.tasks.permission.READ_TASKS granted.",
+      "takes": "The Tasks.org lists with cdl_name, cdl_color, cdl_access, cdl_url and cda_name. Matching cdl_url to _sync_id from step 1 confirms which mirrored lists appear. No Infomaniak list can be among them."
      }
     ],
-    "missing": "The documents name only three account types that the app reads and mirrors: bitfire.at.davdroid (DAVx5), com.etesync.syncadapter (EteSync) and org.decsync.tasks (DecSync). Nothing says Infomaniak accounts are recognized, so their lists would not be mirrored into caldav_lists. No documented tool can make the app import them.",
+    "missing": "The documents say the app mirrors only lists of account types bitfire.at.davdroid, com.etesync.syncadapter and org.decsync.tasks. No document names an Infomaniak account type or any way to have Tasks.org mirror lists of other account types. Writing lists into the provider does not make them appear in the app. So task lists from Infomaniak accounts, which the story names, cannot be made to appear in Tasks.org with these tools.",
     "check": "",
     "passed": true,
-    "unknown_tools": [
-     "query/insert/update/delete content://org.tasks.opentasks/tasklists"
-    ],
-    "answered_again": false,
+    "unknown_tools": [],
+    "answered_again": true,
     "tools": [
      {
       "tool": "query/insert/update/delete content://org.tasks.opentasks/tasklists",
@@ -1599,7 +1602,30 @@
       "tool": "query content://org.tasks/lists",
       "for": "Checks that the mirrored lists (cdl_name, cda_name) now appear in Tasks.org."
      }
-    ]
+    ],
+    "first": {
+     "feasible": true,
+     "passed": false,
+     "unknown_tools": [],
+     "check": "The documents say OpenTasksSynchronizer mirrors only lists of account types bitfire.at.davdroid, com.etesync.syncadapter and org.decsync.tasks, and no document mentions an Infomaniak account type. The answer itself admits Infomaniak lists are not mirrored, so lists from Infomaniak accounts, which the story names, cannot be made to appear in Tasks.org."
+    },
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "query/insert/update/delete content://org.tasks.opentasks/tasklists",
+       "arguments": "query on content://org.tasks.opentasks/tasklists with READ_TASKS granted. projection null; selection \"sync_enabled=1 AND account_type IN ('bitfire.at.davdroid','com.etesync.syncadapter','org.decsync.tasks')\" (the account types the documents name); selectionArgs null; sortOrder null.",
+       "takes": "Each list the sync app put in the provider: _id, account_name, account_type, list_name, list_color, access_level, _sync_id. These are the lists OpenTasksSynchronizer mirrors by itself. With Pro it creates caldav_accounts with cda_uuid \"<account_type>:<account_name>\" and caldav_lists with cdl_url = _sync_id."
+      },
+      {
+       "tool": "query content://org.tasks/lists",
+       "arguments": "Uri content://org.tasks/lists; projection, selection, args and sort all null (they are ignored).",
+       "takes": "cdl_account, cdl_url, cdl_name and cda_name for every list. For each provider list from step 1, find the row with cdl_account = \"<account_type>:<account_name>\" and cdl_url = _sync_id. This confirms the list appears in Tasks.org. Lists whose URL already belongs to a non-OpenTasks account are skipped by design."
+      }
+     ],
+     "missing": "The documents name only three account types that the app reads and mirrors: bitfire.at.davdroid (DAVx5), com.etesync.syncadapter (EteSync) and org.decsync.tasks (DecSync). Nothing says Infomaniak accounts are recognized, so their lists would not be mirrored into caldav_lists. No documented tool can make the app import them.",
+     "check": ""
+    }
    },
    "11.2#1/2": {
     "supported": true,
@@ -1821,17 +1847,29 @@
     "was_supported": true,
     "feasible": false,
     "steps": [],
-    "missing": "All the documented tools are Android components on the Android device: ContentResolver providers, broadcasts to FireReceiver and the DashClock service binding. None of them is reachable from an iPhone. The documents describe no Siri, Shortcuts or iOS interface for creating a task, so a task cannot be added by asking Siri on an iPhone.",
+    "missing": "The story asks to add a task by asking Siri on an iPhone. Every documented interface runs on Android on the user's device: the Tasker/Locale FIRE_SETTING broadcast, the ContentResolver providers, the OpenTasks provider and the DashClock binding. No document describes a Siri, Shortcuts or iOS entry point. The Tasker create-task bundle could store a title and notes on Android, but it cannot be invoked from Siri on an iPhone. It also runs the title through the quick-add parser, which removes #/@ words and date words, so the spoken title may not be stored exactly.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
-    "answered_again": false,
+    "answered_again": true,
     "tools": [
      {
       "tool": "FIRE_SETTING: create task (TaskCreationBundle)",
       "for": "Creates a new task with STRING_TITLE as the title and STRING_DESCRIPTION saved as notes."
      }
-    ]
+    ],
+    "first": {
+     "feasible": true,
+     "passed": false,
+     "unknown_tools": [],
+     "check": "The story asks to add the task by asking Siri on an iPhone, but every documented interface is an Android interface on the user's device (the Tasker FIRE_SETTING broadcast, content providers, DashClock); none exposes a Siri or Shortcuts entry point. The quick-add parser also strips #/@ words and date words from the title, so the dictated title may not be stored as given."
+    },
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "All the documented tools are Android components on the Android device: ContentResolver providers, broadcasts to FireReceiver and the DashClock service binding. None of them is reachable from an iPhone. The documents describe no Siri, Shortcuts or iOS interface for creating a task, so a task cannot be added by asking Siri on an iPhone.",
+     "check": ""
+    }
    },
    "15.13#1/5": {
     "supported": false,
@@ -2685,6 +2723,17 @@
     "candidate": false,
     "split": false
    }
+  }
+ },
+ "complete_rule": {
+  "rule": "a trajectory does not fail for completeness the story does not ask about (@user 2026-12-03)",
+  "written_again": 2,
+  "now_supported": 0,
+  "items": {
+   "13.4": [
+    "11.2#1/1",
+    "15.13#1/1"
+   ]
   }
  }
 }

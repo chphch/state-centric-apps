@@ -517,7 +517,7 @@ READERS = {  # raw flag -> (the reader's prompt file, the key its decision is ke
     # last: every run still correct after the readers above (place_reader_parts)
     "place": (PLACE_JUDGE, "place_judge", "place_judge", "grades_place_calls.jsonl"),
 }
-PLACE_KINDS = ("ok", "free_text", "substitute", "computed", "guess", "check_lenient")
+PLACE_KINDS = ("ok", "free_text", "substitute", "computed", "guess", "check_lenient", "part_not_done")
 PLACE_MESSAGE_CAP = 4000  # characters kept of each message of the conversation the place reader reads
 PLACE_CONVERSATION_CAP = 48000
 

@@ -1,7 +1,7 @@
 """Correcting what Figure 2 says a story needs (dataact REQUIREMENTS.md §평가, the line of 2026-12-03 after the one
 on the stories Figure 2 and Figure 7 share, items (2) and (3); ../README.md §feasible 한 trajectory 로 판정).
 
-    python3 need_audit.py audit <app> [--only SID ...]   # one call per story proposes changes, another checks them;
+    python3 need_audit.py audit <app> [--only SID ...]   # calls propose changes, others check them;
                                                          # writes ../apps/<app>/api_set/feasible/need_audit.json
                                                          # (with --only: need_audit.<n>.json, a trial on those stories)
     python3 need_audit.py merge                          # ../inputs/need_corrections.json from every app's audit
@@ -12,11 +12,11 @@ changes (feasible/marks.json), the items the never step named for it (in_state),
 when the trajectory said it needs code beyond SQL or the never step put what it needs outside the port (out_of_scope).
 Reviewing 53 runs above Figure 7's ticks found two kinds of error in it (@user 2026-12-03): items the story does not
 need (a flag the story never asks about), and a function of its own for a story that plain state writes do (deleting
-an alias, which an Access rule gives only to some accounts). Per story of marks.json (S and X), an audit call sees the
-latest version's state spec and items (the same shared prefix for every story of an app, so it is read from the
-prompt cache), the story, its need with each item's description, the statements the trajectory wrote, and why it
+an alias, which an Access rule gives only to some accounts). For the S and X stories of marks.json, AUDIT_CHUNK at a time, an audit call sees
+the latest version's state spec and items (the same shared prefix for every call of an app, so it is read from the
+prompt cache) and, per story, the story, its need with each item's description, the statements the trajectory wrote, and why it
 needs a function of its own; it proposes items to drop and, for a story with a function of its own, whether plain
-statements do it (then the items they need that the need lacks). A check call that did not make the proposal agrees
+statements do it (then the items they need that the need lacks). A check call that did not make the proposals agrees
 or not with each proposed change (principle 5); only agreed changes are applied, and none that would leave a story
 needing nothing. An X story still needs its own function when it needs code (@user 2026-11-14); only stories that do
 not are moved. Every call is claude-opus-5-5 at effort high through stories.ask (cache and calls.jsonl as there).
@@ -32,37 +32,38 @@ import stories as st
 from feasible import fdir, story_text
 
 CORRECTIONS = st.INPUTS / "need_corrections.json"
+AUDIT_CHUNK = 5  # stories per call: they share the app's state spec, the prompt's long prefix
 
 AUDIT_SYSTEM = """You review what an earlier reader said a user story of an app needs from the app's state. The app is {name}, {about}. Below is its state spec at its latest version: its tables and columns, what changes them, their rules, what the user can see and change (Access), its App code (the functions the app runs besides its state) and its Out of scope section. After it, the state's items by id.
 
 # The setting
 
-An assistant does what its user wants by sending SQL statements through apis.sql.execute(statement). It is signed in as the user and sees and changes what the Access lines let that user see and change. The story's user holds whatever account, role or permission the story's user must hold for what the story wants: an Access line that lets only some accounts make a change is met by such a user, and is not a reason for code. The assistant can send as many statements as it needs, read what each returns, and compute over the returned values in code between statements (counting, summing, comparing, date and time arithmetic, converting stored times into the user's time zone). What the app does by itself from the values it stores (sending a reminder at the time stored for it, playing the song chosen) needs no statement.
+An assistant does what its user wants by sending SQL statements through apis.sql.execute(statement). It is signed in as the user and sees and changes what the Access lines let that user see and change. The story's user holds whatever account, role or permission the story's user must hold for what the story wants, including an administrator account that the Out of scope section leaves outside the state: when the code lets some account make a change, a story that asks for it is judged as that account, so the change is a plain state write and not a reason for code (the app's API is judged with the same user and permission). When removing or replacing a row makes the app delete or remake files it keeps for it (a picture and its thumbnails), that is the app's own behaviour. The assistant can send as many statements as it needs, read what each returns, and compute over the returned values in code between statements (counting, summing, comparing, date and time arithmetic, converting stored times into the user's time zone). What the app does by itself from the values it stores (sending a reminder at the time stored for it, playing the song chosen) needs no statement.
 
 A story counts as supported by an app only when the app holds every item of the story's need, and, when the story needs a function of its own, only once that function is written for it alone. So an item listed that the story does not need, or a function of its own for a story that plain statements do, makes the story look harder than it is.
 
 # What to do
 
-You get one story: its text, its need (items with what each holds), the statements the earlier reader wrote, and, when the earlier reader said it needs a function of its own, why.
+You get several stories, each judged on its own: its text, its need (items with what each holds), the statements the earlier reader wrote, and, when the earlier reader said it needs a function of its own, why.
 
 1. drop: the items of the need that the story does not need. An item is not needed when no way of doing all of what the story asks has to read, filter, join, order on or change it: for example a flag the story never asks about, a column selected only to show more than the story wants, or a column read only to tell rows apart when another needed column already does. Keep an item if some part of what the story asks cannot be done without it, including the columns that pick out the rows the story works on and the columns that must hold the story's information for its change to mean what the story wants. Judge by the story's words, not by the statements, which may do more than the story asks. When in doubt, keep the item.
-2. to_s: only for a story that needs a function of its own. true when plain statements over this state, with the app's own behaviour from its stored values, do all of what the story asks; then add lists the items those statements need that the need lacks (ids from the list; empty if none). false when the story needs what statements cannot give: an App code function that must run on what the story gives, another service, a file or picture the app must make or process, a device sensor, an AI's output, logic beyond simple computation over returned values, or information this state does not hold. A permission, a role or a simple computation is no such need. For a story without a function of its own, to_s is null and add is empty.
+2. to_s: only for a story that needs a function of its own. true when plain statements over this state, with the app's own behaviour from its stored values, do all of what the story asks; then add lists the items those statements need that the need lacks (ids from the list; empty if none). false when the story needs what statements cannot give: an App code function that must run on what the story gives, another service, a file or picture the app must make or process, a device sensor, an AI's output, logic beyond simple computation over returned values, or information this state does not hold. A permission, a role (an administrator's included), the app's own file housekeeping or a simple computation is no such need. For a story without a function of its own, to_s is null and add is empty.
 
-Answer with JSON only: {{"sid": "<sid>", "drop": [{{"id": "<item id>", "reason": "<one sentence>"}}], "to_s": true | false | null, "to_s_reason": "<one sentence, or empty>", "add": ["<item id>"]}}"""
+Answer with JSON only: {{"stories": [{{"sid": "<sid>", "drop": [{{"id": "<item id>", "reason": "<one sentence>"}}], "to_s": true | false | null, "to_s_reason": "<one sentence, or empty>", "add": ["<item id>"]}}]}}, with every story given."""
 
 CHECK_SYSTEM = """You check changes another reader proposed to what a user story of an app needs from the app's state. The app is {name}, {about}. Below is its state spec at its latest version: its tables and columns, what changes them, their rules, its Access lines, its App code and its Out of scope section. After it, the state's items by id.
 
 # The setting
 
-An assistant does what its user wants by sending SQL statements through apis.sql.execute(statement), signed in as the user, within the Access lines. The story's user holds whatever account, role or permission the story's user must hold for what the story wants; an Access line that lets only some accounts make a change is met by such a user. The assistant can compute over returned values between statements (counting, summing, comparing, date and time arithmetic, converting stored times into the user's time zone). What the app does by itself from its stored values needs no statement. A story counts as supported only when the app holds every item of its need and, if it needs a function of its own, once that function is written for it alone.
+An assistant does what its user wants by sending SQL statements through apis.sql.execute(statement), signed in as the user, within the Access lines. The story's user holds whatever account, role or permission the story's user must hold for what the story wants, including an administrator account that the Out of scope section leaves outside the state: when the code lets some account make a change, a story that asks for it is judged as that account, so the change is a plain state write (the app's API is judged with the same user and permission). When removing or replacing a row makes the app delete or remake files it keeps for it, that is the app's own behaviour. The assistant can compute over returned values between statements (counting, summing, comparing, date and time arithmetic, converting stored times into the user's time zone). What the app does by itself from its stored values needs no statement. A story counts as supported only when the app holds every item of its need and, if it needs a function of its own, once that function is written for it alone.
 
 # What to check
 
-You get the story, its need (items with what each holds), the statements an earlier reader wrote, why that reader said it needs a function of its own (if so), and the proposed changes.
+You get several stories, each with its need (items with what each holds), the statements an earlier reader wrote, why that reader said it needs a function of its own (if so), and the proposed changes. Judge each story on its own.
 - A proposed drop is right only when all of what the story asks can be done without the item: it is not needed to pick out the rows the story works on, to hold the story's information, or to read or change what the story asks for.
 - A proposed to_s true is right only when plain statements over this state, with the app's own behaviour from its stored values, do all of what the story asks (nothing such as an App code function that must run on what the story gives, another service, a file or picture the app must make or process, a sensor, an AI's output, logic beyond simple computation, or information the state does not hold), and the need with the added items holds every item those statements take.
 
-Judge each change on its own. Answer with JSON only: {{"sid": "<sid>", "drops": [{{"id": "<item id>", "agree": true | false, "reason": "<one sentence>"}}], "to_s": {{"agree": true | false, "reason": "<one sentence>"}} or null when no to_s true is proposed}}"""
+Judge each change on its own. Answer with JSON only: {{"stories": [{{"sid": "<sid>", "drops": [{{"id": "<item id>", "agree": true | false, "reason": "<one sentence>"}}], "to_s": {{"agree": true | false, "reason": "<one sentence>"}} or null when no to_s true is proposed}}]}}, with every story given."""
 
 
 def contexts(app: str) -> tuple[str, str, dict, dict]:
@@ -127,52 +128,83 @@ def audit(app: str, only: list[str] | None = None) -> dict:
     nd = needs(app)
     sids = [s for s in nd if not only or s in only]
 
-    def propose(s: str) -> dict:
-        n = nd[s]
-
+    def propose(group: list[str]) -> dict:
         def valid(ans) -> list[str]:
-            if not isinstance(ans, dict):
-                return ["not a JSON object"]
-            bad = [d.get("id") for d in ans.get("drop", []) if d.get("id") not in n["items"]]
-            out = [f"drop names items not in the need: {bad}"] if bad else []
-            if [i for i in ans.get("add", []) if i not in known]:
-                out.append("add names ids not in the list")
-            if not n["fn"] and ans.get("to_s") not in (None, False):
-                out.append("to_s is only for a story that needs a function of its own")
+            got = {x.get("sid"): x for x in (ans or {}).get("stories", []) if isinstance(x, dict)}
+            out = [f"story {s} is missing" for s in group if s not in got]
+            for s, a in got.items():
+                if s not in nd:
+                    continue
+                bad = [d.get("id") for d in a.get("drop", []) if d.get("id") not in nd[s]["items"]]
+                if bad:
+                    out.append(f"story {s}: drop names items not in its need: {bad}")
+                if [i for i in a.get("add", []) if i not in known]:
+                    out.append(f"story {s}: add names ids not in the list")
             return out
 
-        a = st.ask_json("naudit", s, asys, body(s, n, rows, feats, known), valid, lenient=True) or {}
-        drop = [{"id": d["id"], "reason": str(d.get("reason", ""))} for d in a.get("drop", [])
-                if d.get("id") in n["items"]]
-        to_s = bool(a.get("to_s")) if n["fn"] else False
-        add = sorted({i for i in a.get("add", []) if i in known and i not in n["items"]}) if to_s else []
-        return {"drop": drop, "to_s": to_s, "to_s_reason": str(a.get("to_s_reason", "") or ""), "add": add}
+        text = "\n\n---\n\n".join(body(s, nd[s], rows, feats, known) for s in group)
+        ans = st.ask_json("naudit", ",".join(group), asys, text, valid, lenient=True) or {}
+        got = {x.get("sid"): x for x in ans.get("stories", []) if isinstance(x, dict)}
+        res = {}
+        for s in group:
+            n, a = nd[s], got.get(s, {})
+            drop = [{"id": d["id"], "reason": str(d.get("reason", ""))} for d in a.get("drop", [])
+                    if isinstance(d, dict) and d.get("id") in n["items"]]
+            to_s = bool(a.get("to_s")) if n["fn"] else False
+            add = sorted({i for i in a.get("add", []) if i in known and i not in n["items"]}) if to_s else []
+            res[s] = {"drop": drop, "to_s": to_s, "to_s_reason": str(a.get("to_s_reason", "") or ""), "add": add,
+                      **({} if s in got else {"no_answer": True})}
+        return res
 
-    def check(s: str, p: dict) -> dict:
-        n = nd[s]
-        changes = {"drop": p["drop"]}
-        if p["to_s"]:
-            changes["to_s"] = {"reason": p["to_s_reason"], "add": [f"{i}: {known[i]['desc']}" for i in p["add"]]}
-        text = body(s, n, rows, feats, known) + "\n\nProposed changes: " + json.dumps(changes, ensure_ascii=False)
-        ids = [d["id"] for d in p["drop"]]
+    def check(group: list[str]) -> dict:
+        def changes(s):
+            p = props[s]
+            c = {"drop": p["drop"]}
+            if p["to_s"]:
+                c["to_s"] = {"reason": p["to_s_reason"], "add": [f"{i}: {known[i]['desc']}" for i in p["add"]]}
+            return c
 
         def valid(ans) -> list[str]:
-            got = {d.get("id") for d in (ans or {}).get("drops", [])}
-            out = [f"drop {i} has no verdict" for i in ids if i not in got]
-            if p["to_s"] and not isinstance((ans or {}).get("to_s"), dict):
-                out.append("to_s has no verdict")
+            got = {x.get("sid"): x for x in (ans or {}).get("stories", []) if isinstance(x, dict)}
+            out = []
+            for s in group:
+                if s not in got:
+                    out.append(f"story {s} is missing")
+                    continue
+                have = {d.get("id") for d in got[s].get("drops", []) if isinstance(d, dict)}
+                out += [f"story {s}: drop {d['id']} has no verdict" for d in props[s]["drop"] if d["id"] not in have]
+                if props[s]["to_s"] and not isinstance(got[s].get("to_s"), dict):
+                    out.append(f"story {s}: to_s has no verdict")
             return out
 
-        c = st.ask_json("naudit-check", s, csys, text, valid, lenient=True) or {}
-        by = {d.get("id"): d for d in c.get("drops", [])}
-        ts = c.get("to_s") if isinstance(c.get("to_s"), dict) else {}
-        return {"drops": {i: {"agree": by.get(i, {}).get("agree") is True, "reason": str(by.get(i, {}).get("reason", ""))}
-                          for i in ids},
-                "to_s": ({"agree": ts.get("agree") is True, "reason": str(ts.get("reason", ""))} if p["to_s"] else None)}
+        text = "\n\n---\n\n".join(body(s, nd[s], rows, feats, known) + "\n\nProposed changes: "
+                                   + json.dumps(changes(s), ensure_ascii=False) for s in group)
+        ans = st.ask_json("naudit-check", ",".join(group), csys, text, valid, lenient=True) or {}
+        got = {x.get("sid"): x for x in ans.get("stories", []) if isinstance(x, dict)}
+        res = {}
+        for s in group:
+            c = got.get(s, {})
+            by = {d.get("id"): d for d in c.get("drops", []) if isinstance(d, dict)}
+            ts = c.get("to_s") if isinstance(c.get("to_s"), dict) else {}
+            res[s] = {"drops": {d["id"]: {"agree": by.get(d["id"], {}).get("agree") is True,
+                                          "reason": str(by.get(d["id"], {}).get("reason", ""))}
+                                for d in props[s]["drop"]},
+                      "to_s": ({"agree": ts.get("agree") is True, "reason": str(ts.get("reason", ""))}
+                               if props[s]["to_s"] else None)}
+        return res
 
-    props = dict(zip(sids, st.parallel(propose, sids)))
+    def run(fn, items: list[str]) -> dict:
+        """fn over chunks of AUDIT_CHUNK; the first chunk alone, so the others read the shared prefix from the
+        prompt cache instead of each writing it."""
+        groups = st.chunks(items, AUDIT_CHUNK)
+        out = fn(groups[0]) if groups else {}
+        for part in st.parallel(fn, groups[1:]):
+            out.update(part)
+        return out
+
+    props = run(propose, sids)
     todo = [s for s in sids if props[s]["drop"] or props[s]["to_s"]]
-    checks = dict(zip(todo, st.parallel(lambda s: check(s, props[s]), todo)))
+    checks = run(check, todo)
     result = {}
     for s in sids:
         n, p, c = nd[s], props[s], checks.get(s)

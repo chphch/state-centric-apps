@@ -18,7 +18,7 @@
     python3 feasible.py api <app>       # the API judgments rechecked without the operator's tools, and the rest after
     python3 feasible.py never <app>     # stories with nowhere in the state to keep what they need: X, or out (alone)
     python3 feasible.py installed <app> # the API judgments that rely on code left in the app, written again without it
-    python3 feasible.py complete <app>  # the API verdicts the recheck turned, written again under COMPLETE_RULE
+    python3 feasible.py complete <app>  # API verdicts a check turned unsupported, again under COMPLETE_RULE
     python3 feasible.py all <app>       # mark, map, recheck, release, then trajectory.py and place
 
 A story is supported at a point when an assistant can carry it out with the actions it has there: a trajectory of
@@ -418,11 +418,7 @@ def map_(app: str) -> None:
 
 # ---------------------------------------------------------------- recheck: a concrete trajectory per "supported"
 
-COMPLETE_RULE = """
-The records a story needs are the ones its words cover. A trajectory does not fail for leaving out records the story does not ask about: rows a tool hides by a filter or default the story does not mention (for example tasks hidden until a later start date, when the story asks for the open tasks), or rows past a fixed number one call returns, unless the story asks for more rows than that. It fails only when it cannot read or change something the story itself asks for."""
-"""Added 2026-12-03 (dataact REQUIREMENTS.md §평가, that day's line, item 4): the recheck had turned API verdicts to
-unsupported for completeness the story does not ask about (Tasks.org's open-tasks story, request U1-077). Only the
-verdicts the recheck had turned were written again under it (complete())."""
+COMPLETE_RULE = aps.COMPLETE_RULE
 
 TRAJ_SYSTEM = """You write, from an app's documents only, how an assistant carries out user stories with the tools there. Answer with one JSON object only.
 
@@ -1017,10 +1013,12 @@ def installed(app: str, extend: bool = False) -> dict:
 # ---------------------------------------------------------------- complete: verdicts the recheck turned, again
 
 def complete(app: str) -> dict:
-    """The API verdicts that the recheck turned to unsupported, written again under COMPLETE_RULE (dataact
-    REQUIREMENTS.md §평가, the line of 2026-12-03, item 4): every verdict with was_supported and not supported, but for
-    those turned by the installed-code rule (INSTALL_RULE, kept) and those of a release with no interface an agent
-    can call. They are written again with the agent's documents and INSTALL_RULE, so every rule but the corrected one
+    """The API verdicts that a check turned to unsupported, written again under COMPLETE_RULE (dataact
+    REQUIREMENTS.md §평가, the line of 2026-12-03, item 4): every unsupported verdict that a judgment had said supported
+    (the trajectory recheck's was_supported, or api_support.py's judged_supported or rejudged, where its check failed
+    it), but for those turned by the installed-code rule (INSTALL_RULE, kept) and those of a release with no
+    interface an agent can call. A verdict the trajectory recheck has not seen is written as a trajectory, as every
+    supported API verdict was. Verdicts already written again (complete_rule.items) are skipped. They are written again with the agent's documents and INSTALL_RULE, so every rule but the corrected one
     holds as before; the other verdicts are not looked at again (@user 2026-12-03). Writes feasible/api_support*.json,
     the earlier file kept as <name>.before_complete.json."""
     st.set_app(app)
@@ -1033,12 +1031,15 @@ def complete(app: str) -> dict:
         if not p_.exists():
             continue
         data = json.loads(p_.read_text())
-        if "complete_rule" in data:
-            print(f"{app}: {name} already written again under the completeness rule", flush=True)
-            continue
-        turned = lambda v: (v.get("was_supported") and not v.get("supported") and not v.get("installed")
-                            and "no interface an agent" not in str(v.get("missing", "")))
-        by_tag = {t: [s for s, v in vs.items() if turned(v)] for t, vs in data["support"].items()}
+        prior = data.get("complete_rule") or {}
+        done = {f"{t}|{s}" for t, ss in prior.get("items", {}).items() for s in ss}
+        # turned by the trajectory recheck (was_supported), or by api_support.py's check, whose judgment said
+        # supported (judged_supported, or rejudged after the check failed it) and ended unsupported
+        turned = lambda v: (not v.get("supported") and not v.get("installed")
+                            and "no interface an agent" not in str(v.get("missing", ""))
+                            and (v.get("was_supported") or v.get("judged_supported") or v.get("rejudged")))
+        by_tag = {t: [s for s, v in vs.items() if turned(v) and f"{t}|{s}" not in done]
+                  for t, vs in data["support"].items()}
         by_tag = {t: ss for t, ss in by_tag.items() if ss}
 
         def one(t):
@@ -1052,11 +1053,20 @@ def complete(app: str) -> dict:
             for s, v in vs.items():
                 old = data["support"][t][s]
                 out["support"][t][s] = {**v, "before_complete": {k: old.get(k) for k in
-                                                                 ("supported", "steps", "missing", "check")}}
+                                                                 ("supported", "steps", "missing", "check", "tools",
+                                                                  "judged_supported", "rejudged")}}
+        if not by_tag:
+            print(f"{app}: {name} has no verdict left to write again under the completeness rule", flush=True)
+            continue
+        items = {t: sorted(set(prior.get("items", {}).get(t, [])) | set(by_tag.get(t, [])))
+                 for t in data["support"] if t in by_tag or t in prior.get("items", {})}
         res = {"rule": "a trajectory does not fail for completeness the story does not ask about (@user 2026-12-03)",
-               "written_again": sum(len(v) for v in by_tag.values()),
-               "now_supported": sum(1 for vs in new.values() for v in vs.values() if v.get("supported")),
-               "items": {t: sorted(ss) for t, ss in by_tag.items()}}
+               "written_again": prior.get("written_again", 0) + sum(len(v) for v in by_tag.values()),
+               "now_supported": prior.get("now_supported", 0)
+               + sum(1 for vs in new.values() for v in vs.values() if v.get("supported")),
+               "items": items,
+               "runs": prior.get("runs", ["verdicts the trajectory recheck turned"] if prior else [])
+               + ["verdicts the trajectory recheck or api_support.py's check turned"]}
         out["complete_rule"] = res
         out["rechecked"] = {t: {**c, "now": sum(1 for v in out["support"].get(t, {}).values() if v.get("supported"))}
                             for t, c in data.get("rechecked", {}).items()}

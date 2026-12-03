@@ -353,7 +353,7 @@
   },
   "11.2": {
    "was": 1,
-   "now": 1
+   "now": 0
   },
   "13.4": {
    "was": 0,
@@ -361,7 +361,7 @@
   },
   "15.13": {
    "was": 2,
-   "now": 2
+   "now": 1
   }
  },
  "installed_rule": {
@@ -401,5 +401,11 @@
     "split": false
    }
   }
+ },
+ "complete_rule": {
+  "rule": "a trajectory does not fail for completeness the story does not ask about (@user 2026-12-03)",
+  "written_again": 0,
+  "now_supported": 0,
+  "items": {}
  }
 }

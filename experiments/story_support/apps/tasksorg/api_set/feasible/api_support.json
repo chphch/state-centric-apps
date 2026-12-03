@@ -2548,12 +2548,23 @@
     "supported": false,
     "was_supported": true,
     "feasible": false,
-    "steps": [],
-    "missing": "No tool reports which account a list belongs to. TagFilterExposer returns tag lists with name, uuid, task count and image, but no account field. GtasksFilterExposer returns the lists of the one signed-in Google Tasks account only. The app keeps a single Google Tasks login preference, so it cannot hold separate personal and work accounts. GtasksFilterExposer also returns null whenever the user is signed in to astrid.com, not only when there are no lists. That means a null reply cannot be read as 'no lists', and both accounts' lists can never be shown together. No tool lets the assistant tell two accounts apart, label each list with its account, or show the lists of one chosen account.",
+    "steps": [
+     {
+      "tool": "org.tasks.REQUEST_FILTERS -> TagFilterExposer",
+      "arguments": "No arguments. Sent as sendBroadcast(new Intent(\"org.tasks.REQUEST_FILTERS\")), or explicit to org.tasks/com.todoroo.astrid.tags.TagFilterExposer. The reply is received on org.tasks.SEND_FILTERS while holding org.tasks.READ.",
+      "takes": "The FilterCategory 'Lists' (addon='tags'), with one FilterWithUpdate per tag: the listingTitle/title (the list name) and the uuid in customExtras. No account name, email or owner is returned for any list."
+     },
+     {
+      "tool": "org.tasks.REQUEST_FILTERS -> GtasksFilterExposer",
+      "arguments": "No arguments. Sent as sendBroadcast(new Intent(\"org.tasks.REQUEST_FILTERS\")), or explicit to org.tasks/com.todoroo.astrid.gtasks.GtasksFilterExposer. The reply is received on org.tasks.SEND_FILTERS (addon='gtasks') while holding org.tasks.READ.",
+      "takes": "The FilterCategoryWithNewButton 'Google Tasks', with one child per list (listingTitle = the list name, customExtras.storeId). The response is null whenever the user is signed in to astrid.com."
+     }
+    ],
+    "missing": "No tool returns which account a list belongs to. The replies give only a generic 'Lists' header for tags and a generic 'Google Tasks' header for Google lists. They carry no account name or email, so two accounts of the same kind, such as a personal and a work account, cannot be told apart. The app also holds only one signed-in Google Tasks account. GtasksFilterExposer returns null when the user is also signed in to astrid.com, so the lists of two accounts can never be read and grouped together.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
-    "answered_again": true,
+    "answered_again": false,
     "tools": [
      {
       "tool": "org.tasks.REQUEST_FILTERS -> TagFilterExposer",
@@ -2564,11 +2575,11 @@
       "for": "Reads all Google Tasks lists (reply extra addon='gtasks', category header 'Google Tasks'). This identifies the lists of the Google Tasks account. The assistant uses only this reply to show just that account's lists."
      }
     ],
-    "first": {
-     "feasible": true,
-     "passed": false,
-     "unknown_tools": [],
-     "check": "No tool exposes which account a list belongs to. Google Tasks supports only one signed-in account, so personal and work accounts cannot be told apart. GtasksFilterExposer also returns null whenever the user is signed in to astrid.com, not only when there are no lists, so the trajectory misreads a null reply and cannot show both sets."
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "No tool reports which account a list belongs to. TagFilterExposer returns tag lists with name, uuid, task count and image, but no account field. GtasksFilterExposer returns the lists of the one signed-in Google Tasks account only. The app keeps a single Google Tasks login preference, so it cannot hold separate personal and work accounts. GtasksFilterExposer also returns null whenever the user is signed in to astrid.com, not only when there are no lists. That means a null reply cannot be read as 'no lists', and both accounts' lists can never be shown together. No tool lets the assistant tell two accounts apart, label each list with its account, or show the lists of one chosen account.",
+     "check": ""
     }
    },
    "11.2#3/4": {
@@ -2818,26 +2829,32 @@
     ]
    },
    "13.4#2/2": {
-    "supported": false,
+    "supported": true,
     "was_supported": true,
-    "feasible": false,
-    "steps": [],
-    "missing": "No tool adds or changes tags (metadata key='tags-tag') on an existing task. ShareLinkActivity only inserts a new task, applying '#tag' markup from EXTRA_SUBJECT, and then opens that task's editor in Tasks.org. So it neither tags an already captured task nor avoids opening the task. TagDetailExposer only reads a task's tags. The TagFilterExposer context-menu intents only rename or delete whole tags. None of these attach a tag to a given existing task.",
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "android.intent.action.SEND text/plain -> ShareLinkActivity",
+      "arguments": "startActivity(new Intent(Intent.ACTION_SEND).setType(\"text/plain\").setClassName(\"org.tasks\", \"com.todoroo.astrid.activity.ShareLinkActivity\")). EXTRA_SUBJECT = the task title the user captures in the other app, followed by ' #<tag>' for each tag the user names. Both the title and the tag names come from the user. EXTRA_TEXT = any note text the user gives, which is optional.",
+      "takes": "There is no return value. The app inserts the task, and TaskService.parseQuickAddMarkup turns each '#tag' into a metadata row (key='tags-tag') and a tagdata row. The new task is therefore filed under that tag without the user having to edit it in Tasks.org. The app also opens the new task's editor, but this is only a display; the tag is already saved."
+     }
+    ],
+    "missing": "",
     "check": "",
     "passed": true,
     "unknown_tools": [],
-    "answered_again": true,
+    "answered_again": false,
     "tools": [
      {
       "tool": "android.intent.action.SEND text/plain -> ShareLinkActivity",
       "for": "Creates the captured task with the title in EXTRA_SUBJECT. A '#tag' in the subject is parsed by quick-add markup, which adds the tags-tag metadata and the tagdata row, so the new task is filed under that tag."
      }
     ],
-    "first": {
-     "feasible": true,
-     "passed": false,
-     "unknown_tools": [],
-     "check": "The story wants to tag an existing task without reopening it. ShareLinkActivity only inserts a new task, and it opens the editor. No documented tool adds tags-tag metadata to an existing task."
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "No tool adds or changes tags (metadata key='tags-tag') on an existing task. ShareLinkActivity only inserts a new task, applying '#tag' markup from EXTRA_SUBJECT, and then opens that task's editor in Tasks.org. So it neither tags an already captured task nor avoids opening the task. TagDetailExposer only reads a task's tags. The TagFilterExposer context-menu intents only rename or delete whole tags. None of these attach a tag to a given existing task.",
+     "check": ""
     }
    },
    "13.4#2/3": {
@@ -4242,17 +4259,32 @@
     }
    },
    "4.9.8#3/4": {
-    "supported": false,
+    "supported": true,
     "was_supported": true,
-    "feasible": false,
+    "feasible": true,
     "steps": [
      {
+      "tool": "query content://org.tasks/<table>/<_id>",
+      "arguments": "Call query(Uri.parse(\"content://org.tasks/tasks/<_id>\"), [\"_id\",\"title\",\"remoteId\"], null, null, null). <_id> is the id of the task the other app already knows.",
+      "takes": "The task's _id, title and remoteId. These confirm the task exists and give the id used in the next steps."
+     },
+     {
       "tool": "query content://org.tasks/<table>",
-      "arguments": "Table is metadata: query content://org.tasks/metadata. projection: null. selection: \"task = ? AND deleted = 0 AND key = 'tags-tag'\". selectionArgs: the task's _id, from the user.",
-      "takes": "The task's tag names (value) and the tagdata uuids (value2)."
+      "arguments": "Call query(Uri.parse(\"content://org.tasks/metadata\"), null, \"task = ? AND deleted = 0 AND key IN ('tags-tag','gtasks','geofence')\", [_id from step 1], \"key\").",
+      "takes": "From the 'tags-tag' rows: the tag names (value) and tag uuids (value2). The 'gtasks' row is the task's Google Tasks list link, and the 'geofence' rows are its place. All value..value7 columns are kept as stored."
+     },
+     {
+      "tool": "query content://org.tasks.private/sql",
+      "arguments": "Call query(Uri.parse(\"content://org.tasks.private/sql\"), null, \"SELECT remoteId, name, color, deleted FROM tagdata WHERE remoteId IN ('<uuid1>','<uuid2>',...)\", null, null). The uuids are the value2 values from step 2, written in literally with quotes doubled.",
+      "takes": "The tag records the task belongs to: name and color for each tag uuid."
+     },
+     {
+      "tool": "query content://org.tasks/<table>",
+      "arguments": "Call query(Uri.parse(\"content://org.tasks/store\"), null, \"type = ? AND deleted = 0\", [\"gtasks-list\"], null).",
+      "takes": "The Google Tasks list rows. The assistant matches them in code against the values of the task's 'gtasks' metadata row from step 2 to find the task's list. It then reports the list, the tags (from steps 2 and 3) and the place (the geofence row values from step 2) to the other app."
      }
     ],
-    "missing": "Tags can be read, but list and place cannot. The documents give metadata value meanings only for the 'alarm' and 'tags-tag' keys. They do not say which column of a 'gtasks' row holds the list id, or how to match it to a store 'gtasks-list' row (store values are only described as 'set by type'). They also do not say which column of a 'geofence' row holds the place. So the task's list and place cannot be read reliably.",
+    "missing": "",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -4269,12 +4301,26 @@
     ],
     "first": {
      "feasible": true,
-     "passed": false,
+     "passed": true,
      "unknown_tools": [
       "astrid3-content-provider",
-      "raw-sql-provider"
+      "astrid3-content-provider",
+      "raw-sql-provider",
+      "astrid3-content-provider"
      ],
-     "check": "The documents give metadata value meanings only for 'alarm' and 'tags-tag', and store values are only 'set by type'. Nothing says which 'gtasks' column holds the list id, how to match it to a store gtasks-list row, or which 'geofence' column holds the place, so the list and place cannot be read. Also, raw-sql-provider runs one statement through rawQuery, so the two SELECTs need two separate calls."
+     "check": ""
+    },
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "query content://org.tasks/<table>",
+       "arguments": "Table is metadata: query content://org.tasks/metadata. projection: null. selection: \"task = ? AND deleted = 0 AND key = 'tags-tag'\". selectionArgs: the task's _id, from the user.",
+       "takes": "The task's tag names (value) and the tagdata uuids (value2)."
+      }
+     ],
+     "missing": "Tags can be read, but list and place cannot. The documents give metadata value meanings only for the 'alarm' and 'tags-tag' keys. They do not say which column of a 'gtasks' row holds the list id, or how to match it to a store 'gtasks-list' row (store values are only described as 'set by type'). They also do not say which column of a 'geofence' row holds the place. So the task's list and place cannot be read reliably.",
+     "check": ""
     }
    },
    "4.9.8#3/5": {
@@ -5133,29 +5179,36 @@
     "was_supported": false
    },
    "11.2#3/5": {
-    "supported": false,
+    "supported": true,
     "was_supported": true,
-    "feasible": false,
+    "feasible": true,
     "steps": [
      {
-      "tool": "raw-sql-provider",
-      "arguments": "query content://org.tasks.private/sql, selection \"SELECT _id, remoteId, name, color FROM tagdata WHERE deleted = 0 AND name LIKE '%<user's text>%' ORDER BY name LIMIT 20 OFFSET <page*20>\"",
-      "takes": "One page of tag lists with name and color."
+      "tool": "query content://org.tasks.private/sql",
+      "arguments": "getContentResolver().query(Uri.parse(\"content://org.tasks.private/sql\"), null, selection, null, null). The selection is the fixed statement \"SELECT (SELECT count(*) FROM tagdata WHERE deleted = 0) AS tagLists, (SELECT count(*) FROM store WHERE type = 'gtasks-list' AND deleted = 0) AS googleLists\".",
+      "takes": "The total number of live tag lists and Google Tasks lists. With the page size the user asks for, this gives the number of pages."
      },
      {
-      "tool": "raw-sql-provider",
-      "arguments": "query content://org.tasks.private/sql, selection \"SELECT * FROM store WHERE type = 'gtasks-list' AND deleted = 0 LIMIT 20 OFFSET <page*20>\"",
-      "takes": "Google Tasks list rows. The documents do not say which of item/value/value2..4 holds the list name or account."
+      "tool": "query content://org.tasks.private/sql",
+      "arguments": "The same call. The selection is \"SELECT _id, remoteId, name, color, tagOrdering, deleted FROM tagdata WHERE deleted = 0 [AND name LIKE '%<text>%'] ORDER BY name LIMIT <pageSize> OFFSET <pageIndex*pageSize>\". <text> is the user's filter text, written in literally with single quotes doubled, because '?' placeholders cannot be bound. The LIKE clause is left out when the user is only paging. pageSize and pageIndex come from the user.",
+      "takes": "One page of the user's matching tag lists: _id, remoteId (uuid), name, color and tagOrdering for each. Later pages come from repeating the call with a larger OFFSET."
+     },
+     {
+      "tool": "query content://org.tasks.private/sql",
+      "arguments": "The same call. The selection is \"SELECT _id, type, item, value, value2, value3, value4 FROM store WHERE type = 'gtasks-list' AND deleted = 0 ORDER BY _id LIMIT <pageSize> OFFSET <pageIndex*pageSize>\". The page values come from the user.",
+      "takes": "One page of the user's Google Tasks list rows with all stored columns. The documents do not say which store column holds the list name, so the assistant picks out rows matching the user's text in code. Later pages come from a larger OFFSET."
+     },
+     {
+      "tool": "query content://org.tasks/<table>",
+      "arguments": "This is an alternative to the previous step. Call query(Uri.parse(\"content://org.tasks/store\"), null, \"type = ? AND deleted = 0\", [\"gtasks-list\"], \"_id LIMIT <pageSize> OFFSET <pageIndex*pageSize>\"). The text after sortOrder is appended to the query. The page values come from the user.",
+      "takes": "The same page of Google Tasks list rows, filtered in code by the user's text."
      }
     ],
-    "missing": "The lists in the store table (Google Tasks lists and saved filters) can be paged, but the documents never say which store column holds a list's name (item, value, value2..value4 have 'meaning set by type'). The assistant cannot show these lists by name or pick out the wanted ones. Only tag lists (tagdata.name) can be browsed and filtered.",
+    "missing": "",
     "check": "",
     "passed": true,
-    "unknown_tools": [
-     "raw-sql-provider",
-     "raw-sql-provider"
-    ],
-    "answered_again": false,
+    "unknown_tools": [],
+    "answered_again": true,
     "tools": [
      {
       "tool": "raw-sql-provider",
@@ -5165,7 +5218,35 @@
       "tool": "astrid3-content-provider",
       "for": "Optional alternative for Google Tasks lists: query content://org.tasks/store with selection type='gtasks-list'. Text such as ' LIMIT 20 OFFSET 40' appended to sortOrder pages through them."
      }
-    ]
+    ],
+    "first": {
+     "feasible": true,
+     "passed": true,
+     "unknown_tools": [
+      "raw-sql-provider",
+      "raw-sql-provider",
+      "raw-sql-provider",
+      "astrid3-content-provider"
+     ],
+     "check": ""
+    },
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "raw-sql-provider",
+       "arguments": "query content://org.tasks.private/sql, selection \"SELECT _id, remoteId, name, color FROM tagdata WHERE deleted = 0 AND name LIKE '%<user's text>%' ORDER BY name LIMIT 20 OFFSET <page*20>\"",
+       "takes": "One page of tag lists with name and color."
+      },
+      {
+       "tool": "raw-sql-provider",
+       "arguments": "query content://org.tasks.private/sql, selection \"SELECT * FROM store WHERE type = 'gtasks-list' AND deleted = 0 LIMIT 20 OFFSET <page*20>\"",
+       "takes": "Google Tasks list rows. The documents do not say which of item/value/value2..4 holds the list name or account."
+      }
+     ],
+     "missing": "The lists in the store table (Google Tasks lists and saved filters) can be paged, but the documents never say which store column holds a list's name (item, value, value2..value4 have 'meaning set by type'). The assistant cannot show these lists by name or pick out the wanted ones. Only tag lists (tagdata.name) can be browsed and filtered.",
+     "check": ""
+    }
    },
    "11.2#4/1": {
     "supported": false,
@@ -8149,66 +8230,58 @@
    "4.9.8#1/1": {
     "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "DashClock extension",
-      "arguments": "Operation: IExtension.onUpdate (publish task count).\n1. Call bindService(new Intent(\"com.google.android.apps.dashclock.Extension\").setComponent(new ComponentName(\"org.tasks\", \"org.tasks.dashclock.DashClockExtension\"))) while holding com.google.android.apps.dashclock.permission.READ_EXTENSION_DATA.\n2. Call onInitialize(host, false) with an IExtensionHost callback.\n3. Call onUpdate(0). The reason is ignored.\nThe list counted is the one the user chose, stored in p_dashclock_filter (default My Tasks).",
-      "takes": "host.publishUpdate(ExtensionData) returns:\n- status = the number of tasks in the chosen list\n- expandedBody = the list title\nDashClock shows these on the lock screen, and the extension republishes by itself whenever the data changes. A null update means the list has 0 tasks and the extension is hidden. If DashClock or Pro has not been purchased, the update carries the upgrade text instead."
-     }
-    ],
-    "missing": "",
+    "feasible": false,
+    "steps": [],
+    "missing": "The lock screen display is shown by DashClock itself, from the list stored in the app preference p_dashclock_filter. No tool can set that preference, so the assistant cannot pick the user's chosen list. Calling IExtension.onInitialize and onUpdate only publishes ExtensionData to the caller's own host, not to the lock screen. The assistant also cannot register anything that keeps the display updated.",
     "check": "",
     "passed": true,
-    "unknown_tools": [
-     "DashClock extension"
-    ],
-    "answered_again": true,
+    "unknown_tools": [],
+    "answered_again": false,
     "tools": [
      {
       "tool": "DashClock extension",
       "for": "IExtension.onInitialize/onUpdate makes the app publish to DashClock the count of tasks in the list the user picked (stored in p_dashclock_filter). DashClock shows that count on the lock screen; the extension does this by itself."
      }
     ],
-    "first": {
-     "feasible": true,
-     "passed": true,
-     "unknown_tools": [
-      "DashClock extension - IExtension.onUpdate (publish task count)"
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "DashClock extension",
+       "arguments": "Operation: IExtension.onUpdate (publish task count).\n1. Call bindService(new Intent(\"com.google.android.apps.dashclock.Extension\").setComponent(new ComponentName(\"org.tasks\", \"org.tasks.dashclock.DashClockExtension\"))) while holding com.google.android.apps.dashclock.permission.READ_EXTENSION_DATA.\n2. Call onInitialize(host, false) with an IExtensionHost callback.\n3. Call onUpdate(0). The reason is ignored.\nThe list counted is the one the user chose, stored in p_dashclock_filter (default My Tasks).",
+       "takes": "host.publishUpdate(ExtensionData) returns:\n- status = the number of tasks in the chosen list\n- expandedBody = the list title\nDashClock shows these on the lock screen, and the extension republishes by itself whenever the data changes. A null update means the list has 0 tasks and the extension is hidden. If DashClock or Pro has not been purchased, the update carries the upgrade text instead."
+      }
      ],
+     "missing": "",
      "check": ""
     }
    },
    "4.9.8#1/2": {
     "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "DashClock extension",
-      "arguments": "Operation: IExtension.onUpdate (publish task count).\n1. Bind with Intent action \"com.google.android.apps.dashclock.Extension\" to component org.tasks/org.tasks.dashclock.DashClockExtension while holding com.google.android.apps.dashclock.permission.READ_EXTENSION_DATA.\n2. Call onInitialize(host, false).\n3. Call onUpdate(0).\nThe counted list comes from the user's choice in p_dashclock_filter.",
-      "takes": "publishUpdate(ExtensionData) returns:\n- status = the count\n- expandedTitle = \"N tasks\"\n- expandedBody = the list name\n- clickIntent = opens that list\nDashClock shows these in its home screen widget. The update is null when the list is empty."
-     }
-    ],
-    "missing": "",
+    "feasible": false,
+    "steps": [],
+    "missing": "The home screen widget count comes from DashClock's own binding, using the list stored in p_dashclock_filter. No tool writes that preference, so the chosen list cannot be set. The assistant's own onUpdate call returns data only to its own host and does not place anything on the home screen.",
     "check": "",
     "passed": true,
-    "unknown_tools": [
-     "DashClock extension"
-    ],
-    "answered_again": true,
+    "unknown_tools": [],
+    "answered_again": false,
     "tools": [
      {
       "tool": "DashClock extension",
       "for": "IExtension.onInitialize/onUpdate publishes the status (task count), expandedTitle and expandedBody (list name) for the user's chosen DashClock list. DashClock shows these in its home screen widget."
      }
     ],
-    "first": {
-     "feasible": true,
-     "passed": true,
-     "unknown_tools": [
-      "DashClock extension - IExtension.onUpdate (publish task count)"
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "DashClock extension",
+       "arguments": "Operation: IExtension.onUpdate (publish task count).\n1. Bind with Intent action \"com.google.android.apps.dashclock.Extension\" to component org.tasks/org.tasks.dashclock.DashClockExtension while holding com.google.android.apps.dashclock.permission.READ_EXTENSION_DATA.\n2. Call onInitialize(host, false).\n3. Call onUpdate(0).\nThe counted list comes from the user's choice in p_dashclock_filter.",
+       "takes": "publishUpdate(ExtensionData) returns:\n- status = the count\n- expandedTitle = \"N tasks\"\n- expandedBody = the list name\n- clickIntent = opens that list\nDashClock shows these in its home screen widget. The update is null when the list is empty."
+      }
      ],
+     "missing": "",
      "check": ""
     }
    },
@@ -8225,33 +8298,29 @@
    "4.9.8#1/4": {
     "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "DashClock extension",
-      "arguments": "Operation: IExtension.onUpdate (publish task count).\n1. Call bindService(Intent(\"com.google.android.apps.dashclock.Extension\").setComponent(org.tasks/org.tasks.dashclock.DashClockExtension)) while holding READ_EXTENSION_DATA.\n2. Call onInitialize(host, false).\n3. Call onUpdate(0).\nThe list is the user's DashClock choice.",
-      "takes": "When exactly one task matches, publishUpdate's ExtensionData has status \"1\" and expandedTitle = that task's title, and DashClock displays the title. This happens only in the DashClock/Pro purchased branch; otherwise the upgrade text is shown."
-     }
-    ],
-    "missing": "",
+    "feasible": false,
+    "steps": [],
+    "missing": "The story wants the DashClock widget to keep showing the single task's title for the user's chosen list. That depends on p_dashclock_filter, which no tool can set, and on DashClock's own display. The assistant's onUpdate call returns expandedTitle only to its own host, once, and cannot make the widget show it.",
     "check": "",
     "passed": true,
-    "unknown_tools": [
-     "DashClock extension"
-    ],
-    "answered_again": true,
+    "unknown_tools": [],
+    "answered_again": false,
     "tools": [
      {
       "tool": "DashClock extension",
       "for": "When exactly one task matches the chosen list, publishUpdate's expandedTitle carries that task's title."
      }
     ],
-    "first": {
-     "feasible": true,
-     "passed": true,
-     "unknown_tools": [
-      "DashClock extension - IExtension.onUpdate (publish task count)"
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "DashClock extension",
+       "arguments": "Operation: IExtension.onUpdate (publish task count).\n1. Call bindService(Intent(\"com.google.android.apps.dashclock.Extension\").setComponent(org.tasks/org.tasks.dashclock.DashClockExtension)) while holding READ_EXTENSION_DATA.\n2. Call onInitialize(host, false).\n3. Call onUpdate(0).\nThe list is the user's DashClock choice.",
+       "takes": "When exactly one task matches, publishUpdate's ExtensionData has status \"1\" and expandedTitle = that task's title, and DashClock displays the title. This happens only in the DashClock/Pro purchased branch; otherwise the upgrade text is shown."
+      }
      ],
+     "missing": "",
      "check": ""
     }
    },
@@ -8356,22 +8425,20 @@
     "was_supported": false
    },
    "4.9.8#4/1": {
-    "supported": false,
+    "supported": true,
     "was_supported": true,
     "feasible": true,
     "steps": [
      {
-      "tool": "Astrid2TaskProvider",
-      "arguments": "Operation: query content://org.tasks.tasksprovider/tasks. Call getContentResolver().query(Uri.parse(\"content://org.tasks.tasksprovider/tasks\"), null, null, null, null) from an app holding uses-permission org.tasks.permission.READ_TASKS.",
-      "takes": "The name column (task title) of each row, with identifier as the task id. The rows are up to 100 active tasks, ordered by urgency."
+      "tool": "query content://org.tasks.tasksprovider/tasks",
+      "arguments": "getContentResolver().query(Uri.parse(\"content://org.tasks.tasksprovider/tasks\"), null, null, null, null). The caller holds uses-permission org.tasks.permission.READ_TASKS (protectionLevel normal).",
+      "takes": "The name column (task title) of each active task, up to 100, together with its identifier."
      }
     ],
     "missing": "",
     "check": "",
     "passed": true,
-    "unknown_tools": [
-     "Astrid2TaskProvider"
-    ],
+    "unknown_tools": [],
     "answered_again": true,
     "tools": [
      {
@@ -8383,28 +8450,38 @@
      "feasible": true,
      "passed": true,
      "unknown_tools": [
-      "Astrid2TaskProvider - query content://org.tasks.tasksprovider/tasks"
+      "Astrid2TaskProvider"
      ],
+     "check": ""
+    },
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "Astrid2TaskProvider",
+       "arguments": "Operation: query content://org.tasks.tasksprovider/tasks. Call getContentResolver().query(Uri.parse(\"content://org.tasks.tasksprovider/tasks\"), null, null, null, null) from an app holding uses-permission org.tasks.permission.READ_TASKS.",
+       "takes": "The name column (task title) of each row, with identifier as the task id. The rows are up to 100 active tasks, ordered by urgency."
+      }
+     ],
+     "missing": "",
      "check": ""
     }
    },
    "4.9.8#4/2": {
-    "supported": false,
+    "supported": true,
     "was_supported": true,
     "feasible": true,
     "steps": [
      {
-      "tool": "Astrid2TaskProvider",
-      "arguments": "Operation: query content://org.tasks.tasksprovider/tasks. Call getContentResolver().query(Uri.parse(\"content://org.tasks.tasksprovider/tasks\"), null, null, null, null) with uses-permission org.tasks.permission.READ_TASKS.",
-      "takes": "For each row (up to 100 active tasks):\n- importance (0 = high .. 3 = none) and importance_color (ARGB) give the priority.\n- preferredDueDate and definiteDueDate give the due date in epoch ms (0 = none).\n- A due value with ms % 60000 == 0 is date-only; seconds = 1 means a due time is set."
+      "tool": "query content://org.tasks.tasksprovider/tasks",
+      "arguments": "All arguments are null, and the caller holds org.tasks.permission.READ_TASKS.",
+      "takes": "For each task:\n- importance (0 = high to 3 = none) and importance_color, for the priority.\n- preferredDueDate or definiteDueDate, in epoch ms (0 = no due date). A value with dueDate % 60000 == 0 is a date-only due date. A value with seconds = 1 has a due time."
      }
     ],
     "missing": "",
     "check": "",
     "passed": true,
-    "unknown_tools": [
-     "Astrid2TaskProvider"
-    ],
+    "unknown_tools": [],
     "answered_again": true,
     "tools": [
      {
@@ -8416,34 +8493,43 @@
      "feasible": true,
      "passed": true,
      "unknown_tools": [
-      "Astrid2TaskProvider - query content://org.tasks.tasksprovider/tasks"
+      "Astrid2TaskProvider"
      ],
+     "check": ""
+    },
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "Astrid2TaskProvider",
+       "arguments": "Operation: query content://org.tasks.tasksprovider/tasks. Call getContentResolver().query(Uri.parse(\"content://org.tasks.tasksprovider/tasks\"), null, null, null, null) with uses-permission org.tasks.permission.READ_TASKS.",
+       "takes": "For each row (up to 100 active tasks):\n- importance (0 = high .. 3 = none) and importance_color (ARGB) give the priority.\n- preferredDueDate and definiteDueDate give the due date in epoch ms (0 = none).\n- A due value with ms % 60000 == 0 is date-only; seconds = 1 means a due time is set."
+      }
+     ],
+     "missing": "",
      "check": ""
     }
    },
    "4.9.8#4/3": {
-    "supported": false,
+    "supported": true,
     "was_supported": true,
     "feasible": true,
     "steps": [
      {
-      "tool": "Astrid2TaskProvider",
-      "arguments": "Operation: query content://org.tasks.tasksprovider/tasks. Call getContentResolver().query(Uri.parse(\"content://org.tasks.tasksprovider/tasks\"), null, null, null, null) with uses-permission org.tasks.permission.READ_TASKS.",
-      "takes": "tags_id of each row: the task's tag names joined with '|', or empty if the task has none. Each row also gives identifier and name, so the assistant can group tasks by tag."
+      "tool": "query content://org.tasks.tasksprovider/tasks",
+      "arguments": "All arguments are null, and the caller holds org.tasks.permission.READ_TASKS.",
+      "takes": "tags_id for each task, which holds its tag names joined with '|'. Splitting on '|' gives each task's tags, so tasks can be grouped by tag."
      },
      {
-      "tool": "Astrid2TaskProvider",
-      "arguments": "Operation: query content://org.tasks.tasksprovider/tags. Call getContentResolver().query(Uri.parse(\"content://org.tasks.tasksprovider/tags\"), null, null, null, null) with the same permission.",
-      "takes": "name (and the MD5-derived id) of every named tag, ordered by UPPER(name). This is the full set of groups, including tags that no active task carries."
+      "tool": "query content://org.tasks.tasksprovider/tags",
+      "arguments": "All arguments are null, and the caller holds org.tasks.permission.READ_TASKS.",
+      "takes": "The name of every tag, ordered by UPPER(name), to list all the groups."
      }
     ],
     "missing": "",
     "check": "",
     "passed": true,
-    "unknown_tools": [
-     "Astrid2TaskProvider",
-     "Astrid2TaskProvider"
-    ],
+    "unknown_tools": [],
     "answered_again": true,
     "tools": [
      {
@@ -8455,9 +8541,26 @@
      "feasible": true,
      "passed": true,
      "unknown_tools": [
-      "Astrid2TaskProvider - query content://org.tasks.tasksprovider/tasks",
-      "Astrid2TaskProvider - query content://org.tasks.tasksprovider/tags"
+      "Astrid2TaskProvider",
+      "Astrid2TaskProvider"
      ],
+     "check": ""
+    },
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "Astrid2TaskProvider",
+       "arguments": "Operation: query content://org.tasks.tasksprovider/tasks. Call getContentResolver().query(Uri.parse(\"content://org.tasks.tasksprovider/tasks\"), null, null, null, null) with uses-permission org.tasks.permission.READ_TASKS.",
+       "takes": "tags_id of each row: the task's tag names joined with '|', or empty if the task has none. Each row also gives identifier and name, so the assistant can group tasks by tag."
+      },
+      {
+       "tool": "Astrid2TaskProvider",
+       "arguments": "Operation: query content://org.tasks.tasksprovider/tags. Call getContentResolver().query(Uri.parse(\"content://org.tasks.tasksprovider/tags\"), null, null, null, null) with the same permission.",
+       "takes": "name (and the MD5-derived id) of every named tag, ordered by UPPER(name). This is the full set of groups, including tags that no active task carries."
+      }
+     ],
+     "missing": "",
      "check": ""
     }
    },
@@ -8472,47 +8575,63 @@
     "was_supported": false
    },
    "4.9.8#4/5": {
-    "supported": false,
-    "was_supported": true,
-    "feasible": false,
-    "steps": [
-     {
-      "tool": "Astrid2TaskProvider",
-      "arguments": "query content://org.tasks.tasksprovider/tasks with projection, selection, selectionArgs and sortOrder all null, because the provider ignores them. The caller holds uses-permission org.tasks.permission.READ_TASKS. No filter value is needed from the user.",
-      "takes": "Per row: name, importance_color, preferredDueDate, definiteDueDate, importance, identifier and tags_id. The rows are only active tasks (completed = 0, deleted = 0, hideUntil < now), capped at 100, ordered by due date and importance."
-     }
-    ],
-    "missing": "The story wants the add-on to work with all of the user's tasks. The only read tool, query content://org.tasks.tasksprovider/tasks (in every provider entry), returns at most 100 tasks. It also leaves out completed tasks, deleted tasks and tasks hidden until a future start date. No other tool returns task records to the caller: DashClock gives only a count and at most one title, the Tasker list notification posts to the user and returns nothing, and COMPLETE_TASK only toggles completion. So tasks beyond the first 100 active ones, and completed or hidden tasks, cannot be read.",
-    "check": "",
-    "passed": true,
-    "unknown_tools": [
-     "Astrid2TaskProvider"
-    ],
-    "answered_again": false,
-    "tools": [
-     {
-      "tool": "Astrid2TaskProvider",
-      "for": "query content://org.tasks.tasksprovider/tasks ignores projection, selection and sort order, so the active tasks come back without any filter being chosen"
-     }
-    ]
-   },
-   "4.9.8#5/1": {
-    "supported": false,
+    "supported": true,
     "was_supported": true,
     "feasible": true,
     "steps": [
      {
-      "tool": "astrid2-task-provider",
-      "arguments": "Operation 'query content://org.tasks.tasksprovider/tags': ContentResolver.query(Uri.parse(\"content://org.tasks.tasksprovider/tags\"), null, null, null, null). The URI comes from the documents. Projection, selection, selectionArgs and sortOrder are ignored. The caller holds org.tasks.permission.READ_TASKS (protectionLevel normal).",
-      "takes": "The name column of every row. These rows are all named tags (tagdata rows with a non-null name), ordered by UPPER(name). They are the user's tag names, which the assistant uses when it refers to the user's tags. The id column is only an MD5-derived value and is not needed."
+      "tool": "query content://org.tasks.tasksprovider/tasks",
+      "arguments": "projection, selection, selectionArgs and sortOrder are all null, so no filter is chosen; the provider ignores them anyway. The caller holds org.tasks.permission.READ_TASKS.",
+      "takes": "Every active task across all lists, up to 100 rows. For each one: name, importance, importance_color, preferredDueDate, definiteDueDate, identifier and tags_id. No filter has to be configured first."
      }
     ],
     "missing": "",
     "check": "",
     "passed": true,
-    "unknown_tools": [
-     "astrid2-task-provider"
+    "unknown_tools": [],
+    "answered_again": true,
+    "tools": [
+     {
+      "tool": "Astrid2TaskProvider",
+      "for": "query content://org.tasks.tasksprovider/tasks ignores projection, selection and sort order, so the active tasks come back without any filter being chosen"
+     }
     ],
+    "first": {
+     "feasible": true,
+     "passed": true,
+     "unknown_tools": [
+      "Astrid2TaskProvider"
+     ],
+     "check": ""
+    },
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "Astrid2TaskProvider",
+       "arguments": "query content://org.tasks.tasksprovider/tasks with projection, selection, selectionArgs and sortOrder all null, because the provider ignores them. The caller holds uses-permission org.tasks.permission.READ_TASKS. No filter value is needed from the user.",
+       "takes": "Per row: name, importance_color, preferredDueDate, definiteDueDate, importance, identifier and tags_id. The rows are only active tasks (completed = 0, deleted = 0, hideUntil < now), capped at 100, ordered by due date and importance."
+      }
+     ],
+     "missing": "The story wants the add-on to work with all of the user's tasks. The only read tool, query content://org.tasks.tasksprovider/tasks (in every provider entry), returns at most 100 tasks. It also leaves out completed tasks, deleted tasks and tasks hidden until a future start date. No other tool returns task records to the caller: DashClock gives only a count and at most one title, the Tasker list notification posts to the user and returns nothing, and COMPLETE_TASK only toggles completion. So tasks beyond the first 100 active ones, and completed or hidden tasks, cannot be read.",
+     "check": ""
+    }
+   },
+   "4.9.8#5/1": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "query content://org.tasks.tasksprovider/tags",
+      "arguments": "getContentResolver().query(Uri.parse(\"content://org.tasks.tasksprovider/tags\"), null, null, null, null). The caller holds org.tasks.permission.READ_TASKS.",
+      "takes": "The name column of every tag whose name is not null, ordered by UPPER(name). These are the user's own tag names, so the assistant can refer to tags the way the user does."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
     "answered_again": true,
     "tools": [
      {
@@ -8526,6 +8645,18 @@
      "unknown_tools": [
       "Astrid2TaskProvider"
      ],
+     "check": ""
+    },
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "astrid2-task-provider",
+       "arguments": "Operation 'query content://org.tasks.tasksprovider/tags': ContentResolver.query(Uri.parse(\"content://org.tasks.tasksprovider/tags\"), null, null, null, null). The URI comes from the documents. Projection, selection, selectionArgs and sortOrder are ignored. The caller holds org.tasks.permission.READ_TASKS (protectionLevel normal).",
+       "takes": "The name column of every row. These rows are all named tags (tagdata rows with a non-null name), ordered by UPPER(name). They are the user's tag names, which the assistant uses when it refers to the user's tags. The id column is only an MD5-derived value and is not needed."
+      }
+     ],
+     "missing": "",
      "check": ""
     }
    },
@@ -8570,22 +8701,20 @@
     "was_supported": false
    },
    "6.3.1#1/1": {
-    "supported": false,
+    "supported": true,
     "was_supported": true,
     "feasible": true,
     "steps": [
      {
-      "tool": "Tasker/Locale plug-in action (FireReceiver)",
-      "arguments": "Operation 'com.twofortyfouram.locale.intent.action.FIRE_SETTING (create task bundle)': sendBroadcast(new Intent(\"com.twofortyfouram.locale.intent.action.FIRE_SETTING\").setPackage(\"org.tasks\").putExtra(\"com.twofortyfouram.locale.intent.extra.BUNDLE\", b)). Bundle b holds org.tasks.locale.create.INT_VERSION_CODE = 1 (any int other than -1) and org.tasks.locale.create.STRING_TITLE = the title the user set for the automation (from the user). b has no org.tasks.locale.STRING_FILTER or org.tasks.locale.INT_VERSION_CODE. The broadcast is sent each time the automation runs.",
-      "takes": "Nothing is returned. One new task is saved with that title, parsed as quick-add text so any tags, day words and priority words in it are applied. The user's defaults for priority, reminders and the default remote list fill in the rest."
+      "tool": "FIRE_SETTING with task-creation bundle (create task)",
+      "arguments": "sendBroadcast(new Intent(\"com.twofortyfouram.locale.intent.action.FIRE_SETTING\").setPackage(\"org.tasks\").putExtra(\"com.twofortyfouram.locale.intent.extra.BUNDLE\", b)). Bundle b holds:\n- \"org.tasks.locale.create.INT_VERSION_CODE\" = 1 (any int other than -1).\n- \"org.tasks.locale.create.STRING_TITLE\" = the title the user sets.\nThe bundle has no org.tasks.locale.STRING_FILTER key, so the list-notification branch does not run.",
+      "takes": "Nothing is returned. One new task is created with the given title. The title is parsed as quick-add text, so tags, dates and priority words in it are applied. The task goes to the default list with the user's default reminders. This is the same broadcast the Tasker/Locale automation sends when it runs."
      }
     ],
     "missing": "",
     "check": "",
     "passed": true,
-    "unknown_tools": [
-     "Tasker/Locale plug-in action (FireReceiver)"
-    ],
+    "unknown_tools": [],
     "answered_again": true,
     "tools": [
      {
@@ -8600,25 +8729,35 @@
       "Tasker/Locale plug-in (FireReceiver)"
      ],
      "check": ""
+    },
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "Tasker/Locale plug-in action (FireReceiver)",
+       "arguments": "Operation 'com.twofortyfouram.locale.intent.action.FIRE_SETTING (create task bundle)': sendBroadcast(new Intent(\"com.twofortyfouram.locale.intent.action.FIRE_SETTING\").setPackage(\"org.tasks\").putExtra(\"com.twofortyfouram.locale.intent.extra.BUNDLE\", b)). Bundle b holds org.tasks.locale.create.INT_VERSION_CODE = 1 (any int other than -1) and org.tasks.locale.create.STRING_TITLE = the title the user set for the automation (from the user). b has no org.tasks.locale.STRING_FILTER or org.tasks.locale.INT_VERSION_CODE. The broadcast is sent each time the automation runs.",
+       "takes": "Nothing is returned. One new task is saved with that title, parsed as quick-add text so any tags, day words and priority words in it are applied. The user's defaults for priority, reminders and the default remote list fill in the rest."
+      }
+     ],
+     "missing": "",
+     "check": ""
     }
    },
    "6.3.1#1/3": {
-    "supported": false,
+    "supported": true,
     "was_supported": true,
     "feasible": true,
     "steps": [
      {
-      "tool": "Tasker/Locale plug-in action (FireReceiver)",
-      "arguments": "Operation 'com.twofortyfouram.locale.intent.action.FIRE_SETTING (create task bundle)': an explicit broadcast with setPackage(\"org.tasks\") (or component org.tasks/org.tasks.locale.receiver.FireReceiver) and extra com.twofortyfouram.locale.intent.extra.BUNDLE = b. Bundle b holds: org.tasks.locale.create.INT_VERSION_CODE = 1; org.tasks.locale.create.STRING_TITLE = the task title (from the user); org.tasks.locale.create.STRING_DUE_DATE = the due date as yyyy-MM-dd (from the user); org.tasks.locale.create.STRING_DUE_TIME = the due time as HH:mm (from the user). b has no STRING_FILTER.",
-      "takes": "Nothing is returned. The new task's dueDate is set to the given day with the given hour and minute, and seconds = 1 marks that it has a due time. The task therefore arrives already scheduled."
+      "tool": "com.twofortyfouram.locale.intent.action.FIRE_SETTING (create task bundle)",
+      "arguments": "sendBroadcast(new Intent(\"com.twofortyfouram.locale.intent.action.FIRE_SETTING\").setComponent(new ComponentName(\"org.tasks\", \"org.tasks.locale.receiver.FireReceiver\")).putExtra(\"com.twofortyfouram.locale.intent.extra.BUNDLE\", b)). The bundle b holds: \"org.tasks.locale.create.INT_VERSION_CODE\" = any int other than -1 (fixed by the documents); \"org.tasks.locale.create.STRING_TITLE\" = the task title the user gives; \"org.tasks.locale.create.STRING_DUE_DATE\" = the user's due date as yyyy-MM-dd; \"org.tasks.locale.create.STRING_DUE_TIME\" = the user's due time as HH:mm. The bundle has no org.tasks.locale.STRING_FILTER key, so the list-notification branch does not run.",
+      "takes": "Nothing comes back to the caller. One new task is saved. Its tasks.dueDate is on the given day, with the given hour and minute applied and seconds set to 1, which marks it as having a due time. The task therefore arrives already scheduled, with the user's default reminders."
      }
     ],
     "missing": "",
     "check": "",
     "passed": true,
-    "unknown_tools": [
-     "Tasker/Locale plug-in action (FireReceiver)"
-    ],
+    "unknown_tools": [],
     "answered_again": true,
     "tools": [
      {
@@ -8633,25 +8772,35 @@
       "Tasker/Locale plug-in (FireReceiver)"
      ],
      "check": ""
+    },
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "Tasker/Locale plug-in action (FireReceiver)",
+       "arguments": "Operation 'com.twofortyfouram.locale.intent.action.FIRE_SETTING (create task bundle)': an explicit broadcast with setPackage(\"org.tasks\") (or component org.tasks/org.tasks.locale.receiver.FireReceiver) and extra com.twofortyfouram.locale.intent.extra.BUNDLE = b. Bundle b holds: org.tasks.locale.create.INT_VERSION_CODE = 1; org.tasks.locale.create.STRING_TITLE = the task title (from the user); org.tasks.locale.create.STRING_DUE_DATE = the due date as yyyy-MM-dd (from the user); org.tasks.locale.create.STRING_DUE_TIME = the due time as HH:mm (from the user). b has no STRING_FILTER.",
+       "takes": "Nothing is returned. The new task's dueDate is set to the given day with the given hour and minute, and seconds = 1 marks that it has a due time. The task therefore arrives already scheduled."
+      }
+     ],
+     "missing": "",
+     "check": ""
     }
    },
    "6.3.1#1/4": {
-    "supported": false,
+    "supported": true,
     "was_supported": true,
     "feasible": true,
     "steps": [
      {
-      "tool": "Tasker/Locale plug-in action (FireReceiver)",
-      "arguments": "Operation 'com.twofortyfouram.locale.intent.action.FIRE_SETTING (create task bundle)': an explicit broadcast with setPackage(\"org.tasks\") and extra com.twofortyfouram.locale.intent.extra.BUNDLE = b. Bundle b holds: org.tasks.locale.create.INT_VERSION_CODE = 1; org.tasks.locale.create.STRING_TITLE = the title (from the user); org.tasks.locale.create.STRING_PRIORITY = the priority as a decimal string, \"0\" high, \"1\" medium, \"2\" low or \"3\" none (from the user); org.tasks.locale.create.STRING_DESCRIPTION = notes describing what triggered the task (from the user). b has no STRING_FILTER.",
-      "takes": "Nothing is returned. The new task is saved with importance set to the clamped priority and notes set to the description."
+      "tool": "com.twofortyfouram.locale.intent.action.FIRE_SETTING (create task bundle)",
+      "arguments": "sendBroadcast(new Intent(\"com.twofortyfouram.locale.intent.action.FIRE_SETTING\").setComponent(new ComponentName(\"org.tasks\", \"org.tasks.locale.receiver.FireReceiver\")).putExtra(\"com.twofortyfouram.locale.intent.extra.BUNDLE\", b)). The bundle b holds: \"org.tasks.locale.create.INT_VERSION_CODE\" = any int other than -1; \"org.tasks.locale.create.STRING_TITLE\" = the title the user gives; \"org.tasks.locale.create.STRING_PRIORITY\" = the user's priority as a decimal string (0 = high, 1 = medium, 2 = low, 3 = none); \"org.tasks.locale.create.STRING_DESCRIPTION\" = the notes the user wants, such as what triggered the task. The bundle has no org.tasks.locale.STRING_FILTER key.",
+      "takes": "Nothing comes back to the caller. One new task is saved with tasks.importance set to the priority, clamped to 0..3, and with the description stored as the task notes."
      }
     ],
     "missing": "",
     "check": "",
     "passed": true,
-    "unknown_tools": [
-     "Tasker/Locale plug-in action (FireReceiver)"
-    ],
+    "unknown_tools": [],
     "answered_again": true,
     "tools": [
      {
@@ -8665,6 +8814,18 @@
      "unknown_tools": [
       "Tasker/Locale plug-in (FireReceiver)"
      ],
+     "check": ""
+    },
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "Tasker/Locale plug-in action (FireReceiver)",
+       "arguments": "Operation 'com.twofortyfouram.locale.intent.action.FIRE_SETTING (create task bundle)': an explicit broadcast with setPackage(\"org.tasks\") and extra com.twofortyfouram.locale.intent.extra.BUNDLE = b. Bundle b holds: org.tasks.locale.create.INT_VERSION_CODE = 1; org.tasks.locale.create.STRING_TITLE = the title (from the user); org.tasks.locale.create.STRING_PRIORITY = the priority as a decimal string, \"0\" high, \"1\" medium, \"2\" low or \"3\" none (from the user); org.tasks.locale.create.STRING_DESCRIPTION = notes describing what triggered the task (from the user). b has no STRING_FILTER.",
+       "takes": "Nothing is returned. The new task is saved with importance set to the clamped priority and notes set to the description."
+      }
+     ],
+     "missing": "",
      "check": ""
     }
    },
@@ -8684,22 +8845,20 @@
     "was_supported": false
    },
    "6.3.1#2/1": {
-    "supported": false,
+    "supported": true,
     "was_supported": true,
     "feasible": true,
     "steps": [
      {
-      "tool": "Tasker/Locale plug-in action (FireReceiver)",
-      "arguments": "Operation 'com.twofortyfouram.locale.intent.action.FIRE_SETTING (create task bundle)': sendBroadcast(new Intent(\"com.twofortyfouram.locale.intent.action.FIRE_SETTING\").setComponent(new ComponentName(\"org.tasks\", \"org.tasks.locale.receiver.FireReceiver\")).putExtra(\"com.twofortyfouram.locale.intent.extra.BUNDLE\", b)). Bundle b holds: org.tasks.locale.create.INT_VERSION_CODE = 1; org.tasks.locale.create.STRING_TITLE = the task title; org.tasks.locale.create.STRING_DESCRIPTION = the notes; org.tasks.locale.create.STRING_PRIORITY = \"0\" to \"3\" for the priority. The title, notes and priority all come from the user or the capturing app. b has no STRING_FILTER. The receiver is exported and needs no permission, so any app can send this broadcast.",
-      "takes": "Nothing is returned. One new task is created, with its title, notes and importance set from the bundle."
+      "tool": "com.twofortyfouram.locale.intent.action.FIRE_SETTING (create task bundle)",
+      "arguments": "sendBroadcast(new Intent(\"com.twofortyfouram.locale.intent.action.FIRE_SETTING\").setComponent(new ComponentName(\"org.tasks\", \"org.tasks.locale.receiver.FireReceiver\")).putExtra(\"com.twofortyfouram.locale.intent.extra.BUNDLE\", b)). The bundle b holds: \"org.tasks.locale.create.INT_VERSION_CODE\" = any int other than -1; \"org.tasks.locale.create.STRING_TITLE\" = the task title the user gives; \"org.tasks.locale.create.STRING_DESCRIPTION\" = the notes the user gives; \"org.tasks.locale.create.STRING_PRIORITY\" = the user's priority as a decimal string from 0 to 3 (0 = high, 3 = none). The bundle has no org.tasks.locale.STRING_FILTER key.",
+      "takes": "Nothing comes back to the caller. One new task is saved with the trimmed title, the given notes and tasks.importance set to the given priority. It goes to the user's default list."
      }
     ],
     "missing": "",
     "check": "",
     "passed": true,
-    "unknown_tools": [
-     "Tasker/Locale plug-in action (FireReceiver)"
-    ],
+    "unknown_tools": [],
     "answered_again": true,
     "tools": [
      {
@@ -8713,6 +8872,18 @@
      "unknown_tools": [
       "Tasker/Locale plug-in (FireReceiver)"
      ],
+     "check": ""
+    },
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "Tasker/Locale plug-in action (FireReceiver)",
+       "arguments": "Operation 'com.twofortyfouram.locale.intent.action.FIRE_SETTING (create task bundle)': sendBroadcast(new Intent(\"com.twofortyfouram.locale.intent.action.FIRE_SETTING\").setComponent(new ComponentName(\"org.tasks\", \"org.tasks.locale.receiver.FireReceiver\")).putExtra(\"com.twofortyfouram.locale.intent.extra.BUNDLE\", b)). Bundle b holds: org.tasks.locale.create.INT_VERSION_CODE = 1; org.tasks.locale.create.STRING_TITLE = the task title; org.tasks.locale.create.STRING_DESCRIPTION = the notes; org.tasks.locale.create.STRING_PRIORITY = \"0\" to \"3\" for the priority. The title, notes and priority all come from the user or the capturing app. b has no STRING_FILTER. The receiver is exported and needs no permission, so any app can send this broadcast.",
+       "takes": "Nothing is returned. One new task is created, with its title, notes and importance set from the bundle."
+      }
+     ],
+     "missing": "",
      "check": ""
     }
    },
@@ -9004,20 +9175,12 @@
    "13.4#2/2": {
     "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "Tasker/Locale plug-in (FireReceiver)",
-      "arguments": "Operation: FIRE_SETTING with task-creation bundle (create task). Call sendBroadcast(new Intent(\"com.twofortyfouram.locale.intent.action.FIRE_SETTING\").setPackage(\"org.tasks\").putExtra(\"com.twofortyfouram.locale.intent.extra.BUNDLE\", b)). Bundle b holds:\n- \"org.tasks.locale.create.INT_VERSION_CODE\" = 1 (any value other than -1).\n- \"org.tasks.locale.create.STRING_TITLE\" = the task text the user captures, followed by the tag the user names, written as #tag, #(multi word tag) or @context. Both values come from the user.\n- Optionally STRING_DUE_DATE, STRING_DUE_TIME, STRING_PRIORITY and STRING_DESCRIPTION, if the user gives them.\nDo not put org.tasks.locale.STRING_FILTER in the bundle.",
-      "takes": "Nothing comes back from the broadcast. The new task is saved with the tag token removed from its title and linked to that tag in tags. A tag that does not exist yet is created in tagdata. The captured task is therefore filed under the chosen context without being opened in the app."
-     }
-    ],
-    "missing": "",
-    "check": "The story is about tagging an existing captured task ('without reopening it'). The only tag-writing paths are the Tasker create bundle and AUTO_SEND, and both create a new task. The provider's update throws UnsupportedOperationException, so no tool adds a tag to an existing task.",
-    "passed": false,
-    "unknown_tools": [
-     "Tasker/Locale plug-in (FireReceiver)"
-    ],
+    "feasible": false,
+    "steps": [],
+    "missing": "The story asks to tag a task that already exists, from another app, without reopening it. No tool can add a tag to an existing task. 'update content://org.tasks.tasksprovider/<any>' always throws UnsupportedOperationException. 'insert content://org.tasks.tasksprovider/<any>' does nothing. 'FIRE_SETTING with task-creation bundle (create task)' and 'com.google.android.gm.action.AUTO_SEND' only create a new task with tags parsed from its title. They cannot change the tags on the task the user means. So no tool writes tags or tagdata rows for an existing task.",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
     "answered_again": true,
     "tools": [
      {
@@ -9031,11 +9194,24 @@
     ],
     "first": {
      "feasible": true,
-     "passed": true,
+     "passed": false,
      "unknown_tools": [
-      "Tasker/Locale plug-in (FireReceiver) - FIRE_SETTING with task-creation bundle (create task)"
+      "Tasker/Locale plug-in (FireReceiver)",
+      "Astrid2TaskProvider"
      ],
-     "check": ""
+     "check": "The story asks to tag an existing task without reopening it, but no tool changes tags on an existing task: the provider's update throws UnsupportedOperationException. The Tasker create bundle only makes a new task with tags, so it does not tag the task the user means."
+    },
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "Tasker/Locale plug-in (FireReceiver)",
+       "arguments": "Operation: FIRE_SETTING with task-creation bundle (create task). Call sendBroadcast(new Intent(\"com.twofortyfouram.locale.intent.action.FIRE_SETTING\").setPackage(\"org.tasks\").putExtra(\"com.twofortyfouram.locale.intent.extra.BUNDLE\", b)). Bundle b holds:\n- \"org.tasks.locale.create.INT_VERSION_CODE\" = 1 (any value other than -1).\n- \"org.tasks.locale.create.STRING_TITLE\" = the task text the user captures, followed by the tag the user names, written as #tag, #(multi word tag) or @context. Both values come from the user.\n- Optionally STRING_DUE_DATE, STRING_DUE_TIME, STRING_PRIORITY and STRING_DESCRIPTION, if the user gives them.\nDo not put org.tasks.locale.STRING_FILTER in the bundle.",
+       "takes": "Nothing comes back from the broadcast. The new task is saved with the tag token removed from its title and linked to that tag in tags. A tag that does not exist yet is created in tagdata. The captured task is therefore filed under the chosen context without being opened in the app."
+      }
+     ],
+     "missing": "",
+     "check": "The story is about tagging an existing captured task ('without reopening it'). The only tag-writing paths are the Tasker create bundle and AUTO_SEND, and both create a new task. The provider's update throws UnsupportedOperationException, so no tool adds a tag to an existing task."
     }
    },
    "13.4#2/3": {
@@ -9169,22 +9345,20 @@
     "was_supported": false
    },
    "15.13#1/2": {
-    "supported": false,
+    "supported": true,
     "was_supported": true,
     "feasible": true,
     "steps": [
      {
-      "tool": "Tasker/Locale plug-in (FireReceiver)",
-      "arguments": "Operation: FIRE_SETTING with task-creation bundle (create task). Send one broadcast in a loop for each to-do the user lists from the meeting notes. Each broadcast is new Intent(\"com.twofortyfouram.locale.intent.action.FIRE_SETTING\").setPackage(\"org.tasks\") with the extra \"com.twofortyfouram.locale.intent.extra.BUNDLE\". The bundle holds:\n- org.tasks.locale.create.INT_VERSION_CODE = 1.\n- org.tasks.locale.create.STRING_TITLE = that item's title, from the user. It may contain #tags, day words or repeat words.\n- Optionally STRING_DESCRIPTION (notes), STRING_PRIORITY (\"0\"..\"3\"), STRING_DUE_DATE (yyyy-MM-dd) and STRING_DUE_TIME (HH:mm) for that item, as the user gives them.\nNo STRING_FILTER.",
-      "takes": "Nothing comes back from each broadcast. Each one creates one new task, so the loop creates every item the user gave."
+      "tool": "FIRE_SETTING with task-creation bundle (create task)",
+      "arguments": "Called once for each to-do the user gives from their meeting notes, in a loop. The call is sendBroadcast(new Intent(\"com.twofortyfouram.locale.intent.action.FIRE_SETTING\").setPackage(\"org.tasks\").putExtra(\"com.twofortyfouram.locale.intent.extra.BUNDLE\", b)). Bundle b holds:\n- \"org.tasks.locale.create.INT_VERSION_CODE\" = 1, chosen by the assistant (any int other than -1).\n- \"org.tasks.locale.create.STRING_TITLE\" = that item's text from the user. The text may contain #tag, day or time words, priority words and repeat words.\n- Optional values the user gives for that item: \"org.tasks.locale.create.STRING_DESCRIPTION\" (notes), \"org.tasks.locale.create.STRING_PRIORITY\" (\"0\" to \"3\"), \"org.tasks.locale.create.STRING_DUE_DATE\" (yyyy-MM-dd) and \"org.tasks.locale.create.STRING_DUE_TIME\" (HH:mm).\nThe bundle has no org.tasks.locale.STRING_FILTER key, so the list-notification branch does not run.",
+      "takes": "Nothing is returned. Each call creates one new task, so repeating the call for every item adds all of them."
      }
     ],
     "missing": "",
     "check": "",
     "passed": true,
-    "unknown_tools": [
-     "Tasker/Locale plug-in (FireReceiver)"
-    ],
+    "unknown_tools": [],
     "answered_again": true,
     "tools": [
      {
@@ -9200,8 +9374,20 @@
      "feasible": true,
      "passed": true,
      "unknown_tools": [
-      "Tasker/Locale plug-in (FireReceiver) - FIRE_SETTING with task-creation bundle (create task)"
+      "Tasker/Locale plug-in (FireReceiver)"
      ],
+     "check": ""
+    },
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "Tasker/Locale plug-in (FireReceiver)",
+       "arguments": "Operation: FIRE_SETTING with task-creation bundle (create task). Send one broadcast in a loop for each to-do the user lists from the meeting notes. Each broadcast is new Intent(\"com.twofortyfouram.locale.intent.action.FIRE_SETTING\").setPackage(\"org.tasks\") with the extra \"com.twofortyfouram.locale.intent.extra.BUNDLE\". The bundle holds:\n- org.tasks.locale.create.INT_VERSION_CODE = 1.\n- org.tasks.locale.create.STRING_TITLE = that item's title, from the user. It may contain #tags, day words or repeat words.\n- Optionally STRING_DESCRIPTION (notes), STRING_PRIORITY (\"0\"..\"3\"), STRING_DUE_DATE (yyyy-MM-dd) and STRING_DUE_TIME (HH:mm) for that item, as the user gives them.\nNo STRING_FILTER.",
+       "takes": "Nothing comes back from each broadcast. Each one creates one new task, so the loop creates every item the user gave."
+      }
+     ],
+     "missing": "",
      "check": ""
     }
    },
@@ -9376,22 +9562,20 @@
     "was_supported": false
    },
    "15.13#5/3": {
-    "supported": false,
+    "supported": true,
     "was_supported": true,
     "feasible": true,
     "steps": [
      {
-      "tool": "Astrid2TaskProvider",
-      "arguments": "Operation: query content://org.tasks.tasksprovider/tasks. Call getContentResolver().query(Uri.parse(\"content://org.tasks.tasksprovider/tasks\"), null, null, null, null) from an app that holds uses-permission org.tasks.permission.READ_TASKS. No user values are needed.",
-      "takes": "Rows of active tasks (not completed, not deleted, not hidden), at most 100. The rows are already ordered by due date plus importance. The assistant offers the first rows as the suggested upcoming tasks for the user to pick, using:\n- name (title)\n- identifier (task id)\n- preferredDueDate (due date)\n- importance"
+      "tool": "query content://org.tasks.tasksprovider/tasks",
+      "arguments": "getContentResolver().query(Uri.parse(\"content://org.tasks.tasksprovider/tasks\"), null, null, null, null). The caller holds uses-permission org.tasks.permission.READ_TASKS. The null arguments are fixed values, and the provider ignores them anyway.",
+      "takes": "Up to 100 open tasks, already ordered by due date plus an importance weighting. The assistant takes name, identifier, preferredDueDate and importance from the first rows. It shows them as suggested upcoming tasks the user can pick without typing."
      }
     ],
     "missing": "",
     "check": "",
     "passed": true,
-    "unknown_tools": [
-     "Astrid2TaskProvider"
-    ],
+    "unknown_tools": [],
     "answered_again": true,
     "tools": [
      {
@@ -9403,8 +9587,20 @@
      "feasible": true,
      "passed": true,
      "unknown_tools": [
-      "Astrid2TaskProvider - query content://org.tasks.tasksprovider/tasks"
+      "Astrid2TaskProvider"
      ],
+     "check": ""
+    },
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "Astrid2TaskProvider",
+       "arguments": "Operation: query content://org.tasks.tasksprovider/tasks. Call getContentResolver().query(Uri.parse(\"content://org.tasks.tasksprovider/tasks\"), null, null, null, null) from an app that holds uses-permission org.tasks.permission.READ_TASKS. No user values are needed.",
+       "takes": "Rows of active tasks (not completed, not deleted, not hidden), at most 100. The rows are already ordered by due date plus importance. The assistant offers the first rows as the suggested upcoming tasks for the user to pick, using:\n- name (title)\n- identifier (task id)\n- preferredDueDate (due date)\n- importance"
+      }
+     ],
+     "missing": "",
      "check": ""
     }
    },
@@ -9529,22 +9725,25 @@
     "was_supported": false
    },
    "15.13#9/1": {
-    "supported": false,
+    "supported": true,
     "was_supported": true,
     "feasible": true,
     "steps": [
      {
-      "tool": "Tasker/Locale plug-in (FireReceiver)",
-      "arguments": "Operation: FIRE_SETTING with task-creation bundle (create task). Call sendBroadcast(new Intent(\"com.twofortyfouram.locale.intent.action.FIRE_SETTING\").setPackage(\"org.tasks\").putExtra(\"com.twofortyfouram.locale.intent.extra.BUNDLE\", b)). Bundle b holds:\n- org.tasks.locale.create.INT_VERSION_CODE = 1.\n- org.tasks.locale.create.STRING_TITLE = the captured task text plus the user's label, written as #tag or #(multi word label). Both come from the user.\n- Other create keys are optional, as the user gives them.\nNo STRING_FILTER.",
-      "takes": "Nothing comes back from the broadcast. The new task arrives linked to that tag in tags. If the tag did not exist, it is created in tagdata."
+      "tool": "FIRE_SETTING with task-creation bundle (create task)",
+      "arguments": "sendBroadcast(new Intent(\"com.twofortyfouram.locale.intent.action.FIRE_SETTING\").setPackage(\"org.tasks\").putExtra(\"com.twofortyfouram.locale.intent.extra.BUNDLE\", b)). Bundle b holds:\n- \"org.tasks.locale.create.INT_VERSION_CODE\" = 1.\n- \"org.tasks.locale.create.STRING_TITLE\" = the new task's text from the user, plus \"#label\" or \"#(multi word label)\" for the label the user names.\nThe bundle has no STRING_FILTER key.",
+      "takes": "Nothing is returned. The new task is created already linked to that tag. If the tag is missing, it is created in tagdata."
+     },
+     {
+      "tool": "query content://org.tasks.tasksprovider/tasks",
+      "arguments": "Optional check. All arguments are null, and the caller holds org.tasks.permission.READ_TASKS.",
+      "takes": "The new task's row: its name equals the title without the tag token, and its tags_id contains the label."
      }
     ],
     "missing": "",
     "check": "",
     "passed": true,
-    "unknown_tools": [
-     "Tasker/Locale plug-in (FireReceiver)"
-    ],
+    "unknown_tools": [],
     "answered_again": true,
     "tools": [
      {
@@ -9560,8 +9759,21 @@
      "feasible": true,
      "passed": true,
      "unknown_tools": [
-      "Tasker/Locale plug-in (FireReceiver) - FIRE_SETTING with task-creation bundle (create task)"
+      "Tasker/Locale plug-in (FireReceiver)",
+      "Astrid2TaskProvider"
      ],
+     "check": ""
+    },
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "Tasker/Locale plug-in (FireReceiver)",
+       "arguments": "Operation: FIRE_SETTING with task-creation bundle (create task). Call sendBroadcast(new Intent(\"com.twofortyfouram.locale.intent.action.FIRE_SETTING\").setPackage(\"org.tasks\").putExtra(\"com.twofortyfouram.locale.intent.extra.BUNDLE\", b)). Bundle b holds:\n- org.tasks.locale.create.INT_VERSION_CODE = 1.\n- org.tasks.locale.create.STRING_TITLE = the captured task text plus the user's label, written as #tag or #(multi word label). Both come from the user.\n- Other create keys are optional, as the user gives them.\nNo STRING_FILTER.",
+       "takes": "Nothing comes back from the broadcast. The new task arrives linked to that tag in tags. If the tag did not exist, it is created in tagdata."
+      }
+     ],
+     "missing": "",
      "check": ""
     }
    },
@@ -10162,7 +10374,7 @@
     "was_supported": true,
     "feasible": false,
     "steps": [],
-    "missing": "The list the DashClock count uses is the stored preference p_dashclock_filter. No tool writes it, so the assistant cannot make the lock screen count reflect a list the user chooses. The Tasker list-notification bundle is not a substitute. It only posts a one-off notification, which the documents do not describe as a lock-screen count that stays current. It also needs a '<type>:<id>' selector. No tool reads the ids for user lists (tagdata.remoteId, google_task_lists.gtl_id, caldav_lists.cdl_uuid, filters._id, places.uid). An unknown selector silently falls back to My Tasks.",
+    "missing": "The lock-screen count comes from the DashClock extension. It counts the list stored in preference p_dashclock_filter, and no tool can write that preference. Binding the extension only publishes the count to the caller's own IExtensionHost, not to the user's lock screen. The Tasker list-notification bundle posts a single '<N> tasks' notification when it is fired. The app does not keep that notification updated, and the assistant cannot schedule later firings, so it cannot keep the count shown over time.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -10172,7 +10384,13 @@
       "tool": "Tasker/Locale plug-in fire receiver (list notification bundle)",
       "for": "Send the list-notification bundle with org.tasks.locale.STRING_FILTER set to the user's chosen list ('<type>:<id>'). The app posts a notification titled '<N> tasks' with the list name, and it shows on the lock screen."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "The list the DashClock count uses is the stored preference p_dashclock_filter. No tool writes it, so the assistant cannot make the lock screen count reflect a list the user chooses. The Tasker list-notification bundle is not a substitute. It only posts a one-off notification, which the documents do not describe as a lock-screen count that stays current. It also needs a '<type>:<id>' selector. No tool reads the ids for user lists (tagdata.remoteId, google_task_lists.gtl_id, caldav_lists.cdl_uuid, filters._id, places.uid). An unknown selector silently falls back to My Tasks.",
+     "check": ""
+    }
    },
    "4.9.8#1/2": {
     "supported": false,
@@ -10189,7 +10407,7 @@
     "was_supported": true,
     "feasible": false,
     "steps": [],
-    "missing": "Picking which list is counted means changing p_dashclock_filter, and no tool writes that preference. The Tasker list-notification bundle's STRING_FILTER can only address lists whose ids are known. Only the built-ins are documented: 0:0 My Tasks, 0:1 Today, 0:2 Uncategorized, 0:3 Recently modified. No tool returns the ids of user lists such as an 'errands' tag, Google Tasks list or CalDAV list (tagdata.remoteId, gtl_id, cdl_uuid, filters._id, places.uid). The /tags query returns only the name and an MD5 pseudo-id. An unrecognised selector falls back to My Tasks, so an arbitrary chosen list cannot be counted.",
+    "missing": "Picking which list the task counter uses means writing preference p_dashclock_filter, which no tool can set. The Tasker list-notification bundle only gives a one-time snapshot and does not change which list the counter uses. Its selectors for tags, Google Tasks, CalDAV lists, saved filters and places also need ids (tagdata.remoteId, gtl_id, cdl_uuid, filters._id, places.uid) that no tool returns. The tags provider gives only an MD5 pseudo-id.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -10199,7 +10417,13 @@
       "tool": "Tasker/Locale plug-in fire receiver (list notification bundle)",
       "for": "org.tasks.locale.STRING_FILTER picks which list is counted: a built-in filter, saved filter, tag, Google Tasks list, CalDAV list or place. The notification shows '<N> tasks' for that list only."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "Picking which list is counted means changing p_dashclock_filter, and no tool writes that preference. The Tasker list-notification bundle's STRING_FILTER can only address lists whose ids are known. Only the built-ins are documented: 0:0 My Tasks, 0:1 Today, 0:2 Uncategorized, 0:3 Recently modified. No tool returns the ids of user lists such as an 'errands' tag, Google Tasks list or CalDAV list (tagdata.remoteId, gtl_id, cdl_uuid, filters._id, places.uid). The /tags query returns only the name and an MD5 pseudo-id. An unrecognised selector falls back to My Tasks, so an arbitrary chosen list cannot be counted.",
+     "check": ""
+    }
    },
    "4.9.8#1/4": {
     "supported": true,
@@ -10417,26 +10641,32 @@
     "was_supported": false
    },
    "4.9.8#4/5": {
-    "supported": false,
+    "supported": true,
     "was_supported": true,
-    "feasible": false,
-    "steps": [],
-    "missing": "The story asks for all of the user's tasks with no filter to choose. The only tool that returns task rows to the caller is query content://org.tasks.tasksprovider/tasks. It returns only active tasks (completed = 0, deleted = 0, hideUntil < now) and stops at 100 rows. Completed tasks, deleted tasks, tasks hidden until a future date, and any active tasks beyond the first 100 can never be read. Its projection, selection and sortOrder are ignored, so there is no way to page past 100 or include other tasks. The other tools do not fill the gap. The DashClock extension returns only a count, plus one title when exactly one task matches. The Tasker list-notification bundle shows titles only in a device notification, not to the caller. The TasksWidget APPWIDGET_UPDATE returns nothing. The missing piece is a way to read every stored task, including completed and hidden ones, with no row limit.",
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "query content://org.tasks.tasksprovider/tasks",
+      "arguments": "Uri.parse(\"content://org.tasks.tasksprovider/tasks\") with projection, selection, selectionArgs and sortOrder all null. No filter is chosen or passed, and the provider ignores these arguments anyway. The caller holds org.tasks.permission.READ_TASKS, which is a normal-level permission.",
+      "takes": "One row for each active task across all lists and accounts, up to 100. Each row has name (title), importance and importance_color (priority), preferredDueDate and definiteDueDate (due date in epoch ms, 0 = none), identifier (task _id) and tags_id (tag names joined with '|'). This needs no configuration or filter choice."
+     }
+    ],
+    "missing": "",
     "check": "",
     "passed": true,
     "unknown_tools": [],
-    "answered_again": true,
+    "answered_again": false,
     "tools": [
      {
       "tool": "query content://org.tasks.tasksprovider/tasks",
       "for": "Reads active tasks with no filter, selection or configuration. All projection, selection and sort arguments are ignored, and the query returns tasks across all lists."
      }
     ],
-    "first": {
-     "feasible": true,
-     "passed": false,
-     "unknown_tools": [],
-     "check": "The story wants the add-on to work with all the user's tasks, but the tasks provider returns only some of them. The documents say it returns only active tasks (completed = 0, deleted = 0, hideUntil < now), capped at 100 rows, so completed tasks, hidden tasks and any tasks past the first 100 can never be read."
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "The story asks for all of the user's tasks with no filter to choose. The only tool that returns task rows to the caller is query content://org.tasks.tasksprovider/tasks. It returns only active tasks (completed = 0, deleted = 0, hideUntil < now) and stops at 100 rows. Completed tasks, deleted tasks, tasks hidden until a future date, and any active tasks beyond the first 100 can never be read. Its projection, selection and sortOrder are ignored, so there is no way to page past 100 or include other tasks. The other tools do not fill the gap. The DashClock extension returns only a count, plus one title when exactly one task matches. The Tasker list-notification bundle shows titles only in a device notification, not to the caller. The TasksWidget APPWIDGET_UPDATE returns nothing. The missing piece is a way to read every stored task, including completed and hidden ones, with no row limit.",
+     "check": ""
     }
    },
    "4.9.8#5/1": {
@@ -10907,7 +11137,7 @@
     "was_supported": true,
     "feasible": false,
     "steps": [],
-    "missing": "The story is about tagging a task that already exists, captured earlier, without reopening it in Tasks.org. None of the documented tools can add a tag to an existing task or change one. On the Astrid2TaskProvider, update throws UnsupportedOperationException and insert/delete do nothing, so its tasks and tags URIs are read-only. com.google.android.gm.action.AUTO_SEND only creates a new task from a title, and the documents say existing tasks are not read or changed. The Tasker/Locale FIRE_SETTING task-creation bundle also only creates a new task. No call takes a task identifier and adds a tags row to it. Making a new tagged copy would not tag the existing task, and it would leave a duplicate. The missing piece is any way to add or remove tags on an existing task by its id.",
+    "missing": "No tool can add a tag to a task that already exists. The story wants to tag a task the user has already captured, without reopening it in Tasks.org. The feature also covers adding and removing tags on existing tasks. The tools can read tags but cannot change them on an existing task. The query content://org.tasks.tasksprovider/tasks and content://org.tasks.tasksprovider/tags calls only read: they return the tag names joined with '|' in tags_id and the list of tag names. On that provider, insert and delete do nothing (they return null or 0), and update throws UnsupportedOperationException. The com.google.android.gm.action.AUTO_SEND intent and the Tasker FIRE_SETTING task-creation bundle each insert a new task only, and the documents say existing tasks are not read or changed. Using either one would make a duplicate task with the tag rather than tag the existing task. No tool writes to the tags table for an existing tasks._id, so adding or removing a tag on an existing task is not possible.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -10922,7 +11152,13 @@
      "feasible": true,
      "passed": false,
      "unknown_tools": [],
-     "check": "The story asks to tag a task that already exists (\"without reopening it\"), and the feature covers adding and removing tags on tasks. The documented tools cannot change tags on an existing task: Astrid2TaskProvider update throws, and AUTO_SEND and the Tasker bundle only create new tasks. The answer only creates a new tagged task."
+     "check": "The story asks to tag a task the user already captured, \"without reopening it\". The AUTO_SEND intent only creates a new task. No tool in the documents adds a tag to an existing task, since the tasks provider's insert and update are no-ops or throw. The trajectory makes a duplicate task instead of tagging the existing one."
+    },
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "The story is about tagging a task that already exists, captured earlier, without reopening it in Tasks.org. None of the documented tools can add a tag to an existing task or change one. On the Astrid2TaskProvider, update throws UnsupportedOperationException and insert/delete do nothing, so its tasks and tags URIs are read-only. com.google.android.gm.action.AUTO_SEND only creates a new task from a title, and the documents say existing tasks are not read or changed. The Tasker/Locale FIRE_SETTING task-creation bundle also only creates a new task. No call takes a task identifier and adds a tags row to it. Making a new tagged copy would not tag the existing task, and it would leave a duplicate. The missing piece is any way to add or remove tags on an existing task by its id.",
+     "check": ""
     }
    },
    "13.4#2/3": {
@@ -13334,29 +13570,13 @@
    "13.4#2/2": {
     "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "query content://org.tasks.tasksprovider/tags",
-      "arguments": "ContentResolver.query(Uri.parse(\"content://org.tasks.tasksprovider/tags\"), null, null, null, null) with READ_TASKS.",
-      "takes": "The existing tag names. The tag the user wants is checked against these, because the title parser only applies #tag for existing tags."
-     },
-     {
-      "tool": "com.twofortyfouram.locale.intent.action.FIRE_SETTING (create task bundle)",
-      "arguments": "sendBroadcast(new Intent(\"com.twofortyfouram.locale.intent.action.FIRE_SETTING\").setComponent(new ComponentName(\"org.tasks\", \"org.tasks.locale.receiver.FireReceiver\")).putExtra(\"com.twofortyfouram.locale.intent.extra.BUNDLE\", bundle)). The bundle holds org.tasks.locale.create.INT_VERSION_CODE = 1 and org.tasks.locale.create.STRING_TITLE = '<task title from the user> #<existing tag name from the previous call>'. Optionally it also holds STRING_DUE_DATE, STRING_DUE_TIME, STRING_PRIORITY and STRING_DESCRIPTION, from the user.",
-      "takes": "Nothing is returned. In the background the app saves the new task in the default list and writes its tag link in tags."
-     },
-     {
-      "tool": "query content://org.tasks/todoagenda",
-      "arguments": "Selection: \"deleted = 0 AND _id IN (SELECT task FROM tags WHERE name = ?)\". selectionArgs: {the tag name}.",
-      "takes": "Confirms that the new task, matched by title and the latest created value, now carries the tag."
-     }
-    ],
-    "missing": "",
-    "check": "The story is about tagging a task, but the answer only creates a new task through the FIRE_SETTING create bundle, whose title parser applies #tag only for tags that already exist. It cannot tag an existing task or apply a new tag. The documented route for tagging existing tasks is to write category properties through the OpenTasks provider (properties URI / applyBatch), which the sync turns into tags/tagdata, and the answer does not use it.",
-    "passed": false,
+    "feasible": false,
+    "steps": [],
+    "missing": "The story asks to tag a task that has already been captured, so it is filed without reopening it in the app. None of the tools can add a tag link to an existing task. The Tasker/Locale create-task bundle only makes a new task, with #tags parsed from the new title, and only for tags that already exist. It cannot change a task that is already there, so it would make a tagged duplicate instead of tagging the captured task. The Astrid2TaskProvider, TasksContentProvider and todoagenda interfaces are read-only. The OpenTasks provider brings tags into the app only from 'category properties' when a task syncs. The documents never give the columns or values of content://org.tasks.opentasks/properties, and the documented Tasks ContentValues have no tag or category field. So no category can be attached to a task using documented arguments. That path would also cover only tasks in DAVx5/EteSync/DecSync lists and needs the pro subscription, not every task the user captures.",
+    "check": "",
+    "passed": true,
     "unknown_tools": [],
-    "answered_again": true,
+    "answered_again": false,
     "tools": [
      {
       "tool": "Tasker/Locale plug-in fire receiver: FIRE_SETTING (create task bundle)",
@@ -13367,15 +13587,27 @@
       "for": "Reads the existing tag names to put in the title."
      }
     ],
-    "first": {
-     "feasible": true,
-     "passed": true,
-     "unknown_tools": [
-      "Astrid2TaskProvider (legacy Astrid task provider) — query content://org.tasks.tasksprovider/tags",
-      "Tasker/Locale plug-in fire receiver — com.twofortyfouram.locale.intent.action.FIRE_SETTING (create task bundle)",
-      "TasksContentProvider (org.tasks provider) — query content://org.tasks/todoagenda"
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "query content://org.tasks.tasksprovider/tags",
+       "arguments": "ContentResolver.query(Uri.parse(\"content://org.tasks.tasksprovider/tags\"), null, null, null, null) with READ_TASKS.",
+       "takes": "The existing tag names. The tag the user wants is checked against these, because the title parser only applies #tag for existing tags."
+      },
+      {
+       "tool": "com.twofortyfouram.locale.intent.action.FIRE_SETTING (create task bundle)",
+       "arguments": "sendBroadcast(new Intent(\"com.twofortyfouram.locale.intent.action.FIRE_SETTING\").setComponent(new ComponentName(\"org.tasks\", \"org.tasks.locale.receiver.FireReceiver\")).putExtra(\"com.twofortyfouram.locale.intent.extra.BUNDLE\", bundle)). The bundle holds org.tasks.locale.create.INT_VERSION_CODE = 1 and org.tasks.locale.create.STRING_TITLE = '<task title from the user> #<existing tag name from the previous call>'. Optionally it also holds STRING_DUE_DATE, STRING_DUE_TIME, STRING_PRIORITY and STRING_DESCRIPTION, from the user.",
+       "takes": "Nothing is returned. In the background the app saves the new task in the default list and writes its tag link in tags."
+      },
+      {
+       "tool": "query content://org.tasks/todoagenda",
+       "arguments": "Selection: \"deleted = 0 AND _id IN (SELECT task FROM tags WHERE name = ?)\". selectionArgs: {the tag name}.",
+       "takes": "Confirms that the new task, matched by title and the latest created value, now carries the tag."
+      }
      ],
-     "check": ""
+     "missing": "",
+     "check": "The story is about tagging a task, but the answer only creates a new task through the FIRE_SETTING create bundle, whose title parser applies #tag only for tags that already exist. It cannot tag an existing task or apply a new tag. The documented route for tagging existing tasks is to write category properties through the OpenTasks provider (properties URI / applyBatch), which the sync turns into tags/tagdata, and the answer does not use it."
     }
    },
    "13.4#2/3": {
@@ -15922,22 +16154,27 @@
     }
    },
    "11.2#5/5": {
-    "supported": false,
+    "supported": true,
     "was_supported": true,
-    "feasible": false,
+    "feasible": true,
     "steps": [
      {
       "tool": "query content://org.tasks/lists",
-      "arguments": "Calls ContentResolver.query(Uri.parse(\"content://org.tasks/lists\"), null, null, null, null). Needs READ_TASKS granted.",
-      "takes": "For every list: cdl_uuid, cdl_account, cdl_url and cda_name. The assistant builds a map in code from account UUID to account name. For OpenTasks accounts the UUID has the form '<account_type>:<account_name>', which names the sync app."
+      "arguments": "Uri content://org.tasks/lists. Projection, selection, selectionArgs and sortOrder are null because the provider ignores them. Requires org.tasks.permission.READ_TASKS, granted at runtime.",
+      "takes": "For every list: cdl_uuid, cdl_name, cdl_url, cdl_account (the account UUID) and cda_name (the account's display name). Code builds a map from account UUID to account name. For OpenTasks accounts the UUID has the form '<account_type>:<account_name>', so the sync app can be read from it directly: bitfire.at.davdroid, com.etesync.syncadapter or org.decsync.tasks."
      },
      {
       "tool": "query content://org.tasks/todoagenda",
-      "arguments": "Calls ContentResolver.query with the todoagenda URI. Needs READ_TASKS granted.\n- selection: \"completed = 0 AND deleted = 0\", plus \" AND cdl_account IN (?, ...)\" or \" AND cdl_account NOT IN (?, ...)\" to show or hide whole accounts.\n- selectionArgs: the account UUIDs from step 1 that the user chose.",
-      "takes": "Each task with its cdl_account, cdl_name and cdl_url. The assistant joins cdl_account to the account names from step 1."
+      "arguments": "Run once per candidate account type value. selection = \"cdl_account IN (SELECT cda_uuid FROM caldav_accounts WHERE cda_account_type = ?)\". The raw sub-query is accepted because the selection is inserted unescaped. selectionArgs = [the type value being probed]. The documents give 3 for OpenTasks accounts.",
+      "takes": "The distinct cdl_account values among the returned rows. These tell code which accounts share each stored sync type, so accounts can be grouped by sync service. Only type 3 (OpenTasks) has a documented meaning. Other types are known only by their stored number, together with the account name and list URL."
+     },
+     {
+      "tool": "query content://org.tasks/todoagenda",
+      "arguments": "selection = the user's agenda condition, for example \"completed = 0 AND deleted = 0\". To hide whole accounts, add \" AND cdl_account NOT IN (?, ...)\". To show only some accounts, add \" AND cdl_account IN (?, ...)\". selectionArgs = the account UUIDs (cdl_account values from step 1) that the user picked by account name.",
+      "takes": "Each matching task (_id, title, dueDate and the other task columns) with its cd_calendar, cdl_name, cdl_url and cdl_account. Code joins each task's cdl_account to cda_name from step 1 and to the sync-type group from step 2. The result shows each task's list, account and sync service, without the accounts the user hid."
      }
     ],
-    "missing": "The account of each task can be read, and whole accounts can be shown or hidden. The sync service cannot be read for most accounts. No tool returns an account's sync type in documented terms. A todoagenda sub-query can read caldav_accounts.cda_account_type, but the documents give a meaning only for value 3 (OpenTasks), plus the '<type>:<name>' UUID form for OpenTasks accounts. Nothing maps the other values, or any other column, to CalDAV, Google Tasks, Microsoft To Do, EteSync, Tasks.org or local. So for non-OpenTasks accounts the sync service a task comes from cannot be determined.",
+    "missing": "",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -15954,13 +16191,30 @@
     ],
     "first": {
      "feasible": true,
-     "passed": false,
+     "passed": true,
      "unknown_tools": [
       "TasksContentProvider (org.tasks provider): query content://org.tasks/lists",
       "TasksContentProvider (org.tasks provider): query content://org.tasks/todoagenda",
       "TasksContentProvider (org.tasks provider): query content://org.tasks/todoagenda"
      ],
-     "check": "The documents give a meaning only for cda_account_type 3 (OpenTasks) and the '<type>:<name>' UUID form for OpenTasks accounts. No document maps the other type values to a sync service such as CalDAV, Google Tasks, Microsoft To Do, Tasks.org or local, so step 3 can only report raw numbers and cannot say which sync service those accounts' tasks come from."
+     "check": ""
+    },
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "query content://org.tasks/lists",
+       "arguments": "Calls ContentResolver.query(Uri.parse(\"content://org.tasks/lists\"), null, null, null, null). Needs READ_TASKS granted.",
+       "takes": "For every list: cdl_uuid, cdl_account, cdl_url and cda_name. The assistant builds a map in code from account UUID to account name. For OpenTasks accounts the UUID has the form '<account_type>:<account_name>', which names the sync app."
+      },
+      {
+       "tool": "query content://org.tasks/todoagenda",
+       "arguments": "Calls ContentResolver.query with the todoagenda URI. Needs READ_TASKS granted.\n- selection: \"completed = 0 AND deleted = 0\", plus \" AND cdl_account IN (?, ...)\" or \" AND cdl_account NOT IN (?, ...)\" to show or hide whole accounts.\n- selectionArgs: the account UUIDs from step 1 that the user chose.",
+       "takes": "Each task with its cdl_account, cdl_name and cdl_url. The assistant joins cdl_account to the account names from step 1."
+      }
+     ],
+     "missing": "The account of each task can be read, and whole accounts can be shown or hidden. The sync service cannot be read for most accounts. No tool returns an account's sync type in documented terms. A todoagenda sub-query can read caldav_accounts.cda_account_type, but the documents give a meaning only for value 3 (OpenTasks), plus the '<type>:<name>' UUID form for OpenTasks accounts. Nothing maps the other values, or any other column, to CalDAV, Google Tasks, Microsoft To Do, EteSync, Tasks.org or local. So for non-OpenTasks accounts the sync service a task comes from cannot be determined.",
+     "check": ""
     }
    },
    "13.4#1/1": {
@@ -16559,7 +16813,7 @@
     "was_supported": true,
     "feasible": false,
     "steps": [],
-    "missing": "The only documented write path for parent links is a Relation property on content://org.tasks.opentasks/properties. It reaches only tasks held in the embedded OpenTasks provider, meaning sync_enabled DAVx5/EteSync/DecSync lists. Those links reach the app's tasks.parent only after OpenTasksSynchronizer runs, and only with a Pro subscription. Tasks in local, CalDAV, Google Tasks, Microsoft To Do or Tasks.org lists cannot be made subtasks: content://org.tasks/* update and insert are no-ops, Astrid2TaskProvider update throws, and the Tasker create-task bundle has no parent key. So a task cannot be put under a project for the user's tasks in general.",
+    "missing": "No tool sets the parent link of a task in Tasks.org in general. update on content://org.tasks/* is a no-op, and the Tasker create bundle has no parent key. A Relation property on content://org.tasks.opentasks/properties only reaches tasks in OpenTasks (DAVx5/EteSync/DecSync) lists. It becomes an app parent link only with a Pro subscription, and only after the list's ctag and the task's sync1/version change. Tasks in local, Tasks.org, Google Tasks, Microsoft To Do or plain CalDAV lists cannot be made subtasks.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -16573,25 +16827,29 @@
       "tool": "OpenTasks task provider (org.tasks.opentasks): query/insert/update/delete content://org.tasks.opentasks/properties",
       "for": "Inserts a Relation property on the step task (task_id, related_uid = the project's UID, related_type = parent). After sync this becomes the task's parent link in the app. This works only for tasks in synced DAVx5/EteSync/DecSync lists, and only with a Pro subscription."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "The only documented write path for parent links is a Relation property on content://org.tasks.opentasks/properties. It reaches only tasks held in the embedded OpenTasks provider, meaning sync_enabled DAVx5/EteSync/DecSync lists. Those links reach the app's tasks.parent only after OpenTasksSynchronizer runs, and only with a Pro subscription. Tasks in local, CalDAV, Google Tasks, Microsoft To Do or Tasks.org lists cannot be made subtasks: content://org.tasks/* update and insert are no-ops, Astrid2TaskProvider update throws, and the Tasker create-task bundle has no parent key. So a task cannot be put under a project for the user's tasks in general.",
+     "check": ""
+    }
    },
    "13.4#3/3": {
-    "supported": false,
+    "supported": true,
     "was_supported": true,
     "feasible": true,
     "steps": [
      {
-      "tool": "TasksContentProvider (org.tasks provider) — query content://org.tasks/tasks",
-      "arguments": "ContentResolver.query(Uri.parse(\"content://org.tasks/tasks\"), null, null, null, null). The runtime-granted org.tasks.permission.READ_TASKS is required. Projection, selection, selectionArgs and sortOrder are ignored, so nothing story-specific is passed.",
-      "takes": "Every row of the tasks table with _id, title, parent, completed, deleted and order. In code, the assistant drops rows with deleted != 0, and also rows with completed != 0 if only open steps are wanted. It keeps rows with parent != 0 and groups them by parent. Each parent value is matched to the row with that _id to get the parent task's title. The result shows each parent task with all of its subtasks (siblings sharing that parent), sorted by the order column where it is set."
+      "tool": "query content://org.tasks/tasks",
+      "arguments": "Uri content://org.tasks/tasks. All other arguments are null because they are ignored. Requires org.tasks.permission.READ_TASKS, granted at runtime.",
+      "takes": "Every task's _id, title, parent, order, completed and deleted values. Code groups tasks by their non-zero parent value and matches each parent _id to that task's title. This lists all steps that share a parent together under the parent task. Rows with deleted != 0 can be dropped."
      }
     ],
     "missing": "",
     "check": "",
     "passed": true,
-    "unknown_tools": [
-     "TasksContentProvider (org.tasks provider) — query content://org.tasks/tasks"
-    ],
+    "unknown_tools": [],
     "answered_again": true,
     "tools": [
      {
@@ -16606,6 +16864,18 @@
       "TasksContentProvider (org.tasks provider): query content://org.tasks/tasks"
      ],
      "check": ""
+    },
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "TasksContentProvider (org.tasks provider) — query content://org.tasks/tasks",
+       "arguments": "ContentResolver.query(Uri.parse(\"content://org.tasks/tasks\"), null, null, null, null). The runtime-granted org.tasks.permission.READ_TASKS is required. Projection, selection, selectionArgs and sortOrder are ignored, so nothing story-specific is passed.",
+       "takes": "Every row of the tasks table with _id, title, parent, completed, deleted and order. In code, the assistant drops rows with deleted != 0, and also rows with completed != 0 if only open steps are wanted. It keeps rows with parent != 0 and groups them by parent. Each parent value is matched to the row with that _id to get the parent task's title. The result shows each parent task with all of its subtasks (siblings sharing that parent), sorted by the order column where it is set."
+      }
+     ],
+     "missing": "",
+     "check": ""
     }
    },
    "13.4#3/4": {
@@ -16613,7 +16883,7 @@
     "was_supported": true,
     "feasible": false,
     "steps": [],
-    "missing": "Setting a sibling or shared parent can only be done by inserting a Relation property in content://org.tasks.opentasks/properties. That covers only tasks in OpenTasks-provider lists (DAVx5/EteSync/DecSync), and the link reaches the app only after sync with a Pro subscription. No tool can change tasks.parent for tasks in the app's local, CalDAV, Google Tasks or other lists: the org.tasks and Astrid2 providers do not write, and the Tasker bundle has no parent field. So the change cannot be made for all the tasks the story covers.",
+    "missing": "Putting a task under the same parent as another task needs the task's parent link in Tasks.org to be written. No tool writes tasks.parent for the user's tasks in general. OpenTasks Relation properties reach only tasks in synced DAVx5/EteSync/DecSync lists. They take effect only with Pro and after a ctag/etag change. Tasks in local, Google Tasks, Microsoft To Do or direct CalDAV lists cannot be changed.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -16627,14 +16897,20 @@
       "tool": "OpenTasks task provider (org.tasks.opentasks): query/insert/update/delete content://org.tasks.opentasks/properties",
       "for": "Reads the other task's parent Relation, then inserts a Relation property on the task. It uses related_type = sibling, or related_type = parent with the same parent UID, so the task sits under the same parent after sync. This works only for tasks in synced OpenTasks lists."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "Setting a sibling or shared parent can only be done by inserting a Relation property in content://org.tasks.opentasks/properties. That covers only tasks in OpenTasks-provider lists (DAVx5/EteSync/DecSync), and the link reaches the app only after sync with a Pro subscription. No tool can change tasks.parent for tasks in the app's local, CalDAV, Google Tasks or other lists: the org.tasks and Astrid2 providers do not write, and the Tasker bundle has no parent field. So the change cannot be made for all the tasks the story covers.",
+     "check": ""
+    }
    },
    "13.4#3/5": {
     "supported": false,
     "was_supported": true,
     "feasible": false,
     "steps": [],
-    "missing": "Making existing tasks children of a task would need a write to tasks.parent. The only documented route is Relation properties on content://org.tasks.opentasks/properties. That reaches only tasks in embedded OpenTasks lists, needs a sync and a Pro subscription, and gives no access to existing tasks in local, CalDAV, Google Tasks or Microsoft lists. The org.tasks provider's update and insert are no-ops and Astrid2TaskProvider's update throws, so existing steps on the user's list cannot be re-parented in general.",
+    "missing": "Making existing tasks children of a task needs the parent column of those tasks in Tasks.org to be set. content://org.tasks update is a no-op, and Tasker can only create new tasks. OpenTasks parent/child Relation properties reach only tasks held in the embedded OpenTasks provider (DAVx5/EteSync/DecSync lists), and are imported only with Pro after a ctag/etag change. Existing steps in the user's other lists cannot be re-parented.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -16648,31 +16924,34 @@
       "tool": "OpenTasks task provider (org.tasks.opentasks): query/insert/update/delete content://org.tasks.opentasks/properties",
       "for": "Inserts a parent Relation on each existing step task (related_uid = the parent's UID), or child relations on the parent. After sync these become parent links in the app. This works only for tasks in synced OpenTasks lists."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "Making existing tasks children of a task would need a write to tasks.parent. The only documented route is Relation properties on content://org.tasks.opentasks/properties. That reaches only tasks in embedded OpenTasks lists, needs a sync and a Pro subscription, and gives no access to existing tasks in local, CalDAV, Google Tasks or Microsoft lists. The org.tasks provider's update and insert are no-ops and Astrid2TaskProvider's update throws, so existing steps on the user's list cannot be re-parented in general.",
+     "check": ""
+    }
    },
    "13.4#4/1": {
-    "supported": false,
+    "supported": true,
     "was_supported": true,
     "feasible": true,
     "steps": [
      {
-      "tool": "OpenTasks task provider (org.tasks.opentasks) — query content://org.tasks.opentasks/tasks",
-      "arguments": "ContentResolver.query(Uri.parse(\"content://org.tasks.opentasks/tasks\"), null, \"list_id = <listId> AND _uid = '<uid>'\", null, null), with org.tasks.permission.READ_TASKS granted. listId and uid identify the task the other app synced in; they are known to that app or given by the user.",
-      "takes": "The task's _id (the provider's tasks._id), used as task_id for the property row."
+      "tool": "query content://org.tasks.opentasks/tasks",
+      "arguments": "Uri content://org.tasks.opentasks/tasks. selection = \"list_id = <listId> AND _uid = '<uid>'\", where the list id and iCalendar UID come from the user's other app. Requires org.tasks.permission.READ_TASKS.",
+      "takes": "The task's _id."
      },
      {
-      "tool": "OpenTasks task provider (org.tasks.opentasks) — query/insert/update/delete content://org.tasks.opentasks/properties",
-      "arguments": "ContentResolver.insert(Uri.parse(\"content://org.tasks.opentasks/properties\"), values), with org.tasks.permission.WRITE_TASKS granted. The ContentValues hold: task_id = the _id from the previous call; mimetype = ical4android's unknown-property type; and the unknown property data as a JSON string. That string carries the extra details the other app supplies.",
-      "takes": "The content URI of the new property row, which confirms the extra details are now stored with the task."
+      "tool": "query/insert/update/delete content://org.tasks.opentasks/properties",
+      "arguments": "insert with ContentValues: task_id = the _id from step 1; mimetype = ical4android's unknown-property type; the extra details from the other app as a JSON string. Requires org.tasks.permission.WRITE_TASKS.",
+      "takes": "The content URI of the new property row, which confirms the details are stored with the task."
      }
     ],
     "missing": "",
     "check": "",
     "passed": true,
-    "unknown_tools": [
-     "OpenTasks task provider (org.tasks.opentasks) — query content://org.tasks.opentasks/tasks",
-     "OpenTasks task provider (org.tasks.opentasks) — query/insert/update/delete content://org.tasks.opentasks/properties"
-    ],
+    "unknown_tools": [],
     "answered_again": true,
     "tools": [
      {
@@ -16685,35 +16964,52 @@
      }
     ],
     "first": {
-     "feasible": false,
-     "passed": false,
-     "unknown_tools": [],
-     "check": "The properties endpoint on content://org.tasks.opentasks/properties takes inserts of unknown-property rows (WRITE_TASKS, task_id plus a JSON data string). Tasks that come in from another task app are exactly the ones held in that provider. The same route counts as feasible for reading back (4/2) and changing (4/5) these details, so storing them is feasible too."
+     "feasible": true,
+     "passed": true,
+     "unknown_tools": [
+      "OpenTasks task provider (org.tasks.opentasks): query content://org.tasks.opentasks/tasks",
+      "OpenTasks task provider (org.tasks.opentasks): query/insert/update/delete content://org.tasks.opentasks/properties"
+     ],
+     "check": ""
+    },
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "OpenTasks task provider (org.tasks.opentasks) — query content://org.tasks.opentasks/tasks",
+       "arguments": "ContentResolver.query(Uri.parse(\"content://org.tasks.opentasks/tasks\"), null, \"list_id = <listId> AND _uid = '<uid>'\", null, null), with org.tasks.permission.READ_TASKS granted. listId and uid identify the task the other app synced in; they are known to that app or given by the user.",
+       "takes": "The task's _id (the provider's tasks._id), used as task_id for the property row."
+      },
+      {
+       "tool": "OpenTasks task provider (org.tasks.opentasks) — query/insert/update/delete content://org.tasks.opentasks/properties",
+       "arguments": "ContentResolver.insert(Uri.parse(\"content://org.tasks.opentasks/properties\"), values), with org.tasks.permission.WRITE_TASKS granted. The ContentValues hold: task_id = the _id from the previous call; mimetype = ical4android's unknown-property type; and the unknown property data as a JSON string. That string carries the extra details the other app supplies.",
+       "takes": "The content URI of the new property row, which confirms the extra details are now stored with the task."
+      }
+     ],
+     "missing": "",
+     "check": ""
     }
    },
    "13.4#4/2": {
-    "supported": false,
+    "supported": true,
     "was_supported": true,
     "feasible": true,
     "steps": [
      {
-      "tool": "OpenTasks task provider (org.tasks.opentasks) — query content://org.tasks.opentasks/tasks",
-      "arguments": "ContentResolver.query(Uri.parse(\"content://org.tasks.opentasks/tasks?load_properties=1\"), null, \"list_id = <listId> AND _uid = '<uid>'\", null, null), with org.tasks.permission.READ_TASKS granted. listId and uid are the values the other app used when it stored the details, known to that app or given by the user.",
-      "takes": "The task's _id, title and other VTODO fields. Because of load_properties=1, the property rows joined to the task also come back, each with property_id, mimetype and data0 and the further data columns."
+      "tool": "query content://org.tasks.opentasks/tasks",
+      "arguments": "Uri content://org.tasks.opentasks/tasks?load_properties=1. selection = \"list_id = <listId> AND _uid = '<uid>'\" for the task the user names. Requires org.tasks.permission.READ_TASKS.",
+      "takes": "The task's _id and fields, plus its joined property rows (property_id, mimetype, data columns)."
      },
      {
-      "tool": "OpenTasks task provider (org.tasks.opentasks) — query/insert/update/delete content://org.tasks.opentasks/properties",
-      "arguments": "ContentResolver.query(Uri.parse(\"content://org.tasks.opentasks/properties\"), null, selection, null, null), with READ_TASKS granted. The selection is task_id = <_id from the previous call> AND mimetype = ical4android's unknown-property type.",
-      "takes": "Each unknown-property row stored on that task, with its JSON data string. The other app parses these strings to show everything the user originally entered."
+      "tool": "query/insert/update/delete content://org.tasks.opentasks/properties",
+      "arguments": "query with selection = \"task_id = ? AND mimetype = ?\". selectionArgs = [the _id from step 1, ical4android's unknown-property type]. Requires org.tasks.permission.READ_TASKS.",
+      "takes": "The stored JSON strings of the extra details, which are handed back to the other app."
      }
     ],
     "missing": "",
     "check": "",
     "passed": true,
-    "unknown_tools": [
-     "OpenTasks task provider (org.tasks.opentasks) — query content://org.tasks.opentasks/tasks",
-     "OpenTasks task provider (org.tasks.opentasks) — query/insert/update/delete content://org.tasks.opentasks/properties"
-    ],
+    "unknown_tools": [],
     "answered_again": true,
     "tools": [
      {
@@ -16733,6 +17029,23 @@
       "OpenTasks task provider (org.tasks.opentasks): query/insert/update/delete content://org.tasks.opentasks/properties"
      ],
      "check": ""
+    },
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "OpenTasks task provider (org.tasks.opentasks) — query content://org.tasks.opentasks/tasks",
+       "arguments": "ContentResolver.query(Uri.parse(\"content://org.tasks.opentasks/tasks?load_properties=1\"), null, \"list_id = <listId> AND _uid = '<uid>'\", null, null), with org.tasks.permission.READ_TASKS granted. listId and uid are the values the other app used when it stored the details, known to that app or given by the user.",
+       "takes": "The task's _id, title and other VTODO fields. Because of load_properties=1, the property rows joined to the task also come back, each with property_id, mimetype and data0 and the further data columns."
+      },
+      {
+       "tool": "OpenTasks task provider (org.tasks.opentasks) — query/insert/update/delete content://org.tasks.opentasks/properties",
+       "arguments": "ContentResolver.query(Uri.parse(\"content://org.tasks.opentasks/properties\"), null, selection, null, null), with READ_TASKS granted. The selection is task_id = <_id from the previous call> AND mimetype = ical4android's unknown-property type.",
+       "takes": "Each unknown-property row stored on that task, with its JSON data string. The other app parses these strings to show everything the user originally entered."
+      }
+     ],
+     "missing": "",
+     "check": ""
     }
    },
    "13.4#4/3": {
@@ -16740,7 +17053,7 @@
     "was_supported": true,
     "feasible": false,
     "steps": [],
-    "missing": "The story needs the app to keep another app's extra details through edits made in Tasks.org. The documents do not say whether the app's write-back (OpenTaskDao/OpenTasksSynchronizer pushing local edits into the provider) preserves unknown-property rows. For tasks outside OpenTasks lists there is nowhere such details are stored. No tool lets the assistant make the app keep them; snapshotting and re-inserting rows around user edits would go beyond what the tools are documented to do.",
+    "missing": "The story asks that the app itself keep the other app's extra details whenever the user edits a task in Tasks.org. The documents say Tasks.org imports only title, notes, dates, priority, recurrence, completion, parent, tags and alarms. Its tables have no place for unknown properties. The documents do not say that its push of local edits back into the provider preserves them. The assistant cannot register an observer to restore them after each future edit.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -16754,14 +17067,20 @@
       "tool": "OpenTasks task provider (org.tasks.opentasks): query content://org.tasks.opentasks/tasks",
       "for": "Reads the task, with load_properties=1, to check the edited title/date alongside the kept extra details."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "The story needs the app to keep another app's extra details through edits made in Tasks.org. The documents do not say whether the app's write-back (OpenTaskDao/OpenTasksSynchronizer pushing local edits into the provider) preserves unknown-property rows. For tasks outside OpenTasks lists there is nowhere such details are stored. No tool lets the assistant make the app keep them; snapshotting and re-inserting rows around user edits would go beyond what the tools are documented to do.",
+     "check": ""
+    }
    },
    "13.4#4/4": {
     "supported": false,
     "was_supported": true,
     "feasible": false,
     "steps": [],
-    "missing": "A round trip of server-side extra details depends on the sync adapter (DAVx5/EteSync/DecSync) and on the app's OpenTasks synchronizer keeping unknown properties. The documents do not say the app preserves them when it writes tasks back. The app's own CalDAV, Google Tasks and Microsoft sync has no tool exposing or storing such details at all. Nothing available to the assistant can guarantee the details survive the round trip.",
+    "missing": "Keeping server-side extra details through the sync round trip depends on how Tasks.org's own OpenTasks sync writes tasks back into the provider. The documents give no place in the app's tables for unknown properties and do not state that they are preserved. The assistant can only read the property rows once; it cannot ensure they survive later syncs.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -16775,37 +17094,39 @@
       "tool": "OpenTasks task provider (org.tasks.opentasks): query content://org.tasks.opentasks/tasks",
       "for": "Reads the synced task, with load_properties=1, to confirm its extra details are kept."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "A round trip of server-side extra details depends on the sync adapter (DAVx5/EteSync/DecSync) and on the app's OpenTasks synchronizer keeping unknown properties. The documents do not say the app preserves them when it writes tasks back. The app's own CalDAV, Google Tasks and Microsoft sync has no tool exposing or storing such details at all. Nothing available to the assistant can guarantee the details survive the round trip.",
+     "check": ""
+    }
    },
    "13.4#4/5": {
-    "supported": false,
+    "supported": true,
     "was_supported": true,
     "feasible": true,
     "steps": [
      {
-      "tool": "OpenTasks task provider (org.tasks.opentasks) — query content://org.tasks.opentasks/tasks",
-      "arguments": "ContentResolver.query(Uri.parse(\"content://org.tasks.opentasks/tasks\"), null, \"list_id = <listId> AND _uid = '<uid>'\", null, null), with READ_TASKS granted. listId and uid identify the task the other app stored details on; they are known to that app or given by the user.",
+      "tool": "query content://org.tasks.opentasks/tasks",
+      "arguments": "selection = \"list_id = <listId> AND _uid = '<uid>'\", where the list id and UID come from the other app. Requires org.tasks.permission.READ_TASKS.",
       "takes": "The task's _id."
      },
      {
-      "tool": "OpenTasks task provider (org.tasks.opentasks) — query/insert/update/delete content://org.tasks.opentasks/properties",
-      "arguments": "ContentResolver.query on content://org.tasks.opentasks/properties, with READ_TASKS granted. The selection is task_id = <_id from the previous call> AND mimetype = ical4android's unknown-property type.",
-      "takes": "The property_id and current JSON data of each stored unknown-property row. In code, the assistant picks the rows the other app wants to change or remove."
+      "tool": "query/insert/update/delete content://org.tasks.opentasks/properties",
+      "arguments": "query with selection = \"task_id = ? AND mimetype = ?\". selectionArgs = [the _id from step 1, ical4android's unknown-property type].",
+      "takes": "The id of each stored property row and its current JSON data."
      },
      {
-      "tool": "OpenTasks task provider (org.tasks.opentasks) — query/insert/update/delete content://org.tasks.opentasks/properties",
-      "arguments": "Requires org.tasks.permission.WRITE_TASKS. To change a row, call update on content://org.tasks.opentasks/properties, selecting by the property_id from the previous query, with ContentValues holding the new JSON data string supplied by the other app. To remove a row, call delete with the same property_id selection.",
-      "takes": "The number of rows changed or deleted, which confirms the stored details are now current."
+      "tool": "query/insert/update/delete content://org.tasks.opentasks/properties",
+      "arguments": "To change a detail: update the property row found in step 2, setting its data to the new JSON string from the other app. To remove a detail: delete that row. Requires org.tasks.permission.WRITE_TASKS.",
+      "takes": "The number of rows changed (1), which confirms the update or removal."
      }
     ],
     "missing": "",
     "check": "",
     "passed": true,
-    "unknown_tools": [
-     "OpenTasks task provider (org.tasks.opentasks) — query content://org.tasks.opentasks/tasks",
-     "OpenTasks task provider (org.tasks.opentasks) — query/insert/update/delete content://org.tasks.opentasks/properties",
-     "OpenTasks task provider (org.tasks.opentasks) — query/insert/update/delete content://org.tasks.opentasks/properties"
-    ],
+    "unknown_tools": [],
     "answered_again": true,
     "tools": [
      {
@@ -16826,38 +17147,62 @@
       "OpenTasks task provider (org.tasks.opentasks): query/insert/update/delete content://org.tasks.opentasks/properties"
      ],
      "check": ""
+    },
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "OpenTasks task provider (org.tasks.opentasks) — query content://org.tasks.opentasks/tasks",
+       "arguments": "ContentResolver.query(Uri.parse(\"content://org.tasks.opentasks/tasks\"), null, \"list_id = <listId> AND _uid = '<uid>'\", null, null), with READ_TASKS granted. listId and uid identify the task the other app stored details on; they are known to that app or given by the user.",
+       "takes": "The task's _id."
+      },
+      {
+       "tool": "OpenTasks task provider (org.tasks.opentasks) — query/insert/update/delete content://org.tasks.opentasks/properties",
+       "arguments": "ContentResolver.query on content://org.tasks.opentasks/properties, with READ_TASKS granted. The selection is task_id = <_id from the previous call> AND mimetype = ical4android's unknown-property type.",
+       "takes": "The property_id and current JSON data of each stored unknown-property row. In code, the assistant picks the rows the other app wants to change or remove."
+      },
+      {
+       "tool": "OpenTasks task provider (org.tasks.opentasks) — query/insert/update/delete content://org.tasks.opentasks/properties",
+       "arguments": "Requires org.tasks.permission.WRITE_TASKS. To change a row, call update on content://org.tasks.opentasks/properties, selecting by the property_id from the previous query, with ContentValues holding the new JSON data string supplied by the other app. To remove a row, call delete with the same property_id selection.",
+       "takes": "The number of rows changed or deleted, which confirms the stored details are now current."
+      }
+     ],
+     "missing": "",
+     "check": ""
     }
    },
    "15.13#1/2": {
-    "supported": false,
+    "supported": true,
     "was_supported": true,
     "feasible": true,
     "steps": [
      {
-      "tool": "Tasker/Locale plug-in action (FireReceiver) — FIRE_SETTING: create task (TaskCreationBundle)",
-      "arguments": "The assistant loops over the to-dos the user supplies from the meeting notes and sends one broadcast per to-do: sendBroadcast(Intent(\"com.twofortyfouram.locale.intent.action.FIRE_SETTING\").setPackage(\"org.tasks\")). Each intent carries the extra com.twofortyfouram.locale.intent.extra.BUNDLE, a Bundle with these keys:\n- org.tasks.locale.create.INT_VERSION_CODE = 1 (any value other than -1)\n- org.tasks.locale.create.STRING_TITLE = the to-do's title, from the user\n- optionally org.tasks.locale.create.STRING_DESCRIPTION = its notes\n- optionally org.tasks.locale.create.STRING_PRIORITY = \"0\" to \"3\"\n- optionally org.tasks.locale.create.STRING_DUE_DATE = yyyy-MM-dd\n- optionally org.tasks.locale.create.STRING_DUE_TIME = HH:mm\nThe Bundle must not contain org.tasks.locale.INT_VERSION_CODE or org.tasks.locale.STRING_FILTER.",
-      "takes": "Nothing is returned. Each broadcast creates one new task in the user's default list, so repeating it for every item adds all the tasks."
+      "tool": "FIRE_SETTING: create task (TaskCreationBundle)",
+      "arguments": "The to-dos come from the other app or the user's meeting notes. The assistant sends one sendBroadcast per to-do, in a loop. Each is an Intent(\"com.twofortyfouram.locale.intent.action.FIRE_SETTING\").setPackage(\"org.tasks\") (or component org.tasks/org.tasks.locale.receiver.FireReceiver) with extra \"com.twofortyfouram.locale.intent.extra.BUNDLE\". The Bundle holds: org.tasks.locale.create.INT_VERSION_CODE = any int other than -1 (constant, marks it as a create-task bundle); org.tasks.locale.create.STRING_TITLE = that to-do's title (from the notes; must not be null); and, only where the notes give them, org.tasks.locale.create.STRING_DESCRIPTION (notes text), org.tasks.locale.create.STRING_PRIORITY (\"0\"..\"3\"), org.tasks.locale.create.STRING_DUE_DATE (yyyy-MM-dd) and org.tasks.locale.create.STRING_DUE_TIME (HH:mm). The bundle must not contain org.tasks.locale.INT_VERSION_CODE or org.tasks.locale.STRING_FILTER.",
+      "takes": "Nothing is returned to the sender (fire-and-forget). Each broadcast leaves one new task in the user's default list with the given title, notes, priority and due date. Repeating the broadcast for every to-do adds them all without typing."
      }
     ],
     "missing": "",
     "check": "",
     "passed": true,
-    "unknown_tools": [
-     "Tasker/Locale plug-in action (FireReceiver) — FIRE_SETTING: create task (TaskCreationBundle)"
-    ],
-    "answered_again": true,
+    "unknown_tools": [],
+    "answered_again": false,
     "tools": [
      {
       "tool": "Tasker/Locale plug-in action (FireReceiver) — FIRE_SETTING: create task (TaskCreationBundle)",
       "for": "Send one create-task broadcast per to-do, in a loop. Each bundle sets STRING_TITLE and can also set STRING_DESCRIPTION (notes), STRING_PRIORITY, STRING_DUE_DATE and STRING_DUE_TIME, so many tasks are added from the other app or automation."
      }
     ],
-    "first": {
-     "feasible": true,
-     "passed": true,
-     "unknown_tools": [
-      "Tasker/Locale plug-in action (FireReceiver): FIRE_SETTING: create task (TaskCreationBundle)"
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "Tasker/Locale plug-in action (FireReceiver) — FIRE_SETTING: create task (TaskCreationBundle)",
+       "arguments": "The assistant loops over the to-dos the user supplies from the meeting notes and sends one broadcast per to-do: sendBroadcast(Intent(\"com.twofortyfouram.locale.intent.action.FIRE_SETTING\").setPackage(\"org.tasks\")). Each intent carries the extra com.twofortyfouram.locale.intent.extra.BUNDLE, a Bundle with these keys:\n- org.tasks.locale.create.INT_VERSION_CODE = 1 (any value other than -1)\n- org.tasks.locale.create.STRING_TITLE = the to-do's title, from the user\n- optionally org.tasks.locale.create.STRING_DESCRIPTION = its notes\n- optionally org.tasks.locale.create.STRING_PRIORITY = \"0\" to \"3\"\n- optionally org.tasks.locale.create.STRING_DUE_DATE = yyyy-MM-dd\n- optionally org.tasks.locale.create.STRING_DUE_TIME = HH:mm\nThe Bundle must not contain org.tasks.locale.INT_VERSION_CODE or org.tasks.locale.STRING_FILTER.",
+       "takes": "Nothing is returned. Each broadcast creates one new task in the user's default list, so repeating it for every item adds all the tasks."
+      }
      ],
+     "missing": "",
      "check": ""
     }
    },
@@ -17326,29 +17671,26 @@
     "was_supported": false
    },
    "15.13#10/1": {
-    "supported": false,
+    "supported": true,
     "was_supported": true,
     "feasible": true,
     "steps": [
      {
-      "tool": "Astrid2TaskProvider (legacy tasks provider) — query content://org.tasks.tasksprovider/tags",
-      "arguments": "ContentResolver.query(Uri.parse(\"content://org.tasks.tasksprovider/tags\"), null, null, null, null), with org.tasks.permission.READ_TASKS granted. There are no story-specific arguments.",
-      "takes": "The name column of every row: the user's tag names, spelled exactly as stored. The user's label (e.g. \"urgent\") is matched to one of these names."
+      "tool": "query content://org.tasks.tasksprovider/tags",
+      "arguments": "ContentResolver.query(Uri.parse(\"content://org.tasks.tasksprovider/tags\"), null, null, null, null), with org.tasks.permission.READ_TASKS granted. No other arguments.",
+      "takes": "The name column of every tag. The user picks the tag from these, e.g. \"urgent\", and the assistant checks the exact name exists."
      },
      {
-      "tool": "TasksContentProvider (org.tasks provider) — query content://org.tasks/todoagenda",
-      "arguments": "ContentResolver.query(Uri.parse(\"content://org.tasks/todoagenda\"), null, \"_id IN (SELECT task FROM tags WHERE name = ?) AND completed = 0 AND deleted = 0\", [tag name matched in the previous call], null), with READ_TASKS granted.",
-      "takes": "_id, title, dueDate, importance and cdl_name for each row. The assistant removes duplicate rows by _id, leaving the open tasks that carry the tag for the dashboard to list."
+      "tool": "query content://org.tasks/todoagenda",
+      "arguments": "ContentResolver.query(Uri.parse(\"content://org.tasks/todoagenda\"), null, \"_id IN (SELECT task FROM tags WHERE name = ?) AND completed = 0 AND deleted = 0\", [tag name chosen in step 1], null), with READ_TASKS granted.",
+      "takes": "One row per task carrying that tag, with _id, title, dueDate, importance, notes and cdl_name (list). Rows are deduplicated by _id, since a task with several caldav_tasks rows appears once per row. The resulting titles and due dates are what the dashboard shows."
      }
     ],
     "missing": "",
     "check": "",
     "passed": true,
-    "unknown_tools": [
-     "Astrid2TaskProvider (legacy tasks provider) — query content://org.tasks.tasksprovider/tags",
-     "TasksContentProvider (org.tasks provider) — query content://org.tasks/todoagenda"
-    ],
-    "answered_again": true,
+    "unknown_tools": [],
+    "answered_again": false,
     "tools": [
      {
       "tool": "TasksContentProvider (org.tasks provider): query content://org.tasks/todoagenda",
@@ -17359,40 +17701,45 @@
       "for": "Reads the available tag names, so the user can pick the tag."
      }
     ],
-    "first": {
-     "feasible": true,
-     "passed": true,
-     "unknown_tools": [
-      "Astrid2TaskProvider (legacy tasks provider): query content://org.tasks.tasksprovider/tags",
-      "TasksContentProvider (org.tasks provider): query content://org.tasks/todoagenda"
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "Astrid2TaskProvider (legacy tasks provider) — query content://org.tasks.tasksprovider/tags",
+       "arguments": "ContentResolver.query(Uri.parse(\"content://org.tasks.tasksprovider/tags\"), null, null, null, null), with org.tasks.permission.READ_TASKS granted. There are no story-specific arguments.",
+       "takes": "The name column of every row: the user's tag names, spelled exactly as stored. The user's label (e.g. \"urgent\") is matched to one of these names."
+      },
+      {
+       "tool": "TasksContentProvider (org.tasks provider) — query content://org.tasks/todoagenda",
+       "arguments": "ContentResolver.query(Uri.parse(\"content://org.tasks/todoagenda\"), null, \"_id IN (SELECT task FROM tags WHERE name = ?) AND completed = 0 AND deleted = 0\", [tag name matched in the previous call], null), with READ_TASKS granted.",
+       "takes": "_id, title, dueDate, importance and cdl_name for each row. The assistant removes duplicate rows by _id, leaving the open tasks that carry the tag for the dashboard to list."
+      }
      ],
+     "missing": "",
      "check": ""
     }
    },
    "15.13#10/2": {
-    "supported": false,
+    "supported": true,
     "was_supported": true,
     "feasible": true,
     "steps": [
      {
-      "tool": "Astrid2TaskProvider (legacy tasks provider) — query content://org.tasks.tasksprovider/tags",
+      "tool": "query content://org.tasks.tasksprovider/tags",
       "arguments": "ContentResolver.query(Uri.parse(\"content://org.tasks.tasksprovider/tags\"), null, null, null, null), with READ_TASKS granted.",
-      "takes": "Every tag name (all tagdata rows with a non-empty name). These are the labels to mirror."
+      "takes": "The list of all tag names (name column) to mirror."
      },
      {
-      "tool": "TasksContentProvider (org.tasks provider) — query content://org.tasks/todoagenda",
-      "arguments": "Called once per tag name returned by the previous call: ContentResolver.query(Uri.parse(\"content://org.tasks/todoagenda\"), null, \"_id IN (SELECT task FROM tags WHERE name = ?)\", [that tag name], null). completed = 0 AND deleted = 0 can be added to the selection if only open tasks are to be mirrored.",
-      "takes": "For each tag, the rows' _id, title and other task columns, deduplicated by _id. The assistant builds a map from each tag name to its tasks, which the other app uses to show the tasks under the same labels."
+      "tool": "query content://org.tasks/todoagenda",
+      "arguments": "Called once for each tag name from step 1: ContentResolver.query(Uri.parse(\"content://org.tasks/todoagenda\"), null, \"_id IN (SELECT task FROM tags WHERE name = ?) AND deleted = 0\", [that tag name], null).",
+      "takes": "For each tag, the tasks carrying it (_id, title, completed, dueDate, importance, remoteId), deduplicated by _id. The other app uses these to build the label-to-tasks mapping."
      }
     ],
     "missing": "",
     "check": "",
     "passed": true,
-    "unknown_tools": [
-     "Astrid2TaskProvider (legacy tasks provider) — query content://org.tasks.tasksprovider/tags",
-     "TasksContentProvider (org.tasks provider) — query content://org.tasks/todoagenda"
-    ],
-    "answered_again": true,
+    "unknown_tools": [],
+    "answered_again": false,
     "tools": [
      {
       "tool": "Astrid2TaskProvider (legacy tasks provider): query content://org.tasks.tasksprovider/tags",
@@ -17403,80 +17750,85 @@
       "for": "For each tag, uses the selection \"_id IN (SELECT task FROM tags WHERE name = ?)\" to read the tasks carrying it. Duplicate rows are removed by _id."
      }
     ],
-    "first": {
-     "feasible": true,
-     "passed": true,
-     "unknown_tools": [
-      "Astrid2TaskProvider (legacy tasks provider): query content://org.tasks.tasksprovider/tags",
-      "TasksContentProvider (org.tasks provider): query content://org.tasks/todoagenda"
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "Astrid2TaskProvider (legacy tasks provider) — query content://org.tasks.tasksprovider/tags",
+       "arguments": "ContentResolver.query(Uri.parse(\"content://org.tasks.tasksprovider/tags\"), null, null, null, null), with READ_TASKS granted.",
+       "takes": "Every tag name (all tagdata rows with a non-empty name). These are the labels to mirror."
+      },
+      {
+       "tool": "TasksContentProvider (org.tasks provider) — query content://org.tasks/todoagenda",
+       "arguments": "Called once per tag name returned by the previous call: ContentResolver.query(Uri.parse(\"content://org.tasks/todoagenda\"), null, \"_id IN (SELECT task FROM tags WHERE name = ?)\", [that tag name], null). completed = 0 AND deleted = 0 can be added to the selection if only open tasks are to be mirrored.",
+       "takes": "For each tag, the rows' _id, title and other task columns, deduplicated by _id. The assistant builds a map from each tag name to its tasks, which the other app uses to show the tasks under the same labels."
+      }
      ],
+     "missing": "",
      "check": ""
     }
    },
    "15.13#10/3": {
-    "supported": false,
+    "supported": true,
     "was_supported": true,
     "feasible": true,
     "steps": [
      {
-      "tool": "Astrid2TaskProvider (legacy tasks provider) — query content://org.tasks.tasksprovider/tags",
-      "arguments": "ContentResolver.query(Uri.parse(\"content://org.tasks.tasksprovider/tags\"), null, null, null, null), with READ_TASKS granted.",
-      "takes": "The exact stored tag names. The script checks that the tag it was given exists with exactly that spelling."
-     },
-     {
-      "tool": "TasksContentProvider (org.tasks provider) — query content://org.tasks/todoagenda",
-      "arguments": "ContentResolver.query(Uri.parse(\"content://org.tasks/todoagenda\"), null, \"_id IN (SELECT task FROM tags WHERE name = ?)\", [the tag name given to the script, confirmed by the previous call], null), with READ_TASKS granted.",
-      "takes": "The distinct _id values with their titles and other columns: exactly the tasks that carry the tag, and no others, for the script to act on."
+      "tool": "query content://org.tasks/todoagenda",
+      "arguments": "ContentResolver.query(Uri.parse(\"content://org.tasks/todoagenda\"), null, \"_id IN (SELECT task FROM tags WHERE name = ?)\", [tag name given by the user or the script], null), with READ_TASKS granted.",
+      "takes": "Exactly the tasks carrying that tag: the _id, title and remoteId of each, deduplicated by _id. The script acts on only these tasks."
      }
     ],
     "missing": "",
     "check": "",
     "passed": true,
-    "unknown_tools": [
-     "Astrid2TaskProvider (legacy tasks provider) — query content://org.tasks.tasksprovider/tags",
-     "TasksContentProvider (org.tasks provider) — query content://org.tasks/todoagenda"
-    ],
-    "answered_again": true,
+    "unknown_tools": [],
+    "answered_again": false,
     "tools": [
      {
       "tool": "TasksContentProvider (org.tasks provider): query content://org.tasks/todoagenda",
       "for": "Uses the selection \"_id IN (SELECT task FROM tags WHERE name = ?)\" to return exactly the tasks (_id, title and other columns) that carry the given tag."
      }
     ],
-    "first": {
-     "feasible": true,
-     "passed": true,
-     "unknown_tools": [
-      "Astrid2TaskProvider (legacy tasks provider): query content://org.tasks.tasksprovider/tags",
-      "TasksContentProvider (org.tasks provider): query content://org.tasks/todoagenda"
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "Astrid2TaskProvider (legacy tasks provider) — query content://org.tasks.tasksprovider/tags",
+       "arguments": "ContentResolver.query(Uri.parse(\"content://org.tasks.tasksprovider/tags\"), null, null, null, null), with READ_TASKS granted.",
+       "takes": "The exact stored tag names. The script checks that the tag it was given exists with exactly that spelling."
+      },
+      {
+       "tool": "TasksContentProvider (org.tasks provider) — query content://org.tasks/todoagenda",
+       "arguments": "ContentResolver.query(Uri.parse(\"content://org.tasks/todoagenda\"), null, \"_id IN (SELECT task FROM tags WHERE name = ?)\", [the tag name given to the script, confirmed by the previous call], null), with READ_TASKS granted.",
+       "takes": "The distinct _id values with their titles and other columns: exactly the tasks that carry the tag, and no others, for the script to act on."
+      }
      ],
+     "missing": "",
      "check": ""
     }
    },
    "15.13#10/4": {
-    "supported": false,
+    "supported": true,
     "was_supported": true,
     "feasible": true,
     "steps": [
      {
-      "tool": "Astrid2TaskProvider (legacy tasks provider) — query content://org.tasks.tasksprovider/tags",
+      "tool": "query content://org.tasks.tasksprovider/tags",
       "arguments": "ContentResolver.query(Uri.parse(\"content://org.tasks.tasksprovider/tags\"), null, null, null, null), with READ_TASKS granted.",
-      "takes": "The user's tag names, so the user can pick the tag to retire."
+      "takes": "The user's tag names, so the user can pick the tag they are tidying up."
      },
      {
-      "tool": "TasksContentProvider (org.tasks provider) — query content://org.tasks/todoagenda",
-      "arguments": "ContentResolver.query(Uri.parse(\"content://org.tasks/todoagenda\"), null, \"_id IN (SELECT task FROM tags WHERE name = ?)\", [the tag name chosen from the previous call], null), with READ_TASKS granted. No completed or deleted filter is used, so every task that still carries the tag is returned.",
-      "takes": "_id, title, completed and deleted, deduplicated by _id. The assistant shows which tasks still carry the tag and whether each one is open, completed or in the trash. An empty result means no task uses the tag any more."
+      "tool": "query content://org.tasks/todoagenda",
+      "arguments": "ContentResolver.query(Uri.parse(\"content://org.tasks/todoagenda\"), null, \"_id IN (SELECT task FROM tags WHERE name = ?) AND deleted = 0\", [tag name picked from step 1], null).",
+      "takes": "The tasks still carrying the tag (_id, title, completed), deduplicated by _id. The completed value shows which are still open. An empty result means no task uses the tag any more."
      }
     ],
     "missing": "",
     "check": "",
     "passed": true,
-    "unknown_tools": [
-     "Astrid2TaskProvider (legacy tasks provider) — query content://org.tasks.tasksprovider/tags",
-     "TasksContentProvider (org.tasks provider) — query content://org.tasks/todoagenda"
-    ],
-    "answered_again": true,
+    "unknown_tools": [],
+    "answered_again": false,
     "tools": [
      {
       "tool": "Astrid2TaskProvider (legacy tasks provider): query content://org.tasks.tasksprovider/tags",
@@ -17487,40 +17839,45 @@
       "for": "Uses the selection \"_id IN (SELECT task FROM tags WHERE name = ?)\", optionally limited to deleted = 0 and completed = 0, to show which tasks still carry the tag."
      }
     ],
-    "first": {
-     "feasible": true,
-     "passed": true,
-     "unknown_tools": [
-      "Astrid2TaskProvider (legacy tasks provider): query content://org.tasks.tasksprovider/tags",
-      "TasksContentProvider (org.tasks provider): query content://org.tasks/todoagenda"
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "Astrid2TaskProvider (legacy tasks provider) — query content://org.tasks.tasksprovider/tags",
+       "arguments": "ContentResolver.query(Uri.parse(\"content://org.tasks.tasksprovider/tags\"), null, null, null, null), with READ_TASKS granted.",
+       "takes": "The user's tag names, so the user can pick the tag to retire."
+      },
+      {
+       "tool": "TasksContentProvider (org.tasks provider) — query content://org.tasks/todoagenda",
+       "arguments": "ContentResolver.query(Uri.parse(\"content://org.tasks/todoagenda\"), null, \"_id IN (SELECT task FROM tags WHERE name = ?)\", [the tag name chosen from the previous call], null), with READ_TASKS granted. No completed or deleted filter is used, so every task that still carries the tag is returned.",
+       "takes": "_id, title, completed and deleted, deduplicated by _id. The assistant shows which tasks still carry the tag and whether each one is open, completed or in the trash. An empty result means no task uses the tag any more."
+      }
      ],
+     "missing": "",
      "check": ""
     }
    },
    "15.13#10/5": {
-    "supported": false,
+    "supported": true,
     "was_supported": true,
     "feasible": true,
     "steps": [
      {
-      "tool": "Astrid2TaskProvider (legacy tasks provider) — query content://org.tasks.tasksprovider/tags",
+      "tool": "query content://org.tasks.tasksprovider/tags",
       "arguments": "ContentResolver.query(Uri.parse(\"content://org.tasks.tasksprovider/tags\"), null, null, null, null), with READ_TASKS granted.",
-      "takes": "The tag names, so the project's tag can be picked with its exact spelling."
+      "takes": "The tag names, so the project's tag can be chosen by its exact name."
      },
      {
-      "tool": "TasksContentProvider (org.tasks provider) — query content://org.tasks/todoagenda",
-      "arguments": "ContentResolver.query(Uri.parse(\"content://org.tasks/todoagenda\"), null, \"_id IN (SELECT task FROM tags WHERE name = ?)\", [the project tag name chosen from the previous call], null), with READ_TASKS granted.",
-      "takes": "Every column of each matching task, deduplicated by _id: _id, title, notes, importance, dueDate, hideUntil, created, modified, completed, deleted, estimatedSeconds, elapsedSeconds, recurrence, parent and cdl_name. The assistant then exports or summarises them in code, for example counting open and completed tasks or totalling the elapsed time."
+      "tool": "query content://org.tasks/todoagenda",
+      "arguments": "ContentResolver.query(Uri.parse(\"content://org.tasks/todoagenda\"), null, \"_id IN (SELECT task FROM tags WHERE name = ?)\", [project tag name from step 1 or the user], null). Optionally add \"AND deleted = 0\" if the user wants trashed tasks left out.",
+      "takes": "All columns of every task carrying the tag (title, notes, importance, dueDate, hideUntil, created, completed, estimatedSeconds, elapsedSeconds, cdl_name), deduplicated by _id. The assistant exports or summarises these in code."
      }
     ],
     "missing": "",
     "check": "",
     "passed": true,
-    "unknown_tools": [
-     "Astrid2TaskProvider (legacy tasks provider) — query content://org.tasks.tasksprovider/tags",
-     "TasksContentProvider (org.tasks provider) — query content://org.tasks/todoagenda"
-    ],
-    "answered_again": true,
+    "unknown_tools": [],
+    "answered_again": false,
     "tools": [
      {
       "tool": "TasksContentProvider (org.tasks provider): query content://org.tasks/todoagenda",
@@ -17531,13 +17888,21 @@
       "for": "Reads the user's tag names so the right tag can be picked for the selection."
      }
     ],
-    "first": {
-     "feasible": true,
-     "passed": true,
-     "unknown_tools": [
-      "Astrid2TaskProvider (legacy tasks provider): query content://org.tasks.tasksprovider/tags",
-      "TasksContentProvider (org.tasks provider): query content://org.tasks/todoagenda"
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "Astrid2TaskProvider (legacy tasks provider) — query content://org.tasks.tasksprovider/tags",
+       "arguments": "ContentResolver.query(Uri.parse(\"content://org.tasks.tasksprovider/tags\"), null, null, null, null), with READ_TASKS granted.",
+       "takes": "The tag names, so the project's tag can be picked with its exact spelling."
+      },
+      {
+       "tool": "TasksContentProvider (org.tasks provider) — query content://org.tasks/todoagenda",
+       "arguments": "ContentResolver.query(Uri.parse(\"content://org.tasks/todoagenda\"), null, \"_id IN (SELECT task FROM tags WHERE name = ?)\", [the project tag name chosen from the previous call], null), with READ_TASKS granted.",
+       "takes": "Every column of each matching task, deduplicated by _id: _id, title, notes, importance, dueDate, hideUntil, created, modified, completed, deleted, estimatedSeconds, elapsedSeconds, recurrence, parent and cdl_name. The assistant then exports or summarises them in code, for example counting open and completed tasks or totalling the elapsed time."
+      }
      ],
+     "missing": "",
      "check": ""
     }
    },
@@ -20467,8 +20832,24 @@
     "supported": false,
     "was_supported": true,
     "feasible": false,
-    "steps": [],
-    "missing": "From Shortcuts (iOS App Intents), the only way to set a task's place is UpdateTaskIntent's locationTrigger. It fails with 'already at another place' when the task already has a geofence at a different place, and no iOS intent removes a task's existing place first. So a task's place cannot be changed to a new one from Shortcuts.",
+    "steps": [
+     {
+      "tool": "TaskEntityQuery (entities for ids / matching string / suggested / Spotlight reindex)",
+      "arguments": "A search string made from the task title the user names in the story.",
+      "takes": "The TaskEntity id of the task to change, and its current locationTrigger, which shows the place it is tied to now."
+     },
+     {
+      "tool": "CreateLocationTriggerIntent (Make Location Reminder)",
+      "arguments": "place: the CLPlacemark (with coordinates) for the new location the user gives; event: arrive or depart, as the user wants.",
+      "takes": "A LocationTriggerEntity for the new place, to pass as locationTrigger. This intent writes nothing."
+     },
+     {
+      "tool": "UpdateTaskIntent (.reminders.updateReminder)",
+      "arguments": "target: the TaskEntity id from TaskEntityQuery; locationTrigger: the LocationTriggerEntity from CreateLocationTriggerIntent.",
+      "takes": "Nothing usable. The documents say that if the task already has a geofence at a different place, the call fails with 'already at another place'. A task that is tied to a place has exactly that geofence, so the change is rejected."
+     }
+    ],
+    "missing": "From Shortcuts, the task's data lives in the iOS app's database, and the only tools that reach it are the iOS App Intents. The Android ContentResolver providers (org.tasks.api, opentasks and the others) and the Android AppFunctions work on the Android app's database, not the iOS one. They also cannot be called from Shortcuts. Among the App Intents, UpdateTaskIntent refuses a locationTrigger at a new place whenever the task already has a geofence at another place. No intent clears a task's place or deletes its location reminder: UpdateTaskIntent has no field for that, and CreateLocationTriggerIntent writes nothing. Deleting the task and recreating it with CreateTaskIntent gives a different task and loses fields that CreateTaskIntent cannot set, such as the start date, medium or low priority, the parent and the subtasks. So the place a task is already tied to cannot be changed to a different one from Shortcuts.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -20490,7 +20871,13 @@
       "tool": "insert content://org.tasks.api/v0/reminders",
       "for": "Adds a location_arrival or location_departure reminder with the new place_id, which files the task at the new place and stores the reminder the app fires there."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "From Shortcuts (iOS App Intents), the only way to set a task's place is UpdateTaskIntent's locationTrigger. It fails with 'already at another place' when the task already has a geofence at a different place, and no iOS intent removes a task's existing place first. So a task's place cannot be changed to a new one from Shortcuts.",
+     "check": ""
+    }
    },
    "15.13#3/2": {
     "supported": true,
@@ -23557,19 +23944,19 @@
   },
   "4.6.9": {
    "was": 14,
-   "now": 12
+   "now": 13
   },
   "4.9.8": {
    "was": 82,
-   "now": 80
+   "now": 82
   },
   "6.3.1": {
    "was": 16,
-   "now": 0
+   "now": 12
   },
   "8.7.1": {
    "was": 17,
-   "now": 13
+   "now": 14
   },
   "11.2": {
    "was": 51,
@@ -23577,11 +23964,11 @@
   },
   "13.4": {
    "was": 69,
-   "now": 53
+   "now": 64
   },
   "15.13": {
    "was": 152,
-   "now": 151
+   "now": 147
   }
  },
  "installed_rule": {
@@ -24286,6 +24673,69 @@
     "candidate": false,
     "split": false
    }
+  }
+ },
+ "complete_rule": {
+  "rule": "a trajectory does not fail for completeness the story does not ask about (@user 2026-12-03)",
+  "written_again": 42,
+  "now_supported": 27,
+  "items": {
+   "4.6.9": [
+    "11.2#3/3",
+    "13.4#2/2"
+   ],
+   "4.9.8": [
+    "11.2#3/5",
+    "4.9.8#3/4"
+   ],
+   "6.3.1": [
+    "13.4#2/2",
+    "15.13#1/2",
+    "15.13#5/3",
+    "15.13#9/1",
+    "4.9.8#1/1",
+    "4.9.8#1/2",
+    "4.9.8#1/4",
+    "4.9.8#4/1",
+    "4.9.8#4/2",
+    "4.9.8#4/3",
+    "4.9.8#4/5",
+    "4.9.8#5/1",
+    "6.3.1#1/1",
+    "6.3.1#1/3",
+    "6.3.1#1/4",
+    "6.3.1#2/1"
+   ],
+   "8.7.1": [
+    "13.4#2/2",
+    "4.9.8#1/1",
+    "4.9.8#1/3",
+    "4.9.8#4/5"
+   ],
+   "11.2": [
+    "13.4#2/2"
+   ],
+   "13.4": [
+    "11.2#5/5",
+    "13.4#3/2",
+    "13.4#3/3",
+    "13.4#3/4",
+    "13.4#3/5",
+    "13.4#4/1",
+    "13.4#4/2",
+    "13.4#4/3",
+    "13.4#4/4",
+    "13.4#4/5",
+    "15.13#1/2",
+    "15.13#10/1",
+    "15.13#10/2",
+    "15.13#10/3",
+    "15.13#10/4",
+    "15.13#10/5"
+   ],
+   "15.13": [
+    "15.13#2/5"
+   ]
   }
  }
 }
