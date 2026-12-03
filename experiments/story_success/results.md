@@ -1177,11 +1177,11 @@ Inputs: wger aggregate dd0407ef5e; listenbrainz aggregate f86a4085c8; supported_
 
 ### 뜻의 자리 검사와 2026-12-03 Figure 2 재판정을 반영한 갱신 (2026-12-03 11:20)
 
-여섯 앱의 성공한 실행을 모두 뜻의 자리 검사(아래 §자리를 거쳤는지 다시 읽은 채점)로 다시 읽은 채점으로, 눈금은 사용자가 관리자만 하는 쓰기를 S story 로 센 Figure 2 재판정(`inputs/figure2_bound.json` dataact db076aa2, `inputs/shared_stories.json` f74b244e)으로 다시 낸다. ListenBrainz 는 공통 story 가 229 개, wger 는 204 개가 됐다. Immich 는 나머지 확인 SELECT 다시 쓰기와 채점이 끝날 때까지 앞 150 개에서 낸 125 개 막대를 쓰고, 그 150 개 채점에도 같은 검사를 돌렸다(`immich-c{1,2,3}-20261201`, 실패로 바뀐 실행 3 / 3 / 6 개). 셈은 `.context/shared-counts-20261203.py`, 그림 데이터는 `.context/refresh-fig7-20261203.py` 가 낸다.
+여섯 앱의 성공한 실행을 모두 뜻의 자리 검사(아래 §자리를 거쳤는지 다시 읽은 채점)로 다시 읽은 채점으로, 눈금은 사용자가 관리자만 하는 쓰기를 S story 로 센 Figure 2 재판정(`inputs/figure2_bound.json` dataact db076aa2, `inputs/shared_stories.json` f74b244e)으로 다시 낸다. ListenBrainz 는 공통 story 가 229 개, wger 는 204 개가 됐다. Immich 의 눈금은 그 뒤 v1.105.1 재판정(`GET /api/memories` 설명을 고친 뒤, dataact 5e2c9c54·695685bd, 공통 story 381 → 379)을 반영했다. Immich 는 나머지 확인 SELECT 다시 쓰기와 채점이 끝날 때까지 앞 150 개에서 낸 125 개 막대를 쓰고, 그 150 개 채점에도 같은 검사를 돌렸다(`immich-c{1,2,3}-20261201`, 실패로 바뀐 실행 3 / 3 / 6 개). 셈은 `.context/shared-counts-20261203.py`, 그림 데이터는 `.context/refresh-fig7-20261203.py` 가 낸다.
 
 | 앱 | 막대 분모 | 성공 수 (Original / Ported / Built) | 눈금 (Original / Ported / Built) | 지원 집합 밖 성공 (Original / Ported / Built 실제 앱) |
 |---|---:|---:|---:|---:|
-| Immich | 125 | 52 / 55 / 84 | 58/118 · 79/118 · 333/381 | 6 / 3 / 9 |
+| Immich | 125 | 52 / 55 / 84 | 62/118 · 77/118 · 337/379 | 3 / 3 / 9 |
 | ListenBrainz | 229 | 83 / 87 / 138 | 106/229 · 150/229 · 178/229 | 14 / 1 / 23 |
 | wger | 204 | 45 / 50 / 148 | 64/204 · 111/204 · 157/204 | 7 / 4 / 12 |
 | Tasks.org | 124 | 2 / 71 / 93 | 3/124 · 117/124 · 116/124 | 1 / 0 / 4 |

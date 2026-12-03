@@ -33,8 +33,8 @@
   "zotero-c2-20261201/grades.jsonl": "688c907ab57f742a0bdadaf2c930b1dd2f34de6c8ce11395d1dc8a8632e4526b",
   "zotero-c3-20261201/grades.jsonl": "9dd832ddcb4e4d772da33f869f9333010ff46de4548f83f698997f3065dcd10c",
   "joplin/requests/request_set.jsonl": "7a1826a5e1d9425148ea710858b78d2c90f15d5628c6437061b7ad9e61721a44",
-  "shared_stories.json": "75bb6b042674c96446aad07cb7e0d9c5d8fa5542bd238664fef248f4838c5906",
-  "figure7_counts.json": "96684e2c7f49446ec6f83288a479ee038b38ef3509b6d7e4ea56882fd8ceba8a"
+  "shared_stories.json": "b185f9bfa9b70719d90ff8c64252ba36a182cf0e9e0bcf3c1e2237fb2a375b62",
+  "figure7_counts.json": "eb16d2cec5f711a452442e9baf65e64dfa464f4727ac220c71a12a309384f1cd"
  },
  "apps": [
   {
@@ -61,16 +61,16 @@
    "measured": true,
    "figure2_ticks": {
     "api": {
-     "count": 58,
+     "count": 62,
      "stories": 118
     },
     "same": {
-     "count": 79,
+     "count": 77,
      "stories": 118
     },
     "random": {
-     "count": 333,
-     "stories": 381
+     "count": 337,
+     "stories": 379
     }
    },
    "grade_source_sha256": {
@@ -988,8 +988,8 @@
  },
  "figure2_tick_source": {
   "inputs_sha256": {
-   "figure2_bound.json": "8c0cd4b7c3929747932b6c962026fd696ddfc128951c0621e4096823e1ec1078",
-   "shared_stories.json": "75bb6b042674c96446aad07cb7e0d9c5d8fa5542bd238664fef248f4838c5906",
+   "figure2_bound.json": "58a6f4ec6f0e48e6b9c83e2b72080cfbd606880f2142ec7403fc67732129b04a",
+   "shared_stories.json": "b185f9bfa9b70719d90ff8c64252ba36a182cf0e9e0bcf3c1e2237fb2a375b62",
    "feasibility_population.json": "82ce5c9d23231b8d9f6bde1e76723b27d1f28f60e28760099513554c6dd54753"
   },
   "rule": "Original/Ported: Figure 2 support within the evaluated shared stories. Built: the plotted Figure 2 random-order median, count.random / stories, unchanged."
