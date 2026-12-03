@@ -89,20 +89,18 @@ def render(data):
                 top = y(rate)
                 if share is not None and top - CAP <= y(share) < top + LABEL_H:
                     top = y(share) + CAP
-                value = f"{100 * rate:.0f}"
+                value = f"{100 * rate:.0f}\\%"
                 if not measured:
                     value = f"\\tbd{{{value}}}"
                 lines.append(f"  \\node[anchor=south, inner sep=1.5pt] at ({mid:.3f}, {top:.3f}) {{{value}}};")
             if share is not None:
                 b = y(share)
                 lines.append(f"  \\draw[black!80, line width=0.7pt] ({left:.3f}, {b:.3f}) -- ({left + BAR_WIDTH:.3f}, {b:.3f});")
-        n_label = str(app["n"] - app.get("left_out", 0))
+        # Story counts are in the appendix table (tab:stories-rates), not here.
         expected = not measured and any(v is not None for v in app["success"].values())
         below = "\\\\[1pt]\\tbd{expected}" if expected else ""
-        if expected:
-            n_label = f"\\tbd{{{n_label}}}"
         lines += [f"  \\node[anchor=north, align=center, inner sep=0pt] at ({center:.3f}, -0.15) "
-                  + "{" + app["name"] + r"\\[1pt]\textcolor{black!55}{$N$=" + n_label + "}" + below + "};",
+                  + "{" + app["name"] + below + "};",
                   "  \\end{scope}"]
     return "\n".join(lines + ["\\end{tikzpicture}"]) + "\n"
 
