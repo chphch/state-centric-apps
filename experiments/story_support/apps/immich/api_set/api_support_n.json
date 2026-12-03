@@ -167,7 +167,7 @@
     "tools": [
      {
       "tool": "GET /api/server-info/media-types",
-      "for": "Reads the image, video and sidecar file extensions the server accepts. The assistant compares each local file's extension against these lists in code and reports the files with extensions not on them."
+      "for": "Reads the image, video and sidecar file extensions the server accepts. The assistant then compares each local file's extension against these lists to find the unsupported files."
      }
     ],
     "missing": "",
@@ -181,11 +181,11 @@
     "tools": [
      {
       "tool": "GET /api/search/places",
-      "for": "Looks up the town by name and reads each match's latitude and longitude."
+      "for": "Looks up the town by name and reads its latitude and longitude."
      },
      {
       "tool": "PUT /api/asset",
-      "for": "Writes the chosen latitude/longitude to the selected photos (ids) so they are placed where they were taken."
+      "for": "Writes the found latitude and longitude onto the chosen photos the user owns (exif.latitude, exif.longitude)."
      }
     ],
     "missing": "",
@@ -199,7 +199,7 @@
     "tools": [
      {
       "tool": "GET /api/search/places",
-      "for": "Reads each matching place's name with its admin1name and admin2name (region) so places with the same name can be told apart."
+      "for": "Reads each matching place's name with its admin1name and admin2name, which tell apart places with the same name."
      }
     ],
     "missing": "",
@@ -213,7 +213,7 @@
     "tools": [
      {
       "tool": "GET /api/search/places",
-      "for": "Returns the list of places matching the typed name (name, latitude, longitude, admin1name, admin2name) for the user to pick from."
+      "for": "Returns the list of places matching the typed name, with name, region and coordinates for each."
      }
     ],
     "missing": "",
@@ -227,11 +227,7 @@
     "tools": [
      {
       "tool": "GET /api/server-info/media-types",
-      "for": "Reads the image array: the image file extensions the server accepts."
-     },
-     {
-      "tool": "immich server-info",
-      "for": "Alternatively prints the image and video formats the server accepts from the command line."
+      "for": "Reads the 'image' list of accepted image file extensions."
      }
     ],
     "missing": "",
@@ -245,11 +241,7 @@
     "tools": [
      {
       "tool": "GET /api/server-info/media-types",
-      "for": "Reads the video array: the video file extensions the server accepts."
-     },
-     {
-      "tool": "immich server-info",
-      "for": "Alternatively prints the image and video formats the server accepts from the command line."
+      "for": "Reads the 'video' list of accepted video file extensions."
      }
     ],
     "missing": "",

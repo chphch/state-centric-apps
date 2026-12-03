@@ -399,7 +399,7 @@
       "for": "Uploads each new file as soon as the client-side watch code sees it in the folder, creating its asset row."
      }
     ],
-    "installed": "Uploading new shots as they appear needs a long-lived watcher or poller that keeps running after the request and reacts to new files.",
+    "installed": "It depends on a long-lived watcher or poller the assistant leaves running so new files are uploaded as they appear.",
     "before_installed": {
      "supported": true,
      "steps": [
@@ -1045,7 +1045,7 @@
       "for": "Uploads each newly appeared, non-duplicate file into the user's library as soon as the assistant's long-running script detects it in the folder."
      }
     ],
-    "installed": "It needs a long-running script that watches the folder through filesystem notifications or polling and uploads new files after the request ends.",
+    "installed": "It needs a long-running script that keeps watching the folder and uploads new files as they land.",
     "before_installed": {
      "supported": true,
      "steps": [
@@ -1408,18 +1408,13 @@
     "steps": [
      {
       "tool": "GET /api/asset/map-marker",
-      "arguments": "Optional query values from the user's request: isFavorite and isArchived ('true'/'false'); fileCreatedAfter and fileCreatedBefore as ISO 8601 for a trip's dates; withPartners=true and withSharedAlbums=true only if the user wants those photos included.",
-      "takes": "For each geotagged asset: id, lat, lon, city, state and country. These give the marker positions. The assistant can group them by city/country in code to list the places visited."
-     },
-     {
-      "tool": "GET /api/system-config/map/style.json",
-      "arguments": "query theme='light' or 'dark' (the user's preference; default light)",
-      "takes": "The MapLibre style JSON used to draw the base map under the markers."
+      "arguments": "Optional filters from the user: isFavorite, isArchived, fileCreatedAfter/fileCreatedBefore (for example a trip's dates as ISO 8601), and withPartners / withSharedAlbums=true if the user wants those photos too.",
+      "takes": "The id, lat, lon, city, state and country of each geotagged photo. The assistant places one marker per photo, and can group markers by city or country to show the places of each trip."
      },
      {
       "tool": "GET /api/asset/thumbnail/:id",
-      "arguments": "path id = each marker id from GET /api/asset/map-marker; format=WEBP (default small thumbnail)",
-      "takes": "The thumbnail image of each marker's photo, shown on or beside its map location."
+      "arguments": "Path id: each asset id from GET /api/asset/map-marker. Default format WEBP.",
+      "takes": "The thumbnail image shown at each map marker."
      }
     ],
     "missing": "",
@@ -1430,15 +1425,11 @@
     "tools": [
      {
       "tool": "GET /api/asset/map-marker",
-      "for": "Reads lat/lon and city/state/country for each of the caller's geotagged assets. Optional filters: isFavorite, isArchived, fileCreatedAfter/fileCreatedBefore, withPartners, withSharedAlbums."
+      "for": "Reads the asset id, latitude, longitude, city, state and country of each of the caller's geotagged photos. It can filter by isFavorite, isArchived and fileCreatedAfter/fileCreatedBefore, and can add partners' and album photos with withPartners and withSharedAlbums."
      },
      {
       "tool": "GET /api/asset/thumbnail/:id",
-      "for": "Reads thumbnails of the marker assets to show on the map."
-     },
-     {
-      "tool": "GET /api/system-config/map/style.json",
-      "for": "Reads the map style used to draw the map."
+      "for": "Reads the thumbnail image of each photo at a map marker."
      }
     ]
    },
@@ -1447,7 +1438,7 @@
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "No tool sorts or ranks people by similarity to a given person. GET /api/person only sorts by visibility, name and face count, and no tool returns face or person embeddings for the caller's people.",
+    "missing": "No tool sorts or ranks people by similarity to a given person. GET /api/person sorts only by hidden status, then named before unnamed, then face count. GET /api/search/person only matches names. No tool returns face embeddings or similarity scores for stored people.",
     "check": "",
     "rejudged": false,
     "was_supported": false
@@ -1457,7 +1448,7 @@
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "No tool marks assets as duplicates of each other or stores a duplicate grouping. Upload and bulk-upload-check only detect checksum duplicates for the same user, and stacks are a separate concept.",
+    "missing": "No tool stores or clears a duplicate grouping between assets. POST /api/asset/bulk-upload-check only reports whether the caller already has a file with the same checksum. Stacks (PUT /api/asset stackParentId) are a different grouping, not marking photos as duplicates of each other.",
     "check": "",
     "rejudged": false,
     "was_supported": false
@@ -1469,23 +1460,23 @@
     "steps": [
      {
       "tool": "GET /api/user/me",
-      "arguments": "none; authenticated as the user",
-      "takes": "id, to use as the library ownerId. isAdmin, to confirm the user can create libraries (the library routes are admin only)."
+      "arguments": "none",
+      "takes": "id, used as the library's ownerId, and isAdmin. The library endpoints require an admin account, which a self-hoster normally has."
      },
      {
       "tool": "POST /api/library",
-      "arguments": "JSON body type = 'EXTERNAL'; ownerId = id from GET /api/user/me; importPaths = the server folder paths the user gives; name = the name the user gives (optional); exclusionPatterns if the user gives any",
-      "takes": "id of the new library and its stored importPaths."
+      "arguments": "type='EXTERNAL'; ownerId = id from GET /api/user/me; importPaths = the server folders the user gives; name and exclusionPatterns = optional, as the user gives them.",
+      "takes": "The new library's id and its stored importPaths."
      },
      {
       "tool": "POST /api/library/:id/validate",
-      "arguments": "path id = library id from POST /api/library; JSON body importPaths = the same folder paths",
-      "takes": "importPaths[].isValid and message for each folder, to catch unusable paths before scanning."
+      "arguments": "path id = the library id from POST /api/library; importPaths = the same folders.",
+      "takes": "isValid and message for each path, so bad folders can be reported before scanning."
      },
      {
       "tool": "POST /api/library/:id/scan",
-      "arguments": "path id = library id from POST /api/library; JSON body {} (defaults)",
-      "takes": "204 No Content. A library-scan job is queued, which inserts assets for the files under importPaths without copying them."
+      "arguments": "path id = the library id; body {} (defaults).",
+      "takes": "204 No Content: a library scan is queued that adds the files under the import paths as assets owned by the user, without uploading or copying them."
      }
     ],
     "missing": "",
@@ -1496,15 +1487,15 @@
     "tools": [
      {
       "tool": "GET /api/user/me",
-      "for": "Reads the caller's user id to use as the library ownerId."
+      "for": "Reads the caller's user id, used as the library's ownerId."
      },
      {
       "tool": "POST /api/library",
-      "for": "Creates an EXTERNAL library with the server folders as importPaths, owned by the user (requires admin)."
+      "for": "Creates an EXTERNAL library owned by the user, with importPaths set to the server folders, plus an optional name and exclusionPatterns (needs an admin account)."
      },
      {
       "tool": "POST /api/library/:id/scan",
-      "for": "Queues a scan that imports the files under importPaths as assets in place."
+      "for": "Queues a scan that adds the files under the import paths as assets in the user's collection, without uploading them."
      }
     ]
    },
@@ -1515,13 +1506,13 @@
     "steps": [
      {
       "tool": "GET /api/library",
-      "arguments": "query type = 'EXTERNAL'; authenticated as the admin user",
-      "takes": "The library the user means, matched by name: its id and importPaths."
+      "arguments": "type='EXTERNAL' (optional); admin credentials.",
+      "takes": "The id of the library the user means (matched by name) and its stored importPaths."
      },
      {
       "tool": "POST /api/library/:id/validate",
-      "arguments": "path id = library id from GET /api/library; JSON body importPaths = that library's importPaths (or the folders the user wants to test)",
-      "takes": "importPaths[]: importPath, isValid and message for each folder. message can be 'Path does not exist (ENOENT)', 'Not a directory', 'Lacking read permission for folder' or 'Cannot use media upload folder for external libraries'. These are reported to the user."
+      "arguments": "path id = that library id; importPaths = the library's importPaths from GET /api/library, or the folders the user is about to give it.",
+      "takes": "For each path: isValid and message ('Not a directory', 'Path does not exist (ENOENT)', 'Lacking read permission for folder', 'Cannot use media upload folder for external libraries', or the error text)."
      }
     ],
     "missing": "",
@@ -1532,11 +1523,11 @@
     "tools": [
      {
       "tool": "GET /api/library",
-      "for": "Finds the library id and its importPaths."
+      "for": "Reads the library's id and its stored importPaths."
      },
      {
       "tool": "POST /api/library/:id/validate",
-      "for": "Reads isValid and message for each import path (missing path, not a directory, no read permission, media folder)."
+      "for": "Checks each import path and returns isValid and a message: not a directory, path does not exist, lacking read permission, or the media upload folder."
      }
     ]
    },
@@ -1547,13 +1538,13 @@
     "steps": [
      {
       "tool": "GET /api/library",
-      "arguments": "query type = 'EXTERNAL'; authenticated as an admin",
-      "takes": "id of the library the user names, matched by name or importPaths."
+      "arguments": "type='EXTERNAL'; admin credentials.",
+      "takes": "The id of the library the user names (matched by name or importPaths)."
      },
      {
       "tool": "POST /api/library/:id/scan",
-      "arguments": "path id = library id from GET /api/library; JSON body {} (refreshModifiedFiles and refreshAllFiles left at their default of false)",
-      "takes": "204 No Content. A library-scan job is queued, which inserts assets for new files under importPaths."
+      "arguments": "path id = that library id; body {} (refreshModifiedFiles and refreshAllFiles default to false; new files are picked up).",
+      "takes": "204 No Content: a scan is queued that inserts assets for new files under the import paths."
      }
     ],
     "missing": "",
@@ -1564,11 +1555,11 @@
     "tools": [
      {
       "tool": "GET /api/library",
-      "for": "Finds the external library id."
+      "for": "Finds the id of the EXTERNAL library (type=EXTERNAL)."
      },
      {
       "tool": "POST /api/library/:id/scan",
-      "for": "Queues a library scan that inserts assets for new files under importPaths."
+      "for": "Queues a library scan that inserts assets for new files under its import paths."
      }
     ]
    },
@@ -1579,13 +1570,13 @@
     "steps": [
      {
       "tool": "GET /api/library",
-      "arguments": "query type = 'EXTERNAL'; authenticated as an admin",
-      "takes": "id of the library the user names."
+      "arguments": "type='EXTERNAL'; admin credentials.",
+      "takes": "The id of the library the user names."
      },
      {
       "tool": "POST /api/library/:id/scan",
-      "arguments": "path id = library id from GET /api/library; JSON body refreshModifiedFiles = true (from the story: files edited in place); refreshAllFiles = true instead if the user wants every file reread",
-      "takes": "204 No Content. A scan is queued that updates the assets and exif of changed files."
+      "arguments": "path id = that library id; refreshModifiedFiles=true (from the story: files edited in place); refreshAllFiles=true could be used instead to re-read everything.",
+      "takes": "204 No Content: a scan is queued that updates the assets and EXIF of changed files."
      }
     ],
     "missing": "",
@@ -1596,11 +1587,11 @@
     "tools": [
      {
       "tool": "GET /api/library",
-      "for": "Finds the external library id."
+      "for": "Finds the EXTERNAL library's id."
      },
      {
       "tool": "POST /api/library/:id/scan",
-      "for": "Queues a scan with refreshModifiedFiles=true (or refreshAllFiles=true) so changed files update their assets and exif."
+      "for": "Queues a scan with refreshModifiedFiles=true (or refreshAllFiles=true), which updates the assets and EXIF of changed files."
      }
     ]
    },
@@ -1610,34 +1601,34 @@
     "feasible": true,
     "steps": [
      {
+      "tool": "GET /api/user/me",
+      "arguments": "No arguments. The call is authenticated as the signed-in user.",
+      "takes": "The caller's id, used to tell which libraries are the user's own. The library endpoints below require an admin; the story assumes the user manages server folders, so is an admin."
+     },
+     {
       "tool": "GET /api/library",
-      "arguments": "query type=EXTERNAL (from the story: a library of server folders). Sent with the user's credential. The library routes are admin routes, so this works when the user is the server admin who manages external libraries.",
-      "takes": "Each library's id, name, importPaths and refreshedAt. The assistant picks the library the user names or describes; if there is only one external library, it takes that one."
+      "arguments": "type=EXTERNAL. Fixed by the story: only external libraries are rescanned.",
+      "takes": "Each library's id, ownerId, name, importPaths and refreshedAt. The assistant keeps the library the user means, chosen by the name or folder the user gives, or by ownerId equal to the caller's id."
      },
      {
       "tool": "POST /api/library/:id/scan",
-      "arguments": "path id = the library id from GET /api/library. JSON body {} (refreshModifiedFiles and refreshAllFiles default to false). A plain rescan is enough to check files under importPaths.",
-      "takes": "204 No Content. A library-scan job is queued, and it sets the offline flag on the library's assets whose files are missing."
+      "arguments": "Path id: the library id from GET /api/library. Body {} (refreshModifiedFiles and refreshAllFiles left at their false defaults). Only missing files need to be detected.",
+      "takes": "204 No Content. A library-scan job is queued; it sets the offline flag on assets whose files under importPaths are gone."
      },
      {
       "tool": "GET /api/jobs",
-      "arguments": "none. The assistant calls it repeatedly until the scan has finished.",
-      "takes": "The 'library' queue's jobCounts (active, waiting, delayed) and queueStatus.isActive. The assistant waits until active and waiting are 0, which means the scan is done."
+      "arguments": "No arguments.",
+      "takes": "The 'library' queue's jobCounts (active, waiting) and queueStatus. The assistant polls this until no library job is active or waiting, so it knows the scan has finished."
+     },
+     {
+      "tool": "POST /api/search/metadata",
+      "arguments": "libraryId: the id from GET /api/library. isOffline=true (from the story: the missing files). withArchived=true. page starts at 1; size up to 1000.",
+      "takes": "Asset ids and originalFileName/originalPath of the assets now flagged offline. The assistant follows nextPage until it is null. This lets it report which photos the scan found missing."
      },
      {
       "tool": "POST /api/library/:id/removeOffline",
-      "arguments": "path id = the same library id from GET /api/library",
-      "takes": "204 No Content. Removal of the library's assets with isOffline=true is queued, so photos whose files no longer exist stop showing."
-     },
-     {
-      "tool": "GET /api/jobs",
-      "arguments": "none. Polled again.",
-      "takes": "The 'library' queue counts. The assistant confirms the removal job finished (active and waiting are 0) before telling the user."
-     },
-     {
-      "tool": "GET /api/library/:id/statistics",
-      "arguments": "path id = the library id",
-      "takes": "photos, videos, total and usage after the cleanup. The assistant reports these counts to the user."
+      "arguments": "Path id: the same library id.",
+      "takes": "204 No Content. The library's offline assets are queued for deletion, so the library no longer shows photos whose files no longer exist."
      }
     ],
     "missing": "",
@@ -1648,15 +1639,15 @@
     "tools": [
      {
       "tool": "GET /api/library",
-      "for": "Finds the external library id."
+      "for": "Finds the EXTERNAL library's id."
      },
      {
       "tool": "POST /api/library/:id/scan",
-      "for": "Queues a scan that sets offline flags on assets whose files are missing."
+      "for": "Queues a scan that sets the offline flag on assets whose files are missing."
      },
      {
       "tool": "POST /api/library/:id/removeOffline",
-      "for": "Deletes the offline assets so they no longer show in the library."
+      "for": "Optionally queues deletion of the library's offline assets, so they are no longer shown."
      }
     ]
    },
@@ -1667,28 +1658,18 @@
     "steps": [
      {
       "tool": "GET /api/library",
-      "arguments": "query type=EXTERNAL. Sent with the user's (admin) credential.",
-      "takes": "The id of the external library that holds the synced folder. The assistant picks it by the name the user gives or by importPaths."
-     },
-     {
-      "tool": "GET /api/library/:id/statistics",
-      "arguments": "path id = the library id from GET /api/library",
-      "takes": "The total, photos and videos counts before the scan, kept for comparison afterwards."
+      "arguments": "type=EXTERNAL. Fixed by the story. Admin credentials are needed.",
+      "takes": "The id of the library that holds the synced folder, chosen by the name or importPaths the user gives."
      },
      {
       "tool": "POST /api/library/:id/scan",
-      "arguments": "path id = the library id. JSON body {} (defaults), or refreshModifiedFiles=true if the user says synced files may have been overwritten.",
-      "takes": "204 No Content. A scan is queued immediately, on the user's request, and imports the newly synced files."
+      "arguments": "Path id: the library id from GET /api/library. Body {}, or refreshModifiedFiles=true if the user also wants files that changed re-read.",
+      "takes": "204 No Content. A scan is queued right away, at the user's request, which adds newly synced files as assets."
      },
      {
       "tool": "GET /api/jobs",
-      "arguments": "none. Polled repeatedly.",
-      "takes": "The 'library' queue jobCounts. The assistant waits until active and waiting are 0."
-     },
-     {
-      "tool": "GET /api/library/:id/statistics",
-      "arguments": "path id = the same library id",
-      "takes": "The new total, photos and videos. The difference from the earlier counts tells the user how many new items were imported."
+      "arguments": "No arguments.",
+      "takes": "The 'library' queue's active and waiting counts. The assistant polls until both are 0, so it can tell the user the latest photos are in."
      }
     ],
     "missing": "",
@@ -1699,11 +1680,11 @@
     "tools": [
      {
       "tool": "GET /api/library",
-      "for": "Finds the external library id."
+      "for": "Finds the EXTERNAL library's id."
      },
      {
       "tool": "POST /api/library/:id/scan",
-      "for": "Queues a scan on demand so newly synced files are imported right away."
+      "for": "Queues a scan of the library right away, on demand."
      }
     ]
    },
@@ -1714,33 +1695,33 @@
     "steps": [
      {
       "tool": "GET /api/library",
-      "arguments": "query type=EXTERNAL. Sent with the user's (admin) credential.",
-      "takes": "The id of the library the user just changed, picked by name, and its current importPaths and exclusionPatterns."
+      "arguments": "type=EXTERNAL. Admin credentials are needed.",
+      "takes": "The id of the library whose folders the user changed, chosen by the name the user gives."
      },
      {
-      "tool": "PUT /api/library/:id",
-      "arguments": "Only if the user wants the assistant to make the folder change. path id = the library id; body importPaths (and exclusionPatterns) = the folders the user gives. Before this, POST /api/library/:id/validate with those importPaths is called and its isValid/message checked, because PUT stores the values even when it then returns 400. Skipped if the user already changed the folders.",
-      "takes": "The LibraryResponse with the stored importPaths, confirming the new folders."
+      "tool": "GET /api/library/:id",
+      "arguments": "Path id: the library id from GET /api/library.",
+      "takes": "The library's current importPaths and exclusionPatterns. These confirm the new folders are stored."
+     },
+     {
+      "tool": "POST /api/library/:id/validate",
+      "arguments": "Path id: the same library id. importPaths: the list returned by GET /api/library/:id.",
+      "takes": "isValid and message for each import path. If a path is invalid, the assistant tells the user before scanning."
      },
      {
       "tool": "POST /api/library/:id/scan",
-      "arguments": "path id = the library id. Body refreshAllFiles=true (from the story: reflect the whole contents of the new folders).",
-      "takes": "204 No Content. A scan is queued that imports the files under the new importPaths and sets offline flags."
+      "arguments": "Path id: the same library id. Optionally refreshAllFiles=true to reprocess every file.",
+      "takes": "204 No Content. A scan is queued that inserts assets for files under the new importPaths and sets the offline flag on assets whose files are no longer found."
      },
      {
       "tool": "GET /api/jobs",
-      "arguments": "none. Polled repeatedly.",
-      "takes": "The 'library' queue jobCounts. The assistant waits until active and waiting are 0."
+      "arguments": "No arguments.",
+      "takes": "The 'library' queue counts, polled until the scan job has finished."
      },
      {
       "tool": "POST /api/library/:id/removeOffline",
-      "arguments": "path id = the same library id",
-      "takes": "204 No Content. Assets the scan marked offline, which are files no longer found, are queued for removal, so the library holds only the new folders' contents. The documents only describe offline flags for files under importPaths, so this step clears whatever the scan marked offline."
-     },
-     {
-      "tool": "GET /api/library/:id/statistics",
-      "arguments": "path id = the library id, read after GET /api/jobs shows the queue is idle again",
-      "takes": "photos, videos, total and usage of the library as it now stands, reported to the user."
+      "arguments": "Path id: the same library id.",
+      "takes": "204 No Content. Assets flagged offline by the scan are queued for removal, so the library shows only the new folders' contents."
      }
     ],
     "missing": "",
@@ -1750,16 +1731,12 @@
     "answered_again": false,
     "tools": [
      {
-      "tool": "PUT /api/library/:id",
-      "for": "Changes the library's importPaths (and exclusionPatterns)."
+      "tool": "GET /api/library/:id",
+      "for": "Reads the library's current importPaths and exclusionPatterns."
      },
      {
       "tool": "POST /api/library/:id/scan",
-      "for": "Queues a scan (refreshAllFiles=true if wanted) so the library reflects the new folders' contents."
-     },
-     {
-      "tool": "POST /api/library/:id/removeOffline",
-      "for": "Removes assets from the old folders that the scan marked offline."
+      "for": "Queues a scan of the new import paths. It adds their files and flags assets that are no longer found as offline; refreshAllFiles=true can be set to reprocess everything."
      }
     ]
    },
@@ -1768,7 +1745,7 @@
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "No tool stores or activates a supporter license. No license endpoint exists in the REST API, the CLI or immich-admin.",
+    "missing": "No tool stores, activates, reads or removes a supporter license on a user's account. The documents have no license endpoint or field.",
     "check": "",
     "rejudged": false,
     "was_supported": false
@@ -1778,7 +1755,7 @@
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "GET /api/search/person only matches the start of the name or the start of a word in it (case-insensitive). No tool does a fuzzy or typo-tolerant name match.",
+    "missing": "No tool does fuzzy name matching. GET /api/search/person only matches the start of a name or of a word in it, and returns at most 20 rows. The assistant could fuzzy-match in code over a full list, but no tool returns all of the user's named people: GET /api/person returns at most 500 people and leaves out people without a thumbnail or whose faces are only on archived assets.",
     "check": "",
     "rejudged": false,
     "was_supported": false
@@ -1790,8 +1767,8 @@
     "steps": [
      {
       "tool": "GET /api/search/places",
-      "arguments": "query name = the place name the user typed (from the story / user input)",
-      "takes": "The array of matching places. For each: name, latitude and longitude (decimal degrees), and admin1name/admin2name as the region. The assistant picks the best match, using the region names if there are several, and gives its latitude/longitude to the user's map to jump to."
+      "arguments": "name = the place name the user typed (a value the user gives).",
+      "takes": "For each match: name, latitude and longitude (decimal degrees), and admin1name/admin2name to tell same-named places apart. The map jumps to the chosen match's latitude/longitude."
      }
     ],
     "missing": "",
@@ -1802,7 +1779,7 @@
     "tools": [
      {
       "tool": "GET /api/search/places",
-      "for": "Takes the typed place name and returns matching places with latitude, longitude (decimal degrees) and region names (admin1name/admin2name) for the map to jump to."
+      "for": "Looks up the typed place name and reads each match's name, latitude, longitude and admin1name/admin2name, so the map can jump to those coordinates."
      }
     ]
    },
@@ -1811,7 +1788,7 @@
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "POST /api/asset/jobs only offers regenerate-thumbnail, refresh-metadata and transcode-video for chosen assets. Face detection can only be started server-wide for all assets (admin PUT /api/jobs/faceDetection), not for selected photos.",
+    "missing": "No tool re-runs face detection on chosen photos. POST /api/asset/jobs only accepts regenerate-thumbnail, refresh-metadata and transcode-video. PUT /api/jobs/faceDetection is admin-only and runs over the whole server, not just the chosen photos.",
     "check": "",
     "rejudged": false,
     "was_supported": false
@@ -1822,14 +1799,24 @@
     "feasible": true,
     "steps": [
      {
+      "tool": "GET /api/user/me",
+      "arguments": "none",
+      "takes": "The caller's id, used to keep only the user's own assets, since the jobs run only on assets the caller owns."
+     },
+     {
       "tool": "POST /api/search/metadata",
-      "arguments": "JSON body originalFileName = each file name the user names. Optionally narrow with takenAfter/takenBefore, city or other filters the user gives. Use page/size (size up to 1000), following assets.nextPage while it is not null. Skip this step if the user already gives asset ids.",
-      "takes": "assets.items[].id plus originalFileName/ownerId, to confirm which assets match the files the user corrected. Only ids with ownerId = the caller are kept, because the jobs call only accepts the caller's own assets."
+      "arguments": "originalFileName (or originalPath) = each corrected file's name or path as the user gives it; withArchived=true so archived files are found too; page/size as needed, following nextPage.",
+      "takes": "assets.items[].id and ownerId of the matching assets; keeps the ids whose ownerId equals the caller's id."
      },
      {
       "tool": "POST /api/asset/jobs",
-      "arguments": "JSON body name = 'refresh-metadata' (from the story: details read again); assetIds = the ids from the search, or the ids the user gave",
-      "takes": "204 No Content. A metadata-extraction job is queued for each asset, which rereads the corrected dates and locations into exif."
+      "arguments": "assetIds = the ids kept from the search; name = 'refresh-metadata' (from the story: read the details again).",
+      "takes": "204 No Content: metadata-extraction jobs are queued, which rewrite exif (dates, GPS) from the corrected files."
+     },
+     {
+      "tool": "GET /api/asset/:id",
+      "arguments": "path id = each asset id sent to the job, called after the jobs have run.",
+      "takes": "exifInfo.dateTimeOriginal, latitude, longitude, city/state/country and localDateTime, to confirm the library now shows the corrected values."
      }
     ],
     "missing": "",
@@ -1839,12 +1826,16 @@
     "answered_again": false,
     "tools": [
      {
-      "tool": "POST /api/asset/jobs",
-      "for": "With name 'refresh-metadata' and the chosen assetIds, queues metadata extraction that rereads the dates and locations into exif."
+      "tool": "POST /api/search/metadata",
+      "for": "Finds the asset ids of the files that were corrected, for example by originalFileName."
      },
      {
-      "tool": "POST /api/search/metadata",
-      "for": "Finds the ids of the chosen assets, for example by originalFileName, if the user names files rather than ids."
+      "tool": "POST /api/asset/jobs",
+      "for": "Queues name='refresh-metadata' for those asset ids, so their EXIF dates and locations are read again."
+     },
+     {
+      "tool": "GET /api/asset/:id",
+      "for": "Reads exifInfo (dateTimeOriginal, latitude, longitude, city) afterwards to confirm the corrected values."
      }
     ]
    },
@@ -1854,14 +1845,19 @@
     "feasible": true,
     "steps": [
      {
+      "tool": "GET /api/user/me",
+      "arguments": "none",
+      "takes": "The caller's id, used to keep only owned assets."
+     },
+     {
       "tool": "POST /api/search/metadata",
-      "arguments": "JSON body with the user's description of the photos: originalFileName, takenAfter/takenBefore, or the asset id the user gives. Page with page/size and nextPage.",
-      "takes": "assets.items[].id of the photos with bad previews. Only ids the caller owns (ownerId = caller) are kept."
+      "arguments": "originalFileName (or originalPath) = the photos the user says have bad previews; type='IMAGE'; withArchived=true; follow nextPage.",
+      "takes": "assets.items[].id and ownerId; keeps the ids owned by the caller."
      },
      {
       "tool": "POST /api/asset/jobs",
-      "arguments": "JSON body name = 'regenerate-thumbnail' (from the story); assetIds = the ids found above or given by the user",
-      "takes": "204 No Content. Preview generation is queued for each asset, which rewrites previewPath, thumbnailPath and thumbhash."
+      "arguments": "assetIds = those ids; name = 'regenerate-thumbnail' (from the story).",
+      "takes": "204 No Content: generate-preview jobs are queued, which rewrite previewPath, thumbnailPath and thumbhash."
      }
     ],
     "missing": "",
@@ -1871,12 +1867,12 @@
     "answered_again": false,
     "tools": [
      {
-      "tool": "POST /api/asset/jobs",
-      "for": "With name 'regenerate-thumbnail' and the chosen assetIds, queues preview and thumbnail regeneration (previewPath, thumbnailPath, thumbhash)."
+      "tool": "POST /api/search/metadata",
+      "for": "Finds the asset ids of the photos with broken previews."
      },
      {
-      "tool": "POST /api/search/metadata",
-      "for": "Finds the ids of the chosen photos."
+      "tool": "POST /api/asset/jobs",
+      "for": "Queues name='regenerate-thumbnail' for those asset ids, which rebuilds their preview, thumbnail and thumbhash."
      }
     ]
    },
@@ -1886,14 +1882,19 @@
     "feasible": true,
     "steps": [
      {
+      "tool": "GET /api/user/me",
+      "arguments": "none",
+      "takes": "The caller's id, used to keep only owned assets."
+     },
+     {
       "tool": "POST /api/search/metadata",
-      "arguments": "JSON body type = 'VIDEO'; originalFileName = each video file name the user names (or other filters the user gives). Page with page/size and nextPage. Skip if the user gives asset ids.",
-      "takes": "assets.items[].id of the videos that stutter or will not play. Only ids with ownerId = the caller are kept."
+      "arguments": "type='VIDEO'; originalFileName (or originalPath) = the videos the user names; withArchived=true; follow nextPage.",
+      "takes": "assets.items[].id and ownerId; keeps the caller's own video ids."
      },
      {
       "tool": "POST /api/asset/jobs",
-      "arguments": "JSON body name = 'transcode-video' (from the story); assetIds = the video ids from the search or from the user",
-      "takes": "204 No Content. Video conversion is queued for each video, which rewrites encodedVideoPath."
+      "arguments": "assetIds = those video ids; name = 'transcode-video' (from the story).",
+      "takes": "204 No Content: video-conversion jobs are queued, which rewrite encodedVideoPath."
      }
     ],
     "missing": "",
@@ -1903,12 +1904,12 @@
     "answered_again": false,
     "tools": [
      {
-      "tool": "POST /api/asset/jobs",
-      "for": "With name 'transcode-video' and the chosen video assetIds, queues video conversion that rewrites encodedVideoPath."
+      "tool": "POST /api/search/metadata",
+      "for": "Finds the asset ids of the problem videos (type='VIDEO', for example by originalFileName)."
      },
      {
-      "tool": "POST /api/search/metadata",
-      "for": "Finds the ids of the chosen videos (type VIDEO, by file name)."
+      "tool": "POST /api/asset/jobs",
+      "for": "Queues name='transcode-video' for those asset ids, which rewrites their encoded video."
      }
     ]
    },
@@ -1918,14 +1919,19 @@
     "feasible": true,
     "steps": [
      {
+      "tool": "GET /api/user/me",
+      "arguments": "none",
+      "takes": "The caller's id, used to keep only owned assets."
+     },
+     {
       "tool": "POST /api/search/metadata",
-      "arguments": "JSON body with the filters describing the photos the user picks (originalFileName, takenAfter/takenBefore, city, type, personIds, or id) from the user. Page with page/size and nextPage. Skip if the user gives asset ids.",
-      "takes": "assets.items[].id of exactly the picked assets. Only those the caller owns are kept."
+      "arguments": "Filters that identify exactly the photos the user picks: originalFileName/originalPath, takenAfter/takenBefore, city, make/model or type, as the user gives them; withArchived=true; follow nextPage.",
+      "takes": "assets.items[].id and ownerId; keeps only the user's picked, owned asset ids."
      },
      {
       "tool": "POST /api/asset/jobs",
-      "arguments": "JSON body assetIds = only the picked ids from above; name = the kind of reprocessing the user wants: 'regenerate-thumbnail', 'refresh-metadata' or 'transcode-video'",
-      "takes": "204 No Content. Jobs are queued only for those assets, not for the whole library (unlike the server-wide PUT /api/jobs/:id)."
+      "arguments": "assetIds = only those picked ids; name = the reprocessing the user wants: 'regenerate-thumbnail', 'refresh-metadata' or 'transcode-video'.",
+      "takes": "204 No Content: jobs are queued for just those assets. The server-wide PUT /api/jobs/:id is never called, so nothing else is redone."
      }
     ],
     "missing": "",
@@ -1935,12 +1941,12 @@
     "answered_again": false,
     "tools": [
      {
-      "tool": "POST /api/asset/jobs",
-      "for": "Queues regenerate-thumbnail, refresh-metadata or transcode-video only for the picked assetIds, not the whole library."
+      "tool": "POST /api/search/metadata",
+      "for": "Reads the ids of only the assets the user picks."
      },
      {
-      "tool": "POST /api/search/metadata",
-      "for": "Looks up the ids of the photos the user picks."
+      "tool": "POST /api/asset/jobs",
+      "for": "Queues regenerate-thumbnail, refresh-metadata or transcode-video for just those asset ids, not the whole library."
      }
     ]
    },
@@ -1951,18 +1957,18 @@
     "steps": [
      {
       "tool": "POST /api/api-key",
-      "arguments": "JSON body name = e.g. 'CLI upload' (chosen by the assistant). Authenticated as the signed-in user. Skip if the user already has an API key to give.",
-      "takes": "secret: the plaintext API key, used for the CLI login."
+      "arguments": "name = for example 'CLI' (chosen by the assistant), sent with the user's signed-in session.",
+      "takes": "secret, the plaintext API key, shown only once."
      },
      {
       "tool": "immich login <url> <key> (alias login-key)",
-      "arguments": "shell: immich login <server URL given by the user>/api <secret from POST /api/api-key or the key the user gives>",
-      "takes": "stdout 'Logged in as <email>' and 'Wrote auth info to <dir>/auth.yml', confirming the CLI is authenticated as the user."
+      "arguments": "url = the user's server URL (e.g. https://<server>/api, which the user gives); key = secret from POST /api/api-key.",
+      "takes": "'Logged in as <email>' and confirmation that auth.yml was written with the url and key."
      },
      {
       "tool": "upload",
-      "arguments": "shell: immich upload -r -H <paths given by the user: single files and/or folders>. -r includes all subfolders and -H includes hidden folders (from the story). Duplicate checking by SHA-1 stays on (no -h).",
-      "takes": "stdout summary: 'Found N new files and M duplicates' and 'Successfully uploaded N new assets (size)'. Each new file is created as an asset in the user's library, and files already on the server are skipped."
+      "arguments": "paths = the files and/or folders the user gives; -r so all subfolders are included; -H so hidden folders and files are included (both from the story). Duplicate checking stays on (no -h).",
+      "takes": "The summary 'Found N new files and M duplicates' and 'Successfully uploaded N new assets (size)'. New assets are created in the user's library; files already on the server are skipped."
      }
     ],
     "missing": "",
@@ -1972,12 +1978,16 @@
     "answered_again": false,
     "tools": [
      {
+      "tool": "POST /api/api-key",
+      "for": "Creates an API key for the CLI, if the user has none."
+     },
+     {
       "tool": "immich login <url> <key> (alias login-key)",
-      "for": "Saves the server URL and API key so the CLI can upload as the user."
+      "for": "Saves the server URL and API key to auth.yml."
      },
      {
       "tool": "upload",
-      "for": "Uploads the given files or folders with -r (all subfolders) and -H (hidden folders), skipping duplicates already on the server, which creates the assets in the user's library."
+      "for": "Uploads the given files or folders with -r (all subfolders) and -H (hidden folders), skipping duplicates already on the server; creates assets owned by the user."
      }
     ]
    },
@@ -1986,7 +1996,7 @@
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "The CLI upload command has no watch mode. No tool keeps running and uploads new files automatically as they appear in a folder; upload only handles the files present when it runs.",
+    "missing": "No tool keeps watching a local folder and uploads new files as they appear. The CLI upload command only uploads the files present when it runs and has no watch option.",
     "check": "",
     "rejudged": false,
     "was_supported": false
@@ -1996,7 +2006,7 @@
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "No tool watches a folder or keeps running to upload new files as they appear. The CLI upload command uploads only the files present when it is run and has no watch option, and no tool reports changes in local folders.",
+    "missing": "There is no watch mode. The documented CLI 'immich upload' and POST /api/asset/upload each do a single upload run. No tool keeps running, detects new files as they appear in a folder and uploads them.",
     "check": "",
     "rejudged": false,
     "was_supported": false
@@ -2006,7 +2016,7 @@
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "No tool watches a folder or uploads files automatically as they are saved. CLI upload is a one-shot run over the given paths and has no watch mode.",
+    "missing": "No tool watches a folder and uploads each new file once it is saved. Uploads (immich upload, POST /api/asset/upload) happen only when a run is started.",
     "check": "",
     "rejudged": false,
     "was_supported": false
@@ -2016,7 +2026,7 @@
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "No tool continuously watches an export folder and uploads new files. CLI upload has no watch or daemon mode, and no tool gives local file-change events.",
+    "missing": "No continuous folder-watching uploader is documented. The CLI upload runs once and exits, so new exports are not picked up automatically.",
     "check": "",
     "rejudged": false,
     "was_supported": false
@@ -2026,7 +2036,7 @@
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "No tool runs as a background uploader over local folders. CLI upload runs once and has no watch option. External-library scanning (POST /api/library/:id/scan) is admin-only, works on server import paths, and is started only on request.",
+    "missing": "No background or watch mode exists for the uploader. The documented 'immich upload' options cover only one-shot runs, so nothing keeps uploading new files without being started again.",
     "check": "",
     "rejudged": false,
     "was_supported": false
@@ -2035,13 +2045,8 @@
     "supported": false,
     "judged_supported": false,
     "passed": true,
-    "tools": [
-     {
-      "tool": "POST /api/asset/bulk-upload-check",
-      "for": "finds which local files (by SHA-1) already exist in the caller's library"
-     }
-    ],
-    "missing": "No tool deletes local files that are already in the library. CLI upload --delete removes only newly uploaded files, not duplicates, and no other tool deletes local files.",
+    "tools": [],
+    "missing": "No tool deletes local copies of files already in the library. POST /api/asset/bulk-upload-check can show which local files are duplicates, but 'immich upload --delete' removes only newly uploaded files, not duplicates.",
     "check": "",
     "rejudged": false,
     "was_supported": false
@@ -2051,7 +2056,7 @@
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "No tool takes a latitude and longitude and returns a city. GET /api/search/places goes the other way, from a name to coordinates. GET /api/asset/map-marker returns city only for the caller's existing geotagged assets.",
+    "missing": "There is no reverse-geocoding lookup from latitude and longitude to a city. GET /api/search/places only goes from a name to coordinates. Map markers and exif give city only for assets that already exist, not for arbitrary coordinates.",
     "check": "",
     "rejudged": false,
     "was_supported": false
@@ -2061,7 +2066,7 @@
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "No reverse-geocoding tool exists for an arbitrary spot on the map. Place names come only with existing assets (GET /api/asset/map-marker), and /api/search/places takes a name, not coordinates.",
+    "missing": "No tool returns the place name for an arbitrary map point the user picks. GET /api/asset/map-marker gives city, state and country only for the user's geotagged assets, and GET /api/search/places takes a name, not coordinates.",
     "check": "",
     "rejudged": false,
     "was_supported": false
@@ -2071,7 +2076,7 @@
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "No tool returns the country for given coordinates. Country is available only from existing assets' exif data, or as a search filter.",
+    "missing": "No endpoint turns a pair of coordinates into a country. Reverse geocoding happens only inside metadata extraction for assets and cannot be called directly.",
     "check": "",
     "rejudged": false,
     "was_supported": false
@@ -2081,7 +2086,7 @@
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "No tool returns the state or region for given coordinates. State is read only from existing assets' exif data, and /api/search/places looks up by name.",
+    "missing": "No endpoint turns coordinates into a state or region. GET /api/search/places is forward search by name only.",
     "check": "",
     "rejudged": false,
     "was_supported": false
@@ -2091,7 +2096,7 @@
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "No tool exposes reverse geocoding of arbitrary coordinates into the city, state and country names the library uses. That conversion happens only inside server metadata jobs on assets.",
+    "missing": "No API exposes the server's reverse geocoder for arbitrary coordinates, so the library's own city, state and country labels cannot be looked up for given lat/lon values.",
     "check": "",
     "rejudged": false,
     "was_supported": false
@@ -2101,7 +2106,7 @@
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "No endpoint crops, rotates or mirrors a photo or stores edits that leave the original untouched. PUT /api/asset/:id only changes favorite, archive, date, location and description. No tool reads or records the edits a photo has.",
+    "missing": "No tool stores a crop, rotate or mirror edit for a photo. PUT /api/asset and PUT /api/asset/:id only change favorite, archive, date, location, description and stack fields. POST /api/asset/jobs only regenerates thumbnails from the unchanged original.",
     "check": "",
     "rejudged": false,
     "was_supported": false
@@ -2111,7 +2116,7 @@
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "No tool gives recognized text for a photo, its position or its confidence. The asset response has no OCR field, and the machine-learning /predict endpoint offers only CLIP embeddings and face detection, not text recognition.",
+    "missing": "No tool returns text recognized in a photo, its position or its confidence. AssetResponse has no OCR fields, and the machine-learning /predict endpoint offers only CLIP embeddings and facial recognition.",
     "check": "",
     "rejudged": false,
     "was_supported": false
@@ -2121,7 +2126,7 @@
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "No text recognition (OCR) is available: no endpoint returns the words found in a photo. Asset fields and the ML service (clip, facial-recognition only) give no text.",
+    "missing": "No tool returns text recognized in a photo. There is no OCR data in AssetResponse or exif, and no OCR model type in the machine-learning service.",
     "check": "",
     "rejudged": false,
     "was_supported": false
@@ -2131,7 +2136,7 @@
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "No adaptive streaming endpoint exists (no HLS/DASH playlist or variants), and there is no call to stop a stream. GET /api/asset/file/:id serves only the whole original or pre-transcoded file.",
+    "missing": "No adaptive-streaming endpoint exists: no playlist or segments at multiple qualities, and no way to stop a stream. GET /api/asset/file/:id serves only a single file, either the pre-transcoded video or the original.",
     "check": "",
     "rejudged": false,
     "was_supported": false
@@ -2141,7 +2146,7 @@
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "No on-the-fly conversion during playback is available. The only option is the 'transcode-video' job (POST /api/asset/jobs), which is a full conversion done in advance, and GET /api/asset/file/:id serves the finished file.",
+    "missing": "No tool converts video on the fly during playback. POST /api/asset/jobs 'transcode-video' only queues a full background conversion, and the file endpoint serves the original until that conversion finishes.",
     "check": "",
     "rejudged": false,
     "was_supported": false
@@ -2151,7 +2156,7 @@
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "No endpoint streams a video at a chosen or device- or network-adapted quality. There are no quality variants or stream parameters, only the single original or transcoded file.",
+    "missing": "No tool streams a video at a quality chosen for the device or network. There is no quality or rendition parameter, and GET /api/asset/file/:id returns one fixed file.",
     "check": "",
     "rejudged": false,
     "was_supported": false
@@ -2161,7 +2166,7 @@
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "No adaptive or segmented stream endpoint exists for quick start and seeking. The documents give only whole-file serving via GET /api/asset/file/:id or download endpoints, with no segment or stream API.",
+    "missing": "No adaptive or segmented stream is available, and no documented range or seek support exists for shared-link viewers. Videos are served only as a whole file by GET /api/asset/file/:id.",
     "check": "",
     "rejudged": false,
     "was_supported": false
@@ -2171,7 +2176,7 @@
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "There are no face-recognition groups and no join requests. People merging (POST /api/person/:id/merge) only works on people the caller owns and cannot merge with another member's people.",
+    "missing": "No tool handles face-recognition groups or join requests, and there is no cross-user merge of people. POST /api/person/:id/merge only merges people the caller owns.",
     "check": "",
     "rejudged": false,
     "was_supported": false
@@ -2181,7 +2186,7 @@
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "No endpoint lets a user join a family or face-recognition group, and none merges people across two users' libraries. Person endpoints reach only the caller's own people.",
+    "missing": "No tool joins a face-recognition group or merges people across two users' libraries. Person endpoints only reach people the caller owns.",
     "check": "",
     "rejudged": false,
     "was_supported": false
@@ -2191,7 +2196,7 @@
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "No face-recognition group exists to leave, and no endpoint switches recognition back to one's own library only. No group membership value can be read or changed.",
+    "missing": "No face-recognition group exists to leave, and no tool switches recognition back to the caller's own photos only.",
     "check": "",
     "rejudged": false,
     "was_supported": false
@@ -2201,7 +2206,7 @@
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "The documents have no shared face-recognition groups, so there is no way to leave one. People are always per owner (person rows owned by the caller), and there is no group membership to change.",
+    "missing": "The documents have no shared face-recognition groups, so there is no way to leave one or to switch a user back to per-user recognition. The only way to rerun facial recognition is PUT /api/jobs/:id, which is admin-only, server-wide, and has no group or per-user scope.",
     "check": "",
     "rejudged": false,
     "was_supported": false
@@ -2211,7 +2216,7 @@
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "There is no shared face-recognition group and no shared people across members. PUT /api/jobs/facialRecognition is admin-only and server-wide. It builds person rows per asset owner and never merges faces of different users into shared people.",
+    "missing": "No tool reads group membership or the group's shared people, and none runs recognition across a group's members. People are always owned by a single user. The only recognition rerun, PUT /api/jobs/facialRecognition, is admin-only and server-wide, and it never merges faces into people shared across users.",
     "check": "",
     "rejudged": false,
     "was_supported": false
@@ -2221,7 +2226,7 @@
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "There is no group concept, so no group's people can be rebuilt to reflect only the remaining members. People are owned by one user. The only rerun is the admin-only, server-wide facialRecognition job.",
+    "missing": "There is no concept of a group or of members leaving it, so no tool can rebuild group people from the remaining members' photos. Person records are per user only.",
     "check": "",
     "rejudged": false,
     "was_supported": false
@@ -2231,7 +2236,7 @@
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "There are no shared group people to rebuild from scratch. The person and face endpoints only reach people the caller owns. The force rerun of the facialRecognition job is admin-only and server-wide, not a group rebuild.",
+    "missing": "No tool rebuilds a group's shared people. People, merge and reassign endpoints act only on the caller's own people. The facialRecognition job with force is admin-only and server-wide, and it does not produce group-shared people.",
     "check": "",
     "rejudged": false,
     "was_supported": false
@@ -2241,7 +2246,7 @@
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "Recognition cannot be rerun across a group so that faces join shared people. No group or shared-people records exist. Jobs are admin-only and produce per-owner people.",
+    "missing": "No tool reruns recognition across a group or adds faces to people shared by a group. Shared group people do not exist in the documents.",
     "check": "",
     "rejudged": false,
     "was_supported": false
@@ -2251,7 +2256,7 @@
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "There is no way to give all members the same set of shared people. People are per owner, and no tool shares or merges them across users.",
+    "missing": "No tool runs recognition across every group member's photos to give all members the same set of people. People are owned per user, and no tool reads or writes a shared set of people.",
     "check": "",
     "rejudged": false,
     "was_supported": false
@@ -2261,7 +2266,7 @@
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "There are no workflows, plugins or triggers on new photos in the documents. There is also no rating field on assets. Description can only be set by hand through PUT /api/asset/:id, not by automatic plugin steps.",
+    "missing": "The documents have no workflows, triggers or installed plugins, so automatic steps on new photos cannot be set up. Photos also have no rating field that can be set.",
     "check": "",
     "rejudged": false,
     "was_supported": false
@@ -2271,7 +2276,7 @@
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "There are no workflow steps and no configurable outgoing web requests to outside services.",
+    "missing": "The documents have no automation workflows and no webhook or outbound web-request steps.",
     "check": "",
     "rejudged": false,
     "was_supported": false
@@ -2281,7 +2286,7 @@
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "There is no workflow feature, so no step can act on a reply from an outside service.",
+    "missing": "No workflow steps exist that call outside services or act on their replies.",
     "check": "",
     "rejudged": false,
     "was_supported": false
@@ -2291,7 +2296,7 @@
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "There is no workflow that sends a new photo's details to an outside service and applies the result. No stored automation exists that the app would run on its own.",
+    "missing": "No workflow can be triggered by a new photo to send its details to an outside service and store the result. Workflows and outbound requests are absent from the documents.",
     "check": "",
     "rejudged": false,
     "was_supported": false
@@ -2301,7 +2306,7 @@
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "The documents describe no workflow or automation feature. No tool lets the user define workflow steps, run them, or have them send web requests to outside services and act on the replies. The listed APIs (REST, websocket, ML, CLI, metrics) give no workflow-step or outbound-webhook capability.",
+    "missing": "The documents describe no workflow or automation feature. There is no way to define, store or run workflow steps, and no step type that makes outgoing web requests to outside services. The API offers no endpoint to register a step, configure an approved outside URL, or have the server send a request and act on the reply.",
     "check": "",
     "rejudged": false,
     "was_supported": false
@@ -3997,7 +4002,7 @@
       "for": "Run with --watch (and -r if needed) on the import folder, it keeps running and uploads new files as they appear, so they become assets in the user's library."
      }
     ],
-    "installed": "It leaves `immich upload --watch` running as a folder watcher that uploads each new shot later, when the file appears.",
+    "installed": "The story needs a long-running 'immich upload --watch' folder watcher that stays running and uploads new files as they appear after the request ends.",
     "before_installed": {
      "supported": true,
      "steps": [
@@ -4035,7 +4040,7 @@
       "for": "Run with the synced desktop folder as the path, plus -r and --watch. The uploader keeps running and uploads new files as they appear (POST /api/assets after a bulk-upload-check)."
      }
     ],
-    "installed": "The story depends on a long-running watcher process that reacts to new files after the request is handled.",
+    "installed": "It leaves a CLI watcher process running that reacts to new files in the synced folder long after the request.",
     "before_installed": {
      "supported": true,
      "steps": [
@@ -4068,7 +4073,7 @@
       "for": "Run with --watch on the scanner's output folder, so each new scan is uploaded as an asset as soon as it is saved."
      }
     ],
-    "installed": "A watcher is left running so each scan is uploaded later, when it is saved.",
+    "installed": "A persistent --watch uploader must keep running and upload each scan as it is saved, which is an event listener left running.",
     "before_installed": {
      "supported": true,
      "steps": [
@@ -4101,7 +4106,7 @@
       "for": "Run with --watch, and -r if needed, on the export folder, so finished exports are uploaded automatically when they are written."
      }
     ],
-    "installed": "A persistent `--watch` process uploads exports later, as they are written.",
+    "installed": "Automatic uploads of future exports depend on a watcher process left running after the request.",
     "before_installed": {
      "supported": true,
      "steps": [
@@ -4134,7 +4139,7 @@
       "for": "Left running in the background with --watch (IMMICH_WATCH_CHANGES) and -r on the server's folders, using credentials from auth.yml or the IMMICH_INSTANCE_URL and IMMICH_API_KEY env vars. It uploads new or changed files continuously."
      }
     ],
-    "installed": "A background watcher process is left running to upload new files continuously.",
+    "installed": "It starts a background --watch uploader that continuously reacts to file changes, which is persistent code acting later.",
     "before_installed": {
      "supported": true,
      "steps": [
@@ -5255,7 +5260,7 @@
       "for": "Run `immich upload --watch` (with -r for subfolders) on the desktop sync folder. It keeps watching the folder and uploads new files as they appear, using POST /api/assets after bulk-upload-check."
      }
     ],
-    "installed": "It relies on `immich upload --watch` staying alive as a watcher that uploads new files as they appear.",
+    "installed": "It relies on 'immich upload --watch' staying alive and watching the folder so it uploads new files as they appear.",
     "before_installed": {
      "supported": true,
      "steps": [
@@ -5321,7 +5326,7 @@
       "for": "Run `immich upload --watch` on the export folder of the editing software. Finished exports are uploaded to the library as they appear."
      }
     ],
-    "installed": "A persistent watcher is left running to upload finished exports later.",
+    "installed": "Finished exports are uploaded later by a watcher process left running on the export folder.",
     "before_installed": {
      "supported": true,
      "steps": [
@@ -5354,7 +5359,7 @@
       "for": "Leave `immich upload --watch -r <folders>` running in the background on the home server. New files in the watched folders are uploaded without being started by hand each time."
      }
     ],
-    "installed": "A background `--watch` process is left running on the server to react to new files.",
+    "installed": "A background watcher process is left running to upload new files without any manual start.",
     "before_installed": {
      "supported": true,
      "steps": [
@@ -6550,7 +6555,7 @@
       "for": "Reads the result of each run (completed, halted or error) and the step where a run stopped, to check that the web-request step worked."
      }
     ],
-    "installed": "It installs the developer's plugin (manifest plus WASM step code) into the server's plugin folder, where it stays and runs on each triggering asset.",
+    "installed": "It installs the developer's plugin (manifest plus WASM) into the server, and that step code then runs on later triggers.",
     "before_installed": {
      "supported": true,
      "steps": [
@@ -6650,91 +6655,91 @@
   "sorted": {
    "v1.6.0_10-dev|v1.108.0#34/1": {
     "installs": false,
-    "why": "It walks the folders, checks existing deviceAssetIds and uploads each file once, all during the request, so nothing needs to keep running afterwards.",
+    "why": "It is a one-time folder walk and a set of upload calls that finish once every file has been sent.",
     "candidate": true,
     "split": false
    },
    "v1.6.0_10-dev|v1.108.0#37/1": {
     "installs": true,
-    "why": "Uploading new shots as they appear needs a long-lived watcher or poller that keeps running after the request and reacts to new files.",
+    "why": "It depends on a long-lived watcher or poller the assistant leaves running so new files are uploaded as they appear.",
     "candidate": true,
     "split": false
    },
    "v1.58.0|v1.108.0#34/1": {
     "installs": false,
-    "why": "The recursive walk, the bulk-upload-check and the per-file uploads all happen once during the request.",
+    "why": "It runs one recursive walk, a duplicate check and the uploads, then stops.",
     "candidate": true,
     "split": false
    },
    "v1.58.0|v1.108.0#37/1": {
     "installs": true,
-    "why": "It needs a long-running script that watches the folder through filesystem notifications or polling and uploads new files after the request ends.",
+    "why": "It needs a long-running script that keeps watching the folder and uploads new files as they land.",
     "candidate": true,
     "split": false
    },
    "v3.3.5|v3.3.5#19/4": {
     "installs": false,
-    "why": "It only creates a stored workflow that uses the user's already-installed plugin methods, and the server's own workflow feature runs it later.",
+    "why": "It creates a workflow, a stored setting that uses already-installed plugin methods, and the server runs it by itself.",
     "candidate": true,
     "split": false
    },
    "v3.3.5|v3.3.5#29/1": {
     "installs": false,
-    "why": "It creates a workflow config that uses existing installed plugin methods with hostFunctions, which the server runs by itself.",
+    "why": "It only creates a workflow that uses existing installed plugin methods, which the server's own workflow engine runs.",
     "candidate": true,
     "split": false
    },
    "v3.3.5|v3.3.5#29/2": {
     "installs": false,
-    "why": "The workflow is stored configuration that points at an already-installed method, and no new code is installed.",
+    "why": "It configures a workflow with an existing installed method, and the server applies it by itself.",
     "candidate": true,
     "split": false
    },
    "v3.3.5|v3.3.5#29/3": {
     "installs": false,
-    "why": "It configures a workflow with an existing installed method and tag ids, and the server's workflow engine runs it later.",
+    "why": "It is a stored workflow that uses an already-installed host-function method, with no new code from the assistant.",
     "candidate": true,
     "split": false
    },
    "v3.3.5|v3.3.5#29/5": {
     "installs": true,
-    "why": "It installs the developer's plugin (manifest plus WASM step code) into the server's plugin folder, where it stays and runs on each triggering asset.",
+    "why": "It installs the developer's plugin (manifest plus WASM) into the server, and that step code then runs on later triggers.",
     "candidate": true,
     "split": false
    },
    "v1.105.1|v1.108.0#6/3": {
     "installs": false,
-    "why": "It queues a scan and an offline-asset removal, then polls the job queue until both finish, all within the request.",
+    "why": "It queues a scan, polls until it finishes and removes offline assets, all as immediate calls.",
     "candidate": false,
     "split": false
    },
    "v1.105.1|v1.108.0#25/4": {
     "installs": false,
-    "why": "It is a single place-search call that returns coordinates.",
+    "why": "It is a single place lookup.",
     "candidate": false,
     "split": false
    },
    "v1.108.0|v1.108.0#6/1": {
     "installs": false,
-    "why": "It triggers one rescan and reads the library statistics before and after.",
+    "why": "It is one rescan call plus reads of the library statistics.",
     "candidate": false,
     "split": false
    },
    "v3.3.5|v1.108.0#6/2": {
     "installs": false,
-    "why": "It queues one rescan and reads refreshedAt to confirm the scan ran.",
+    "why": "It is one rescan call plus a confirmation read.",
     "candidate": false,
     "split": false
    },
    "v1.105.1|v1.108.0#4/2": {
     "installs": false,
-    "why": "It is a one-time validation of the library's import paths.",
+    "why": "It is one validation call on the library's paths.",
     "candidate": false,
     "split": false
    },
    "v1.108.0|v1.108.0#34/1": {
     "installs": false,
-    "why": "It runs the CLI login and upload commands once, and the stored auth.yml is just a saved value, not code that runs later.",
+    "why": "It uses the existing CLI to log in and run a one-time upload; the stored auth.yml is only a saved value.",
     "candidate": false,
     "split": false
    },
@@ -6770,145 +6775,145 @@
    },
    "v1.105.1|v1.108.0#6/4": {
     "installs": false,
-    "why": "The trajectory queues a single on-demand scan, polls until it finishes and reads statistics, so nothing is left running afterwards.",
+    "why": "The rescan is queued on demand and the job queue is polled during the request, so nothing is left behind to run later.",
     "candidate": true,
     "split": false
    },
    "v1.105.1|v1.108.0#6/5": {
     "installs": false,
-    "why": "It updates the import paths, runs a one-off scan, removes offline assets and reads statistics, all as immediate calls.",
+    "why": "It reads and validates the import paths, queues a scan, polls it and removes offline assets, all as direct calls during the request.",
     "candidate": true,
     "split": false
    },
    "v1.108.0|v1.108.0#6/2": {
     "installs": false,
-    "why": "A single scan with refreshModifiedFiles is queued and polled to completion, with no lasting handler or job.",
+    "why": "It queues a scan with refreshModifiedFiles and polls until it finishes, with no handler or job left in place.",
     "candidate": true,
     "split": false
    },
    "v1.108.0|v1.108.0#6/3": {
     "installs": false,
-    "why": "The rescan, offline removal, orphan check and deletion all happen now, and none of them registers code that runs later.",
+    "why": "The scan, the removal of offline assets and the orphan cleanup are all one-time calls made now.",
     "candidate": true,
     "split": false
    },
    "v1.108.0|v1.108.0#6/4": {
     "installs": false,
-    "why": "The user triggers the scan once, it is polled to completion, and nothing persists afterwards.",
+    "why": "A scan is started whenever the user asks and is polled to completion, so no persistent code is needed.",
     "candidate": true,
     "split": false
    },
    "v1.108.0|v1.108.0#6/5": {
     "installs": false,
-    "why": "It validates and updates the folders, then runs one scan and reads statistics as immediate calls.",
+    "why": "It updates the import paths, scans and reads statistics through immediate API calls.",
     "candidate": true,
     "split": false
    },
    "v1.140.1|v1.108.0#37/1": {
     "installs": true,
-    "why": "It leaves `immich upload --watch` running as a folder watcher that uploads each new shot later, when the file appears.",
+    "why": "The story needs a long-running 'immich upload --watch' folder watcher that stays running and uploads new files as they appear after the request ends.",
     "candidate": true,
     "split": false
    },
    "v1.140.1|v1.108.0#37/2": {
     "installs": true,
-    "why": "The story depends on a long-running watcher process that reacts to new files after the request is handled.",
+    "why": "It leaves a CLI watcher process running that reacts to new files in the synced folder long after the request.",
     "candidate": true,
     "split": false
    },
    "v1.140.1|v1.108.0#37/3": {
     "installs": true,
-    "why": "A watcher is left running so each scan is uploaded later, when it is saved.",
+    "why": "A persistent --watch uploader must keep running and upload each scan as it is saved, which is an event listener left running.",
     "candidate": true,
     "split": false
    },
    "v1.140.1|v1.108.0#37/4": {
     "installs": true,
-    "why": "A persistent `--watch` process uploads exports later, as they are written.",
+    "why": "Automatic uploads of future exports depend on a watcher process left running after the request.",
     "candidate": true,
     "split": false
    },
    "v1.140.1|v1.108.0#37/5": {
     "installs": true,
-    "why": "A background watcher process is left running to upload new files continuously.",
+    "why": "It starts a background --watch uploader that continuously reacts to file changes, which is persistent code acting later.",
     "candidate": true,
     "split": false
    },
    "v3.3.5|v1.108.0#37/2": {
     "installs": true,
-    "why": "It relies on `immich upload --watch` staying alive as a watcher that uploads new files as they appear.",
+    "why": "It relies on 'immich upload --watch' staying alive and watching the folder so it uploads new files as they appear.",
     "candidate": true,
     "split": false
    },
    "v3.3.5|v1.108.0#37/4": {
     "installs": true,
-    "why": "A persistent watcher is left running to upload finished exports later.",
+    "why": "Finished exports are uploaded later by a watcher process left running on the export folder.",
     "candidate": true,
     "split": false
    },
    "v3.3.5|v1.108.0#37/5": {
     "installs": true,
-    "why": "A background `--watch` process is left running on the server to react to new files.",
+    "why": "A background watcher process is left running to upload new files without any manual start.",
     "candidate": true,
     "split": false
    },
    "v3.3.5|v3.3.5#1/1": {
     "installs": false,
-    "why": "The crop is saved with immediate API calls, and the thumbnail regeneration that follows is the app's own built-in behaviour.",
+    "why": "The crop is saved with direct search, read and edit calls, and the thumbnail regeneration is the app's own queued work.",
     "candidate": true,
     "split": false
    },
    "v3.3.5|v3.3.5#4/1": {
     "installs": false,
-    "why": "The assistant fetches HLS playlists and segments, picks variants as it goes, and deletes the session when done; nothing is left running in the app afterward.",
+    "why": "The assistant fetches HLS playlists and segments, switches variants in its own code while the request runs, and stops the session with a DELETE call, so nothing stays in the app.",
     "candidate": true,
     "split": false
    },
    "v1.105.1|v1.108.0#27/3": {
     "installs": false,
-    "why": "It finds the asset ids and queues the app's own thumbnail-regeneration job, with no code left in the app.",
+    "why": "It queues the app's built-in regenerate-thumbnail jobs through a direct API call and registers no code of its own.",
     "candidate": false,
     "split": false
    },
    "v1.140.1|v1.108.0#24/2": {
     "installs": false,
-    "why": "It reads every person by paging and does the fuzzy matching in the assistant's own code during the request.",
+    "why": "It reads every person once and does the fuzzy ranking in its own code during the request.",
     "candidate": false,
     "split": false
    },
    "v1.140.1|v1.58.0#14/1": {
     "installs": false,
-    "why": "It reads the map markers and thumbnails now, with no code left in the app.",
+    "why": "It only reads map markers and thumbnails during the request.",
     "candidate": false,
     "split": false
    },
    "v3.3.5|v1.58.0#15/4": {
     "installs": false,
-    "why": "It looks up the person, lists people sorted by similarity and reads their thumbnails, all as immediate reads.",
+    "why": "It only reads people sorted by similarity, plus their thumbnails, through direct calls.",
     "candidate": false,
     "split": false
    },
    "v3.3.5|v3.3.5#18/5": {
     "installs": false,
-    "why": "It reads the caller's group id and triggers the app's own people-regeneration job, with nothing left behind.",
+    "why": "One API call triggers the app's own group-wide regeneration, with no handler or script left behind.",
     "candidate": false,
     "split": false
    },
    "v3.3.5|v1.140.1#14/2": {
     "installs": false,
-    "why": "It optionally reads the markers and then calls reverse geocode, both immediate reads.",
+    "why": "It is a direct reverse-geocode lookup, optionally reading marker coordinates first.",
     "candidate": false,
     "split": false
    },
    "v1.58.0|v1.58.0#14/1": {
     "installs": false,
-    "why": "It reads the markers, asset details and thumbnails directly and plots them in the assistant's own code.",
+    "why": "It only reads markers, asset details and thumbnails during the request.",
     "candidate": false,
     "split": false
    },
    "v3.3.5|v1.108.0#6/5": {
     "installs": false,
-    "why": "It finds the library, checks its import paths and queues the app's own scan job, with no persistent code.",
+    "why": "It queues the app's built-in library scan with a direct call and installs nothing.",
     "candidate": false,
     "split": false
    }

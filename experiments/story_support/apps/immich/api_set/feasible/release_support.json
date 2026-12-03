@@ -5565,6 +5565,56 @@
     "check": "",
     "rejudged": false,
     "was_supported": false
+   },
+   "v3.3.5#23/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state schema has no workflows or automations. No table holds a workflow, so there is nothing to find or delete, and no stored value that 'acts on photos' can be turned off.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.3.5#23/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state schema has no workflow or workflow-step tables, so no tool can delete a workflow together with its steps.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.3.5#23/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state schema has no workflows table, so no tool can list workflows or remove the unwanted ones.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.3.5#23/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state schema has no workflows and no workflow run history. No tool can delete a workflow or erase records of which photos it touched.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.3.5#23/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state schema has no workflows table, so no program can delete a workflow through apis.sql.execute or any App code function.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
    }
   },
   "v1.105.1": {
@@ -9227,6 +9277,56 @@
     "check": "",
     "rejudged": false,
     "was_supported": false
+   },
+   "v3.3.5#23/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state schema has no workflow or automation records and no change that deletes one. No table holds workflows, so the assistant cannot find or delete the workflow the user no longer uses.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.3.5#23/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no workflows and no workflow steps. There is nothing to delete, and no change removes a workflow together with its steps.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.3.5#23/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No table holds a user's workflows. The assistant can neither list them nor delete the ones the user has finished experimenting with.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.3.5#23/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no workflows and no workflow run history. No table records which photos a workflow touched, and no change erases such a history along with its workflow.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.3.5#23/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No table holds workflows and no change deletes one. apis.sql.execute therefore has no workflow record to delete, for the user's scripts or for anyone else.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
    }
   },
   "v1.108.0": {
@@ -12707,6 +12807,56 @@
     "check": "",
     "rejudged": false,
     "was_supported": false
+   },
+   "v3.3.5#23/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state schema has no workflow table or column, and no change that deletes a workflow. No tool can find or delete a workflow so that it stops acting on photos.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.3.5#23/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Workflows and workflow steps are not stored anywhere in the schema. There is no workflow to delete and no steps to remove with it.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.3.5#23/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No workflow list or workflow rows exist in the schema, so no tool can list workflows or delete one.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.3.5#23/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema stores no workflow run history, such as which photos a workflow touched, and no workflow to delete. No tool can erase it.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.3.5#23/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No workflow table or workflow-deletion change exists in the schema. apis.sql.execute cannot delete a workflow because the app's state holds none.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
    }
   },
   "v1.140.1": {
@@ -15808,6 +15958,56 @@
     "passed": true,
     "tools": [],
     "missing": "No workflow table or enabled/on flag for a workflow exists in the state schema, so a workflow cannot be turned off or on. The job queue pause and resume commands act on whole background queues and are admin-only; they are not user workflows.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.3.5#23/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state schema (v1.140.1) has no workflow table and no workflow steps or run history. No table or app function holds an automation, so there is no workflow row to find or delete.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.3.5#23/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no workflow table and no workflow-step table. A workflow and its steps cannot be read or deleted through apis.sql.execute.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.3.5#23/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no workflow or automation table, so the user's workflows cannot be listed or removed.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.3.5#23/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no workflow table and no workflow run-history table. There is no record of a workflow's runs or of the photos it touched to erase.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.3.5#23/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no workflow table, and no app function deletes a workflow. A script using apis.sql.execute therefore has no workflow to delete.",
     "check": "",
     "rejudged": false,
     "was_supported": false

@@ -69,8 +69,6 @@
   "v1.58.0#28/5",
   "v1.58.0#31/2",
   "v1.58.0#31/3",
-  "v1.58.0#31/4",
-  "v1.58.0#31/5",
   "v1.58.0#32/1",
   "v1.58.0#32/2",
   "v1.58.0#32/3",
@@ -393,26 +391,26 @@
   {
    "tag": "v1.58.0",
    "date": "2023-05-27",
-   "judged": 246,
-   "judged_new": 12
+   "judged": 251,
+   "judged_new": 5
   },
   {
    "tag": "v1.105.1",
    "date": "2024-05-14",
-   "judged": 144,
-   "judged_new": 11
+   "judged": 148,
+   "judged_new": 5
   },
   {
    "tag": "v1.108.0",
    "date": "2024-07-10",
-   "judged": 131,
-   "judged_new": 11
+   "judged": 136,
+   "judged_new": 5
   },
   {
    "tag": "v1.140.1",
    "date": "2025-08-30",
-   "judged": 80,
-   "judged_new": 2
+   "judged": 85,
+   "judged_new": 5
   },
   {
    "tag": "v3.3.5",
@@ -424,333 +422,189 @@
  "support": {
   "v1.6.0_10-dev": {},
   "v1.58.0": {
-   "v1.58.0#15/3": {
+   "v3.3.5#23/1": {
     "supported": false,
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "immich.person has no favorite or hidden flag (only id, ownerId, name, thumbnailPath, createdAt, updatedAt), so people cannot be filtered by favorite or hidden status.",
+    "missing": "The state schema has no workflows or automations. No table holds a workflow, so there is nothing to find or delete, and no stored value that 'acts on photos' can be turned off.",
     "check": "",
     "rejudged": false
    },
-   "v1.58.0#39/2": {
+   "v3.3.5#23/2": {
     "supported": false,
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "immich.person has no birth-date column, so a person's birth date cannot be stored and age per photo cannot be derived.",
+    "missing": "The state schema has no workflow or workflow-step tables, so no tool can delete a workflow together with its steps.",
     "check": "",
     "rejudged": false
    },
-   "v1.58.0#39/4": {
+   "v3.3.5#23/3": {
     "supported": false,
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "immich.person has no favorite flag and no color column, so a person cannot be marked as a favorite or given a color.",
+    "missing": "The state schema has no workflows table, so no tool can list workflows or remove the unwanted ones.",
     "check": "",
     "rejudged": false
    },
-   "v1.108.0#21/2": {
+   "v3.3.5#23/4": {
     "supported": false,
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "immich.person has no favorite flag, so people cannot be marked as favorites, singly or several at once.",
+    "missing": "The state schema has no workflows and no workflow run history. No tool can delete a workflow or erase records of which photos it touched.",
     "check": "",
     "rejudged": false
    },
-   "v1.108.0#21/4": {
+   "v3.3.5#23/5": {
     "supported": false,
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "immich.person has no birthday column, so birthdays cannot be set for one person or for several.",
-    "check": "",
-    "rejudged": false
-   },
-   "v1.140.1#9/1": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "The state has no notifications table and no App code function to send a notification to a user.",
-    "check": "",
-    "rejudged": false
-   },
-   "v1.140.1#9/2": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "There is no notification record, so there is nothing to hold a title.",
-    "check": "",
-    "rejudged": false
-   },
-   "v1.140.1#9/3": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "There is no notification record, so there is nothing to hold a level such as warning.",
-    "check": "",
-    "rejudged": false
-   },
-   "v1.140.1#9/4": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "There is no notification record, so there is nothing to hold a description.",
-    "check": "",
-    "rejudged": false
-   },
-   "v1.140.1#9/5": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "No table or function lets anyone, including automated tools, create a notification for a user.",
-    "check": "",
-    "rejudged": false
-   },
-   "v3.3.5#28/1": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "The state schema has no automation workflows: no table stores a workflow, its trigger, name, description, steps, enabled flag or log. Without one, the workflow's trigger cannot be read or changed. The only background work is immich.jobs and immich.job_queues, which are fixed app job types and not user-defined workflows.",
-    "check": "",
-    "rejudged": false
-   },
-   "v3.3.5#28/4": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "No table stores automation workflows or an on/off flag for them, so a workflow cannot be turned off and on again. immich.job_queues isPaused pauses built-in job queues, not user workflows.",
+    "missing": "The state schema has no workflows table, so no program can delete a workflow through apis.sql.execute or any App code function.",
     "check": "",
     "rejudged": false
    }
   },
   "v1.105.1": {
-   "v1.58.0#15/3": {
+   "v3.3.5#23/1": {
     "supported": false,
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "immich.person has no favorite flag, so people cannot be filtered by favorite. Only isHidden exists.",
+    "missing": "The state schema has no workflow or automation records and no change that deletes one. No table holds workflows, so the assistant cannot find or delete the workflow the user no longer uses.",
     "check": "",
     "rejudged": false
    },
-   "v1.58.0#39/4": {
+   "v3.3.5#23/2": {
     "supported": false,
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "immich.person has no favorite flag and no color column, so neither can be set.",
+    "missing": "The schema has no workflows and no workflow steps. There is nothing to delete, and no change removes a workflow together with its steps.",
     "check": "",
     "rejudged": false
    },
-   "v1.108.0#20/5": {
+   "v3.3.5#23/3": {
     "supported": false,
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "immich.person has no favorite flag, so a person cannot be created as a favorite.",
+    "missing": "No table holds a user's workflows. The assistant can neither list them nor delete the ones the user has finished experimenting with.",
     "check": "",
     "rejudged": false
    },
-   "v1.108.0#21/2": {
+   "v3.3.5#23/4": {
     "supported": false,
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "immich.person has no favorite flag, so people cannot be marked as favorites.",
+    "missing": "The schema has no workflows and no workflow run history. No table records which photos a workflow touched, and no change erases such a history along with its workflow.",
     "check": "",
     "rejudged": false
    },
-   "v1.140.1#9/1": {
+   "v3.3.5#23/5": {
     "supported": false,
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "The schema has no notifications table and no function for sending custom in-app notifications to a user. The only e-mail function is the welcome e-mail.",
-    "check": "",
-    "rejudged": false
-   },
-   "v1.140.1#9/2": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "There is no notification record with a title, and no way to send one.",
-    "check": "",
-    "rejudged": false
-   },
-   "v1.140.1#9/3": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "There is no notification record with a level, and no way to send one.",
-    "check": "",
-    "rejudged": false
-   },
-   "v1.140.1#9/4": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "There is no notification record with a description, and no way to send one.",
-    "check": "",
-    "rejudged": false
-   },
-   "v1.140.1#9/5": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "There is no notification state and no function for sending a custom notification to a specific user.",
-    "check": "",
-    "rejudged": false
-   },
-   "v3.3.5#28/1": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "The schema has no workflows table, so a workflow trigger cannot be read or changed.",
-    "check": "",
-    "rejudged": false
-   },
-   "v3.3.5#28/4": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "The state schema has no automation workflows. No table holds a workflow or its on/off flag, so apis.sql.execute cannot read a workflow or turn it off and on. The nearest thing is immich.job_queues.isPaused, but that only pauses a built-in background job queue, not a user-defined workflow.",
+    "missing": "No table holds workflows and no change deletes one. apis.sql.execute therefore has no workflow record to delete, for the user's scripts or for anyone else.",
     "check": "",
     "rejudged": false
    }
   },
   "v1.108.0": {
-   "v1.58.0#15/3": {
+   "v3.3.5#23/1": {
     "supported": false,
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "immich.person has an isHidden column but no favorite flag, so people cannot be filtered by favorite.",
+    "missing": "The state schema has no workflow table or column, and no change that deletes a workflow. No tool can find or delete a workflow so that it stops acting on photos.",
     "check": "",
     "rejudged": false
    },
-   "v1.58.0#39/4": {
+   "v3.3.5#23/2": {
     "supported": false,
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "immich.person has no favorite flag and no color column, so a person cannot be marked as a favorite or given a color.",
+    "missing": "Workflows and workflow steps are not stored anywhere in the schema. There is no workflow to delete and no steps to remove with it.",
     "check": "",
     "rejudged": false
    },
-   "v1.108.0#20/5": {
+   "v3.3.5#23/3": {
     "supported": false,
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "immich.person has no favorite flag, so a person cannot be created as a favorite.",
+    "missing": "No workflow list or workflow rows exist in the schema, so no tool can list workflows or delete one.",
     "check": "",
     "rejudged": false
    },
-   "v1.108.0#21/2": {
+   "v3.3.5#23/4": {
     "supported": false,
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "immich.person has no favorite flag, so people cannot be marked as favorites.",
+    "missing": "The schema stores no workflow run history, such as which photos a workflow touched, and no workflow to delete. No tool can erase it.",
     "check": "",
     "rejudged": false
    },
-   "v1.140.1#9/1": {
+   "v3.3.5#23/5": {
     "supported": false,
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "The schema has no notifications table and no function that sends an in-app notification to a user.",
-    "check": "",
-    "rejudged": false
-   },
-   "v1.140.1#9/2": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "No notifications table or notification title exists in the schema.",
-    "check": "",
-    "rejudged": false
-   },
-   "v1.140.1#9/3": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "No notifications table or notification level exists in the schema.",
-    "check": "",
-    "rejudged": false
-   },
-   "v1.140.1#9/4": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "No notifications table or notification description exists in the schema.",
-    "check": "",
-    "rejudged": false
-   },
-   "v1.140.1#9/5": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "No notifications table or function exists for sending a notification to a specific user.",
-    "check": "",
-    "rejudged": false
-   },
-   "v3.3.5#28/1": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "The schema has no workflows table and no workflow triggers, so a workflow's trigger cannot be read or changed.",
-    "check": "",
-    "rejudged": false
-   },
-   "v3.3.5#28/4": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "Immich v1.108.0 as documented has no automation workflows. No table stores a workflow, its on/off state, its steps or its log, so there is no workflow to turn off and on again. apis.sql.execute and the App code functions reach only the listed tables (users, assets, albums, system_metadata and so on), and none of them holds a workflow or its enabled flag.",
+    "missing": "No workflow table or workflow-deletion change exists in the schema. apis.sql.execute cannot delete a workflow because the app's state holds none.",
     "check": "",
     "rejudged": false
    }
   },
   "v1.140.1": {
-   "v3.3.5#28/1": {
+   "v3.3.5#23/1": {
     "supported": false,
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "The state schema has no workflow table, so no stored workflow or trigger can be read or changed. The tables cover users, assets, albums, jobs and the like, but no automation workflows, their triggers, steps, enabled flag or log.",
+    "missing": "The state schema (v1.140.1) has no workflow table and no workflow steps or run history. No table or app function holds an automation, so there is no workflow row to find or delete.",
     "check": "",
     "rejudged": false
    },
-   "v3.3.5#28/4": {
+   "v3.3.5#23/2": {
     "supported": false,
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "No workflow table or enabled/on flag for a workflow exists in the state schema, so a workflow cannot be turned off or on. The job queue pause and resume commands act on whole background queues and are admin-only; they are not user workflows.",
+    "missing": "The schema has no workflow table and no workflow-step table. A workflow and its steps cannot be read or deleted through apis.sql.execute.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#23/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no workflow or automation table, so the user's workflows cannot be listed or removed.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#23/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no workflow table and no workflow run-history table. There is no record of a workflow's runs or of the photos it touched to erase.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#23/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no workflow table, and no app function deletes a workflow. A script using apis.sql.execute therefore has no workflow to delete.",
     "check": "",
     "rejudged": false
    }

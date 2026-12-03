@@ -179,8 +179,8 @@
     "steps": [
      {
       "tool": "GET /api/server-info/media-types",
-      "arguments": "None. No authentication is needed.",
-      "takes": "The image, video and sidecar extension arrays. In code, the assistant takes each file name the user gives from the folder, gets its extension and lower-cases it. Files whose extension is in none of the three lists are reported as unsupported."
+      "arguments": "none",
+      "takes": "The 'image', 'video' and 'sidecar' extension arrays. In code, each file name in the user's folder (the file list the user gives) has its lower-cased extension compared against the union of these lists. Files whose extension is in none of them are reported as unsupported."
      }
     ],
     "missing": "",
@@ -191,7 +191,7 @@
     "tools": [
      {
       "tool": "GET /api/server-info/media-types",
-      "for": "Reads the image, video and sidecar file extensions the server accepts. The assistant compares each local file's extension against these lists in code and reports the files with extensions not on them."
+      "for": "Reads the image, video and sidecar file extensions the server accepts. The assistant then compares each local file's extension against these lists to find the unsupported files."
      }
     ]
    },
@@ -201,36 +201,47 @@
     "feasible": true,
     "steps": [
      {
-      "tool": "GET /api/search/places",
-      "arguments": "name = the town name the user types (from the user).",
-      "takes": "The list of matching places, each with name, latitude, longitude (decimal degrees), admin1name and admin2name. The assistant shows these to the user and takes the latitude and longitude of the place the user picks."
+      "tool": "GET /api/user/me",
+      "arguments": "none; the call is authenticated as the signed-in user",
+      "takes": "The caller's id from the UserResponse. Later steps use it to keep only photos the caller owns, because PUT /api/asset changes only owned assets."
      },
      {
-      "tool": "GET /api/asset",
-      "arguments": "No filters, so it defaults to the caller. Optionally page with skip/take. This step is skipped if the user already gives the ids of the photos to fix.",
-      "takes": "The caller's assets. In code, the assistant keeps those whose exifInfo.latitude and exifInfo.longitude are null, so they have no location data. The user narrows these to the photos taken in that town, and the assistant takes their ids."
+      "tool": "GET /api/search/places",
+      "arguments": "name = the town name the user gives",
+      "takes": "The matching places, each with name, latitude, longitude, admin1name and admin2name. The user picks the right town by its region. The assistant keeps that place's latitude and longitude."
+     },
+     {
+      "tool": "POST /api/search/metadata",
+      "arguments": "withExif = true, size = 1000, page = 1, then page = the returned nextPage until it is null. Optional narrowing filters come from the user's description of the photos: takenAfter/takenBefore, originalFileName, type 'IMAGE'. Skip this step if the user gives the asset ids directly.",
+      "takes": "In code, the assistant keeps items where exifInfo.latitude and exifInfo.longitude are null and ownerId equals the caller's id from GET /api/user/me. The user confirms which of these photos to place, which gives the list of asset ids."
      },
      {
       "tool": "PUT /api/asset",
-      "arguments": "ids = the asset ids chosen in the previous step (or given by the user); latitude and longitude = the values of the picked place from GET /api/search/places.",
-      "takes": "204 No Content. The exif latitude and longitude of those photos are now set, and sidecar writes are queued, so the photos are placed where they were taken."
+      "arguments": "ids = the asset ids chosen in the previous step (or given by the user, and owned by the caller); latitude and longitude = the values taken from GET /api/search/places for the chosen town",
+      "takes": "204 No Content. exif.latitude and exif.longitude are written on those owned photos, and a sidecar write is queued."
      }
     ],
     "missing": "",
     "check": "",
     "passed": true,
     "unknown_tools": [],
-    "answered_again": false,
+    "answered_again": true,
     "tools": [
      {
       "tool": "GET /api/search/places",
-      "for": "Looks up the town by name and reads each match's latitude and longitude."
+      "for": "Looks up the town by name and reads its latitude and longitude."
      },
      {
       "tool": "PUT /api/asset",
-      "for": "Writes the chosen latitude/longitude to the selected photos (ids) so they are placed where they were taken."
+      "for": "Writes the found latitude and longitude onto the chosen photos the user owns (exif.latitude, exif.longitude)."
      }
-    ]
+    ],
+    "first": {
+     "feasible": true,
+     "passed": false,
+     "unknown_tools": [],
+     "check": "The search step keeps only items whose ownerId equals the caller's id, but no step reads that id. POST /api/search/metadata returns the caller's and partners' assets, and PUT /api/asset only accepts owned assets, so a call such as GET /api/user/me is needed first to get the caller's id."
+    }
    },
    "v1.108.0#25/2": {
     "supported": true,
@@ -239,8 +250,8 @@
     "steps": [
      {
       "tool": "GET /api/search/places",
-      "arguments": "name = the place name the user remembers (from the user).",
-      "takes": "For each matching place: name, admin1name and admin2name, which are its region. latitude and longitude are also returned. The assistant lists each match with its region so places with the same name can be told apart."
+      "arguments": "name = the place name the user remembers",
+      "takes": "For each matching place: name, admin1name and admin2name (the region levels), plus latitude and longitude. These are shown so places that share a name can be told apart."
      }
     ],
     "missing": "",
@@ -251,7 +262,7 @@
     "tools": [
      {
       "tool": "GET /api/search/places",
-      "for": "Reads each matching place's name with its admin1name and admin2name (region) so places with the same name can be told apart."
+      "for": "Reads each matching place's name with its admin1name and admin2name, which tell apart places with the same name."
      }
     ]
    },
@@ -262,8 +273,8 @@
     "steps": [
      {
       "tool": "GET /api/search/places",
-      "arguments": "name = the text the user types (from the user).",
-      "takes": "The array of matching places (name, latitude, longitude, admin1name, admin2name). The assistant presents it as a list so the user can pick the right one."
+      "arguments": "name = the text the user types (their best guess at the spelling)",
+      "takes": "The list of places matching that name, each with name, admin1name, admin2name, latitude and longitude, which the user picks from."
      }
     ],
     "missing": "",
@@ -274,7 +285,7 @@
     "tools": [
      {
       "tool": "GET /api/search/places",
-      "for": "Returns the list of places matching the typed name (name, latitude, longitude, admin1name, admin2name) for the user to pick from."
+      "for": "Returns the list of places matching the typed name, with name, region and coordinates for each."
      }
     ]
    },
@@ -285,8 +296,8 @@
     "steps": [
      {
       "tool": "GET /api/server-info/media-types",
-      "arguments": "None. No authentication is needed.",
-      "takes": "The image array: the image file extensions the server accepts. The assistant checks the user's raw formats against this list."
+      "arguments": "none",
+      "takes": "The 'image' array of accepted image file extensions. Optionally, the extensions of the user's raw files (as the user gives them) are checked against this list in code."
      }
     ],
     "missing": "",
@@ -297,11 +308,7 @@
     "tools": [
      {
       "tool": "GET /api/server-info/media-types",
-      "for": "Reads the image array: the image file extensions the server accepts."
-     },
-     {
-      "tool": "immich server-info",
-      "for": "Alternatively prints the image and video formats the server accepts from the command line."
+      "for": "Reads the 'image' list of accepted image file extensions."
      }
     ]
    },
@@ -312,8 +319,8 @@
     "steps": [
      {
       "tool": "GET /api/server-info/media-types",
-      "arguments": "None. No authentication is needed.",
-      "takes": "The video array: the video file extensions the server accepts. Clips whose extensions are not in it may need converting first."
+      "arguments": "none",
+      "takes": "The 'video' array of accepted video file extensions. Optionally, the extensions of the user's clips (as the user gives them) are checked against this list in code to flag which need converting."
      }
     ],
     "missing": "",
@@ -324,11 +331,7 @@
     "tools": [
      {
       "tool": "GET /api/server-info/media-types",
-      "for": "Reads the video array: the video file extensions the server accepts."
-     },
-     {
-      "tool": "immich server-info",
-      "for": "Alternatively prints the image and video formats the server accepts from the command line."
+      "for": "Reads the 'video' list of accepted video file extensions."
      }
     ]
    }

@@ -1123,15 +1123,11 @@
     "tools": [
      {
       "tool": "GET /api/asset/map-marker",
-      "for": "Reads lat/lon and city/state/country for each of the caller's geotagged assets. Optional filters: isFavorite, isArchived, fileCreatedAfter/fileCreatedBefore, withPartners, withSharedAlbums."
+      "for": "Reads the asset id, latitude, longitude, city, state and country of each of the caller's geotagged photos. It can filter by isFavorite, isArchived and fileCreatedAfter/fileCreatedBefore, and can add partners' and album photos with withPartners and withSharedAlbums."
      },
      {
       "tool": "GET /api/asset/thumbnail/:id",
-      "for": "Reads thumbnails of the marker assets to show on the map."
-     },
-     {
-      "tool": "GET /api/system-config/map/style.json",
-      "for": "Reads the map style used to draw the map."
+      "for": "Reads the thumbnail image of each photo at a map marker."
      }
     ],
     "missing": "",
@@ -1143,7 +1139,7 @@
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "No tool sorts or ranks people by similarity to a given person. GET /api/person only sorts by visibility, name and face count, and no tool returns face or person embeddings for the caller's people.",
+    "missing": "No tool sorts or ranks people by similarity to a given person. GET /api/person sorts only by hidden status, then named before unnamed, then face count. GET /api/search/person only matches names. No tool returns face embeddings or similarity scores for stored people.",
     "check": "",
     "rejudged": false
    },
@@ -1152,7 +1148,7 @@
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "No tool marks assets as duplicates of each other or stores a duplicate grouping. Upload and bulk-upload-check only detect checksum duplicates for the same user, and stacks are a separate concept.",
+    "missing": "No tool stores or clears a duplicate grouping between assets. POST /api/asset/bulk-upload-check only reports whether the caller already has a file with the same checksum. Stacks (PUT /api/asset stackParentId) are a different grouping, not marking photos as duplicates of each other.",
     "check": "",
     "rejudged": false
    },
@@ -1163,15 +1159,15 @@
     "tools": [
      {
       "tool": "GET /api/user/me",
-      "for": "Reads the caller's user id to use as the library ownerId."
+      "for": "Reads the caller's user id, used as the library's ownerId."
      },
      {
       "tool": "POST /api/library",
-      "for": "Creates an EXTERNAL library with the server folders as importPaths, owned by the user (requires admin)."
+      "for": "Creates an EXTERNAL library owned by the user, with importPaths set to the server folders, plus an optional name and exclusionPatterns (needs an admin account)."
      },
      {
       "tool": "POST /api/library/:id/scan",
-      "for": "Queues a scan that imports the files under importPaths as assets in place."
+      "for": "Queues a scan that adds the files under the import paths as assets in the user's collection, without uploading them."
      }
     ],
     "missing": "",
@@ -1185,11 +1181,11 @@
     "tools": [
      {
       "tool": "GET /api/library",
-      "for": "Finds the library id and its importPaths."
+      "for": "Reads the library's id and its stored importPaths."
      },
      {
       "tool": "POST /api/library/:id/validate",
-      "for": "Reads isValid and message for each import path (missing path, not a directory, no read permission, media folder)."
+      "for": "Checks each import path and returns isValid and a message: not a directory, path does not exist, lacking read permission, or the media upload folder."
      }
     ],
     "missing": "",
@@ -1203,11 +1199,11 @@
     "tools": [
      {
       "tool": "GET /api/library",
-      "for": "Finds the external library id."
+      "for": "Finds the id of the EXTERNAL library (type=EXTERNAL)."
      },
      {
       "tool": "POST /api/library/:id/scan",
-      "for": "Queues a library scan that inserts assets for new files under importPaths."
+      "for": "Queues a library scan that inserts assets for new files under its import paths."
      }
     ],
     "missing": "",
@@ -1221,11 +1217,11 @@
     "tools": [
      {
       "tool": "GET /api/library",
-      "for": "Finds the external library id."
+      "for": "Finds the EXTERNAL library's id."
      },
      {
       "tool": "POST /api/library/:id/scan",
-      "for": "Queues a scan with refreshModifiedFiles=true (or refreshAllFiles=true) so changed files update their assets and exif."
+      "for": "Queues a scan with refreshModifiedFiles=true (or refreshAllFiles=true), which updates the assets and EXIF of changed files."
      }
     ],
     "missing": "",
@@ -1239,15 +1235,15 @@
     "tools": [
      {
       "tool": "GET /api/library",
-      "for": "Finds the external library id."
+      "for": "Finds the EXTERNAL library's id."
      },
      {
       "tool": "POST /api/library/:id/scan",
-      "for": "Queues a scan that sets offline flags on assets whose files are missing."
+      "for": "Queues a scan that sets the offline flag on assets whose files are missing."
      },
      {
       "tool": "POST /api/library/:id/removeOffline",
-      "for": "Deletes the offline assets so they no longer show in the library."
+      "for": "Optionally queues deletion of the library's offline assets, so they are no longer shown."
      }
     ],
     "missing": "",
@@ -1261,11 +1257,11 @@
     "tools": [
      {
       "tool": "GET /api/library",
-      "for": "Finds the external library id."
+      "for": "Finds the EXTERNAL library's id."
      },
      {
       "tool": "POST /api/library/:id/scan",
-      "for": "Queues a scan on demand so newly synced files are imported right away."
+      "for": "Queues a scan of the library right away, on demand."
      }
     ],
     "missing": "",
@@ -1278,16 +1274,12 @@
     "passed": true,
     "tools": [
      {
-      "tool": "PUT /api/library/:id",
-      "for": "Changes the library's importPaths (and exclusionPatterns)."
+      "tool": "GET /api/library/:id",
+      "for": "Reads the library's current importPaths and exclusionPatterns."
      },
      {
       "tool": "POST /api/library/:id/scan",
-      "for": "Queues a scan (refreshAllFiles=true if wanted) so the library reflects the new folders' contents."
-     },
-     {
-      "tool": "POST /api/library/:id/removeOffline",
-      "for": "Removes assets from the old folders that the scan marked offline."
+      "for": "Queues a scan of the new import paths. It adds their files and flags assets that are no longer found as offline; refreshAllFiles=true can be set to reprocess everything."
      }
     ],
     "missing": "",
@@ -1299,7 +1291,7 @@
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "No tool stores or activates a supporter license. No license endpoint exists in the REST API, the CLI or immich-admin.",
+    "missing": "No tool stores, activates, reads or removes a supporter license on a user's account. The documents have no license endpoint or field.",
     "check": "",
     "rejudged": false
    },
@@ -1308,7 +1300,7 @@
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "GET /api/search/person only matches the start of the name or the start of a word in it (case-insensitive). No tool does a fuzzy or typo-tolerant name match.",
+    "missing": "No tool does fuzzy name matching. GET /api/search/person only matches the start of a name or of a word in it, and returns at most 20 rows. The assistant could fuzzy-match in code over a full list, but no tool returns all of the user's named people: GET /api/person returns at most 500 people and leaves out people without a thumbnail or whose faces are only on archived assets.",
     "check": "",
     "rejudged": false
    },
@@ -1319,7 +1311,7 @@
     "tools": [
      {
       "tool": "GET /api/search/places",
-      "for": "Takes the typed place name and returns matching places with latitude, longitude (decimal degrees) and region names (admin1name/admin2name) for the map to jump to."
+      "for": "Looks up the typed place name and reads each match's name, latitude, longitude and admin1name/admin2name, so the map can jump to those coordinates."
      }
     ],
     "missing": "",
@@ -1331,7 +1323,7 @@
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "POST /api/asset/jobs only offers regenerate-thumbnail, refresh-metadata and transcode-video for chosen assets. Face detection can only be started server-wide for all assets (admin PUT /api/jobs/faceDetection), not for selected photos.",
+    "missing": "No tool re-runs face detection on chosen photos. POST /api/asset/jobs only accepts regenerate-thumbnail, refresh-metadata and transcode-video. PUT /api/jobs/faceDetection is admin-only and runs over the whole server, not just the chosen photos.",
     "check": "",
     "rejudged": false
    },
@@ -1341,12 +1333,16 @@
     "passed": true,
     "tools": [
      {
-      "tool": "POST /api/asset/jobs",
-      "for": "With name 'refresh-metadata' and the chosen assetIds, queues metadata extraction that rereads the dates and locations into exif."
+      "tool": "POST /api/search/metadata",
+      "for": "Finds the asset ids of the files that were corrected, for example by originalFileName."
      },
      {
-      "tool": "POST /api/search/metadata",
-      "for": "Finds the ids of the chosen assets, for example by originalFileName, if the user names files rather than ids."
+      "tool": "POST /api/asset/jobs",
+      "for": "Queues name='refresh-metadata' for those asset ids, so their EXIF dates and locations are read again."
+     },
+     {
+      "tool": "GET /api/asset/:id",
+      "for": "Reads exifInfo (dateTimeOriginal, latitude, longitude, city) afterwards to confirm the corrected values."
      }
     ],
     "missing": "",
@@ -1359,12 +1355,12 @@
     "passed": true,
     "tools": [
      {
-      "tool": "POST /api/asset/jobs",
-      "for": "With name 'regenerate-thumbnail' and the chosen assetIds, queues preview and thumbnail regeneration (previewPath, thumbnailPath, thumbhash)."
+      "tool": "POST /api/search/metadata",
+      "for": "Finds the asset ids of the photos with broken previews."
      },
      {
-      "tool": "POST /api/search/metadata",
-      "for": "Finds the ids of the chosen photos."
+      "tool": "POST /api/asset/jobs",
+      "for": "Queues name='regenerate-thumbnail' for those asset ids, which rebuilds their preview, thumbnail and thumbhash."
      }
     ],
     "missing": "",
@@ -1377,12 +1373,12 @@
     "passed": true,
     "tools": [
      {
-      "tool": "POST /api/asset/jobs",
-      "for": "With name 'transcode-video' and the chosen video assetIds, queues video conversion that rewrites encodedVideoPath."
+      "tool": "POST /api/search/metadata",
+      "for": "Finds the asset ids of the problem videos (type='VIDEO', for example by originalFileName)."
      },
      {
-      "tool": "POST /api/search/metadata",
-      "for": "Finds the ids of the chosen videos (type VIDEO, by file name)."
+      "tool": "POST /api/asset/jobs",
+      "for": "Queues name='transcode-video' for those asset ids, which rewrites their encoded video."
      }
     ],
     "missing": "",
@@ -1395,12 +1391,12 @@
     "passed": true,
     "tools": [
      {
-      "tool": "POST /api/asset/jobs",
-      "for": "Queues regenerate-thumbnail, refresh-metadata or transcode-video only for the picked assetIds, not the whole library."
+      "tool": "POST /api/search/metadata",
+      "for": "Reads the ids of only the assets the user picks."
      },
      {
-      "tool": "POST /api/search/metadata",
-      "for": "Looks up the ids of the photos the user picks."
+      "tool": "POST /api/asset/jobs",
+      "for": "Queues regenerate-thumbnail, refresh-metadata or transcode-video for just those asset ids, not the whole library."
      }
     ],
     "missing": "",
@@ -1413,12 +1409,16 @@
     "passed": true,
     "tools": [
      {
+      "tool": "POST /api/api-key",
+      "for": "Creates an API key for the CLI, if the user has none."
+     },
+     {
       "tool": "immich login <url> <key> (alias login-key)",
-      "for": "Saves the server URL and API key so the CLI can upload as the user."
+      "for": "Saves the server URL and API key to auth.yml."
      },
      {
       "tool": "upload",
-      "for": "Uploads the given files or folders with -r (all subfolders) and -H (hidden folders), skipping duplicates already on the server, which creates the assets in the user's library."
+      "for": "Uploads the given files or folders with -r (all subfolders) and -H (hidden folders), skipping duplicates already on the server; creates assets owned by the user."
      }
     ],
     "missing": "",
@@ -1430,7 +1430,7 @@
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "The CLI upload command has no watch mode. No tool keeps running and uploads new files automatically as they appear in a folder; upload only handles the files present when it runs.",
+    "missing": "No tool keeps watching a local folder and uploads new files as they appear. The CLI upload command only uploads the files present when it runs and has no watch option.",
     "check": "",
     "rejudged": false
    },
@@ -1439,7 +1439,7 @@
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "No tool watches a folder or keeps running to upload new files as they appear. The CLI upload command uploads only the files present when it is run and has no watch option, and no tool reports changes in local folders.",
+    "missing": "There is no watch mode. The documented CLI 'immich upload' and POST /api/asset/upload each do a single upload run. No tool keeps running, detects new files as they appear in a folder and uploads them.",
     "check": "",
     "rejudged": false
    },
@@ -1448,7 +1448,7 @@
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "No tool watches a folder or uploads files automatically as they are saved. CLI upload is a one-shot run over the given paths and has no watch mode.",
+    "missing": "No tool watches a folder and uploads each new file once it is saved. Uploads (immich upload, POST /api/asset/upload) happen only when a run is started.",
     "check": "",
     "rejudged": false
    },
@@ -1457,7 +1457,7 @@
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "No tool continuously watches an export folder and uploads new files. CLI upload has no watch or daemon mode, and no tool gives local file-change events.",
+    "missing": "No continuous folder-watching uploader is documented. The CLI upload runs once and exits, so new exports are not picked up automatically.",
     "check": "",
     "rejudged": false
    },
@@ -1466,7 +1466,7 @@
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "No tool runs as a background uploader over local folders. CLI upload runs once and has no watch option. External-library scanning (POST /api/library/:id/scan) is admin-only, works on server import paths, and is started only on request.",
+    "missing": "No background or watch mode exists for the uploader. The documented 'immich upload' options cover only one-shot runs, so nothing keeps uploading new files without being started again.",
     "check": "",
     "rejudged": false
    },
@@ -1474,13 +1474,8 @@
     "supported": false,
     "judged_supported": false,
     "passed": true,
-    "tools": [
-     {
-      "tool": "POST /api/asset/bulk-upload-check",
-      "for": "finds which local files (by SHA-1) already exist in the caller's library"
-     }
-    ],
-    "missing": "No tool deletes local files that are already in the library. CLI upload --delete removes only newly uploaded files, not duplicates, and no other tool deletes local files.",
+    "tools": [],
+    "missing": "No tool deletes local copies of files already in the library. POST /api/asset/bulk-upload-check can show which local files are duplicates, but 'immich upload --delete' removes only newly uploaded files, not duplicates.",
     "check": "",
     "rejudged": false
    },
@@ -1489,7 +1484,7 @@
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "No tool takes a latitude and longitude and returns a city. GET /api/search/places goes the other way, from a name to coordinates. GET /api/asset/map-marker returns city only for the caller's existing geotagged assets.",
+    "missing": "There is no reverse-geocoding lookup from latitude and longitude to a city. GET /api/search/places only goes from a name to coordinates. Map markers and exif give city only for assets that already exist, not for arbitrary coordinates.",
     "check": "",
     "rejudged": false
    },
@@ -1498,7 +1493,7 @@
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "No reverse-geocoding tool exists for an arbitrary spot on the map. Place names come only with existing assets (GET /api/asset/map-marker), and /api/search/places takes a name, not coordinates.",
+    "missing": "No tool returns the place name for an arbitrary map point the user picks. GET /api/asset/map-marker gives city, state and country only for the user's geotagged assets, and GET /api/search/places takes a name, not coordinates.",
     "check": "",
     "rejudged": false
    },
@@ -1507,7 +1502,7 @@
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "No tool returns the country for given coordinates. Country is available only from existing assets' exif data, or as a search filter.",
+    "missing": "No endpoint turns a pair of coordinates into a country. Reverse geocoding happens only inside metadata extraction for assets and cannot be called directly.",
     "check": "",
     "rejudged": false
    },
@@ -1516,7 +1511,7 @@
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "No tool returns the state or region for given coordinates. State is read only from existing assets' exif data, and /api/search/places looks up by name.",
+    "missing": "No endpoint turns coordinates into a state or region. GET /api/search/places is forward search by name only.",
     "check": "",
     "rejudged": false
    },
@@ -1525,7 +1520,7 @@
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "No tool exposes reverse geocoding of arbitrary coordinates into the city, state and country names the library uses. That conversion happens only inside server metadata jobs on assets.",
+    "missing": "No API exposes the server's reverse geocoder for arbitrary coordinates, so the library's own city, state and country labels cannot be looked up for given lat/lon values.",
     "check": "",
     "rejudged": false
    },
@@ -1534,7 +1529,7 @@
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "No endpoint crops, rotates or mirrors a photo or stores edits that leave the original untouched. PUT /api/asset/:id only changes favorite, archive, date, location and description. No tool reads or records the edits a photo has.",
+    "missing": "No tool stores a crop, rotate or mirror edit for a photo. PUT /api/asset and PUT /api/asset/:id only change favorite, archive, date, location, description and stack fields. POST /api/asset/jobs only regenerates thumbnails from the unchanged original.",
     "check": "",
     "rejudged": false
    },
@@ -1543,7 +1538,7 @@
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "No tool gives recognized text for a photo, its position or its confidence. The asset response has no OCR field, and the machine-learning /predict endpoint offers only CLIP embeddings and face detection, not text recognition.",
+    "missing": "No tool returns text recognized in a photo, its position or its confidence. AssetResponse has no OCR fields, and the machine-learning /predict endpoint offers only CLIP embeddings and facial recognition.",
     "check": "",
     "rejudged": false
    },
@@ -1552,7 +1547,7 @@
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "No text recognition (OCR) is available: no endpoint returns the words found in a photo. Asset fields and the ML service (clip, facial-recognition only) give no text.",
+    "missing": "No tool returns text recognized in a photo. There is no OCR data in AssetResponse or exif, and no OCR model type in the machine-learning service.",
     "check": "",
     "rejudged": false
    },
@@ -1561,7 +1556,7 @@
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "No adaptive streaming endpoint exists (no HLS/DASH playlist or variants), and there is no call to stop a stream. GET /api/asset/file/:id serves only the whole original or pre-transcoded file.",
+    "missing": "No adaptive-streaming endpoint exists: no playlist or segments at multiple qualities, and no way to stop a stream. GET /api/asset/file/:id serves only a single file, either the pre-transcoded video or the original.",
     "check": "",
     "rejudged": false
    },
@@ -1570,7 +1565,7 @@
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "No on-the-fly conversion during playback is available. The only option is the 'transcode-video' job (POST /api/asset/jobs), which is a full conversion done in advance, and GET /api/asset/file/:id serves the finished file.",
+    "missing": "No tool converts video on the fly during playback. POST /api/asset/jobs 'transcode-video' only queues a full background conversion, and the file endpoint serves the original until that conversion finishes.",
     "check": "",
     "rejudged": false
    },
@@ -1579,7 +1574,7 @@
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "No endpoint streams a video at a chosen or device- or network-adapted quality. There are no quality variants or stream parameters, only the single original or transcoded file.",
+    "missing": "No tool streams a video at a quality chosen for the device or network. There is no quality or rendition parameter, and GET /api/asset/file/:id returns one fixed file.",
     "check": "",
     "rejudged": false
    },
@@ -1588,7 +1583,7 @@
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "No adaptive or segmented stream endpoint exists for quick start and seeking. The documents give only whole-file serving via GET /api/asset/file/:id or download endpoints, with no segment or stream API.",
+    "missing": "No adaptive or segmented stream is available, and no documented range or seek support exists for shared-link viewers. Videos are served only as a whole file by GET /api/asset/file/:id.",
     "check": "",
     "rejudged": false
    },
@@ -1597,7 +1592,7 @@
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "There are no face-recognition groups and no join requests. People merging (POST /api/person/:id/merge) only works on people the caller owns and cannot merge with another member's people.",
+    "missing": "No tool handles face-recognition groups or join requests, and there is no cross-user merge of people. POST /api/person/:id/merge only merges people the caller owns.",
     "check": "",
     "rejudged": false
    },
@@ -1606,7 +1601,7 @@
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "No endpoint lets a user join a family or face-recognition group, and none merges people across two users' libraries. Person endpoints reach only the caller's own people.",
+    "missing": "No tool joins a face-recognition group or merges people across two users' libraries. Person endpoints only reach people the caller owns.",
     "check": "",
     "rejudged": false
    },
@@ -1615,7 +1610,7 @@
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "No face-recognition group exists to leave, and no endpoint switches recognition back to one's own library only. No group membership value can be read or changed.",
+    "missing": "No face-recognition group exists to leave, and no tool switches recognition back to the caller's own photos only.",
     "check": "",
     "rejudged": false
    },
@@ -1624,7 +1619,7 @@
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "The documents have no shared face-recognition groups, so there is no way to leave one. People are always per owner (person rows owned by the caller), and there is no group membership to change.",
+    "missing": "The documents have no shared face-recognition groups, so there is no way to leave one or to switch a user back to per-user recognition. The only way to rerun facial recognition is PUT /api/jobs/:id, which is admin-only, server-wide, and has no group or per-user scope.",
     "check": "",
     "rejudged": false
    },
@@ -1633,7 +1628,7 @@
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "There is no shared face-recognition group and no shared people across members. PUT /api/jobs/facialRecognition is admin-only and server-wide. It builds person rows per asset owner and never merges faces of different users into shared people.",
+    "missing": "No tool reads group membership or the group's shared people, and none runs recognition across a group's members. People are always owned by a single user. The only recognition rerun, PUT /api/jobs/facialRecognition, is admin-only and server-wide, and it never merges faces into people shared across users.",
     "check": "",
     "rejudged": false
    },
@@ -1642,7 +1637,7 @@
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "There is no group concept, so no group's people can be rebuilt to reflect only the remaining members. People are owned by one user. The only rerun is the admin-only, server-wide facialRecognition job.",
+    "missing": "There is no concept of a group or of members leaving it, so no tool can rebuild group people from the remaining members' photos. Person records are per user only.",
     "check": "",
     "rejudged": false
    },
@@ -1651,7 +1646,7 @@
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "There are no shared group people to rebuild from scratch. The person and face endpoints only reach people the caller owns. The force rerun of the facialRecognition job is admin-only and server-wide, not a group rebuild.",
+    "missing": "No tool rebuilds a group's shared people. People, merge and reassign endpoints act only on the caller's own people. The facialRecognition job with force is admin-only and server-wide, and it does not produce group-shared people.",
     "check": "",
     "rejudged": false
    },
@@ -1660,7 +1655,7 @@
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "Recognition cannot be rerun across a group so that faces join shared people. No group or shared-people records exist. Jobs are admin-only and produce per-owner people.",
+    "missing": "No tool reruns recognition across a group or adds faces to people shared by a group. Shared group people do not exist in the documents.",
     "check": "",
     "rejudged": false
    },
@@ -1669,7 +1664,7 @@
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "There is no way to give all members the same set of shared people. People are per owner, and no tool shares or merges them across users.",
+    "missing": "No tool runs recognition across every group member's photos to give all members the same set of people. People are owned per user, and no tool reads or writes a shared set of people.",
     "check": "",
     "rejudged": false
    },
@@ -1678,7 +1673,7 @@
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "There are no workflows, plugins or triggers on new photos in the documents. There is also no rating field on assets. Description can only be set by hand through PUT /api/asset/:id, not by automatic plugin steps.",
+    "missing": "The documents have no workflows, triggers or installed plugins, so automatic steps on new photos cannot be set up. Photos also have no rating field that can be set.",
     "check": "",
     "rejudged": false
    },
@@ -1687,7 +1682,7 @@
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "There are no workflow steps and no configurable outgoing web requests to outside services.",
+    "missing": "The documents have no automation workflows and no webhook or outbound web-request steps.",
     "check": "",
     "rejudged": false
    },
@@ -1696,7 +1691,7 @@
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "There is no workflow feature, so no step can act on a reply from an outside service.",
+    "missing": "No workflow steps exist that call outside services or act on their replies.",
     "check": "",
     "rejudged": false
    },
@@ -1705,7 +1700,7 @@
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "There is no workflow that sends a new photo's details to an outside service and applies the result. No stored automation exists that the app would run on its own.",
+    "missing": "No workflow can be triggered by a new photo to send its details to an outside service and store the result. Workflows and outbound requests are absent from the documents.",
     "check": "",
     "rejudged": false
    },
@@ -1714,7 +1709,7 @@
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "The documents describe no workflow or automation feature. No tool lets the user define workflow steps, run them, or have them send web requests to outside services and act on the replies. The listed APIs (REST, websocket, ML, CLI, metrics) give no workflow-step or outbound-webhook capability.",
+    "missing": "The documents describe no workflow or automation feature. There is no way to define, store or run workflow steps, and no step type that makes outgoing web requests to outside services. The API offers no endpoint to register a step, configure an approved outside URL, or have the server send a request and act on the reply.",
     "check": "",
     "rejudged": false
    }
