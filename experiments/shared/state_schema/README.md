@@ -14,7 +14,7 @@ state spec 은 Markdown 문서 하나다. state spec 은 state schema 와 상태
 | 표 | 이름, stored 인지 runtime 인지(runtime 이면 UI 표인지), row 하나가 담는 정보 | `## <앱 접두어>.<표> · stored`(또는 `· runtime`, `· runtime, ui`)와 그 아래 한 줄 |
 | column | column 마다 뜻, 저장 모양, 누가 쓰는지 | column 표 |
 | 선언 | 여러 표에 똑같이 붙는 앱 동작 둘: 사용자가 더한 row 의 주인 column 을 앱이 채우는 것, 사용자가 지운 row 를 남기고 지운 시각만 적는 것 | `**Owner**`, `**Delete**` |
-| Sync policies | 그 표를 사용자의 기기에 복사해 연결이 끊긴 동안 쓰게 할지, 기기와 서버가 같은 row 를 바꿨을 때 어느 값을 남길지 (설계만, §Sync policies) | `**Sync**` |
+| Sync policies | 같은 state 에 여러 쓰기가 만날 때: 기기에 복사해 offline 에서 쓰게 할지와 다시 연결됐을 때 어느 값을 남길지(conflict policy), 다른 transaction 이 잡은 row 를 얼마나 기다릴지(lock wait policy), 동시 transaction 과 부딪힌 transaction 을 다시 실행할지(retry policy) (설계만, §Sync policies) | `**Sync**` |
 | 접근 범위 | 사용자 쪽이 그 표에서 읽고 쓸 수 있는 것과 쓰기의 조건 | `**Access**` |
 | 자동 처리 규칙 | 데이터가 바뀔 때 앱이 자동으로 수행할 추가 변경 | `**Triggers**` |
 | 상태 제약 | 변경을 마친 상태가 만족해야 하는 조건 | `**State constraints**` |
@@ -99,14 +99,15 @@ app builder 는 이 값으로 DB 의 시간대(사용자마다의 시간대면 t
 
 ## Sync policies
 
-설계로만 둔다: ExoApp 컴파일러와 실험은 이 줄을 읽지 않고, 이 줄을 쓴 state spec 도 없다 (`../../../REQUIREMENTS.md` §논문 서술 의 offline 동기화 줄). 파일에서는 선언 다음, `**Access**` 앞에 ``**Sync** device; conflicts: <정책>`` 한 줄로 둔다. 이 줄이 없는 표는 기기에 복사하지 않는다.
+설계로만 둔다: ExoApp 컴파일러와 실험은 이 줄을 읽지 않고, 이 줄을 쓴 state spec 도 없다 (`../../../REQUIREMENTS.md` §논문 서술 의 offline 동기화 줄). Sync policies 는 셋이다 (@user 2026-12-03): conflict policy, lock wait policy, retry policy. 파일에서는 선언 다음, `**Access**` 앞에 ``**Sync** device; conflicts: <정책>; lock wait: <시간>; retry: <정책>`` 한 줄로 두고, 쓰지 않는 부분은 뺀다. `device` 가 없는 표는 기기에 복사하지 않는다.
 
 - `device`: client app 은 그 표 가운데 그 사용자가 볼 수 있는 row 의 사본을 기기에 두고(감추는 column 은 빼고), 연결이 끊긴 동안 그 사본에 쓰며 그 transaction 을 보관한다. 다시 연결되면 서버가 보관한 transaction 을 지금의 state 위에서 다시 실행해 상태 규칙을 거친다. 받아들여지면 COMMIT 하고, 거절되면 기기는 사본을 서버의 값으로 되돌리고 이유를 보인다. queue 표의 행이 맡긴 바깥 일은 서버가 COMMIT 한 뒤에만 한다.
-- `conflicts:` 기기와 서버가 같은 row 를 바꿨을 때 남길 값. `replay`(서버에서 다시 실행한 결과), `device`(기기의 값; runtime 표에 맞는다), `server`(서버의 값), `latest`(column 마다 나중에 쓴 값). column 단위 예외는 `` `<column>`: <정책> `` 으로, 함께 바뀌어야 뜻이 맞는 column 묶음은 `` together (`weight`, `unit`) `` 로 덧붙인다. 묶음은 한쪽 값을 통째로 남긴다.
+- `conflicts:` (conflict policy) 기기와 서버가 같은 row 를 바꿨을 때 남길 값. `replay`(서버에서 다시 실행한 결과), `device`(기기의 값; runtime 표에 맞는다), `server`(서버의 값), `latest`(column 마다 나중에 쓴 값). column 단위 예외는 `` `<column>`: <정책> `` 으로, 함께 바뀌어야 뜻이 맞는 column 묶음은 `` together (`weight`, `unit`) `` 로 덧붙인다. 묶음은 한쪽 값을 통째로 남긴다.
 
-예: ``**Sync** device; conflicts: replay; `notes`: latest; together (`weight`, `unit`)``.
+- `lock wait:` (lock wait policy) 이 표의 row 를 다른 transaction(기기의 답을 기다리는 transaction 등)이 잡고 있을 때, 그 row 를 쓰려는 쓰기(기기 스스로의 runtime 쓰기 포함)가 기다리는 시간. 넘으면 그 이유와 함께 실패한다.
+- `retry:` (retry policy) 이 표에 쓴 transaction 이 동시 transaction(공유 state 를 함께 바꾸는 다른 사용자의 것 등)과 부딪혀 되돌려졌을 때: `single statement`(statement 하나짜리면 framework 가 다시 실행하고, 여럿이면 agent 에게 돌려준다) 또는 `none`(언제나 agent 에게 돌려준다).
 
-잠긴 row 를 만난 쓰기를 얼마나 기다리게 할지와 직렬화 실패의 재시도는 state spec 에 두지 않는다: 어떤 state 가 맞는지를 바꾸지 않아 framework 의 기본값과 배포 설정이 갖는다.
+예: ``**Sync** device; conflicts: replay; `notes`: latest; together (`weight`, `unit`); lock wait: 0.5 s; retry: single statement``.
 
 ## 표와 column
 
