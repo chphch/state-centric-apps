@@ -5445,6 +5445,126 @@
     "check": "",
     "rejudged": false,
     "was_supported": false
+   },
+   "v1.58.0#15/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "immich.person has no favorite or hidden flag (only id, ownerId, name, thumbnailPath, createdAt, updatedAt), so people cannot be filtered by favorite or hidden status.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v1.58.0#39/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "immich.person has no birth-date column, so a person's birth date cannot be stored and age per photo cannot be derived.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v1.58.0#39/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "immich.person has no favorite flag and no color column, so a person cannot be marked as a favorite or given a color.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v1.108.0#21/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "immich.person has no favorite flag, so people cannot be marked as favorites, singly or several at once.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v1.108.0#21/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "immich.person has no birthday column, so birthdays cannot be set for one person or for several.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v1.140.1#9/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state has no notifications table and no App code function to send a notification to a user.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v1.140.1#9/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no notification record, so there is nothing to hold a title.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v1.140.1#9/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no notification record, so there is nothing to hold a level such as warning.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v1.140.1#9/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no notification record, so there is nothing to hold a description.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v1.140.1#9/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No table or function lets anyone, including automated tools, create a notification for a user.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.3.5#28/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state schema has no automation workflows: no table stores a workflow, its trigger, name, description, steps, enabled flag or log. Without one, the workflow's trigger cannot be read or changed. The only background work is immich.jobs and immich.job_queues, which are fixed app job types and not user-defined workflows.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.3.5#28/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No table stores automation workflows or an on/off flag for them, so a workflow cannot be turned off and on again. immich.job_queues isPaused pauses built-in job queues, not user workflows.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
    }
   },
   "v1.105.1": {
@@ -8997,6 +9117,116 @@
     "check": "",
     "rejudged": false,
     "was_supported": false
+   },
+   "v1.58.0#15/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "immich.person has no favorite flag, so people cannot be filtered by favorite. Only isHidden exists.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v1.58.0#39/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "immich.person has no favorite flag and no color column, so neither can be set.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v1.108.0#20/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "immich.person has no favorite flag, so a person cannot be created as a favorite.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v1.108.0#21/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "immich.person has no favorite flag, so people cannot be marked as favorites.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v1.140.1#9/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no notifications table and no function for sending custom in-app notifications to a user. The only e-mail function is the welcome e-mail.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v1.140.1#9/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no notification record with a title, and no way to send one.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v1.140.1#9/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no notification record with a level, and no way to send one.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v1.140.1#9/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no notification record with a description, and no way to send one.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v1.140.1#9/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no notification state and no function for sending a custom notification to a specific user.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.3.5#28/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no workflows table, so a workflow trigger cannot be read or changed.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.3.5#28/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state schema has no automation workflows. No table holds a workflow or its on/off flag, so apis.sql.execute cannot read a workflow or turn it off and on. The nearest thing is immich.job_queues.isPaused, but that only pauses a built-in background job queue, not a user-defined workflow.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
    }
   },
   "v1.108.0": {
@@ -12367,6 +12597,116 @@
     "check": "",
     "rejudged": false,
     "was_supported": false
+   },
+   "v1.58.0#15/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "immich.person has an isHidden column but no favorite flag, so people cannot be filtered by favorite.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v1.58.0#39/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "immich.person has no favorite flag and no color column, so a person cannot be marked as a favorite or given a color.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v1.108.0#20/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "immich.person has no favorite flag, so a person cannot be created as a favorite.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v1.108.0#21/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "immich.person has no favorite flag, so people cannot be marked as favorites.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v1.140.1#9/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no notifications table and no function that sends an in-app notification to a user.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v1.140.1#9/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No notifications table or notification title exists in the schema.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v1.140.1#9/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No notifications table or notification level exists in the schema.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v1.140.1#9/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No notifications table or notification description exists in the schema.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v1.140.1#9/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No notifications table or function exists for sending a notification to a specific user.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.3.5#28/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no workflows table and no workflow triggers, so a workflow's trigger cannot be read or changed.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.3.5#28/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Immich v1.108.0 as documented has no automation workflows. No table stores a workflow, its on/off state, its steps or its log, so there is no workflow to turn off and on again. apis.sql.execute and the App code functions reach only the listed tables (users, assets, albums, system_metadata and so on), and none of them holds a workflow or its enabled flag.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
    }
   },
   "v1.140.1": {
@@ -15448,6 +15788,26 @@
     "passed": true,
     "tools": [],
     "missing": "There is no workflow logging flag and no workflow run log in the schema, so logging cannot be turned off and no past log can be cleared.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.3.5#28/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state schema has no workflow table, so no stored workflow or trigger can be read or changed. The tables cover users, assets, albums, jobs and the like, but no automation workflows, their triggers, steps, enabled flag or log.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.3.5#28/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No workflow table or enabled/on flag for a workflow exists in the state schema, so a workflow cannot be turned off or on. The job queue pause and resume commands act on whole background queues and are admin-only; they are not user workflows.",
     "check": "",
     "rejudged": false,
     "was_supported": false

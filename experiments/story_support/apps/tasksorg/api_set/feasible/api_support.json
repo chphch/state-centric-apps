@@ -2389,14 +2389,31 @@
     ]
    },
    "6.3.1#1/3": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "No tool sets an explicit due date and time on a new task. ShareLinkActivity takes only a subject (title) and text (notes). Its quick-add markup is documented only as parsing 'dates, importance, #tag and similar', so the documents do not show that it can set a due time. No other tool creates a task or writes tasks.dueDate with a chosen time.",
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "android.intent.action.SEND text/plain -> ShareLinkActivity",
+      "arguments": "startActivity(new Intent(Intent.ACTION_SEND).setType(\"text/plain\").setClassName(\"org.tasks\", \"com.todoroo.astrid.activity.ShareLinkActivity\")). android.intent.extra.SUBJECT = the task title the user gives, with the due date and time the user gives written into it as a quick-add phrase (for example '<title> tomorrow 3pm'). TaskService.parseQuickAddMarkup reads that phrase and sets dueDate. android.intent.extra.TEXT = the notes the user gives, if any.",
+      "takes": "Nothing comes back to the caller. Tasks.org inserts one new tasks row. Its title is the trimmed subject, and its dueDate (epoch ms, which holds both date and time) is set from the parsed date phrase. Notes are saved from EXTRA_TEXT, and the app's defaults fill the other fields. The new task's editor then opens in Tasks.org with the task already scheduled. Caveat: the documents say this markup parses 'dates' and sets dueDate, and that dueDate can hold a time, but they do not say outright that the parser reads a time of day."
+     }
+    ],
+    "missing": "",
     "check": "",
-    "rejudged": true,
-    "was_supported": false
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [],
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "No tool sets an explicit due date and time on a new task. ShareLinkActivity takes only a subject (title) and text (notes). Its quick-add markup is documented only as parsing 'dates, importance, #tag and similar', so the documents do not show that it can set a due time. No other tool creates a task or writes tasks.dueDate with a chosen time.",
+     "check": "",
+     "tools": [],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "6.3.1#1/4": {
     "supported": true,
@@ -5250,13 +5267,24 @@
    },
    "11.2#4/1": {
     "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "A widget's list can be a tag, a Google Tasks list (3:<store id>) or a saved custom filter (1:<store id>). Only a tag's name has a documented column, tagdata.name. For store rows of type 'gtasks-list' or 'filter', the documents say only that the item/value columns have a 'meaning set by type'. No column is given for the list name, so the current name of a Google Tasks list or saved filter cannot be read.",
+    "was_supported": true,
+    "feasible": false,
+    "steps": [],
+    "missing": "A widget's list can be a Google Tasks list (store row of type 'gtasks-list') or a saved custom filter (store row of type 'filter'). For these rows the documents only say that item, value and value2..value4 have a 'meaning set by type'. They never say which column holds the list's name, so the current name of such a list cannot be read with any documented column. The names of built-in lists such as My Tasks and Today are not stored in any readable table. The Tasker plug-in and ListNotificationReceiver put a list name only into a notification the user sees, and nothing comes back to the caller. DashClock reports only the list the user picked for DashClock. The only list names the tools return are tag names (tagdata.name through raw-sql-provider, or the legacy /tags query), so there is no general lookup of one list's current name.",
     "check": "",
-    "rejudged": true,
-    "was_supported": false
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [],
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "A widget's list can be a tag, a Google Tasks list (3:<store id>) or a saved custom filter (1:<store id>). Only a tag's name has a documented column, tagdata.name. For store rows of type 'gtasks-list' or 'filter', the documents say only that the item/value columns have a 'meaning set by type'. No column is given for the list name, so the current name of a Google Tasks list or saved filter cannot be read.",
+     "check": "",
+     "tools": [],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "11.2#4/2": {
     "supported": false,
@@ -5397,13 +5425,24 @@
    },
    "11.2#5/4": {
     "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "The only documented task-to-list link is metadata with key 'tags-tag' (value = tag name). A task can also belong to a Google Tasks list (metadata key 'gtasks', store type 'gtasks-list'), but the documents give no meaning for those value columns. The Google Tasks list a task belongs to, and that list's name, therefore cannot be determined for the agenda.",
+    "was_supported": true,
+    "feasible": false,
+    "steps": [],
+    "missing": "Tag names per task can be read: tags_id from legacy-tasks-provider, or metadata 'tags-tag' joined to tagdata through raw-sql-provider. Which list a task belongs to cannot be read. A task's Google Tasks list membership is kept in metadata rows with key 'gtasks', but the documents do not say which value column holds the list id. The list's name sits in a store 'gtasks-list' row, whose item/value columns are also undocumented. So no tool call can map each agenda task to the name of its list.",
     "check": "",
-    "rejudged": true,
-    "was_supported": false
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [],
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "The only documented task-to-list link is metadata with key 'tags-tag' (value = tag name). A task can also belong to a Google Tasks list (metadata key 'gtasks', store type 'gtasks-list'), but the documents give no meaning for those value columns. The Google Tasks list a task belongs to, and that list's name, therefore cannot be determined for the agenda.",
+     "check": "",
+     "tools": [],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "11.2#5/5": {
     "supported": false,
@@ -9472,14 +9511,51 @@
     "was_supported": false
    },
    "15.13#3/3": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "The ids of all the open tasks the user wants to finish cannot be read. The only task listing, query content://org.tasks.tasksprovider/tasks, returns at most 100 open tasks and leaves out hidden ones (hideUntil >= now), and no tool reads a task's completion state by id. COMPLETE_TASK only flips completion, so calling it on ids that were not returned could reopen tasks that are already completed instead of marking them done.",
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "query content://org.tasks.tasksprovider/tasks",
+      "arguments": "getContentResolver().query(Uri.parse(\"content://org.tasks.tasksprovider/tasks\"), null, null, null, null), from an app holding uses-permission org.tasks.permission.READ_TASKS. The provider ignores projection, selection and sortOrder, so none are passed. The user names the tasks to finish (titles, a tag or a due date), and the assistant applies that choice in code.",
+      "takes": "For each open task (completed = 0, deleted = 0, not hidden; up to 100), the name, identifier (tasks._id), tags_id and preferredDueDate. In code the assistant keeps the rows that match the user's choice and collects their identifiers. Every listed task is currently not completed, so a toggle will mark it done."
+     },
+     {
+      "tool": "COMPLETE_TASK (toggle completion of a task)",
+      "arguments": "Sent once per collected identifier: sendBroadcast(new Intent(\"COMPLETE_TASK\").setClassName(\"org.tasks\", \"org.tasks.widget.TasksWidget\").putExtra(\"extra_id\", id)). The id comes from the identifier column of the previous query.",
+      "takes": "Nothing is returned. Each task was not completed, so it is now marked completed (completed = now, modified = now). The app's after-save job then runs by itself."
+     },
+     {
+      "tool": "query content://org.tasks.tasksprovider/tasks",
+      "arguments": "The same call as the first step, run again as a check.",
+      "takes": "The completed tasks' identifiers no longer appear among the open tasks, which confirms they are done. Repeating tasks may reappear with a later due date."
+     }
+    ],
+    "missing": "",
     "check": "",
-    "rejudged": true,
-    "was_supported": false
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": true,
+    "tools": [],
+    "first": {
+     "feasible": true,
+     "passed": true,
+     "unknown_tools": [
+      "Astrid2TaskProvider: query content://org.tasks.tasksprovider/tasks",
+      "TasksWidget broadcast receiver: COMPLETE_TASK (toggle completion of a task)",
+      "Astrid2TaskProvider: query content://org.tasks.tasksprovider/tasks"
+     ],
+     "check": ""
+    },
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "The ids of all the open tasks the user wants to finish cannot be read. The only task listing, query content://org.tasks.tasksprovider/tasks, returns at most 100 open tasks and leaves out hidden ones (hideUntil >= now), and no tool reads a task's completion state by id. COMPLETE_TASK only flips completion, so calling it on ids that were not returned could reopen tasks that are already completed instead of marking them done.",
+     "check": "",
+     "tools": [],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "15.13#3/4": {
     "supported": false,
@@ -9492,14 +9568,51 @@
     "was_supported": false
    },
    "15.13#3/5": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "The repeating task's id cannot be found reliably. It can only be read from query content://org.tasks.tasksprovider/tasks, which returns at most 100 open tasks, excludes hidden ones and has no recurrence column, so a repeating task outside that set cannot be identified. COMPLETE_TASK flips completion, so calling it on guessed ids is unsafe. Rescheduling after completion is automatic, but only once the right task id is known.",
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "query content://org.tasks.tasksprovider/tasks",
+      "arguments": "getContentResolver().query(Uri.parse(\"content://org.tasks.tasksprovider/tasks\"), null, null, null, null), with uses-permission org.tasks.permission.READ_TASKS. The user gives the title of the repeating task, and the assistant matches it in code.",
+      "takes": "The identifier and preferredDueDate of the matching open task. Because the provider lists it, it is currently not completed."
+     },
+     {
+      "tool": "COMPLETE_TASK (toggle completion of a task)",
+      "arguments": "sendBroadcast(new Intent(\"COMPLETE_TASK\").setClassName(\"org.tasks\", \"org.tasks.widget.TasksWidget\").putExtra(\"extra_id\", id)). The id is the identifier from the previous query.",
+      "takes": "Nothing is returned. The task is marked completed. The app's after-save job then runs by itself and reschedules the repeating task to its next occurrence from its stored recurrence."
+     },
+     {
+      "tool": "query content://org.tasks.tasksprovider/tasks",
+      "arguments": "The same call again.",
+      "takes": "The same identifier, listed as open again with a later preferredDueDate. This confirms the routine moved on to its next occurrence."
+     }
+    ],
+    "missing": "",
     "check": "",
-    "rejudged": true,
-    "was_supported": false
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": true,
+    "tools": [],
+    "first": {
+     "feasible": true,
+     "passed": true,
+     "unknown_tools": [
+      "Astrid2TaskProvider: query content://org.tasks.tasksprovider/tasks",
+      "TasksWidget broadcast receiver: COMPLETE_TASK (toggle completion of a task)",
+      "Astrid2TaskProvider: query content://org.tasks.tasksprovider/tasks"
+     ],
+     "check": ""
+    },
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "The repeating task's id cannot be found reliably. It can only be read from query content://org.tasks.tasksprovider/tasks, which returns at most 100 open tasks, excludes hidden ones and has no recurrence column, so a repeating task outside that set cannot be identified. COMPLETE_TASK flips completion, so calling it on guessed ids is unsafe. Rescheduling after completion is automatic, but only once the right task id is known.",
+     "check": "",
+     "tools": [],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "15.13#4/2": {
     "supported": false,
@@ -9552,14 +9665,39 @@
     "was_supported": false
    },
    "15.13#5/2": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "The tools cannot list all of the user's open tasks. query content://org.tasks.tasksprovider/tasks excludes completed tasks, but it returns at most 100 open tasks and leaves out hidden ones (hideUntil >= now), so open tasks beyond that set cannot be shown. The list-notification and DashClock tools return no task data to the caller.",
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "query content://org.tasks.tasksprovider/tasks",
+      "arguments": "getContentResolver().query(Uri.parse(\"content://org.tasks.tasksprovider/tasks\"), null, null, null, null), with uses-permission org.tasks.permission.READ_TASKS. The user's search words are applied in code, because the provider ignores selection.",
+      "takes": "The provider returns only open tasks (completed = 0, deleted = 0, hideUntil < now; up to 100). From each row the assistant takes name, identifier, preferredDueDate, importance and tags_id. In code it keeps the rows whose name contains the user's words and shows them, so completed tasks never appear."
+     }
+    ],
+    "missing": "",
     "check": "",
-    "rejudged": true,
-    "was_supported": false
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": true,
+    "tools": [],
+    "first": {
+     "feasible": true,
+     "passed": true,
+     "unknown_tools": [
+      "Astrid2TaskProvider: query content://org.tasks.tasksprovider/tasks"
+     ],
+     "check": ""
+    },
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "The tools cannot list all of the user's open tasks. query content://org.tasks.tasksprovider/tasks excludes completed tasks, but it returns at most 100 open tasks and leaves out hidden ones (hideUntil >= now), so open tasks beyond that set cannot be shown. The list-notification and DashClock tools return no task data to the caller.",
+     "check": "",
+     "tools": [],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "15.13#5/3": {
     "supported": true,
@@ -11019,23 +11157,45 @@
    },
    "11.2#5/1": {
     "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "No tool reliably reads every task due today. The only task-row reader (query content://org.tasks.tasksprovider/tasks) ignores selection, leaves out tasks hidden until later (hideUntil >= now), and returns at most 100 rows ordered by urgency. Today's tasks can therefore be cut off by overdue or high-priority tasks. It also gives no list or sync details per task.",
+    "was_supported": true,
+    "feasible": false,
+    "steps": [],
+    "missing": "No tool puts tasks into an agenda widget, and no tool sets a stored value that makes the app show tasks there on its own. The assistant runs only while it handles the request. It cannot keep a third-party agenda widget fed with tasks, and it cannot register code for that widget to run later. The app's own TasksWidget update only redraws Tasks.org's own widget, not a calendar agenda. The org.tasks /todoagenda and /lists paths do not exist in this release. Calendar events are created only for newly created tasks that already have a due date when they are created, so existing tasks cannot be made to appear among calendar events. The /tasks cursor also has no list or sync details.",
     "check": "",
-    "rejudged": true,
-    "was_supported": false
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [],
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "No tool reliably reads every task due today. The only task-row reader (query content://org.tasks.tasksprovider/tasks) ignores selection, leaves out tasks hidden until later (hideUntil >= now), and returns at most 100 rows ordered by urgency. Today's tasks can therefore be cut off by overdue or high-priority tasks. It also gives no list or sync details per task.",
+     "check": "",
+     "tools": [],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "11.2#5/2": {
     "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "The tasks query cannot filter by a due-date range because selection is ignored. It also returns only the first 100 active tasks by urgency and excludes tasks with hideUntil >= now. So the full set of tasks due within the agenda's days cannot be read.",
+    "was_supported": true,
+    "feasible": false,
+    "steps": [],
+    "missing": "The agenda app must pick out tasks by a due-date condition itself, on every refresh. The only task query, content://org.tasks.tasksprovider/tasks, ignores selection, selectionArgs and sortOrder. The content://org.tasks/todoagenda path that would take a selection does not exist in this release; on authority org.tasks the query throws IllegalStateException. The assistant cannot install or register anything for the agenda app to call later, so the agenda app cannot be made to show only tasks due within its displayed days.",
     "check": "",
-    "rejudged": true,
-    "was_supported": false
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [],
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "The tasks query cannot filter by a due-date range because selection is ignored. It also returns only the first 100 active tasks by urgency and excludes tasks with hideUntil >= now. So the full set of tasks due within the agenda's days cannot be read.",
+     "check": "",
+     "tools": [],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "11.2#5/3": {
     "supported": false,
@@ -11123,14 +11283,36 @@
     "was_supported": false
    },
    "13.4#2/1": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "Tags per task are only readable through the /tasks query's tags_id column. That query covers only active, not-hidden tasks and at most 100 rows, so tags on the user's other tasks (hidden-until-future, completed, or beyond 100) cannot be read.",
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "query content://org.tasks.tasksprovider/tasks",
+      "arguments": "Uri content://org.tasks.tasksprovider/tasks; projection, selection, selectionArgs and sortOrder all null (they are ignored). The URI is fixed by the documents, not taken from the user.",
+      "takes": "For each open task row: name, identifier and tags_id. tags_id holds the task's tag names, joined with '|' and sorted case-insensitively, or an empty string when the task has no tags. The assistant splits tags_id on '|' to get each task's tags and groups the tasks by tag name."
+     },
+     {
+      "tool": "query content://org.tasks.tasksprovider/tags",
+      "arguments": "Uri content://org.tasks.tasksprovider/tags; all other arguments null (ignored). The URI is fixed by the documents.",
+      "takes": "Each tag's name, ordered case-insensitively, so the user's full set of contexts (such as home or office) is known, including tags that no open task carries. The id column is only a hash of the name and is not used."
+     }
+    ],
+    "missing": "",
     "check": "",
-    "rejudged": true,
-    "was_supported": false
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [],
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "Tags per task are only readable through the /tasks query's tags_id column. That query covers only active, not-hidden tasks and at most 100 rows, so tags on the user's other tasks (hidden-until-future, completed, or beyond 100) cannot be read.",
+     "check": "",
+     "tools": [],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "13.4#2/2": {
     "supported": false,
@@ -11182,14 +11364,31 @@
     "was_supported": false
    },
    "13.4#2/5": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "A task's tags can only be read via tags_id in the /tasks query. That query returns only active, not-hidden tasks (completed = 0, deleted = 0, hideUntil < now) and caps at 100 rows, so the tags on any other task cannot be checked.",
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "query content://org.tasks.tasksprovider/tasks",
+      "arguments": "Uri content://org.tasks.tasksprovider/tasks; projection, selection, selectionArgs and sortOrder all null (ignored). The task in question is identified in code by its identifier or name (from the user), and the tag of interest comes from the user.",
+      "takes": "For the matching row (identifier or name equals the user's task), the tags_id string split on '|' gives the tag names the task carries. The assistant checks whether the user's tag is among them. For acting on all tasks with that tag, it keeps every row whose split tags_id contains the tag."
+     }
+    ],
+    "missing": "",
     "check": "",
-    "rejudged": true,
-    "was_supported": false
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [],
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "A task's tags can only be read via tags_id in the /tasks query. That query returns only active, not-hidden tasks (completed = 0, deleted = 0, hideUntil < now) and caps at 100 rows, so the tags on any other task cannot be checked.",
+     "check": "",
+     "tools": [],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "13.4#3/1": {
     "supported": false,
@@ -11489,19 +11688,41 @@
     "was_supported": false
    },
    "15.13#5/2": {
-    "supported": false,
-    "judged_supported": true,
-    "passed": false,
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "query content://org.tasks.tasksprovider/tasks",
+      "arguments": "Uri content://org.tasks.tasksprovider/tasks; projection, selection, selectionArgs and sortOrder all null (ignored). Any lookup words come from the user and are applied in code.",
+      "takes": "Rows only for tasks with completed = 0 AND deleted = 0 (and not hidden until later), with name, identifier, preferredDueDate and importance. When the user gives lookup words, the assistant matches them against name in code. Completed tasks never appear in the results."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
     "tools": [
      {
       "tool": "query content://org.tasks.tasksprovider/tasks",
       "for": "Returns only tasks with completed = 0 AND deleted = 0 (open tasks), with their name, identifier, due date and importance, so completed tasks never appear in the lookup results."
      }
     ],
-    "missing": "",
-    "check": "The /tasks query does exclude completed tasks, but it also drops open tasks hidden until later (hideUntil >= now) and returns at most 100 rows. A lookup therefore cannot reach every open task, so the judgment that the story is supported does not hold.",
-    "rejudged": true,
-    "was_supported": false
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "",
+     "check": "The /tasks query does exclude completed tasks, but it also drops open tasks hidden until later (hideUntil >= now) and returns at most 100 rows. A lookup therefore cannot reach every open task, so the judgment that the story is supported does not hold.",
+     "tools": [
+      {
+       "tool": "query content://org.tasks.tasksprovider/tasks",
+       "for": "Returns only tasks with completed = 0 AND deleted = 0 (open tasks), with their name, identifier, due date and importance, so completed tasks never appear in the lookup results."
+      }
+     ],
+     "judged_supported": true,
+     "rejudged": true
+    }
    },
    "15.13#5/3": {
     "supported": true,
@@ -12590,14 +12811,36 @@
     ]
    },
    "4.9.8#4/3": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": false,
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "query content://org.tasks.tasksprovider/tasks",
+      "arguments": "ContentResolver.query(Uri.parse(\"content://org.tasks.tasksprovider/tasks\"), null, null, null, null) with the user-granted org.tasks.permission.READ_TASKS. No arguments are used; there are no values from the story or the user.",
+      "takes": "For each returned task (up to 100 active tasks from every list and account): identifier (task _id), name (title) and tags_id. tags_id holds the task's tag names, sorted case-insensitively and joined with '|', or an empty string when the task has no tags. The assistant splits tags_id on '|' to get each task's tag names and groups the tasks by tag."
+     },
+     {
+      "tool": "query content://org.tasks.tasksprovider/tags",
+      "arguments": "ContentResolver.query(Uri.parse(\"content://org.tasks.tasksprovider/tags\"), null, null, null, null) with org.tasks.permission.READ_TASKS. No arguments are used.",
+      "takes": "The name of every tag that has a non-empty name, ordered by UPPER(name). This gives the full set of tag groups, including tags with no active tasks, so the assistant can show every group."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
     "tools": [],
-    "missing": "The legacy provider's tasks query returns tags_id for at most 100 active tasks (completed = 0, deleted = 0, hideUntil < now). Completed, deleted, hidden tasks and tasks beyond the first 100 are left out. The /tags query returns only tag names and pseudo ids, not which tasks carry each tag. So the tag names on the user's other tasks cannot be read through the companion-app tools.",
-    "check": "The legacy tasksprovider/tasks query is capped at 100 active tasks, but the same legacy TasksContentProvider's todoagenda query takes raw SQL with sub-selects. The tasksprovider/tags query lists every tag name, and per-tag selections like \"_id IN (SELECT task FROM tags WHERE name = ?)\" over todoagenda return every task carrying each tag. That is the same approach the 13.4#2/1 judgment accepts, so the tag names on all tasks can be read.",
-    "rejudged": true,
-    "was_supported": false
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "The legacy provider's tasks query returns tags_id for at most 100 active tasks (completed = 0, deleted = 0, hideUntil < now). Completed, deleted, hidden tasks and tasks beyond the first 100 are left out. The /tags query returns only tag names and pseudo ids, not which tasks carry each tag. So the tag names on the user's other tasks cannot be read through the companion-app tools.",
+     "check": "The legacy tasksprovider/tasks query is capped at 100 active tasks, but the same legacy TasksContentProvider's todoagenda query takes raw SQL with sub-selects. The tasksprovider/tags query lists every tag name, and per-tag selections like \"_id IN (SELECT task FROM tags WHERE name = ?)\" over todoagenda return every task carrying each tag. That is the same approach the 13.4#2/1 judgment accepts, so the tag names on all tasks can be read.",
+     "tools": [],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "4.9.8#4/4": {
     "supported": true,
@@ -13108,13 +13351,24 @@
    },
    "11.2#3/4": {
     "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "Only the OpenTasks tasklists query exposes list_access_level, and it covers only DAVx5/EteSync/DecSync lists. The org.tasks /lists, /google_lists and todoagenda queries give no access level or read-only flag for CalDAV, local, Tasks.org, Etebase or Google Tasks lists. So the user's lists cannot all be marked or filtered by whether they can be changed.",
+    "was_supported": true,
+    "feasible": false,
+    "steps": [],
+    "missing": "No tool returns an access level (read-only or writable) for the user's lists. content://org.tasks/lists returns only cdl_id, cdl_account, cdl_uuid, cdl_name, cdl_color, cdl_ctag, cdl_url, cdl_icon, cdl_order and cda_name. content://org.tasks/google_lists has no access column either. The todoagenda join lists no such column. The OpenTasks tasklists table has list_access_level, but it only holds DAVx5/EteSync/DecSync lists. It does not cover the user's CalDAV, Tasks.org, local, Etebase or Google Tasks lists. So the assistant cannot find out which of all the lists the user may change, or narrow the lists by that.",
     "check": "",
-    "rejudged": true,
-    "was_supported": false
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [],
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "Only the OpenTasks tasklists query exposes list_access_level, and it covers only DAVx5/EteSync/DecSync lists. The org.tasks /lists, /google_lists and todoagenda queries give no access level or read-only flag for CalDAV, local, Tasks.org, Etebase or Google Tasks lists. So the user's lists cannot all be marked or filtered by whether they can be changed.",
+     "check": "",
+     "tools": [],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "11.2#3/5": {
     "supported": true,
@@ -13772,14 +14026,37 @@
     "was_supported": false
    },
    "13.4#4/2": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "No tool lets another app store its own extra details with the app's tasks, so there is nothing reliable to read back. cd_vtodo in todoagenda holds the server's VTODO, not values the other app wrote. The extra OpenTasks columns exist only in the provider's own table, cover only DAVx5/EteSync/DecSync lists, and the documents never say they are kept with the app task.",
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "query content://org.tasks.opentasks/tasks",
+      "arguments": "ContentResolver.query(Uri.parse(\"content://org.tasks.opentasks/tasks\"), projection = null (all Tasks columns), selection = \"_uid = ?\", selectionArgs = [the task's iCalendar UID], sortOrder = null), with org.tasks.permission.READ_TASKS. The UID is the one the other app set when it stored the task (from the user or its own earlier insert/update). The other app may instead have kept the task _id; in that case it can query content://org.tasks.opentasks/tasks/<_id>, or narrow by list with \"list_id = ? AND _uid = ?\".",
+      "takes": "The matching task row. The assistant reads back every column the other app wrote: title, description, location, geo, url, organizer, priority, status, due/is_allday/tz, rrule, and the extra fields sync1..sync8 and sync2, plus the rest of the OpenTasks Tasks columns. It also reads the joined list columns (list_name, account_name, account_type). It shows the user everything they originally entered for that task."
+     }
+    ],
+    "missing": "",
     "check": "",
-    "rejudged": true,
-    "was_supported": false
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": true,
+    "tools": [],
+    "first": {
+     "feasible": false,
+     "passed": false,
+     "unknown_tools": [],
+     "check": "The only documented way another app can store details on a task is the OpenTasks provider. Its entry says the provider is reached at /tasks and /properties, with READ_TASKS for reads, and /tasks returns the columns the other app wrote (for example url, location, sync1..sync8 and other Tasks columns). So the other app can query the same task back through content://org.tasks.opentasks/tasks (or /properties). The story only needs that task, not every task the user has."
+    },
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "No tool lets another app store its own extra details with the app's tasks, so there is nothing reliable to read back. cd_vtodo in todoagenda holds the server's VTODO, not values the other app wrote. The extra OpenTasks columns exist only in the provider's own table, cover only DAVx5/EteSync/DecSync lists, and the documents never say they are kept with the app task.",
+     "check": "",
+     "tools": [],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "13.4#4/3": {
     "supported": false,
@@ -20470,14 +20747,46 @@
     ]
    },
    "13.4#4/1": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "Tasks.org's own task records have no field for arbitrary extra details from other apps. The v0 tasks API, app functions, MCP tools and legacy providers expose no such column. Unknown-property rows exist only in the embedded OpenTasks database, and only for DAVx5, EteSync, DecSync and kSync lists. The documents only say these properties are synced into alarms, tags and parent links. They never say that unknown properties are kept when the task passes through Tasks.org's sync or is pushed back. So keeping these details is not shown for any task, and not at all for local, Google Tasks, CalDAV, Microsoft or Tasks.org lists.",
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "query content://org.tasks.opentasks/tasklists",
+      "arguments": "projection null; selection 'sync_enabled=1'. The documents say lists of supported sync apps (DAVx5, EteSync, DecSync CC, kSync) live here. The other task app's tasks pass through Tasks.org through these lists.",
+      "takes": "_id, account_name, account_type and list_name of each list. The user (or their other app's account name) identifies which list holds the tasks."
+     },
+     {
+      "tool": "query content://org.tasks.opentasks/tasks",
+      "arguments": "URI content://org.tasks.opentasks/tasks?load_properties=1. Selection 'list_id = ?' with the list _id from the previous call. If the user names one task, add '_uid = ?' with that task's UID, or match on title.",
+      "takes": "For each task, its OpenTasks _id, _uid and title, plus the property rows it already has. These show which extra details are already stored."
+     },
+     {
+      "tool": "query/insert/update/delete content://org.tasks.opentasks/properties",
+      "arguments": "Insert into content://org.tasks.opentasks/properties, one row per extra detail the user gives. TaskContract.Properties.TASK_ID = the task _id from the tasks query. MIMETYPE = UnknownProperty.CONTENT_ITEM_TYPE. The detail itself (the property name and value the user supplies) goes in as a JSON string in the unknown property's data column, which the library maps to the generic DATA columns. If a property row for that detail already exists (found in the previous step), use update with selection on its PROPERTY_ID instead of insert. Several details or tasks can be sent together with applyBatch org.tasks.opentasks.",
+      "takes": "The new property URI, or the row count for an update. This confirms the detail is stored with the task."
+     },
+     {
+      "tool": "query content://org.tasks.opentasks/tasks",
+      "arguments": "Same URI with ?load_properties=1 and selection '_id = ?' with the task _id.",
+      "takes": "The task with its property rows. This confirms the unknown-property JSON is kept with the task. Tasks.org syncs that task into its own tasks and caldav_tasks rows, and the property stays in the provider instead of being lost."
+     }
+    ],
+    "missing": "",
     "check": "",
-    "rejudged": true,
-    "was_supported": false
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [],
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "Tasks.org's own task records have no field for arbitrary extra details from other apps. The v0 tasks API, app functions, MCP tools and legacy providers expose no such column. Unknown-property rows exist only in the embedded OpenTasks database, and only for DAVx5, EteSync, DecSync and kSync lists. The documents only say these properties are synced into alarms, tags and parent links. They never say that unknown properties are kept when the task passes through Tasks.org's sync or is pushed back. So keeping these details is not shown for any task, and not at all for local, Google Tasks, CalDAV, Microsoft or Tasks.org lists.",
+     "check": "",
+     "tools": [],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "13.4#4/2": {
     "supported": true,
@@ -20989,14 +21298,41 @@
     ]
    },
    "15.13#3/5": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "Siri and Shortcuts can reach only the ios-app-intents tools. UpdateTaskIntent documents isCompleted=true only as 'completes'. It never says a repeating task advances to its next occurrence. The advancing behaviour is documented only for the Android completeTasks app function, the v0 tasks update and the MCP complete_tasks, and none of these can be run from Siri or Shortcuts.",
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "TaskEntityQuery (entities for ids / matching string / suggested / Spotlight reindex)",
+      "arguments": "A search string with the chore's title as the user says it to Siri or Shortcuts. Use identifiers instead if the shortcut already holds the task id.",
+      "takes": "The TaskEntity: id, title, dueDate, recurrence and isCompleted. This confirms the task is the repeating chore (recurrence is set) and records its current dueDate."
+     },
+     {
+      "tool": "UpdateTaskIntent (.reminders.updateReminder)",
+      "arguments": "target = the TaskEntity id from the query; isCompleted = true, from the user's request to complete it.",
+      "takes": "The TaskEntity after the change. If the repeat advanced, isCompleted is false and dueDate is later than before, at the next occurrence of the recurrence rule. In that case the routine continues and nothing more is needed."
+     },
+     {
+      "tool": "UpdateTaskIntent (.reminders.updateReminder)",
+      "arguments": "Only if the returned TaskEntity shows the task stayed completed with the old dueDate. target = same task id. isCompleted = false. dueDate = the next occurrence after the original dueDate, computed in code from the task's recurrence rule and dueDate read earlier (all-day kept if the original had no time). recurrence is left unchanged.",
+      "takes": "The TaskEntity now open at its next occurrence with the same recurrence rule. This leaves the repeating chore moved on to its next occurrence."
+     }
+    ],
+    "missing": "",
     "check": "",
-    "rejudged": true,
-    "was_supported": false
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [],
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "Siri and Shortcuts can reach only the ios-app-intents tools. UpdateTaskIntent documents isCompleted=true only as 'completes'. It never says a repeating task advances to its next occurrence. The advancing behaviour is documented only for the Android completeTasks app function, the v0 tasks update and the MCP complete_tasks, and none of these can be run from Siri or Shortcuts.",
+     "check": "",
+     "tools": [],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "15.13#4/2": {
     "supported": true,
@@ -23944,7 +24280,7 @@
   },
   "4.6.9": {
    "was": 14,
-   "now": 13
+   "now": 14
   },
   "4.9.8": {
    "was": 82,
@@ -23952,15 +24288,15 @@
   },
   "6.3.1": {
    "was": 16,
-   "now": 12
+   "now": 15
   },
   "8.7.1": {
    "was": 17,
-   "now": 14
+   "now": 17
   },
   "11.2": {
    "was": 51,
-   "now": 50
+   "now": 52
   },
   "13.4": {
    "was": 69,
@@ -23968,7 +24304,7 @@
   },
   "15.13": {
    "was": 152,
-   "now": 147
+   "now": 149
   }
  },
  "installed_rule": {
@@ -23988,6 +24324,17 @@
     "unsorted_supported": 300,
     "candidates": 12,
     "audited": 29,
+    "audit_installs": 0,
+    "split": 0,
+    "installs": 0,
+    "still_supported": 0
+   },
+   {
+    "candidate_words": "plug-?ins?\\b|extension|add-?on|\\bregister|\\.on[A-Z]\\w*|observer|listener|addEventListener|callback|\\bhook|webhook|\\bcron\\b|schedul|onStart|install|socket|subscri|\\bwatch|poll|long-?(running|lived)|\\blive\\b|as (it|they) happen|\\.on\\(|keeps? running|daemon|background|command[-_](?:<|[a-z])|command module|app director|custom command",
+    "unsorted_supported": 297,
+    "targeted_supplement": true,
+    "candidates": 11,
+    "audited": 0,
     "audit_installs": 0,
     "split": 0,
     "installs": 0,
@@ -24672,25 +25019,97 @@
     "why": "A single query of the legacy tasksprovider reads the priorities and due dates now, and nothing stays registered.",
     "candidate": false,
     "split": false
+   },
+   "4.6.9|6.3.1#1/3": {
+    "installs": false,
+    "why": "It sends one SEND intent now to create the task with a quick-add due phrase, and leaves nothing in the app to run later.",
+    "candidate": true,
+    "split": false
+   },
+   "4.9.8|11.2#3/5": {
+    "installs": false,
+    "why": "It only runs paged SELECT queries against the content providers at request time.",
+    "candidate": true,
+    "split": false
+   },
+   "6.3.1|6.3.1#1/1": {
+    "installs": false,
+    "why": "It sends the FIRE_SETTING broadcast to the app's existing receiver now, rather than setting up a Tasker automation that runs later.",
+    "candidate": true,
+    "split": false
+   },
+   "6.3.1|6.3.1#1/3": {
+    "installs": false,
+    "why": "It sends one create-task broadcast with due date and time extras, a one-time call to the app's existing receiver.",
+    "candidate": true,
+    "split": false
+   },
+   "6.3.1|6.3.1#1/4": {
+    "installs": false,
+    "why": "It sends one create-task broadcast with priority and description extras, and nothing persists afterward.",
+    "candidate": true,
+    "split": false
+   },
+   "6.3.1|6.3.1#2/1": {
+    "installs": false,
+    "why": "It sends one create-task broadcast with title, notes and priority to the app's built-in receiver.",
+    "candidate": true,
+    "split": false
+   },
+   "6.3.1|15.13#1/2": {
+    "installs": false,
+    "why": "It loops over the to-dos and sends a create-task broadcast for each during the request, with no lasting code.",
+    "candidate": true,
+    "split": false
+   },
+   "6.3.1|15.13#3/5": {
+    "installs": false,
+    "why": "It completes the task with a broadcast now, and the rescheduling comes from the app's own built-in repeat handling, not code the assistant registers.",
+    "candidate": true,
+    "split": false
+   },
+   "6.3.1|15.13#9/1": {
+    "installs": false,
+    "why": "It creates the tagged task with one broadcast and optionally queries it back, with nothing left installed.",
+    "candidate": true,
+    "split": false
+   },
+   "13.4|15.13#1/2": {
+    "installs": false,
+    "why": "It sends one create-task broadcast per to-do in a loop during the request, which is fire-and-forget with nothing persistent.",
+    "candidate": true,
+    "split": false
+   },
+   "15.13|13.4#4/1": {
+    "installs": false,
+    "why": "It queries the OpenTasks provider and inserts or updates property rows now, and the stored data is kept by the app itself.",
+    "candidate": true,
+    "split": false
    }
   }
  },
  "complete_rule": {
   "rule": "a trajectory does not fail for completeness the story does not ask about (@user 2026-12-03)",
-  "written_again": 42,
-  "now_supported": 27,
+  "written_again": 58,
+  "now_supported": 38,
   "items": {
    "4.6.9": [
     "11.2#3/3",
-    "13.4#2/2"
+    "13.4#2/2",
+    "6.3.1#1/3"
    ],
    "4.9.8": [
     "11.2#3/5",
+    "11.2#4/1",
+    "11.2#5/4",
     "4.9.8#3/4"
    ],
    "6.3.1": [
     "13.4#2/2",
     "15.13#1/2",
+    "15.13#3/3",
+    "15.13#3/5",
+    "15.13#5/2",
     "15.13#5/3",
     "15.13#9/1",
     "4.9.8#1/1",
@@ -24707,13 +25126,21 @@
     "6.3.1#2/1"
    ],
    "8.7.1": [
+    "11.2#5/1",
+    "11.2#5/2",
+    "13.4#2/1",
     "13.4#2/2",
+    "13.4#2/5",
+    "15.13#5/2",
     "4.9.8#1/1",
     "4.9.8#1/3",
     "4.9.8#4/5"
    ],
    "11.2": [
-    "13.4#2/2"
+    "11.2#3/4",
+    "13.4#2/2",
+    "13.4#4/2",
+    "4.9.8#4/3"
    ],
    "13.4": [
     "11.2#5/5",
@@ -24734,8 +25161,14 @@
     "15.13#10/5"
    ],
    "15.13": [
-    "15.13#2/5"
+    "13.4#4/1",
+    "15.13#2/5",
+    "15.13#3/5"
    ]
-  }
+  },
+  "runs": [
+   "verdicts the trajectory recheck turned",
+   "verdicts the trajectory recheck or api_support.py's check turned"
+  ]
  }
 }

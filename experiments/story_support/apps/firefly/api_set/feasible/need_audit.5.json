@@ -1,0 +1,253 @@
+{
+ "app": "firefly",
+ "model": "claude-opus-5-5",
+ "effort": "high",
+ "prompts": {
+  "audit": "3f9668785ad24e5cf1ef948005f117cc61af8efd7d1a7b7f8a21726c6df47189",
+  "check": "8d4ae0f830f6bfe36475668478acb0668c9e2a413fedc60a3b84fcadea536fb4"
+ },
+ "commit": "916d7e2fec7e67de966ecda853a3be8f0fed7d7d",
+ "only": [
+  "v6.7.9#8/4",
+  "v6.7.9#6/5",
+  "5.4.0#30/5",
+  "5.4.0#87/4",
+  "5.4.0#63/4"
+ ],
+ "stories": {
+  "5.4.0#30/5": {
+   "before": {
+    "items": [
+     "link_types.deleted_at",
+     "link_types.editable",
+     "link_types.id",
+     "link_types.name",
+     "link_types.updated_at"
+    ],
+    "fn": false,
+    "fn_from": null
+   },
+   "proposed": {
+    "drop": [
+     {
+      "id": "link_types.id",
+      "reason": "The unique name already picks out the link kind to delete, so the id is read only to tell rows apart."
+     },
+     {
+      "id": "link_types.updated_at",
+      "reason": "The story only asks for the link kind to be deleted, which setting deleted_at does; updated_at is bookkeeping that the deletion does not depend on."
+     }
+    ],
+    "to_s": false,
+    "to_s_reason": "",
+    "add": []
+   },
+   "check": {
+    "drops": {
+     "link_types.id": {
+      "agree": true,
+      "reason": "The name is unique, so the delete can pick out the row with WHERE name = :name AND editable = 1 AND deleted_at IS NULL, and keeping the links on the deleted type touches no other table, so no id is needed."
+     },
+     "link_types.updated_at": {
+      "agree": false,
+      "reason": "The app's soft delete also stamps updated_at, and the column is defined as when the row was last changed, so the delete must set it or the row is left inconsistent with what the deletion does."
+     }
+    },
+    "to_s": null
+   },
+   "drop": [
+    "link_types.id"
+   ],
+   "to_s": false,
+   "add": [],
+   "changed": true
+  },
+  "5.4.0#63/4": {
+   "before": {
+    "items": [
+     "account_piggy_bank.current_amount",
+     "account_piggy_bank.piggy_bank_id",
+     "object_groupables.object_group_id",
+     "object_groupables.object_groupable_id",
+     "object_groupables.object_groupable_type",
+     "object_groups.id",
+     "object_groups.title",
+     "piggy_banks.deleted_at",
+     "piggy_banks.id",
+     "piggy_banks.name",
+     "piggy_banks.order",
+     "piggy_banks.target_amount",
+     "piggy_banks.transaction_currency_id",
+     "transaction_currencies.code",
+     "transaction_currencies.id"
+    ],
+    "fn": false,
+    "fn_from": null
+   },
+   "proposed": {
+    "drop": [
+     {
+      "id": "piggy_banks.order",
+      "reason": "The story asks only to see the piggy banks in the child's group, not to list them in their stored position, so ordering by this column goes beyond what it asks."
+     }
+    ],
+    "to_s": false,
+    "to_s_reason": "",
+    "add": []
+   },
+   "check": {
+    "drops": {
+     "piggy_banks.order": {
+      "agree": true,
+      "reason": "Listing the piggy banks of one child's group only needs the group link, the piggy bank rows and their amounts; the stored position is used only to sort, which the story does not ask for, so it does not pick out, hold or change anything the story needs."
+     }
+    },
+    "to_s": null
+   },
+   "drop": [
+    "piggy_banks.order"
+   ],
+   "to_s": false,
+   "add": [],
+   "changed": true
+  },
+  "5.4.0#87/4": {
+   "before": {
+    "items": [
+     "attachment_files.attachment_id",
+     "attachment_files.content",
+     "attachments.attachable_id",
+     "attachments.attachable_type",
+     "attachments.filename",
+     "attachments.id",
+     "attachments.md5",
+     "attachments.mime",
+     "attachments.size",
+     "attachments.title",
+     "attachments.uploaded",
+     "attachments.user_id",
+     "piggy_banks.deleted_at",
+     "piggy_banks.id",
+     "piggy_banks.name"
+    ],
+    "fn": true,
+    "fn_from": "code"
+   },
+   "proposed": {
+    "drop": [
+     {
+      "id": "attachments.title",
+      "reason": "The story only asks to attach the quote or brochure to the piggy bank, and the title is optional (NULL allowed), so no part of it needs a title."
+     }
+    ],
+    "to_s": false,
+    "to_s_reason": "Storing an uploaded attachment needs its mime type sniffed from the file's bytes (firefly_effects.sniff_mime) and checked against the allowed mimes before uploaded can be 1, which is App code processing a file the story gives, not a simple computation over returned values.",
+    "add": []
+   },
+   "check": {
+    "drops": {
+     "attachments.title": {
+      "agree": true,
+      "reason": "The story only asks to attach the quote or brochure file to the piggy bank and see it, and an attachment can be stored and found with a NULL title, so the title is not needed to pick out rows, hold the story's information, or read or change what it asks for."
+     }
+    },
+    "to_s": null
+   },
+   "drop": [
+    "attachments.title"
+   ],
+   "to_s": false,
+   "add": [],
+   "changed": true
+  },
+  "v6.7.9#6/5": {
+   "before": {
+    "items": [
+     "currency_exchange_rates.date",
+     "currency_exchange_rates.deleted_at",
+     "currency_exchange_rates.from_currency_id",
+     "currency_exchange_rates.id",
+     "currency_exchange_rates.rate",
+     "currency_exchange_rates.to_currency_id",
+     "currency_exchange_rates.updated_at"
+    ],
+    "fn": true,
+    "fn_from": "code"
+   },
+   "proposed": {
+    "drop": [
+     {
+      "id": "currency_exchange_rates.updated_at",
+      "reason": "The story asks only to correct the rate or move the date of a recorded rate; the row's last-changed time is bookkeeping and is not needed to pick out or revise the rate."
+     }
+    ],
+    "to_s": false,
+    "to_s_reason": "Applying a revised rate means the group's stored native_* amounts in either currency, dated on or after the old and new dates, must be recalculated; that needs the App code functions firefly_money.py#exchange_rate (latest-rate lookup with inverse, euro and backup fallbacks) and #primary_amount, which the app runs only on its own write path, not on a plain SQL update.",
+    "add": []
+   },
+   "check": {
+    "drops": {
+     "currency_exchange_rates.updated_at": {
+      "agree": false,
+      "reason": "When the app changes a rate's value or date it also sets the row's last-changed time, and no stored value does this for a plain SQL UPDATE, so the statement must set updated_at itself and the item is needed to carry out the change."
+     }
+    },
+    "to_s": null
+   },
+   "drop": [],
+   "to_s": false,
+   "add": [],
+   "changed": false
+  },
+  "v6.7.9#8/4": {
+   "before": {
+    "items": [
+     "currency_exchange_rates.deleted_at",
+     "currency_exchange_rates.from_currency_id",
+     "currency_exchange_rates.to_currency_id",
+     "currency_exchange_rates.updated_at",
+     "transaction_currencies.code",
+     "transaction_currencies.deleted_at",
+     "transaction_currencies.id"
+    ],
+    "fn": false,
+    "fn_from": null
+   },
+   "proposed": {
+    "drop": [
+     {
+      "id": "currency_exchange_rates.updated_at",
+      "reason": "Removing the rates is done by setting deleted_at; the story never asks about or depends on when a row was last changed."
+     },
+     {
+      "id": "transaction_currencies.deleted_at",
+      "reason": "Currency codes are unique across all currencies, deleted or not, so filtering on deleted_at is not needed to find the pair's currency ids."
+     }
+    ],
+    "to_s": false,
+    "to_s_reason": "",
+    "add": []
+   },
+   "check": {
+    "drops": {
+     "currency_exchange_rates.updated_at": {
+      "agree": true,
+      "reason": "The story asks only to remove the pair's rates, which setting deleted_at does; the last-changed time is not needed to pick the rows, hold the story's information, or carry out the removal."
+     },
+     "transaction_currencies.deleted_at": {
+      "agree": true,
+      "reason": "transaction_currencies.code is unique across all rows, deleted or not, and the Access line shows every currency row to every user, so looking up the pair's ids by code needs no deleted_at filter."
+     }
+    },
+    "to_s": null
+   },
+   "drop": [
+    "currency_exchange_rates.updated_at",
+    "transaction_currencies.deleted_at"
+   ],
+   "to_s": false,
+   "add": [],
+   "changed": true
+  }
+ }
+}

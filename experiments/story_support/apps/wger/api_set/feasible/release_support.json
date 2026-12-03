@@ -2524,6 +2524,26 @@
     "check": "",
     "rejudged": false,
     "was_supported": false
+   },
+   "2.7#4/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No table or column holds reps-in-reserve targets, so there is nothing to change or remove. wger.manager_setting has no RIR field.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "1.7#29/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "A workout (wger.manager_workout) has only `comment`, a single text of at most 100 characters that serves as both name and description, plus `creation_date`, which the app sets to the day of creation. There is no separate name, no start date and no end date the user can set, and there is no 120-day limit. A schedule (wger.manager_schedule) has a name and a start date, but no description and no end date. Its length comes only from step durations given in weeks, so it is not the routine this story asks for.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
    }
   },
   "1.9": {
@@ -4779,6 +4799,31 @@
     "check": "",
     "rejudged": false,
     "was_supported": false
+   },
+   "2.7#4/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No table or column holds reps-in-reserve targets, so none can be changed or removed.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "1.7#29/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "could add a wger.manager_workout row, but its only user-set column is `comment` (description or goal, up to 100 characters); `creation_date` and `user_id` are set by the app"
+     }
+    ],
+    "missing": "A workout routine (wger.manager_workout) has no start date and no end date, so a routine with its own start and end dates of up to 120 days cannot be created. It also has no name column separate from its description: only `comment` exists. A schedule has a `start_date` and step durations in whole weeks, but no end date. Neither table gives the routine's own date range or the 120-day limit.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
    }
   },
   "2.0": {
@@ -6514,6 +6559,16 @@
     "passed": true,
     "tools": [],
     "missing": "The schema has no measurement categories or measurement entries. The only body data is one weight per day in wger.weight_entries, and its rule allows at most one entry per date, so there are no other categories and no several entries per day to total.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "1.7#29/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "A wger.workouts row has only `comment` (at most 100 characters) and `creation_date`, which the app sets to the day of adding and never changes. It has no separate name and description, and no start or end date, so a routine with a name, a description and a chosen period of up to 120 days cannot be stored. Its length is the profile's `workout_duration` in weeks (1–30), counted from `creation_date`, or a schedule step's `duration`. Neither gives a start and end date for the routine itself.",
     "check": "",
     "rejudged": false,
     "was_supported": false

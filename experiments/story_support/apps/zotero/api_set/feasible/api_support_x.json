@@ -2932,11 +2932,11 @@
     "was_supported": true,
     "feasible": false,
     "steps": [],
-    "missing": "No documented tool takes a citation style from a web page into Zotero.\n- No route fetches the CSL linked on the page. Zotero.Utilities HTTP helpers exist only inside a translator sandbox, which cannot install styles.\n- Zotero.Styles.install is documented only as taking a local file via 'zotero -file <path>.csl'. That route is the download-and-open step the user wants to avoid, and it always shows a confirm dialog.\n- The documents describe no browser handler that installs CSL served by a web page, and no installation of a parent style.",
+    "missing": "No documented tool fetches the CSL style linked on the user's web page or saves it to disk. '-file <path>' (Command-line handler) installs only a .csl file that already exists locally, and its Zotero.Styles.install call always shows a confirm dialog. The feature asks for installation without a prompt. Zotero.Styles.install is otherwise reachable only through the Zotero XPCOM service or gecko-add-ons, which need code running inside an installed add-on, and the assistant cannot install one. Zotero.Utilities.doGet runs only inside a translator file, which the assistant also cannot install. The connector endpoints (detect/savePage/saveSnapshot/saveItems) save library items, not styles. The MIME-type content handler covers only RIS/Refer/ISI types, not CSL.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
-    "answered_again": false,
+    "answered_again": true,
     "tools": [
      {
       "tool": "Zotero XPCOM service (Zotero object for extensions) / gecko-add-ons @zotero.org/Zotero;1",
@@ -2946,18 +2946,44 @@
       "tool": "Command-line handler -file <path>",
       "for": "Alternative route: save the fetched .csl to a file and run 'zotero -file <path>.csl', which passes it to Zotero.Styles.install"
      }
-    ]
+    ],
+    "first": {
+     "feasible": true,
+     "passed": false,
+     "unknown_tools": [
+      "Command-line handler: -file <path>"
+     ],
+     "check": "The '-file <path>' handler needs a CSL file that already exists on disk. No documented tool fetches the style from the user's web page and saves it locally; the answer itself says 'The documents list no app tool for this download'. Zotero.Utilities.doGet is available only inside a translator, which the assistant cannot install, so the file path is never at hand from the tools."
+    },
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "No documented tool takes a citation style from a web page into Zotero.\n- No route fetches the CSL linked on the page. Zotero.Utilities HTTP helpers exist only inside a translator sandbox, which cannot install styles.\n- Zotero.Styles.install is documented only as taking a local file via 'zotero -file <path>.csl'. That route is the download-and-open step the user wants to avoid, and it always shows a confirm dialog.\n- The documents describe no browser handler that installs CSL served by a web page, and no installation of a parent style.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "Zotero XPCOM service (Zotero object for extensions) / gecko-add-ons @zotero.org/Zotero;1",
+       "for": "From chrome code, fetch the CSL file linked on the current page (e.g. HTTP request) and call Zotero.Styles.install with it; the style is written to <data dir>/styles/ after the user accepts the confirm dialog"
+      },
+      {
+       "tool": "Command-line handler -file <path>",
+       "for": "Alternative route: save the fetched .csl to a file and run 'zotero -file <path>.csl', which passes it to Zotero.Styles.install"
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "6.0.0#3/3": {
     "supported": false,
     "was_supported": true,
     "feasible": false,
     "steps": [],
-    "missing": "The documents never say that Zotero.Styles.install installs or resolves a parent style. They also give no reachable way to fetch the dependent style or its parent from the web. Zotero.Styles.install and '-file <path>' only take a local file, and the only documented HTTP helpers (Zotero.Utilities.Translate retrieveSource/doGet) exist only inside translator sandboxes, which cannot install styles or write files. Reading the parent link out of the CSL would be possible in code, but getting the parent CSL onto disk and installed with the dependent one is not.",
+    "missing": "No documented tool downloads the journal's dependent CSL or the parent style it names. Without the dependent CSL, its parent-style link cannot be read either. '-file <path>' needs both files already on disk and prompts for each install. Zotero.Styles.install, which could take fetched XML, is reachable only through the XPCOM service or gecko-add-ons. Both need an installed add-on, which the assistant cannot provide. Translator-only HTTP helpers (Zotero.Utilities.doGet/retrieveSource) need a translator file the assistant cannot install.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
-    "answered_again": false,
+    "answered_again": true,
     "tools": [
      {
       "tool": "Zotero XPCOM service (Zotero object for extensions) / gecko-add-ons @zotero.org/Zotero;1",
@@ -2967,18 +2993,45 @@
       "tool": "Command-line handler -file <path>",
       "for": "Alternative route: install each fetched .csl file (parent and dependent) through Zotero.Styles.install"
      }
-    ]
+    ],
+    "first": {
+     "feasible": true,
+     "passed": false,
+     "unknown_tools": [
+      "Command-line handler: -file <path>",
+      "Command-line handler: -file <path>"
+     ],
+     "check": "Both '-file' calls depend on downloading the journal's CSL and its parent CSL from the web. No documented tool can do that download; the answer admits it uses its own code outside the app's tools. The local file paths therefore cannot be produced with the tools alone."
+    },
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "The documents never say that Zotero.Styles.install installs or resolves a parent style. They also give no reachable way to fetch the dependent style or its parent from the web. Zotero.Styles.install and '-file <path>' only take a local file, and the only documented HTTP helpers (Zotero.Utilities.Translate retrieveSource/doGet) exist only inside translator sandboxes, which cannot install styles or write files. Reading the parent link out of the CSL would be possible in code, but getting the parent CSL onto disk and installed with the dependent one is not.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "Zotero XPCOM service (Zotero object for extensions) / gecko-add-ons @zotero.org/Zotero;1",
+       "for": "Fetch the dependent style's CSL XML, read its parent-style link in code, fetch the parent CSL, and install both with Zotero.Styles.install (parent first) into <data dir>/styles/"
+      },
+      {
+       "tool": "Command-line handler -file <path>",
+       "for": "Alternative route: install each fetched .csl file (parent and dependent) through Zotero.Styles.install"
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "6.0.0#3/4": {
     "supported": false,
     "was_supported": true,
     "feasible": false,
     "steps": [],
-    "missing": "To install the linked style, its CSL must first be downloaded from the course page link. No documented tool the assistant can call fetches a URL and hands the result to Zotero.Styles.install. HTTP fetching is documented only inside translator sandboxes, and Styles.install / '-file' need a local file. The MIME content handler covers only RIS/Refer/ISI types, not CSL. Each install also always shows a confirm dialog.",
+    "missing": "No documented tool retrieves the style linked on the course page, so no local .csl file exists to pass to '-file <path>'. That handler also always shows a confirm dialog, so the install is not one step. Zotero.Styles.install through the XPCOM service or gecko-add-ons needs an installed add-on. Fetching through translator utilities needs an installed translator. The assistant can do neither.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
-    "answered_again": false,
+    "answered_again": true,
     "tools": [
      {
       "tool": "Zotero XPCOM service (Zotero object for extensions) / gecko-add-ons @zotero.org/Zotero;1",
@@ -2988,7 +3041,33 @@
       "tool": "Command-line handler -file <path>",
       "for": "Alternative: install the downloaded .csl via Zotero.Styles.install"
      }
-    ]
+    ],
+    "first": {
+     "feasible": true,
+     "passed": false,
+     "unknown_tools": [
+      "Command-line handler: -file <path>"
+     ],
+     "check": "Like 3/1, '-file' installs only an existing local .csl file. No documented tool retrieves the style linked on the course page; the answer relies on its own download, which is outside the listed tools."
+    },
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "To install the linked style, its CSL must first be downloaded from the course page link. No documented tool the assistant can call fetches a URL and hands the result to Zotero.Styles.install. HTTP fetching is documented only inside translator sandboxes, and Styles.install / '-file' need a local file. The MIME content handler covers only RIS/Refer/ISI types, not CSL. Each install also always shows a confirm dialog.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "Zotero XPCOM service (Zotero object for extensions) / gecko-add-ons @zotero.org/Zotero;1",
+       "for": "Fetch the style linked on the course page and install it with Zotero.Styles.install in one assistant-driven step; the user accepts the confirm"
+      },
+      {
+       "tool": "Command-line handler -file <path>",
+       "for": "Alternative: install the downloaded .csl via Zotero.Styles.install"
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "6.0.0#3/5": {
     "supported": false,
@@ -3216,7 +3295,7 @@
     "was_supported": true,
     "feasible": false,
     "steps": [],
-    "missing": "Zotero has no integration plug-in for any web-based word processor. The integration commands only call an agent component that a plug-in supplies (getDocumentData/setDocumentData, getFields, cursorInField, insertField, setCode/setText). No documented tool reads or writes an online editor's document, or stores field codes in it, so no addCitation trajectory can place a citation there.",
+    "missing": "Zotero has no integration component for a web-based word processor. Citations can only be inserted through '@zotero.org/Zotero/integration/application?agent=<agent>;1', and only a word-processor plug-in add-on provides that. Only MacWord, WinWord and OpenOffice plug-ins exist. Supplying one for a browser editor means installing an add-on, which the assistant cannot do. No connector endpoint or other tool formats citations or writes them into an online document.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -3234,14 +3313,36 @@
       "tool": "command-line -ZoteroIntegrationAgent / -ZoteroIntegrationCommand addCitation",
       "for": "Run addCitation for that agent; Zotero opens the citation dialog, the user picks library items, and Zotero inserts an 'ITEM CSL_CITATION {JSON}' field with formatted citation text into the document"
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "Zotero has no integration plug-in for any web-based word processor. The integration commands only call an agent component that a plug-in supplies (getDocumentData/setDocumentData, getFields, cursorInField, insertField, setCode/setText). No documented tool reads or writes an online editor's document, or stores field codes in it, so no addCitation trajectory can place a citation there.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "gecko-add-ons @zotero.org/Zotero;1",
+       "for": "Install an add-on that runs in the browser holding the web editor tab"
+      },
+      {
+       "tool": "word-processor-integration @zotero.org/Zotero/integration/application?agent=",
+       "for": "The add-on registers an agent contract whose document/field objects (insertField, setCode, setText, getDocumentData/setDocumentData, cursorInField) operate on the web editor's document"
+      },
+      {
+       "tool": "command-line -ZoteroIntegrationAgent / -ZoteroIntegrationCommand addCitation",
+       "for": "Run addCitation for that agent; Zotero opens the citation dialog, the user picks library items, and Zotero inserts an 'ITEM CSL_CITATION {JSON}' field with formatted citation text into the document"
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "6.0.0#7/2": {
     "supported": false,
     "was_supported": true,
     "feasible": false,
     "steps": [],
-    "missing": "refresh must read the existing citation fields and codes out of the online document and rewrite them. That requires an integration agent for the web editor, which the documents do not provide. No tool reads or writes fields in a web-based editor's document.",
+    "missing": "The refresh command needs a plug-in that registers an integration agent and exposes the web document's fields (getFields, setCode, setText). No such component exists for web-based editors. Adding one means installing an add-on, which the assistant cannot do. No other tool can read or rewrite citation fields in an online document.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -3259,14 +3360,36 @@
       "tool": "Word processor integration commands refresh",
       "for": "Reads the cited items' current data (items, itemData, creators) and rewrites every citation field's text and code in the document's CSL style"
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "refresh must read the existing citation fields and codes out of the online document and rewrite them. That requires an integration agent for the web editor, which the documents do not provide. No tool reads or writes fields in a web-based editor's document.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "gecko-add-ons @zotero.org/Zotero;1",
+       "for": "Add-on that provides the integration component for the web editor tab"
+      },
+      {
+       "tool": "word-processor-integration @zotero.org/Zotero/integration/application?agent=",
+       "for": "Agent whose getFields/setCode/setText read and rewrite the citation fields in the web document"
+      },
+      {
+       "tool": "Word processor integration commands refresh",
+       "for": "Reads the cited items' current data (items, itemData, creators) and rewrites every citation field's text and code in the document's CSL style"
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "6.0.0#7/3": {
     "supported": false,
     "was_supported": true,
     "feasible": false,
     "steps": [],
-    "missing": "addBibliography needs the agent's getFields and insertField to work on the web editor's document, plus document data already stored there. No documented plug-in or tool gives access to an online editor's document, its fields or its document data.",
+    "missing": "addBibliography works only through an integration agent component, which a plug-in add-on supplies. None exists for web-based word processors, and the assistant cannot install one. No other tool inserts a formatted bibliography into an online document.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -3284,14 +3407,36 @@
       "tool": "Word processor integration commands addBibliography",
       "for": "Reads the cited items and inserts a 'BIBL' field at the cursor, filled with the formatted bibliography"
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "addBibliography needs the agent's getFields and insertField to work on the web editor's document, plus document data already stored there. No documented plug-in or tool gives access to an online editor's document, its fields or its document data.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "gecko-add-ons @zotero.org/Zotero;1",
+       "for": "Add-on that provides the integration component for the web editor tab"
+      },
+      {
+       "tool": "word-processor-integration @zotero.org/Zotero/integration/application?agent=",
+       "for": "Agent document object whose insertField and field setText/setCode place content in the web document"
+      },
+      {
+       "tool": "Word processor integration commands addBibliography",
+       "for": "Reads the cited items and inserts a 'BIBL' field at the cursor, filled with the formatted bibliography"
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "6.0.0#7/4": {
     "supported": false,
     "was_supported": true,
     "feasible": false,
     "steps": [],
-    "missing": "Refreshing the bibliography requires reading the current citation fields and the BIBL field from the online document and rewriting them. No documented integration agent or tool reaches a web-based editor's document.",
+    "missing": "Refreshing the bibliography needs the integration refresh command acting on the document through a registered agent component. No component exists for web editors, and creating one requires installing an add-on, which the assistant cannot do. No other tool reads the online document's citations or rewrites its bibliography.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -3309,7 +3454,29 @@
       "tool": "Word processor integration commands refresh",
       "for": "Rewrites the bibliography field from the citations currently in the document, along with all citation fields"
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "Refreshing the bibliography requires reading the current citation fields and the BIBL field from the online document and rewriting them. No documented integration agent or tool reaches a web-based editor's document.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "gecko-add-ons @zotero.org/Zotero;1",
+       "for": "Add-on that provides the integration component for the web editor tab"
+      },
+      {
+       "tool": "word-processor-integration @zotero.org/Zotero/integration/application?agent=",
+       "for": "Agent that exposes the document's citation and bibliography fields"
+      },
+      {
+       "tool": "Word processor integration commands refresh",
+       "for": "Rewrites the bibliography field from the citations currently in the document, along with all citation fields"
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "10.0.7#2/5": {
     "supported": true,
@@ -4077,8 +4244,14 @@
    },
    "6.0.0#2/4": {
     "supported": false,
-    "judged_supported": true,
-    "passed": false,
+    "was_supported": true,
+    "feasible": false,
+    "steps": [],
+    "missing": "The story needs a lookup that keeps working after the assistant is done: a search translator (translatorType 8, with detectSearch/doSearch) placed in <data dir>/translators, which Zotero then runs every time the user enters an identifier in Add Item by Identifier. That file is a script the app runs later, and the assistant cannot install a script, plug-in or add-on in the app or register code for the app to run later. Writing the same code into the translatorCache table through Zotero.DB.query would install it just the same. No tool lets the assistant change how Add Item by Identifier handles a new kind of identifier through stored values: no pref or setting adds an identifier type or points it at an existing translator. The documents also give no way to make Add Item by Identifier recognise a new identifier and pass it to a search translator; they list only fields 'such as DOI, ISBN, PMID'. The assistant could resolve single identifiers now, by fetching the metadata itself and saving items through POST /connector/saveItems or ZoteroPane.newItem. That does not give the user what the story asks for, which is their own lookup that lets them add items by entering the identifier in Zotero, as they do with a DOI or ISBN.",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
     "tools": [
      {
       "tool": "Zotero.Translate.Search.prototype._entryFunctionSuffix = \"Search\"",
@@ -4105,10 +4278,40 @@
       "for": "Confirms that the installed translator was loaded: it is listed with translatorType 8, its label and its translatorID."
      }
     ],
-    "missing": "",
-    "check": "The documents give no tool that makes Add Item by Identifier recognise a new kind of identifier. They describe the search object only as having fields 'such as DOI, ISBN, PMID, itemType, title', so the judgment's claim that a new identifier field reaches detectSearch/doSearch from the UI is an assumption. Running the translator through Zotero.Translate/loadTranslator only lets the assistant do the lookup itself; it does not let the user add items by typing the identifier as with a DOI or ISBN.",
-    "rejudged": true,
-    "was_supported": false
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "",
+     "check": "The documents give no tool that makes Add Item by Identifier recognise a new kind of identifier. They describe the search object only as having fields 'such as DOI, ISBN, PMID, itemType, title', so the judgment's claim that a new identifier field reaches detectSearch/doSearch from the UI is an assumption. Running the translator through Zotero.Translate/loadTranslator only lets the assistant do the lookup itself; it does not let the user add items by typing the identifier as with a DOI or ISBN.",
+     "tools": [
+      {
+       "tool": "Zotero.Translate.Search.prototype._entryFunctionSuffix = \"Search\"",
+       "for": "The assistant drops a translator .js file into <Zotero data dir>/translators. Its JSON header sets translatorType 8 (search) and the file defines detectSearch(item) and doSearch(item). Zotero calls these for Add Item by Identifier and metadata lookups. The search object's fields are only given 'such as' DOI, ISBN, PMID, so the new identifier field can be read from it."
+      },
+      {
+       "tool": "Zotero.Utilities (ZU) translator utilities",
+       "for": "Inside doSearch, ZU.doGet or ZU.doPost queries the outside service that resolves the new identifier and returns the record's metadata."
+      },
+      {
+       "tool": "Zotero.Item#complete()",
+       "for": "doSearch builds a new Zotero.Item from the looked-up metadata (title, creators, date and so on) and calls complete(), which saves it as a new item in the selected library."
+      },
+      {
+       "tool": "Zotero.loadTranslator(type)",
+       "for": "Runs the lookup: loadTranslator('search'), then setTranslator(<new translator id>), setSearch({<identifier field>: value}), setHandler('itemDone', ...) and translate(). The new item is received through the handler."
+      },
+      {
+       "tool": "getService('@zotero.org/Zotero;1').wrappedJSObject",
+       "for": "Gives the live Zotero object, whose Zotero.Translate lets the assistant run the dropped-in search translator on an entered identifier and check that the item was saved."
+      },
+      {
+       "tool": "POST /connector/getTranslators",
+       "for": "Confirms that the installed translator was loaded: it is listed with translatorType 8, its label and its translatorID."
+      }
+     ],
+     "judged_supported": true,
+     "rejudged": true
+    }
    },
    "6.0.0#3/1": {
     "supported": false,
@@ -4920,24 +5123,63 @@
     "was_supported": false
    },
    "3.0.8#3/4": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "The documents do not show a way to bring the citations back as live fields in the other word processor. exportDocument is listed only as a dialog-opening command that the user must finish in Zotero. No documented command (refresh, addEditBibliography or any other) is said to drive Document.importDocument in the target word processor. refresh only re-reads existing fields with getFields and rewrites them. So the transferred citations cannot be turned back into editable citations with these tools.",
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "-ZoteroIntegrationAgent/-ZoteroIntegrationCommand/-ZoteroIntegrationDocument/-ZoteroIntegrationTemplateVersion",
+      "arguments": "zotero -ZoteroIntegrationAgent <agent of the user's current word processor, e.g. WinWord, MacWord16 or OpenOffice, given by the user> -ZoteroIntegrationCommand exportDocument -ZoteroIntegrationDocument <docId of the paper, from the user> -ZoteroIntegrationTemplateVersion 1. This works on the running instance. exportDocument opens a Zotero dialog, which the user confirms.",
+      "takes": "Nothing is returned. Zotero drives the plug-in's Document.exportDocument, so the paper's live citations and bibliography are rewritten into the transferable form, with field codes and item URIs kept. The user carries this file to the other computer's word processor and keeps citing there."
+     }
+    ],
+    "missing": "",
     "check": "",
-    "rejudged": true,
-    "was_supported": false
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [],
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "The documents do not show a way to bring the citations back as live fields in the other word processor. exportDocument is listed only as a dialog-opening command that the user must finish in Zotero. No documented command (refresh, addEditBibliography or any other) is said to drive Document.importDocument in the target word processor. refresh only re-reads existing fields with getFields and rewrites them. So the transferred citations cannot be turned back into editable citations with these tools.",
+     "check": "",
+     "tools": [],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "3.0.8#3/5": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "Same gap as 3/4. exportDocument is a user-completed Zotero dialog. No documented command imports the transferred citations (Document.importDocument) into the target word processor. Without that step there are no live fields linked to library items that a later refresh could update.",
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "-ZoteroIntegrationAgent/-ZoteroIntegrationCommand/-ZoteroIntegrationDocument/-ZoteroIntegrationTemplateVersion",
+      "arguments": "zotero -ZoteroIntegrationAgent <original word processor's agent, from the user> -ZoteroIntegrationCommand exportDocument -ZoteroIntegrationDocument <docId from the user> -ZoteroIntegrationTemplateVersion 1. The user confirms the export dialog.",
+      "takes": "The document exported in transferable form. The citation codes still embed the cited items' URIs and keys (relations), which keeps them linked to the library items."
+     },
+     {
+      "tool": "refresh",
+      "arguments": "After the user opens the exported document in the new word processor: pipe line or command line with agent = the new word processor's agent (from the user), command refresh, docId = that document (from the user), templateVersion = 1. Equivalent: zotero -ZoteroIntegrationAgent <new agent> -ZoteroIntegrationCommand refresh -ZoteroIntegrationDocument <docId>.",
+      "takes": "Nothing is returned. Zotero reads the citation fields, finds the cited items by URI/key, and regenerates citations and bibliography from current library data. This shows the moved citations still refresh from the library."
+     }
+    ],
+    "missing": "",
     "check": "",
-    "rejudged": true,
-    "was_supported": false
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [],
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "Same gap as 3/4. exportDocument is a user-completed Zotero dialog. No documented command imports the transferred citations (Document.importDocument) into the target word processor. Without that step there are no live fields linked to library items that a later refresh could update.",
+     "check": "",
+     "tools": [],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "3.0.8#4/1": {
     "supported": true,
@@ -5342,13 +5584,24 @@
    },
    "6.0.0#2/4": {
     "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "A search translator (translatorType 8) can be written into <dataDir>/translators. However, the documents describe Add Item by Identifier only as a DOI/ISBN/PMID/arXiv lookup. They show no way for a new kind of identifier typed by the user to be recognized and passed to a custom translator's detectSearch/doSearch. So entering such an identifier to add an item is not shown to reach the new lookup.",
+    "was_supported": true,
+    "feasible": false,
+    "steps": [],
+    "missing": "The lookup needs a translator .js file (translatorType 8, detectSearch/doSearch) placed in <dataDir>/translators so that Zotero runs it later during Add Item by Identifier. That is installing code for the app to run later, which the assistant cannot do. No operation performs an identifier lookup for an identifier type the installed translators lack.",
     "check": "",
-    "rejudged": true,
-    "was_supported": false
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [],
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "A search translator (translatorType 8) can be written into <dataDir>/translators. However, the documents describe Add Item by Identifier only as a DOI/ISBN/PMID/arXiv lookup. They show no way for a new kind of identifier typed by the user to be recognized and passed to a custom translator's detectSearch/doSearch. So entering such an identifier to add an item is not shown to reach the new lookup.",
+     "check": "",
+     "tools": [],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "6.0.0#3/1": {
     "supported": true,
@@ -5424,22 +5677,30 @@
     "was_supported": true,
     "feasible": false,
     "steps": [],
-    "missing": "The story needs the style to install on the authors' own Zotero installations from a link in the author guidelines. The assistant runs only on the editor's device. POST /connector/installStyle installs a style only into the Zotero listening on 127.0.0.1 of that same machine, and no tool reaches other users' Zotero installations. No tool publishes a web link that would trigger installation for others either. The installation on authors' machines therefore cannot be made.",
+    "missing": "The story asks that authors, on their own computers, can install the house style from a link in the guidelines. POST /connector/installStyle installs a style only into the Zotero running on the assistant's own device, the editor's. No tool publishes a link or acts on other users' Zotero installations, so the authors' installs cannot be made through these tools.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
-    "answered_again": true,
+    "answered_again": false,
     "tools": [
      {
       "tool": "POST /connector/installStyle",
       "for": "Installs the house style XML from the guidelines link (origin set to that URL) into the author's styles folder, with no install prompt."
      }
     ],
-    "first": {
-     "feasible": true,
-     "passed": false,
-     "unknown_tools": [],
-     "check": "The trajectory calls /connector/installStyle on each author's machine. The assistant runs only on the editor's own device, and the connector server listens on 127.0.0.1 of the machine where Zotero runs, so no listed tool lets the editor install the style on authors' machines."
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "The story needs the style to install on the authors' own Zotero installations from a link in the author guidelines. The assistant runs only on the editor's device. POST /connector/installStyle installs a style only into the Zotero listening on 127.0.0.1 of that same machine, and no tool reaches other users' Zotero installations. No tool publishes a web link that would trigger installation for others either. The installation on authors' machines therefore cannot be made.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "POST /connector/installStyle",
+       "for": "Installs the house style XML from the guidelines link (origin set to that URL) into the author's styles folder, with no install prompt."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
     }
    },
    "6.0.0#4/1": {
@@ -5609,66 +5870,71 @@
     "was_supported": false
    },
    "10.0.7#19/1": {
-    "supported": false,
+    "supported": true,
     "was_supported": true,
     "feasible": true,
     "steps": [
      {
-      "tool": "getService @zotero.org/Zotero;1 (wrappedJSObject = Zotero)",
-      "arguments": "No arguments. Chrome or add-on code runs Components.classes['@zotero.org/Zotero;1'].getService(Components.interfaces.nsISupports).wrappedJSObject.",
-      "takes": "The live Zotero object. Its Zotero.DB is used for every SQL step below."
+      "tool": "-debugger",
+      "arguments": "Run `zotero -debugger` (command-line). It takes no value; the port comes from pref devtools.debugger.remote-port.",
+      "takes": "The stdout line 'Debugger server started on <port>', which gives the port to connect to."
      },
      {
-      "tool": "POST /connector/sessionProgress",
-      "arguments": "sessionID: the browser save session's ID, from the connector save the user just made.",
-      "takes": "The saved item's title and itemType. These identify the parent item."
-     },
-     {
-      "tool": "Zotero.DB raw SQL",
-      "arguments": "First queryAsync('PRAGMA database_list'). Then queryAsync('PRAGMA table_info(<t>)') for items, itemAttachments, itemTypes, itemData, itemDataValues and fields. All fixed SQL with no params.",
-      "takes": "The path of zotero.sqlite; its directory is the data directory. Also the required columns and defaults of each table."
+      "tool": "DevTools Remote Debugging Protocol session",
+      "arguments": "Connect an RDP client to localhost:<port from the previous step> and attach to the main (chrome) process (allowChromeProcess is true). Every later JS step is sent as an evaluateJSAsync packet in this session, where Zotero is a global.",
+      "takes": "An attached chrome-process console in which Zotero.DB and Zotero.DataDirectory can be called now."
      },
      {
       "tool": "Zotero.DB raw SQL",
-      "arguments": "queryAsync: the newest top-level regular item (items ORDER BY dateAdded DESC, not note or attachment type, not a child row) whose title (itemData/fields 'title'/itemDataValues) equals the title from sessionProgress. That title is the param.",
-      "takes": "The parent's itemID and libraryID."
+      "arguments": "Evaluated through the RDP session: Zotero.DataDirectory.getDatabase(), then Zotero.DB.queryAsync('PRAGMA table_info(items)'), the same PRAGMA for itemAttachments, itemData and itemDataValues, and Zotero.DB.valueQueryAsync(\"SELECT itemTypeID FROM itemTypes WHERE typeName='attachment'\").",
+      "takes": "The zotero.sqlite path, whose parent directory is the data directory. The column lists of the tables to fill. The itemTypeID of 'attachment'."
      },
      {
       "tool": "Zotero.DB raw SQL",
-      "arguments": "valueQueryAsync('SELECT itemTypeID FROM itemTypes WHERE typeName=?', 'attachment'). Then queryAsync for the linkMode of existing stored-file attachments: path LIKE 'storage:%' and the item has no url field.",
-      "takes": "The attachment itemTypeID and the linkMode value for an imported file."
+      "arguments": "Find the item just saved from the browser. Zotero.DB.queryAsync joins items with itemData/itemDataValues/fields (fieldName 'title') for top-level items (not in itemAttachments or itemNotes as children), ORDER BY items.dateAdded DESC LIMIT 10. If the user names the article, filter by that title. Also read one existing stored-file attachment row (itemAttachments with path LIKE 'storage:%' whose item has no 'url' field) to learn the linkMode value used for stored files.",
+      "takes": "The parent itemID, libraryID and title (the newest one, or the one matching the user's title, confirmed with the user). The linkMode value for an imported file."
      },
      {
       "tool": "zotero_keys.generate_object_key",
       "arguments": "None.",
-      "takes": "A new 8-character key. A valueQueryAsync on items (key, libraryID) checks that it is unused; if taken, a new key is generated."
-     },
-     {
-      "tool": "zotero_files.import_file",
-      "arguments": "data_dir: from PRAGMA database_list. key: the new key. source_path: the path of the PDF the browser downloaded, which the user gives.",
-      "takes": "The stored path value 'storage:<name>'. The file is now in <dataDir>/storage/<KEY>/."
+      "takes": "A new 8-character key for the attachment item."
      },
      {
       "tool": "zotero_files.guess_content_type",
-      "arguments": "The stored file's path, <dataDir>/storage/<KEY>/<name>.",
-      "takes": "contentType 'application/pdf'."
+      "arguments": "path = the local path of the PDF the browser downloaded (given by the user, e.g. in their Downloads folder).",
+      "takes": "The content type, expected to be application/pdf."
+     },
+     {
+      "tool": "zotero_files.import_file",
+      "arguments": "data_dir = the data directory from the getDatabase() call; key = the new key; source_path = the downloaded PDF path from the user; move = False (or True if the user wants it moved).",
+      "takes": "The stored path value 'storage:<file name>', with the file now in <dataDir>/storage/<key>/."
+     },
+     {
+      "tool": "zotero_files.file_md5",
+      "arguments": "path = <dataDir>/storage/<key>/<file name> (from zotero_files.storage_directory(data_dir, key) plus the name returned by import_file).",
+      "takes": "The storageHash for the new attachment row."
+     },
+     {
+      "tool": "zotero_files.file_mod_time_ms",
+      "arguments": "The same stored file path.",
+      "takes": "The storageModTime for the new attachment row."
      },
      {
       "tool": "Zotero.DB raw SQL",
-      "arguments": "executeTransaction with these writes:\n- INSERT into items: attachment itemTypeID, the parent's libraryID, the new key, dateAdded and dateModified as current UTC 'YYYY-MM-DD HH:MM:SS', other required columns from the defaults.\n- INSERT into itemAttachments: itemID = the new row's id, read back by key and libraryID; parentItemID = the saved item's itemID; linkMode = the stored-file value; contentType from guess_content_type; path = 'storage:<name>'.\n- Optionally, a title in itemDataValues/itemData using the 'title' fieldID.",
-      "takes": "Nothing is returned. The PDF is now a child attachment of the saved item."
+      "arguments": "Evaluated through RDP: Zotero.DB.executeTransaction(async function () { ... }) containing these statements:\n- INSERT the items row: itemTypeID of 'attachment', libraryID = the parent's libraryID, key = the generated key, dateAdded/dateModified = now; other columns at the defaults shown by PRAGMA.\n- INSERT the title value into itemDataValues and itemData: fieldID of 'title', value = the file name.\n- INSERT the itemAttachments row: itemID = the new itemID (read back with valueQueryAsync on key and libraryID), parentItemID = the parent itemID, linkMode = the stored-file value, contentType = the guessed type, path = the 'storage:...' value, storageHash and storageModTime from the two previous steps, syncState 0 (to upload).",
+      "takes": "Confirmation that the PDF is now a child attachment of the item just saved."
      },
      {
-      "tool": "Zotero.DB raw SQL",
-      "arguments": "queryAsync('SELECT itemID, contentType, path FROM itemAttachments WHERE parentItemID=?', parent itemID).",
-      "takes": "Confirmation that the attachment row exists."
+      "tool": "zotero://select (items)",
+      "arguments": "Open zotero://select/library/items/<parent key> (parent key from the SQL lookup; use the groups/<groupID>/ form for a group library) with `zotero -url`.",
+      "takes": "The saved item selected in Zotero, so the user can see the attached PDF."
      }
     ],
     "missing": "",
-    "check": "The sessionProgress step needs the sessionID of a save that the browser connector made. The connector chooses that ID itself, so it does not come from the story, the user or any earlier call, and the step's argument is not at hand. The item lookup that depends on the returned title therefore has no source.",
-    "passed": false,
+    "check": "",
+    "passed": true,
     "unknown_tools": [],
-    "answered_again": true,
+    "answered_again": false,
     "tools": [
      {
       "tool": "Zotero XPCOM service and window globals (extension access) / gecko-add-ons",
@@ -5683,76 +5949,141 @@
       "for": "Reads the id, title and itemType of the item saved in the browser session, so the parent item can be identified."
      }
     ],
-    "first": {
-     "feasible": true,
-     "passed": true,
-     "unknown_tools": [
-      "Zotero XPCOM service and window globals (extension access) / getService @zotero.org/Zotero;1 (wrappedJSObject = Zotero)"
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "getService @zotero.org/Zotero;1 (wrappedJSObject = Zotero)",
+       "arguments": "No arguments. Chrome or add-on code runs Components.classes['@zotero.org/Zotero;1'].getService(Components.interfaces.nsISupports).wrappedJSObject.",
+       "takes": "The live Zotero object. Its Zotero.DB is used for every SQL step below."
+      },
+      {
+       "tool": "POST /connector/sessionProgress",
+       "arguments": "sessionID: the browser save session's ID, from the connector save the user just made.",
+       "takes": "The saved item's title and itemType. These identify the parent item."
+      },
+      {
+       "tool": "Zotero.DB raw SQL",
+       "arguments": "First queryAsync('PRAGMA database_list'). Then queryAsync('PRAGMA table_info(<t>)') for items, itemAttachments, itemTypes, itemData, itemDataValues and fields. All fixed SQL with no params.",
+       "takes": "The path of zotero.sqlite; its directory is the data directory. Also the required columns and defaults of each table."
+      },
+      {
+       "tool": "Zotero.DB raw SQL",
+       "arguments": "queryAsync: the newest top-level regular item (items ORDER BY dateAdded DESC, not note or attachment type, not a child row) whose title (itemData/fields 'title'/itemDataValues) equals the title from sessionProgress. That title is the param.",
+       "takes": "The parent's itemID and libraryID."
+      },
+      {
+       "tool": "Zotero.DB raw SQL",
+       "arguments": "valueQueryAsync('SELECT itemTypeID FROM itemTypes WHERE typeName=?', 'attachment'). Then queryAsync for the linkMode of existing stored-file attachments: path LIKE 'storage:%' and the item has no url field.",
+       "takes": "The attachment itemTypeID and the linkMode value for an imported file."
+      },
+      {
+       "tool": "zotero_keys.generate_object_key",
+       "arguments": "None.",
+       "takes": "A new 8-character key. A valueQueryAsync on items (key, libraryID) checks that it is unused; if taken, a new key is generated."
+      },
+      {
+       "tool": "zotero_files.import_file",
+       "arguments": "data_dir: from PRAGMA database_list. key: the new key. source_path: the path of the PDF the browser downloaded, which the user gives.",
+       "takes": "The stored path value 'storage:<name>'. The file is now in <dataDir>/storage/<KEY>/."
+      },
+      {
+       "tool": "zotero_files.guess_content_type",
+       "arguments": "The stored file's path, <dataDir>/storage/<KEY>/<name>.",
+       "takes": "contentType 'application/pdf'."
+      },
+      {
+       "tool": "Zotero.DB raw SQL",
+       "arguments": "executeTransaction with these writes:\n- INSERT into items: attachment itemTypeID, the parent's libraryID, the new key, dateAdded and dateModified as current UTC 'YYYY-MM-DD HH:MM:SS', other required columns from the defaults.\n- INSERT into itemAttachments: itemID = the new row's id, read back by key and libraryID; parentItemID = the saved item's itemID; linkMode = the stored-file value; contentType from guess_content_type; path = 'storage:<name>'.\n- Optionally, a title in itemDataValues/itemData using the 'title' fieldID.",
+       "takes": "Nothing is returned. The PDF is now a child attachment of the saved item."
+      },
+      {
+       "tool": "Zotero.DB raw SQL",
+       "arguments": "queryAsync('SELECT itemID, contentType, path FROM itemAttachments WHERE parentItemID=?', parent itemID).",
+       "takes": "Confirmation that the attachment row exists."
+      }
      ],
-     "check": ""
+     "missing": "",
+     "check": "The sessionProgress step needs the sessionID of a save that the browser connector made. The connector chooses that ID itself, so it does not come from the story, the user or any earlier call, and the step's argument is not at hand. The item lookup that depends on the returned title therefore has no source.",
+     "tools": [
+      {
+       "tool": "Zotero XPCOM service and window globals (extension access) / gecko-add-ons",
+       "for": "Zotero.DB raw SQL reads the item just saved (items/itemData, newest dateAdded or the title reported by /connector/sessionProgress), then inserts the child attachment rows (items, itemAttachments with parentItemID, linkMode, contentType application/pdf, path)."
+      },
+      {
+       "tool": "zotero_files.import_file",
+       "for": "Copies the PDF the browser downloaded into <dataDir>/storage/<new key>/ and returns the storage: path value. zotero_keys.generate_object_key supplies the new key."
+      },
+      {
+       "tool": "POST /connector/sessionProgress",
+       "for": "Reads the id, title and itemType of the item saved in the browser session, so the parent item can be identified."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
     }
    },
    "10.0.7#19/2": {
-    "supported": false,
+    "supported": true,
     "was_supported": true,
     "feasible": true,
     "steps": [
      {
-      "tool": "getService @zotero.org/Zotero;1 (wrappedJSObject = Zotero)",
-      "arguments": "No arguments.",
-      "takes": "The live Zotero object, with Zotero.DB."
+      "tool": "-debugger",
+      "arguments": "Run `zotero -debugger`. It takes no value.",
+      "takes": "The debugger port from stdout."
      },
      {
-      "tool": "POST /connector/sessionProgress",
-      "arguments": "sessionID: the browser save session's ID.",
-      "takes": "The title and itemType of the saved subscription article."
-     },
-     {
-      "tool": "Zotero.DB raw SQL",
-      "arguments": "queryAsync('PRAGMA database_list'), then PRAGMA table_info for items, itemAttachments, itemTypes, itemData, itemDataValues and fields.",
-      "takes": "The data directory and the required columns of each table."
+      "tool": "DevTools Remote Debugging Protocol session",
+      "arguments": "Connect to localhost:<port> and attach to the chrome process. The JS steps below are evaluated here.",
+      "takes": "Access to the Zotero global."
      },
      {
       "tool": "Zotero.DB raw SQL",
-      "arguments": "queryAsync: the newest top-level regular item whose title equals the sessionProgress title. That title is the param.",
-      "takes": "The article's itemID and libraryID."
+      "arguments": "Evaluated: Zotero.DataDirectory.getDatabase(); PRAGMA table_info for items, itemAttachments, itemData and itemDataValues; SELECT itemTypeID FROM itemTypes WHERE typeName='attachment'.",
+      "takes": "The data directory, the table columns and the attachment itemTypeID."
      },
      {
       "tool": "Zotero.DB raw SQL",
-      "arguments": "valueQueryAsync for the itemTypeID of 'attachment'. Then queryAsync for the stored-file linkMode of existing attachments: path 'storage:%' and no url field.",
-      "takes": "The attachment type id and the stored-file linkMode."
+      "arguments": "SELECT the newest top-level items (items joined to their 'title' value through itemData/itemDataValues/fields) ORDER BY dateAdded DESC, filtered by the article title if the user gives it. Also read the linkMode value of an existing stored-file attachment (storage: path, no url field).",
+      "takes": "The just-saved subscription article's itemID, libraryID and key. The stored-file linkMode value."
      },
      {
       "tool": "zotero_keys.generate_object_key",
       "arguments": "None.",
-      "takes": "A new key, checked as unused in items for that library."
-     },
-     {
-      "tool": "zotero_files.import_file",
-      "arguments": "data_dir: from PRAGMA database_list. key: the new key. source_path: the local path, given by the user, of the file the browser already fetched with their login. No re-download is needed.",
-      "takes": "'storage:<name>'. The file is stored in <dataDir>/storage/<KEY>/."
+      "takes": "The new attachment key."
      },
      {
       "tool": "zotero_files.guess_content_type",
-      "arguments": "The stored file's path.",
-      "takes": "The contentType, e.g. application/pdf."
+      "arguments": "path = the local file the browser already fetched with the user's institutional login (path given by the user).",
+      "takes": "The content type, e.g. application/pdf."
+     },
+     {
+      "tool": "zotero_files.import_file",
+      "arguments": "data_dir from getDatabase(); key = the new key; source_path = the browser-fetched file path from the user.",
+      "takes": "'storage:<name>', with the file copied into <dataDir>/storage/<key>/. No login is needed because the file is already local."
+     },
+     {
+      "tool": "zotero_files.file_md5",
+      "arguments": "The stored file path in the new storage directory.",
+      "takes": "The storageHash."
+     },
+     {
+      "tool": "zotero_files.file_mod_time_ms",
+      "arguments": "The stored file path.",
+      "takes": "The storageModTime."
      },
      {
       "tool": "Zotero.DB raw SQL",
-      "arguments": "executeTransaction with these writes:\n- INSERT into items: attachment itemTypeID, the article's libraryID, the new key, current UTC dateAdded/dateModified.\n- INSERT into itemAttachments: new itemID, parentItemID = the article's itemID, stored-file linkMode, contentType from guess_content_type, path 'storage:<name>'.",
-      "takes": "Nothing is returned. The file is attached to the saved article."
-     },
-     {
-      "tool": "Zotero.DB raw SQL",
-      "arguments": "queryAsync on itemAttachments WHERE parentItemID = the article's itemID.",
-      "takes": "Confirmation that the attachment exists."
+      "arguments": "Zotero.DB.executeTransaction inserting:\n- the items row (attachment itemTypeID, parent's libraryID, new key);\n- its title in itemDataValues/itemData;\n- the itemAttachments row: parentItemID = the saved article's itemID, the stored-file linkMode, contentType, path 'storage:<name>', storageHash, storageModTime, syncState 0.",
+      "takes": "The subscription file stored in the library as a child of the saved item."
      }
     ],
     "missing": "",
-    "check": "This has the same gap as 19/1. POST /connector/sessionProgress is called with the browser save session's ID, which the connector client chose and no earlier step or the user can supply. The title used to find the article therefore cannot be obtained this way.",
-    "passed": false,
+    "check": "",
+    "passed": true,
     "unknown_tools": [],
-    "answered_again": true,
+    "answered_again": false,
     "tools": [
      {
       "tool": "Zotero XPCOM service and window globals (extension access) / gecko-add-ons",
@@ -5767,13 +6098,78 @@
       "for": "Identifies the item saved in that connector session (title, itemType)."
      }
     ],
-    "first": {
-     "feasible": true,
-     "passed": true,
-     "unknown_tools": [
-      "Zotero XPCOM service and window globals (extension access) / getService @zotero.org/Zotero;1 (wrappedJSObject = Zotero)"
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "getService @zotero.org/Zotero;1 (wrappedJSObject = Zotero)",
+       "arguments": "No arguments.",
+       "takes": "The live Zotero object, with Zotero.DB."
+      },
+      {
+       "tool": "POST /connector/sessionProgress",
+       "arguments": "sessionID: the browser save session's ID.",
+       "takes": "The title and itemType of the saved subscription article."
+      },
+      {
+       "tool": "Zotero.DB raw SQL",
+       "arguments": "queryAsync('PRAGMA database_list'), then PRAGMA table_info for items, itemAttachments, itemTypes, itemData, itemDataValues and fields.",
+       "takes": "The data directory and the required columns of each table."
+      },
+      {
+       "tool": "Zotero.DB raw SQL",
+       "arguments": "queryAsync: the newest top-level regular item whose title equals the sessionProgress title. That title is the param.",
+       "takes": "The article's itemID and libraryID."
+      },
+      {
+       "tool": "Zotero.DB raw SQL",
+       "arguments": "valueQueryAsync for the itemTypeID of 'attachment'. Then queryAsync for the stored-file linkMode of existing attachments: path 'storage:%' and no url field.",
+       "takes": "The attachment type id and the stored-file linkMode."
+      },
+      {
+       "tool": "zotero_keys.generate_object_key",
+       "arguments": "None.",
+       "takes": "A new key, checked as unused in items for that library."
+      },
+      {
+       "tool": "zotero_files.import_file",
+       "arguments": "data_dir: from PRAGMA database_list. key: the new key. source_path: the local path, given by the user, of the file the browser already fetched with their login. No re-download is needed.",
+       "takes": "'storage:<name>'. The file is stored in <dataDir>/storage/<KEY>/."
+      },
+      {
+       "tool": "zotero_files.guess_content_type",
+       "arguments": "The stored file's path.",
+       "takes": "The contentType, e.g. application/pdf."
+      },
+      {
+       "tool": "Zotero.DB raw SQL",
+       "arguments": "executeTransaction with these writes:\n- INSERT into items: attachment itemTypeID, the article's libraryID, the new key, current UTC dateAdded/dateModified.\n- INSERT into itemAttachments: new itemID, parentItemID = the article's itemID, stored-file linkMode, contentType from guess_content_type, path 'storage:<name>'.",
+       "takes": "Nothing is returned. The file is attached to the saved article."
+      },
+      {
+       "tool": "Zotero.DB raw SQL",
+       "arguments": "queryAsync on itemAttachments WHERE parentItemID = the article's itemID.",
+       "takes": "Confirmation that the attachment exists."
+      }
      ],
-     "check": ""
+     "missing": "",
+     "check": "This has the same gap as 19/1. POST /connector/sessionProgress is called with the browser save session's ID, which the connector client chose and no earlier step or the user can supply. The title used to find the article therefore cannot be obtained this way.",
+     "tools": [
+      {
+       "tool": "Zotero XPCOM service and window globals (extension access) / gecko-add-ons",
+       "for": "Zotero.DB finds the just-saved item and inserts the child attachment rows (items, itemAttachments) pointing at the stored file."
+      },
+      {
+       "tool": "zotero_files.import_file",
+       "for": "Copies the file the browser already fetched with the user's login from its local path into the new attachment's storage directory. The key comes from zotero_keys.generate_object_key."
+      },
+      {
+       "tool": "POST /connector/sessionProgress",
+       "for": "Identifies the item saved in that connector session (title, itemType)."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
     }
    },
    "10.0.7#19/3": {
@@ -6181,49 +6577,59 @@
     }
    },
    "10.0.7#25/2": {
-    "supported": false,
+    "supported": true,
     "was_supported": true,
     "feasible": true,
     "steps": [
      {
-      "tool": "getService @zotero.org/Zotero;1 (wrappedJSObject = Zotero)",
-      "arguments": "No arguments.",
-      "takes": "The live Zotero object. Its Zotero.DB is the zotero.sqlite connection used below."
+      "tool": "-debugger",
+      "arguments": "Run `zotero -debugger`. The port comes from the pref devtools.debugger.remote-port.",
+      "takes": "The debugger port, from stdout: 'Debugger server started on <port>'."
+     },
+     {
+      "tool": "DevTools Remote Debugging Protocol session",
+      "arguments": "Connect a Firefox DevTools client to localhost:<port from the previous step> and attach to the main (chrome) process. Every later Zotero.DB and file call is JavaScript evaluated here with evaluateJSAsync.",
+      "takes": "Access to the live Zotero object in the chrome process: Zotero.DB on zotero.sqlite, Zotero.DataDirectory, Zotero.File and file writing (OS.File.writeAtomic) in the data directory."
      },
      {
       "tool": "Zotero.DB raw SQL",
-      "arguments": "queryAsync('SELECT items.itemID, items.key, itemAttachments.contentType FROM items JOIN itemAttachments USING (itemID) WHERE items.libraryID=? AND items.key IN (...)', params). The libraryID and attachment keys are those the user names for the files the other program extracted. If the user names none, the same query runs without the key filter to list candidate attachments.",
-      "takes": "Each target attachment's itemID and contentType. PDF or not decides whether pages or characters are stored."
+      "arguments": "Zotero.DB.queryAsync('SELECT items.itemID, items.key, items.libraryID, itemAttachments.contentType, itemAttachments.linkMode, itemAttachments.path FROM items JOIN itemAttachments USING (itemID) WHERE items.key = ?', [the attachment key given by the user]). If the user names the attachment by title instead, match the title through itemData/itemDataValues. Repeat for each attachment the other program supplies text for.",
+      "takes": "Each attachment's itemID, key, contentType and linkMode."
+     },
+     {
+      "tool": "zotero_files.storage_directory",
+      "arguments": "data_dir = the directory that contains the database path returned by Zotero.DataDirectory.getDatabase(), evaluated in the debugger session; key = the attachment key from the SQL row.",
+      "takes": "The attachment's cache directory, <dataDir>/storage/<KEY>. The app keeps full-text cache files there for linked files too (see zotero_fulltext.extract_pdf_text)."
+     },
+     {
+      "tool": "DevTools Remote Debugging Protocol session",
+      "arguments": "Evaluate JavaScript in the chrome process. It creates the storage directory if it is missing, then writes the extracted text from the user's other program as plain UTF-8 to '<storage directory from the previous step>/.zotero-ft-cache' with OS.File.writeAtomic(path, text). For a PDF, it may also write '.zotero-ft-info' with the page counts, following the layout that zotero_fulltext.extract_pdf_text uses.",
+      "takes": "The attachment's .zotero-ft-cache file now holds the extracted text. This is the text that zotero_fulltext.find_text_in_items and run_search's fulltextContent conditions scan (the itemID → cache-text map)."
      },
      {
       "tool": "zotero_fulltext.semantic_splitter",
-      "arguments": "text: the extracted text the other program supplied for that attachment. Called once per attachment.",
+      "arguments": "text = the same extracted text supplied by the other program.",
       "takes": "The distinct lower-cased words to index."
      },
      {
-      "tool": "Zotero.DB raw SQL",
-      "arguments": "await Zotero.DB.executeTransaction(async function () {...}). The body runs zotero_fulltext.index_words for each attachment.",
-      "takes": "A transaction in which the index writes are made."
-     },
-     {
       "tool": "zotero_fulltext.index_words",
-      "arguments": "conn: the database connection, inside the transaction. item_id: the itemID from the query. words: from semantic_splitter. stats: what the other program reports, {indexedPages, totalPages} for PDFs or {indexedChars, totalChars} otherwise (by default the supplied text's length for both). version: 0. synced: SYNC_STATE_UNSYNCED.",
-      "takes": "The attachment's fulltextItemWords rows are replaced, new fulltextWords rows are added, and its fulltextItems row holds the counts. Its contents now match full-text searches."
-     },
-     {
-      "tool": "Zotero.DB raw SQL",
-      "arguments": "rowQueryAsync('SELECT indexedPages, totalPages, indexedChars, totalChars, synced FROM fulltextItems WHERE itemID=?', itemID).",
-      "takes": "The stored stats row and its synced value."
+      "arguments": "Called inside Zotero.DB.executeTransaction on the zotero.sqlite connection, with these arguments:\n- conn = that connection;\n- item_id = the itemID from the SQL lookup;\n- words = the splitter output;\n- stats = the counts the other program reports: {indexedPages, totalPages} for a PDF (contentType application/pdf), otherwise {indexedChars, totalChars};\n- version = 0 and synced = SYNC_STATE_UNSYNCED (the defaults).",
+      "takes": "The attachment's fulltextItemWords rows are replaced, new fulltextWords rows are added, and its fulltextItems row is written with the indexed/total counts."
      },
      {
       "tool": "zotero_fulltext.indexed_state",
-      "arguments": "content_type: from the first query. stats and synced: from the row just read. has_unprocessed: false.",
-      "takes": "Confirmation that each attachment is 'indexed', or 'partial' if fewer units were indexed than the total."
+      "arguments": "content_type = the attachment's contentType; stats = the fulltextItems row read back with Zotero.DB.rowQueryAsync('SELECT indexedPages, totalPages, indexedChars, totalChars, synced FROM fulltextItems WHERE itemID = ?', [itemID]); synced = that row's synced value; has_unprocessed = false.",
+      "takes": "'indexed' or 'partial', confirming the attachment now counts as indexed."
+     },
+     {
+      "tool": "zotero_search.run_search",
+      "arguments": "conn = the zotero.sqlite connection; conditions = [fulltextContent contains <a word or phrase from the extracted text>]; library_id = the attachment's libraryID; fulltext_texts = {itemID: the text just written to .zotero-ft-cache}.",
+      "takes": "Confirmation that the attachment's itemID is among the results, so its contents are searchable like other indexed files."
      }
     ],
     "missing": "",
-    "check": "Per zotero_search.run_search and find_text_in_items, fulltextContent conditions scan the `.zotero-ft-cache` text, or the file itself for text files. These attachments have no such text. The trajectory only writes the word index and fulltextItems and never stores the supplied text as `.zotero-ft-cache`, so their contents do not become searchable as the story wants.",
-    "passed": false,
+    "check": "",
+    "passed": true,
     "unknown_tools": [],
     "answered_again": true,
     "tools": [
@@ -6242,13 +6648,67 @@
     ],
     "first": {
      "feasible": true,
-     "passed": true,
-     "unknown_tools": [
-      "Zotero XPCOM service and window globals (extension access) / getService @zotero.org/Zotero;1 (wrappedJSObject = Zotero)",
-      "Zotero XPCOM service and window globals (extension access) / getService @zotero.org/Zotero;1 (wrappedJSObject = Zotero)",
-      "Zotero XPCOM service and window globals (extension access) / getService @zotero.org/Zotero;1 (wrappedJSObject = Zotero)"
+     "passed": false,
+     "unknown_tools": [],
+     "check": "The trajectory writes only the word index and stats (index_words) and never writes the attachment's .zotero-ft-cache text. Per zotero_fulltext.find_text_in_items and run_search, full-text content search scans that cache text, so the claim that the contents become searchable is not supported. A step writing the extracted text into <dataDir>/storage/<key>/.zotero-ft-cache is missing."
+    },
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "getService @zotero.org/Zotero;1 (wrappedJSObject = Zotero)",
+       "arguments": "No arguments.",
+       "takes": "The live Zotero object. Its Zotero.DB is the zotero.sqlite connection used below."
+      },
+      {
+       "tool": "Zotero.DB raw SQL",
+       "arguments": "queryAsync('SELECT items.itemID, items.key, itemAttachments.contentType FROM items JOIN itemAttachments USING (itemID) WHERE items.libraryID=? AND items.key IN (...)', params). The libraryID and attachment keys are those the user names for the files the other program extracted. If the user names none, the same query runs without the key filter to list candidate attachments.",
+       "takes": "Each target attachment's itemID and contentType. PDF or not decides whether pages or characters are stored."
+      },
+      {
+       "tool": "zotero_fulltext.semantic_splitter",
+       "arguments": "text: the extracted text the other program supplied for that attachment. Called once per attachment.",
+       "takes": "The distinct lower-cased words to index."
+      },
+      {
+       "tool": "Zotero.DB raw SQL",
+       "arguments": "await Zotero.DB.executeTransaction(async function () {...}). The body runs zotero_fulltext.index_words for each attachment.",
+       "takes": "A transaction in which the index writes are made."
+      },
+      {
+       "tool": "zotero_fulltext.index_words",
+       "arguments": "conn: the database connection, inside the transaction. item_id: the itemID from the query. words: from semantic_splitter. stats: what the other program reports, {indexedPages, totalPages} for PDFs or {indexedChars, totalChars} otherwise (by default the supplied text's length for both). version: 0. synced: SYNC_STATE_UNSYNCED.",
+       "takes": "The attachment's fulltextItemWords rows are replaced, new fulltextWords rows are added, and its fulltextItems row holds the counts. Its contents now match full-text searches."
+      },
+      {
+       "tool": "Zotero.DB raw SQL",
+       "arguments": "rowQueryAsync('SELECT indexedPages, totalPages, indexedChars, totalChars, synced FROM fulltextItems WHERE itemID=?', itemID).",
+       "takes": "The stored stats row and its synced value."
+      },
+      {
+       "tool": "zotero_fulltext.indexed_state",
+       "arguments": "content_type: from the first query. stats and synced: from the row just read. has_unprocessed: false.",
+       "takes": "Confirmation that each attachment is 'indexed', or 'partial' if fewer units were indexed than the total."
+      }
      ],
-     "check": ""
+     "missing": "",
+     "check": "Per zotero_search.run_search and find_text_in_items, fulltextContent conditions scan the `.zotero-ft-cache` text, or the file itself for text files. These attachments have no such text. The trajectory only writes the word index and fulltextItems and never stores the supplied text as `.zotero-ft-cache`, so their contents do not become searchable as the story wants.",
+     "tools": [
+      {
+       "tool": "Zotero XPCOM service and window globals (extension access) / getService @zotero.org/Zotero;1 (Zotero.DB executeTransaction)",
+       "for": "Run the index write inside a transaction and look up the attachment's itemID."
+      },
+      {
+       "tool": "zotero_fulltext.semantic_splitter",
+       "for": "Split the externally extracted text into the words to index."
+      },
+      {
+       "tool": "zotero_fulltext.index_words",
+       "for": "Write the attachment's fulltextWords/fulltextItemWords rows and its fulltextItems stats: indexedChars/totalChars or indexedPages/totalPages."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
     }
    }
   },
@@ -6995,7 +7455,7 @@
     "was_supported": true,
     "feasible": false,
     "steps": [],
-    "missing": "The change this story wants is the house style installed in each author's own copy of Zotero, from a link on the journal's guidelines page. The assistant works only on the editor's device. POST /connector/installStyle installs a style only in the Zotero instance it is sent to, so the assistant cannot reach the authors' installations. No tool publishes a link on the guidelines page or acts on other users' machines.",
+    "missing": "The story needs the house style to install on each author's own machine when the author clicks a link in the guidelines. The assistant runs only on the editor's device, signed in as the editor, and only while it handles the request. POST /connector/installStyle reaches only the Zotero running at 127.0.0.1:23119 on the machine where it is called. The assistant can therefore install the CSL style only into the editor's own <dataDir>/styles, not into any author's Zotero. Turning a guidelines link into something that installs the style when authors click it later would require code that runs in each author's browser or Zotero. That code would have to POST the CSL to the author's local endpoint. None of the tools can create or register such code: the assistant cannot install extensions or set up handlers. No stored value in the editor's Zotero makes other people's installations do this. A plain web page cannot do it either. The server drops requests that carry an Origin header or a 'Mozilla/' User-Agent unless they send the connector headers, and it returns CORS headers only for https://www.zotero.org.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -7005,7 +7465,21 @@
       "tool": "POST /connector/installStyle",
       "for": "On each author's machine, installs the house CSL style posted from the guidelines link, silently, along with any parent style"
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "The change this story wants is the house style installed in each author's own copy of Zotero, from a link on the journal's guidelines page. The assistant works only on the editor's device. POST /connector/installStyle installs a style only in the Zotero instance it is sent to, so the assistant cannot reach the authors' installations. No tool publishes a link on the guidelines page or acts on other users' machines.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "POST /connector/installStyle",
+       "for": "On each author's machine, installs the house CSL style posted from the guidelines link, silently, along with any parent style"
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "6.0.0#4/1": {
     "supported": true,
@@ -7748,23 +8222,23 @@
   },
   "1.0.1": {
    "was": 18,
-   "now": 18
+   "now": 15
   },
   "3.0.8": {
    "was": 30,
-   "now": 23
+   "now": 19
   },
   "4.0.29.19": {
    "was": 21,
-   "now": 21
+   "now": 19
   },
   "6.0.0": {
    "was": 29,
-   "now": 25
+   "now": 28
   },
   "10.0.7": {
    "was": 40,
-   "now": 39
+   "now": 37
   }
  },
  "installed_rule": {
@@ -7794,6 +8268,17 @@
     "unsorted_supported": 44,
     "targeted_supplement": true,
     "candidates": 3,
+    "audited": 0,
+    "audit_installs": 0,
+    "split": 0,
+    "installs": 0,
+    "still_supported": 0
+   },
+   {
+    "candidate_words": "plug-?ins?\\b|extension|add-?on|\\bregister|\\.on[A-Z]\\w*|observer|listener|addEventListener|callback|\\bhook|webhook|\\bcron\\b|schedul|onStart|install|socket|subscri|\\bwatch|poll|long-?(running|lived)|\\blive\\b|as (it|they) happen|\\.on\\(|keeps? running|daemon|background|command[-_](?:<|[a-z])|command module|app director|custom command",
+    "unsorted_supported": 46,
+    "targeted_supplement": true,
+    "candidates": 4,
     "audited": 0,
     "audit_installs": 0,
     "split": 0,
@@ -8383,7 +8868,65 @@
     "why": "It runs the existing exportDocument and refresh integration commands directly, and the citations stay linked through item URIs stored in the field codes, not through any installed code or hook.",
     "candidate": true,
     "split": false
+   },
+   "6.0.0|3.0.8#3/4": {
+    "installs": false,
+    "why": "It runs a single exportDocument command through the word processor plug-in that is already there, converting the citations right away, and leaves nothing installed in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "6.0.0|10.0.7#19/1": {
+    "installs": false,
+    "why": "It copies the PDF into storage and inserts the attachment rows right away over a debugger session, and registers no plugin, listener or scheduled job.",
+    "candidate": true,
+    "split": false
+   },
+   "6.0.0|10.0.7#19/2": {
+    "installs": false,
+    "why": "It attaches the already-fetched file with immediate file copies and SQL inserts, and needs no code to stay in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "6.0.0|10.0.7#25/2": {
+    "installs": false,
+    "why": "It writes the cache file and the full-text index rows directly, so the app's own search uses them later without any installed code.",
+    "candidate": true,
+    "split": false
    }
   }
+ },
+ "complete_rule": {
+  "rule": "a trajectory does not fail for completeness the story does not ask about (@user 2026-12-03)",
+  "written_again": 16,
+  "now_supported": 5,
+  "items": {
+   "3.0.8": [
+    "6.0.0#3/1",
+    "6.0.0#3/3",
+    "6.0.0#3/4",
+    "6.0.0#7/1",
+    "6.0.0#7/2",
+    "6.0.0#7/3",
+    "6.0.0#7/4"
+   ],
+   "4.0.29.19": [
+    "6.0.0#2/4"
+   ],
+   "6.0.0": [
+    "10.0.7#19/1",
+    "10.0.7#19/2",
+    "10.0.7#25/2",
+    "3.0.8#3/4",
+    "3.0.8#3/5",
+    "6.0.0#2/4",
+    "6.0.0#3/5"
+   ],
+   "10.0.7": [
+    "6.0.0#3/5"
+   ]
+  },
+  "runs": [
+   "verdicts the trajectory recheck or api_support.py's check turned"
+  ]
  }
 }

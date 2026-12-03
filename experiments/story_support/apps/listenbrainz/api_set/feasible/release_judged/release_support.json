@@ -39,6 +39,7 @@
   "v-2022-03-16.0#13/4",
   "v-2022-03-16.0#13/5",
   "v-2022-03-16.0#14/1",
+  "v-2022-03-16.0#14/2",
   "v-2022-03-16.0#14/3",
   "v-2022-03-16.0#14/4",
   "v-2022-03-16.0#15/1",
@@ -240,25 +241,25 @@
   {
    "tag": "v-2019-09-10.0",
    "date": "2019-09-11",
-   "judged": 215,
+   "judged": 216,
    "judged_new": 0
   },
   {
    "tag": "v-2021-03-01.0",
    "date": "2021-03-01",
-   "judged": 144,
-   "judged_new": 0
+   "judged": 143,
+   "judged_new": 1
   },
   {
    "tag": "v-2022-03-16.0",
    "date": "2022-03-16",
-   "judged": 88,
+   "judged": 85,
    "judged_new": 0
   },
   {
    "tag": "v-2024-07-08.0",
    "date": "2024-07-08",
-   "judged": 35,
+   "judged": 34,
    "judged_new": 0
   },
   {
@@ -6140,6 +6141,15 @@
     "passed": true,
     "tools": [],
     "missing": "The state schema has no donation or donor records. No table holds donation dates, amounts or donors, so no tool can read when each donation was made.",
+    "check": "",
+    "rejudged": false
+   },
+   "v-2026-10-28.0#17/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema stores no genre for any listen, recording or artist. listenbrainz.listen.data holds only the submitted track metadata, where tags are optional and free-form, plus MessyBrainz ids. listenbrainz.statistics_user.daily_activity gives listen counts by weekday and hour per time range, but not by genre. No table and no named function gives genres, so genres by hour of day cannot be read or computed.",
     "check": "",
     "rejudged": false
    }

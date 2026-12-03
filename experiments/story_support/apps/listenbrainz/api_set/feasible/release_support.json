@@ -7295,6 +7295,16 @@
     "check": "",
     "rejudged": false,
     "was_supported": false
+   },
+   "v-2026-10-28.0#17/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema stores no genre for any listen, recording or artist. listenbrainz.listen.data holds only the submitted track metadata, where tags are optional and free-form, plus MessyBrainz ids. listenbrainz.statistics_user.daily_activity gives listen counts by weekday and hour per time range, but not by genre. No table and no named function gives genres, so genres by hour of day cannot be read or computed.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
    }
   },
   "v-2022-03-16.0": {

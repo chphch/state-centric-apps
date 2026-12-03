@@ -581,8 +581,14 @@
    },
    "v2.8.6#9/4": {
     "supported": false,
-    "judged_supported": false,
+    "was_supported": true,
+    "feasible": false,
+    "steps": [],
+    "missing": "No tool produces a PDF. The export command and joplin_export.export_to_directory write only '<id>.md' text files and copy attachment files; no listed function renders a note to PDF. The story also asks for plugins that keep doing this for the user. The assistant cannot install a plugin or leave code that the app runs later. A command-*.js module only runs while the assistant invokes it during the request, so it is not an installed plugin. Part of the sync half is possible: joplin_sync.synchronize can start one sync run now, and the app runs scheduled syncs by itself once sync.interval and sync.target are set with config. That does not cover the PDF export, so the story as a whole cannot be done.",
+    "check": "",
     "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
     "tools": [
      {
       "tool": "command module action(args)",
@@ -593,10 +599,24 @@
       "for": "starts a sync run to the configured target and returns the new sync context, which covers the 'start a sync' part"
      }
     ],
-    "missing": "No tool produces a PDF. export and joplin_export.export_to_directory write only <id>.md files plus copies of attachment files, and no tool renders notes to PDF. So the 'export notes to PDF' part of the story cannot be done.",
-    "check": "",
-    "rejudged": true,
-    "was_supported": false
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "No tool produces a PDF. export and joplin_export.export_to_directory write only <id>.md files plus copies of attachment files, and no tool renders notes to PDF. So the 'export notes to PDF' part of the story cannot be done.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "command module action(args)",
+       "for": "runs outside code (a command-*.js module) inside the app with the app's own objects, acting as the 'plugin' that triggers the actions"
+      },
+      {
+       "tool": "joplin_sync.synchronize",
+       "for": "starts a sync run to the configured target and returns the new sync context, which covers the 'start a sync' part"
+      }
+     ],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "v2.8.6#17/1": {
     "supported": false,
@@ -1858,17 +1878,32 @@
     }
    },
    "v2.8.6#4/5": {
-    "supported": false,
+    "supported": true,
     "was_supported": true,
-    "feasible": false,
+    "feasible": true,
     "steps": [
      {
-      "tool": "android.intent.action.SEND (text/plain)",
-      "arguments": "EXTRA_TEXT = the message subject as the first line, followed by the message text.",
-      "takes": "Nothing is returned. A note is created from the text only, in the notebook selected in the app."
+      "tool": "GET /ping",
+      "arguments": "No arguments; checks http://127.0.0.1:41184/ping (then 41185, 41186… if needed).",
+      "takes": "The answer 'JoplinClipperServer', which confirms the Data API is up and which port to use. If it is not running, the assistant first runs the CLI command `server start` and reads 'Server is running on port N'."
+     },
+     {
+      "tool": "GET /folders",
+      "arguments": "No arguments; default fields id, parent_id, title.",
+      "takes": "The notebook tree. The assistant takes the id of the notebook the user names for archived messages, matching its title in code. This step is optional; without it, POST /notes uses the default notebook."
+     },
+     {
+      "tool": "POST /resources",
+      "arguments": "Called once per file of the message. It is sent as multipart/form-data with part 'data' = the file's bytes (a local file the user gives) and part 'props' = JSON {\"title\": <the file's original name, from the user's file>}. The title is set because the default would be the server's random temp-file name.",
+      "takes": "For each file, the new resource's id, title and mime from the returned JSON. The mime decides whether its link is an image link."
+     },
+     {
+      "tool": "POST /notes",
+      "arguments": "A JSON body with: title = the message subject (given by the user); body = the message text (given by the user) followed, one per blank-line-separated line, by a link for every uploaded file: '![<title>](:/<id>)' when the mime returned by POST /resources is an image, otherwise '[<title>](:/<id>)', with id and title from those responses (link characters in titles replaced by '_'); parent_id = the notebook id from GET /folders. Optionally source_url and author if the user gives them.",
+      "takes": "The saved note's id, title, body and parent_id. These confirm that one note now holds the subject, the text and links to all of the message's files, with nothing left to edit."
      }
     ],
-    "missing": "The message's files cannot be attached. The Android share target accepts only text/plain and reads only android.intent.extra.TEXT, so no files or file streams are taken. The REST routes that create resources and notes (POST /resources, POST /notes) are served only by the desktop or CLI ClipperServer, not by the Android app, and no tool reads the chat or email app's files on the phone. So a single step that creates one note with all the files attached is not possible.",
+    "missing": "",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -1882,7 +1917,31 @@
       "tool": "POST /notes",
       "for": "Creates one note: title = the message subject, body = the message text followed by a ![title](:/id) or [title](:/id) link for every uploaded file, parent_id = the chosen notebook."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "android.intent.action.SEND (text/plain)",
+       "arguments": "EXTRA_TEXT = the message subject as the first line, followed by the message text.",
+       "takes": "Nothing is returned. A note is created from the text only, in the notebook selected in the app."
+      }
+     ],
+     "missing": "The message's files cannot be attached. The Android share target accepts only text/plain and reads only android.intent.extra.TEXT, so no files or file streams are taken. The REST routes that create resources and notes (POST /resources, POST /notes) are served only by the desktop or CLI ClipperServer, not by the Android app, and no tool reads the chat or email app's files on the phone. So a single step that creates one note with all the files attached is not possible.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "POST /resources",
+       "for": "Uploads each of the message's files as a new attachment (multipart 'data' plus 'props' with the file's title) and returns the new resource ids."
+      },
+      {
+       "tool": "POST /notes",
+       "for": "Creates one note: title = the message subject, body = the message text followed by a ![title](:/id) or [title](:/id) link for every uploaded file, parent_id = the chosen notebook."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v2.8.6#7/1": {
     "supported": false,
@@ -12889,23 +12948,23 @@
   },
   "v1.0.180": {
    "was": 25,
-   "now": 24
+   "now": 25
   },
   "v1.4.10": {
    "was": 33,
-   "now": 33
+   "now": 20
   },
   "v2.8.6": {
    "was": 39,
-   "now": 39
+   "now": 26
   },
   "v3.0.14": {
    "was": 46,
-   "now": 46
+   "now": 30
   },
   "v3.7.22": {
    "was": 59,
-   "now": 59
+   "now": 43
   }
  },
  "installed_rule": {
@@ -13886,5 +13945,21 @@
     "split": false
    }
   }
+ },
+ "complete_rule": {
+  "rule": "a trajectory does not fail for completeness the story does not ask about (@user 2026-12-03)",
+  "written_again": 2,
+  "now_supported": 1,
+  "items": {
+   "v0.10.65": [
+    "v2.8.6#9/4"
+   ],
+   "v1.0.180": [
+    "v2.8.6#4/5"
+   ]
+  },
+  "runs": [
+   "verdicts the trajectory recheck or api_support.py's check turned"
+  ]
  }
 }

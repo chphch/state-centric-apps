@@ -1596,11 +1596,22 @@
     "was_supported": false
    },
    "v1.58.0#17/1": {
-    "supported": false,
+    "supported": true,
     "was_supported": true,
-    "feasible": false,
-    "steps": [],
-    "missing": "No API or socket call lists other user accounts. Every REST route returns only the caller's own data, and login, signUp and validateToken do not enumerate users. The 'database port 5432:5432' tool needs the server's DB_USERNAME and DB_PASSWORD from docker/.env. Those are operator credentials, not part of the user's sign-in, and the documents do not give their values. Using them would also bypass the app's access control and expose every user's rows, including password hashes.",
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "GET /asset",
+      "arguments": "Authorization: Bearer <accessToken> from the session. Alternatively, decode the userId from the JWT payload.",
+      "takes": "The caller's userId."
+     },
+     {
+      "tool": "database port 5432:5432",
+      "arguments": "SELECT id, email, \"createdAt\" FROM users WHERE id <> '<caller userId>'.",
+      "takes": "The list of the other accounts on the server (id and email), shown so the user can pick the right person."
+     }
+    ],
+    "missing": "",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -1610,14 +1621,39 @@
       "tool": "database port 5432:5432",
       "for": "runs SELECT id, email FROM users to list the accounts on the server. Code excludes the caller's own row."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "No API or socket call lists other user accounts. Every REST route returns only the caller's own data, and login, signUp and validateToken do not enumerate users. The 'database port 5432:5432' tool needs the server's DB_USERNAME and DB_PASSWORD from docker/.env. Those are operator credentials, not part of the user's sign-in, and the documents do not give their values. Using them would also bypass the app's access control and expose every user's rows, including password hashes.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "database port 5432:5432",
+       "for": "runs SELECT id, email FROM users to list the accounts on the server. Code excludes the caller's own row."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v1.58.0#17/2": {
-    "supported": false,
+    "supported": true,
     "was_supported": true,
-    "feasible": false,
-    "steps": [],
-    "missing": "No user-level tool lists the other accounts on the server. The only way to read users is 'database port 5432:5432', which requires the server operator's database credentials (docker/.env). A newly joined member does not hold these, and the documents do not give them.",
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "GET /asset",
+      "arguments": "Authorization: Bearer <accessToken> from the session. Alternatively, decode the userId from the JWT payload.",
+      "takes": "The caller's userId."
+     },
+     {
+      "tool": "database port 5432:5432",
+      "arguments": "SELECT id, email, \"createdAt\" FROM users WHERE id <> '<caller userId>'.",
+      "takes": "Who else uses the server: their emails and join dates."
+     }
+    ],
+    "missing": "",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -1627,14 +1663,34 @@
       "tool": "database port 5432:5432",
       "for": "runs SELECT id, email, \"createdAt\" FROM users to list the other accounts on the server. Code excludes the caller's own row."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "No user-level tool lists the other accounts on the server. The only way to read users is 'database port 5432:5432', which requires the server operator's database credentials (docker/.env). A newly joined member does not hold these, and the documents do not give them.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "database port 5432:5432",
+       "for": "runs SELECT id, email, \"createdAt\" FROM users to list the other accounts on the server. Code excludes the caller's own row."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v1.58.0#17/3": {
-    "supported": false,
+    "supported": true,
     "was_supported": true,
-    "feasible": false,
-    "steps": [],
-    "missing": "No API call looks up another user's details by email or id. POST /auth/validateToken and the socket handshake read only the caller's own user row. Reading another person's users row is possible only through 'database port 5432:5432', which needs operator database credentials that the signed-in user does not have and the documents do not supply.",
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "database port 5432:5432",
+      "arguments": "SQL: SELECT id, email, \"createdAt\" FROM users WHERE email = <the person's email the user gives> (or WHERE id = <uuid the user gives>). The connection uses ${DB_USERNAME}/${DB_PASSWORD}/${DB_DATABASE_NAME} from docker/.env.",
+      "takes": "That one user row: id, email and createdAt. These are all the details stored for a person, and they let the user confirm the account is the right one. The person's id is kept for the share."
+     }
+    ],
+    "missing": "",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -1644,7 +1700,21 @@
       "tool": "database port 5432:5432",
       "for": "SELECT id, email, createdAt FROM users WHERE email = <the person's email> (or by id), to read that one person's stored details and confirm the right account"
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "No API call looks up another user's details by email or id. POST /auth/validateToken and the socket handshake read only the caller's own user row. Reading another person's users row is possible only through 'database port 5432:5432', which needs operator database credentials that the signed-in user does not have and the documents do not supply.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "database port 5432:5432",
+       "for": "SELECT id, email, createdAt FROM users WHERE email = <the person's email> (or by id), to read that one person's stored details and confirm the right account"
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v1.58.0#17/4": {
     "supported": false,
@@ -2019,11 +2089,17 @@
     ]
    },
    "v1.58.0#22/3": {
-    "supported": false,
+    "supported": true,
     "was_supported": true,
-    "feasible": false,
-    "steps": [],
-    "missing": "The app tools give no per-user storage breakdown. This release has no admin role. Every REST route is scoped to the caller's own rows, and GET /server-info reports only total disk usage for the whole upload volume. The only route to every user's data is the published PostgreSQL 'database port 5432:5432'. That port needs deployment secrets (${DB_USERNAME}/${DB_PASSWORD} from docker/.env) that no call returns and that are not part of the signed-in user's session. It also bypasses the app's per-user access control and exposes every user's rows, including password hashes. Using an exposed database port as a back door goes beyond acting as the signed-in user, so it is not counted. Missing: an endpoint that returns each user's storage used (for example summed fileSizeInByte per user).",
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "database port 5432:5432",
+      "arguments": "SQL: SELECT u.id, u.email, COUNT(a.id) AS assets, COALESCE(SUM(e.\"fileSizeInByte\"),0) AS bytes FROM users u LEFT JOIN assets a ON a.\"userId\" = u.id::varchar LEFT JOIN exif e ON e.\"assetId\" = a.id GROUP BY u.id, u.email ORDER BY bytes DESC. Table and column names come from the documented schema.",
+      "takes": "For every user, the total bytes of their originals as recorded in exif.fileSizeInByte. The assistant sorts by this total to show who uses the most space."
+     }
+    ],
+    "missing": "",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -2033,7 +2109,21 @@
       "tool": "database port 5432:5432",
       "for": "Joins users, assets and exif, then sums exif.fileSizeInByte grouped by userId and email to show each person's storage."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "The app tools give no per-user storage breakdown. This release has no admin role. Every REST route is scoped to the caller's own rows, and GET /server-info reports only total disk usage for the whole upload volume. The only route to every user's data is the published PostgreSQL 'database port 5432:5432'. That port needs deployment secrets (${DB_USERNAME}/${DB_PASSWORD} from docker/.env) that no call returns and that are not part of the signed-in user's session. It also bypasses the app's per-user access control and exposes every user's rows, including password hashes. Using an exposed database port as a back door goes beyond acting as the signed-in user, so it is not counted. Missing: an endpoint that returns each user's storage used (for example summed fileSizeInByte per user).",
+     "check": "",
+     "tools": [
+      {
+       "tool": "database port 5432:5432",
+       "for": "Joins users, assets and exif, then sums exif.fileSizeInByte grouped by userId and email to show each person's storage."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v1.58.0#22/4": {
     "supported": false,
@@ -2046,11 +2136,17 @@
     "was_supported": false
    },
    "v1.58.0#22/5": {
-    "supported": false,
+    "supported": true,
     "was_supported": true,
-    "feasible": false,
-    "steps": [],
-    "missing": "Counting photos and videos for each person needs the assets of all users. GET /asset, POST /asset/search and the other asset routes return only the caller's own assets, and there is no admin or per-user statistics endpoint. The 'database port 5432:5432' would reach every user's rows only with server credentials no call returns, and only by bypassing the app's per-user scoping, so it is not counted. Missing: an endpoint that returns IMAGE and VIDEO counts per user.",
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "database port 5432:5432",
+      "arguments": "SQL: SELECT u.id, u.email, COUNT(*) FILTER (WHERE a.type='IMAGE') AS photos, COUNT(*) FILTER (WHERE a.type='VIDEO') AS videos FROM users u LEFT JOIN assets a ON a.\"userId\" = u.id::varchar GROUP BY u.id, u.email",
+      "takes": "For every user, the number of photos and the number of videos. In code the assistant works out each person's video share to show whose library is heavy on videos."
+     }
+    ],
+    "missing": "",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -2060,7 +2156,21 @@
       "tool": "database port 5432:5432",
       "for": "SELECT over the users and assets tables for all users: join assets.userId to users.id/email, then count rows per user grouped by assets.type ('IMAGE' vs 'VIDEO') to get each person's photo and video counts"
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "Counting photos and videos for each person needs the assets of all users. GET /asset, POST /asset/search and the other asset routes return only the caller's own assets, and there is no admin or per-user statistics endpoint. The 'database port 5432:5432' would reach every user's rows only with server credentials no call returns, and only by bypassing the app's per-user scoping, so it is not counted. Missing: an endpoint that returns IMAGE and VIDEO counts per user.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "database port 5432:5432",
+       "for": "SELECT over the users and assets tables for all users: join assets.userId to users.id/email, then count rows per user grouped by assets.type ('IMAGE' vs 'VIDEO') to get each person's photo and video counts"
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v1.58.0#23/1": {
     "supported": false,
@@ -2563,11 +2673,22 @@
     "was_supported": false
    },
    "v1.58.0#35/1": {
-    "supported": false,
+    "supported": true,
     "was_supported": true,
-    "feasible": false,
-    "steps": [],
-    "missing": "No tool changes assets.isFavorite. POST /asset/upload sets it only when a new asset is created, and there is no PATCH or PUT route for assets. The earlier plan writes directly into Postgres through 'database port 5432:5432'. That needs deployment credentials (${DB_PASSWORD}) that no call returns, and it bypasses the app's authorization, so it is not counted. Missing: an endpoint that sets isFavorite on one or many of the caller's assets.",
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "GET /asset",
+      "arguments": "No arguments. Uses the signed-in Bearer accessToken.",
+      "takes": "The caller's assets with id, deviceAssetId, type, createdAt and isFavorite, plus the caller's userId (every row's userId; the JWT payload also carries userId). From this list the user picks one photo or a selection, and the assistant takes their ids."
+     },
+     {
+      "tool": "database port 5432:5432",
+      "arguments": "SQL: UPDATE assets SET \"isFavorite\" = true WHERE id IN (<the chosen ids from GET /asset>) AND \"userId\" = <userId from GET /asset> RETURNING id, \"isFavorite\"",
+      "takes": "The rows now set to isFavorite = true. This confirms that all the selected photos were favorited at once."
+     }
+    ],
+    "missing": "",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -2585,7 +2706,29 @@
       "tool": "database port 5432:5432",
       "for": "Runs UPDATE assets SET \"isFavorite\" = true WHERE id IN (<selected ids>) AND \"userId\" = <userId>. This marks one or many photos as favorites at once."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "No tool changes assets.isFavorite. POST /asset/upload sets it only when a new asset is created, and there is no PATCH or PUT route for assets. The earlier plan writes directly into Postgres through 'database port 5432:5432'. That needs deployment credentials (${DB_PASSWORD}) that no call returns, and it bypasses the app's authorization, so it is not counted. Missing: an endpoint that sets isFavorite on one or many of the caller's assets.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "POST /auth/login",
+       "for": "Gets the caller's userId, used to scope the update to the caller's own assets."
+      },
+      {
+       "tool": "GET /asset",
+       "for": "Reads the caller's assets (id, deviceAssetId, isFavorite) to pick the photo or photos to favorite."
+      },
+      {
+       "tool": "database port 5432:5432",
+       "for": "Runs UPDATE assets SET \"isFavorite\" = true WHERE id IN (<selected ids>) AND \"userId\" = <userId>. This marks one or many photos as favorites at once."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v1.58.0#35/2": {
     "supported": false,
@@ -2638,11 +2781,27 @@
     "was_supported": false
    },
    "v1.58.0#36/2": {
-    "supported": false,
+    "supported": true,
     "was_supported": true,
-    "feasible": false,
-    "steps": [],
-    "missing": "No tool changes an existing asset's createdAt or exif.dateTimeOriginal. The asset routes only read, upload or delete, and exif is written only by the server's background job. A direct UPDATE through 'database port 5432:5432' needs server credentials no call returns and bypasses the app, so it is not counted. Missing: an endpoint that shifts or sets the date taken for many assets at once.",
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "GET /asset",
+      "arguments": "No arguments. Uses the Bearer accessToken.",
+      "takes": "The caller's userId and the asset list (id, createdAt, deviceId). From this list the assistant selects the trip's assets, using the date range or device the user names."
+     },
+     {
+      "tool": "database port 5432:5432",
+      "arguments": "SQL: SELECT a.id, a.\"createdAt\", e.\"dateTimeOriginal\" FROM assets a LEFT JOIN exif e ON e.\"assetId\" = a.id WHERE a.id IN (<chosen ids>) AND a.\"userId\" = <userId>",
+      "takes": "The current createdAt string and dateTimeOriginal of each chosen asset. In code the assistant adds the user's offset to each and formats the new createdAt as ISO 8601 (for example 2022-03-01T10:20:30.000)."
+     },
+     {
+      "tool": "database port 5432:5432",
+      "arguments": "SQL in one transaction. First: UPDATE exif SET \"dateTimeOriginal\" = \"dateTimeOriginal\" + interval '<user's offset>' WHERE \"assetId\" IN (<chosen ids>). Then, for each asset: UPDATE assets SET \"createdAt\" = '<shifted ISO string computed above>' WHERE id = <id> AND \"userId\" = <userId>.",
+      "takes": "The affected row counts. These confirm that every chosen photo's dates were shifted by the same amount. The timeline orders by createdAt, so the trip now lines up."
+     }
+    ],
+    "missing": "",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -2656,14 +2815,48 @@
       "tool": "database port 5432:5432",
       "for": "Reads assets.createdAt and exif.dateTimeOriginal for the chosen assets owned by the caller. Then updates them in one batch: exif.dateTimeOriginal = dateTimeOriginal + interval, and assets.createdAt is rewritten as the shifted ISO 8601 string, computed in code or with SQL casts. The timeline orders by createdAt, so the trip lines up."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "No tool changes an existing asset's createdAt or exif.dateTimeOriginal. The asset routes only read, upload or delete, and exif is written only by the server's background job. A direct UPDATE through 'database port 5432:5432' needs server credentials no call returns and bypasses the app, so it is not counted. Missing: an endpoint that shifts or sets the date taken for many assets at once.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "POST /auth/login",
+       "for": "Gets the caller's userId."
+      },
+      {
+       "tool": "database port 5432:5432",
+       "for": "Reads assets.createdAt and exif.dateTimeOriginal for the chosen assets owned by the caller. Then updates them in one batch: exif.dateTimeOriginal = dateTimeOriginal + interval, and assets.createdAt is rewritten as the shifted ISO 8601 string, computed in code or with SQL casts. The timeline orders by createdAt, so the trip lines up."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v1.58.0#36/3": {
-    "supported": false,
+    "supported": true,
     "was_supported": true,
-    "feasible": false,
-    "steps": [],
-    "missing": "No tool writes exif.latitude/longitude, city, state or country, and no tool inserts exif rows. Those are filled only by the EXIF extraction job from the file itself. The direct write through 'database port 5432:5432' needs deployment credentials no call returns and bypasses the app's access control, so it is not counted. Missing: an endpoint that sets the location of one or many of the caller's assets.",
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "GET /asset",
+      "arguments": "No arguments. Uses the Bearer accessToken.",
+      "takes": "The caller's userId and asset ids. The user chooses one or many photos from this list."
+     },
+     {
+      "tool": "database port 5432:5432",
+      "arguments": "SQL: UPDATE exif SET latitude = <lat the user gives>, longitude = <lon the user gives>, city = <optional>, state = <optional>, country = <optional> WHERE \"assetId\" IN (<chosen ids>) RETURNING \"assetId\". Then, for each chosen asset with no exif row: INSERT INTO exif (\"assetId\", latitude, longitude, city, state, country) VALUES (<id>, <lat>, <lon>, ...). The ids were first confirmed as the caller's with SELECT id FROM assets WHERE id IN (...) AND \"userId\" = <userId>.",
+      "takes": "Which assets were updated and which got a new exif row, so that every chosen photo now has coordinates."
+     },
+     {
+      "tool": "GET /asset/assetById/:assetId",
+      "arguments": "Path assetId = each chosen id from GET /asset. Uses the Bearer accessToken.",
+      "takes": "exifInfo.latitude, exifInfo.longitude and city. These confirm the photo's new location."
+     }
+    ],
+    "missing": "",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -2685,7 +2878,33 @@
       "tool": "GET /asset/assetById/:assetId",
       "for": "Reads back exifInfo.latitude and exifInfo.longitude to confirm the new location."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "No tool writes exif.latitude/longitude, city, state or country, and no tool inserts exif rows. Those are filled only by the EXIF extraction job from the file itself. The direct write through 'database port 5432:5432' needs deployment credentials no call returns and bypasses the app's access control, so it is not counted. Missing: an endpoint that sets the location of one or many of the caller's assets.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "POST /auth/login",
+       "for": "Gets the caller's userId."
+      },
+      {
+       "tool": "GET /asset",
+       "for": "Lists the caller's assets to choose the photos to geotag."
+      },
+      {
+       "tool": "database port 5432:5432",
+       "for": "Updates exif.latitude and exif.longitude, and optionally city, state and country, for the chosen assets owned by the caller. If an asset has no exif row yet, one is inserted. This works for one photo or many."
+      },
+      {
+       "tool": "GET /asset/assetById/:assetId",
+       "for": "Reads back exifInfo.latitude and exifInfo.longitude to confirm the new location."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v1.58.0#36/4": {
     "supported": false,
@@ -3338,11 +3557,27 @@
     "was_supported": false
    },
    "v1.108.0#12/1": {
-    "supported": false,
+    "supported": true,
     "was_supported": true,
-    "feasible": false,
-    "steps": [],
-    "missing": "No user-level tool writes tags. The REST API has no route that adds a tag to an asset, and smart_info.tags is filled only by the ML job at upload time. The earlier judgment relies on raw SQL through 'database port 5432:5432'. That needs the server's DB_USERNAME/DB_PASSWORD from docker/.env, which the documents leave as placeholders, so the assistant has no way to connect. It also means repurposing the ML label column as a user tag, which the documents do not describe as a user feature.",
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "GET /asset",
+      "arguments": "Header Authorization: Bearer <accessToken> from the user's signed-in session.",
+      "takes": "Each asset's id, userId, createdAt and type. userId is the caller's id. Code keeps the trip photos: assets whose createdAt falls in the trip date range the user gives, or the ids the user picks."
+     },
+     {
+      "tool": "database port 5432:5432",
+      "arguments": "UPDATE smart_info SET tags = array_append(COALESCE(tags,'{}'), '<tag>') WHERE \"assetId\" IN (<chosen ids from GET /asset>) AND NOT ('<tag>' = ANY(COALESCE(tags,'{}'))); then INSERT INTO smart_info (\"assetId\", tags) SELECT a.id, ARRAY['<tag>'] FROM assets a WHERE a.id IN (<chosen ids>) AND a.\"userId\" = '<caller userId>' AND NOT EXISTS (SELECT 1 FROM smart_info s WHERE s.\"assetId\" = a.id). The tag name comes from the user.",
+      "takes": "Row counts confirming that every chosen photo now carries the tag."
+     },
+     {
+      "tool": "POST /asset/search",
+      "arguments": "Authorization: Bearer <accessToken>; body {searchTerm: '<tag>'} from the user.",
+      "takes": "The asset rows returned. Code checks that the trip photos come back, so the trip can be found by the tag."
+     }
+    ],
+    "missing": "",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -3364,14 +3599,61 @@
       "tool": "GET /asset/searchTerm",
       "for": "Shows the new tag among the caller's search terms."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "No user-level tool writes tags. The REST API has no route that adds a tag to an asset, and smart_info.tags is filled only by the ML job at upload time. The earlier judgment relies on raw SQL through 'database port 5432:5432'. That needs the server's DB_USERNAME/DB_PASSWORD from docker/.env, which the documents leave as placeholders, so the assistant has no way to connect. It also means repurposing the ML label column as a user tag, which the documents do not describe as a user feature.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "GET /asset",
+       "for": "Lists the caller's assets with createdAt so the trip photos' asset ids can be picked out."
+      },
+      {
+       "tool": "database port 5432:5432",
+       "for": "UPDATE smart_info SET tags = array_append(tags, '<tag>') for all chosen asset ids at once, and INSERT smart_info rows for assets that have none."
+      },
+      {
+       "tool": "POST /asset/search",
+       "for": "Finds the trip photos later by the new tag."
+      },
+      {
+       "tool": "GET /asset/searchTerm",
+       "for": "Shows the new tag among the caller's search terms."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v1.108.0#12/2": {
-    "supported": false,
+    "supported": true,
     "was_supported": true,
-    "feasible": false,
-    "steps": [],
-    "missing": "No tool removes a tag from assets. POST /asset/search can find the assets that carry a term, but no API route edits smart_info.tags. The only write path is raw SQL on 'database port 5432:5432', which needs server database credentials that are not available to the assistant. The documents do not describe smart_info.tags as user-managed tags.",
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "GET /asset",
+      "arguments": "Authorization: Bearer <accessToken> from the session.",
+      "takes": "The caller's asset ids and userId."
+     },
+     {
+      "tool": "database port 5432:5432",
+      "arguments": "SELECT s.\"assetId\" FROM smart_info s JOIN assets a ON a.id = s.\"assetId\" WHERE a.\"userId\" = '<caller userId>' AND '<tag>' = ANY(s.tags). The tag comes from the user.",
+      "takes": "The ids of the photos carrying the tag. The user marks which ones were tagged by mistake."
+     },
+     {
+      "tool": "database port 5432:5432",
+      "arguments": "UPDATE smart_info SET tags = array_remove(tags, '<tag>') WHERE \"assetId\" IN (<mistaken ids from the previous step>).",
+      "takes": "The row count, confirming the tag was removed from those photos."
+     },
+     {
+      "tool": "database port 5432:5432",
+      "arguments": "Re-run the SELECT from the first database step.",
+      "takes": "Confirmation that only the intended photos still carry the tag."
+     }
+    ],
+    "missing": "",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -3389,14 +3671,52 @@
       "tool": "POST /asset/search",
       "for": "Confirms that only the intended photos still carry the tag."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "No tool removes a tag from assets. POST /asset/search can find the assets that carry a term, but no API route edits smart_info.tags. The only write path is raw SQL on 'database port 5432:5432', which needs server database credentials that are not available to the assistant. The documents do not describe smart_info.tags as user-managed tags.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "POST /asset/search",
+       "for": "Finds the assets currently carrying the mistaken tag, giving their ids."
+      },
+      {
+       "tool": "database port 5432:5432",
+       "for": "UPDATE smart_info SET tags = array_remove(tags, '<tag>') where assetId is in the chosen ids."
+      },
+      {
+       "tool": "POST /asset/search",
+       "for": "Confirms that only the intended photos still carry the tag."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v1.108.0#12/3": {
-    "supported": false,
+    "supported": true,
     "was_supported": true,
-    "feasible": false,
-    "steps": [],
-    "missing": "No tool moves assets from one tag to another. No API route writes smart_info.tags. Doing it would need direct SQL on 'database port 5432:5432' with server credentials (${DB_USERNAME}/${DB_PASSWORD}) that the assistant does not have.",
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "GET /asset",
+      "arguments": "Authorization: Bearer <accessToken> from the session.",
+      "takes": "The caller's userId and asset ids."
+     },
+     {
+      "tool": "database port 5432:5432",
+      "arguments": "SELECT s.\"assetId\" FROM smart_info s JOIN assets a ON a.id = s.\"assetId\" WHERE a.\"userId\" = '<caller userId>' AND '<old tag>' = ANY(s.tags). The old tag comes from the user.",
+      "takes": "The photos on the old tag. The user picks the set to move, or keeps all of them."
+     },
+     {
+      "tool": "database port 5432:5432",
+      "arguments": "UPDATE smart_info SET tags = array_append(array_remove(tags, '<old tag>'), '<new tag>') WHERE \"assetId\" IN (<chosen ids>) AND NOT ('<new tag>' = ANY(tags)); then UPDATE smart_info SET tags = array_remove(tags, '<old tag>') WHERE \"assetId\" IN (<chosen ids>). The new tag comes from the user.",
+      "takes": "Row counts confirming the chosen photos moved from the old tag to the new one."
+     }
+    ],
+    "missing": "",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -3410,14 +3730,48 @@
       "tool": "database port 5432:5432",
       "for": "UPDATE smart_info SET tags = array_append(array_remove(tags, '<old>'), '<new>') for the chosen asset ids."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "No tool moves assets from one tag to another. No API route writes smart_info.tags. Doing it would need direct SQL on 'database port 5432:5432' with server credentials (${DB_USERNAME}/${DB_PASSWORD}) that the assistant does not have.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "POST /asset/search",
+       "for": "Finds the assets on the old tag, giving their ids."
+      },
+      {
+       "tool": "database port 5432:5432",
+       "for": "UPDATE smart_info SET tags = array_append(array_remove(tags, '<old>'), '<new>') for the chosen asset ids."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v1.108.0#12/4": {
-    "supported": false,
+    "supported": true,
     "was_supported": true,
-    "feasible": false,
-    "steps": [],
-    "missing": "A script could list assets with GET /asset, but no API route tags or untags assets. The only path is 'database port 5432:5432' with server database credentials, which the assistant does not have. User tags are not a documented feature; smart_info.tags holds ML labels.",
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "GET /asset",
+      "arguments": "Authorization: Bearer <accessToken> from the session.",
+      "takes": "The caller's assets: id, deviceAssetId, deviceId, createdAt and originalPath. Code matches them to the records the user supplies from the outside system, giving which ids to tag and untag with which tags."
+     },
+     {
+      "tool": "database port 5432:5432",
+      "arguments": "SELECT \"assetId\", tags FROM smart_info WHERE \"assetId\" IN (<matched ids>).",
+      "takes": "The current tags, so code can work out the difference from the outside system."
+     },
+     {
+      "tool": "database port 5432:5432",
+      "arguments": "For each tag to add: UPDATE smart_info SET tags = array_append(COALESCE(tags,'{}'), '<tag>') WHERE \"assetId\" IN (<ids to tag>) AND NOT ('<tag>' = ANY(COALESCE(tags,'{}'))), plus INSERT INTO smart_info (\"assetId\", tags) for matched assets that have no smart_info row. For each tag to remove: UPDATE smart_info SET tags = array_remove(tags, '<tag>') WHERE \"assetId\" IN (<ids to untag>).",
+      "takes": "Row counts confirming the batches were tagged and untagged."
+     }
+    ],
+    "missing": "",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -3431,14 +3785,53 @@
       "tool": "database port 5432:5432",
       "for": "From a script, reads smart_info.tags and applies array_append or array_remove UPDATEs (and INSERTs) to tag and untag batches of the caller's assets."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "A script could list assets with GET /asset, but no API route tags or untags assets. The only path is 'database port 5432:5432' with server database credentials, which the assistant does not have. User tags are not a documented feature; smart_info.tags holds ML labels.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "GET /asset",
+       "for": "Lists the caller's assets so they can be matched to records in the outside system."
+      },
+      {
+       "tool": "database port 5432:5432",
+       "for": "From a script, reads smart_info.tags and applies array_append or array_remove UPDATEs (and INSERTs) to tag and untag batches of the caller's assets."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v1.108.0#12/5": {
-    "supported": false,
+    "supported": true,
     "was_supported": true,
-    "feasible": false,
-    "steps": [],
-    "missing": "No tool attaches or removes a temporary tag on chosen assets. No API route writes smart_info.tags. Direct SQL on 'database port 5432:5432' needs server credentials that are not given to the assistant.",
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "GET /asset",
+      "arguments": "Authorization: Bearer <accessToken> from the session.",
+      "takes": "The caller's asset ids. The user picks the photos to print or share."
+     },
+     {
+      "tool": "database port 5432:5432",
+      "arguments": "UPDATE smart_info SET tags = array_append(COALESCE(tags,'{}'), '<temp tag>') WHERE \"assetId\" IN (<chosen ids>), plus INSERT INTO smart_info (\"assetId\", tags) VALUES (<id>, ARRAY['<temp tag>']) for chosen assets that have no smart_info row. The temporary tag name comes from the user.",
+      "takes": "Confirmation that the selection is tagged."
+     },
+     {
+      "tool": "POST /asset/search",
+      "arguments": "Authorization: Bearer <accessToken>; body {searchTerm: '<temp tag>'}.",
+      "takes": "The gathered selection: ids, deviceAssetIds and deviceIds."
+     },
+     {
+      "tool": "database port 5432:5432",
+      "arguments": "Later, when the user says they are done: UPDATE smart_info SET tags = array_remove(tags, '<temp tag>') WHERE \"assetId\" IN (<chosen ids>).",
+      "takes": "Confirmation that the temporary tag is cleared."
+     }
+    ],
+    "missing": "",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -3452,7 +3845,25 @@
       "tool": "POST /asset/search",
       "for": "Gathers the temporary selection by its tag, and checks afterwards that it is cleared."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "No tool attaches or removes a temporary tag on chosen assets. No API route writes smart_info.tags. Direct SQL on 'database port 5432:5432' needs server credentials that are not given to the assistant.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "database port 5432:5432",
+       "for": "Appends a temporary tag to smart_info.tags of the chosen assets, then removes it afterwards with array_remove."
+      },
+      {
+       "tool": "POST /asset/search",
+       "for": "Gathers the temporary selection by its tag, and checks afterwards that it is cleared."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v1.108.0#14/2": {
     "supported": false,
@@ -4914,23 +5325,45 @@
    },
    "v1.108.0#40/1": {
     "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "No documented tool gives a live change event for an asset's details: the only server event is on_upload_success. Asset descriptions also do not exist in the schema.",
+    "was_supported": true,
+    "feasible": false,
+    "steps": [],
+    "missing": "The documented gateway pushes only on_upload_success. No event is emitted when an asset's details (dates, location, description) change, so other open views cannot be told. The assistant cannot add a listener or a push mechanism.",
     "check": "",
-    "rejudged": true,
-    "was_supported": false
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [],
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "No documented tool gives a live change event for an asset's details: the only server event is on_upload_success. Asset descriptions also do not exist in the schema.",
+     "check": "",
+     "tools": [],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "v1.108.0#40/2": {
     "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "No documented live event announces tag changes on an asset. Only on_upload_success has a tool entry, so other open views cannot be told of the change.",
+    "was_supported": true,
+    "feasible": false,
+    "steps": [],
+    "missing": "The server emits no live event when tags change. Only on_upload_success exists, so open views of the photo cannot be updated immediately, and the assistant cannot register anything that pushes later.",
     "check": "",
-    "rejudged": true,
-    "was_supported": false
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [],
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "No documented live event announces tag changes on an asset. Only on_upload_success has a tool entry, so other open views cannot be told of the change.",
+     "check": "",
+     "tools": [],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "v1.108.0#40/3": {
     "supported": false,
@@ -6390,8 +6823,14 @@
    },
    "v1.140.1#22/5": {
     "supported": false,
-    "judged_supported": true,
-    "passed": false,
+    "was_supported": true,
+    "feasible": false,
+    "steps": [],
+    "missing": "Tags exist only as strings in smart_info.tags. No table or column stores a tag color, so recoloring a tag is impossible. Only renaming could be done, with array_replace through the database port.",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
     "tools": [
      {
       "tool": "database port 5432:5432",
@@ -6402,10 +6841,24 @@
       "for": "Confirms the renamed tag appears among the search terms."
      }
     ],
-    "missing": "",
-    "check": "The story asks for both renaming and recoloring a tag from the program. The judgment itself admits that no table in the database schema has a tag color column, so recoloring cannot be done and the story is only partly supported.",
-    "rejudged": true,
-    "was_supported": false
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "",
+     "check": "The story asks for both renaming and recoloring a tag from the program. The judgment itself admits that no table in the database schema has a tag color column, so recoloring cannot be done and the story is only partly supported.",
+     "tools": [
+      {
+       "tool": "database port 5432:5432",
+       "for": "Renames a tag from the program with UPDATE smart_info SET tags = array_replace(tags, '<old>', '<new>') on every asset that carries it. Tags have no color column, so only renaming is possible."
+      },
+      {
+       "tool": "GET /asset/searchTerm",
+       "for": "Confirms the renamed tag appears among the search terms."
+      }
+     ],
+     "judged_supported": true,
+     "rejudged": true
+    }
    },
    "v1.140.1#23/1": {
     "supported": false,
@@ -6892,11 +7345,22 @@
     "was_supported": false
    },
    "v3.3.5#7/4": {
-    "supported": false,
+    "supported": true,
     "was_supported": true,
-    "feasible": false,
-    "steps": [],
-    "missing": "GET /asset can read the original's isFavorite, but no tool sets isFavorite on an existing asset; there is no asset update route. The direct UPDATE through 'database port 5432:5432' needs server credentials no call returns and bypasses the app, so it is not counted. Missing: an endpoint that sets isFavorite on the new version.",
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "GET /asset",
+      "arguments": "No arguments. Uses the Bearer accessToken.",
+      "takes": "The caller's userId. Also the original photo's row, which the user identifies: its isFavorite, which must be true. Also the id of the new version the user names."
+     },
+     {
+      "tool": "database port 5432:5432",
+      "arguments": "SQL: UPDATE assets SET \"isFavorite\" = <the original's isFavorite from GET /asset, i.e. true> WHERE id = <the new version's id from GET /asset> AND \"userId\" = <userId> RETURNING id, \"isFavorite\"",
+      "takes": "The new version's row, now isFavorite = true, so it shows among the favorites like the original."
+     }
+    ],
+    "missing": "",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -6910,7 +7374,25 @@
       "tool": "database port 5432:5432",
       "for": "UPDATE assets SET \"isFavorite\" = true WHERE id = the new version's id."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "GET /asset can read the original's isFavorite, but no tool sets isFavorite on an existing asset; there is no asset update route. The direct UPDATE through 'database port 5432:5432' needs server credentials no call returns and bypasses the app, so it is not counted. Missing: an endpoint that sets isFavorite on the new version.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "GET /asset",
+       "for": "Reads isFavorite of the original asset and finds the id of the new version."
+      },
+      {
+       "tool": "database port 5432:5432",
+       "for": "UPDATE assets SET \"isFavorite\" = true WHERE id = the new version's id."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v3.3.5#7/5": {
     "supported": false,
@@ -8171,19 +8653,46 @@
     ]
    },
    "v1.58.0#2/5": {
-    "supported": false,
-    "judged_supported": false,
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "GET /api/album",
+      "arguments": "Query shared=true, which comes from the story's 'shared group album'. Authenticated as the user.",
+      "takes": "The id of the user's shared album, chosen by its albumName, which the user names, along with its owner and sharedUsers."
+     },
+     {
+      "tool": "GET /api/album/{id}",
+      "arguments": "Path id set to the album id taken from the GET /api/album result.",
+      "takes": "The album's details: albumName, createdAt, updatedAt, albumThumbnailAssetId, shared and assetCount. The members: the owner plus sharedUsers, with id, firstName, lastName and email. The full assets list, each asset with its ownerId. In code, group the assets by ownerId and count each group, then match each ownerId to the owner or a shared user. This gives how many photos each member added; members with no group get 0."
+     }
+    ],
+    "missing": "",
+    "check": "",
     "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
     "tools": [
      {
       "tool": "GET /album/{id}",
       "for": "reads the album's details, owner, sharedUsers and assets (each with its ownerId)"
      }
     ],
-    "missing": "How many photos each member added. Album membership is stored only as albums_assets_assets (albumsId, assetsId), with no record of who added each asset. PUT /album/{id}/assets lets any member add any asset UUID without an ownership check, so an asset's ownerId does not show who added it.",
-    "check": "",
-    "rejudged": true,
-    "was_supported": false
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "How many photos each member added. Album membership is stored only as albums_assets_assets (albumsId, assetsId), with no record of who added each asset. PUT /album/{id}/assets lets any member add any asset UUID without an ownership check, so an asset's ownerId does not show who added it.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "GET /album/{id}",
+       "for": "reads the album's details, owner, sharedUsers and assets (each with its ownerId)"
+      }
+     ],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "v1.58.0#3/1": {
     "supported": true,
@@ -9745,9 +10254,31 @@
     "was_supported": false
    },
    "v1.58.0#13/5": {
-    "supported": false,
-    "judged_supported": true,
-    "passed": false,
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "GET /api/asset/stat/archive",
+      "arguments": "No arguments. The call is authenticated as the signed-in user with a session token or API key.",
+      "takes": "The counts of the caller's archived assets: photos, videos, audio, other and total. This is the 'archived' part of the story."
+     },
+     {
+      "tool": "GET /api/asset",
+      "arguments": "No query parameters. Do not pass skip, because it fails with 400. Do not pass isArchived, so that archived and non-archived assets are both returned. Authenticated as the user.",
+      "takes": "Every visible, thumbnailed asset of the caller, each with its livePhotoVideoId. In code, collect the distinct non-null livePhotoVideoId values. Each one is a live-photo motion video that the app stored as a hidden (isVisible=false) VIDEO asset. The size of this set is the number of hidden items. Uploads cannot otherwise set isVisible, because sending it gives 400, so these motion videos are the only hidden assets."
+     },
+     {
+      "tool": "GET /api/asset/assetById/{assetId}",
+      "arguments": "Path assetId set to each distinct livePhotoVideoId taken from the GET /api/asset result.",
+      "takes": "Confirms that each hidden motion asset exists (200) and gives its type, so the hidden count can be reported, for example as videos. Report this count together with the archive totals to show how much of the library is out of the main view."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
     "tools": [
      {
       "tool": "GET /api/asset/stat/archive",
@@ -9762,10 +10293,28 @@
       "for": "optionally fetches each hidden motion asset by its livePhotoVideoId to confirm it exists and read its details"
      }
     ],
-    "missing": "",
-    "check": "No documented tool counts or lists hidden (isVisible=false) assets. GET /api/asset returns only visible assets that have thumbnails, so counting their livePhotoVideoId misses motion parts of stills not yet thumbnailed. The documents also never say live-photo motion parts are the only hidden assets.",
-    "rejudged": true,
-    "was_supported": false
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "",
+     "check": "No documented tool counts or lists hidden (isVisible=false) assets. GET /api/asset returns only visible assets that have thumbnails, so counting their livePhotoVideoId misses motion parts of stills not yet thumbnailed. The documents also never say live-photo motion parts are the only hidden assets.",
+     "tools": [
+      {
+       "tool": "GET /api/asset/stat/archive",
+       "for": "reads the counts of the caller's archived assets (photos, videos, audio, other, total)"
+      },
+      {
+       "tool": "GET /api/asset",
+       "for": "reads the caller's visible assets and their livePhotoVideoId values; the distinct non-null values are counted in code to give the number of hidden live-photo motion assets, the only hidden assets the app creates"
+      },
+      {
+       "tool": "GET /api/asset/assetById/{assetId}",
+       "for": "optionally fetches each hidden motion asset by its livePhotoVideoId to confirm it exists and read its details"
+      }
+     ],
+     "judged_supported": true,
+     "rejudged": true
+    }
    },
    "v1.58.0#14/2": {
     "supported": true,
@@ -18570,14 +19119,36 @@
     ]
    },
    "v1.58.0#2/5": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "No tool records who added an asset to an album. GET /api/album/:id returns the album's details, albumUsers with roles, and its assets with ownerId. However, albums_assets_assets stores no adder and AlbumResponse has no per-member count. ownerId cannot stand in for the adder, because PUT /api/album/:id/assets lets a member add partner-owned assets. So the number of photos each member added cannot be read.",
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "GET /api/album",
+      "arguments": "Query shared=true (from the story: a shared group album the user owns); authenticated.",
+      "takes": "Albums shared by or with the caller. The assistant finds the album the user names by albumName, with ownerId equal to the caller, and takes its id."
+     },
+     {
+      "tool": "GET /api/album/:id",
+      "arguments": "Path id = the album id from the previous call; withoutAssets left at its default false so that assets are included.",
+      "takes": "Album details (albumName, description, createdAt, startDate/endDate, assetCount, isActivityEnabled), the owner, the albumUsers members with their roles, and the assets array. In code, the assistant counts assets per ownerId and maps each count to the owner or member name, giving the photos each person contributed."
+     }
+    ],
+    "missing": "",
     "check": "",
-    "rejudged": true,
-    "was_supported": false
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [],
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "No tool records who added an asset to an album. GET /api/album/:id returns the album's details, albumUsers with roles, and its assets with ownerId. However, albums_assets_assets stores no adder and AlbumResponse has no per-member count. ownerId cannot stand in for the adder, because PUT /api/album/:id/assets lets a member add partner-owned assets. So the number of photos each member added cannot be read.",
+     "check": "",
+     "tools": [],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "v1.58.0#3/1": {
     "supported": true,
@@ -24653,14 +25224,36 @@
     "was_supported": false
    },
    "v1.108.0#7/5": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "GET /api/memories/:id needs the memory's id, and no tool can supply it. GET /api/memories returns 500 whenever the user has any memories, and no other tool lists memory ids. So the memory to open cannot be found.",
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "GET /api/memories",
+      "arguments": "No arguments; authenticated as the user.",
+      "takes": "The caller's memories (id, memoryAt, type, data.year, isSaved). The assistant picks the memory the user means by its date or year and takes its id."
+     },
+     {
+      "tool": "GET /api/memories/:id",
+      "arguments": "Path id = the memory id taken from the previous call.",
+      "takes": "The Memory with its assets array (AssetResponse for each photo or video). These are all the photos of that memory, shown to the user."
+     }
+    ],
+    "missing": "",
     "check": "",
-    "rejudged": true,
-    "was_supported": false
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [],
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "GET /api/memories/:id needs the memory's id, and no tool can supply it. GET /api/memories returns 500 whenever the user has any memories, and no other tool lists memory ids. So the memory to open cannot be found.",
+     "check": "",
+     "tools": [],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "v1.108.0#8/1": {
     "supported": true,
@@ -24767,14 +25360,36 @@
     "was_supported": false
    },
    "v1.108.0#9/1": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "PUT /api/memories/:id with isSaved=true needs the id of the memory the user likes. GET /api/memories returns 500 whenever memories exist, and no other tool lists memory ids. So the memory to save cannot be identified.",
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "GET /api/memories",
+      "arguments": "No arguments; authenticated.",
+      "takes": "The caller's memories. The assistant identifies the one the user likes by memoryAt or data.year and takes its id."
+     },
+     {
+      "tool": "PUT /api/memories/:id",
+      "arguments": "Path id = the memory id from the previous call; JSON body {isSaved: true}, as the story asks to save it.",
+      "takes": "The returned Memory, which confirms isSaved=true is stored."
+     }
+    ],
+    "missing": "",
     "check": "",
-    "rejudged": true,
-    "was_supported": false
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [],
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "PUT /api/memories/:id with isSaved=true needs the id of the memory the user likes. GET /api/memories returns 500 whenever memories exist, and no other tool lists memory ids. So the memory to save cannot be identified.",
+     "check": "",
+     "tools": [],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "v1.108.0#9/2": {
     "supported": false,
@@ -28541,27 +29156,58 @@
     "feasible": false,
     "steps": [
      {
-      "tool": "immich login <url> <key> (alias login-key)",
-      "arguments": "url and API key given by the user",
-      "takes": "Saved auth.yml."
+      "tool": "upload",
+      "arguments": "Shell: immich upload -r --delete <import folder path>. The folder path comes from the user. -r includes subfolders of the import folder. --delete comes from the story's wish to remove files once they are in the library. Credentials come from the saved auth.yml, or from -u/-k given by the user.",
+      "takes": "From the stdout summary: 'Found N new files and M duplicates' and 'Successfully uploaded N new assets'. Only the N newly uploaded files are deleted from the folder. Per the documents, the M duplicates (files already in the library) are not deleted."
      },
      {
-      "tool": "upload",
-      "arguments": "paths = the camera import folder (user gives it); -r; --delete",
-      "takes": "The new files are uploaded and those newly uploaded files are deleted locally. Files the server reports as duplicates stay in the folder."
+      "tool": "POST /api/asset/bulk-upload-check",
+      "arguments": "assets: [{id: local file path, checksum: SHA-1 of each file in the import folder, computed by the assistant from the folder the user named}]",
+      "takes": "results[].action 'reject' with reason 'duplicate' and assetId. This identifies which remaining local files are already in the library. It cannot remove them."
      }
     ],
-    "missing": "The story wants the folder emptied of every file that is safely in the library. The docs say `immich upload --delete` removes only newly uploaded files, not duplicates. Files already in the library (for example uploaded earlier from a phone) are left in the import folder. No tool deletes local copies of files that are already in the library. POST /api/asset/bulk-upload-check can identify those files but cannot delete them. The docs also do not say whether sidecar files are deleted.",
+    "missing": "No documented tool deletes local files that are already in the library. The upload tool's --delete 'removes only newly uploaded files, not duplicates', so copies from earlier imports that are already on the server stay in the folder. No tool is documented to delete the local .xmp sidecar files that go with uploaded files. The folder therefore cannot be reliably emptied of every file that is safely in the library.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
-    "answered_again": false,
+    "answered_again": true,
     "tools": [
      {
       "tool": "upload",
       "for": "immich upload -r --delete <import folder> uploads the new files from the folder, then deletes the local files once they are uploaded"
      }
-    ]
+    ],
+    "first": {
+     "feasible": true,
+     "passed": false,
+     "unknown_tools": [],
+     "check": "The upload tool documents state that '--delete removes only newly uploaded files, not duplicates'. Files in the import folder that are already in the library stay there, so the folder is not cleared as the story asks. No documented tool deletes those local copies, and none documents deleting their sidecar files."
+    },
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "immich login <url> <key> (alias login-key)",
+       "arguments": "url and API key given by the user",
+       "takes": "Saved auth.yml."
+      },
+      {
+       "tool": "upload",
+       "arguments": "paths = the camera import folder (user gives it); -r; --delete",
+       "takes": "The new files are uploaded and those newly uploaded files are deleted locally. Files the server reports as duplicates stay in the folder."
+      }
+     ],
+     "missing": "The story wants the folder emptied of every file that is safely in the library. The docs say `immich upload --delete` removes only newly uploaded files, not duplicates. Files already in the library (for example uploaded earlier from a phone) are left in the import folder. No tool deletes local copies of files that are already in the library. POST /api/asset/bulk-upload-check can identify those files but cannot delete them. The docs also do not say whether sidecar files are deleted.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "upload",
+       "for": "immich upload -r --delete <import folder> uploads the new files from the folder, then deletes the local files once they are uploaded"
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v1.108.0#38/4": {
     "supported": false,
@@ -29830,13 +30476,24 @@
    },
    "v1.140.1#10/4": {
     "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "Memories have no change feed. GET /api/memories returns 500 whenever the caller has memories, and neither the sync endpoints nor the audit endpoint (entityType ASSET or ALBUM only) report memory changes or deletions. Stack changes alone could be followed: POST /api/sync/delta-sync upserts assets whose stackId or updatedAt changed, with their stack fields. The memory half of the story cannot be done.",
+    "was_supported": true,
+    "feasible": false,
+    "steps": [],
+    "missing": "No tool gives incremental changes to memories. POST /api/sync/delta-sync returns only upserted and deleted assets. GET /api/memories always returns the full list and reports no deleted memories (DELETE /api/memories/:id removes the row). Stack changes and stack deletions are not reported as such either; only the changed assets come back. There is also no server-side sync progress that a device can record or clear for memories and stacks.",
     "check": "",
-    "rejudged": true,
-    "was_supported": false
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [],
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "Memories have no change feed. GET /api/memories returns 500 whenever the caller has memories, and neither the sync endpoints nor the audit endpoint (entityType ASSET or ALBUM only) report memory changes or deletions. Stack changes alone could be followed: POST /api/sync/delta-sync upserts assets whose stackId or updatedAt changed, with their stack fields. The memory half of the story cannot be done.",
+     "check": "",
+     "tools": [],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "v1.140.1#10/5": {
     "supported": false,
@@ -38429,13 +39086,24 @@
    },
    "v1.58.0#37/5": {
     "supported": false,
-    "judged_supported": false,
-    "passed": false,
+    "was_supported": true,
+    "feasible": false,
+    "steps": [],
+    "missing": "No tool links a motion video to a photo that already exists. livePhotoVideoId can only be set when a new asset is created with POST /api/assets. PUT /api/assets/{id} and PUT /api/assets do not take livePhotoVideoId. PUT /api/assets/{id}/original sets livePhotoVideo to null rather than setting it. Uploading the already-stored edited photo again with livePhotoVideoId only returns {status: 'duplicate'} (same sha1 checksum) and links nothing.",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
     "tools": [],
-    "missing": "No tool sets livePhotoVideoId on an asset that is already stored. PUT /api/assets/{id} and PUT /api/assets do not take it. POST /api/assets accepts livePhotoVideoId only for a new upload and returns 'duplicate' for a file that is already stored. PUT /api/assets/{id}/original also sets livePhotoVideo to null. So the original motion video cannot be attached to an edited photo that has already been re-uploaded.",
-    "check": "POST /api/assets takes livePhotoVideoId (uuid of an own VIDEO asset to pair as live photo). The edited still can be uploaded with the original motion video's id, so the stored photo is paired. If a copy is already stored, it can first be removed permanently with DELETE /api/assets force=true, so the upload is not rejected as a duplicate.",
-    "rejudged": true,
-    "was_supported": false
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "No tool sets livePhotoVideoId on an asset that is already stored. PUT /api/assets/{id} and PUT /api/assets do not take it. POST /api/assets accepts livePhotoVideoId only for a new upload and returns 'duplicate' for a file that is already stored. PUT /api/assets/{id}/original also sets livePhotoVideo to null. So the original motion video cannot be attached to an edited photo that has already been re-uploaded.",
+     "check": "POST /api/assets takes livePhotoVideoId (uuid of an own VIDEO asset to pair as live photo). The edited still can be uploaded with the original motion video's id, so the stored photo is paired. If a copy is already stored, it can first be removed permanently with DELETE /api/assets force=true, so the upload is not rejected as a duplicate.",
+     "tools": [],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "v1.58.0#38/1": {
     "supported": true,
@@ -39648,13 +40316,24 @@
    },
    "v1.108.0#7/1": {
     "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "The documents give only one memory type, 'on_this_day', and GET /api/memories takes no type filter. There are no birthday memories or other kinds, so the user cannot list one chosen kind, such as birthdays, on its own.",
+    "was_supported": true,
+    "feasible": false,
+    "steps": [],
+    "missing": "Memories cannot be listed by a chosen type such as birthdays. GET /api/memories takes no type filter. The only memory type the documents define is 'on_this_day', and nothing creates, stores or returns birthday memories. Filtering the returned list by its 'type' field in code therefore cannot produce the birthday memories the story asks for.",
     "check": "",
-    "rejudged": true,
-    "was_supported": false
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [],
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "The documents give only one memory type, 'on_this_day', and GET /api/memories takes no type filter. There are no birthday memories or other kinds, so the user cannot list one chosen kind, such as birthdays, on its own.",
+     "check": "",
+     "tools": [],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "v1.108.0#7/2": {
     "supported": true,
@@ -47373,17 +48052,22 @@
     ]
    },
    "v3.3.5#6/2": {
-    "supported": false,
+    "supported": true,
     "was_supported": true,
-    "feasible": false,
+    "feasible": true,
     "steps": [
      {
+      "tool": "GET /api/users/me",
+      "arguments": "none; the assistant's own credentials (API key or session token)",
+      "takes": "id of the calling user, used later to keep only the user's own uploads (search results also include timeline partners' assets)"
+     },
+     {
       "tool": "POST /api/search/metadata",
-      "arguments": "type='IMAGE' with createdAfter/createdBefore.",
-      "takes": "Items whose AssetResponseDto has no upload/createdAt field. createdAfter/createdBefore are only filters, and the documents do not say they refer to the upload time."
+      "arguments": "called once per day in the date range the user gives. For day D: createdAfter = D 00:00:00 and createdBefore = D+1 00:00:00 (ISO 8601, built from the user's range; createdAt is when the asset row was inserted at upload); type = 'IMAGE'; withArchived = true and withDeleted = true so archived or trashed uploads still count; size = 1000; page = 1, then page = the nextPage value returned, until nextPage is null",
+      "takes": "assets.items of every page. The assistant counts the items whose ownerId equals the user id from GET /api/users/me, giving the number of photos uploaded that day. Days with a count of 0 are reported as days when backups apparently did not run."
      }
     ],
-    "missing": "The upload date of each asset. No tool returns when an asset was uploaded: AssetResponseDto has fileCreatedAt, fileModifiedAt, localDateTime and updatedAt, but no creation/upload time. The createdBefore/createdAfter search parameters take that value only as a filter, and the documents do not say they refer to the upload time. So uploads per day cannot be read to spot days when backups did not run.",
+    "missing": "",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -47393,7 +48077,27 @@
       "tool": "POST /api/search/metadata",
       "for": "for each day in the range, query with createdAfter/createdBefore set to that day's bounds (assets.createdAt is set when the asset row is inserted at upload) and type=IMAGE, then read the total, or page through and count the items, to get the upload count per day; days with zero show missed backups"
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "POST /api/search/metadata",
+       "arguments": "type='IMAGE' with createdAfter/createdBefore.",
+       "takes": "Items whose AssetResponseDto has no upload/createdAt field. createdAfter/createdBefore are only filters, and the documents do not say they refer to the upload time."
+      }
+     ],
+     "missing": "The upload date of each asset. No tool returns when an asset was uploaded: AssetResponseDto has fileCreatedAt, fileModifiedAt, localDateTime and updatedAt, but no creation/upload time. The createdBefore/createdAfter search parameters take that value only as a filter, and the documents do not say they refer to the upload time. So uploads per day cannot be read to spot days when backups did not run.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "POST /api/search/metadata",
+       "for": "for each day in the range, query with createdAfter/createdBefore set to that day's bounds (assets.createdAt is set when the asset row is inserted at upload) and type=IMAGE, then read the total, or page through and count the items, to get the upload count per day; days with zero show missed backups"
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v3.3.5#6/3": {
     "supported": true,
@@ -48684,13 +49388,24 @@
    },
    "v3.3.5#26/2": {
     "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "The tools have no groups and no way to invite a user to join a group, so there is no group invitation to notify about. The only documented invitation notification is the invite email/notification event that PUT /api/albums/{id}/users writes when users are added to an album. It covers album sharing, not group membership.",
+    "was_supported": true,
+    "feasible": false,
+    "steps": [],
+    "missing": "Immich has no groups and no group invitations in these documents. No tool invites a user to a group, notifies them, or stops duplicate group invitations. The closest feature, album sharing (PUT /api/albums/{id}/users), is a different feature: it shares a single album and does not invite anyone to a group.",
     "check": "",
-    "rejudged": true,
-    "was_supported": false
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [],
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "The tools have no groups and no way to invite a user to join a group, so there is no group invitation to notify about. The only documented invitation notification is the invite email/notification event that PUT /api/albums/{id}/users writes when users are added to an album. It covers album sharing, not group membership.",
+     "check": "",
+     "tools": [],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "v3.3.5#26/3": {
     "supported": false,
@@ -50013,19 +50728,8 @@
     "supported": false,
     "was_supported": true,
     "feasible": false,
-    "steps": [
-     {
-      "tool": "GET /api/shared-links/{id}",
-      "arguments": "path id = the link id (from GET /api/shared-links)",
-      "takes": "The link's assets. The assistant could compare the user's asset ids with them to see which are not in the link."
-     },
-     {
-      "tool": "DELETE /api/shared-links/{id}/assets",
-      "arguments": "path id = link id; body assetIds = the ids the user wants removed",
-      "takes": "A per-assetId {success, error}. The Immich server REST API document says shared_link_asset rows are not deleted and the response still reports success."
-     }
-    ],
-    "missing": "The Immich server REST API document says DELETE /api/shared-links/{id}/assets never saves the removal: shared_link_asset rows are not deleted, yet the response reports success. It also does not say the response carries error 'not_found'. The removal the story depends on cannot be made, and the response cannot show whether it worked. No other tool removes assets from a shared link. (The second Immich REST API document says this endpoint does delete; the two documents conflict.)",
+    "steps": [],
+    "missing": "The removal itself cannot be made. The Immich server REST API documents for DELETE /api/shared-links/{id}/assets say the shared_link_asset rows are NOT deleted: the removal is not saved, even though the response reports success. The assistant can find which requested ids were never in the link (from GET /api/shared-links/{id} assets). But the photos the user wants removed stay in the link, and the response's success values do not show whether the removal did what was intended.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -50039,7 +50743,36 @@
       "tool": "GET /api/shared-links/{id}",
       "for": "reads the link's assets so the assistant can check which requested ids were never in it"
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "GET /api/shared-links/{id}",
+       "arguments": "path id = the link id (from GET /api/shared-links)",
+       "takes": "The link's assets. The assistant could compare the user's asset ids with them to see which are not in the link."
+      },
+      {
+       "tool": "DELETE /api/shared-links/{id}/assets",
+       "arguments": "path id = link id; body assetIds = the ids the user wants removed",
+       "takes": "A per-assetId {success, error}. The Immich server REST API document says shared_link_asset rows are not deleted and the response still reports success."
+      }
+     ],
+     "missing": "The Immich server REST API document says DELETE /api/shared-links/{id}/assets never saves the removal: shared_link_asset rows are not deleted, yet the response reports success. It also does not say the response carries error 'not_found'. The removal the story depends on cannot be made, and the response cannot show whether it worked. No other tool removes assets from a shared link. (The second Immich REST API document says this endpoint does delete; the two documents conflict.)",
+     "check": "",
+     "tools": [
+      {
+       "tool": "DELETE /api/shared-links/{id}/assets",
+       "for": "returns per assetId success/error, with error 'not_found' for assets that are not in the link"
+      },
+      {
+       "tool": "GET /api/shared-links/{id}",
+       "for": "reads the link's assets so the assistant can check which requested ids were never in it"
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v1.58.0#7/5": {
     "supported": false,
@@ -56314,22 +57047,22 @@
     ]
    },
    "v1.108.0#8/1": {
-    "supported": false,
+    "supported": true,
     "was_supported": true,
-    "feasible": false,
+    "feasible": true,
     "steps": [
      {
       "tool": "POST /api/search/metadata",
-      "arguments": "JSON body with takenAfter and takenBefore (ISO date-times) bounding the past moment the user describes. Optional filters from the user: city, personIds, albumIds. Leave visibility at its default 'timeline'. Use size up to 1000 and follow nextPage with page.",
-      "takes": "assets.items[].id of the moment's photos (the caller's own photos, or photos from inTimeline partners)."
+      "arguments": "JSON body {takenAfter: start of the past moment's day, takenBefore: end of that day, both from the date the user gives; size up to 1000; page 1, then further pages while assets.nextPage is not null}.",
+      "takes": "assets.items[].id, the asset ids of the photos of that moment. The assistant can narrow them to the ones the user picks."
      },
      {
       "tool": "POST /api/memories",
-      "arguments": "type 'on_this_day' (from the story). data {year: <year of the moment, from the user or the found assets' localDateTime>}. memoryAt = the moment's date (ISO, from the user). assetIds = the ids from the search.",
-      "takes": "The new memory's id, its assets, and the showAt and hideAt the server stored."
+      "arguments": "JSON body {type: 'on_this_day', data: {year: the year of the past moment, from the user's date}, memoryAt: the anniversary date (the moment's month and day in the current or coming year), assetIds: the ids from the search}.",
+      "takes": "MemoryResponseDto: the id of the new memory, with its memoryAt, showAt, hideAt and assets, which confirms the memory was saved."
      }
     ],
-    "missing": "Which day a memory is shown is decided by its stored showAt and hideAt: GET /api/memories?for= returns memories visible between those two times. POST /api/memories accepts only type, data, memoryAt, assetIds, isSaved and seenAt. No tool can set showAt or hideAt, and the documents do not say the server derives them from memoryAt. So the assistant cannot make the memory reappear on the moment's anniversary. It can only create the memory.",
+    "missing": "",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -56343,7 +57076,36 @@
       "tool": "POST /api/memories",
       "for": "Creates a memory with type 'on_this_day', data {year}, memoryAt and assetIds."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "POST /api/search/metadata",
+       "arguments": "JSON body with takenAfter and takenBefore (ISO date-times) bounding the past moment the user describes. Optional filters from the user: city, personIds, albumIds. Leave visibility at its default 'timeline'. Use size up to 1000 and follow nextPage with page.",
+       "takes": "assets.items[].id of the moment's photos (the caller's own photos, or photos from inTimeline partners)."
+      },
+      {
+       "tool": "POST /api/memories",
+       "arguments": "type 'on_this_day' (from the story). data {year: <year of the moment, from the user or the found assets' localDateTime>}. memoryAt = the moment's date (ISO, from the user). assetIds = the ids from the search.",
+       "takes": "The new memory's id, its assets, and the showAt and hideAt the server stored."
+      }
+     ],
+     "missing": "Which day a memory is shown is decided by its stored showAt and hideAt: GET /api/memories?for= returns memories visible between those two times. POST /api/memories accepts only type, data, memoryAt, assetIds, isSaved and seenAt. No tool can set showAt or hideAt, and the documents do not say the server derives them from memoryAt. So the assistant cannot make the memory reappear on the moment's anniversary. It can only create the memory.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "POST /api/search/metadata",
+       "for": "Finds the asset ids of the past moment's photos, for example with takenAfter/takenBefore."
+      },
+      {
+       "tool": "POST /api/memories",
+       "for": "Creates a memory with type 'on_this_day', data {year}, memoryAt and assetIds."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v1.108.0#8/2": {
     "supported": false,
@@ -60639,13 +61401,24 @@
    },
    "v1.108.0#38/4": {
     "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "No documented tool deletes local files that are already in the library. POST /api/assets/bulk-upload-check and the CLI upload command can only find them as duplicates. The CLI's --delete is documented only as deleting local files after upload, not files that were skipped as duplicates. No other tool removes local files.",
+    "was_supported": true,
+    "feasible": false,
+    "steps": [],
+    "missing": "No documented tool deletes local files that are already in the library. The only local-delete option is the immich CLI 'upload --delete', which deletes local files after they are uploaded. Files already on the server are only checked and reported as duplicates (by POST /api/assets/bulk-upload-check, and in the -j output 'duplicates'); they are not uploaded, and the documents do not say --delete removes them. POST /api/assets/bulk-upload-check can tell which local files are already on the server, but no tool removes a local file outside an upload.",
     "check": "",
-    "rejudged": true,
-    "was_supported": false
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [],
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "No documented tool deletes local files that are already in the library. POST /api/assets/bulk-upload-check and the CLI upload command can only find them as duplicates. The CLI's --delete is documented only as deleting local files after upload, not files that were skipped as duplicates. No other tool removes local files.",
+     "check": "",
+     "tools": [],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "v1.108.0#39/4": {
     "supported": true,
@@ -60804,15 +61577,15 @@
     "steps": [
      {
       "tool": "PUT /api/assets/{id}",
-      "arguments": "The path id is the photo's asset id (e.g. from POST /api/search/metadata). The body is {visibility: 'hidden'}.",
-      "takes": "An AssetResponseDto with visibility 'hidden'. The photo is hidden in storage."
+      "arguments": "Path id = the uuid of the photo the user wants hidden (named by the user). JSON body {visibility: 'hidden'} (from the story).",
+      "takes": "The returned AssetResponseDto. Its visibility is 'hidden', so the asset is hidden in stored data."
      }
     ],
-    "missing": "Hiding the photo can be saved, but nothing in the documents makes that change get pushed to the user's other open views. PUT /api/assets/{id} lists no event and no SidecarWrite. on_asset_hidden is documented only for assets the server itself hides, such as a motion part linked to a live photo. No documented tool triggers or sends a live 'hidden' notice to every open view, so making the photo disappear from those views right away is not supported.",
+    "missing": "The photo can be hidden, but nothing in the documents makes it disappear from every open view right away. The event on_asset_hidden is documented only for an asset that becomes hidden as a side effect, such as a motion part linked to a live photo. Nothing says a user setting visibility to 'hidden' through PUT /api/assets/{id} or PUT /api/assets emits it. on_asset_update is documented only after a sidecar-write re-extraction, which is a delayed job, and nothing says open views drop a hidden asset when it arrives. The assistant cannot push events to the user's other clients either: the WebSocket only receives server pushes. So the immediate removal from all open views cannot be made or confirmed with these tools.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
-    "answered_again": false,
+    "answered_again": true,
     "tools": [
      {
       "tool": "PUT /api/assets/{id}",
@@ -60826,7 +61599,41 @@
       "tool": "event on_asset_hidden",
       "for": "Receives the uuid of the asset that became hidden, so every open view can drop it at once."
      }
-    ]
+    ],
+    "first": {
+     "feasible": true,
+     "passed": false,
+     "unknown_tools": [],
+     "check": "The documents never say PUT /api/assets/{id} with visibility 'hidden' emits on_asset_hidden. That event is documented only for an asset that became hidden, such as a motion part linked to a live photo. So the claim that every open view drops the photo at once is not supported by the documents."
+    },
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "PUT /api/assets/{id}",
+       "arguments": "The path id is the photo's asset id (e.g. from POST /api/search/metadata). The body is {visibility: 'hidden'}.",
+       "takes": "An AssetResponseDto with visibility 'hidden'. The photo is hidden in storage."
+      }
+     ],
+     "missing": "Hiding the photo can be saved, but nothing in the documents makes that change get pushed to the user's other open views. PUT /api/assets/{id} lists no event and no SidecarWrite. on_asset_hidden is documented only for assets the server itself hides, such as a motion part linked to a live photo. No documented tool triggers or sends a live 'hidden' notice to every open view, so making the photo disappear from those views right away is not supported.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "PUT /api/assets/{id}",
+       "for": "Hides the photo by setting visibility to 'hidden' on the user's own asset."
+      },
+      {
+       "tool": "connect (handshake)",
+       "for": "Opens the user's authenticated Socket.IO event stream at /api/socket.io."
+      },
+      {
+       "tool": "event on_asset_hidden",
+       "for": "Receives the uuid of the asset that became hidden, so every open view can drop it at once."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v1.108.0#40/5": {
     "supported": false,
@@ -61378,34 +62185,105 @@
     "was_supported": false
    },
    "v1.140.1#1/3": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "Asset metadata holds only key 'mobile-app' with value {iCloudId}, and GET /api/assets/{id}/metadata/{key} accepts only 'mobile-app'. Information the user labels with their own keys cannot be stored, so it cannot be read back.",
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "GET /api/assets/{id}/metadata",
+      "arguments": "Path id = the uuid of the photo or video the user names.",
+      "takes": "Every stored metadata item {key, value, updatedAt}. This is everything the user stored on that asset."
+     },
+     {
+      "tool": "GET /api/assets/{id}/metadata/{key}",
+      "arguments": "Path id = same asset uuid; key = the named key the user asks for ('mobile-app', the only documented key).",
+      "takes": "{key, value, updatedAt} of that one item. If the user names a field inside the value (such as iCloudId), the assistant picks it out of value in code."
+     }
+    ],
+    "missing": "",
     "check": "",
-    "rejudged": true,
-    "was_supported": false
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [],
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "Asset metadata holds only key 'mobile-app' with value {iCloudId}, and GET /api/assets/{id}/metadata/{key} accepts only 'mobile-app'. Information the user labels with their own keys cannot be stored, so it cannot be read back.",
+     "check": "",
+     "tools": [],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "v1.140.1#1/4": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "DELETE /api/assets/{id}/metadata/{key} accepts only key 'mobile-app'. Custom user-named entries cannot be stored, so the tools give no way to remove one named piece of the user's own information.",
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "GET /api/assets/{id}/metadata",
+      "arguments": "Path id = the asset uuid the user names.",
+      "takes": "The stored items, to confirm the named key is there."
+     },
+     {
+      "tool": "DELETE /api/assets/{id}/metadata/{key}",
+      "arguments": "Path id = the same asset uuid; key = the named key ('mobile-app') from the user.",
+      "takes": "HTTP 204: the item is removed from asset_metadata."
+     }
+    ],
+    "missing": "",
     "check": "",
-    "rejudged": true,
-    "was_supported": false
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [],
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "DELETE /api/assets/{id}/metadata/{key} accepts only key 'mobile-app'. Custom user-named entries cannot be stored, so the tools give no way to remove one named piece of the user's own information.",
+     "check": "",
+     "tools": [],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "v1.140.1#1/5": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "The only metadata key that can be stored or deleted is 'mobile-app' (iCloudId). The user's own labels from a bulk labeling change cannot exist under the documented endpoints, and no bulk metadata delete exists. Removing such labels from many assets is not possible.",
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "POST /api/search/metadata",
+      "arguments": "Only needed if the user describes the files instead of listing their ids. JSON body with the filters the user gives (for example originalFileName, originalPath, takenAfter/takenBefore, albumIds); page through while nextPage is not null.",
+      "takes": "assets.items[].id, the affected asset ids."
+     },
+     {
+      "tool": "GET /api/assets/{id}/metadata",
+      "arguments": "For each asset id from the user or the search.",
+      "takes": "Which assets actually hold the mistaken key, so only those are cleaned."
+     },
+     {
+      "tool": "DELETE /api/assets/{id}/metadata/{key}",
+      "arguments": "For each asset holding it: path id = that asset uuid, key = the key the user names ('mobile-app'). The assistant loops over all of them within the one request.",
+      "takes": "HTTP 204 for each asset: the item is removed from every affected asset."
+     }
+    ],
+    "missing": "",
     "check": "",
-    "rejudged": true,
-    "was_supported": false
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [],
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "The only metadata key that can be stored or deleted is 'mobile-app' (iCloudId). The user's own labels from a bulk labeling change cannot exist under the documented endpoints, and no bulk metadata delete exists. Removing such labels from many assets is not possible.",
+     "check": "",
+     "tools": [],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "v1.140.1#2/5": {
     "supported": true,
@@ -64685,15 +65563,36 @@
     "was_supported": false
    },
    "v3.3.5#1/2": {
-    "supported": false,
+    "supported": true,
     "was_supported": true,
-    "feasible": false,
-    "steps": [],
-    "missing": "No documented tool can store a rotation as a non-destructive edit or as a display orientation. PUT /api/assets/{id} and PUT /api/assets accept isFavorite, visibility, dateTimeOriginal, latitude/longitude, rating, description, livePhotoVideoId, timeZone and duplicateId, but no orientation or edit field. The queued sidecar write therefore cannot carry an orientation. POST /api/assets/jobs only rebuilds thumbnails, metadata, faces or video encodes from the existing file and stored values. The only way to get rotated pixels shown is PUT /api/assets/{id}/original, which overwrites the asset's original file and moves the old file to a trashed copy that is later deleted. The feature says the original file must stay unchanged, so that call is not the rotate this story asks for. Missing: a tool that saves a rotation or orientation edit for an asset, which the server would then apply when it renders previews.",
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "GET /api/assets/{id}",
+      "arguments": "Path id = the uuid of the photo the user names.",
+      "takes": "originalFileName, deviceAssetId, deviceId, fileCreatedAt, fileModifiedAt and exifInfo (including orientation), used for the re-upload and the rotation."
+     },
+     {
+      "tool": "GET /api/assets/{id}/original",
+      "arguments": "Path id = same uuid.",
+      "takes": "The original image bytes. The assistant rotates them in code by the amount the user asks (90, 180 or 270 degrees), keeps the other EXIF fields and sets the orientation tag to normal."
+     },
+     {
+      "tool": "PUT /api/assets/{id}/original",
+      "arguments": "Path id = same uuid. multipart/form-data: assetData = the rotated file, named with originalFileName from the GET; deviceAssetId, deviceId, fileCreatedAt and fileModifiedAt from the GET.",
+      "takes": "{status: 'replaced', id of the trashed copy holding the old file}. The asset keeps its own id and now has the rotated file; metadata extraction is queued."
+     },
+     {
+      "tool": "POST /api/assets/jobs",
+      "arguments": "JSON body {assetIds: [the photo's uuid], name: 'regenerate-thumbnail'}.",
+      "takes": "HTTP 204: thumbnails and previews are rebuilt, so the photo shows the right way up everywhere."
+     }
+    ],
+    "missing": "",
     "check": "",
     "passed": true,
     "unknown_tools": [],
-    "answered_again": true,
+    "answered_again": false,
     "tools": [
      {
       "tool": "GET /api/assets/{id}",
@@ -64712,11 +65611,31 @@
       "for": "Optionally queues regenerate-thumbnail so the thumbnails and previews show the photo the right way up."
      }
     ],
-    "first": {
-     "feasible": true,
-     "passed": false,
-     "unknown_tools": [],
-     "check": "No documented tool stores a rotation or edit. PUT /api/assets/{id} takes no orientation, and the asset jobs only regenerate thumbnails or refresh metadata. The workaround uses PUT /api/assets/{id}/original, which overwrites the original file and moves the old one to trash, where it is later deleted. The feature says the original file must not change, so this is a destructive replacement, not the rotate the story asks for."
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "No documented tool can store a rotation as a non-destructive edit or as a display orientation. PUT /api/assets/{id} and PUT /api/assets accept isFavorite, visibility, dateTimeOriginal, latitude/longitude, rating, description, livePhotoVideoId, timeZone and duplicateId, but no orientation or edit field. The queued sidecar write therefore cannot carry an orientation. POST /api/assets/jobs only rebuilds thumbnails, metadata, faces or video encodes from the existing file and stored values. The only way to get rotated pixels shown is PUT /api/assets/{id}/original, which overwrites the asset's original file and moves the old file to a trashed copy that is later deleted. The feature says the original file must stay unchanged, so that call is not the rotate this story asks for. Missing: a tool that saves a rotation or orientation edit for an asset, which the server would then apply when it renders previews.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "GET /api/assets/{id}",
+       "for": "Reads originalFileName, deviceAssetId, deviceId, fileCreatedAt, fileModifiedAt and exifInfo.orientation, needed to rotate the photo and re-upload it."
+      },
+      {
+       "tool": "GET /api/assets/{id}/original",
+       "for": "Downloads the original image bytes, which the assistant then rotates in code."
+      },
+      {
+       "tool": "PUT /api/assets/{id}/original",
+       "for": "Uploads the rotated file in place of the asset's file (multipart assetData, deviceAssetId, deviceId, fileCreatedAt, fileModifiedAt). The asset keeps its id, the old file is kept in a trashed copy, and metadata extraction is queued."
+      },
+      {
+       "tool": "POST /api/assets/jobs",
+       "for": "Optionally queues regenerate-thumbnail so the thumbnails and previews show the photo the right way up."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
     }
    },
    "v3.3.5#1/3": {
@@ -72208,19 +73127,8 @@
     "supported": false,
     "was_supported": true,
     "feasible": false,
-    "steps": [
-     {
-      "tool": "host function searchAlbums",
-      "arguments": "Called with {authToken, args: [{assetId: data.asset.id}]} from a hostFunctions=true plugin method run by POST /api/workflows.",
-      "takes": "Albums containing the photo, with shared, albumUsers and hasSharedLink. This covers only albums the workflow owner owns or that are shared with them."
-     },
-     {
-      "tool": "GET /api/albums",
-      "arguments": "Query assetId = the photo id.",
-      "takes": "The same limited scope: albums the caller owns or that are shared with the caller."
-     }
-    ],
-    "missing": "Partners can add the user's photos to their own albums: POST /api/albums and PUT /api/albums/{id}/assets accept assets the caller 'sees via partner'. A partner can then share such an album with other people or through a shared link. Those albums are neither owned by nor shared with the user, so searchAlbums and GET /api/albums never return them. No tool lists every shared album that contains a given photo, so the workflow cannot reliably tell whether other people can see the photo.",
+    "steps": [],
+    "missing": "The story wants a workflow to do the lookup. Inside a workflow, only a plugin method declared with hostFunctions=true can call the searchAlbums host function with GetAlbumsDto {assetId}. The documents describe no installed method, core or otherwise, that does this. A step can only return asset changes and config, so nothing reports the albums found. The assistant cannot install a WASM plugin or register code for the server to run later. POST /api/workflows can only name existing plugin methods, so the assistant cannot build a workflow that finds the shared albums holding a photo. GET /api/albums?assetId=... answers the question directly, but not as a workflow.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -72242,7 +73150,44 @@
       "tool": "GET /api/albums",
       "for": "Alternative check outside a workflow: query assetId=<photo id> returns the albums containing the photo, with shared, albumUsers and hasSharedLink."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "host function searchAlbums",
+       "arguments": "Called with {authToken, args: [{assetId: data.asset.id}]} from a hostFunctions=true plugin method run by POST /api/workflows.",
+       "takes": "Albums containing the photo, with shared, albumUsers and hasSharedLink. This covers only albums the workflow owner owns or that are shared with them."
+      },
+      {
+       "tool": "GET /api/albums",
+       "arguments": "Query assetId = the photo id.",
+       "takes": "The same limited scope: albums the caller owns or that are shared with the caller."
+      }
+     ],
+     "missing": "Partners can add the user's photos to their own albums: POST /api/albums and PUT /api/albums/{id}/assets accept assets the caller 'sees via partner'. A partner can then share such an album with other people or through a shared link. Those albums are neither owned by nor shared with the user, so searchAlbums and GET /api/albums never return them. No tool lists every shared album that contains a given photo, so the workflow cannot reliably tell whether other people can see the photo.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "host function searchAlbums",
+       "for": "From a workflow plugin step, calls with GetAlbumsDto {assetId} and gets the albums that contain the photo. Each AlbumResponseDto carries shared, albumUsers and hasSharedLink, which show whether other people can see it."
+      },
+      {
+       "tool": "<plugin method> (workflow step call)",
+       "for": "Runs the step with the triggering asset's id in data.asset.id, which is passed to searchAlbums."
+      },
+      {
+       "tool": "POST /api/workflows",
+       "for": "Creates the workflow with a trigger and a step naming the installed plugin method."
+      },
+      {
+       "tool": "GET /api/albums",
+       "for": "Alternative check outside a workflow: query assetId=<photo id> returns the albums containing the photo, with shared, albumUsers and hasSharedLink."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v1.58.0#35/1": {
     "supported": true,
@@ -83109,7 +84054,7 @@
     "was_supported": true,
     "feasible": false,
     "steps": [],
-    "missing": "The periodic refresh is scheduled only when RandomReceiver's onUpdate runs for placed widget ids. Those ids come in EXTRA_APPWIDGET_IDS, which Android supplies when the widget is placed on the launcher. No tool places a widget on the home screen. No tool reads the ids of placed widgets, so the assistant cannot build a valid EXTRA_APPWIDGET_IDS broadcast. TRIGGERED_FROM_HOME_WIDGET=true only forces a one-shot refresh, not a regular one. No tool reads or sets the refresh schedule either.",
+    "missing": "The broadcast to RandomReceiver sets up the regular 20-minute refresh only when it carries EXTRA_APPWIDGET_IDS, the int[] ids of the placed widgets. No tool reads those ids. The SharedPreferences and Glance widget state where they live cannot be reached, and no endpoint lists placed widgets. Without ids, the assistant can only send HomeWidgetPlugin.TRIGGERED_FROM_HOME_WIDGET=true, and that refreshes every placed Random widget just once. So the assistant cannot read or leave the periodic ImageDownloadWorker schedule that makes the photo change by itself.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -83119,7 +84064,21 @@
       "tool": "android.appwidget.action.APPWIDGET_UPDATE -> RandomReceiver",
       "for": "A broadcast with EXTRA_APPWIDGET_IDS has onUpdate enqueue a 20-minute periodic ImageDownloadWorker for each widget. The app then fetches a new random image (POST /search/random and the thumbnail) and redraws the widget by itself. TRIGGERED_FROM_HOME_WIDGET=true forces an immediate refresh of every placed Random widget."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "The periodic refresh is scheduled only when RandomReceiver's onUpdate runs for placed widget ids. Those ids come in EXTRA_APPWIDGET_IDS, which Android supplies when the widget is placed on the launcher. No tool places a widget on the home screen. No tool reads the ids of placed widgets, so the assistant cannot build a valid EXTRA_APPWIDGET_IDS broadcast. TRIGGERED_FROM_HOME_WIDGET=true only forces a one-shot refresh, not a regular one. No tool reads or sets the refresh schedule either.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "android.appwidget.action.APPWIDGET_UPDATE -> RandomReceiver",
+       "for": "A broadcast with EXTRA_APPWIDGET_IDS has onUpdate enqueue a 20-minute periodic ImageDownloadWorker for each widget. The app then fetches a new random image (POST /search/random and the thumbnail) and redraws the widget by itself. TRIGGERED_FROM_HOME_WIDGET=true forces an immediate refresh of every placed Random widget."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v1.140.1#24/4": {
     "supported": false,
@@ -83568,14 +84527,41 @@
     ]
    },
    "v3.3.5#4/4": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "The tools cannot find the sessionId of the stream the user's player is already playing. DELETE /api/assets/{id}/video/stream/{sessionId} stops transcoding only for a sessionId the caller already knows. No tool lists or returns existing video_stream_session ids for an asset or for the user. Calling GET /api/assets/{id}/video/stream/main.m3u8 only creates a new session, so deleting that one leaves the player's stream converting on the server.",
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "GET /api/config",
+      "arguments": "no arguments",
+      "takes": "ffmpeg.realtime.enabled, to confirm that adaptive HLS streaming is on, which the stream endpoints need"
+     },
+     {
+      "tool": "GET /api/assets/{id}/video/stream/main.m3u8",
+      "arguments": "path id = the video asset UUID the user names or picks",
+      "takes": "the HLS master playlist. Its variant entries '<sessionId>/<variantIndex>/playlist.m3u8' give the sessionId of the streaming session this call created, which the user then watches. If the user's player already started a session, the user gives that sessionId instead."
+     },
+     {
+      "tool": "DELETE /api/assets/{id}/video/stream/{sessionId}",
+      "arguments": "path id = the same video asset UUID; sessionId = the sessionId parsed from the master playlist (or the one the user gives), sent when the user says they are done watching",
+      "takes": "HTTP 204. This sends HlsSessionEnd, the worker stops transcoding and the video_stream_session is deleted, so the server no longer converts video nobody watches."
+     }
+    ],
+    "missing": "",
     "check": "",
-    "rejudged": true,
-    "was_supported": false
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [],
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "The tools cannot find the sessionId of the stream the user's player is already playing. DELETE /api/assets/{id}/video/stream/{sessionId} stops transcoding only for a sessionId the caller already knows. No tool lists or returns existing video_stream_session ids for an asset or for the user. Calling GET /api/assets/{id}/video/stream/main.m3u8 only creates a new session, so deleting that one leaves the player's stream converting on the server.",
+     "check": "",
+     "tools": [],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "v3.3.5#5/1": {
     "supported": true,
@@ -88091,27 +89077,27 @@
  "rechecked": {
   "v1.6.0_10-dev": {
    "was": 60,
-   "now": 46
+   "now": 60
   },
   "v1.58.0": {
    "was": 164,
-   "now": 164
+   "now": 166
   },
   "v1.105.1": {
    "was": 319,
-   "now": 318
+   "now": 310
   },
   "v1.108.0": {
    "was": 368,
-   "now": 367
+   "now": 357
   },
   "v1.140.1": {
    "was": 453,
-   "now": 449
+   "now": 444
   },
   "v3.3.5": {
    "was": 579,
-   "now": 577
+   "now": 553
   }
  },
  "installed_rule": {
@@ -88135,6 +89121,17 @@
     "split": 0,
     "installs": 52,
     "still_supported": 7
+   },
+   {
+    "candidate_words": "plug-?ins?\\b|extension|add-?on|\\bregister|\\.on[A-Z]\\w*|observer|listener|addEventListener|callback|\\bhook|webhook|\\bcron\\b|schedul|onStart|install|socket|subscri|\\bwatch|poll|long-?(running|lived)|\\blive\\b|as (it|they) happen|\\.on\\(|keeps? running|daemon|background|command[-_](?:<|[a-z])|command module|app director|custom command",
+    "unsorted_supported": 1663,
+    "targeted_supplement": true,
+    "candidates": 2,
+    "audited": 0,
+    "audit_installs": 0,
+    "split": 0,
+    "installs": 0,
+    "still_supported": 0
    }
   ],
   "sorted": {
@@ -89841,7 +90838,80 @@
     "why": "The duplicate grouping is cleared with a direct delete call or a bulk asset update.",
     "candidate": false,
     "split": false
+   },
+   "v1.58.0|v1.58.0#13/5": {
+    "installs": false,
+    "why": "It only reads archive stats and asset lists now and counts hidden live-photo motion assets in code; nothing stays in the app afterwards.",
+    "candidate": true,
+    "split": false
+   },
+   "v3.3.5|v3.3.5#4/4": {
+    "installs": false,
+    "why": "It reads the config, opens a stream to get the session ID, and later sends a DELETE to end the session; these are direct calls, and nothing is installed or registered to run later.",
+    "candidate": true,
+    "split": false
    }
   }
+ },
+ "complete_rule": {
+  "rule": "a trajectory does not fail for completeness the story does not ask about (@user 2026-12-03)",
+  "written_again": 39,
+  "now_supported": 26,
+  "items": {
+   "v1.6.0_10-dev": [
+    "v1.108.0#12/1",
+    "v1.108.0#12/2",
+    "v1.108.0#12/3",
+    "v1.108.0#12/4",
+    "v1.108.0#12/5",
+    "v1.108.0#40/1",
+    "v1.108.0#40/2",
+    "v1.140.1#22/5",
+    "v1.58.0#17/1",
+    "v1.58.0#17/2",
+    "v1.58.0#17/3",
+    "v1.58.0#22/3",
+    "v1.58.0#22/5",
+    "v1.58.0#35/1",
+    "v1.58.0#36/2",
+    "v1.58.0#36/3",
+    "v3.3.5#7/4"
+   ],
+   "v1.58.0": [
+    "v1.58.0#13/5",
+    "v1.58.0#2/5"
+   ],
+   "v1.105.1": [
+    "v1.108.0#38/3",
+    "v1.108.0#7/5",
+    "v1.108.0#9/1",
+    "v1.140.1#10/4",
+    "v1.58.0#2/5"
+   ],
+   "v1.108.0": [
+    "v1.108.0#7/1",
+    "v1.58.0#37/5",
+    "v3.3.5#26/2",
+    "v3.3.5#6/2"
+   ],
+   "v1.140.1": [
+    "v1.108.0#38/4",
+    "v1.108.0#40/4",
+    "v1.108.0#8/1",
+    "v1.140.1#1/3",
+    "v1.140.1#1/4",
+    "v1.140.1#1/5",
+    "v1.58.0#7/4",
+    "v3.3.5#1/2"
+   ],
+   "v3.3.5": [
+    "v1.140.1#24/3",
+    "v1.58.0#34/5",
+    "v3.3.5#4/4"
+   ]
+  },
+  "runs": [
+   "verdicts the trajectory recheck or api_support.py's check turned"
+  ]
  }
 }

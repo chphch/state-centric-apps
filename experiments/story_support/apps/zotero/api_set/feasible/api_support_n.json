@@ -678,7 +678,7 @@
     "was_supported": true,
     "feasible": false,
     "steps": [],
-    "missing": "The story asks for an outcome on other people's machines: each author should install the editor's style just by opening the file. The assistant runs as the editor, on the editor's device. It can write the csl table of the editor's own zotero.sqlite through Zotero.DB.query. No tool reaches an author's Zotero installation. No documented tool registers a file-open handler that installs a CSL file when it is opened, and no tool creates such a self-installing file. So no tool can make the editor's style install on the authors' side in one step.",
+    "missing": "The story asks that authors install the editor's style simply by opening the file the editor sends. None of the documented interfaces does this. No file-open, command-line or content handler installs a citation style when a file is opened. The MIME handler only accepts application/x-research-info-systems and application/x-endnote-refer and imports them as items. The zotero:// scheme is not registered with the OS, and this release has no -url command-line flag. The assistant cannot add such a handler, because it cannot install add-ons or register code that the app runs later. Running Zotero.DB.query to write a row into the csl table would only add the style to the signed-in user's own library, and only at that moment. That is not one-step installation on each author's machine when the author opens the file. Those authors' libraries are also not data the assistant can reach.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -696,7 +696,29 @@
       "tool": "Zotero.Cite.getStyle",
       "for": "Load the installed style by its cslID to check that it parses and can be used for formatting."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "The story asks for an outcome on other people's machines: each author should install the editor's style just by opening the file. The assistant runs as the editor, on the editor's device. It can write the csl table of the editor's own zotero.sqlite through Zotero.DB.query. No tool reaches an author's Zotero installation. No documented tool registers a file-open handler that installs a CSL file when it is opened, and no tool creates such a self-installing file. So no tool can make the editor's style install on the authors' side in one step.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "Zotero.DB.query(sql, params)",
+       "for": "INSERT or REPLACE a row into the csl table (cslID, title, csl XML) with the house style's text, which installs it as a citation style."
+      },
+      {
+       "tool": "Zotero.Cite.getStyles",
+       "for": "Read the installed styles (cslID -> title) to confirm the new style is listed."
+      },
+      {
+       "tool": "Zotero.Cite.getStyle",
+       "for": "Load the installed style by its cslID to check that it parses and can be used for formatting."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "10.0.7#1/5": {
     "supported": true,
@@ -1043,11 +1065,17 @@
     ]
    },
    "3.0.8#9/5": {
-    "supported": false,
+    "supported": true,
     "was_supported": true,
-    "feasible": false,
-    "steps": [],
-    "missing": "The style must end up installed in each student's own Zotero, on the student's device. The assistant runs as the librarian on the librarian's device. 'zotero -file <path>' and the other tools (the connector HTTP server, which listens on loopback only; the XPCOM service; the IPC pipes) reach only the local Zotero instance and data directory. No tool sends a style to other users, or installs it in or opens it with their Zotero installations. Each student would have to run '-file' themselves and accept the confirm dialog.",
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "-file <path>",
+      "arguments": "Run Zotero Standalone as 'zotero -file <path>'. <path> is the absolute path the student gives for the style file the librarian sent. The file name must end in .csl or .csl.txt so Zotero sends it to Zotero.Styles.install(file) and does not import it as library data. If Zotero is already running, the command line is passed to the running instance.",
+      "takes": "The call returns nothing. Zotero.Styles.install shows its confirm dialog, and the student accepts it. The style file is then written into <data dir>/styles/, which makes the custom institutional style available for citations and bibliographies. If the student declines, nothing is installed."
+     }
+    ],
+    "missing": "",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -1057,7 +1085,21 @@
       "tool": "-file <path>",
       "for": "Opening the received .csl or .csl.txt file with 'zotero -file' installs it through Zotero.Styles.install into <data dir>/styles/, once the student confirms the dialog."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "The style must end up installed in each student's own Zotero, on the student's device. The assistant runs as the librarian on the librarian's device. 'zotero -file <path>' and the other tools (the connector HTTP server, which listens on loopback only; the XPCOM service; the IPC pipes) reach only the local Zotero instance and data directory. No tool sends a style to other users, or installs it in or opens it with their Zotero installations. Each student would have to run '-file' themselves and accept the confirm dialog.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "-file <path>",
+       "for": "Opening the received .csl or .csl.txt file with 'zotero -file' installs it through Zotero.Styles.install into <data dir>/styles/, once the student confirms the dialog."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "6.0.0#2/5": {
     "supported": false,
@@ -2276,59 +2318,13 @@
    "6.0.0#2/5": {
     "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "load translator from <dataDir>/translators/<Label>.js",
-      "arguments": "Write the user's translator file <dataDir>/translators/<Label>.js. The JSON header is {translatorID GUID, label, creator, target, minVersion, maxVersion, priority, inRepository:false, translatorType (1 import, 2 export, 4 web, 8 search, or their sum), browserSupport, lastUpdated}, followed by the user's detect*/do* code.",
-      "takes": "The file is in the library folder."
-     },
-     {
-      "tool": "-debugger",
-      "arguments": "Start Zotero as 'zotero -debugger'.",
-      "takes": "The debugger port."
-     },
-     {
-      "tool": "DevTools Remote Debugging Protocol session",
-      "arguments": "Connect to localhost:<port>, attach to the chrome process, and send evaluateJSAsync 'Zotero.Translators.reinit()'. A restart works as well.",
-      "takes": "The translator is loaded and available to getWebTranslatorsForLocation, getImportTranslatorsForLocation and getAllForType. An export translator is then listed in File > Export and runs doExport on the user's own items when they export."
-     },
-     {
-      "tool": "POST /connector/getTranslators",
-      "arguments": "Body {}.",
-      "takes": "The entry with the user's translatorID (translatorType, label, lastUpdated), which confirms that the file loaded."
-     },
-     {
-      "tool": "POST /connector/getTranslatorCode",
-      "arguments": "Body {translatorID: the GUID from the user's header}.",
-      "takes": "The loaded file text, which confirms it is the current version."
-     },
-     {
-      "tool": "POST /connector/detect",
-      "arguments": "For a web translator. Body {uri: a test page URL from the user, html: that page's HTML from the user}.",
-      "takes": "Whether the user's translator detects the page."
-     },
-     {
-      "tool": "POST /connector/savePage",
-      "arguments": "Body {uri and html as above, sessionID: a new ID the assistant chooses, translatorID: the user's GUID}.",
-      "takes": "201 {items:[{id, title, itemType, attachments}]}, the items saved into the selected library or collection; or 300 {selectItems, instanceID}."
-     },
-     {
-      "tool": "POST /connector/selectItems",
-      "arguments": "Only after a 300 response. Body {instanceID: from the 300 response, selectedItems: the subset of selectItems keys and titles the user picks}.",
-      "takes": "201 {items:[...]}, the saved test items."
-     },
-     {
-      "tool": "POST /connector/import",
-      "arguments": "For an import translator: POST /connector/import?session=<a new session ID>. The body is sample data from the user in the translator's format.",
-      "takes": "201 with an array of the created items in Zotero item JSON (key, itemType, fields, creators, tags), checked against what the translator should produce. A 400 means no import translator recognized the data."
-     }
-    ],
-    "missing": "",
-    "check": "No call runs an export translator. The trajectory only says the user can run it from File > Export, though the debugger session could start Zotero.Translate.Export. The import test may also not exercise the user's translator, because /connector/import uses whichever import translator first accepts the data.",
-    "passed": false,
+    "feasible": false,
+    "steps": [],
+    "missing": "The story's central change is putting the user's translator file into <dataDir>/translators so Zotero loads it and runs its detectWeb/doWeb, detectImport/doImport, doExport or detectSearch/doSearch code. The documents list this route as 'Translators' and 'Translator plug-ins'. It installs a script in the app that the app keeps running later, on every page save, import, export, Quick Copy and identifier lookup. The assistant may not install such code. The Zotero XPCOM service and window globals (extension access) and gecko-add-ons routes need an installed extension or add-on, so they are closed too. None of the callable interfaces takes translator code in the request and runs it once without installing it. /connector/import, /connector/detect and /connector/savePage only use translators already installed, and /connector/getTranslators and /connector/getTranslatorCode only list or read installed ones. So the assistant cannot place the file, and cannot test it on the user's own library through these tools.",
+    "check": "",
+    "passed": true,
     "unknown_tools": [],
-    "answered_again": true,
+    "answered_again": false,
     "tools": [
      {
       "tool": "translators",
@@ -2343,20 +2339,73 @@
       "for": "POST /connector/getTranslators and /connector/getTranslatorCode confirm the translator loaded. /connector/detect and /connector/savePage test a web translator on a page. /connector/import tests an import translator on sample data."
      }
     ],
-    "first": {
-     "feasible": true,
-     "passed": true,
-     "unknown_tools": [
-      "translators",
-      "command-line",
-      "remote-debugger",
-      "connector-http-server",
-      "connector-http-server",
-      "connector-http-server",
-      "connector-http-server",
-      "remote-debugger"
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "load translator from <dataDir>/translators/<Label>.js",
+       "arguments": "Write the user's translator file <dataDir>/translators/<Label>.js. The JSON header is {translatorID GUID, label, creator, target, minVersion, maxVersion, priority, inRepository:false, translatorType (1 import, 2 export, 4 web, 8 search, or their sum), browserSupport, lastUpdated}, followed by the user's detect*/do* code.",
+       "takes": "The file is in the library folder."
+      },
+      {
+       "tool": "-debugger",
+       "arguments": "Start Zotero as 'zotero -debugger'.",
+       "takes": "The debugger port."
+      },
+      {
+       "tool": "DevTools Remote Debugging Protocol session",
+       "arguments": "Connect to localhost:<port>, attach to the chrome process, and send evaluateJSAsync 'Zotero.Translators.reinit()'. A restart works as well.",
+       "takes": "The translator is loaded and available to getWebTranslatorsForLocation, getImportTranslatorsForLocation and getAllForType. An export translator is then listed in File > Export and runs doExport on the user's own items when they export."
+      },
+      {
+       "tool": "POST /connector/getTranslators",
+       "arguments": "Body {}.",
+       "takes": "The entry with the user's translatorID (translatorType, label, lastUpdated), which confirms that the file loaded."
+      },
+      {
+       "tool": "POST /connector/getTranslatorCode",
+       "arguments": "Body {translatorID: the GUID from the user's header}.",
+       "takes": "The loaded file text, which confirms it is the current version."
+      },
+      {
+       "tool": "POST /connector/detect",
+       "arguments": "For a web translator. Body {uri: a test page URL from the user, html: that page's HTML from the user}.",
+       "takes": "Whether the user's translator detects the page."
+      },
+      {
+       "tool": "POST /connector/savePage",
+       "arguments": "Body {uri and html as above, sessionID: a new ID the assistant chooses, translatorID: the user's GUID}.",
+       "takes": "201 {items:[{id, title, itemType, attachments}]}, the items saved into the selected library or collection; or 300 {selectItems, instanceID}."
+      },
+      {
+       "tool": "POST /connector/selectItems",
+       "arguments": "Only after a 300 response. Body {instanceID: from the 300 response, selectedItems: the subset of selectItems keys and titles the user picks}.",
+       "takes": "201 {items:[...]}, the saved test items."
+      },
+      {
+       "tool": "POST /connector/import",
+       "arguments": "For an import translator: POST /connector/import?session=<a new session ID>. The body is sample data from the user in the translator's format.",
+       "takes": "201 with an array of the created items in Zotero item JSON (key, itemType, fields, creators, tags), checked against what the translator should produce. A 400 means no import translator recognized the data."
+      }
      ],
-     "check": ""
+     "missing": "",
+     "check": "No call runs an export translator. The trajectory only says the user can run it from File > Export, though the debugger session could start Zotero.Translate.Export. The import test may also not exercise the user's translator, because /connector/import uses whichever import translator first accepts the data.",
+     "tools": [
+      {
+       "tool": "translators",
+       "for": "Place the web/import/export/search translator file in <dataDir>/translators. Its doWeb/doImport/doExport/doSearch then run on the user's data."
+      },
+      {
+       "tool": "Zotero XPCOM service and window globals (extension access)",
+       "for": "Zotero.Translators.reinit() loads the file. Zotero.Translate lets the export translator run on the user's own items."
+      },
+      {
+       "tool": "connector-http-server",
+       "for": "POST /connector/getTranslators and /connector/getTranslatorCode confirm the translator loaded. /connector/detect and /connector/savePage test a web translator on a page. /connector/import tests an import translator on sample data."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
     }
    },
    "6.0.0#3/2": {
@@ -3879,19 +3928,19 @@
   },
   "3.0.8": {
    "was": 13,
-   "now": 12
+   "now": 8
   },
   "4.0.29.19": {
    "was": 12,
-   "now": 12
+   "now": 7
   },
   "6.0.0": {
    "was": 20,
-   "now": 19
+   "now": 15
   },
   "10.0.7": {
    "was": 24,
-   "now": 24
+   "now": 13
   }
  },
  "installed_rule": {
@@ -3910,6 +3959,17 @@
     "candidate_words": "plug-?ins?\\b|extension|add-?on|\\bregister|\\.on[A-Z]\\w*|observer|listener|addEventListener|callback|\\bhook|webhook|\\bcron\\b|schedul|onStart|install|socket|subscri|\\bwatch|poll|long-?(running|lived)|\\blive\\b|as (it|they) happen|\\.on\\(|keeps? running|daemon|background",
     "unsorted_supported": 3,
     "candidates": 0,
+    "audited": 0,
+    "audit_installs": 0,
+    "split": 0,
+    "installs": 0,
+    "still_supported": 0
+   },
+   {
+    "candidate_words": "plug-?ins?\\b|extension|add-?on|\\bregister|\\.on[A-Z]\\w*|observer|listener|addEventListener|callback|\\bhook|webhook|\\bcron\\b|schedul|onStart|install|socket|subscri|\\bwatch|poll|long-?(running|lived)|\\blive\\b|as (it|they) happen|\\.on\\(|keeps? running|daemon|background|command[-_](?:<|[a-z])|command module|app director|custom command",
+    "unsorted_supported": 4,
+    "targeted_supplement": true,
+    "candidates": 1,
     "audited": 0,
     "audit_installs": 0,
     "split": 0,
@@ -4355,7 +4415,32 @@
     "why": "The plugin's blur and close handlers and its search listener run later, when the user leaves the field.",
     "candidate": true,
     "split": false
+   },
+   "3.0.8|3.0.8#9/5": {
+    "installs": false,
+    "why": "Opening the .csl file with 'zotero -file' installs the style through Zotero's built-in style installer, which stores a style file the app's own citation feature uses, so no plugin, script, handler or scheduled job is left behind in the app.",
+    "candidate": true,
+    "split": false
    }
   }
+ },
+ "complete_rule": {
+  "rule": "a trajectory does not fail for completeness the story does not ask about (@user 2026-12-03)",
+  "written_again": 3,
+  "now_supported": 1,
+  "items": {
+   "1.0.1": [
+    "10.0.7#1/4"
+   ],
+   "3.0.8": [
+    "3.0.8#9/5"
+   ],
+   "6.0.0": [
+    "6.0.0#2/5"
+   ]
+  },
+  "runs": [
+   "verdicts the trajectory recheck or api_support.py's check turned"
+  ]
  }
 }

@@ -683,6 +683,9 @@
   "v6.7.9#11/3",
   "v6.7.9#11/4",
   "v6.7.9#11/5",
+  "v6.7.9#12/1",
+  "v6.7.9#12/4",
+  "v6.7.9#12/5",
   "v6.7.9#13/1",
   "v6.7.9#13/2",
   "v6.7.9#13/3",
@@ -709,26 +712,26 @@
   {
    "tag": "4.6.5",
    "date": "2017-09-09",
-   "judged": 457,
-   "judged_new": 0
+   "judged": 459,
+   "judged_new": 3
   },
   {
    "tag": "4.7.9",
    "date": "2018-12-23",
-   "judged": 101,
-   "judged_new": 0
+   "judged": 91,
+   "judged_new": 3
   },
   {
    "tag": "5.4.0",
    "date": "2020-09-21",
-   "judged": 69,
-   "judged_new": 0
+   "judged": 65,
+   "judged_new": 3
   },
   {
    "tag": "v6.0.26",
    "date": "2023-09-24",
-   "judged": 45,
-   "judged_new": 0
+   "judged": 42,
+   "judged_new": 3
   },
   {
    "tag": "v6.7.9",
@@ -6569,6 +6572,33 @@
     "missing": "The schema carries a soft delete as removing the row. Deleted journals and their journal_meta notes are not in any table, so the count cannot include deleted transactions.",
     "check": "",
     "rejudged": false
+   },
+   "v6.7.9#12/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "This release's rule actions take only plain text values. Nothing in the documents defines a calculated or expression value for a rule action, or a way to check whether one is written correctly. rule_action_value_valid only checks that a value is present and that a set_budget value names one of the user's budgets.",
+    "check": "",
+    "rejudged": false
+   },
+   "v6.7.9#12/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Nothing checks whether combined or calculated text for a rule action is written correctly. Action values are literal strings: new_description only sets, appends or prepends the given text, and no rule action writes notes. There is no expression syntax or validator in the app code.",
+    "check": "",
+    "rejudged": false
+   },
+   "v6.7.9#12/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents give no expression language for rule action values and no function that checks a calculated value's syntax. rule_action_value_valid only checks for a non-empty value and a valid budget name, so there is no way to check someone else's expression.",
+    "check": "",
+    "rejudged": false
    }
   },
   "4.7.9": {
@@ -7741,6 +7771,33 @@
     "missing": "The rate of a currency pair and date cannot be changed. firefly.currency_exchange_rates is read-only and has no change that writes rate or date; rows come only from the app's fixer.io fetch.",
     "check": "",
     "rejudged": false
+   },
+   "v6.7.9#12/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "This version of the app has no calculated values (expressions) in rule actions. rule_actions.action_value is a literal value that the actions apply as given (rule_actions.C2, rules.action_effect). The app code has no function that parses an expression or checks whether it is written correctly. rules.action_value_valid only checks literal values: non-empty, or the name of a budget, bill or account. So no check of an expression's correctness can be read before saving.",
+    "check": "",
+    "rejudged": false
+   },
+   "v6.7.9#12/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "set_description, append_description, prepend_description, set_notes, append_notes and prepend_notes use action_value as fixed text (rules.action_effect). There is no expression language for combining transaction details into text, and no function or table that checks whether such combined text is written correctly.",
+    "check": "",
+    "rejudged": false
+   },
+   "v6.7.9#12/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Rule actions here take only literal values, and the app code offers no function that parses or validates a calculated value (expression). So nothing can check whether an expression someone else wrote is written correctly.",
+    "check": "",
+    "rejudged": false
    }
   },
   "5.4.0": {
@@ -8503,6 +8560,33 @@
     "missing": "Exchange rates are not in the state. currency_exchange_rates is out of scope, so no rate can be found by currency pair and date or changed.",
     "check": "",
     "rejudged": false
+   },
+   "v6.7.9#12/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The 5.4.0 state schema has no calculated (expression) values in rule actions. firefly.rule_actions.action_value holds plain text. The only check, rules.rule_action_value_valid, looks at budget, bill and account names and numbers. No function parses or validates an expression, so there is no way to learn whether one is written correctly before saving.",
+    "check": "",
+    "rejudged": false
+   },
+   "v6.7.9#12/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Rule actions in 5.4.0 (set_description, append_notes and the others) take literal text. The documents give no expression language for combining transaction details and no function that checks such an expression. rules.action_effect only applies the literal value.",
+    "check": "",
+    "rejudged": false
+   },
+   "v6.7.9#12/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool or library function checks whether a rule action expression is written correctly. Expressions are not part of the 5.4.0 rule_actions schema at all, so an expression copied from someone else cannot be validated.",
+    "check": "",
+    "rejudged": false
    }
   },
   "v6.0.26": {
@@ -9014,6 +9098,33 @@
     "passed": true,
     "tools": [],
     "missing": "There is no record of an administration's details. user_groups rows (title, primary currency, setup) and group_memberships are out of scope. Only the bare id in users.user_group_id can be read, so the details of a single administration cannot be read.",
+    "check": "",
+    "rejudged": false
+   },
+   "v6.7.9#12/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "This release (v6.0.26) has no calculated values (expressions) in rule actions: rule_actions.action_value is plain text, and no App code function parses or checks an expression. validate_rule_action_value only checks that set_budget, link_to_bill, update_piggy and convert_transfer name an existing object and that context actions have a value. Nothing tells whether a calculated value is written correctly.",
+    "check": "",
+    "rejudged": false
+   },
+   "v6.7.9#12/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No expression language or expression check exists for set_description, set_notes and similar actions; their values are stored and applied as literal text. No tool tells whether combined text built from transaction details is written correctly. validate_rule_action_value only checks that these actions have a non-empty value.",
+    "check": "",
+    "rejudged": false
+   },
+   "v6.7.9#12/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool checks a calculated value someone else wrote: rule action values hold no expressions in this release, and no function parses or validates expression syntax. validate_rule_action_value only checks that named budgets, bills, piggy banks and accounts exist, and that values are present.",
     "check": "",
     "rejudged": false
    }

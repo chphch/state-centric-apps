@@ -1,0 +1,109 @@
+{
+ "app": "listenbrainz",
+ "model": "claude-opus-5-5",
+ "effort": "high",
+ "prompts": {
+  "audit": "3f9668785ad24e5cf1ef948005f117cc61af8efd7d1a7b7f8a21726c6df47189",
+  "check": "8d4ae0f830f6bfe36475668478acb0668c9e2a413fedc60a3b84fcadea536fb4"
+ },
+ "commit": "916d7e2fec7e67de966ecda853a3be8f0fed7d7d",
+ "only": [
+  "v-2022-03-16.0#16/5",
+  "v-2024-07-08.0#22/4",
+  "v-2022-03-16.0#26/3"
+ ],
+ "stories": {
+  "v-2022-03-16.0#16/5": {
+   "before": {
+    "items": [
+     "playlist.additional_metadata",
+     "playlist.created",
+     "playlist.created_for_id",
+     "playlist.creator_id",
+     "playlist.description",
+     "playlist.mbid",
+     "playlist.name",
+     "user.id",
+     "user.musicbrainz_id"
+    ],
+    "fn": true,
+    "fn_from": "code"
+   },
+   "proposed": {
+    "drop": [
+     {
+      "id": "playlist.description",
+      "reason": "The story only asks to list and pick up the recommendation playlists, so the description is selected only to show more than the story wants."
+     }
+    ],
+    "to_s": true,
+    "to_s_reason": "Recommendation playlists are those that bots 23944 or 12939 made for the user with a recommendation source_patch, so plain SELECTs on created_for_id, creator_id and additional_metadata, ordered by created, list them; the patch set is a fixed list of names and needs no function to run.",
+    "add": []
+   },
+   "check": {
+    "drops": {
+     "playlist.description": {
+      "agree": true,
+      "reason": "Picking out and listing the recommendation playlists needs only created_for_id, creator_id, additional_metadata, created, mbid and name, so the description is not needed to select, identify or open any of them."
+     }
+    },
+    "to_s": {
+     "agree": false,
+     "reason": "Which source_patch values count as recommendation patches is set by the App code's recommendation_patches(max_year), not stored in the state (the spec only gives examples), so plain statements cannot filter the playlists correctly without that function."
+    }
+   },
+   "drop": [
+    "playlist.description"
+   ],
+   "to_s": false,
+   "add": [],
+   "changed": true
+  },
+  "v-2022-03-16.0#26/3": {
+   "before": {
+    "items": [
+     "user_timeline_event.event_type",
+     "user_timeline_event.metadata",
+     "user_timeline_event.user_id"
+    ],
+    "fn": false,
+    "fn_from": null
+   },
+   "proposed": {
+    "drop": [],
+    "to_s": false,
+    "to_s_reason": "",
+    "add": []
+   },
+   "check": null,
+   "drop": [],
+   "to_s": false,
+   "add": [],
+   "changed": false
+  },
+  "v-2024-07-08.0#22/4": {
+   "before": {
+    "items": [
+     "listen.data",
+     "listen.listened_at",
+     "listen.user_id",
+     "user.id",
+     "user.musicbrainz_id"
+    ],
+    "fn": false,
+    "fn_from": null
+   },
+   "proposed": {
+    "drop": [],
+    "to_s": false,
+    "to_s_reason": "",
+    "add": []
+   },
+   "check": null,
+   "drop": [],
+   "to_s": false,
+   "add": [],
+   "changed": false
+  }
+ }
+}

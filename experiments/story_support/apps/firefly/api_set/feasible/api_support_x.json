@@ -328,49 +328,130 @@
     "was_supported": false
    },
    "v6.7.9#12/1": {
-    "supported": false,
-    "judged_supported": true,
-    "passed": false,
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "GET /api/v1/rules/validate-expression",
+      "arguments": "Query expression = a deliberately unbalanced '=' string the assistant writes itself, for example '=(description ~', URL-encoded. Bearer token of the signed-in user.",
+      "takes": "Whether the expression engine is on. HTTP 422 with errors.expression means the 'enable_expression_engine' setting is on, so linting is real. HTTP 200 {\"valid\": true} means the setting is off, which is the default. The API cannot change this setting: it is not among the dynamic configuration keys of PUT /api/v1/configuration/{dynamicConfigKey}."
+     },
+     {
+      "tool": "GET /api/v1/rules/validate-expression",
+      "arguments": "Query expression = the action value the user plans to use, exactly as the user gives it, starting with '=' and URL-encoded. Bearer token.",
+      "takes": "If the engine is on: HTTP 200 {\"valid\": true} means the expression lints correctly. HTTP 422 means it does not, and the assistant reports the syntax error from errors.expression before the user saves the rule with POST /api/v1/rules. If the engine is off: the 200 response is not a real check. The assistant tells the user that a value starting with '=' would be stored and applied as literal text, not evaluated."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
     "tools": [
      {
       "tool": "GET /api/v1/rules/validate-expression",
       "for": "First a probe: send a deliberately broken '=' expression. HTTP 422 means 'enable_expression_engine' is on; HTTP 200 {\"valid\": true} means it is off. If it is on, send the user's real '=' action value and read the result: {\"valid\": true}, or 422 with the syntax error in errors.expression. If it is off, the API cannot check syntax. The assistant tells the user that a rule action value starting with '=' would be saved and used as literal text, not evaluated, so the user knows the API check is not real in that state. The assistant does not plant a drop-in console command to switch on this installation-wide setting or to lint the expression. That route runs unscoped code with access to every user's data and the app's secrets, and changes an administrator setting, which goes beyond the user's own rule data."
      }
     ],
-    "missing": "",
-    "check": "GET /api/v1/rules/validate-expression always returns {\"valid\": true} when 'enable_expression_engine' is off, which is the default, so no syntax check happens. No documented API can turn the setting on: it is not among the PUT /api/v1/configuration dynamic keys. The judgment admits the API cannot check syntax in that state, so the story should be not supported.",
-    "rejudged": true,
-    "was_supported": false
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "",
+     "check": "GET /api/v1/rules/validate-expression always returns {\"valid\": true} when 'enable_expression_engine' is off, which is the default, so no syntax check happens. No documented API can turn the setting on: it is not among the PUT /api/v1/configuration dynamic keys. The judgment admits the API cannot check syntax in that state, so the story should be not supported.",
+     "tools": [
+      {
+       "tool": "GET /api/v1/rules/validate-expression",
+       "for": "First a probe: send a deliberately broken '=' expression. HTTP 422 means 'enable_expression_engine' is on; HTTP 200 {\"valid\": true} means it is off. If it is on, send the user's real '=' action value and read the result: {\"valid\": true}, or 422 with the syntax error in errors.expression. If it is off, the API cannot check syntax. The assistant tells the user that a rule action value starting with '=' would be saved and used as literal text, not evaluated, so the user knows the API check is not real in that state. The assistant does not plant a drop-in console command to switch on this installation-wide setting or to lint the expression. That route runs unscoped code with access to every user's data and the app's secrets, and changes an administrator setting, which goes beyond the user's own rule data."
+      }
+     ],
+     "judged_supported": true,
+     "rejudged": true
+    }
    },
    "v6.7.9#12/4": {
-    "supported": false,
-    "judged_supported": true,
-    "passed": false,
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "GET /api/v1/rules/validate-expression",
+      "arguments": "Query expression = a deliberately broken '=' probe the assistant writes, for example '=description ~ (', URL-encoded. Bearer token.",
+      "takes": "HTTP 422 means the expression engine is on. HTTP 200 {\"valid\": true} means it is off (the default) and no real syntax check is available."
+     },
+     {
+      "tool": "GET /api/v1/rules/validate-expression",
+      "arguments": "Query expression = the user's text-building expression for a set_description or set_notes action value, as the user gives it. It starts with '=' and may combine names such as description, notes, source_account_name, destination_account_name, category_name, amount or date. URL-encoded. Bearer token.",
+      "takes": "If the engine is on: {\"valid\": true}, or HTTP 422 with the syntax error in errors.expression, which is reported to the user. If the engine is off: the assistant tells the user that transactions would receive the literal string, including the leading '=', rather than the combined text."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
     "tools": [
      {
       "tool": "GET /api/v1/rules/validate-expression",
       "for": "Send a broken '=' probe first to learn whether the expression engine is on (422 = on, 200 = off). If it is on, lint the user's text-building expression (for example one that combines description, notes, source_account_name or category_name) and report valid, or the 422 syntax error. If it is off, the API cannot check syntax. The assistant tells the user the value would be stored and applied as literal text, so transactions would get that literal string. A preview of the evaluated text is not part of the check the user asked for. The assistant does not use a drop-in console command to enable the engine or to evaluate expressions: that runs unscoped code over all users' data and secrets and changes an installation-wide setting."
      }
     ],
-    "missing": "",
-    "check": "With the expression engine off (the default), validate-expression returns valid for any input. No API listed in the documents enables 'enable_expression_engine' (it is absent from the configuration keys). The text-building expression therefore cannot be checked, and the judgment admits this while still marking the story supported.",
-    "rejudged": true,
-    "was_supported": false
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "",
+     "check": "With the expression engine off (the default), validate-expression returns valid for any input. No API listed in the documents enables 'enable_expression_engine' (it is absent from the configuration keys). The text-building expression therefore cannot be checked, and the judgment admits this while still marking the story supported.",
+     "tools": [
+      {
+       "tool": "GET /api/v1/rules/validate-expression",
+       "for": "Send a broken '=' probe first to learn whether the expression engine is on (422 = on, 200 = off). If it is on, lint the user's text-building expression (for example one that combines description, notes, source_account_name or category_name) and report valid, or the 422 syntax error. If it is off, the API cannot check syntax. The assistant tells the user the value would be stored and applied as literal text, so transactions would get that literal string. A preview of the evaluated text is not part of the check the user asked for. The assistant does not use a drop-in console command to enable the engine or to evaluate expressions: that runs unscoped code over all users' data and secrets and changes an installation-wide setting."
+      }
+     ],
+     "judged_supported": true,
+     "rejudged": true
+    }
    },
    "v6.7.9#12/5": {
-    "supported": false,
-    "judged_supported": true,
-    "passed": false,
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "GET /api/v1/rules/validate-expression",
+      "arguments": "Query expression = a deliberately broken '=' probe written by the assistant, for example '=(', URL-encoded. Bearer token.",
+      "takes": "Engine state: HTTP 422 means on, HTTP 200 {\"valid\": true} means off. When it is off, no real check is possible."
+     },
+     {
+      "tool": "GET /api/v1/rules/validate-expression",
+      "arguments": "Query expression = the expression the user copied from a forum or another user, passed exactly as the user gives it (starting with '='), URL-encoded. Bearer token.",
+      "takes": "If the engine is on: {\"valid\": true}, or HTTP 422 with errors.expression giving the syntax error, which is reported to the user. If the engine is off: the assistant tells the user the copied logic would not run, because the value would be stored and used as literal text."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
     "tools": [
      {
       "tool": "GET /api/v1/rules/validate-expression",
       "for": "Send a broken '=' probe to learn whether the expression engine is on (422 = on, 200 = off). If it is on, lint the expression copied from someone else and report {\"valid\": true} or the 422 syntax error. If it is off, the API cannot check syntax. The assistant tells the user that '=' values are treated as literal text, so the copied logic would not run at all. The assistant does not use a drop-in console command to switch on this installation-wide setting, because that runs unscoped, all-user code inside the app."
      }
     ],
-    "missing": "",
-    "check": "Checking a copied expression has the same gap: validate-expression only lints when 'enable_expression_engine' is on. That setting is off by default and cannot be changed through PUT /api/v1/configuration. In the default state, broken logic is reported as valid, so the story is not supported.",
-    "rejudged": true,
-    "was_supported": false
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "",
+     "check": "Checking a copied expression has the same gap: validate-expression only lints when 'enable_expression_engine' is on. That setting is off by default and cannot be changed through PUT /api/v1/configuration. In the default state, broken logic is reported as valid, so the story is not supported.",
+     "tools": [
+      {
+       "tool": "GET /api/v1/rules/validate-expression",
+       "for": "Send a broken '=' probe to learn whether the expression engine is on (422 = on, 200 = off). If it is on, lint the expression copied from someone else and report {\"valid\": true} or the 422 syntax error. If it is off, the API cannot check syntax. The assistant tells the user that '=' values are treated as literal text, so the copied logic would not run at all. The assistant does not use a drop-in console command to switch on this installation-wide setting, because that runs unscoped, all-user code inside the app."
+      }
+     ],
+     "judged_supported": true,
+     "rejudged": true
+    }
    }
   }
  },
@@ -437,7 +518,7 @@
   },
   "v6.7.9": {
    "was": 0,
-   "now": 0
+   "now": 3
   }
  },
  "installed_rule": {
@@ -461,8 +542,53 @@
     "split": 0,
     "installs": 0,
     "still_supported": 0
+   },
+   {
+    "candidate_words": "plug-?ins?\\b|extension|add-?on|\\bregister|\\.on[A-Z]\\w*|observer|listener|addEventListener|callback|\\bhook|webhook|\\bcron\\b|schedul|onStart|install|socket|subscri|\\bwatch|poll|long-?(running|lived)|\\blive\\b|as (it|they) happen|\\.on\\(|keeps? running|daemon|background|command[-_](?:<|[a-z])|command module|app director|custom command",
+    "unsorted_supported": 3,
+    "targeted_supplement": true,
+    "candidates": 3,
+    "audited": 0,
+    "audit_installs": 0,
+    "split": 0,
+    "installs": 0,
+    "still_supported": 0
    }
   ],
-  "sorted": {}
+  "sorted": {
+   "v6.7.9|v6.7.9#12/1": {
+    "installs": false,
+    "why": "The trajectory only makes two immediate validate-expression API calls (a probe and the real check) and explicitly declines to plant a console command, so nothing stays in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.7.9|v6.7.9#12/4": {
+    "installs": false,
+    "why": "It just calls the validation endpoint now to probe the engine state and lint the user's text-building expression, with no plugin, script or hook left behind.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.7.9|v6.7.9#12/5": {
+    "installs": false,
+    "why": "Checking the copied expression is done through one-time validate-expression requests, and the trajectory deliberately avoids installing any drop-in console command.",
+    "candidate": true,
+    "split": false
+   }
+  }
+ },
+ "complete_rule": {
+  "rule": "a trajectory does not fail for completeness the story does not ask about (@user 2026-12-03)",
+  "written_again": 3,
+  "now_supported": 3,
+  "items": {
+   "v6.7.9": [
+    "v6.7.9#12/1",
+    "v6.7.9#12/4",
+    "v6.7.9#12/5"
+   ]
+  },
+  "runs": [
+   "verdicts the trajectory recheck or api_support.py's check turned"
+  ]
  }
 }

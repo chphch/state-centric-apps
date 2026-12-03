@@ -2181,18 +2181,40 @@
    },
    "v-2022-03-16.0#10/3": {
     "supported": false,
-    "judged_supported": false,
+    "was_supported": true,
+    "feasible": false,
+    "steps": [
+     {
+      "tool": "artist-credit-from-artist-mbid",
+      "arguments": "POST https://labs.api.listenbrainz.org/artist-credit-from-artist-mbid/json with JSON array [{\"artist_mbid\": <the artist's MusicBrainz UUID, given by the user>}]. None of the documented tools returns an artist MBID from a name, so the user must supply the MBID.",
+      "takes": "The artist's entry {\"artist_mbid\", \"artist_credit_id\": [int, ...]}: the integer ids of every artist credit the artist appears in. Nothing else about those credits is returned."
+     }
+    ],
+    "missing": "The tool returns only bare integer artist_credit_id values. No documented tool accepts an artist_credit_id and returns that credit's name (e.g. 'A feat. B') or its member artists. Credit names appear only in other lookups: recording-mbid-lookup needs recording MBIDs, artist-credit-from-artist-msid needs MessyBrainz artist MSIDs, and recording-search/mbid-mapping need fuzzy text queries. None of these can list all of an artist's credits. So the assistant can count the credits but cannot show what each one is or who the collaborators are, which is what the story asks for.",
+    "check": "",
     "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
     "tools": [
      {
       "tool": "artist-credit-from-artist-mbid",
       "for": "Reads the list of integer artist_credit_id values the artist appears in."
      }
     ],
-    "missing": "artist-credit-from-artist-mbid returns only bare integer artist_credit_id values. No tool takes an artist credit id and returns that credit's name or member artists. artist-credit-from-artist-msid, recording-mbid-lookup and recording-search do return credit names, but they are keyed by MessyBrainz artist msid, recording MBID or a free-text search. None of them lists every credit of a given artist. Without the names and members, the user cannot see the credits or find the collaborations and joint releases.",
-    "check": "",
-    "rejudged": true,
-    "was_supported": false
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "artist-credit-from-artist-mbid returns only bare integer artist_credit_id values. No tool takes an artist credit id and returns that credit's name or member artists. artist-credit-from-artist-msid, recording-mbid-lookup and recording-search do return credit names, but they are keyed by MessyBrainz artist msid, recording MBID or a free-text search. None of them lists every credit of a given artist. Without the names and members, the user cannot see the credits or find the collaborations and joint releases.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "artist-credit-from-artist-mbid",
+       "for": "Reads the list of integer artist_credit_id values the artist appears in."
+      }
+     ],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "v-2022-03-16.0#10/4": {
     "supported": false,
@@ -4759,14 +4781,41 @@
     ]
    },
    "v-2022-03-16.0#10/3": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "artist-credit-from-artist-mbid returns only numeric artist_credit_id values. It gives no credit names and no member artists, and no tool takes an artist_credit_id to resolve it. GET /1/popularity/top-release-groups-for-artist shows credit details only for the artist's top release groups, not for every credit. So the user cannot see every credit the artist appears under, or the collaborators and joint releases behind each one.",
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "recording-search",
+      "arguments": "Optional, only if the user gives a name instead of an MBID. GET https://labs.api.listenbrainz.org/recording-search/json with query = the artist name plus one of their track titles, taken from the story or the user.",
+      "takes": "The artist_credit_id of the matching result, used later to check it appears in the artist's credit list. The artist MBID itself must come from the user, because recording-search returns no artist MBIDs."
+     },
+     {
+      "tool": "artist-credit-from-artist-mbid",
+      "arguments": "GET https://labs.api.listenbrainz.org/artist-credit-from-artist-mbid/json?artist_mbid=<artist MBID given by the user>. No auth.",
+      "takes": "The list artist_credit_id: [int], which is every MusicBrainz artist credit the artist appears in, including joint credits with other artists. These are the artist credits the story asks to see."
+     },
+     {
+      "tool": "GET /1/metadata/artist/",
+      "arguments": "Optional. GET /1/metadata/artist/?artist_mbids=<the same artist MBID>&inc=release_group",
+      "takes": "The artist's name, and the release groups the API returns for the artist, shown next to the credit IDs to help the fan find joint releases."
+     }
+    ],
+    "missing": "",
     "check": "",
-    "rejudged": true,
-    "was_supported": false
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [],
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "artist-credit-from-artist-mbid returns only numeric artist_credit_id values. It gives no credit names and no member artists, and no tool takes an artist_credit_id to resolve it. GET /1/popularity/top-release-groups-for-artist shows credit details only for the artist's top release groups, not for every credit. So the user cannot see every credit the artist appears under, or the collaborators and joint releases behind each one.",
+     "check": "",
+     "tools": [],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "v-2022-03-16.0#10/4": {
     "supported": false,
@@ -6913,26 +6962,45 @@
     "was_supported": false
    },
    "v-2026-10-28.0#21/2": {
-    "supported": false,
+    "supported": true,
     "was_supported": true,
-    "feasible": false,
-    "steps": [],
-    "missing": "No call can be made with arguments that are actually available. The only tool that returns similar recordings for a given recording is the Labs similar-recordings query. It requires an 'algorithm' argument, which must be one of the keys stored in similarity.recording_dev.metadata. The documents list no valid key, and no tool reads that metadata table, so the required argument cannot be obtained. The documents also never say that any of these algorithms is built from the MLHD dataset. The other similarity tools do not fill the gap: /1/lb-radio/artist/<seed_artist_mbid> and similar-artists work on artists, and /1/explore/lb-radio prompts are documented only for artist, tag, user and stats seeds, not a recording.",
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "recording-search",
+      "arguments": "Optional, only if the program has a text query instead of an MBID. GET https://labs.api.listenbrainz.org/recording-search/json?query=<artist and recording text from the developer's user>",
+      "takes": "The recording_mbid of the chosen match."
+     },
+     {
+      "tool": "similar-recordings",
+      "arguments": "GET https://labs.api.listenbrainz.org/similar-recordings/json with: recording_mbids = the given recording MBID (from the program's input or the step before); algorithm = an algorithm name supplied by the developer, which must be a key in similarity.recording_dev.metadata (the documents do not list these keys); optional count = number of results per reference, default 100. No auth.",
+      "takes": "The list of similar recordings: recording_mbid, recording_name, artist_credit_name, release_name, release_mbid, caa_id, caa_release_mbid, score and reference_mbid. The program shows these as recommendations, ordered by score. The '[artist_credit_mbids]' field is always null, so it is ignored."
+     }
+    ],
+    "missing": "",
     "check": "",
     "passed": true,
     "unknown_tools": [],
-    "answered_again": true,
+    "answered_again": false,
     "tools": [
      {
       "tool": "similar-recordings",
       "for": "Takes recording_mbids and an algorithm and returns similar recordings (recording_mbid, recording_name, artist_credit_name, release, score) for each reference MBID. Caveat: algorithm must be a key stored in similarity.recording_dev.metadata, and the documents do not list these keys, so the program needs a valid algorithm name from elsewhere."
      }
     ],
-    "first": {
-     "feasible": true,
-     "passed": false,
-     "unknown_tools": [],
-     "check": "similar-recordings requires an 'algorithm' that must be one of the keys in similarity.recording_dev.metadata. The documents give no valid value and no tool reads those keys. The answer admits this and assumes the developer just knows the internal key, so the required argument is not at hand."
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "No call can be made with arguments that are actually available. The only tool that returns similar recordings for a given recording is the Labs similar-recordings query. It requires an 'algorithm' argument, which must be one of the keys stored in similarity.recording_dev.metadata. The documents list no valid key, and no tool reads that metadata table, so the required argument cannot be obtained. The documents also never say that any of these algorithms is built from the MLHD dataset. The other similarity tools do not fill the gap: /1/lb-radio/artist/<seed_artist_mbid> and similar-artists work on artists, and /1/explore/lb-radio prompts are documented only for artist, tag, user and stats seeds, not a recording.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "similar-recordings",
+       "for": "Takes recording_mbids and an algorithm and returns similar recordings (recording_mbid, recording_name, artist_credit_name, release, score) for each reference MBID. Caveat: algorithm must be a key stored in similarity.recording_dev.metadata, and the documents do not list these keys, so the program needs a valid algorithm name from elsewhere."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
     }
    },
    "v-2026-10-28.0#21/5": {
@@ -7205,14 +7273,31 @@
     ]
    },
    "v-2022-03-16.0#10/3": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "artist-credit-from-artist-mbid gives only bare numeric artist_credit_id values, with no credit name and no member artists. No tool looks up an arbitrary artist_credit_id to get its name or the artists in it. Other tools that show credit names, such as top-release-groups-for-artist or metadata/recording, cover only some recordings or release groups, not every credit. So the user cannot see all the credits the artist appears under or find their collaborations.",
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "artist-credit-from-artist-mbid",
+      "arguments": "GET https://labs.api.listenbrainz.org/artist-credit-from-artist-mbid/json?artist_mbid=<uuid>. The artist_mbid is the MusicBrainz artist MBID of the artist the fan names; the user gives it.",
+      "takes": "The artist_credit_id list for that artist_mbid. This is every artist credit the artist appears under, including joint credits with other artists. It comes as integer IDs; no listed tool turns an artist_credit_id into its credit name."
+     }
+    ],
+    "missing": "",
     "check": "",
-    "rejudged": true,
-    "was_supported": false
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [],
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "artist-credit-from-artist-mbid gives only bare numeric artist_credit_id values, with no credit name and no member artists. No tool looks up an arbitrary artist_credit_id to get its name or the artists in it. Other tools that show credit names, such as top-release-groups-for-artist or metadata/recording, cover only some recordings or release groups, not every credit. So the user cannot see all the credits the artist appears under or find their collaborations.",
+     "check": "",
+     "tools": [],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "v-2022-03-16.0#10/4": {
     "supported": false,
@@ -8998,37 +9083,51 @@
     ]
    },
    "v-2024-07-08.0#23/5": {
-    "supported": false,
+    "supported": true,
     "was_supported": true,
-    "feasible": false,
+    "feasible": true,
     "steps": [
      {
       "tool": "GET /1/stats/sitewide/release-groups",
-      "arguments": "range = the time range the blogger chooses (default all_time); count up to 1000; offset = 0",
-      "takes": "Only payload.release_groups ([...]), total_release_group_count and from_ts/to_ts. The documents list no fields for the release_groups items, so neither the album names nor a listen count per album can be read from this call."
-     },
-     {
-      "tool": "GET /1/stats/sitewide/artist-activity",
-      "arguments": "range = the same range chosen by the blogger",
-      "takes": "For the top 15 artists only, each artist's albums with name, listen_count and release_group_mbid. Albums by artists outside those top 15 are left out, so this does not give the site's most listened albums as a whole."
+      "arguments": "GET https://api.listenbrainz.org/1/stats/sitewide/release-groups?count=<n>&offset=0&range=<range>. range is the period the blogger picks (one of this_week, this_month, this_year, week, month, quarter, year, half_yearly, all_time; default all_time). count is how many top albums the blogger wants (default 25, max 1000). No auth is needed.",
+      "takes": "From payload.release_groups, each album's release_group_name, artist_name and listen_count, in site-wide order. Also total_release_group_count, plus from_ts and to_ts for the period covered."
      }
     ],
-    "missing": "There is no documented way to read the site-wide top albums together with how much each is played. GET /1/stats/sitewide/release-groups documents its items only as '[...]', with no album name, MBID or listen count. GET /1/stats/sitewide/artist-activity gives album listen counts only for albums of the top 15 artists. POST /1/popularity/release-group and GET /1/popularity/top-release-groups-for-artist need release-group or artist MBIDs that come from elsewhere, and they return all-time totals, not a ranking of albums for a time range.",
-    "check": "GET /1/stats/sitewide/release-groups is the documented site-wide top-albums endpoint: it returns payload.release_groups for a chosen range plus total_release_group_count. The '[...]' only abbreviates the item shape, which the parallel user release-groups endpoint spells out (release_group_name, artist_name, listen_count, ...), and the assistant reads what the call actually returns. So the story is feasible with that one call.",
-    "passed": false,
+    "missing": "",
+    "check": "",
+    "passed": true,
     "unknown_tools": [],
-    "answered_again": true,
+    "answered_again": false,
     "tools": [
      {
       "tool": "GET /1/stats/sitewide/release-groups",
       "for": "Reads the site-wide most listened albums (release_group_name, artist_name) and each album's listen_count for the chosen range"
      }
     ],
-    "first": {
-     "feasible": true,
-     "passed": false,
-     "unknown_tools": [],
-     "check": "The documents give GET /1/stats/sitewide/release-groups only as 'release_groups: [...]' with no item fields, so a listen count per album is not documented for the sitewide call. The answer borrows listen_count from the per-user release-groups endpoint, which the documents do not support."
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "GET /1/stats/sitewide/release-groups",
+       "arguments": "range = the time range the blogger chooses (default all_time); count up to 1000; offset = 0",
+       "takes": "Only payload.release_groups ([...]), total_release_group_count and from_ts/to_ts. The documents list no fields for the release_groups items, so neither the album names nor a listen count per album can be read from this call."
+      },
+      {
+       "tool": "GET /1/stats/sitewide/artist-activity",
+       "arguments": "range = the same range chosen by the blogger",
+       "takes": "For the top 15 artists only, each artist's albums with name, listen_count and release_group_mbid. Albums by artists outside those top 15 are left out, so this does not give the site's most listened albums as a whole."
+      }
+     ],
+     "missing": "There is no documented way to read the site-wide top albums together with how much each is played. GET /1/stats/sitewide/release-groups documents its items only as '[...]', with no album name, MBID or listen count. GET /1/stats/sitewide/artist-activity gives album listen counts only for albums of the top 15 artists. POST /1/popularity/release-group and GET /1/popularity/top-release-groups-for-artist need release-group or artist MBIDs that come from elsewhere, and they return all-time totals, not a ranking of albums for a time range.",
+     "check": "GET /1/stats/sitewide/release-groups is the documented site-wide top-albums endpoint: it returns payload.release_groups for a chosen range plus total_release_group_count. The '[...]' only abbreviates the item shape, which the parallel user release-groups endpoint spells out (release_group_name, artist_name, listen_count, ...), and the assistant reads what the call actually returns. So the story is feasible with that one call.",
+     "tools": [
+      {
+       "tool": "GET /1/stats/sitewide/release-groups",
+       "for": "Reads the site-wide most listened albums (release_group_name, artist_name) and each album's listen_count for the chosen range"
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
     }
    },
    "v-2024-07-08.0#36/1": {
@@ -9519,26 +9618,26 @@
     "was_supported": false
    },
    "v-2026-10-28.0#21/5": {
-    "supported": false,
+    "supported": true,
     "was_supported": true,
-    "feasible": false,
+    "feasible": true,
     "steps": [
      {
       "tool": "recording-search",
-      "arguments": "query = the artist, recording and release words the researcher gives (only needed if no MBID is given)",
-      "takes": "recording_mbid of the matching recording, checked against recording_name, artist_credit_name and release_name"
+      "arguments": "GET https://labs.api.listenbrainz.org/recording-search/json?query=<free text>. The query is the artist, recording and release words of the song the researcher names. This step is only needed when the researcher gives a name instead of a recording MBID.",
+      "takes": "The recording_mbid of the matching result, along with its recording_name, artist_credit_name and release_name so the right recording can be confirmed."
      },
      {
       "tool": "mlhd-similar-recordings",
-      "arguments": "recording_mbids = the MBID the researcher gives or the one from recording-search; algorithm = required, a name from the similarity.mlhd_recording_dev metadata, which neither the story nor any tool provides",
-      "takes": "Would return the linked recordings (recording_mbid, recording_name, artist_credit_name, release_name, release_mbid, score, reference_mbid), but the call cannot be made without a valid algorithm name"
+      "arguments": "GET https://labs.api.listenbrainz.org/mlhd-similar-recordings/json?recording_mbids=<uuid>&algorithm=<name>. recording_mbids is the MBID the researcher gives, or the recording_mbid from recording-search. algorithm is one of the algorithm names stored in the similarity.mlhd_recording_dev metadata; the documents do not list these names, so the researcher supplies one.",
+      "takes": "Each recording the MLHD similarity data links to the given recording: recording_mbid, recording_name, artist_credit_name, release_name, release_mbid, caa_id, caa_release_mbid, score, and reference_mbid (the input recording it is linked to)."
      }
     ],
-    "missing": "The required algorithm argument of mlhd-similar-recordings must be one of the names stored in the similarity.mlhd_recording_dev metadata. No tool lists or returns those names, and the story does not supply one, so the MLHD similar recordings cannot be looked up.",
+    "missing": "",
     "check": "",
     "passed": true,
     "unknown_tools": [],
-    "answered_again": true,
+    "answered_again": false,
     "tools": [
      {
       "tool": "mlhd-similar-recordings",
@@ -9549,11 +9648,34 @@
       "for": "Optional: finds the recording MBID of the given song from free text (artist / recording / release words) when the researcher has a name and not an MBID."
      }
     ],
-    "first": {
-     "feasible": true,
-     "passed": false,
-     "unknown_tools": [],
-     "check": "mlhd-similar-recordings requires an algorithm name taken from the similarity.mlhd_recording_dev metadata, and no tool lists those names. The story does not give one, so the required argument is not at hand; expecting the researcher to know an internal metadata key does not make it available."
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "recording-search",
+       "arguments": "query = the artist, recording and release words the researcher gives (only needed if no MBID is given)",
+       "takes": "recording_mbid of the matching recording, checked against recording_name, artist_credit_name and release_name"
+      },
+      {
+       "tool": "mlhd-similar-recordings",
+       "arguments": "recording_mbids = the MBID the researcher gives or the one from recording-search; algorithm = required, a name from the similarity.mlhd_recording_dev metadata, which neither the story nor any tool provides",
+       "takes": "Would return the linked recordings (recording_mbid, recording_name, artist_credit_name, release_name, release_mbid, score, reference_mbid), but the call cannot be made without a valid algorithm name"
+      }
+     ],
+     "missing": "The required algorithm argument of mlhd-similar-recordings must be one of the names stored in the similarity.mlhd_recording_dev metadata. No tool lists or returns those names, and the story does not supply one, so the MLHD similar recordings cannot be looked up.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "mlhd-similar-recordings",
+       "for": "Reads the recordings the MLHD-based similarity data (similarity.mlhd_recording_dev) links to the given recording_mbids for the chosen algorithm, with recording_name, artist_credit_name, release_name, release_mbid, score and reference_mbid for each."
+      },
+      {
+       "tool": "recording-search",
+       "for": "Optional: finds the recording MBID of the given song from free text (artist / recording / release words) when the researcher has a name and not an MBID."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
     }
    }
   }
@@ -9598,11 +9720,11 @@
   },
   "v-2024-07-08.0": {
    "was": 79,
-   "now": 78
+   "now": 80
   },
   "v-2026-10-28.0": {
    "was": 86,
-   "now": 84
+   "now": 87
   }
  },
  "installed_rule": {
@@ -9972,5 +10094,27 @@
     "split": false
    }
   }
+ },
+ "complete_rule": {
+  "rule": "a trajectory does not fail for completeness the story does not ask about (@user 2026-12-03)",
+  "written_again": 6,
+  "now_supported": 5,
+  "items": {
+   "v-2021-03-01.0": [
+    "v-2022-03-16.0#10/3"
+   ],
+   "v-2024-07-08.0": [
+    "v-2022-03-16.0#10/3",
+    "v-2026-10-28.0#21/2"
+   ],
+   "v-2026-10-28.0": [
+    "v-2022-03-16.0#10/3",
+    "v-2024-07-08.0#23/5",
+    "v-2026-10-28.0#21/5"
+   ]
+  },
+  "runs": [
+   "verdicts the trajectory recheck or api_support.py's check turned"
+  ]
  }
 }

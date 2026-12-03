@@ -393,26 +393,26 @@
   {
    "tag": "v1.58.0",
    "date": "2023-05-27",
-   "judged": 254,
-   "judged_new": 15
+   "judged": 246,
+   "judged_new": 12
   },
   {
    "tag": "v1.105.1",
    "date": "2024-05-14",
-   "judged": 151,
-   "judged_new": 10
+   "judged": 144,
+   "judged_new": 11
   },
   {
    "tag": "v1.108.0",
    "date": "2024-07-10",
-   "judged": 133,
-   "judged_new": 10
+   "judged": 131,
+   "judged_new": 11
   },
   {
    "tag": "v1.140.1",
    "date": "2025-08-30",
-   "judged": 88,
-   "judged_new": 10
+   "judged": 80,
+   "judged_new": 2
   },
   {
    "tag": "v3.3.5",
@@ -424,419 +424,333 @@
  "support": {
   "v1.6.0_10-dev": {},
   "v1.58.0": {
-   "v1.58.0#37/1": {
+   "v1.58.0#15/3": {
     "supported": false,
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "No documented change lets a user set immich.assets livePhotoVideoId. The app sets it only at upload (assets.C1) or by automatic livePhotoCID matching during metadata extraction (assets.C4). There is no user-chosen link and no matching isVisible change.",
+    "missing": "immich.person has no favorite or hidden flag (only id, ownerId, name, thumbnailPath, createdAt, updatedAt), so people cannot be filtered by favorite or hidden status.",
     "check": "",
     "rejudged": false
    },
-   "v1.58.0#37/2": {
+   "v1.58.0#39/2": {
     "supported": false,
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "Pairing an existing video with an existing photo needs immich.assets livePhotoVideoId set by the user. Only the app sets it (assets.C1 upload, assets.C4 automatic livePhotoCID match), so no user change can pair them.",
+    "missing": "immich.person has no birth-date column, so a person's birth date cannot be stored and age per photo cannot be derived.",
     "check": "",
     "rejudged": false
    },
-   "v1.58.0#37/5": {
+   "v1.58.0#39/4": {
     "supported": false,
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "Attaching a chosen motion video to an edited still needs a user write of immich.assets livePhotoVideoId (and isVisible 0 on the video). No documented change offers this. Automatic linking needs matching exif livePhotoCID, which the user cannot set.",
+    "missing": "immich.person has no favorite flag and no color column, so a person cannot be marked as a favorite or given a color.",
     "check": "",
     "rejudged": false
    },
-   "v1.108.0#5/4": {
-    "supported": true,
-    "judged_supported": true,
-    "passed": true,
-    "tools": [
-     {
-      "tool": "apis.sql.execute",
-      "for": "Read immich.users to find the signed-in user's id by email. Then read immich.assets rows with that ownerId, grouped by type, to count IMAGE (photos) and VIDEO rows. Visible rows only, so motion parts of live photos are not counted."
-     }
-    ],
-    "missing": "",
-    "check": "",
-    "rejudged": false
-   },
-   "v1.108.0#28/4": {
+   "v1.108.0#21/2": {
     "supported": false,
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "The state does not give the archive split plan. Download archives are out of scope: the zip is streamed on the fly. The documents give only the 20 GiB cap on summed fileSizeInByte, not which files go into which archive or in what order.",
+    "missing": "immich.person has no favorite flag, so people cannot be marked as favorites, singly or several at once.",
     "check": "",
     "rejudged": false
    },
-   "v3.3.5#19/1": {
+   "v1.108.0#21/4": {
     "supported": false,
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "The state has no workflows, plugins or rules that act automatically on newly added photos. No stored setting makes the app archive or hide matching uploads by itself.",
+    "missing": "immich.person has no birthday column, so birthdays cannot be set for one person or for several.",
     "check": "",
     "rejudged": false
    },
-   "v3.3.5#19/2": {
+   "v1.140.1#9/1": {
     "supported": false,
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "There is no workflow or trigger that favorites assets when they get a tag. Also, no write in this release adds immich.tag_asset rows (tag_asset.C1), so photos cannot be tagged at all.",
+    "missing": "The state has no notifications table and no App code function to send a notification to a user.",
     "check": "",
     "rejudged": false
    },
-   "v3.3.5#19/3": {
+   "v1.140.1#9/2": {
     "supported": false,
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "There is no workflow that runs after metadata extraction. The user also cannot set fileCreatedAt or exif latitude/longitude: those columns are set by the app or the uploader only.",
+    "missing": "There is no notification record, so there is nothing to hold a title.",
     "check": "",
     "rejudged": false
    },
-   "v3.3.5#25/1": {
+   "v1.140.1#9/3": {
     "supported": false,
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "The state has no workflow records and no export of them.",
+    "missing": "There is no notification record, so there is nothing to hold a level such as warning.",
     "check": "",
     "rejudged": false
    },
-   "v3.3.5#25/2": {
+   "v1.140.1#9/4": {
     "supported": false,
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "The state has no workflow records and no importable export or share form.",
+    "missing": "There is no notification record, so there is nothing to hold a description.",
     "check": "",
     "rejudged": false
    },
-   "v3.3.5#25/3": {
+   "v1.140.1#9/5": {
     "supported": false,
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "The Immich v1.58.0 state has no workflows or automations: no table holds a workflow's trigger, steps, name or description, so there is nothing to read and export as a portable copy.",
+    "missing": "No table or function lets anyone, including automated tools, create a notification for a user.",
     "check": "",
     "rejudged": false
    },
-   "v3.3.5#25/4": {
+   "v3.3.5#28/1": {
     "supported": false,
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "No workflow records exist in the state (no workflow table and no workflow export function), so a portable copy of a workflow cannot be read or produced.",
+    "missing": "The state schema has no automation workflows: no table stores a workflow, its trigger, name, description, steps, enabled flag or log. Without one, the workflow's trigger cannot be read or changed. The only background work is immich.jobs and immich.job_queues, which are fixed app job types and not user-defined workflows.",
     "check": "",
     "rejudged": false
    },
-   "v3.3.5#25/5": {
+   "v3.3.5#28/4": {
     "supported": false,
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "The documents define no workflows and no workflow export. Scripted access is possible only to the listed tables (API keys exist), and none of them holds workflow definitions.",
-    "check": "",
-    "rejudged": false
-   },
-   "v3.3.5#28/3": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "No workflow rows with a name or description exist in the state, so a workflow cannot be renamed or have its description changed.",
-    "check": "",
-    "rejudged": false
-   },
-   "v3.3.5#28/5": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "The state has no workflow logging flag and no per-workflow run log. Logging cannot be turned off and a past log cannot be cleared. The immich.jobs rows are background jobs, not workflow logs.",
+    "missing": "No table stores automation workflows or an on/off flag for them, so a workflow cannot be turned off and on again. immich.job_queues isPaused pauses built-in job queues, not user workflows.",
     "check": "",
     "rejudged": false
    }
   },
   "v1.105.1": {
-   "v3.3.5#19/1": {
+   "v1.58.0#15/3": {
     "supported": false,
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "The state has no workflow, trigger or plugin-step table. Nothing can be stored to make the app hide newly added photos that match rules on its own. The only isVisible changes are made by the app for live-photo and motion parts, and users cannot write that column.",
+    "missing": "immich.person has no favorite flag, so people cannot be filtered by favorite. Only isHidden exists.",
     "check": "",
     "rejudged": false
    },
-   "v3.3.5#19/2": {
+   "v1.58.0#39/4": {
     "supported": false,
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "There is no workflow or trigger state. Nothing can be stored to make the app set isFavorite automatically when an asset gets a tag (tag_assets). The app only changes favorites when the owner sets them.",
+    "missing": "immich.person has no favorite flag and no color column, so neither can be set.",
     "check": "",
     "rejudged": false
    },
-   "v3.3.5#19/3": {
+   "v1.108.0#20/5": {
     "supported": false,
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "There is no workflow or trigger state. Nothing can be stored to make the app write dateTimeOriginal, latitude or longitude automatically after metadata extraction. The only exif changes are the owner's own edits (exif.C2) and extraction from the file (exif.C3).",
+    "missing": "immich.person has no favorite flag, so a person cannot be created as a favorite.",
     "check": "",
     "rejudged": false
    },
-   "v3.3.5#25/1": {
+   "v1.108.0#21/2": {
     "supported": false,
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "There is no workflow table, so no workflow exists to read or export as a portable copy.",
+    "missing": "immich.person has no favorite flag, so people cannot be marked as favorites.",
     "check": "",
     "rejudged": false
    },
-   "v3.3.5#25/2": {
+   "v1.140.1#9/1": {
     "supported": false,
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "There is no workflow table and no import or export form, so there is nothing to share as an importable workflow.",
+    "missing": "The schema has no notifications table and no function for sending custom in-app notifications to a user. The only e-mail function is the welcome e-mail.",
     "check": "",
     "rejudged": false
    },
-   "v3.3.5#25/3": {
+   "v1.140.1#9/2": {
     "supported": false,
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "There is no workflow table, so no workflow can be copied from this server.",
+    "missing": "There is no notification record with a title, and no way to send one.",
     "check": "",
     "rejudged": false
    },
-   "v3.3.5#25/4": {
+   "v1.140.1#9/3": {
     "supported": false,
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "There is no workflow table, so there is no workflow to keep a portable copy of.",
+    "missing": "There is no notification record with a level, and no way to send one.",
     "check": "",
     "rejudged": false
    },
-   "v3.3.5#25/5": {
+   "v1.140.1#9/4": {
     "supported": false,
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "There is no workflow table and no export function, so a program cannot export a shareable copy of a workflow.",
+    "missing": "There is no notification record with a description, and no way to send one.",
     "check": "",
     "rejudged": false
    },
-   "v3.3.5#28/3": {
+   "v1.140.1#9/5": {
     "supported": false,
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "There is no workflow table, so a workflow's name and description cannot be read or changed.",
+    "missing": "There is no notification state and no function for sending a custom notification to a specific user.",
     "check": "",
     "rejudged": false
    },
-   "v3.3.5#28/5": {
+   "v3.3.5#28/1": {
     "supported": false,
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "There is no workflow table and no workflow run log, so logging cannot be turned off and no past log can be cleared.",
+    "missing": "The schema has no workflows table, so a workflow trigger cannot be read or changed.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#28/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state schema has no automation workflows. No table holds a workflow or its on/off flag, so apis.sql.execute cannot read a workflow or turn it off and on. The nearest thing is immich.job_queues.isPaused, but that only pauses a built-in background job queue, not a user-defined workflow.",
     "check": "",
     "rejudged": false
    }
   },
   "v1.108.0": {
-   "v3.3.5#19/1": {
+   "v1.58.0#15/3": {
     "supported": false,
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "The state schema has no workflow, trigger or plugin-step tables, so nothing can be stored that makes the app hide newly added photos by rules. The assistant can only archive assets one at a time (assets.isArchived); it cannot set up an automatic rule.",
+    "missing": "immich.person has an isHidden column but no favorite flag, so people cannot be filtered by favorite.",
     "check": "",
     "rejudged": false
    },
-   "v3.3.5#19/2": {
+   "v1.58.0#39/4": {
     "supported": false,
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "There is no workflow or automation state that runs on tag events. Nothing can be stored to make the app set isFavorite when a tag is added; only manual edits to tags and assets exist.",
+    "missing": "immich.person has no favorite flag and no color column, so a person cannot be marked as a favorite or given a color.",
     "check": "",
     "rejudged": false
    },
-   "v3.3.5#19/3": {
+   "v1.108.0#20/5": {
     "supported": false,
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "There is no workflow or automation state triggered by metadata extraction. No stored rule can make the app set exif dateTimeOriginal, latitude or longitude automatically after metadata is read.",
+    "missing": "immich.person has no favorite flag, so a person cannot be created as a favorite.",
     "check": "",
     "rejudged": false
    },
-   "v3.3.5#25/1": {
+   "v1.108.0#21/2": {
     "supported": false,
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "No workflows exist in the schema, so there is no workflow definition to read or export.",
+    "missing": "immich.person has no favorite flag, so people cannot be marked as favorites.",
     "check": "",
     "rejudged": false
    },
-   "v3.3.5#25/2": {
+   "v1.140.1#9/1": {
     "supported": false,
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "No workflow table or export/share function exists. There is no workflow to share in an importable form.",
+    "missing": "The schema has no notifications table and no function that sends an in-app notification to a user.",
     "check": "",
     "rejudged": false
    },
-   "v3.3.5#25/3": {
+   "v1.140.1#9/2": {
     "supported": false,
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "No workflow table or export function exists, so a workflow cannot be copied from a library.",
+    "missing": "No notifications table or notification title exists in the schema.",
     "check": "",
     "rejudged": false
    },
-   "v3.3.5#25/4": {
+   "v1.140.1#9/3": {
     "supported": false,
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "No workflow state exists, so there is no workflow to read and keep as a portable copy.",
+    "missing": "No notifications table or notification level exists in the schema.",
     "check": "",
     "rejudged": false
    },
-   "v3.3.5#25/5": {
+   "v1.140.1#9/4": {
     "supported": false,
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "No workflow table or export function is reachable through apis.sql.execute, so scripts cannot export a workflow's shareable copy.",
+    "missing": "No notifications table or notification description exists in the schema.",
     "check": "",
     "rejudged": false
    },
-   "v3.3.5#28/3": {
+   "v1.140.1#9/5": {
     "supported": false,
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "No workflow table with a name or description exists, so a workflow cannot be renamed or its description changed.",
+    "missing": "No notifications table or function exists for sending a notification to a specific user.",
     "check": "",
     "rejudged": false
    },
-   "v3.3.5#28/5": {
+   "v3.3.5#28/1": {
     "supported": false,
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "No workflow logging flag or workflow run-log table exists, so logging cannot be turned off and no past log can be cleared.",
+    "missing": "The schema has no workflows table and no workflow triggers, so a workflow's trigger cannot be read or changed.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#28/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Immich v1.108.0 as documented has no automation workflows. No table stores a workflow, its on/off state, its steps or its log, so there is no workflow to turn off and on again. apis.sql.execute and the App code functions reach only the listed tables (users, assets, albums, system_metadata and so on), and none of them holds a workflow or its enabled flag.",
     "check": "",
     "rejudged": false
    }
   },
   "v1.140.1": {
-   "v3.3.5#19/1": {
+   "v3.3.5#28/1": {
     "supported": false,
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "The schema has no workflow, trigger, rule or plugin-step table. Nothing can be stored that makes the app hide newly added photos by itself. The assistant could set asset.visibility on photos once, but it cannot leave an automation that runs on future uploads.",
+    "missing": "The state schema has no workflow table, so no stored workflow or trigger can be read or changed. The tables cover users, assets, albums, jobs and the like, but no automation workflows, their triggers, steps, enabled flag or log.",
     "check": "",
     "rejudged": false
    },
-   "v3.3.5#19/2": {
+   "v3.3.5#28/4": {
     "supported": false,
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "There is no stored workflow or trigger that reacts to tagging (tag_asset inserts) by setting asset.isFavorite. A one-off update cannot keep favorites in step with future tags.",
-    "check": "",
-    "rejudged": false
-   },
-   "v3.3.5#19/3": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "There is no workflow or trigger state tied to metadata extraction that would set asset_exif dateTimeOriginal, latitude and longitude automatically. The automation cannot be created.",
-    "check": "",
-    "rejudged": false
-   },
-   "v3.3.5#25/1": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "No workflow table or record exists in the schema, so there is no workflow to read or export.",
-    "check": "",
-    "rejudged": false
-   },
-   "v3.3.5#25/2": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "Workflows are not part of the documented state, so no importable workflow copy can be read or produced.",
-    "check": "",
-    "rejudged": false
-   },
-   "v3.3.5#25/3": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "There is no workflow data (trigger, steps, settings) in the schema to copy from a library.",
-    "check": "",
-    "rejudged": false
-   },
-   "v3.3.5#25/4": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "There is no workflow record to read and keep as a portable copy.",
-    "check": "",
-    "rejudged": false
-   },
-   "v3.3.5#25/5": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "No workflow state or export function is documented, so scripts cannot export a workflow's shareable copy.",
-    "check": "",
-    "rejudged": false
-   },
-   "v3.3.5#28/3": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "There is no workflow table with a name or description column to change.",
-    "check": "",
-    "rejudged": false
-   },
-   "v3.3.5#28/5": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "There is no workflow logging flag and no workflow run log in the schema, so logging cannot be turned off and no past log can be cleared.",
+    "missing": "No workflow table or enabled/on flag for a workflow exists in the state schema, so a workflow cannot be turned off or on. The job queue pause and resume commands act on whole background queues and are admin-only; they are not user workflows.",
     "check": "",
     "rejudged": false
    }

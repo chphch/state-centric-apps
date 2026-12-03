@@ -583,13 +583,24 @@
    },
    "v3.3.5#4/5": {
     "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "The relatives cannot reach the video. Every asset read, including the ranged video stream of GET /asset/file, is limited to assets with userId = caller. No tool shares an asset, grants another user access, or creates a share or public link. Also, no tool transcodes a video on the fly into adaptive streams at different qualities, or starts or stops such a stream. GET /asset/file only serves byte ranges of the stored original.",
+    "was_supported": true,
+    "feasible": false,
+    "steps": [],
+    "missing": "The story needs relatives to be able to stream the user's long videos with quick start and skip-ahead, through an adaptive stream converted on the fly at suitable qualities that stops when they finish watching. None of the documented interfaces can produce this. (1) There is no sharing: no shared links, shared albums, partner access or share keys. Every asset route (GET /asset/file, GET /asset/download, GET /asset/assetById/:assetId) returns only assets whose userId is the caller's. A relative's own account (POST /auth/signUp) cannot see the user's videos, and the assistant cannot upload into a relative's account without that relative's credentials. (2) There is no adaptive or transcoded streaming: no HLS/DASH playlist, no quality or bitrate setting, no transcoding operation, and no stored setting that makes the server do this by itself. GET /asset/file only serves the original file as-is with HTTP Range (206) support, and only to the owner. (3) There is no operation to start or stop a playback stream. Range-based seeking of the user's own originals is the only related capability, so the story is not supported.",
     "check": "",
-    "rejudged": true,
-    "was_supported": false
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [],
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "The relatives cannot reach the video. Every asset read, including the ranged video stream of GET /asset/file, is limited to assets with userId = caller. No tool shares an asset, grants another user access, or creates a share or public link. Also, no tool transcodes a video on the fly into adaptive streams at different qualities, or starts or stops such a stream. GET /asset/file only serves byte ranges of the stored original.",
+     "check": "",
+     "tools": [],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "v3.3.5#14/2": {
     "supported": false,
@@ -6601,11 +6612,11 @@
  "rechecked": {
   "v1.6.0_10-dev": {
    "was": 3,
-   "now": 3
+   "now": 2
   },
   "v1.58.0": {
    "was": 6,
-   "now": 6
+   "now": 5
   },
   "v1.105.1": {
    "was": 14,
@@ -6617,11 +6628,11 @@
   },
   "v1.140.1": {
    "was": 30,
-   "now": 30
+   "now": 25
   },
   "v3.3.5": {
    "was": 51,
-   "now": 51
+   "now": 45
   }
  },
  "installed_rule": {
@@ -6913,5 +6924,18 @@
     "split": false
    }
   }
+ },
+ "complete_rule": {
+  "rule": "a trajectory does not fail for completeness the story does not ask about (@user 2026-12-03)",
+  "written_again": 1,
+  "now_supported": 0,
+  "items": {
+   "v1.6.0_10-dev": [
+    "v3.3.5#4/5"
+   ]
+  },
+  "runs": [
+   "verdicts the trajectory recheck or api_support.py's check turned"
+  ]
  }
 }

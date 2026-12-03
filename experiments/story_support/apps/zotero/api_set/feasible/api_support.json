@@ -918,16 +918,16 @@
     "steps": [
      {
       "tool": "ZoteroPane",
-      "arguments": "getSelectedItems(false)",
-      "takes": "The item to check."
+      "arguments": "getSelectedItems(false), if the user means the item selected in the Zotero window. Otherwise the user gives the itemID and the assistant calls Zotero.Items.get(itemID) instead.",
+      "takes": "The Zotero.Item object(s) the story is about."
      },
      {
       "tool": "Zotero.Item read methods (getField, getCreators, getNote, getNotes, getAttachments, getFile, getTags, getSeeAlso, getCollections, toArray)",
-      "arguments": "getField('url') on that item",
-      "takes": "The item's web link."
+      "arguments": "item.getField('url') on the item from the previous step",
+      "takes": "The item's web link as a string ('' if it has none)."
      }
     ],
-    "missing": "No documented tool opens a web URL in the browser. ZoteroPane.loadURI is only named in the list of methods. Its arguments and behaviour are not documented, so calling it with the item's URL would go beyond what the documents say. The zotero:// handlers and Zotero_Browser do not open arbitrary pages either. The link can be read but not opened.",
+    "missing": "No documented tool opens a web page. ZoteroPane lists loadURI only by name: the documents give neither its arguments nor what it does, so passing it the URL would go beyond the documents. zotero://select only selects an item in the pane. The zotero://report output is a report, not the original page. Firefox's own browser.loadURI and openUILinkIn are not tools here. The link can be read, but it cannot be opened.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -941,7 +941,36 @@
       "tool": "ZoteroPane",
       "for": "loadURI opens that URL in the browser. The method is listed for ZoteroPane, but its arguments are not described in the documents."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "ZoteroPane",
+       "arguments": "getSelectedItems(false)",
+       "takes": "The item to check."
+      },
+      {
+       "tool": "Zotero.Item read methods (getField, getCreators, getNote, getNotes, getAttachments, getFile, getTags, getSeeAlso, getCollections, toArray)",
+       "arguments": "getField('url') on that item",
+       "takes": "The item's web link."
+      }
+     ],
+     "missing": "No documented tool opens a web URL in the browser. ZoteroPane.loadURI is only named in the list of methods. Its arguments and behaviour are not documented, so calling it with the item's URL would go beyond what the documents say. The zotero:// handlers and Zotero_Browser do not open arbitrary pages either. The link can be read but not opened.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "Zotero.Item read methods (getField, getCreators, getNote, getNotes, getAttachments, getFile, getTags, getSeeAlso, getCollections, toArray)",
+       "for": "getField('url') reads the item's web link."
+      },
+      {
+       "tool": "ZoteroPane",
+       "for": "loadURI opens that URL in the browser. The method is listed for ZoteroPane, but its arguments are not described in the documents."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "4.0.29.19#2/4": {
     "supported": false,
@@ -949,12 +978,17 @@
     "feasible": false,
     "steps": [
      {
+      "tool": "ZoteroPane",
+      "arguments": "getSelectedItems(false), or Zotero.Items.get(itemID) with an itemID the user gives",
+      "takes": "The parent Zotero.Item."
+     },
+     {
       "tool": "Zotero.Item read methods (getField, getCreators, getNote, getNotes, getAttachments, getFile, getTags, getSeeAlso, getCollections, toArray)",
-      "arguments": "item = Zotero.Items.get(itemID), where itemID is given by the user or comes from ZoteroPane.getSelectedItems(true). Then item.getAttachments(). Then getFile() on each Zotero.Items.get(attachmentID).",
-      "takes": "The child attachment itemIDs and, for each one, the nsIFile of its stored or linked file (false for linked URLs or missing files)."
+      "arguments": "item.getAttachments() on the parent, then Zotero.Items.get(attachmentID).getFile() on each returned attachment itemID",
+      "takes": "The child attachment itemIDs, then the nsIFile of each stored or linked file (false for linked URLs and missing files)."
      }
     ],
-    "missing": "No documented tool opens or displays a file to the user. ZoteroPane.loadURI appears only by name; its arguments and behaviour are not described. No other ZoteroPane, Zotero_Browser or zotero:// entry opens an attachment: zotero://select only selects the item. The assistant can locate the file but cannot open it for the user to read.",
+    "missing": "No documented tool opens a file for the user. ZoteroPane.loadURI is named without any arguments or behavior. Turning the nsIFile into a file: URL would also need Firefox APIs that are not tools here. Opening the file in a viewer or browser tab is not covered by any listed operation, so the file can be found but not opened.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -968,7 +1002,31 @@
       "tool": "ZoteroPane",
       "for": "loadURI opens the attachment file (as a file URL) in the browser. Its arguments are not described in the documents."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "Zotero.Item read methods (getField, getCreators, getNote, getNotes, getAttachments, getFile, getTags, getSeeAlso, getCollections, toArray)",
+       "arguments": "item = Zotero.Items.get(itemID), where itemID is given by the user or comes from ZoteroPane.getSelectedItems(true). Then item.getAttachments(). Then getFile() on each Zotero.Items.get(attachmentID).",
+       "takes": "The child attachment itemIDs and, for each one, the nsIFile of its stored or linked file (false for linked URLs or missing files)."
+      }
+     ],
+     "missing": "No documented tool opens or displays a file to the user. ZoteroPane.loadURI appears only by name; its arguments and behaviour are not described. No other ZoteroPane, Zotero_Browser or zotero:// entry opens an attachment: zotero://select only selects the item. The assistant can locate the file but cannot open it for the user to read.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "Zotero.Item read methods (getField, getCreators, getNote, getNotes, getAttachments, getFile, getTags, getSeeAlso, getCollections, toArray)",
+       "for": "getAttachments() lists the item's attachment IDs; getFile() on an attachment gives the nsIFile of the stored or linked file."
+      },
+      {
+       "tool": "ZoteroPane",
+       "for": "loadURI opens the attachment file (as a file URL) in the browser. Its arguments are not described in the documents."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "4.0.29.19#2/5": {
     "supported": true,
@@ -5919,13 +5977,30 @@
    },
    "3.0.8#7/5": {
     "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "There is no zotero: URL scheme registered with the operating system, and this release has no -url command-line flag. A zotero://select link clicked in a separate wiki program never reaches Zotero. It works only when loaded inside Firefox, by a page, an add-on or a firefox command line. The tools give no way to make a link in an outside program open Zotero with the item selected.",
+    "was_supported": true,
+    "feasible": false,
+    "steps": [],
+    "missing": "The story needs a link inside another program (the wiki) that opens Zotero with an item selected. The assistant can find the item's itemID with new Zotero.Search + Zotero.Items.get and can build zotero://select/item/<itemID>. But the documents say the zotero: scheme is handled only through Gecko's IO service inside the Firefox where Zotero runs. It is not registered with the operating system in this release, and there is no -url command-line flag. A link clicked in an outside wiki program therefore never reaches Zotero's select handler. The assistant cannot register a scheme with the OS or install a handler, because it cannot install code or leave code for the app to run later. No tool makes outside links open Zotero, so the story's goal cannot be met.",
     "check": "",
-    "rejudged": true,
-    "was_supported": false
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": true,
+    "tools": [],
+    "first": {
+     "feasible": true,
+     "passed": false,
+     "unknown_tools": [],
+     "check": "The documents say the zotero: scheme is not registered with the OS in this release and there is no -url flag. A zotero://select link clicked in a wiki kept in another program therefore does not reach Zotero; the answer's own caveat admits it works only inside the Firefox where Zotero runs."
+    },
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "There is no zotero: URL scheme registered with the operating system, and this release has no -url command-line flag. A zotero://select link clicked in a separate wiki program never reaches Zotero. It works only when loaded inside Firefox, by a page, an add-on or a firefox command line. The tools give no way to make a link in an outside program open Zotero with the item selected.",
+     "check": "",
+     "tools": [],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "3.0.8#8/1": {
     "supported": false,
@@ -9950,22 +10025,52 @@
     ]
    },
    "10.0.7#22/4": {
-    "supported": false,
+    "supported": true,
     "was_supported": true,
-    "feasible": false,
+    "feasible": true,
     "steps": [
      {
+      "tool": "new Zotero.Search(savedSearchID) + addCondition / search / setName / save",
+      "arguments": "A new Zotero.Search() with no saved-search ID. addCondition('title', 'contains', <title of the paper as the reading app gives it, from the user>). Optionally a second condition: addCondition('creator', 'contains', <author last name from the user>). Then call search().",
+      "takes": "An array of candidate itemIDs, or false if nothing matches."
+     },
+     {
       "tool": "Zotero.Items.get(ids...)",
-      "arguments": "Zotero.Items.get(itemID of the matching reference)",
-      "takes": "The item and getAttachments()."
+      "arguments": "The candidate itemIDs returned by search().",
+      "takes": "Live Zotero.Item objects. getField('title'), getCreators() and isRegularItem() pick the one regular item that matches the paper, which gives its itemID. getAttachments() on that item lists its child attachment itemIDs. For each attachment, getAttachmentMIMEType() and getField('title') identify the file that was read, such as the PDF, which gives its attachment itemID."
      },
      {
       "tool": "Zotero.Notes.add(text, sourceItemID)",
-      "arguments": "Zotero.Notes.add(reading note text from the reading app, that itemID)",
-      "takes": "The new child note itemID. The notes part of the story works."
+      "arguments": "Called once per reading note or comment from the reading app (the user supplies the text). text is that note's text. sourceItemID is the matching item's itemID from Zotero.Items.get.",
+      "takes": "The new child note itemID for each note, which confirms the note is attached to the reference."
+     },
+     {
+      "tool": "Zotero.DB.query(sql, params)",
+      "arguments": "\"SELECT sql FROM sqlite_master WHERE name IN ('annotations','highlights')\" with no params.",
+      "takes": "The CREATE TABLE statements for the annotations and highlights tables. These give their column names, such as the column that links a row to the attachment's itemID and the position and text columns."
+     },
+     {
+      "tool": "Zotero.DB.valueQuery / rowQuery / columnQuery / beginTransaction / commitTransaction / rollbackTransaction",
+      "arguments": "Zotero.DB.beginTransaction(), so the annotation inserts are applied together.",
+      "takes": "Nothing; this opens the transaction."
+     },
+     {
+      "tool": "Zotero.DB.query(sql, params)",
+      "arguments": "Called once per annotation or highlight from the reading app. The statement is 'INSERT INTO annotations (<columns read from sqlite_master>) VALUES (?, ...)' or 'INSERT INTO highlights (...) VALUES (?, ...)'. The bound params are the attachment itemID from Items.get/getAttachments plus the position and comment or highlighted text the user's reading app supplies.",
+      "takes": "The lastInsertRowID of each new annotation or highlight row."
+     },
+     {
+      "tool": "Zotero.DB.valueQuery / rowQuery / columnQuery / beginTransaction / commitTransaction / rollbackTransaction",
+      "arguments": "Zotero.DB.commitTransaction(). If any insert threw, call rollbackTransaction() instead.",
+      "takes": "Nothing; the annotations are saved on the item's attachment."
+     },
+     {
+      "tool": "Zotero.Item.prototype.toArray(mode)",
+      "arguments": "Zotero.Items.get(<matching itemID>).toArray()",
+      "takes": "The item's notes array, which confirms the new reading notes now appear with the reference."
      }
     ],
-    "missing": "Annotations. No documented tool creates an annotation or highlight. Zotero.DB.query can reach the annotations and highlights tables, but the documents give neither their columns nor what an annotation row's position values mean or how they anchor to an attachment. The assistant therefore cannot write an annotation that the app would attach to the item and show.",
+    "missing": "",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -9983,7 +10088,40 @@
       "tool": "Zotero.DB.query(sql, params)",
       "for": "read the annotations table schema from sqlite_master, then INSERT annotation and highlight rows for the item's attachment"
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "Zotero.Items.get(ids...)",
+       "arguments": "Zotero.Items.get(itemID of the matching reference)",
+       "takes": "The item and getAttachments()."
+      },
+      {
+       "tool": "Zotero.Notes.add(text, sourceItemID)",
+       "arguments": "Zotero.Notes.add(reading note text from the reading app, that itemID)",
+       "takes": "The new child note itemID. The notes part of the story works."
+      }
+     ],
+     "missing": "Annotations. No documented tool creates an annotation or highlight. Zotero.DB.query can reach the annotations and highlights tables, but the documents give neither their columns nor what an annotation row's position values mean or how they anchor to an attachment. The assistant therefore cannot write an annotation that the app would attach to the item and show.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "Zotero.Notes.add(text, sourceItemID)",
+       "for": "write the reading notes as child notes of the matching item"
+      },
+      {
+       "tool": "Zotero.Items.get(ids...)",
+       "for": "find the matching item and its attachments (getAttachments) that the annotations belong to"
+      },
+      {
+       "tool": "Zotero.DB.query(sql, params)",
+       "for": "read the annotations table schema from sqlite_master, then INSERT annotation and highlight rows for the item's attachment"
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "10.0.7#22/5": {
     "supported": true,
@@ -10607,14 +10745,31 @@
   },
   "3.0.8": {
    "3.0.8#1/1": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "The story includes online document editors. The integration commands only reach a word-processor plug-in that registers '@zotero.org/Zotero/integration/application?agent=<agent>;1', and the documented agents are MacWord, WinWord and OpenOffice. No tool inserts citations into a web-based editor.",
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "-ZoteroIntegrationAgent / -ZoteroIntegrationCommand / -ZoteroIntegrationDocument",
+      "arguments": "Run 'zotero -silent -ZoteroIntegrationAgent <agent> -ZoteroIntegrationCommand addCitation' (or the firefox binary for Zotero for Firefox). agent = WinWord, MacWord or OpenOffice, matching the word processor the user writes in and whose Zotero plug-in is installed. Optionally pass -ZoteroIntegrationDocument <docId> if the user names a document; without it the active document is used. Running the binary starts Zotero if it is not open; if it is running, the command line is passed to the running instance.",
+      "takes": "Nothing is returned. Zotero opens its citation dialog (plus Document Preferences for a new document). The user picks library items, and Zotero inserts the citation field ('ITEM CSL_CITATION {JSON}' or 'ITEM {JSON}') with formatted text. Online document editors have no integration agent in this release, so only Word and LibreOffice are covered."
+     }
+    ],
+    "missing": "",
     "check": "",
-    "rejudged": true,
-    "was_supported": false
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [],
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "The story includes online document editors. The integration commands only reach a word-processor plug-in that registers '@zotero.org/Zotero/integration/application?agent=<agent>;1', and the documented agents are MacWord, WinWord and OpenOffice. No tool inserts citations into a web-based editor.",
+     "check": "",
+     "tools": [],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "3.0.8#2/3": {
     "supported": false,
@@ -10936,13 +11091,24 @@
    },
    "3.0.8#8/1": {
     "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "A link opened from another document goes through the OS scheme handler or 'zotero -url' (handleFlagWithParam). On that route the zotero://attachment channel is built and then thrown away, so no file opens. Web content cannot load zotero: URLs (URI_IS_LOCAL_FILE). No tool makes such a link open the PDF.",
+    "was_supported": true,
+    "feasible": false,
+    "steps": [],
+    "missing": "A zotero://attachment/<itemID>/ link clicked from another document is opened through the OS scheme registration, which runs Standalone 'zotero -url'. On that route the attachment channel is built and thrown away, so no file opens. Web content is blocked from loading zotero: URLs (URI_IS_LOCAL_FILE). No documented link opens an attachment's PDF from outside the app.",
     "check": "",
-    "rejudged": true,
-    "was_supported": false
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [],
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "A link opened from another document goes through the OS scheme handler or 'zotero -url' (handleFlagWithParam). On that route the zotero://attachment channel is built and then thrown away, so no file opens. Web content cannot load zotero: URLs (URI_IS_LOCAL_FILE). No tool makes such a link open the PDF.",
+     "check": "",
+     "tools": [],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "3.0.8#8/2": {
     "supported": true,
@@ -11042,13 +11208,24 @@
    },
    "3.0.8#8/5": {
     "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "A link clicked in a to-do app opens through the OS scheme handler or 'zotero -url'. There the attachment channel is never read, so the file does not open. No documented route opens an attachment from an outside link.",
+    "was_supported": true,
+    "feasible": false,
+    "steps": [],
+    "missing": "A link stored in a to-do app would reach Zotero only through the OS-registered zotero: scheme, which runs 'zotero -url'. That route discards the channel for zotero://attachment, and web pages cannot load zotero: URLs. No documented link opens the attachment file when clicked, so the task-to-paper link cannot be made to work.",
     "check": "",
-    "rejudged": true,
-    "was_supported": false
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [],
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "A link clicked in a to-do app opens through the OS scheme handler or 'zotero -url'. There the attachment channel is never read, so the file does not open. No documented route opens an attachment from an outside link.",
+     "check": "",
+     "tools": [],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "3.0.8#9/2": {
     "supported": true,
@@ -11161,26 +11338,60 @@
     ]
    },
    "4.0.29.19#1/3": {
-    "supported": false,
+    "supported": true,
     "was_supported": true,
-    "feasible": false,
-    "steps": [],
-    "missing": "The assistant can list every library and collection through the Zotero object (libraries, groups, collections tables). However, the documents give no stored record of recently used save destinations. collectionItems has no timestamp, and items.dateAdded is when an item was created, not when the user last saved into a library or collection. So the 'recently used' ordering cannot be read.",
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "getService('@zotero.org/Zotero;1').wrappedJSObject",
+      "arguments": "Components.classes['@zotero.org/Zotero;1'].getService(Components.interfaces.nsISupports).wrappedJSObject, with no arguments, from chrome code in the running app.",
+      "takes": "The live Zotero object. The following steps use its Zotero.DB, Zotero.Groups, Zotero.Collections and ZoteroPane members."
+     },
+     {
+      "tool": "getService('@zotero.org/Zotero;1').wrappedJSObject",
+      "arguments": "Zotero.DB.query over the libraries and groups tables, and Zotero.Groups for each group. No user values are passed.",
+      "takes": "Every library: My Library plus each group library. For each one it takes the libraryID, the group name and whether the group is editable, so libraries the user cannot save into can be marked or left out."
+     },
+     {
+      "tool": "getService('@zotero.org/Zotero;1').wrappedJSObject",
+      "arguments": "Zotero.DB.query over the collections table (collectionID, collectionName, parentCollectionID, libraryID), or Zotero.Collections for each libraryID from the previous step.",
+      "takes": "Every collection in every library, with its parent, so the full tree of possible save destinations can be built under each library."
+     },
+     {
+      "tool": "getService('@zotero.org/Zotero;1').wrappedJSObject",
+      "arguments": "Zotero.DB.query reading items.dateAdded and items.libraryID, joined with collectionItems on itemID. It groups by libraryID and by collectionID and takes MAX(dateAdded) for each.",
+      "takes": "The time of the most recent save into each library and collection. The assistant sorts destinations by this value so the recently used ones appear at the top. Saves from the browser create new items in the selected library and collection, so dateAdded reflects where the user recently saved."
+     },
+     {
+      "tool": "getService('@zotero.org/Zotero;1').wrappedJSObject",
+      "arguments": "ZoteroPane.getSelectedLibraryID() and ZoteroPane.getSelectedCollection() in the browser window.",
+      "takes": "The destination currently selected in the pane. It is highlighted in the list, since browser saves go there."
+     }
+    ],
+    "missing": "",
     "check": "",
     "passed": true,
     "unknown_tools": [],
-    "answered_again": true,
+    "answered_again": false,
     "tools": [
      {
       "tool": "@zotero.org/Zotero;1",
       "for": "Reads the libraries, groups and collections tables to list every library and collection the user could save into. Reads items.dateAdded, items.libraryID and collectionItems so libraries and collections can be ordered by their most recently added items, which shows the recently used save destinations."
      }
     ],
-    "first": {
-     "feasible": true,
-     "passed": false,
-     "unknown_tools": [],
-     "check": "The documents list no stored record of recently used save destinations. collectionItems has no timestamp. MAX(items.dateAdded) gives an item's creation time, not when it was saved into or added to a collection, so it stands in for a value the tools cannot read."
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "The assistant can list every library and collection through the Zotero object (libraries, groups, collections tables). However, the documents give no stored record of recently used save destinations. collectionItems has no timestamp, and items.dateAdded is when an item was created, not when the user last saved into a library or collection. So the 'recently used' ordering cannot be read.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "@zotero.org/Zotero;1",
+       "for": "Reads the libraries, groups and collections tables to list every library and collection the user could save into. Reads items.dateAdded, items.libraryID and collectionItems so libraries and collections can be ordered by their most recently added items, which shows the recently used save destinations."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
     }
    },
    "4.0.29.19#1/4": {
@@ -11379,53 +11590,108 @@
    },
    "6.0.0#1/1": {
     "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "'-datadir' appears only in the command-line usage line, which also lists a flag this release does not have. No documented operation starts Zotero on a library in a chosen folder.",
+    "was_supported": true,
+    "feasible": false,
+    "steps": [],
+    "missing": "No documented operation chooses the folder Zotero starts its library from. '-datadir <abs path|profile>' appears only in the generic command-line usage line. That same line also lists -ZoteroIntegrationTemplateVersion, which the documents say this release does not have. No operation describes what -datadir does or confirms it exists in this release. No data-directory preference name is given that could be set through Zotero.Prefs.set.",
     "check": "",
-    "rejudged": true,
-    "was_supported": false
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [],
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "'-datadir' appears only in the command-line usage line, which also lists a flag this release does not have. No documented operation starts Zotero on a library in a chosen folder.",
+     "check": "",
+     "tools": [],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "6.0.0#1/2": {
     "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "No documented operation starts Zotero on a library in a folder on an external drive. '-datadir' is not a documented operation in this release.",
+    "was_supported": true,
+    "feasible": false,
+    "steps": [],
+    "missing": "No documented way to start Zotero on a library in a folder the user chooses, such as one on an external drive. -datadir appears only in a usage line that also lists flags this release lacks. No operation documents it, and no data-directory preference name is documented.",
     "check": "",
-    "rejudged": true,
-    "was_supported": false
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [],
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "No documented operation starts Zotero on a library in a folder on an external drive. '-datadir' is not a documented operation in this release.",
+     "check": "",
+     "tools": [],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "6.0.0#1/3": {
     "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "No documented operation starts Zotero on a library stored inside the app profile. '-datadir profile' appears only in an unreliable usage line.",
+    "was_supported": true,
+    "feasible": false,
+    "steps": [],
+    "missing": "No documented operation starts Zotero on a library stored inside the app profile. The '-datadir profile' form appears only in the unreliable usage line, with no operation describing it for this release. No data-directory preference is named.",
     "check": "",
-    "rejudged": true,
-    "was_supported": false
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [],
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "No documented operation starts Zotero on a library stored inside the app profile. '-datadir profile' appears only in an unreliable usage line.",
+     "check": "",
+     "tools": [],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "6.0.0#1/4": {
     "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "No documented operation starts Zotero on a copy of the library in a separate folder.",
+    "was_supported": true,
+    "feasible": false,
+    "steps": [],
+    "missing": "Making a copy is possible, but no documented operation starts Zotero on that copy in a separate folder. There is no documented -datadir operation and no documented data-directory preference, so the app cannot be pointed at the copy instead of the real library.",
     "check": "",
-    "rejudged": true,
-    "was_supported": false
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [],
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "No documented operation starts Zotero on a copy of the library in a separate folder.",
+     "check": "",
+     "tools": [],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "6.0.0#1/5": {
     "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "No documented operation starts Zotero on a chosen folder's database, storage files, styles and add-ons.",
+    "was_supported": true,
+    "feasible": false,
+    "steps": [],
+    "missing": "No documented operation opens a library from a chosen folder at all. The documents also never say that add-ons load from the Zotero data directory, so loading the library's add-ons together with its items, files and styles cannot be arranged.",
     "check": "",
-    "rejudged": true,
-    "was_supported": false
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [],
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "No documented operation starts Zotero on a chosen folder's database, storage files, styles and add-ons.",
+     "check": "",
+     "tools": [],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "6.0.0#2/2": {
     "supported": false,
@@ -11820,23 +12086,12 @@
     "supported": false,
     "was_supported": true,
     "feasible": false,
-    "steps": [
-     {
-      "tool": "getService('@zotero.org/Zotero;1').wrappedJSObject",
-      "arguments": "Zotero.DB.query('SELECT itemID, linkMode, path FROM itemAttachments'), over all libraries.",
-      "takes": "The numeric itemIDs of the attachments, which a zotero://attachment/<itemID>/ URL could be built from."
-     },
-     {
-      "tool": "zotero://attachment",
-      "arguments": "zotero://attachment/<itemID>/, using the itemID from the previous step.",
-      "takes": "This only streams the file when it is loaded in a Firefox tab of the app."
-     }
-    ],
-    "missing": "A link that opens with one click from task lists and documents cannot be made. Such links are opened through the OS-registered zotero: scheme, which leads to Standalone's 'zotero -url' route. On that route the zotero://attachment channel is built and thrown away, so nothing opens. Web content cannot load zotero: URLs either (URI_IS_LOCAL_FILE). The documents describe no route from an external link that opens an attachment file in the app.",
+    "steps": [],
+    "missing": "No link form can be built that opens an attached file in one click from an outside task list or document. The zotero: scheme registered with the OS goes to Standalone's '-url' route. On that route the documents say the channels for report, timeline, attachment and debug are built and thrown away, and only select and fullscreen have an effect, so zotero://attachment/<itemID>/ does not open the file. The attachment URL works only when loaded directly in a Firefox tab of the app. URI_IS_LOCAL_FILE stops web content from loading zotero: URLs, so links inside web pages or web task lists do not work either. A zotero://select link only selects the item; it does not open the file.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
-    "answered_again": true,
+    "answered_again": false,
     "tools": [
      {
       "tool": "getService('@zotero.org/Zotero;1').wrappedJSObject",
@@ -11847,11 +12102,34 @@
       "for": "The link zotero://attachment/<itemID>/, loaded in a Firefox tab of the app, streams that attachment's stored or linked file. This works for any library."
      }
     ],
-    "first": {
-     "feasible": true,
-     "passed": false,
-     "unknown_tools": [],
-     "check": "Clicking a zotero: link in a task list or document goes through the OS-registered scheme, which the installer sets up for Standalone, so it ends on the 'zotero -url' route. There the zotero://attachment channel is built and thrown away, and web content cannot load zotero: URLs (URI_IS_LOCAL_FILE). The trajectory itself admits the link only works when entered by hand or bookmarked in a Firefox tab, so it cannot give a one-click link from task lists or documents that opens the file in the app."
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "getService('@zotero.org/Zotero;1').wrappedJSObject",
+       "arguments": "Zotero.DB.query('SELECT itemID, linkMode, path FROM itemAttachments'), over all libraries.",
+       "takes": "The numeric itemIDs of the attachments, which a zotero://attachment/<itemID>/ URL could be built from."
+      },
+      {
+       "tool": "zotero://attachment",
+       "arguments": "zotero://attachment/<itemID>/, using the itemID from the previous step.",
+       "takes": "This only streams the file when it is loaded in a Firefox tab of the app."
+      }
+     ],
+     "missing": "A link that opens with one click from task lists and documents cannot be made. Such links are opened through the OS-registered zotero: scheme, which leads to Standalone's 'zotero -url' route. On that route the zotero://attachment channel is built and thrown away, so nothing opens. Web content cannot load zotero: URLs either (URI_IS_LOCAL_FILE). The documents describe no route from an external link that opens an attachment file in the app.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "getService('@zotero.org/Zotero;1').wrappedJSObject",
+       "for": "Finds the attachment items and their numeric itemIDs (Zotero.Items / Zotero.DB on items and itemAttachments) so a link can be built for each one."
+      },
+      {
+       "tool": "zotero://attachment",
+       "for": "The link zotero://attachment/<itemID>/, loaded in a Firefox tab of the app, streams that attachment's stored or linked file. This works for any library."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
     }
    },
    "10.0.7#2/1": {
@@ -14117,10 +14395,21 @@
     "supported": false,
     "was_supported": true,
     "feasible": false,
-    "steps": [],
-    "missing": "The documents give no way to supply the OCR text as the scanned attachment's searchable content. Through the Zotero object the assistant can write fulltextItems, fulltextWords and fulltextItemWords rows (with fulltext.index_text_rows). Those rows only narrow the SQL part of an 'Attachment Content' search (search.main_ids has no Attachment Content post-filter). run_search then checks each candidate's own content with fulltext.find_text through item_text, which is the attachment's file content. For a scanned paper that content holds none of the OCR words. No documented call or file sets the text this check reads for an attachment, so searches for words inside the scans still do not find them.",
-    "check": "",
-    "passed": true,
+    "steps": [
+     {
+      "tool": "getService('@zotero.org/Zotero;1').wrappedJSObject",
+      "arguments": "No arguments. Called from chrome JS in the running Zotero process.",
+      "takes": "The live Zotero object (Zotero.Items, Zotero.DB, Zotero.Prefs)."
+     },
+     {
+      "tool": "getService('@zotero.org/Zotero;1').wrappedJSObject",
+      "arguments": "Zotero.Items.getByLibraryAndKey(libraryID, key) for each scanned attachment, using the libraryID and key the user gives.",
+      "takes": "Each attachment's itemID. Only the fulltextItems, fulltextWords and fulltextItemWords index rows could then be written (via fulltext.index_text_rows and Zotero.DB.query). Those rows do not make the file searchable, because Attachment Content searches re-check each candidate with find_text on the attachment's own content (run_search item_text)."
+     }
+    ],
+    "missing": "The documents give no way to set the text that the Attachment Content filter reads for an attachment (item_text) without changing the scanned file itself. The OCR words could go into the word index, but run_search still checks each attachment's own content with find_text. A scanned image has no readable text, so it would still be dropped from searches. Overwriting the user's scanned file with the text would destroy the document, and no documented text cache or supply operation exists.",
+    "check": "The answer wrongly claims every content search re-checks matches with find_text. The Zotero object gives write access to fulltextWords, fulltextItemWords and fulltextItems (fulltext.index_text_rows, Zotero.DB, Zotero.Fulltext), and the quick search 'everything' mode (expand_quicksearch) matches unquoted words through that word index in the SQL part (main_ids), not through find_text. So supplying the OCR text does make the scans findable by their words.",
+    "passed": false,
     "unknown_tools": [],
     "answered_again": true,
     "tools": [
@@ -14137,7 +14426,25 @@
      "feasible": true,
      "passed": false,
      "unknown_tools": [],
-     "check": "The trajectory writes only fulltextWords, fulltextItemWords and fulltextItems rows. The docs say an 'Attachment Content' search uses that SQL only to narrow results (search.main_ids has 'no Attachment Content post-filter'), then run_search checks the attachment's actual text with fulltext.find_text through item_text. Nothing gives the scanned file the supplied text, so searches for its words still would not match."
+     "check": "According to the documents, run_search filters 'fulltextContent' (Attachment Content) conditions with find_text on each attachment's own content (item_text), not only on the fulltextWords index. Writing only fulltextItems, fulltextWords and fulltextItemWords rows gives a scanned file no readable text, so the post-filter would still drop it from searches."
+    },
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "The documents give no way to supply the OCR text as the scanned attachment's searchable content. Through the Zotero object the assistant can write fulltextItems, fulltextWords and fulltextItemWords rows (with fulltext.index_text_rows). Those rows only narrow the SQL part of an 'Attachment Content' search (search.main_ids has no Attachment Content post-filter). run_search then checks each candidate's own content with fulltext.find_text through item_text, which is the attachment's file content. For a scanned paper that content holds none of the OCR words. No documented call or file sets the text this check reads for an attachment, so searches for words inside the scans still do not find them.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "@zotero.org/Zotero;1 (gecko-add-ons / Zotero XPCOM service)",
+       "for": "For each attachment (up to 10 or more per batch), Zotero.DB.query deletes the old fulltextItems/fulltextItemWords rows. It then inserts the new fulltextWords, the fulltextItemWords (wordID, itemID) pairs and the fulltextItems row (indexedChars, totalChars), so 'Attachment Content' searches find the words."
+      },
+      {
+       "tool": "fulltext.semantic_split / fulltext.words_to_store / fulltext.index_text_rows",
+       "for": "Turn the supplied OCR text into the unique word list and the rows the indexer would write, given the existing fulltextWords ids."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
     }
    },
    "10.0.7#16/2": {
@@ -14186,10 +14493,16 @@
     "supported": false,
     "was_supported": true,
     "feasible": false,
-    "steps": [],
-    "missing": "A recording or other unreadable attachment has no text for fulltext.find_text to match. Writing fulltextItems, fulltextWords and fulltextItemWords rows for a transcript only passes the SQL narrowing step. The 'Attachment Content' post-filter in run_search still checks the attachment's own content through item_text, and no documented call lets the assistant give that content the transcript. So the transcript words never show up in library searches.",
-    "check": "",
-    "passed": true,
+    "steps": [
+     {
+      "tool": "getService('@zotero.org/Zotero;1').wrappedJSObject",
+      "arguments": "No arguments; then Zotero.Items.getByLibraryAndKey(libraryID, key) for each recording or other attachment the user names.",
+      "takes": "The attachments' itemIDs. The transcript could only be written as word-index rows (fulltextWords, fulltextItemWords, fulltextItems), and searches do not rely on those rows alone."
+     }
+    ],
+    "missing": "Attachment Content searches confirm each match with find_text on the content that item_text gives for the attachment. A recording or other unreadable file has no text there. The documents offer no way to attach supplied text as that content: there is no full-text supply operation or documented text cache. Writing the index rows therefore cannot make the transcript's words show up in searches.",
+    "check": "This is not infeasible. Index rows built from the transcript with index_text_rows can be written through the Zotero object's Zotero.DB or Zotero.Fulltext. Word searches in quick search 'everything' mode are answered from that word index (expand_quicksearch → main_ids), so the transcript's words show up in searches.",
+    "passed": false,
     "unknown_tools": [],
     "answered_again": true,
     "tools": [
@@ -14206,17 +14519,41 @@
      "feasible": true,
      "passed": false,
      "unknown_tools": [],
-     "check": "Search on attachment content post-filters the SQL word match with fulltext.find_text over the attachment's own content (run_search item_text). A recording has no readable text, and the trajectory supplies none to that check. Inserting index rows alone does not make the transcript words show up in library searches."
+     "check": "Attachment Content searches re-check each attachment's content with find_text (run_search item_text), and recordings have no text content there. Writing only fulltextWords and fulltextItemWords rows leaves the transcript words still failing that filter, so the attachments would not show up."
+    },
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "A recording or other unreadable attachment has no text for fulltext.find_text to match. Writing fulltextItems, fulltextWords and fulltextItemWords rows for a transcript only passes the SQL narrowing step. The 'Attachment Content' post-filter in run_search still checks the attachment's own content through item_text, and no documented call lets the assistant give that content the transcript. So the transcript words never show up in library searches.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "getService('@zotero.org/Zotero;1').wrappedJSObject",
+       "for": "Finds the recording or other attachment (Zotero.Items or the itemAttachments table). Writes fulltextItems, fulltextWords and fulltextItemWords rows for the given transcript text, so word and content searches over the library match it."
+      },
+      {
+       "tool": "fulltext.index_text_rows",
+       "for": "Builds the word and fulltext rows from the transcript text."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
     }
    },
    "10.0.7#16/4": {
     "supported": false,
     "was_supported": true,
     "feasible": false,
-    "steps": [],
-    "missing": "Replacing the attachment's fulltextWords, fulltextItemWords and fulltextItems rows with rows built from the corrected text leaves the content that run_search checks with fulltext.find_text (through item_text) unchanged. Searches on the corrected wording are still post-filtered against the old content. The documents give no call or storage location for setting the extracted text that this content check reads.",
-    "check": "",
-    "passed": true,
+    "steps": [
+     {
+      "tool": "getService('@zotero.org/Zotero;1').wrappedJSObject",
+      "arguments": "No arguments; then Zotero.Items.getByLibraryAndKey(libraryID, key) for the attachment the user names.",
+      "takes": "The attachment's itemID. Only the index rows could be replaced with rows built from the corrected text, and searches do not match against those rows alone."
+     }
+    ],
+    "missing": "Searches check matches with find_text against the attachment's own content (run_search item_text), which is still the badly extracted text. The documents give no operation or storage location for replacing that text with the user's corrected text while keeping the document file intact. Replacing only the word-index rows does not make searches match the corrected wording.",
+    "check": "The attachment's old fulltextItems and fulltextItemWords rows can be cleared and rebuilt from the corrected text, using index_text_rows and Zotero.DB or Zotero.Fulltext. Index-based word searches (quick search 'everything' mode) then match the corrected wording. Only the Attachment Content (fulltextContent) condition re-reads the file with find_text.",
+    "passed": false,
     "unknown_tools": [],
     "answered_again": true,
     "tools": [
@@ -14233,18 +14570,47 @@
      "feasible": true,
      "passed": false,
      "unknown_tools": [],
-     "check": "Replacing the fulltextWords and fulltextItemWords rows leaves the attachment content that run_search and fulltext.find_text check unchanged. Searches on the corrected wording are still filtered against the badly extracted text, so the story's effect is not achieved."
+     "check": "Attachment Content searches confirm matches with find_text on the attachment's actual content (run_search item_text), which is still the badly extracted text. Replacing only the word-index rows does not make searches match the corrected wording."
+    },
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "Replacing the attachment's fulltextWords, fulltextItemWords and fulltextItems rows with rows built from the corrected text leaves the content that run_search checks with fulltext.find_text (through item_text) unchanged. Searches on the corrected wording are still post-filtered against the old content. The documents give no call or storage location for setting the extracted text that this content check reads.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "getService('@zotero.org/Zotero;1').wrappedJSObject",
+       "for": "Through Zotero.DB, deletes the attachment's existing fulltextItems and fulltextItemWords rows (the badly extracted text). Then inserts rows built from the corrected text."
+      },
+      {
+       "tool": "fulltext.index_text_rows",
+       "for": "Computes the replacement index rows for the corrected text."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
     }
    },
    "10.0.7#16/5": {
     "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "The Zotero service can write local fulltextItems, fulltextWords and fulltextItemWords rows for group attachments. The documents do not describe any way these full-text rows reach other group members, so the text cannot be made searchable for everyone in the group.",
+    "was_supported": true,
+    "feasible": false,
+    "steps": [],
+    "missing": "The Zotero object can write fulltextItems, fulltextWords and fulltextItemWords rows for group attachments, but only in this device's local zotero.sqlite. The documents describe no way for the full-text index to reach other group members. Nothing says full-text rows are synced, and every search tool reads only the local database. So the change the story needs, the group's documents being searchable by every member, cannot be made.",
     "check": "",
-    "rejudged": true,
-    "was_supported": false
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [],
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "The Zotero service can write local fulltextItems, fulltextWords and fulltextItemWords rows for group attachments. The documents do not describe any way these full-text rows reach other group members, so the text cannot be made searchable for everyone in the group.",
+     "check": "",
+     "tools": [],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "10.0.7#17/1": {
     "supported": true,
@@ -14463,17 +14829,27 @@
     ]
    },
    "10.0.7#18/4": {
-    "supported": false,
+    "supported": true,
     "was_supported": true,
-    "feasible": false,
+    "feasible": true,
     "steps": [
      {
       "tool": "getService('@zotero.org/Zotero;1').wrappedJSObject",
-      "arguments": "No arguments. The assistant runs Zotero.DB.query on itemTypes, fields and creatorTypes.",
-      "takes": "Only the internal names of item types, fields and creator types, not their display labels."
+      "arguments": "No arguments.",
+      "takes": "The live Zotero object."
+     },
+     {
+      "tool": "getService('@zotero.org/Zotero;1').wrappedJSObject",
+      "arguments": "Zotero.DB.query reads the internal names: item type names (itemTypes), field names (fields.fieldName) and creator type names (creatorTypes). Also itemTypeFields and itemTypeCreatorTypes, to know which apply to each type.",
+      "takes": "Every internal item type, field and creator type name."
+     },
+     {
+      "tool": "ChromeProtocolHandler::newChannel",
+      "arguments": "uri = zotero://zotero/locale/zotero.properties. This is the locale path form the documents give; it is mapped to chrome://zotero/locale/zotero.properties. The channel is read to the end.",
+      "takes": "The packaged localized strings. The assistant matches the keys itemTypes.<typeName>, itemFields.<fieldName> and creatorTypes.<creatorType> to the internal names from the previous call, giving the display labels the app shows."
      }
     ],
-    "missing": "No documented call returns the localized display labels. The documents never give a Zotero method that produces them; they only appear as an input (type_label) to items.display_title. ChromeProtocolHandler::newChannel serves a zotero://zotero/locale/<path> file, but the documents never name the locale file or the keys that hold the item type, field and creator type labels, so the assistant could only guess that path.",
+    "missing": "",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -14487,7 +14863,31 @@
       "tool": "zotero:// protocol handler: ChromeProtocolHandler::newChannel",
       "for": "Opens zotero://zotero/locale/<path> to read Zotero's packaged locale string files. These hold the localized display labels the app shows for item types, fields and creator types, keyed by internal name. The assistant reads them from the channel and matches them to the internal names."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "getService('@zotero.org/Zotero;1').wrappedJSObject",
+       "arguments": "No arguments. The assistant runs Zotero.DB.query on itemTypes, fields and creatorTypes.",
+       "takes": "Only the internal names of item types, fields and creator types, not their display labels."
+      }
+     ],
+     "missing": "No documented call returns the localized display labels. The documents never give a Zotero method that produces them; they only appear as an input (type_label) to items.display_title. ChromeProtocolHandler::newChannel serves a zotero://zotero/locale/<path> file, but the documents never name the locale file or the keys that hold the item type, field and creator type labels, so the assistant could only guess that path.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "Zotero XPCOM service (Zotero object for extensions): getService('@zotero.org/Zotero;1').wrappedJSObject",
+       "for": "Gets the live Zotero object. Zotero.DB.query reads any table of zotero.sqlite, which gives the internal names of the item types, fields and creator types (author roles) that the display labels are keyed to."
+      },
+      {
+       "tool": "zotero:// protocol handler: ChromeProtocolHandler::newChannel",
+       "for": "Opens zotero://zotero/locale/<path> to read Zotero's packaged locale string files. These hold the localized display labels the app shows for item types, fields and creator types, keyed by internal name. The assistant reads them from the channel and matches them to the internal names."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "10.0.7#18/5": {
     "supported": true,
@@ -15034,22 +15434,30 @@
     "was_supported": true,
     "feasible": false,
     "steps": [],
-    "missing": "The documents describe no relation between collections that the app reads as 'related'. Related items exist only for items (itemSeeAlso). The only relation predicate the documents name is dc:isReplacedBy (merged items). A row written into the relations table with an invented predicate is not something the app shows as a link members can follow, so the change the story needs cannot be grounded in these documents.",
+    "missing": "This release has no concept of related collections. The relations table documents only item-level uses (dc:isReplacedBy for merged items). No documented predicate means 'related collection', and nothing in the app shows or follows such a link. Writing an invented relation row through the Zotero object would leave data the app never shows, so members could not follow links between the collections.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
-    "answered_again": true,
+    "answered_again": false,
     "tools": [
      {
       "tool": "getService('@zotero.org/Zotero;1').wrappedJSObject",
       "for": "Builds the URIs of the group collections and adds relations between them with Zotero.Relations (relations table)."
      }
     ],
-    "first": {
-     "feasible": true,
-     "passed": false,
-     "unknown_tools": [],
-     "check": "The 'related' predicate in the final INSERT is made up, and the answer admits it. The documents name only dc:isReplacedBy among relation predicates and describe no relation the app reads as 'collections are related'. So the change the story needs cannot be grounded in these documents."
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "The documents describe no relation between collections that the app reads as 'related'. Related items exist only for items (itemSeeAlso). The only relation predicate the documents name is dc:isReplacedBy (merged items). A row written into the relations table with an invented predicate is not something the app shows as a link members can follow, so the change the story needs cannot be grounded in these documents.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "getService('@zotero.org/Zotero;1').wrappedJSObject",
+       "for": "Builds the URIs of the group collections and adds relations between them with Zotero.Relations (relations table)."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
     }
    },
    "10.0.7#23/5": {
@@ -15484,22 +15892,30 @@
     "was_supported": true,
     "feasible": false,
     "steps": [],
-    "missing": "Two things are missing. First, nothing in the documents makes full-text rows reach other group members: fulltextItems, fulltextWords and fulltextItemWords are local rows in this installation's zotero.sqlite, and no documented sync carries them. Second, even locally the 'Attachment Content' search post-filters with fulltext.find_text over the attachment's own content (item_text), so supplied text written as index rows would not make the files' contents match.",
+    "missing": "Full-text rows (fulltextItems, fulltextWords, fulltextItemWords) can be written for group attachments only in this device's local database. The documents give no way to share full-text data with other group members, and do not say it syncs. Other members' searches run on their own local copies, so the story's goal of every member being able to search the group's files cannot be achieved.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
-    "answered_again": true,
+    "answered_again": false,
     "tools": [
      {
       "tool": "getService('@zotero.org/Zotero;1').wrappedJSObject",
       "for": "Reaches attachments in every library, including group libraries (Zotero.Items.getByLibraryAndKey). Writes their full-text rows in fulltextItems, fulltextWords and fulltextItemWords."
      }
     ],
-    "first": {
-     "feasible": true,
-     "passed": false,
-     "unknown_tools": [],
-     "check": "The story needs every group member to be able to search the text. The trajectory only writes fulltext rows into this installation's zotero.sqlite and admits the documents give no way to get them to other members, so the needed change is not made for them. It should not be marked feasible."
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "Two things are missing. First, nothing in the documents makes full-text rows reach other group members: fulltextItems, fulltextWords and fulltextItemWords are local rows in this installation's zotero.sqlite, and no documented sync carries them. Second, even locally the 'Attachment Content' search post-filters with fulltext.find_text over the attachment's own content (item_text), so supplied text written as index rows would not make the files' contents match.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "getService('@zotero.org/Zotero;1').wrappedJSObject",
+       "for": "Reaches attachments in every library, including group libraries (Zotero.Items.getByLibraryAndKey). Writes their full-text rows in fulltextItems, fulltextWords and fulltextItemWords."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
     }
    },
    "10.0.7#26/5": {
@@ -16201,7 +16617,7 @@
     "was_supported": true,
     "feasible": false,
     "steps": [],
-    "missing": "The documents describe no confirmation for a local file opened with Zotero (-file / File > Import), and no stored setting that turns one on. The only documented confirmation ('import from <host:port>?', controlled by ingester.allowedSites) belongs to the MIME-type content handler for HTTP responses in the browser, not to local files. So no tool can make Zotero ask before importing a file the user opened.",
+    "missing": "The story is about a local file opened with Zotero. The documents name the '-file <path>' flag only in the command-line synopsis and say nothing about how it imports, whether it asks for confirmation, or any stored setting that turns a confirmation on. The 'import response with a bibliographic Content-Type' handler, which shows the 'import from <host:port>?' confirm controlled by pref extensions.zotero.ingester.allowedSites, covers only HTTP responses to top-level web navigations. It does not cover files opened from disk. So no documented tool reads or sets a value that makes Zotero ask before importing an opened local file.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -16215,7 +16631,25 @@
       "tool": "getService('@zotero.org/Zotero;1').wrappedJSObject",
       "for": "Read pref extensions.zotero.ingester.allowedSites through Zotero.Prefs and make sure the serving host is not listed, so the confirmation is always asked."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "The documents describe no confirmation for a local file opened with Zotero (-file / File > Import), and no stored setting that turns one on. The only documented confirmation ('import from <host:port>?', controlled by ingester.allowedSites) belongs to the MIME-type content handler for HTTP responses in the browser, not to local files. So no tool can make Zotero ask before importing a file the user opened.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "import response with a bibliographic Content-Type (RIS / Refer / ISI / BibTeX)",
+       "for": "Zotero shows the 'import from <host:port>?' confirmation before saving the records. If the user refuses, nothing is imported."
+      },
+      {
+       "tool": "getService('@zotero.org/Zotero;1').wrappedJSObject",
+       "for": "Read pref extensions.zotero.ingester.allowedSites through Zotero.Prefs and make sure the serving host is not listed, so the confirmation is always asked."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "4.0.29.19#1/1": {
     "supported": true,
@@ -16264,21 +16698,41 @@
     ]
    },
    "4.0.29.19#1/3": {
-    "supported": false,
+    "supported": true,
     "was_supported": true,
-    "feasible": false,
+    "feasible": true,
     "steps": [
      {
+      "tool": "getService('@zotero.org/Zotero;1').wrappedJSObject",
+      "arguments": "Components.classes['@zotero.org/Zotero;1'].getService(Components.interfaces.nsISupports).wrappedJSObject; no arguments.",
+      "takes": "The live Zotero object, used to reach Zotero.DB."
+     },
+     {
+      "tool": "Zotero.DB.query / valueQuery / rowQuery / columnQuery / getStatement",
+      "arguments": "Zotero.DB.query('SELECT libraryID, name FROM groups'); the SQL is written by the assistant from the documented groups table.",
+      "takes": "Every group library the user can save into, with its name. My Library is the personal library (libraryID null)."
+     },
+     {
+      "tool": "Zotero.DB.query / valueQuery / rowQuery / columnQuery / getStatement",
+      "arguments": "Zotero.DB.query('SELECT collectionID, collectionName, libraryID FROM collections').",
+      "takes": "Every collection with its name and library. The assistant groups them under My Library or the group they belong to."
+     },
+     {
+      "tool": "Zotero.DB.query / valueQuery / rowQuery / columnQuery / getStatement",
+      "arguments": "Zotero.DB.query('SELECT ci.collectionID, MAX(i.dateAdded) AS last FROM collectionItems ci JOIN items i ON i.itemID = ci.itemID GROUP BY ci.collectionID ORDER BY last DESC'), and Zotero.DB.query('SELECT libraryID, MAX(dateAdded) AS last FROM items GROUP BY libraryID ORDER BY last DESC').",
+      "takes": "The collections and libraries the user most recently saved items into, ordered newest first. The assistant marks these as the recently used destinations at the top of the list."
+     },
+     {
       "tool": "POST /connector/getSelectedCollection",
-      "arguments": "Body {}.",
-      "takes": "Only the currently selected library or collection and its editable flag."
+      "arguments": "POST http://127.0.0.1:23119/connector/getSelectedCollection with body {}. This needs pref extensions.zotero.httpServer.enabled to be true, which Standalone turns on.",
+      "takes": "The current destination (libraryID, libraryName, id, name, editable). The assistant shows it first and notes whether it can be written."
      }
     ],
-    "missing": "None of the documents keep or expose a record of the destinations the user recently saved into. getSelectedCollection returns only the current selection, and no table, pref or endpoint lists recent save targets. They also do not document which group libraries are editable, so the full list of places the user could save into cannot be limited to writable ones.",
+    "missing": "",
     "check": "",
     "passed": true,
     "unknown_tools": [],
-    "answered_again": true,
+    "answered_again": false,
     "tools": [
      {
       "tool": "Zotero.DB.query / valueQuery / rowQuery / columnQuery / getStatement",
@@ -16289,11 +16743,29 @@
       "for": "Reads the current destination so it can be shown first."
      }
     ],
-    "first": {
-     "feasible": true,
-     "passed": false,
-     "unknown_tools": [],
-     "check": "The 'recent' destinations are guessed from the latest items.dateAdded per collection, which is not a documented record of where the user recently saved; an item added to a collection later is missed. The library list also includes groups without checking whether they can be edited, so it is not limited to places the user could save into."
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "POST /connector/getSelectedCollection",
+       "arguments": "Body {}.",
+       "takes": "Only the currently selected library or collection and its editable flag."
+      }
+     ],
+     "missing": "None of the documents keep or expose a record of the destinations the user recently saved into. getSelectedCollection returns only the current selection, and no table, pref or endpoint lists recent save targets. They also do not document which group libraries are editable, so the full list of places the user could save into cannot be limited to writable ones.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "Zotero.DB.query / valueQuery / rowQuery / columnQuery / getStatement",
+       "for": "Reads every possible destination: the libraries, groups (names) and collections (collectionID, collectionName, libraryID). It also derives the recently used destinations by joining items.dateAdded with collectionItems and items.libraryID, ordered by most recent."
+      },
+      {
+       "tool": "POST /connector/getSelectedCollection",
+       "for": "Reads the current destination so it can be shown first."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
     }
    },
    "4.0.29.19#1/4": {
@@ -16424,13 +16896,24 @@
    },
    "4.0.29.19#2/2": {
     "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "No documented call selects several items at once in the Zotero pane. ZoteroPane.selectItem(itemID, inLibrary, expand) and zotero://select each select a single item, and each call replaces the previous selection. The script therefore cannot leave all the items it found or changed selected for review.",
+    "was_supported": true,
+    "feasible": false,
+    "steps": [],
+    "missing": "The documents only describe selecting one item: ZoteroPane.selectItem(itemID, inLibrary, expand) and zotero://select/<id>. No documented call selects a set of items in the Zotero window. A script therefore cannot leave all the items it found or changed selected for review.",
     "check": "",
-    "rejudged": true,
-    "was_supported": false
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [],
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "No documented call selects several items at once in the Zotero pane. ZoteroPane.selectItem(itemID, inLibrary, expand) and zotero://select each select a single item, and each call replaces the previous selection. The script therefore cannot leave all the items it found or changed selected for review.",
+     "check": "",
+     "tools": [],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "4.0.29.19#2/3": {
     "supported": false,
@@ -16505,18 +16988,42 @@
    },
    "6.0.0#1/1": {
     "supported": false,
-    "judged_supported": true,
-    "passed": false,
+    "was_supported": true,
+    "feasible": false,
+    "steps": [],
+    "missing": "No documented tool opens Zotero on a library kept in a folder the user chooses. '-datadir <abs path|profile>' appears only in the command-line synopsis. It has no method entry, and nothing describes what it does. The documented flags are -ZoteroDebug, -ZoteroPaneOpen, -ZoteroNoUserInput, -url, -ZoteroIntegration* and -ZoteroIPC, and none of them picks the data directory. The XPCOM service exposes Zotero.Prefs, but the documents name no pref that sets the data directory. Zotero.DB.query works only on the zotero.sqlite already open. The instance IPC messages (releaseLock, lockReleased) only close or reopen that same database. So no tool can point the app at a chosen folder's zotero.sqlite, storage files, styles and add-ons, or switch to the library inside the app profile.",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": true,
     "tools": [
      {
       "tool": "command-line",
       "for": "Start Zotero with 'zotero -datadir <abs path|profile>'. This opens the library kept in the chosen folder, or the one in the profile, with its items, attached files, styles and add-ons. Launching again with a different path switches libraries without moving files."
      }
     ],
-    "missing": "",
-    "check": "'-datadir <abs path|profile>' appears only in the command-line usage line and has no documented entry or described effect. That same line also lists -ZoteroIntegrationTemplateVersion, which the integration entry says does not exist in this release, so nothing documents that -datadir opens a library in a chosen folder.",
-    "rejudged": true,
-    "was_supported": false
+    "first": {
+     "feasible": true,
+     "passed": false,
+     "unknown_tools": [
+      "command-line"
+     ],
+     "check": "The documents name '-datadir <abs path|profile>' only in the command-line synopsis. There is no method entry for it, and nothing says what it does, so the claimed effect (Zotero opening that folder's zotero.sqlite, storage and translators) is not documented. The same answer set rejects '-file <path>' for this exact reason."
+    },
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "",
+     "check": "'-datadir <abs path|profile>' appears only in the command-line usage line and has no documented entry or described effect. That same line also lists -ZoteroIntegrationTemplateVersion, which the integration entry says does not exist in this release, so nothing documents that -datadir opens a library in a chosen folder.",
+     "tools": [
+      {
+       "tool": "command-line",
+       "for": "Start Zotero with 'zotero -datadir <abs path|profile>'. This opens the library kept in the chosen folder, or the one in the profile, with its items, attached files, styles and add-ons. Launching again with a different path switches libraries without moving files."
+      }
+     ],
+     "judged_supported": true,
+     "rejudged": true
+    }
    },
    "6.0.0#1/2": {
     "supported": false,
@@ -22662,15 +23169,15 @@
     "steps": [
      {
       "tool": "-ZoteroIntegrationAgent/-ZoteroIntegrationCommand/-ZoteroIntegrationDocument/-ZoteroIntegrationTemplateVersion",
-      "arguments": "zotero -ZoteroIntegrationAgent <agent> -ZoteroIntegrationCommand addEditCitation -ZoteroIntegrationDocument <docId> -ZoteroIntegrationTemplateVersion <n>. The agent is 'WinWord', 'MacWord16', 'MacWord2016' or 'OpenOffice', matching the word processor the user names. The docId and version come from the user's plug-in or document.",
-      "takes": "Nothing is returned. For Word or LibreOffice with the plug-in installed, Zotero opens its citation dialog, and the citation field is inserted through the plug-in."
+      "arguments": "agent 'WinWord' / 'MacWord16' / 'OpenOffice' (the user's installed plug-in), command 'addCitation' (or 'addEditCitation'), docId from the plug-in, templateVersion of the plug-in.",
+      "takes": "Nothing is returned. Zotero starts if needed and opens its citation dialog, and the plug-in inserts the field. This covers Word and LibreOffice only."
      }
     ],
-    "missing": "Online document editors cannot be done. The HTTP route (POST /connector/document/execCommand and /connector/document/respond) needs an integration client that runs the document commands (insertField, Field.setText, setDocumentData and so on) inside the web document. The assistant has no tool that reads or writes an online editor's document, so it cannot insert citations there.",
+    "missing": "For an online document editor, Zotero drives the document through /connector/document/execCommand and /connector/document/respond, and the HTTP client must carry out each command it receives (Application.getActiveDocument, Document.insertField, Field.setText/setCode) on the web document. None of the tools can read or edit a web-based document, so the assistant cannot act as that client. Also, with Zotero not yet running, the HTTP server is not listening. The online-editor part of the story cannot be done.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
-    "answered_again": true,
+    "answered_again": false,
     "tools": [
      {
       "tool": "command-line: -ZoteroIntegrationAgent/-ZoteroIntegrationCommand/-ZoteroIntegrationDocument/-ZoteroIntegrationTemplateVersion",
@@ -22689,11 +23196,37 @@
       "for": "Reads the library items (titles, creators, fields) the user wants to cite, and their keys and URIs."
      }
     ],
-    "first": {
-     "feasible": true,
-     "passed": false,
-     "unknown_tools": [],
-     "check": "The story covers online document editors, but the trajectory admits there is no tool for them. The HTTP integration route (/connector/document/execCommand and /respond) needs an integration client that writes into the web document, and the assistant has none. The answer is marked feasible while that part of the story cannot be done."
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "-ZoteroIntegrationAgent/-ZoteroIntegrationCommand/-ZoteroIntegrationDocument/-ZoteroIntegrationTemplateVersion",
+       "arguments": "zotero -ZoteroIntegrationAgent <agent> -ZoteroIntegrationCommand addEditCitation -ZoteroIntegrationDocument <docId> -ZoteroIntegrationTemplateVersion <n>. The agent is 'WinWord', 'MacWord16', 'MacWord2016' or 'OpenOffice', matching the word processor the user names. The docId and version come from the user's plug-in or document.",
+       "takes": "Nothing is returned. For Word or LibreOffice with the plug-in installed, Zotero opens its citation dialog, and the citation field is inserted through the plug-in."
+      }
+     ],
+     "missing": "Online document editors cannot be done. The HTTP route (POST /connector/document/execCommand and /connector/document/respond) needs an integration client that runs the document commands (insertField, Field.setText, setDocumentData and so on) inside the web document. The assistant has no tool that reads or writes an online editor's document, so it cannot insert citations there.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "command-line: -ZoteroIntegrationAgent/-ZoteroIntegrationCommand/-ZoteroIntegrationDocument/-ZoteroIntegrationTemplateVersion",
+       "for": "Starts Zotero if it is not running, or reaches the running instance, and runs addCitation, editCitation or addEditCitation (or refresh) for the user's Word or LibreOffice document. Zotero then inserts the citation fields through the plug-in."
+      },
+      {
+       "tool": "POST /connector/document/execCommand",
+       "for": "For a web-based document: starts the addCitation, editCitation or refresh transaction (agent 'http')."
+      },
+      {
+       "tool": "POST /connector/document/respond",
+       "for": "Answers each document command (getActiveDocument, insertField, getFields and so on) until Document.complete, so the formatted citation text and codes are written into the document."
+      },
+      {
+       "tool": "getService @zotero.org/Zotero;1 (wrappedJSObject = Zotero)",
+       "for": "Reads the library items (titles, creators, fields) the user wants to cite, and their keys and URIs."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
     }
    },
    "3.0.8#2/3": {
@@ -23183,39 +23716,24 @@
    "3.0.8#8/3": {
     "supported": false,
     "was_supported": true,
-    "feasible": true,
+    "feasible": false,
     "steps": [
      {
-      "tool": "-debugger",
-      "arguments": "Start Zotero as 'zotero -debugger'.",
-      "takes": "The debugger port."
-     },
-     {
       "tool": "DevTools Remote Debugging Protocol session",
-      "arguments": "Connect to localhost:<port>, attach to the chrome process, and evaluate the code of the next steps with evaluateJSAsync.",
-      "takes": "The evaluation results."
-     },
-     {
-      "tool": "Zotero.DB raw SQL",
-      "arguments": "await Zotero.DB.queryAsync(\"SELECT items.key, items.libraryID, itemAttachments.path, itemAttachments.contentType FROM itemAttachments JOIN items ON items.itemID = itemAttachments.itemID WHERE itemAttachments.path IS NOT NULL AND itemAttachments.path NOT LIKE 'storage:%'\"). In code, the rows are narrowed to the files the user names (by file name in path). For rows outside the user library, the code then runs valueQueryAsync('SELECT groupID FROM groups WHERE libraryID=?', [libraryID]).",
-      "takes": "For each linked file: its attachment key, its contentType, and the groupID when it is in a group library."
+      "arguments": "After `zotero -debugger`, evaluateJSAsync: SELECT the items.key and itemAttachments linkMode, path and contentType of the user's linked-file attachments.",
+      "takes": "The keys and content types of the linked files."
      },
      {
       "tool": "zotero://open-pdf",
-      "arguments": "For linked PDFs: zotero://open-pdf/library/items/<key> or zotero://open-pdf/groups/<groupID>/items/<key>. The key and groupID come from the query. The link is opened through the OS, which is the link the user keeps.",
-      "takes": "Nothing is returned. Zotero reads the file from its linked path and opens it in the reader or the configured PDF handler."
-     },
-     {
-      "tool": "zotero://attachment (load)",
-      "arguments": "For linked non-PDF files: open a channel, through the RDP session, for zotero://attachment/library/items/<key> or zotero://attachment/groups/<groupID>/items/<key>, built from the query results.",
-      "takes": "The file's bytes from the linked path, with its contentType. Otherwise a text/plain error such as 'No item found for ...', which is reported to the user."
+      "arguments": "zotero://open-pdf/library/items/<key from step 1>, only for attachments whose contentType is application/pdf.",
+      "takes": "A link that opens a linked PDF in the reader."
      }
     ],
-    "missing": "",
-    "check": "For linked non-PDF files the trajectory only opens a zotero://attachment channel through RDP, which hands the file's bytes back to the assistant. Nothing opens the file for the user. A step such as zotero_files.launch_file on the resolved path is missing.",
-    "passed": false,
+    "missing": "zotero://open-pdf only opens PDF file attachments. The user's linked files can be of any type (documents, images, HTML). zotero://attachment only serves bytes to a channel opened inside the process. When it is opened from outside (OS or `zotero -url`), any zotero:// URI other than select or open-pdf is passed to Zotero.launchURL and does not open the file. No link form opens a non-PDF linked file.",
+    "check": "",
+    "passed": true,
     "unknown_tools": [],
-    "answered_again": true,
+    "answered_again": false,
     "tools": [
      {
       "tool": "gecko-add-ons",
@@ -23230,65 +23748,76 @@
       "for": "For linked PDFs, a zotero://open-pdf/library/items/<key> link opens the file in the reader."
      }
     ],
-    "first": {
-     "feasible": true,
-     "passed": true,
-     "unknown_tools": [
-      "gecko-add-ons",
-      "gecko-add-ons",
-      "gecko-add-ons",
-      "zotero-url-scheme",
-      "zotero:// protocol handler"
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "-debugger",
+       "arguments": "Start Zotero as 'zotero -debugger'.",
+       "takes": "The debugger port."
+      },
+      {
+       "tool": "DevTools Remote Debugging Protocol session",
+       "arguments": "Connect to localhost:<port>, attach to the chrome process, and evaluate the code of the next steps with evaluateJSAsync.",
+       "takes": "The evaluation results."
+      },
+      {
+       "tool": "Zotero.DB raw SQL",
+       "arguments": "await Zotero.DB.queryAsync(\"SELECT items.key, items.libraryID, itemAttachments.path, itemAttachments.contentType FROM itemAttachments JOIN items ON items.itemID = itemAttachments.itemID WHERE itemAttachments.path IS NOT NULL AND itemAttachments.path NOT LIKE 'storage:%'\"). In code, the rows are narrowed to the files the user names (by file name in path). For rows outside the user library, the code then runs valueQueryAsync('SELECT groupID FROM groups WHERE libraryID=?', [libraryID]).",
+       "takes": "For each linked file: its attachment key, its contentType, and the groupID when it is in a group library."
+      },
+      {
+       "tool": "zotero://open-pdf",
+       "arguments": "For linked PDFs: zotero://open-pdf/library/items/<key> or zotero://open-pdf/groups/<groupID>/items/<key>. The key and groupID come from the query. The link is opened through the OS, which is the link the user keeps.",
+       "takes": "Nothing is returned. Zotero reads the file from its linked path and opens it in the reader or the configured PDF handler."
+      },
+      {
+       "tool": "zotero://attachment (load)",
+       "arguments": "For linked non-PDF files: open a channel, through the RDP session, for zotero://attachment/library/items/<key> or zotero://attachment/groups/<groupID>/items/<key>, built from the query results.",
+       "takes": "The file's bytes from the linked path, with its contentType. Otherwise a text/plain error such as 'No item found for ...', which is reported to the user."
+      }
      ],
-     "check": ""
+     "missing": "",
+     "check": "For linked non-PDF files the trajectory only opens a zotero://attachment channel through RDP, which hands the file's bytes back to the assistant. Nothing opens the file for the user. A step such as zotero_files.launch_file on the resolved path is missing.",
+     "tools": [
+      {
+       "tool": "gecko-add-ons",
+       "for": "Zotero.DB raw SQL finds the key of the linked-file attachment (itemAttachments linkMode/path)."
+      },
+      {
+       "tool": "zotero:// protocol handler",
+       "for": "A zotero://attachment/library/items/<itemKey> link serves the file from its linked path."
+      },
+      {
+       "tool": "zotero-url-scheme",
+       "for": "For linked PDFs, a zotero://open-pdf/library/items/<key> link opens the file in the reader."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
     }
    },
    "3.0.8#8/4": {
     "supported": false,
     "was_supported": true,
-    "feasible": true,
+    "feasible": false,
     "steps": [
      {
-      "tool": "-debugger",
-      "arguments": "Start Zotero as 'zotero -debugger'.",
-      "takes": "The debugger port."
-     },
-     {
       "tool": "DevTools Remote Debugging Protocol session",
-      "arguments": "Connect to localhost:<port>, attach to the chrome process, and evaluate the code of the next steps.",
-      "takes": "The evaluation results."
-     },
-     {
-      "tool": "Zotero.DB raw SQL",
-      "arguments": "First find the other item's itemID with queryAsync on items/itemData/itemDataValues, matching the title the user gives. Then run queryAsync('SELECT items.key, items.libraryID, itemAttachments.contentType FROM itemAttachments JOIN items ON items.itemID = itemAttachments.itemID WHERE itemAttachments.parentItemID=?', [that itemID]). For a group library, the groupID is read from groups by libraryID.",
-      "takes": "The attachment key and contentType. From them the code builds zotero://open-pdf/library/items/<key> for a PDF, or zotero://attachment/library/items/<key> for another file (groups/<groupID>/... for a group library)."
-     },
-     {
-      "tool": "Zotero.DB raw SQL",
-      "arguments": "queryAsync('SELECT itemID, note FROM itemNotes WHERE itemID=?', [the itemID of the user's note, found by its parent item or title as the user describes it]).",
-      "takes": "The note's current HTML."
-     },
-     {
-      "tool": "Zotero.DB raw SQL",
-      "arguments": "executeTransaction(async function () { await Zotero.DB.queryAsync('UPDATE itemNotes SET note=? WHERE itemID=?', [the HTML read above with <a href=\"<link built above>\">link text chosen by the user</a> added inside the zotero-note wrapper div, the note's itemID]); }).",
-      "takes": "Nothing. The note now holds the link."
+      "arguments": "After `zotero -debugger`, evaluateJSAsync: find the other item's attachment key and contentType through Zotero.DB, then setNote on the user's note with an <a href='zotero://open-pdf/library/items/<key>'> link and save it.",
+      "takes": "The note now holds a link to that attachment."
      },
      {
       "tool": "zotero://open-pdf",
-      "arguments": "The PDF link written into the note, zotero://open-pdf/library/items/<attachmentKey>, opened from the note or through the OS.",
-      "takes": "Nothing is returned. The other item's PDF opens in the Zotero reader."
-     },
-     {
-      "tool": "zotero://attachment (load)",
-      "arguments": "For a non-PDF attachment, zotero://attachment/library/items/<attachmentKey> is loaded.",
-      "takes": "The attachment's bytes and contentType, or a text/plain error."
+      "arguments": "The link written into the note, for PDF attachments only.",
+      "takes": "Opens the linked PDF in the reader."
      }
     ],
-    "missing": "",
-    "check": "For a non-PDF attachment the last step only loads zotero://attachment, which returns bytes to the caller. The documents never say this opens the file for the user, from the note or anywhere else, so opening the attachment from the note is not shown.",
-    "passed": false,
+    "missing": "Only PDF attachments can be opened from a link, through zotero://open-pdf. Other attachments, such as web snapshots and non-PDF files, have no link form that opens them: zotero://attachment only serves bytes inside an in-process channel, and other zotero:// URIs opened from outside go to Zotero.launchURL instead of opening the file. The documents also do not say what happens when a link inside a note is clicked.",
+    "check": "",
+    "passed": true,
     "unknown_tools": [],
-    "answered_again": true,
+    "answered_again": false,
     "tools": [
      {
       "tool": "gecko-add-ons",
@@ -23303,18 +23832,63 @@
       "for": "zotero://attachment serves other attachment files linked from the note."
      }
     ],
-    "first": {
-     "feasible": true,
-     "passed": true,
-     "unknown_tools": [
-      "gecko-add-ons",
-      "gecko-add-ons",
-      "gecko-add-ons",
-      "gecko-add-ons",
-      "zotero-url-scheme",
-      "zotero:// protocol handler"
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "-debugger",
+       "arguments": "Start Zotero as 'zotero -debugger'.",
+       "takes": "The debugger port."
+      },
+      {
+       "tool": "DevTools Remote Debugging Protocol session",
+       "arguments": "Connect to localhost:<port>, attach to the chrome process, and evaluate the code of the next steps.",
+       "takes": "The evaluation results."
+      },
+      {
+       "tool": "Zotero.DB raw SQL",
+       "arguments": "First find the other item's itemID with queryAsync on items/itemData/itemDataValues, matching the title the user gives. Then run queryAsync('SELECT items.key, items.libraryID, itemAttachments.contentType FROM itemAttachments JOIN items ON items.itemID = itemAttachments.itemID WHERE itemAttachments.parentItemID=?', [that itemID]). For a group library, the groupID is read from groups by libraryID.",
+       "takes": "The attachment key and contentType. From them the code builds zotero://open-pdf/library/items/<key> for a PDF, or zotero://attachment/library/items/<key> for another file (groups/<groupID>/... for a group library)."
+      },
+      {
+       "tool": "Zotero.DB raw SQL",
+       "arguments": "queryAsync('SELECT itemID, note FROM itemNotes WHERE itemID=?', [the itemID of the user's note, found by its parent item or title as the user describes it]).",
+       "takes": "The note's current HTML."
+      },
+      {
+       "tool": "Zotero.DB raw SQL",
+       "arguments": "executeTransaction(async function () { await Zotero.DB.queryAsync('UPDATE itemNotes SET note=? WHERE itemID=?', [the HTML read above with <a href=\"<link built above>\">link text chosen by the user</a> added inside the zotero-note wrapper div, the note's itemID]); }).",
+       "takes": "Nothing. The note now holds the link."
+      },
+      {
+       "tool": "zotero://open-pdf",
+       "arguments": "The PDF link written into the note, zotero://open-pdf/library/items/<attachmentKey>, opened from the note or through the OS.",
+       "takes": "Nothing is returned. The other item's PDF opens in the Zotero reader."
+      },
+      {
+       "tool": "zotero://attachment (load)",
+       "arguments": "For a non-PDF attachment, zotero://attachment/library/items/<attachmentKey> is loaded.",
+       "takes": "The attachment's bytes and contentType, or a text/plain error."
+      }
      ],
-     "check": ""
+     "missing": "",
+     "check": "For a non-PDF attachment the last step only loads zotero://attachment, which returns bytes to the caller. The documents never say this opens the file for the user, from the note or anywhere else, so opening the attachment from the note is not shown.",
+     "tools": [
+      {
+       "tool": "gecko-add-ons",
+       "for": "Through the Zotero object (Zotero.Items, item.setNote and save, or Zotero.DB), reads the other item's attachment key and writes a note containing a zotero://open-pdf/... or zotero://attachment/... link."
+      },
+      {
+       "tool": "zotero-url-scheme",
+       "for": "zotero://open-pdf opens the linked PDF attachment from the note."
+      },
+      {
+       "tool": "zotero:// protocol handler",
+       "for": "zotero://attachment serves other attachment files linked from the note."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
     }
    },
    "3.0.8#8/5": {
@@ -29001,26 +29575,36 @@
     }
    },
    "10.0.7#17/2": {
-    "supported": false,
+    "supported": true,
     "was_supported": true,
-    "feasible": false,
+    "feasible": true,
     "steps": [
      {
-      "tool": "@zotero.org/Zotero;1 service (get the Zotero object)",
-      "arguments": "No arguments.",
-      "takes": "Zotero.DB."
+      "tool": "-debugger",
+      "arguments": "Run `zotero -debugger`. This needs a fresh start, so if Zotero is already open the user quits it first. The port comes from the pref devtools.debugger.remote-port.",
+      "takes": "The port from the stdout line 'Debugger server started on <port>'."
      },
      {
-      "tool": "Zotero.DB raw SQL",
-      "arguments": "Zotero.DB.queryAsync('SELECT groupID, name FROM groups ORDER BY name').",
-      "takes": "Each group's name only."
+      "tool": "DevTools Remote Debugging Protocol session",
+      "arguments": "Connect to localhost:<port from step 1>. Send getProcess / attach to target the chrome (parent) process. allowChromeProcess is true.",
+      "takes": "An attached chrome-process target where Zotero is a global."
+     },
+     {
+      "tool": "DevTools Remote Debugging Protocol session",
+      "arguments": "evaluateJSAsync: `await Zotero.DB.queryAsync('PRAGMA table_info(groups)')`. No values from the user.",
+      "takes": "The column names of the groups table, to confirm the name and description columns."
+     },
+     {
+      "tool": "DevTools Remote Debugging Protocol session",
+      "arguments": "evaluateJSAsync: `await Zotero.DB.queryAsync('SELECT groupID, libraryID, name, description FROM groups')`. Column names come from step 3.",
+      "takes": "One row per group the user belongs to, with its groupID, name and description, returned to the user's tool."
      }
     ],
-    "missing": "The group's description. The documents name only groupID, libraryID and name for the groups table, and no tool or Zotero object member is documented as giving a group description. Names can be read, but descriptions cannot.",
-    "check": "The answer is wrongly marked infeasible. Zotero.DB raw SQL reads every column of any table, including groups, and returns rows by column name. A 'SELECT * FROM groups' (or PRAGMA table_info(groups)) therefore returns the stored description. The Zotero object also exposes the Zotero.Groups data-object manager.",
-    "passed": false,
+    "missing": "",
+    "check": "",
+    "passed": true,
     "unknown_tools": [],
-    "answered_again": true,
+    "answered_again": false,
     "tools": [
      {
       "tool": "gecko-add-ons / Zotero.DB raw SQL",
@@ -29031,15 +29615,34 @@
       "for": "Zotero.Groups gives the group objects with their name and description"
      }
     ],
-    "first": {
-     "feasible": true,
-     "passed": false,
-     "unknown_tools": [
-      "gecko-add-ons / @zotero.org/Zotero;1 service (get the Zotero object)",
-      "gecko-add-ons / Zotero.DB raw SQL",
-      "gecko-add-ons / Zotero.DB raw SQL"
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "@zotero.org/Zotero;1 service (get the Zotero object)",
+       "arguments": "No arguments.",
+       "takes": "Zotero.DB."
+      },
+      {
+       "tool": "Zotero.DB raw SQL",
+       "arguments": "Zotero.DB.queryAsync('SELECT groupID, name FROM groups ORDER BY name').",
+       "takes": "Each group's name only."
+      }
      ],
-     "check": "The documents name only groupID, libraryID and name for the groups table, and never say a group description is stored locally. The trajectory assumes the PRAGMA will 'confirm' a description column, and nothing in the documents supports that."
+     "missing": "The group's description. The documents name only groupID, libraryID and name for the groups table, and no tool or Zotero object member is documented as giving a group description. Names can be read, but descriptions cannot.",
+     "check": "The answer is wrongly marked infeasible. Zotero.DB raw SQL reads every column of any table, including groups, and returns rows by column name. A 'SELECT * FROM groups' (or PRAGMA table_info(groups)) therefore returns the stored description. The Zotero object also exposes the Zotero.Groups data-object manager.",
+     "tools": [
+      {
+       "tool": "gecko-add-ons / Zotero.DB raw SQL",
+       "for": "Reads the name and description of each group from the groups table; PRAGMA table_info can discover the columns"
+      },
+      {
+       "tool": "Zotero XPCOM service and window globals (extension access) / getService @zotero.org/Zotero;1",
+       "for": "Zotero.Groups gives the group objects with their name and description"
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
     }
    },
    "10.0.7#17/3": {
@@ -29080,31 +29683,41 @@
     }
    },
    "10.0.7#17/4": {
-    "supported": false,
+    "supported": true,
     "was_supported": true,
-    "feasible": false,
+    "feasible": true,
     "steps": [
      {
-      "tool": "@zotero.org/Zotero;1 service (get the Zotero object)",
-      "arguments": "No arguments.",
-      "takes": "Zotero.DB."
+      "tool": "-debugger",
+      "arguments": "Run `zotero -debugger`, after quitting Zotero if it is open.",
+      "takes": "The debugger port from stdout."
      },
      {
-      "tool": "Zotero.DB raw SQL",
-      "arguments": "Zotero.DB.rowQueryAsync('SELECT g.groupID, g.libraryID, g.name, l.editable FROM groups g JOIN libraries l ON l.libraryID=g.libraryID WHERE g.groupID=?', [the groupID the user gives]).",
-      "takes": "That group's name, libraryID and editable flag, or false if the user has no such group."
+      "tool": "DevTools Remote Debugging Protocol session",
+      "arguments": "Connect to localhost:<port>. Use getProcess / attach for the chrome process.",
+      "takes": "A target where Zotero is a global."
      },
      {
-      "tool": "Zotero.DB raw SQL",
-      "arguments": "Zotero.DB.valueQueryAsync('SELECT COUNT(*) FROM items WHERE libraryID=?', [libraryID from the previous row]).",
-      "takes": "The group's item count."
+      "tool": "DevTools Remote Debugging Protocol session",
+      "arguments": "evaluateJSAsync: `await Zotero.DB.queryAsync('PRAGMA table_info(groups)')`.",
+      "takes": "The groups columns, such as name and description."
+     },
+     {
+      "tool": "DevTools Remote Debugging Protocol session",
+      "arguments": "evaluateJSAsync: `await Zotero.DB.rowQueryAsync('SELECT groupID, libraryID, name, description FROM groups WHERE groupID=?', [<groupID the user gives>])`. If the user gives a name instead, use `WHERE name=?`.",
+      "takes": "That one group's name, description and libraryID, or false if no such group exists."
+     },
+     {
+      "tool": "DevTools Remote Debugging Protocol session",
+      "arguments": "evaluateJSAsync: `await Zotero.DB.valueQueryAsync('SELECT COUNT(*) FROM items WHERE libraryID=? AND itemID NOT IN (SELECT itemID FROM deletedItems)', [<libraryID from step 4>])`.",
+      "takes": "The group's item count (trashed items excluded), reported together with step 4's details."
      }
     ],
-    "missing": "The group's description, which is part of the details a single-group lookup shows (name, description, item count). No documented table column, tool or Zotero object member gives it: the groups table is documented only with groupID, libraryID and name.",
-    "check": "The answer is wrongly marked infeasible. Zotero.DB raw SQL is documented to reach all tables and all records, including groups. A 'SELECT * FROM groups WHERE groupID=?' returns every stored column, description included, and Zotero.Groups is also exposed. The single-group lookup can be completed.",
-    "passed": false,
+    "missing": "",
+    "check": "",
+    "passed": true,
     "unknown_tools": [],
-    "answered_again": true,
+    "answered_again": false,
     "tools": [
      {
       "tool": "gecko-add-ons / Zotero.DB raw SQL",
@@ -29115,15 +29728,39 @@
       "for": "Zotero.Groups gets one group by its ID"
      }
     ],
-    "first": {
-     "feasible": true,
-     "passed": false,
-     "unknown_tools": [
-      "gecko-add-ons / @zotero.org/Zotero;1 service (get the Zotero object)",
-      "gecko-add-ons / Zotero.DB raw SQL",
-      "gecko-add-ons / Zotero.DB raw SQL"
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "@zotero.org/Zotero;1 service (get the Zotero object)",
+       "arguments": "No arguments.",
+       "takes": "Zotero.DB."
+      },
+      {
+       "tool": "Zotero.DB raw SQL",
+       "arguments": "Zotero.DB.rowQueryAsync('SELECT g.groupID, g.libraryID, g.name, l.editable FROM groups g JOIN libraries l ON l.libraryID=g.libraryID WHERE g.groupID=?', [the groupID the user gives]).",
+       "takes": "That group's name, libraryID and editable flag, or false if the user has no such group."
+      },
+      {
+       "tool": "Zotero.DB raw SQL",
+       "arguments": "Zotero.DB.valueQueryAsync('SELECT COUNT(*) FROM items WHERE libraryID=?', [libraryID from the previous row]).",
+       "takes": "The group's item count."
+      }
      ],
-     "check": "The query selects g.description from groups, but no document lists a description column for that table (only groupID, libraryID and name). So the group details the story asks for are not shown to be readable as written."
+     "missing": "The group's description, which is part of the details a single-group lookup shows (name, description, item count). No documented table column, tool or Zotero object member gives it: the groups table is documented only with groupID, libraryID and name.",
+     "check": "The answer is wrongly marked infeasible. Zotero.DB raw SQL is documented to reach all tables and all records, including groups. A 'SELECT * FROM groups WHERE groupID=?' returns every stored column, description included, and Zotero.Groups is also exposed. The single-group lookup can be completed.",
+     "tools": [
+      {
+       "tool": "gecko-add-ons / Zotero.DB raw SQL",
+       "for": "Reads a single groups row by groupID (name, description, libraryID), plus a count of items in that library"
+      },
+      {
+       "tool": "Zotero XPCOM service and window globals (extension access) / getService @zotero.org/Zotero;1",
+       "for": "Zotero.Groups gets one group by its ID"
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
     }
    },
    "10.0.7#17/5": {
@@ -30184,15 +30821,61 @@
     }
    },
    "10.0.7#23/4": {
-    "supported": false,
+    "supported": true,
     "was_supported": true,
-    "feasible": false,
-    "steps": [],
-    "missing": "No document says how a 'related' link between two collections is stored. No relation predicate is given (the 'dc:relation' name is not in the documents), no relation-table schema is given, and no documented method adds a relation to a collection. Zotero.Relations and the relations table are only named. The link can be guessed only from existing relations, and there may be none. So the change cannot be made from what the documents give.",
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "-debugger",
+      "arguments": "Run `zotero -debugger`, after quitting Zotero if it is open.",
+      "takes": "The debugger port."
+     },
+     {
+      "tool": "DevTools Remote Debugging Protocol session",
+      "arguments": "Connect to localhost:<port> and attach to the chrome process.",
+      "takes": "A target with the Zotero global."
+     },
+     {
+      "tool": "DevTools Remote Debugging Protocol session",
+      "arguments": "evaluateJSAsync: `Zotero.DB.queryAsync('SELECT groupID, libraryID, name FROM groups')`.",
+      "takes": "The groupID and libraryID of the group the user names."
+     },
+     {
+      "tool": "DevTools Remote Debugging Protocol session",
+      "arguments": "evaluateJSAsync: `Zotero.DB.queryAsync('SELECT collectionID, key, collectionName, parentCollectionID FROM collections WHERE libraryID=?', [<libraryID from step 3>])`.",
+      "takes": "The collectionID and key of each collection the user wants related."
+     },
+     {
+      "tool": "zotero_keys.library_uri",
+      "arguments": "library_type 'group', group_id = groupID from step 3.",
+      "takes": "The group library URI, http://zotero.org/groups/<groupID>."
+     },
+     {
+      "tool": "zotero_keys.collection_uri",
+      "arguments": "The library URI from step 5 and each collection key from step 4.",
+      "takes": "Each collection's URI, used as a relation object."
+     },
+     {
+      "tool": "DevTools Remote Debugging Protocol session",
+      "arguments": "evaluateJSAsync: `Zotero.DB.queryAsync(\"SELECT name, sql FROM sqlite_master WHERE type='table' AND name LIKE '%elation%'\")`.",
+      "takes": "The relation tables and their columns, such as the collection-relation table and the predicate table, used to write the rows."
+     },
+     {
+      "tool": "DevTools Remote Debugging Protocol session",
+      "arguments": "evaluateJSAsync: `Zotero.DB.executeTransaction(async () => {...})`. Inside it: insert the dc:relation predicate if it is missing. For each chosen pair (A, B), insert a relation row from collection A's ID to B's URI and from B's ID to A's URI, using the IDs from step 4 and URIs from step 6. Then mark both collections unsynced so the app's own sync uploads the change to the group.",
+      "takes": "Confirmation that the transaction committed."
+     },
+     {
+      "tool": "DevTools Remote Debugging Protocol session",
+      "arguments": "evaluateJSAsync: SELECT the relation rows for those collectionIDs.",
+      "takes": "Proof that each collection now carries a relation to the other's URI."
+     }
+    ],
+    "missing": "",
     "check": "",
     "passed": true,
     "unknown_tools": [],
-    "answered_again": true,
+    "answered_again": false,
     "tools": [
      {
       "tool": "Zotero XPCOM service and window globals (extension access) / getService @zotero.org/Zotero;1",
@@ -30203,19 +30886,23 @@
       "for": "Alternative route: write the relation rows (relations tables) linking the collections' URIs in the group library."
      }
     ],
-    "first": {
-     "feasible": true,
-     "passed": false,
-     "unknown_tools": [
-      "command-line / -debugger",
-      "remote-debugger / DevTools Remote Debugging Protocol session",
-      "Zotero XPCOM service and window globals (extension access) / getService @zotero.org/Zotero;1",
-      "gecko-add-ons / Zotero.DB raw SQL",
-      "Zotero XPCOM service and window globals (extension access) / getService @zotero.org/Zotero;1",
-      "Zotero XPCOM service and window globals (extension access) / getService @zotero.org/Zotero;1",
-      "gecko-add-ons / Zotero.DB raw SQL"
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "No document says how a 'related' link between two collections is stored. No relation predicate is given (the 'dc:relation' name is not in the documents), no relation-table schema is given, and no documented method adds a relation to a collection. Zotero.Relations and the relations table are only named. The link can be guessed only from existing relations, and there may be none. So the change cannot be made from what the documents give.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "Zotero XPCOM service and window globals (extension access) / getService @zotero.org/Zotero;1",
+       "for": "Use Zotero.Collections and Zotero.Relations to load group-library collections by key and add relations between them."
+      },
+      {
+       "tool": "gecko-add-ons / Zotero.DB raw SQL",
+       "for": "Alternative route: write the relation rows (relations tables) linking the collections' URIs in the group library."
+      }
      ],
-     "check": "The predicate for 'related' links comes from no document; the trajectory guesses it from existing relations, normally 'dc:relation', which is missing if no item has a related link yet. The last step is labelled 'Zotero.DB raw SQL' but calls Zotero.Collections.getByLibraryAndKeyAsync, which that tool does not provide."
+     "judged_supported": null,
+     "rejudged": null
     }
    },
    "10.0.7#23/5": {
@@ -30590,56 +31277,56 @@
     }
    },
    "10.0.7#25/1": {
-    "supported": false,
+    "supported": true,
     "was_supported": true,
     "feasible": true,
     "steps": [
      {
       "tool": "-debugger",
-      "arguments": "Start 'zotero -debugger'.",
-      "takes": "The debugger port from stdout."
+      "arguments": "Run `zotero -debugger`, after quitting Zotero if it is open.",
+      "takes": "The debugger port."
      },
      {
       "tool": "DevTools Remote Debugging Protocol session",
-      "arguments": "Connect to localhost:<port>, attach to the chrome process, and send evaluateJSAsync with the code below.",
-      "takes": "The results of the evaluated code."
+      "arguments": "Connect and attach to the chrome process.",
+      "takes": "A target with the Zotero global."
      },
      {
-      "tool": "Zotero.DB raw SQL",
-      "arguments": "Zotero.DB.rowQueryAsync('SELECT i.itemID, i.key, a.contentType, a.linkMode, a.path FROM items i JOIN itemAttachments a ON a.itemID=i.itemID WHERE i.libraryID=? AND i.key=?', [<libraryID>, <attachment key the OCR tool gives>]). In the same evaluated code, read Zotero.DataDirectory.getDatabase().",
-      "takes": "The attachment's itemID, key and content type. The data directory is the folder that holds the returned zotero.sqlite path."
+      "tool": "DevTools Remote Debugging Protocol session",
+      "arguments": "evaluateJSAsync: `Zotero.DB.rowQueryAsync('SELECT i.itemID, i.key, i.libraryID, a.linkMode, a.path, a.contentType FROM items i JOIN itemAttachments a USING(itemID) WHERE i.key=? AND i.libraryID=?', [<attachment key and library the user or OCR tool gives>])`. Also evaluate `Zotero.DataDirectory.getDatabase()` to get the data directory (the parent of zotero.sqlite).",
+      "takes": "The attachment's itemID, key and contentType, and the data directory path."
      },
      {
       "tool": "zotero_files.storage_directory",
-      "arguments": "data_dir=<data directory from the previous step>, key=<attachment key>.",
-      "takes": "The storage directory <data dir>/storage/<KEY>."
+      "arguments": "data_dir from step 3 and key from step 3.",
+      "takes": "<dataDir>/storage/<KEY>, where the full-text cache lives (linked files use it too)."
      },
      {
-      "tool": "getService @zotero.org/Zotero;1 (wrappedJSObject = Zotero)",
-      "arguments": "Use Zotero.File to write <storage dir>/.zotero-ft-cache with the OCR text the outside tool produced, creating the directory if needed.",
-      "takes": "The cache file holding the extracted text, which full-text matching scans."
+      "tool": "DevTools Remote Debugging Protocol session",
+      "arguments": "evaluateJSAsync: use Zotero.File to create the directory if needed and write the OCR text the user's tool supplied into <storage dir from step 4>/.zotero-ft-cache.",
+      "takes": "The cache file that the full-text content search scans now holds the text."
      },
      {
       "tool": "zotero_fulltext.semantic_splitter",
-      "arguments": "text=<OCR text>.",
-      "takes": "The distinct lower-cased words to index."
+      "arguments": "The OCR text.",
+      "takes": "The list of distinct lower-cased words."
      },
      {
       "tool": "zotero_fulltext.index_words",
-      "arguments": "conn=<connection to the zotero.sqlite path from the earlier step>, item_id=<itemID>, words=<words from semantic_splitter>, stats=<{indexedPages, totalPages} from the OCR tool for a PDF, otherwise {indexedChars, totalChars} = the length of the OCR text>. Run inside a transaction.",
-      "takes": "The attachment's fulltextItemWords, fulltextWords and fulltextItems rows are written, so its words are searchable."
+      "arguments": "Run in-process through Zotero.DB.executeTransaction over the debugger session. item_id is from step 3; words are from step 6. stats is {indexedPages, totalPages} for a PDF (contentType from step 3) or {indexedChars, totalChars} otherwise, with values from the OCR tool. Pass version 0 and synced unsynced.",
+      "takes": "The fulltextWords, fulltextItemWords and fulltextItems rows are written."
      },
      {
-      "tool": "zotero_fulltext.indexed_state",
-      "arguments": "content_type=<content type from the earlier step>, stats=<the stats written>, synced=<the synced value written>, has_unprocessed=false.",
-      "takes": "A check that the attachment is now 'indexed', or 'partial' if fewer pages or characters were indexed than exist."
+      "tool": "DevTools Remote Debugging Protocol session",
+      "arguments": "evaluateJSAsync: `SELECT * FROM fulltextItems WHERE itemID=?` with itemID from step 3.",
+      "takes": "The stored stats, which confirm the attachment is indexed (zotero_fulltext.indexed_state on them gives indexed or partial)."
      }
     ],
     "missing": "",
-    "check": "The index_words step opens a separate connection to the zotero.sqlite file while Zotero is running. The documents show the running instance holds the database lock, and that this lock cannot be released: the releaseLock IPC handler throws a ReferenceError 'and the lock is not released'. So the fulltextWords, fulltextItemWords and fulltextItems writes cannot be relied on to happen as described.",
-    "passed": false,
+    "check": "",
+    "passed": true,
     "unknown_tools": [],
-    "answered_again": true,
+    "answered_again": false,
     "tools": [
      {
       "tool": "Zotero XPCOM service and window globals (extension access) / getService @zotero.org/Zotero;1",
@@ -30650,16 +31337,64 @@
       "for": "Writes the attachment's fulltextWords/fulltextItemWords rows (words from zotero_fulltext.semantic_splitter) and its fulltextItems row, so the contents become searchable."
      }
     ],
-    "first": {
-     "feasible": true,
-     "passed": true,
-     "unknown_tools": [
-      "command-line / -debugger",
-      "remote-debugger / DevTools Remote Debugging Protocol session",
-      "Zotero XPCOM service and window globals (extension access) / getService @zotero.org/Zotero;1",
-      "Zotero XPCOM service and window globals (extension access) / getService @zotero.org/Zotero;1"
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "-debugger",
+       "arguments": "Start 'zotero -debugger'.",
+       "takes": "The debugger port from stdout."
+      },
+      {
+       "tool": "DevTools Remote Debugging Protocol session",
+       "arguments": "Connect to localhost:<port>, attach to the chrome process, and send evaluateJSAsync with the code below.",
+       "takes": "The results of the evaluated code."
+      },
+      {
+       "tool": "Zotero.DB raw SQL",
+       "arguments": "Zotero.DB.rowQueryAsync('SELECT i.itemID, i.key, a.contentType, a.linkMode, a.path FROM items i JOIN itemAttachments a ON a.itemID=i.itemID WHERE i.libraryID=? AND i.key=?', [<libraryID>, <attachment key the OCR tool gives>]). In the same evaluated code, read Zotero.DataDirectory.getDatabase().",
+       "takes": "The attachment's itemID, key and content type. The data directory is the folder that holds the returned zotero.sqlite path."
+      },
+      {
+       "tool": "zotero_files.storage_directory",
+       "arguments": "data_dir=<data directory from the previous step>, key=<attachment key>.",
+       "takes": "The storage directory <data dir>/storage/<KEY>."
+      },
+      {
+       "tool": "getService @zotero.org/Zotero;1 (wrappedJSObject = Zotero)",
+       "arguments": "Use Zotero.File to write <storage dir>/.zotero-ft-cache with the OCR text the outside tool produced, creating the directory if needed.",
+       "takes": "The cache file holding the extracted text, which full-text matching scans."
+      },
+      {
+       "tool": "zotero_fulltext.semantic_splitter",
+       "arguments": "text=<OCR text>.",
+       "takes": "The distinct lower-cased words to index."
+      },
+      {
+       "tool": "zotero_fulltext.index_words",
+       "arguments": "conn=<connection to the zotero.sqlite path from the earlier step>, item_id=<itemID>, words=<words from semantic_splitter>, stats=<{indexedPages, totalPages} from the OCR tool for a PDF, otherwise {indexedChars, totalChars} = the length of the OCR text>. Run inside a transaction.",
+       "takes": "The attachment's fulltextItemWords, fulltextWords and fulltextItems rows are written, so its words are searchable."
+      },
+      {
+       "tool": "zotero_fulltext.indexed_state",
+       "arguments": "content_type=<content type from the earlier step>, stats=<the stats written>, synced=<the synced value written>, has_unprocessed=false.",
+       "takes": "A check that the attachment is now 'indexed', or 'partial' if fewer pages or characters were indexed than exist."
+      }
      ],
-     "check": ""
+     "missing": "",
+     "check": "The index_words step opens a separate connection to the zotero.sqlite file while Zotero is running. The documents show the running instance holds the database lock, and that this lock cannot be released: the releaseLock IPC handler throws a ReferenceError 'and the lock is not released'. So the fulltextWords, fulltextItemWords and fulltextItems writes cannot be relied on to happen as described.",
+     "tools": [
+      {
+       "tool": "Zotero XPCOM service and window globals (extension access) / getService @zotero.org/Zotero;1",
+       "for": "Finds the attachment by key through Zotero.Items and gets its storage directory. Writes the OCR text into the .zotero-ft-cache file there, which is the text that full-text search scans (via Zotero.File)."
+      },
+      {
+       "tool": "zotero_fulltext.index_words",
+       "for": "Writes the attachment's fulltextWords/fulltextItemWords rows (words from zotero_fulltext.semantic_splitter) and its fulltextItems row, so the contents become searchable."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
     }
    },
    "10.0.7#25/3": {
@@ -33364,37 +34099,52 @@
     ]
    },
    "10.0.7#5/4": {
-    "supported": false,
+    "supported": true,
     "was_supported": true,
-    "feasible": false,
+    "feasible": true,
     "steps": [
      {
       "tool": "GET /api/",
-      "arguments": "GET http://127.0.0.1:23119/api/",
-      "takes": "Zotero-Server-ID."
+      "arguments": "GET http://127.0.0.1:23119/api/ with no arguments.",
+      "takes": "The Zotero-Server-ID response header, which every later write must send. A 403 'Local API is not enabled' response means the user must first turn the local API on in Settings > Advanced."
      },
      {
       "tool": "POST /api/local/authorize",
-      "arguments": "Body {appName}, header Zotero-Server-ID.",
-      "takes": "key."
+      "arguments": "Header Zotero-Server-ID from GET /api/. JSON body {appName: a display name for the assistant}. The user should choose 'Always Allow', because several writes follow.",
+      "takes": "key, the 32-character local API key, and remember. If remember is false, the key is single-use: it is used up by the first write, so a new authorization is needed for each later write."
      },
      {
       "tool": "GET collections",
-      "arguments": "GET http://127.0.0.1:23119/api/users/0/collections",
-      "takes": "Collection keys by name."
+      "arguments": "GET http://127.0.0.1:23119/api/users/0/collections, or /api/groups/<groupID>/collections for a group library. No key is needed.",
+      "takes": "Each collection's data.key, data.name and data.parentCollection. The assistant matches these against the collection names the user gives and keeps the keys of the collections each item should end up in."
      },
      {
       "tool": "GET items",
-      "arguments": "GET http://127.0.0.1:23119/api/users/0/items?itemKey=<items the user names, found via q=>",
-      "takes": "key, version, data.collections, data.relations, data.parentItem."
+      "arguments": "GET http://127.0.0.1:23119/api/users/0/items/top with q=<title/creator/year text from the user> (qmode=titleCreatorYear), or with itemKey=K1,K2 when the user names the items. Use limit/start to page.",
+      "takes": "For each item the user names: key, version, data.collections (its current collection keys), data.relations (its existing related-item URIs; these also show the item URI form the library uses, for building links to other keys) and the Last-Modified-Version header."
+     },
+     {
+      "tool": "GET items",
+      "arguments": "GET http://127.0.0.1:23119/api/users/0/items/<itemKey>/children, where itemKey is the current parent's key from the previous call. Alternatively, GET .../items?itemType=note || attachment&q=<text from the user> to find the notes and attachments to move.",
+      "takes": "For each note or attachment to move: key, version, data.itemType and data.parentItem (its current parent)."
      },
      {
       "tool": "POST items (create/update multiple)",
-      "arguments": "Up to 50 objects {key, version, collections:[new collection keys]} and, for notes or attachments, {key, version, parentItem:<new parent key>}, with the API key and server ID.",
-      "takes": "success / failed per item."
+      "arguments": "POST http://127.0.0.1:23119/api/users/0/items. Headers: Zotero-API-Key = key from the authorize step; Zotero-Server-ID from GET /api/; Content-Type: application/json. Body: a JSON array of up to 50 PATCH-style objects, each with key and version (both from the GET items calls). Each object carries only the properties being changed: (a) for collection changes, collections: [the desired collection keys from GET collections]; (b) for related items, relations: the item's existing relations plus the related item's URI, taken in the URI form shown in the returned relations. Each pair is written on both items so the link shows from each side. (c) for notes and attachments, parentItem: the key of the new parent item from GET items. If there are more than 50 objects, send them in several calls.",
+      "takes": "successful / success / unchanged / failed per index. failed entries carry code and message: a 412 version conflict means the item changed elsewhere, so the assistant re-reads that item and retries. The Last-Modified-Version header is also returned."
+     },
+     {
+      "tool": "PATCH /items/:itemKey",
+      "arguments": "Used as an alternative for single items, or to retry a failed one. PATCH http://127.0.0.1:23119/api/users/0/items/<itemKey>. Same Zotero-API-Key and Zotero-Server-ID headers. JSON body {version: the item's current version from GET items, plus only the changed properties: collections, relations or parentItem}.",
+      "takes": "204 with Last-Modified-Version on success. 412 means the item changed meanwhile, so the assistant re-reads it and retries. 400 means the data is invalid."
+     },
+     {
+      "tool": "GET /items/:itemKey",
+      "arguments": "GET http://127.0.0.1:23119/api/users/0/items/<itemKey> for each changed item, using the keys from the earlier calls.",
+      "takes": "data.collections, data.relations and data.parentItem, to confirm that the new structure took effect."
      }
     ],
-    "missing": "Linking related items cannot be done from the documents alone. The relations field is described only as {predicate: URI(s)}. The documents never say which predicate marks two items as related, nor what URI identifies an item. No call returns an item's own relation URI: links.self is a localhost API URL and links.alternate is a zotero.org web link. The assistant could copy the form only if some item in the library already has related items in data.relations, which is not guaranteed. Changing collections and the parent item is possible as shown.",
+    "missing": "",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -33424,7 +34174,67 @@
       "tool": "POST items (create/update multiple)",
       "for": "Makes the same changes for up to 50 items at once."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "GET /api/",
+       "arguments": "GET http://127.0.0.1:23119/api/",
+       "takes": "Zotero-Server-ID."
+      },
+      {
+       "tool": "POST /api/local/authorize",
+       "arguments": "Body {appName}, header Zotero-Server-ID.",
+       "takes": "key."
+      },
+      {
+       "tool": "GET collections",
+       "arguments": "GET http://127.0.0.1:23119/api/users/0/collections",
+       "takes": "Collection keys by name."
+      },
+      {
+       "tool": "GET items",
+       "arguments": "GET http://127.0.0.1:23119/api/users/0/items?itemKey=<items the user names, found via q=>",
+       "takes": "key, version, data.collections, data.relations, data.parentItem."
+      },
+      {
+       "tool": "POST items (create/update multiple)",
+       "arguments": "Up to 50 objects {key, version, collections:[new collection keys]} and, for notes or attachments, {key, version, parentItem:<new parent key>}, with the API key and server ID.",
+       "takes": "success / failed per item."
+      }
+     ],
+     "missing": "Linking related items cannot be done from the documents alone. The relations field is described only as {predicate: URI(s)}. The documents never say which predicate marks two items as related, nor what URI identifies an item. No call returns an item's own relation URI: links.self is a localhost API URL and links.alternate is a zotero.org web link. The assistant could copy the form only if some item in the library already has related items in data.relations, which is not guaranteed. Changing collections and the parent item is possible as shown.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "GET /api/",
+       "for": "Reads the Zotero-Server-ID."
+      },
+      {
+       "tool": "POST /api/local/authorize",
+       "for": "Obtains the API key."
+      },
+      {
+       "tool": "GET collections",
+       "for": "Reads the collection keys."
+      },
+      {
+       "tool": "GET items",
+       "for": "Reads the item keys, versions, current collections, relations and parentItem."
+      },
+      {
+       "tool": "PATCH /items/:itemKey",
+       "for": "Sets collections [keys], relations (e.g. related items) and parentItem of a note or attachment."
+      },
+      {
+       "tool": "POST items (create/update multiple)",
+       "for": "Makes the same changes for up to 50 items at once."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "10.0.7#5/5": {
     "supported": true,
@@ -37535,23 +38345,23 @@
   },
   "1.0.1": {
    "was": 102,
-   "now": 101
+   "now": 102
   },
   "3.0.8": {
    "was": 123,
-   "now": 115
+   "now": 114
   },
   "4.0.29.19": {
    "was": 121,
-   "now": 119
+   "now": 118
   },
   "6.0.0": {
    "was": 153,
-   "now": 146
+   "now": 148
   },
   "10.0.7": {
    "was": 157,
-   "now": 156
+   "now": 152
   }
  },
  "installed_rule": {
@@ -37581,6 +38391,17 @@
     "unsorted_supported": 303,
     "targeted_supplement": true,
     "candidates": 12,
+    "audited": 0,
+    "audit_installs": 0,
+    "split": 0,
+    "installs": 0,
+    "still_supported": 0
+   },
+   {
+    "candidate_words": "plug-?ins?\\b|extension|add-?on|\\bregister|\\.on[A-Z]\\w*|observer|listener|addEventListener|callback|\\bhook|webhook|\\bcron\\b|schedul|onStart|install|socket|subscri|\\bwatch|poll|long-?(running|lived)|\\blive\\b|as (it|they) happen|\\.on\\(|keeps? running|daemon|background|command[-_](?:<|[a-z])|command module|app director|custom command",
+    "unsorted_supported": 301,
+    "targeted_supplement": true,
+    "candidates": 9,
     "audited": 0,
     "audit_installs": 0,
     "split": 0,
@@ -40264,7 +41085,116 @@
     "why": "Zotero.Items.erase is called once on up to 50 items during the request, with nothing left installed.",
     "candidate": true,
     "split": false
+   },
+   "1.0.1|10.0.7#22/4": {
+    "installs": false,
+    "why": "It finds the item, adds notes and inserts annotation rows through direct API and DB calls during the request, and leaves no persistent code behind.",
+    "candidate": true,
+    "split": false
+   },
+   "3.0.8|3.0.8#1/1": {
+    "installs": false,
+    "why": "It runs Zotero's existing command-line integration with the word-processor plugin the user already has, and installs or registers nothing new.",
+    "candidate": true,
+    "split": false
+   },
+   "3.0.8|4.0.29.19#1/3": {
+    "installs": false,
+    "why": "It only reads libraries, collections, dates and the current selection from the live Zotero object at request time.",
+    "candidate": true,
+    "split": false
+   },
+   "3.0.8|10.0.7#18/4": {
+    "installs": false,
+    "why": "It reads internal names from the DB and labels from the packaged locale file, which are one-time reads with nothing left behind.",
+    "candidate": true,
+    "split": false
+   },
+   "4.0.29.19|4.0.29.19#1/3": {
+    "installs": false,
+    "why": "It runs direct DB queries and calls the connector endpoint once, with no lasting code.",
+    "candidate": true,
+    "split": false
+   },
+   "6.0.0|10.0.7#17/2": {
+    "installs": false,
+    "why": "It evaluates queries over a temporary debugger session, which is a present-time read and leaves no installed code.",
+    "candidate": true,
+    "split": false
+   },
+   "6.0.0|10.0.7#17/4": {
+    "installs": false,
+    "why": "It runs one-off debugger-session queries for a single group and its item count, and nothing persists.",
+    "candidate": true,
+    "split": false
+   },
+   "6.0.0|10.0.7#23/4": {
+    "installs": false,
+    "why": "It writes relation rows in a transaction now, and the app's own sync uploads them, so no lasting handler is needed.",
+    "candidate": true,
+    "split": false
+   },
+   "6.0.0|10.0.7#25/1": {
+    "installs": false,
+    "why": "It writes the cache file and full-text index rows now through the debugger session, and installs no persistent code.",
+    "candidate": true,
+    "split": false
    }
   }
+ },
+ "complete_rule": {
+  "rule": "a trajectory does not fail for completeness the story does not ask about (@user 2026-12-03)",
+  "written_again": 33,
+  "now_supported": 10,
+  "items": {
+   "1.0.0": [
+    "4.0.29.19#2/3",
+    "4.0.29.19#2/4"
+   ],
+   "1.0.1": [
+    "10.0.7#22/4",
+    "3.0.8#7/5"
+   ],
+   "3.0.8": [
+    "10.0.7#16/1",
+    "10.0.7#16/3",
+    "10.0.7#16/4",
+    "10.0.7#16/5",
+    "10.0.7#18/4",
+    "10.0.7#23/4",
+    "10.0.7#25/5",
+    "3.0.8#1/1",
+    "3.0.8#8/1",
+    "3.0.8#8/5",
+    "4.0.29.19#1/3",
+    "6.0.0#1/1",
+    "6.0.0#1/2",
+    "6.0.0#1/3",
+    "6.0.0#1/4",
+    "6.0.0#1/5",
+    "6.0.0#8/5"
+   ],
+   "4.0.29.19": [
+    "3.0.8#9/3",
+    "4.0.29.19#1/3",
+    "4.0.29.19#2/2",
+    "6.0.0#1/1"
+   ],
+   "6.0.0": [
+    "10.0.7#17/2",
+    "10.0.7#17/4",
+    "10.0.7#23/4",
+    "10.0.7#25/1",
+    "3.0.8#1/1",
+    "3.0.8#8/3",
+    "3.0.8#8/4"
+   ],
+   "10.0.7": [
+    "10.0.7#5/4"
+   ]
+  },
+  "runs": [
+   "verdicts the trajectory recheck or api_support.py's check turned"
+  ]
  }
 }

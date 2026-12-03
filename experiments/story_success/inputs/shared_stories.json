@@ -388,10 +388,10 @@
     "v3.3.5#9/2": "U1-461",
     "v3.3.5#9/5": "U1-464"
    },
-   "trajectory_sha256": "aed7a520df787af8791067a0fe438d10a2d65754a5300c429513986486a6f14c",
+   "trajectory_sha256": "f4dbbad8cb17fe7b3a0dba294cbd7e1781610dff611cf4272336b803a9955b53",
    "api_support_sha256": {
-    "api_support": "e4344dc891760e0f174a5e2b5bd4b02cec48a35bec5089da7b44f04d9595253f",
-    "api_support_x": "52e10f480b265ecc1fc785a5811df9d2dbd53fbc339f621e1ea8756e94254f72",
+    "api_support": "80d2128ac0e156627702e4719df8a42f1d7e2927b23ce30270d82d02d8fd8285",
+    "api_support_x": "20821e5a5e8b9e3f692e5a32c156cec201a678aac4b6ec2a76b07124031e0ea6",
     "api_support_n": "129b2dd7a301cb6c384a2ccd3885d29ca691966e6c1c014042c0df7eb748083f"
    },
    "measured_not_in_figure2": {
@@ -466,6 +466,7 @@
     "v-2022-03-16.0#13/4": "U1-061",
     "v-2022-03-16.0#13/5": "U1-062",
     "v-2022-03-16.0#14/1": "U1-063",
+    "v-2022-03-16.0#14/2": "U1-064",
     "v-2022-03-16.0#14/3": "U1-065",
     "v-2022-03-16.0#14/4": "U1-066",
     "v-2022-03-16.0#15/1": "U1-068",
@@ -673,21 +674,19 @@
     "v-2026-10-28.0#9/4": "U1-294",
     "v-2026-10-28.0#9/5": "U1-295"
    },
-   "trajectory_sha256": "1e9c62fa833f64a53d20e40d0e955e7eb99c4c27dec2db4b6357055bbad2b9b6",
+   "trajectory_sha256": "55fdd9c918afcd990dd0539be3aca56efe3993ce935f20b4990213c7e5a7d05d",
    "api_support_sha256": {
-    "api_support": "d79a527bd62bd44dd05f4a55cedda00c1d0090a90fd40516a456c78489d779eb",
-    "api_support_x": "f69ec2401defe30d0896d9102a0bd21bd9407a0ca7fa999959863019d340b14c",
-    "api_support_n": "8e321251691ed16dae6e2c70c3373eb12d1431ccd658fcece8ff24cfcf7afecc"
+    "api_support": "939ae44c97d6a389974001fa255282a9699746c66f69978b15bd59ac6d08e83f",
+    "api_support_x": "cac2790703a8b1f6e96111bee4a0bf1586086f051b7b28268ccdd8d4d66d7c18",
+    "api_support_n": "be9e75e65be81985cf64396b8c4149c5dbae945fb8f15eb36f9d6e9e8799cbed"
    },
    "measured_not_in_figure2": {
-    "v-2019-09-10.0#2/5": "U1-010",
-    "v-2022-03-16.0#14/2": "U1-064"
+    "v-2019-09-10.0#2/5": "U1-010"
    },
    "figure2_dropped": {
     "not_judged": [],
     "not_latest_api": [
-     "v-2019-09-10.0#2/5",
-     "v-2022-03-16.0#14/2"
+     "v-2019-09-10.0#2/5"
     ],
     "first_api": [],
     "no_marks": [],
@@ -853,6 +852,7 @@
     "2.1#9/5": "U1-130",
     "2.7#1/1": "U1-195",
     "2.7#1/2": "U1-196",
+    "2.7#1/3": "U1-197",
     "2.7#1/4": "U1-198",
     "2.7#10/1": "U1-231",
     "2.7#10/2": "U1-232",
@@ -887,6 +887,7 @@
     "2.7#3/4": "U1-207",
     "2.7#4/1": "U1-208",
     "2.7#4/3": "U1-210",
+    "2.7#4/5": "U1-212",
     "2.7#5/1": "U1-213",
     "2.7#5/3": "U1-215",
     "2.7#6/2": "U1-217",
@@ -900,22 +901,16 @@
     "2.7#9/3": "U1-228",
     "2.7#9/4": "U1-229"
    },
-   "trajectory_sha256": "f30ab15f1a314a23f6c2b18e601937fadc1243cb6e34fbeb1d6b0532596ce296",
+   "trajectory_sha256": "c5c944bd5bae3e079baf5d36e3391165d1c68841e900220489fc6adf51179ef0",
    "api_support_sha256": {
-    "api_support": "ea2d9882187ae041b87a40824eb1cf910f728becb0cf876bd486aef05e0fff43",
+    "api_support": "53098f1a15da718814dcb03c1f54b999aa3332757c424ceeb2062056e1b86092",
     "api_support_x": "170f2880990e4fb96f25318884762a2f83a75a552205122793a114124f7f55d8",
     "api_support_n": "fd6d1eb2e2cd48bfc9dceaba1c121c7f078073894690c54f3d9eebf8ca798556"
    },
-   "measured_not_in_figure2": {
-    "2.7#1/3": "U1-197",
-    "2.7#4/5": "U1-212"
-   },
+   "measured_not_in_figure2": {},
    "figure2_dropped": {
     "not_judged": [],
-    "not_latest_api": [
-     "2.7#1/3",
-     "2.7#4/5"
-    ],
+    "not_latest_api": [],
     "first_api": [],
     "no_marks": [],
     "not_held_no_api": [],
@@ -1049,11 +1044,11 @@
     "6.3.1#2/3": "U1-021",
     "6.3.1#2/5": "U1-023"
    },
-   "trajectory_sha256": "4da5db81d8d018fce5182405a7eb769e18779e1844f88818e43e90225e31cb39",
+   "trajectory_sha256": "2ee4374d7430d709527220dda33d42d52c2998b534716fc7a3fb51142aaf89b9",
    "api_support_sha256": {
-    "api_support": "ed6a14494cec9ed46e699cd398508ec695bf49d86f67640ef600187b77cc6636",
-    "api_support_x": "807d6c1ceadf68ff34d4f1f436471375f5e67141091fec77fc15a99e16500e76",
-    "api_support_n": "2dff832b6054dd8c227a5ec9fa80d8955b5ef903a293a13ed7cdfb716a194521"
+    "api_support": "f37757bc67db8645b2b265d6847bae95691e905062dbe7d19da685ad21ee3ee8",
+    "api_support_x": "e3d9f087ed09ec8d8ac0d001c5676e8f5a7588c9528b74636b058fbd4cb5fa5c",
+    "api_support_n": "17adddefdb387cde89815b05dbd8bccf8139562a1488683ecedd45087cab5e92"
    },
    "measured_not_in_figure2": {
     "15.13#16/3": "U1-126",
@@ -1113,11 +1108,11 @@
     "6.0.0#8/4": "U1-046",
     "6.0.0#8/5": "U1-047"
    },
-   "trajectory_sha256": "b5a06342153f0b4a515590d0310bac8cd9b6db57b3b3147321c577975bb8158c",
+   "trajectory_sha256": "a327267cd660c4fcf483e38e570179f1af0d2b660802de489f1a24e925272b68",
    "api_support_sha256": {
-    "api_support": "a8f596a023d390be7978b2ac98a7e27ec9e27c2ccca72f931ca7c0dc8c93dd13",
-    "api_support_x": "93353b5a206b8ab5c77edd522e07ba918b72936813ac0b3344d18ba1c4e9e31d",
-    "api_support_n": "9e8ecf48735aa55215912d74f2348b8ec681d2b07bef349b888df2d78ebddba5"
+    "api_support": "ca490d3ebb56cbe96f6f659119b85ed4cec790435e65acd8752367ee85be391c",
+    "api_support_x": "4a46946f109d42107e52b9d83a81cf72df6b51e31a049c2b2181fe9e86767f08",
+    "api_support_n": "65a1f4e1f884adb4dfbf18fbc07c3d33514d052b31fb21259c3bc378691e9eb9"
    },
    "measured_not_in_figure2": {},
    "figure2_dropped": {
@@ -1197,11 +1192,11 @@
     "v3.7.22#7/3": "U1-142",
     "v3.7.22#7/5": "U1-144"
    },
-   "trajectory_sha256": "9076e4bda9806c13c34e8406a35e0553a236bda8e3937a0b0c9e2f41a9648390",
+   "trajectory_sha256": "11767815a21637c9d953bd5a8becb83f33f169856716d88fe291ac1367dee8d0",
    "api_support_sha256": {
-    "api_support": "f5888b562827f512a91228bba76ca2abe505fdea6563f1ba6d5fe12c3b9a34af",
-    "api_support_x": "208ae4d6e75a7389d940f68460a3768d9a67bb07da2b8245aeef46ebdd6e4bf3",
-    "api_support_n": "822ec09e866e120be5b76bbdcb15e01cc75a1cb8c55b01511342c6dfe3fa3bb4"
+    "api_support": "3d1e208ba2f9a663bd21f105e8354eb32d8810004507c47304b4627db64d7046",
+    "api_support_x": "0be673c03df7c24fe0ca9720fd0adef8bcd3837b97e77562a4795294231f440d",
+    "api_support_n": "7605809bfceb23c9d55aa6e5935e12281ebe3ae2797309f16c33d8fcbd3a20a4"
    },
    "measured_not_in_figure2": {
     "v2.8.6#10/3": "U1-044",

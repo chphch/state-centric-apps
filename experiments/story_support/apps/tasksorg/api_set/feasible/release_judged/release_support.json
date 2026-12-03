@@ -142,31 +142,31 @@
   {
    "tag": "4.9.8",
    "date": "2016-11-17",
-   "judged": 25,
+   "judged": 18,
    "judged_new": 0
   },
   {
    "tag": "6.3.1",
    "date": "2018-11-07",
-   "judged": 23,
+   "judged": 15,
    "judged_new": 0
   },
   {
    "tag": "8.7.1",
    "date": "2020-03-31",
-   "judged": 18,
-   "judged_new": 0
+   "judged": 16,
+   "judged_new": 1
   },
   {
    "tag": "11.2",
    "date": "2020-12-30",
-   "judged": 8,
-   "judged_new": 0
+   "judged": 6,
+   "judged_new": 2
   },
   {
    "tag": "13.4",
    "date": "2023-07-16",
-   "judged": 6,
+   "judged": 3,
    "judged_new": 0
   },
   {
@@ -1489,6 +1489,20 @@
     "missing": "The tools give no way to notify another app or subscribe it to changes. apis.sql.execute only runs single statements on demand. None of the App code functions sends a change notification or broadcast to other apps. Widgets, DashClock, launcher badges and the content provider for other apps are out of scope. So there is no change the assistant can make that would have a widget or dashboard app told whenever tasks change.",
     "check": "",
     "rejudged": false
+   },
+   "15.13#11/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads tasksorg.places (place_id, uid, name, address, latitude, longitude) joined on places.uid = geofences.place with tasksorg.geofences (task, radius, arrival, departure). The radius is stored per task's location reminder, not per place. For each place this lists the radius of every geofence there, or none when no task uses it. Filtering out deleted or completed tasks via tasksorg.tasks gives the active ones, and their smallest radius (MIN(radius)) is the distance at which the platform reminder for that place goes off."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
    }
   },
   "11.2": {
@@ -1740,6 +1754,42 @@
      {
       "tool": "tasksorg_effects.request_sync",
       "for": "Request a CalDAV sync for the changed tasks (geofences.C2)."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#11/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads tasksorg.places (place_id, uid, name, address, latitude, longitude) joined on geofences.place = places.uid to tasksorg.geofences. From the join it reads radius, arrival and departure for each task's reminder at that place. A place has no radius column of its own: the radius lives on each task's geofence, and the platform registers the smallest radius among the place's active tasks."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "15.13#12/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "First looks in tasksorg.places for a place whose latitude and longitude match the given coordinates to 4 decimals, using tasksorg_common.to_like_string with LIKE, so an existing place is reused as places.C1 does. If there is none, inserts a tasksorg.places row with uid = tasksorg_common.new_uuid(), the latitude and longitude, and place_color 0, place_icon -1, place_order -1."
+     },
+     {
+      "tool": "tasksorg_effects.reverse_geocode (reached through apis.sql.execute)",
+      "for": "Looks up the name and address for the coordinates, which are stored in the new place's name and address columns. If it returns nothing, name and address are left NULL and the app shows the coordinates."
+     },
+     {
+      "tool": "tasksorg_common.new_uuid (called inside a statement)",
+      "for": "Makes the new place's unique uid."
      }
     ],
     "missing": "",

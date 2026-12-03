@@ -1254,13 +1254,24 @@
    },
    "v-2024-07-08.0#24/3": {
     "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "No tool gives album cover art: no endpoint or command returns an image or cover-art URL for a release, and listens carry only release_name and release_mbid. Top-album statistics with listen counts are not served by any API endpoint either. statistics.release is only read by 'dump create' into the public dump archive, and is written by 'dump import_dump'. The top albums could be approximated by paging GET /1/user/<user_name>/listens and counting per release_name/release_mbid, but the cover art for each album cannot be obtained.",
+    "was_supported": true,
+    "feasible": false,
+    "steps": [],
+    "missing": "No tool returns cover art. The assistant could build a top-albums list itself by paging GET /1/user/<user_name>/listens and counting release_name and release_mbid, but none of the documented tools (ListenBrainz API v1, Follow list API, Last.fm-compatible API 2.0, AudioScrobbler 1.2, the Socket.IO servers, scraper.js) returns a cover image or cover-art URL for a release. There is also no stats endpoint for top albums. So the cover art the story asks for cannot be read through these tools.",
     "check": "",
-    "rejudged": true,
-    "was_supported": false
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [],
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "No tool gives album cover art: no endpoint or command returns an image or cover-art URL for a release, and listens carry only release_name and release_mbid. Top-album statistics with listen counts are not served by any API endpoint either. statistics.release is only read by 'dump create' into the public dump archive, and is written by 'dump import_dump'. The top albums could be approximated by paging GET /1/user/<user_name>/listens and counting per release_name/release_mbid, but the cover art for each album cannot be obtained.",
+     "check": "",
+     "tools": [],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "v-2024-07-08.0#26/3": {
     "supported": false,
@@ -3030,9 +3041,56 @@
     "was_supported": false
    },
    "v-2024-07-08.0#9/3": {
-    "supported": false,
-    "judged_supported": true,
-    "passed": false,
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "GET /1/validate-token",
+      "arguments": "Header 'Authorization: Token <token>', the token of the signed-in user the assistant acts as.",
+      "takes": "user_name of the signed-in user. This is the playlist owner and the default source user when the story says 'my' stats or recommendations."
+     },
+     {
+      "tool": "GET /1/stats/user/<user_name>/recordings",
+      "arguments": "user_name is the user the story names, or the one from validate-token. range is the period the user wants (week, month, quarter, half_yearly, year, all_time, this_week, this_month or this_year; default all_time). count is up to 100. offset starts at 0 and grows by count if more seeds are wanted.",
+      "takes": "Top recordings: track_name, artist_name, release_name, listen_count, and recording_mbid where mapped. These are the listening-stats source. 204 means no stats have been calculated."
+     },
+     {
+      "tool": "mbid-mapping",
+      "arguments": "POST a JSON array with one item per stats recording that has no recording_mbid: {'[artist_credit_name]': artist_name, '[recording_name]': track_name}, both from the stats call.",
+      "takes": "recording_mbid for each matched input (by index), keeping only good matches by match_type. Inputs with no match are left out."
+     },
+     {
+      "tool": "GET /1/cf/recommendation/user/<user_name>/recording",
+      "arguments": "user_name as above. artist_type is 'top' or 'similar', by the user's chosen exploration (top stays close to the user's artists, similar explores further). count is how many seeds are wanted (capped at 1000). offset is 0.",
+      "takes": "mbids list of {recording_mbid, score}, ordered by score. These are the recommendation source."
+     },
+     {
+      "tool": "recording-search",
+      "arguments": "For each particular track the user names: GET .../recording-search/json?query=<artist and track words from the user's prompt>.",
+      "takes": "recording_mbid (with recording_name and artist_credit_name to confirm) of the best hit for each named track."
+     },
+     {
+      "tool": "POST /1/playlist/create",
+      "arguments": "Header Authorization: Token <user token>. Body {playlist: {title: a radio title built from the prompt (e.g. 'Radio: <user>'s top recordings (month)'), annotation: optional description of the prompt, extension: {'https://musicbrainz.org/doc/jspf#playlist': {public: the user's choice}}, track: [{identifier: 'https://musicbrainz.org/recording/<mbid>'}]}}. The track list holds the first 100 MBIDs gathered above from the chosen source(s), de-duplicated and in the chosen order.",
+      "takes": "playlist_mbid of the new playlist owned by the user."
+     },
+     {
+      "tool": "POST /1/playlist/<playlist_mbid>/item/add[/<offset>]",
+      "arguments": "playlist_mbid comes from create. Body {playlist: {track: [{identifier: 'https://musicbrainz.org/recording/<mbid>'}]}} with the remaining gathered MBIDs, at most 100 per call. Repeat as needed and omit offset to append.",
+      "takes": "status 'ok' for each batch."
+     },
+     {
+      "tool": "GET /1/playlist/<playlist_mbid>",
+      "arguments": "playlist_mbid comes from create. Header Authorization: Token <user token>, so a private playlist is visible.",
+      "takes": "The final track list (titles, artists) to confirm the radio playlist to the user."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
     "tools": [
      {
       "tool": "GET /1/cf/recommendation/user/<user_name>/recording",
@@ -3063,10 +3121,44 @@
       "for": "Adds more recordings to the playlist if more than one batch is wanted (at most 100 tracks per call)."
      }
     ],
-    "missing": "",
-    "check": "A radio playlist from particular tracks needs other, related recordings grown out of those seeds, and no documented tool gives similar recordings or artists for given tracks. recording-search and mbid-mapping only resolve the named tracks themselves, so the judgment's plan fills the playlist with the seeds, not a radio built from them.",
-    "rejudged": true,
-    "was_supported": false
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "",
+     "check": "A radio playlist from particular tracks needs other, related recordings grown out of those seeds, and no documented tool gives similar recordings or artists for given tracks. recording-search and mbid-mapping only resolve the named tracks themselves, so the judgment's plan fills the playlist with the seeds, not a radio built from them.",
+     "tools": [
+      {
+       "tool": "GET /1/cf/recommendation/user/<user_name>/recording",
+       "for": "Reads the user's recommended recording MBIDs and their scores (artist_type top or similar). These are recordings grown out of the user's listening, to use as playlist seeds."
+      },
+      {
+       "tool": "GET /1/stats/user/<user_name>/recordings",
+       "for": "Reads the user's top recordings for a chosen range (track_name, artist_name, recording_mbid when mapped, listen_count). These are the listening-stats source for the playlist."
+      },
+      {
+       "tool": "GET /1/feedback/user/<user_name>/get-feedback",
+       "for": "Optionally reads loved recordings (score=1, metadata=true) as tracks already known to be liked."
+      },
+      {
+       "tool": "recording-search",
+       "for": "Resolves particular tracks the user names (artist and track words) to recording MBIDs."
+      },
+      {
+       "tool": "mbid-mapping",
+       "for": "Maps stats recordings that lack a recording_mbid, by artist and recording name, to a recording MBID."
+      },
+      {
+       "tool": "POST /1/playlist/create",
+       "for": "Creates the playlist owned by the user, with a title, public flag and a track list of 'https://musicbrainz.org/recording/<mbid>' entries for the gathered MBIDs. Returns the playlist_mbid."
+      },
+      {
+       "tool": "POST /1/playlist/<playlist_mbid>/item/add[/<offset>]",
+       "for": "Adds more recordings to the playlist if more than one batch is wanted (at most 100 tracks per call)."
+      }
+     ],
+     "judged_supported": true,
+     "rejudged": true
+    }
    },
    "v-2024-07-08.0#9/4": {
     "supported": false,
@@ -5160,14 +5252,46 @@
     "was_supported": false
    },
    "v-2024-07-08.0#35/5": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "The tools cannot give every likely Apple Music or SoundCloud match for a song identified by its artist, album and title. apple-music-id-from-metadata and soundcloud-id-from-metadata always fail with HTTP 500 before any lookup. The only workaround is GET /1/metadata/lookup/ or mbid-mapping followed by apple-music-id-from-mbid or soundcloud-id-from-mbid. That chain returns at most one best-matching recording, and it gives no candidates for a song with no MusicBrainz match. So 'every likely match' can only be read when the song is already given as a recording MBID.",
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "recording-search",
+      "arguments": "Only when the user gives the song as text, not as a MusicBrainz recording MBID. GET /recording-search/json?query=<artist and title text from the user>. The two *-id-from-metadata queries always fail with HTTP 500, so the MBID route is used instead.",
+      "takes": "The candidate recordings (recording_mbid, recording_name, artist_credit_name, release_name). The assistant keeps those whose artist and title match the song the user named; these are the likely recordings."
+     },
+     {
+      "tool": "mbid-mapping-release",
+      "arguments": "Only when the user gave artist, album and title. POST a JSON array [{artist_credit_name, recording_name, release_name}] using the user's values.",
+      "takes": "The best-matching recording_mbid. The assistant adds it to the candidate set if it is not already there."
+     },
+     {
+      "tool": "apple-music-id-from-mbid",
+      "arguments": "POST a JSON array [{recording_mbid}, ...]. The MBIDs are the user's recording MBID, or the candidate recording_mbids from the steps above.",
+      "takes": "apple_music_track_ids for each recording_mbid. The assistant gathers every Apple Music track id across all candidates, without duplicates."
+     },
+     {
+      "tool": "soundcloud-id-from-mbid",
+      "arguments": "POST the same JSON array [{recording_mbid}, ...].",
+      "takes": "soundcloud_track_ids for each recording_mbid. The assistant gathers every SoundCloud track id, so the user has all likely matches on both services."
+     }
+    ],
+    "missing": "",
     "check": "",
-    "rejudged": true,
-    "was_supported": false
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [],
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "The tools cannot give every likely Apple Music or SoundCloud match for a song identified by its artist, album and title. apple-music-id-from-metadata and soundcloud-id-from-metadata always fail with HTTP 500 before any lookup. The only workaround is GET /1/metadata/lookup/ or mbid-mapping followed by apple-music-id-from-mbid or soundcloud-id-from-mbid. That chain returns at most one best-matching recording, and it gives no candidates for a song with no MusicBrainz match. So 'every likely match' can only be read when the song is already given as a recording MBID.",
+     "check": "",
+     "tools": [],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "v-2024-07-08.0#37/4": {
     "supported": true,
@@ -5334,15 +5458,26 @@
     ]
    },
    "v-2024-07-08.0#39/2": {
-    "supported": false,
+    "supported": true,
     "was_supported": true,
-    "feasible": false,
-    "steps": [],
-    "missing": "The only documented tool that maps artist, album and track names to Spotify track IDs is spotify-id-from-metadata, and the documents say it always fails with HTTP 500 before any lookup, because it calls lookup_using_metadata without its required arguments. The only other Spotify-ID tool is spotify-id-from-mbid, which needs a MusicBrainz recording_mbid. That requires a detour through POST /1/metadata/lookup/ (or GET /1/metadata/lookup/), mbid-mapping or recording-search, which match only against MusicBrainz canonical data. A song with no MusicBrainz match gets no recording_mbid, so no Spotify IDs can be found for it. Those songs are the case this story is about. No documented tool reads mapping.spotify_metadata_index by name, so the story cannot be done for the records it needs.",
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "POST /1/metadata/lookup/",
+      "arguments": "JSON body {recordings: [{artist_name, recording_name, release_name}]}, using the artist, track and album names the user gives. spotify-id-from-metadata always fails with HTTP 500, so the names are matched to a MusicBrainz recording first.",
+      "takes": "The recording_mbid of the match. An item with no recording_mbid means there was no match, and the assistant reports that."
+     },
+     {
+      "tool": "spotify-id-from-mbid",
+      "arguments": "GET /spotify-id-from-mbid/json?recording_mbid=<recording_mbid from the lookup>",
+      "takes": "spotify_track_ids: the matching Spotify tracks, which the assistant gives to the user along with artist_name, release_name and track_name."
+     }
+    ],
+    "missing": "",
     "check": "",
     "passed": true,
     "unknown_tools": [],
-    "answered_again": true,
+    "answered_again": false,
     "tools": [
      {
       "tool": "POST /1/metadata/lookup/",
@@ -5353,11 +5488,23 @@
       "for": "Reads the spotify_track_ids for the matched recording_mbid."
      }
     ],
-    "first": {
-     "feasible": true,
-     "passed": false,
-     "unknown_tools": [],
-     "check": "The only tool that looks up Spotify IDs from names, spotify-id-from-metadata, always fails with HTTP 500 according to the documents. The workaround through /1/metadata/lookup/ and spotify-id-from-mbid works only for songs that match MusicBrainz canonical data, which is exactly what songs not linked to MusicBrainz lack."
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "The only documented tool that maps artist, album and track names to Spotify track IDs is spotify-id-from-metadata, and the documents say it always fails with HTTP 500 before any lookup, because it calls lookup_using_metadata without its required arguments. The only other Spotify-ID tool is spotify-id-from-mbid, which needs a MusicBrainz recording_mbid. That requires a detour through POST /1/metadata/lookup/ (or GET /1/metadata/lookup/), mbid-mapping or recording-search, which match only against MusicBrainz canonical data. A song with no MusicBrainz match gets no recording_mbid, so no Spotify IDs can be found for it. Those songs are the case this story is about. No documented tool reads mapping.spotify_metadata_index by name, so the story cannot be done for the records it needs.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "POST /1/metadata/lookup/",
+       "for": "Matches the artist, album and track names to a MusicBrainz recording_mbid. spotify-id-from-metadata always fails, so this step is needed."
+      },
+      {
+       "tool": "spotify-id-from-mbid",
+       "for": "Reads the spotify_track_ids for the matched recording_mbid."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
     }
    },
    "v-2024-07-08.0#39/3": {
@@ -5651,13 +5798,24 @@
    },
    "v-2026-10-28.0#21/4": {
     "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "No tool is documented to read similar recordings derived from the Music Listening Histories Dataset. 'spark request_similar_recordings_mlhd' only queues a Spark job, and its results go to no documented table or endpoint. The similar-recordings Labs query reads similarity.recording_dev, and the documents never say that table holds MLHD-derived or listening-session-derived similarity. Nothing documents which algorithm names exist or which, if any, is MLHD-based. GET /1/lb-radio/artist uses MLHD popularity only for ranking, with artist similarity rather than recording similarity.",
+    "was_supported": true,
+    "feasible": false,
+    "steps": [],
+    "missing": "The similar-recordings query needs an algorithm name, which must be a key in similarity.recording_dev.metadata. The documents name no algorithm. They also give no way to list the keys, and they say nothing about any key being built from the Music Listening Histories Dataset. The only MLHD data the documents mention is popularity counts (popularity.mlhd_*), not recording similarity. So the assistant cannot ask for MLHD-based similar recordings.",
     "check": "",
-    "rejudged": true,
-    "was_supported": false
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [],
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "No tool is documented to read similar recordings derived from the Music Listening Histories Dataset. 'spark request_similar_recordings_mlhd' only queues a Spark job, and its results go to no documented table or endpoint. The similar-recordings Labs query reads similarity.recording_dev, and the documents never say that table holds MLHD-derived or listening-session-derived similarity. Nothing documents which algorithm names exist or which, if any, is MLHD-based. GET /1/lb-radio/artist uses MLHD popularity only for ranking, with artist similarity rather than recording similarity.",
+     "check": "",
+     "tools": [],
+     "judged_supported": false,
+     "rejudged": true
+    }
    }
   },
   "v-2026-10-28.0": {
@@ -7867,8 +8025,25 @@
    },
    "v-2026-10-28.0#21/3": {
     "supported": false,
-    "judged_supported": false,
+    "was_supported": true,
+    "feasible": false,
+    "steps": [
+     {
+      "tool": "recording-search",
+      "arguments": "query = the artist and title words of each seed track, from the user. One GET https://labs.api.listenbrainz.org/recording-search/json?query=<text> call per seed track.",
+      "takes": "From each result array: recording_mbid, recording_name, artist_credit_name and release_name. The assistant uses these to pick the matching recording, so it has one recording_mbid per seed."
+     },
+     {
+      "tool": "mlhd-similar-recordings",
+      "arguments": "recording_mbids = all the seed recording_mbids from recording-search, given together in one call. algorithm = the documents say only that it must come from similarity.mlhd_recording_dev metadata. They give no valid value, and no tool lists that metadata.",
+      "takes": "If it could be called: recording_mbid, recording_name, artist_credit_name, release_name, score and reference_mbid for each similar recording. This cannot be done without a valid algorithm value."
+     }
+    ],
+    "missing": "A valid value for the required 'algorithm' argument of mlhd-similar-recordings. The documents say only that it is one of the algorithm names stored in the similarity.mlhd_recording_dev metadata. They name no value, and no tool reads that metadata. So the similar recordings cannot be fetched reliably.",
+    "check": "",
     "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
     "tools": [
      {
       "tool": "recording-search",
@@ -7879,15 +8054,46 @@
       "for": "Would take several seed recording_mbids in one call and return similar recordings (recording_mbid, recording_name, artist_credit_name, release_name, score, reference_mbid). It cannot be called reliably because its required algorithm argument has no known valid value."
      }
     ],
-    "missing": "mlhd-similar-recordings requires an algorithm name taken from the similarity.mlhd_recording_dev metadata. No documented tool lists those names, so the assistant cannot get a valid algorithm value. The similar-recordings query has the same problem: its algorithm must come from the similarity.recording_dev metadata, which no tool exposes either. Without that value, the similar recordings for the seed tracks cannot be read.",
-    "check": "",
-    "rejudged": true,
-    "was_supported": false
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "mlhd-similar-recordings requires an algorithm name taken from the similarity.mlhd_recording_dev metadata. No documented tool lists those names, so the assistant cannot get a valid algorithm value. The similar-recordings query has the same problem: its algorithm must come from the similarity.recording_dev metadata, which no tool exposes either. Without that value, the similar recordings for the seed tracks cannot be read.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "recording-search",
+       "for": "Finds the recording MBIDs of the seed tracks from the artist or title words the user gives (recording_mbid, recording_name, artist_credit_name)."
+      },
+      {
+       "tool": "mlhd-similar-recordings",
+       "for": "Would take several seed recording_mbids in one call and return similar recordings (recording_mbid, recording_name, artist_credit_name, release_name, score, reference_mbid). It cannot be called reliably because its required algorithm argument has no known valid value."
+      }
+     ],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "v-2026-10-28.0#21/4": {
     "supported": false,
-    "judged_supported": false,
+    "was_supported": true,
+    "feasible": false,
+    "steps": [
+     {
+      "tool": "recording-search",
+      "arguments": "query = the artist and title words of each seed track, from the user. One call per seed track.",
+      "takes": "recording_mbid of each matching seed recording, chosen by checking recording_name, artist_credit_name and release_name."
+     },
+     {
+      "tool": "mlhd-similar-recordings",
+      "arguments": "recording_mbids = the seed recording_mbids from recording-search. algorithm = no value is known: the documents do not give one, and no tool lists the keys of the similarity.mlhd_recording_dev metadata.",
+      "takes": "If it could be called: similar recordings built from MLHD co-listening data, with recording_mbid, recording_name, artist_credit_name, release_name, score and reference_mbid. This cannot be done without a valid algorithm value."
+     }
+    ],
+    "missing": "mlhd-similar-recordings is the only tool that reads similarity built from the Music Listening Histories Dataset. It requires an 'algorithm' argument whose valid names exist only in the similarity.mlhd_recording_dev metadata. The documents give no such name, and no tool reads that metadata.",
+    "check": "",
     "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
     "tools": [
      {
       "tool": "recording-search",
@@ -7898,10 +8104,24 @@
       "for": "Would read similarity scores built from co-listening in the Music Listening Histories Dataset (similarity.mlhd_recording_dev). It cannot be called reliably because its required algorithm argument has no known valid value."
      }
     ],
-    "missing": "The MLHD-based similar recordings cannot be read. mlhd-similar-recordings requires an algorithm name stored in the similarity.mlhd_recording_dev metadata, and no documented tool exposes those names. No other tool gives similarity built from the MLHD listening histories.",
-    "check": "",
-    "rejudged": true,
-    "was_supported": false
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "The MLHD-based similar recordings cannot be read. mlhd-similar-recordings requires an algorithm name stored in the similarity.mlhd_recording_dev metadata, and no documented tool exposes those names. No other tool gives similarity built from the MLHD listening histories.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "recording-search",
+       "for": "Turns the user's seed tracks into recording MBIDs."
+      },
+      {
+       "tool": "mlhd-similar-recordings",
+       "for": "Would read similarity scores built from co-listening in the Music Listening Histories Dataset (similarity.mlhd_recording_dev). It cannot be called reliably because its required algorithm argument has no known valid value."
+      }
+     ],
+     "judged_supported": false,
+     "rejudged": true
+    }
    }
   }
  },
@@ -7941,11 +8161,11 @@
   },
   "v-2022-03-16.0": {
    "was": 21,
-   "now": 21
+   "now": 22
   },
   "v-2024-07-08.0": {
    "was": 51,
-   "now": 50
+   "now": 52
   },
   "v-2026-10-28.0": {
    "was": 67,
@@ -7969,6 +8189,17 @@
     "unsorted_supported": 113,
     "candidates": 2,
     "audited": 11,
+    "audit_installs": 0,
+    "split": 0,
+    "installs": 0,
+    "still_supported": 0
+   },
+   {
+    "candidate_words": "plug-?ins?\\b|extension|add-?on|\\bregister|\\.on[A-Z]\\w*|observer|listener|addEventListener|callback|\\bhook|webhook|\\bcron\\b|schedul|onStart|install|socket|subscri|\\bwatch|poll|long-?(running|lived)|\\blive\\b|as (it|they) happen|\\.on\\(|keeps? running|daemon|background|command[-_](?:<|[a-z])|command module|app director|custom command",
+    "unsorted_supported": 103,
+    "targeted_supplement": true,
+    "candidates": 1,
+    "audited": 0,
     "audit_installs": 0,
     "split": 0,
     "installs": 0,
@@ -8281,7 +8512,38 @@
     "why": "It reads the similar-user and following feeds now and merges them in code, with nothing left running in the app.",
     "candidate": false,
     "split": false
+   },
+   "v-2022-03-16.0|v-2024-07-08.0#9/3": {
+    "installs": false,
+    "why": "The trajectory only reads stats, recommendations and search results and creates and fills a playlist through immediate API calls, with no plugin, script, hook or scheduled job left behind in the app.",
+    "candidate": true,
+    "split": false
    }
   }
+ },
+ "complete_rule": {
+  "rule": "a trajectory does not fail for completeness the story does not ask about (@user 2026-12-03)",
+  "written_again": 7,
+  "now_supported": 3,
+  "items": {
+   "v-2019-09-10.0": [
+    "v-2024-07-08.0#24/3"
+   ],
+   "v-2022-03-16.0": [
+    "v-2024-07-08.0#9/3"
+   ],
+   "v-2024-07-08.0": [
+    "v-2024-07-08.0#35/5",
+    "v-2024-07-08.0#39/2",
+    "v-2026-10-28.0#21/4"
+   ],
+   "v-2026-10-28.0": [
+    "v-2026-10-28.0#21/3",
+    "v-2026-10-28.0#21/4"
+   ]
+  },
+  "runs": [
+   "verdicts the trajectory recheck or api_support.py's check turned"
+  ]
  }
 }

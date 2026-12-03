@@ -2871,7 +2871,7 @@
     "was_supported": true,
     "feasible": false,
     "steps": [],
-    "missing": "No tool gives each plugin a dedicated data folder of its own; there is no plugin data-dir API in this release. A plugin the assistant writes could use nodeIntegration fs to create a folder under profileDir, but where other installed plugins store their files is up to each plugin's own code, and no tool can make each plugin store its files apart from notes and from other plugins.",
+    "missing": "The story asks that each plugin keep its files in a folder of its own. That is ongoing behaviour of every plugin's code, not a value the app follows on its own. This release's Plugin API has no per-plugin data-folder call (no dataDir in joplin.plugins), and no setting the tools can write makes plugins store their files in a dedicated folder. The earlier route has two problems. First, it needs the assistant to install and run a plugin whose script uses Node fs via 'plug-in BrowserWindow nodeIntegration: true', and installing a plugin or registering code the app runs later is not allowed. Second, even that would only govern that one plugin's own writes, not where the other plugins put their files. joplin.settings.globalValue('profileDir') only reads a path. Neither it nor any other tool can direct plugin file storage.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -2885,7 +2885,25 @@
       "tool": "plug-in BrowserWindow nodeIntegration: true (Node.js require, fs, child_process in the plug-in script)",
       "for": "the plugin creates a folder of its own (for example a folder named after the plugin under profileDir) and stores all its files only there, apart from notes and other plugins' files"
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "No tool gives each plugin a dedicated data folder of its own; there is no plugin data-dir API in this release. A plugin the assistant writes could use nodeIntegration fs to create a folder under profileDir, but where other installed plugins store their files is up to each plugin's own code, and no tool can make each plugin store its files apart from notes and from other plugins.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "joplin.settings.globalValue",
+       "for": "reads profileDir"
+      },
+      {
+       "tool": "plug-in BrowserWindow nodeIntegration: true (Node.js require, fs, child_process in the plug-in script)",
+       "for": "the plugin creates a folder of its own (for example a folder named after the plugin under profileDir) and stores all its files only there, apart from notes and other plugins' files"
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v2.8.6#23/4": {
     "supported": false,
@@ -2943,7 +2961,7 @@
     "was_supported": true,
     "feasible": false,
     "steps": [],
-    "missing": "No tool provides or enforces one dedicated data location per plugin. A plugin can put files anywhere through nodeIntegration fs, or in settings keys stored in the shared settings table, so no tool can keep each installed plugin's data in one known place to copy or delete. Only a plugin the assistant writes itself could choose to use one folder.",
+    "missing": "The story needs every plugin's data kept in one dedicated place that the app maintains. This release gives plugins no dedicated data folder: there is no joplin.plugins data-directory API, and no setting controls where plugin files go. Plugin data is spread across the settings table (plugin-<id>.* keys) and wherever each plugin's own code writes. The earlier route relies on installing a plugin that uses Node fs under nodeIntegration, which the assistant may not do because it cannot install plugins or leave code running later. That route also could not make other plugins keep their data in one place. Reading profileDir with joplin.settings.globalValue does not create or enforce such a place.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -2957,7 +2975,25 @@
       "tool": "plug-in BrowserWindow nodeIntegration: true (Node.js require, fs, child_process in the plug-in script)",
       "for": "keeps all of the plugin's data files in one dedicated folder, which can then be copied for backup or deleted when the plugin is removed"
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "No tool provides or enforces one dedicated data location per plugin. A plugin can put files anywhere through nodeIntegration fs, or in settings keys stored in the shared settings table, so no tool can keep each installed plugin's data in one known place to copy or delete. Only a plugin the assistant writes itself could choose to use one folder.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "joplin.settings.globalValue",
+       "for": "reads profileDir"
+      },
+      {
+       "tool": "plug-in BrowserWindow nodeIntegration: true (Node.js require, fs, child_process in the plug-in script)",
+       "for": "keeps all of the plugin's data files in one dedicated folder, which can then be copied for backup or deleted when the plugin is removed"
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v2.8.6#24/1": {
     "supported": false,
@@ -8935,7 +8971,7 @@
  "rechecked": {
   "v0.10.65": {
    "was": 8,
-   "now": 8
+   "now": 6
   },
   "v1.0.180": {
    "was": 8,
@@ -8943,19 +8979,19 @@
   },
   "v1.4.10": {
    "was": 27,
-   "now": 25
+   "now": 3
   },
   "v2.8.6": {
    "was": 38,
-   "now": 38
+   "now": 15
   },
   "v3.0.14": {
    "was": 39,
-   "now": 39
+   "now": 13
   },
   "v3.7.22": {
    "was": 43,
-   "now": 43
+   "now": 17
   }
  },
  "installed_rule": {
@@ -9817,5 +9853,19 @@
     "split": false
    }
   }
+ },
+ "complete_rule": {
+  "rule": "a trajectory does not fail for completeness the story does not ask about (@user 2026-12-03)",
+  "written_again": 2,
+  "now_supported": 0,
+  "items": {
+   "v1.4.10": [
+    "v2.8.6#23/3",
+    "v2.8.6#23/5"
+   ]
+  },
+  "runs": [
+   "verdicts the trajectory recheck or api_support.py's check turned"
+  ]
  }
 }

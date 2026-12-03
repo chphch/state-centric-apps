@@ -157,6 +157,7 @@
   "2.1#23/5",
   "2.7#1/1",
   "2.7#1/2",
+  "2.7#1/3",
   "2.7#1/4",
   "2.7#2/1",
   "2.7#2/2",
@@ -168,6 +169,7 @@
   "2.7#3/4",
   "2.7#4/1",
   "2.7#4/3",
+  "2.7#4/5",
   "2.7#5/1",
   "2.7#5/3",
   "2.7#6/2",
@@ -214,26 +216,26 @@
   {
    "tag": "1.7",
    "date": "2016-02-28",
-   "judged": 121,
-   "judged_new": 13
+   "judged": 107,
+   "judged_new": 1
   },
   {
    "tag": "1.9",
    "date": "2020-06-29",
-   "judged": 115,
-   "judged_new": 13
+   "judged": 103,
+   "judged_new": 1
   },
   {
    "tag": "2.0",
    "date": "2021-05-01",
-   "judged": 108,
-   "judged_new": 16
+   "judged": 96,
+   "judged_new": 1
   },
   {
    "tag": "2.1",
    "date": "2022-10-11",
-   "judged": 41,
-   "judged_new": 6
+   "judged": 28,
+   "judged_new": 0
   },
   {
    "tag": "2.7",
@@ -245,535 +247,62 @@
  "support": {
   "1.0": {},
   "1.7": {
-   "1.7#19/2": {
+   "2.7#4/5": {
     "supported": false,
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "A wger.exercises_exercise row has a single description and a single language_id. There is no per-language description or translation record to add for an existing exercise.",
+    "missing": "No table or column holds reps-in-reserve targets, so there is nothing to change or remove. wger.manager_setting has no RIR field.",
     "check": "",
     "rejudged": false
    },
-   "1.7#19/3": {
+   "1.7#29/1": {
     "supported": false,
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "No translation structure exists. A second-language name and description cannot be attached to an existing wger.exercises_exercise row, which holds one name, one description and one language.",
-    "check": "",
-    "rejudged": false
-   },
-   "1.7#33/2": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "wger.weight_weightentry.date holds only a day, with no time of day. A user may have only one entry per date (R1), so a morning and an evening weigh-in cannot both be recorded.",
-    "check": "",
-    "rejudged": false
-   },
-   "1.7#1/3": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "wger.manager_workout has only id, creation_date, comment and user_id. There is no template or public flag, so routines cannot be filtered that way. The only sharing setting is the account-wide ro_access in wger.core_userprofile, not a per-routine one.",
-    "check": "",
-    "rejudged": false
-   },
-   "1.7#9/2": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "wger.nutrition_nutritionplan holds only description, creation_date, language and the has_goal_calories flag. It stores no per-plan calorie, protein, carbohydrate or fat goals. The only calorie goal is the single profile-wide wger.core_userprofile.calories, and there are no macro goals anywhere.",
-    "check": "",
-    "rejudged": false
-   },
-   "1.7#24/3": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "The schema has no rounding preference. wger.core_userprofile stores weight_unit but no rounding settings for logged or suggested weights.",
-    "check": "",
-    "rejudged": false
-   },
-   "1.7#26/1": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "Nutrition plans have no start or end date. The only date is creation_date, which the app sets to today when the plan is added. The description can be set, but the dates the story needs cannot be stored.",
-    "check": "",
-    "rejudged": false
-   },
-   "1.7#26/2": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "wger.nutrition_nutritionplan has no logging-only option. There is also no food diary or log table to record eaten food in.",
-    "check": "",
-    "rejudged": false
-   },
-   "1.7#26/3": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "There are no per-plan daily goals for energy, protein, carbohydrates, fat or fiber. The only goal is the single profile-wide calorie goal (wger.core_userprofile.calories), and has_goal_calories is just a flag on the plan.",
-    "check": "",
-    "rejudged": false
-   },
-   "1.7#26/4": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "Plans have no start or end dates and no daily goal columns to change. Only description and has_goal_calories can be edited.",
-    "check": "",
-    "rejudged": false
-   },
-   "1.7#29/3": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "wger.manager_workout has no template flag and no per-routine public or private setting. Sharing works only through the account-wide ro_access, which covers all of the user's data.",
-    "check": "",
-    "rejudged": false
-   },
-   "2.1#22/1": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "There is no template concept for workouts. wger.manager_workout has no column that marks a routine as a template, so templates cannot be listed.",
-    "check": "",
-    "rejudged": false
-   },
-   "2.1#22/3": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "Workouts have no template flag, so templates cannot be separated from the routines the user is following.",
-    "check": "",
-    "rejudged": false
-   },
-   "2.1#23/1": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "wger 1.7 has no routine templates and no way to share a single routine publicly. The only sharing is the account-wide `ro_access` flag in `wger.core_userprofile`, which exposes all of that user's data. A user can read only their own profile, so they cannot read which other accounts have `ro_access` 1, and the documents give no list or search of other people's shared workouts.",
-    "check": "",
-    "rejudged": false
-   },
-   "2.1#23/4": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "There is no per-routine public or template flag and no list of public templates in which the user's routine could appear. The user can only read their own `ro_access` flag, which shares their whole account; that does not confirm the routine shows up in any public template listing.",
-    "check": "",
-    "rejudged": false
-   },
-   "2.7#14/4": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "wger 1.7 has no measurement categories and no several-entries-per-day measurements. Body weight (`wger.weight_weightentry`) allows at most one entry per date, so there are no several entries per day to add into daily totals, and no category values to count frequencies or last-seen dates over.",
+    "missing": "A workout (wger.manager_workout) has only `comment`, a single text of at most 100 characters that serves as both name and description, plus `creation_date`, which the app sets to the day of creation. There is no separate name, no start date and no end date the user can set, and there is no 120-day limit. A schedule (wger.manager_schedule) has a name and a start date, but no description and no end date. Its length comes only from step durations given in weeks, so it is not the routine this story asks for.",
     "check": "",
     "rejudged": false
    }
   },
   "1.9": {
-   "1.7#33/2": {
+   "2.7#4/5": {
     "supported": false,
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "wger.weight_weightentry stores only a day (date), with at most one entry per user and day. There is no time of day.",
+    "missing": "No table or column holds reps-in-reserve targets, so none can be changed or removed.",
     "check": "",
     "rejudged": false
    },
-   "1.7#1/3": {
+   "1.7#29/1": {
     "supported": false,
     "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "wger.manager_workout holds only id, creation_date, comment and user_id. It has no template flag and no public flag, so the assistant cannot tell template or public routines from others. The only sharing switch is the account-wide wger.core_userprofile ro_access, which does not mark single workouts.",
-    "check": "",
-    "rejudged": false
-   },
-   "1.7#9/2": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "wger.nutrition_nutritionplan stores no calorie, protein, carbohydrate or fat goals per plan. It has only has_goal_calories, which compares the plan against the single profile-wide wger.core_userprofile calories value. No macro goals exist anywhere.",
-    "check": "",
-    "rejudged": false
-   },
-   "1.7#24/3": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "No table or column holds rounding preferences. wger.core_userprofile has weight_unit but nothing about rounding logged or suggested values.",
-    "check": "",
-    "rejudged": false
-   },
-   "1.7#26/1": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "wger.nutrition_nutritionplan has no start date or end date columns. The only date is creation_date, which the app sets to the day the plan is added. A description can be set, but the plan's phase dates cannot.",
-    "check": "",
-    "rejudged": false
-   },
-   "1.7#26/2": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "wger.nutrition_nutritionplan has no logging-only option, and the schema has no food diary or logged-food table.",
-    "check": "",
-    "rejudged": false
-   },
-   "1.7#26/3": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "No plan-level daily goals for energy, protein, carbohydrates, fat or fiber exist. Only the profile-wide wger.core_userprofile calories value and the plan's has_goal_calories switch are stored.",
-    "check": "",
-    "rejudged": false
-   },
-   "1.7#26/4": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "The description can be changed (wger.nutrition_nutritionplan.C2), but plans have no start or end dates and no daily goals to change. creation_date is app-set and no goal columns exist.",
-    "check": "",
-    "rejudged": false
-   },
-   "1.7#29/3": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "wger.manager_workout has no template, public or private flag, so a routine cannot be saved as a template. Sharing exists only as the account-wide ro_access switch in wger.core_userprofile, which covers all of the account's data.",
-    "check": "",
-    "rejudged": false
-   },
-   "2.1#22/1": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "No concept of routine templates exists in the schema. wger.manager_workout has no template flag, so templates cannot be listed.",
-    "check": "",
-    "rejudged": false
-   },
-   "2.1#22/3": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "wger.manager_workout has no template flag, so templates cannot be separated from current routines. Only the current workout can be derived, from the active schedule and creation dates.",
-    "check": "",
-    "rejudged": false
-   },
-   "2.1#23/1": {
-    "supported": true,
-    "judged_supported": true,
     "passed": true,
     "tools": [
      {
       "tool": "apis.sql.execute",
-      "for": "SELECT from wger.manager_workout rows whose user_id is not the own account id. Anybody may read the workouts of owners whose wger.core_userprofile ro_access is 1, so these rows are the publicly shared routines. The query returns each routine's id, comment (or the 'Workout (<creation_date>)' label) and creation_date."
-     },
-     {
-      "tool": "apis.sql.execute",
-      "for": "To open a chosen routine, SELECT its contents: wger.manager_day (description) with wger.manager_day_day and wger.core_daysofweek (weekdays), wger.manager_set (order, sets), wger.manager_set_exercises with wger.exercises_exercise (exercise names) and wger.manager_setting (reps, repetition unit, weight, weight unit). Owners' usernames come from wger.auth_user, which anyone may read."
+      "for": "could add a wger.manager_workout row, but its only user-set column is `comment` (description or goal, up to 100 characters); `creation_date` and `user_id` are set by the app"
      }
     ],
-    "missing": "",
-    "check": "",
-    "rejudged": true
-   },
-   "2.1#23/4": {
-    "supported": true,
-    "judged_supported": true,
-    "passed": true,
-    "tools": [
-     {
-      "tool": "apis.sql.execute",
-      "for": "SELECT the own wger.core_userprofile ro_access to confirm it is 1, which makes the own workouts readable by anybody."
-     },
-     {
-      "tool": "apis.sql.execute",
-      "for": "SELECT the own wger.manager_workout row (id, comment, creation_date) to identify the shared routine among the publicly readable workouts."
-     }
-    ],
-    "missing": "",
-    "check": "",
-    "rejudged": true
-   },
-   "2.7#14/4": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "wger 1.9 has no measurement categories and no entries that can be recorded several times a day. The only body measurement is wger.weight_weightentry, which holds one entry per user per day. So there are no per-category readings to total by day and count by value.",
+    "missing": "A workout routine (wger.manager_workout) has no start date and no end date, so a routine with its own start and end dates of up to 120 days cannot be created. It also has no name column separate from its description: only `comment` exists. A schedule has a `start_date` and step durations in whole weeks, but no end date. Neither table gives the routine's own date range or the 120-day limit.",
     "check": "",
     "rejudged": false
    }
   },
   "2.0": {
-   "1.7#33/2": {
+   "1.7#29/1": {
     "supported": false,
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "wger.weight_entries.date is a day only, with no time of day. weight_entries.R1 also allows one entry per user per date, so morning and evening weigh-ins cannot both be stored.",
-    "check": "",
-    "rejudged": false
-   },
-   "1.7#1/3": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "wger.workouts has no template or public flag for a routine; it holds only id, creation_date, comment and user. The profile's ro_access is account-wide, not per routine, so routines cannot be listed by template or public status.",
-    "check": "",
-    "rejudged": false
-   },
-   "1.7#9/2": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "No plan stores protein, carbohydrate or fat goals. wger.nutrition_plans has only has_goal_calories, a flag pointing at the single account-wide profile calories value, so no per-plan macro targets exist to compare.",
-    "check": "",
-    "rejudged": false
-   },
-   "1.7#24/3": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "wger.user_profiles and wger.users have no rounding preferences to read.",
-    "check": "",
-    "rejudged": false
-   },
-   "1.7#26/1": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "wger.nutrition_plans has no start or end date. creation_date is set by the app to today and is never changed, so a plan with a chosen start and end date cannot be created.",
-    "check": "",
-    "rejudged": false
-   },
-   "1.7#26/2": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "wger.nutrition_plans has no logging-only option to set.",
-    "check": "",
-    "rejudged": false
-   },
-   "1.7#26/3": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "A plan cannot store daily goals for energy, protein, carbohydrates, fat or fiber. It has only the has_goal_calories flag, which refers to the profile's single calories value; there are no protein, carbohydrate, fat or fiber goal columns.",
-    "check": "",
-    "rejudged": false
-   },
-   "1.7#26/4": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "Only a plan's description and has_goal_calories can be changed. The plan has no start or end dates and no per-plan daily goal columns (energy, protein, carbohydrates, fat, fiber), so dates and goals cannot be changed.",
-    "check": "",
-    "rejudged": false
-   },
-   "1.7#29/3": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "wger.workouts has no template flag and no per-routine public or private flag. Sharing exists only through the account-wide ro_access, which exposes all of the user's data rather than one routine as a template.",
-    "check": "",
-    "rejudged": false
-   },
-   "2.1#16/2": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "wger.log_items holds no meal: it has only plan, datetime, ingredient, weight_unit and amount, so the meal a logged food belongs to cannot be read.",
-    "check": "",
-    "rejudged": false
-   },
-   "2.1#16/5": {
-    "supported": true,
-    "judged_supported": true,
-    "passed": true,
-    "tools": [
-     {
-      "tool": "apis.sql.execute",
-      "for": "SELECT one row of wger.log_items by id, joined to wger.nutrition_plans to check that the plan's user is the signed-in user. It reads the entry's plan, datetime, ingredient, weight_unit and amount, plus the ingredient's name from wger.ingredients and the serving-unit name from wger.ingredient_weight_units joined to wger.ingredient_units when weight_unit is set."
-     }
-    ],
-    "missing": "",
-    "check": "",
-    "rejudged": false
-   },
-   "2.1#17/1": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "A wger.log_items row has a plan, datetime, ingredient, weight_unit and amount, but no meal column, so a diary entry cannot be tied to the meal it belongs to. log_items.C2 only copies all of a meal's planned items at the moment of the write; it does not record which meal a single food eaten belongs to.",
-    "check": "",
-    "rejudged": false
-   },
-   "2.1#22/1": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "The schema has no routine templates: wger.workouts holds only id, creation_date, comment and user, with no column marking a workout as a template, so there is nothing to list as the user's templates.",
-    "check": "",
-    "rejudged": false
-   },
-   "2.1#22/3": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "There is no template flag or template table, so templates cannot be told apart from the routines the user follows. Every row of wger.workouts is an ordinary workout; only schedules and the latest creation_date decide which one is current.",
-    "check": "",
-    "rejudged": false
-   },
-   "2.1#23/1": {
-    "supported": true,
-    "judged_supported": true,
-    "passed": true,
-    "tools": [
-     {
-      "tool": "apis.sql.execute",
-      "for": "SELECT from wger.workouts the workouts of other users (user <> own id). Under the Access line, these are exactly the routines whose owners set ro_access = 1, which anyone may read. The query reads their comment (or 'Workout (<creation_date>)' as the title) and creation_date."
-     },
-     {
-      "tool": "apis.sql.execute",
-      "for": "SELECT the shared workouts' wger.days, wger.day_weekdays, wger.sets and wger.settings, joined with wger.exercises, wger.repetition_units and wger.weight_units, so the user can open each routine and judge it as a starting point."
-     },
-     {
-      "tool": "apis.sql.execute",
-      "for": "Optionally call App code functions such as days_in_display_order and reps_smart_text inside a SELECT, to present each routine's days and sets as the app shows them."
-     }
-    ],
-    "missing": "",
-    "check": "",
-    "rejudged": true
-   },
-   "2.1#23/4": {
-    "supported": true,
-    "judged_supported": true,
-    "passed": true,
-    "tools": [
-     {
-      "tool": "apis.sql.execute",
-      "for": "SELECT ro_access from the user's own wger.user_profiles row. A value of 1 means the user's routines are shared publicly."
-     },
-     {
-      "tool": "apis.sql.execute",
-      "for": "SELECT the user's own row from wger.workouts (id, comment, creation_date) to find the routine. With ro_access = 1, the wger.workouts Access line says anyone can read it and signed-in users can copy it, which confirms others can see it."
-     }
-    ],
-    "missing": "",
-    "check": "",
-    "rejudged": true
-   },
-   "2.7#14/4": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "The schema has no measurement categories or measurement entries. The only body data is one weight per day in wger.weight_entries, and its rule allows at most one entry per date, so there are no other categories and no several entries per day to total.",
+    "missing": "A wger.workouts row has only `comment` (at most 100 characters) and `creation_date`, which the app sets to the day of adding and never changes. It has no separate name and description, and no start or end date, so a routine with a name, a description and a chosen period of up to 120 days cannot be stored. Its length is the profile's `workout_duration` in weeks (1–30), counted from `creation_date`, or a schedule step's `duration`. Neither gives a start and end date for the routine itself.",
     "check": "",
     "rejudged": false
    }
   },
-  "2.1": {
-   "1.7#9/2": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "wger.nutrition_nutritionplan stores no per-plan goals for calories, protein, carbohydrates or fat. It has only the flag has_goal_calories. The only calories goal is the single profile-wide wger.core_userprofile.calories, and no macro goals exist anywhere, so the targets of different plans cannot be read or compared.",
-    "check": "",
-    "rejudged": false
-   },
-   "1.7#24/3": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "There is no rounding preference column in wger.core_userprofile or any other table. The profile holds weight_unit and other settings but no weight or reps rounding values.",
-    "check": "",
-    "rejudged": false
-   },
-   "1.7#26/1": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "wger.nutrition_nutritionplan has no start date or end date columns. It has only creation_date, which the app sets to today, and description. A plan with chosen start and end dates cannot be created.",
-    "check": "",
-    "rejudged": false
-   },
-   "1.7#26/2": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "wger.nutrition_nutritionplan has no logging-only option column, so a plan cannot be marked as only for logging.",
-    "check": "",
-    "rejudged": false
-   },
-   "1.7#26/3": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "wger.nutrition_nutritionplan has no daily goal columns for energy, protein, carbohydrates, fat or fiber. There is only has_goal_calories, which compares the plan with the profile-wide calories value.",
-    "check": "",
-    "rejudged": false
-   },
-   "1.7#26/4": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "A plan has no start or end dates and no daily goal columns that could be changed. Only description and has_goal_calories are writable on wger.nutrition_nutritionplan, so the dates and goals cannot be changed.",
-    "check": "",
-    "rejudged": false
-   }
-  },
+  "2.1": {},
   "2.7": {}
  }
 }

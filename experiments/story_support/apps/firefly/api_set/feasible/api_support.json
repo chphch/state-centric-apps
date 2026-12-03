@@ -26371,9 +26371,36 @@
     ]
    },
    "5.4.0#72/4": {
-    "supported": false,
-    "judged_supported": false,
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "GET /api/v1/rules",
+      "arguments": "page=1, then later pages from meta.pagination until the rule the user names is found (rule title comes from the user)",
+      "takes": "The id of the rule whose title matches the user's rule, and its triggers so the assistant can describe what it tests."
+     },
+     {
+      "tool": "GET /api/v1/accounts",
+      "arguments": "type=asset (from the story: the preview can only be limited to asset accounts), page=1 and later pages from meta.pagination",
+      "takes": "Ids, names and account_role of the user's bank accounts and credit cards kept as asset accounts (account_role ccAsset). The assistant matches the account names the user picks to their ids. A credit card stored as a liability is not an asset account, and the preview filter would ignore its id; the assistant tells the user this."
+     },
+     {
+      "tool": "GET /api/v1/rules/{rule}/test",
+      "arguments": "rule = id from GET /api/v1/rules; accounts = comma-separated ids of the picked accounts from GET /api/v1/accounts; start_date and end_date (Y-m-d) if the user gives a range; search_limit and triggered_limit raised if the user wants more transactions scanned than the default 10",
+      "takes": "The transactions the rule would match on only the picked accounts (description, date, amount, source_name, destination_name, category, budget and so on). The call is read-only and changes nothing; this is the preview shown to the user."
+     },
+     {
+      "tool": "GET /api/v1/rule_groups/{ruleGroup}/test",
+      "arguments": "Used only when the user wants to preview a whole rule group: ruleGroup = id from GET /api/v1/rule_groups or rule_group_id from GET /api/v1/rules; accounts = the same picked asset account ids; optional start_date, end_date, search_limit, triggered_limit from the user",
+      "takes": "The merged matches of all active rules in the group, limited to the picked accounts, without changing anything."
+     }
+    ],
+    "missing": "",
+    "check": "",
     "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
     "tools": [
      {
       "tool": "GET /api/v1/accounts",
@@ -26388,10 +26415,28 @@
       "for": "The accounts parameter limits a group preview, but only to asset account ids."
      }
     ],
-    "missing": "The test endpoints accept only asset account ids in 'accounts' and ignore all others. A credit card kept as a liability account (Credit card/Debt/Loan/Mortgage) cannot be picked, so the preview cannot be limited to that account's transactions.",
-    "check": "",
-    "rejudged": true,
-    "was_supported": false
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "The test endpoints accept only asset account ids in 'accounts' and ignore all others. A credit card kept as a liability account (Credit card/Debt/Loan/Mortgage) cannot be picked, so the preview cannot be limited to that account's transactions.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "GET /api/v1/accounts",
+       "for": "Reads the user's account ids and types, including liability credit cards (type liabilities)."
+      },
+      {
+       "tool": "GET /api/v1/rules/{rule}/test",
+       "for": "The accounts parameter limits a rule preview, but only to asset account ids. Non-asset ids are ignored."
+      },
+      {
+       "tool": "GET /api/v1/rule_groups/{ruleGroup}/test",
+       "for": "The accounts parameter limits a group preview, but only to asset account ids."
+      }
+     ],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "5.4.0#72/5": {
     "supported": true,
@@ -34430,8 +34475,35 @@
    },
    "v6.0.26#21/1": {
     "supported": false,
-    "judged_supported": false,
+    "was_supported": true,
+    "feasible": false,
+    "steps": [
+     {
+      "tool": "GET /api/v1/accounts",
+      "arguments": "type=all (or the type of the duplicate), page through meta.pagination; account names come from the user",
+      "takes": "Ids, type, currency_code and opening_balance of the duplicate account and of the original account."
+     },
+     {
+      "tool": "GET /api/v1/accounts/{account}/transactions",
+      "arguments": "account = duplicate id from GET /api/v1/accounts; type=all; page through meta.pagination",
+      "takes": "Every transaction row on the duplicate, with its type, journal_id, id and all fields. These include Opening balance and Reconciliation rows."
+     },
+     {
+      "tool": "GET /api/v1/transactions/{transaction}",
+      "arguments": "transaction = a transaction id from the previous call, for each journal",
+      "takes": "The full journal (all splits, meta dates, tags, notes, budget, category and bill) so it can be sent again in full."
+     },
+     {
+      "tool": "PUT /api/v1/transactions/{transaction}",
+      "arguments": "transaction = the same id; body = the journal read above, with source_id (withdrawals and transfers) or destination_id (deposits and transfers) replaced by the original account's id",
+      "takes": "The updated journal. This works only for withdrawals, deposits and transfers."
+     }
+    ],
+    "missing": "Opening balance and Reconciliation transactions on the duplicate cannot be moved. PUT /api/v1/transactions/{transaction} checks accounts against the journal's existing type, and the account check rejects opening-balance and reconciliation journals; no other tool re-points or recreates them. A transfer between the duplicate and the original would also become a transfer from an account to itself, which validation rejects. So not every transaction can be moved.",
+    "check": "",
     "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
     "tools": [
      {
       "tool": "GET /api/v1/accounts",
@@ -34446,15 +34518,60 @@
       "for": "Can move withdrawals, deposits and transfers by changing the source or destination account."
      }
     ],
-    "missing": "Opening balance and Reconciliation journals on the duplicate account cannot be moved. PUT /transactions applies the account check for the journal's existing type, and that check rejects opening-balance and reconciliation types. Not every transaction can be moved.",
-    "check": "",
-    "rejudged": true,
-    "was_supported": false
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "Opening balance and Reconciliation journals on the duplicate account cannot be moved. PUT /transactions applies the account check for the journal's existing type, and that check rejects opening-balance and reconciliation types. Not every transaction can be moved.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "GET /api/v1/accounts",
+       "for": "Finds the duplicate and original account ids, types and currencies."
+      },
+      {
+       "tool": "GET /api/v1/accounts/{account}/transactions",
+       "for": "Lists every transaction on the duplicate account (type=all)."
+      },
+      {
+       "tool": "PUT /api/v1/transactions/{transaction}",
+       "for": "Can move withdrawals, deposits and transfers by changing the source or destination account."
+      }
+     ],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "v6.0.26#21/2": {
     "supported": false,
-    "judged_supported": false,
+    "was_supported": true,
+    "feasible": false,
+    "steps": [
+     {
+      "tool": "GET /api/v1/accounts",
+      "arguments": "type=asset, page through meta.pagination; old and new account names come from the user",
+      "takes": "Ids and currencies of the old and new accounts."
+     },
+     {
+      "tool": "GET /api/v1/accounts/{account}/transactions",
+      "arguments": "account = old account id; type=all; page through meta.pagination",
+      "takes": "Every transaction on the old account, including its Opening balance and any Reconciliation journals."
+     },
+     {
+      "tool": "GET /api/v1/transactions/{transaction}",
+      "arguments": "transaction = each transaction id from the previous call",
+      "takes": "The full journal, to send again in full."
+     },
+     {
+      "tool": "PUT /api/v1/transactions/{transaction}",
+      "arguments": "transaction = the same id; body = the journal with the old account's id replaced by the new account's id on its side",
+      "takes": "The re-pointed withdrawals, deposits and transfers."
+     }
+    ],
+    "missing": "The old account's opening-balance and reconciliation journals cannot be moved: the PUT account check rejects those journal types, and no tool changes their account. Transfers between the old and new accounts would become transfers from an account to itself. So the full history cannot be brought into the new account.",
+    "check": "",
     "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
     "tools": [
      {
       "tool": "GET /api/v1/accounts",
@@ -34469,10 +34586,28 @@
       "for": "Can re-point withdrawals, deposits and transfers to the new account."
      }
     ],
-    "missing": "The old account's Opening balance and Reconciliation journals cannot be moved. PUT /transactions keeps the journal's type for the account check, and that check rejects these types. The full history cannot be moved to the new account.",
-    "check": "",
-    "rejudged": true,
-    "was_supported": false
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "The old account's Opening balance and Reconciliation journals cannot be moved. PUT /transactions keeps the journal's type for the account check, and that check rejects these types. The full history cannot be moved to the new account.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "GET /api/v1/accounts",
+       "for": "Finds the old and new account ids."
+      },
+      {
+       "tool": "GET /api/v1/accounts/{account}/transactions",
+       "for": "Lists every transaction on the old account (type=all)."
+      },
+      {
+       "tool": "PUT /api/v1/transactions/{transaction}",
+       "for": "Can re-point withdrawals, deposits and transfers to the new account."
+      }
+     ],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "v6.0.26#21/3": {
     "supported": true,
@@ -34522,8 +34657,40 @@
    },
    "v6.0.26#21/4": {
     "supported": false,
-    "judged_supported": false,
+    "was_supported": true,
+    "feasible": false,
+    "steps": [
+     {
+      "tool": "GET /api/v1/accounts",
+      "arguments": "type=all (plus liabilities if needed), page through meta.pagination; account names come from the user",
+      "takes": "Ids, type and currency_code of the old and target accounts, to check they match."
+     },
+     {
+      "tool": "GET /api/v1/accounts/{account}/transactions",
+      "arguments": "account = old account id; type=all; page through meta.pagination",
+      "takes": "Every transaction on the old account, including Opening balance and Reconciliation ones."
+     },
+     {
+      "tool": "GET /api/v1/transactions/{transaction}",
+      "arguments": "transaction = each id from the previous call",
+      "takes": "The full journal, to send again in full."
+     },
+     {
+      "tool": "PUT /api/v1/transactions/{transaction}",
+      "arguments": "transaction = the same id; body = the journal with the old account id replaced by the target account id",
+      "takes": "The moved withdrawals, deposits and transfers."
+     },
+     {
+      "tool": "DELETE /api/v1/accounts/{account}",
+      "arguments": "account = old account id",
+      "takes": "204. This also deletes every journal that still has a transaction on the old account."
+     }
+    ],
+    "missing": "Opening-balance and reconciliation journals on the old account cannot be re-pointed: PUT /api/v1/transactions/{transaction} rejects those types in its account check, and no other tool moves them. Transfers between the two accounts cannot be moved either. DELETE /api/v1/accounts/{account} would then delete those remaining journals, so history would be lost.",
+    "check": "",
     "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
     "tools": [
      {
       "tool": "GET /api/v1/accounts",
@@ -34542,10 +34709,32 @@
       "for": "Removes the old account."
      }
     ],
-    "missing": "Opening balance and Reconciliation journals cannot be moved through PUT /transactions, which applies the account check for the journal's existing type. DELETE /accounts also deletes the account's piggy banks, its linked recurrences and every journal still on it. Removing the old account therefore loses history.",
-    "check": "",
-    "rejudged": true,
-    "was_supported": false
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "Opening balance and Reconciliation journals cannot be moved through PUT /transactions, which applies the account check for the journal's existing type. DELETE /accounts also deletes the account's piggy banks, its linked recurrences and every journal still on it. Removing the old account therefore loses history.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "GET /api/v1/accounts",
+       "for": "Checks that the old and target accounts have the same type and currency."
+      },
+      {
+       "tool": "GET /api/v1/accounts/{account}/transactions",
+       "for": "Lists the old account's transactions."
+      },
+      {
+       "tool": "PUT /api/v1/transactions/{transaction}",
+       "for": "Can move withdrawals, deposits and transfers."
+      },
+      {
+       "tool": "DELETE /api/v1/accounts/{account}",
+       "for": "Removes the old account."
+      }
+     ],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "v6.0.26#21/5": {
     "supported": true,
@@ -51968,8 +52157,25 @@
    },
    "5.4.0#98/3": {
     "supported": false,
-    "judged_supported": false,
+    "was_supported": true,
+    "feasible": false,
+    "steps": [
+     {
+      "tool": "GET /api/v1/piggy_banks",
+      "arguments": "query page = 1, then further pages from links.next / meta.pagination",
+      "takes": "each existing goal's id, name, notes, object_group_id and object_group_title"
+     },
+     {
+      "tool": "PUT /api/v1/piggy_banks/{piggyBank}",
+      "arguments": "path piggyBank = goal id from the list; body notes = the user's note text; order = the goal's current order from the list, so it is not reset",
+      "takes": "the updated goal with its notes"
+     }
+    ],
+    "missing": "An existing piggy bank cannot be put into a group. PUT /api/v1/piggy_banks/{piggyBank} does not read object_group_id or object_group_name. PUT /api/v1/groups/{objectGroup} changes only a group's title and order, not its members. POST /api/v1/piggy_banks sets a group only when it creates a new goal. Notes can be added to existing goals, but assigning the user's existing goals to groups is not possible.",
+    "check": "",
     "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
     "tools": [
      {
       "tool": "POST /api/v1/piggy_banks",
@@ -51984,10 +52190,28 @@
       "for": "changes only a group's title and order, not which piggy banks belong to it"
      }
     ],
-    "missing": "No tool puts an existing piggy bank into an object group. PUT /api/v1/piggy_banks ignores object_group_id and object_group_name, and the group endpoints cannot attach piggy banks. The user's many existing goals therefore cannot be grouped; only newly created goals can get a group.",
-    "check": "",
-    "rejudged": true,
-    "was_supported": false
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "No tool puts an existing piggy bank into an object group. PUT /api/v1/piggy_banks ignores object_group_id and object_group_name, and the group endpoints cannot attach piggy banks. The user's many existing goals therefore cannot be grouped; only newly created goals can get a group.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "POST /api/v1/piggy_banks",
+       "for": "can set object_group_id or object_group_name and notes, but only when a new goal is created"
+      },
+      {
+       "tool": "PUT /api/v1/piggy_banks/{piggyBank}",
+       "for": "can change notes on an existing goal, but does not read object_group_id or object_group_name"
+      },
+      {
+       "tool": "PUT /api/v1/groups/{objectGroup}",
+       "for": "changes only a group's title and order, not which piggy banks belong to it"
+      }
+     ],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "5.4.0#98/4": {
     "supported": false,
@@ -53177,8 +53401,25 @@
    },
    "5.4.0#105/4": {
     "supported": false,
-    "judged_supported": false,
+    "was_supported": true,
+    "feasible": false,
+    "steps": [
+     {
+      "tool": "GET /api/v1/transactions/{transactionGroup}",
+      "arguments": "path transactionGroup = the group id of the transaction the user wants to correct (given by the user, or found earlier with GET /api/v1/search/transactions or GET /api/v1/transactions)",
+      "takes": "group_title and every split with its transaction_journal_id and current fields (type, date, amount, currency, description, source/destination, budget, category, bill, tags, notes, dates)"
+     },
+     {
+      "tool": "PUT /api/v1/transactions/{transactionGroup}",
+      "arguments": "path transactionGroup = same group id; body: group_title (from the user, required if more than one split remains); apply_rules (true or false, as the user chooses); transactions = one entry per split to keep, each carrying its transaction_journal_id from the GET plus only the fields the user wants changed (amount, date, description, source_id/destination_id, budget_id, category_name, bill_id, tags, notes, interest_date etc.); new splits listed without transaction_journal_id; splits to remove left out of the array",
+      "takes": "the updated group with its resulting splits, to confirm the changes"
+     }
+    ],
+    "missing": "The splits and the listed fields can be added, changed and removed through PUT /api/v1/transactions/{transactionGroup}. A transaction's location cannot be changed: the feature counts location as part of a transaction, but no transaction endpoint (POST, PUT or GET /api/v1/transactions...) takes or returns a location field. So 'any part' of the transaction cannot be changed.",
+    "check": "",
     "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
     "tools": [
      {
       "tool": "GET /api/v1/transactions/{transactionGroup}",
@@ -53189,10 +53430,24 @@
       "for": "changes fields of the listed splits and removes journals left out of the list, but has no location field and requires transaction_journal_id on every split when the group already has more than one journal"
      }
     ],
-    "missing": "The transaction's location cannot be read or changed: no transaction endpoint takes or returns a location. Also, a new split cannot be added to an existing multi-split group, because PUT requires every split to carry a transaction_journal_id in that case.",
-    "check": "",
-    "rejudged": true,
-    "was_supported": false
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "The transaction's location cannot be read or changed: no transaction endpoint takes or returns a location. Also, a new split cannot be added to an existing multi-split group, because PUT requires every split to carry a transaction_journal_id in that case.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "GET /api/v1/transactions/{transactionGroup}",
+       "for": "reads the group's splits and their transaction_journal_id values"
+      },
+      {
+       "tool": "PUT /api/v1/transactions/{transactionGroup}",
+       "for": "changes fields of the listed splits and removes journals left out of the list, but has no location field and requires transaction_journal_id on every split when the group already has more than one journal"
+      }
+     ],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "5.4.0#105/5": {
     "supported": false,
@@ -63474,21 +63729,26 @@
     "steps": [
      {
       "tool": "GET /api/v1/piggy-banks",
-      "arguments": "page=1..N.",
-      "takes": "The id of the abandoned goal's piggy bank, matched by the name the user gives."
+      "arguments": "page=1, 2, ... until meta.pagination.total_pages is reached; no other arguments",
+      "takes": "The id of the piggy bank whose name matches the goal the user names"
      },
      {
       "tool": "GET /api/v1/piggy-banks/{piggyBank}/events",
-      "arguments": "Path piggyBank = that id; page=1..N.",
-      "takes": "The recorded add and remove events (amount, transaction_journal_id)."
+      "arguments": "path piggyBank = the id from the previous call; page as needed",
+      "takes": "The put-in and take-out events (amount, transaction_journal_id) that the story wants gone"
      },
      {
       "tool": "DELETE /api/v1/piggy-banks/{piggyBank}",
-      "arguments": "Path piggyBank = that id.",
-      "takes": "HTTP 204. Only the piggy_banks row is soft-deleted. The documents state that its repetitions and events are not deleted."
+      "arguments": "path piggyBank = the same id",
+      "takes": "HTTP 204. This only soft-deletes the piggy_banks row; per the documents its repetitions and events are not deleted"
+     },
+     {
+      "tool": "DELETE /api/v1/data/purge",
+      "arguments": "none",
+      "takes": "HTTP 204. This force-deletes soft-deleted piggy_banks rows, but the documents do not say it removes piggy_bank_events or piggy_bank_repetitions"
      }
     ],
-    "missing": "No documented tool deletes piggy_bank_events or piggy_bank_repetitions. DELETE /api/v1/piggy-banks/{piggyBank} explicitly leaves the events and repetitions in place. DELETE /api/v1/data/destroy (objects=piggy_banks) and DELETE /api/v1/data/purge are documented only for piggy_banks rows, not for the events. The 'Illuminate Console Command' tool the earlier reader named is not in the documents. So the history of put-in and take-out amounts cannot be removed.",
+    "missing": "No documented tool deletes piggy_bank_events or piggy_bank_repetitions rows. Deleting a piggy bank leaves them, and purge only covers the piggy_banks row. The earlier reader relied on a console command added to app/Console/Commands, which is not one of the tools and is code the assistant cannot install.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -63506,7 +63766,45 @@
       "tool": "load any Illuminate\\Console\\Command subclass placed in app/Console/Commands",
       "for": "A drop-in command uses the DB facade or Eloquent models to delete the piggy bank's piggy_bank_events rows, its piggy_bank_repetitions rows and the piggy_banks row itself. The REST delete would leave the events and repetitions behind."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "GET /api/v1/piggy-banks",
+       "arguments": "page=1..N.",
+       "takes": "The id of the abandoned goal's piggy bank, matched by the name the user gives."
+      },
+      {
+       "tool": "GET /api/v1/piggy-banks/{piggyBank}/events",
+       "arguments": "Path piggyBank = that id; page=1..N.",
+       "takes": "The recorded add and remove events (amount, transaction_journal_id)."
+      },
+      {
+       "tool": "DELETE /api/v1/piggy-banks/{piggyBank}",
+       "arguments": "Path piggyBank = that id.",
+       "takes": "HTTP 204. Only the piggy_banks row is soft-deleted. The documents state that its repetitions and events are not deleted."
+      }
+     ],
+     "missing": "No documented tool deletes piggy_bank_events or piggy_bank_repetitions. DELETE /api/v1/piggy-banks/{piggyBank} explicitly leaves the events and repetitions in place. DELETE /api/v1/data/destroy (objects=piggy_banks) and DELETE /api/v1/data/purge are documented only for piggy_banks rows, not for the events. The 'Illuminate Console Command' tool the earlier reader named is not in the documents. So the history of put-in and take-out amounts cannot be removed.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "GET /api/v1/piggy-banks",
+       "for": "Find the abandoned goal's piggy bank id by its name."
+      },
+      {
+       "tool": "GET /api/v1/piggy-banks/{piggyBank}/events",
+       "for": "Read the recorded put-in and take-out events so it can be checked that all of them are removed."
+      },
+      {
+       "tool": "load any Illuminate\\Console\\Command subclass placed in app/Console/Commands",
+       "for": "A drop-in command uses the DB facade or Eloquent models to delete the piggy bank's piggy_bank_events rows, its piggy_bank_repetitions rows and the piggy_banks row itself. The REST delete would leave the events and repetitions behind."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "5.4.0#32/3": {
     "supported": true,
@@ -63541,26 +63839,31 @@
     ]
    },
    "5.4.0#32/4": {
-    "supported": false,
+    "supported": true,
     "was_supported": true,
-    "feasible": false,
+    "feasible": true,
     "steps": [
      {
       "tool": "GET /api/v1/piggy-banks",
-      "arguments": "Bearer token of the signed-in user. Request page=1, then each page N up to meta.pagination.total_pages.",
-      "takes": "From data[], the entry whose attributes.name matches the piggy bank the user names: its id and attributes.current_amount."
+      "arguments": "page=1.. until meta.pagination.total_pages",
+      "takes": "The id and current_amount of the piggy bank the user names"
      },
      {
       "tool": "DELETE /api/v1/piggy-banks/{piggyBank}",
-      "arguments": "piggyBank = the id from the previous call.",
-      "takes": "HTTP 204. Per the documents, this only soft-deletes the piggy_banks row and removes its object_groupables links. Its piggy_bank_repetitions (currentamount) and piggy_bank_events stay stored."
+      "arguments": "path piggyBank = the id from the list",
+      "takes": "HTTP 204. The piggy bank is soft-deleted, so it and its saved amount no longer appear among the user's piggy banks or their savings progress"
+     },
+     {
+      "tool": "GET /api/v1/piggy-banks",
+      "arguments": "page=1..",
+      "takes": "A check that the deleted piggy bank and its current_amount are no longer listed"
      }
     ],
-    "missing": "There is no documented way to make the deleted piggy bank's saved amounts disappear with it. DELETE /api/v1/piggy-banks/{piggyBank} soft-deletes only the piggy_banks row and explicitly keeps its piggy_bank_repetitions.currentamount and piggy_bank_events. No tool deletes the repetitions or events of a single piggy bank. PUT /api/v1/piggy-banks/{piggyBank} with current_amount=0 sets the stored amount to zero, but it adds another piggy bank event instead of removing the saved history. DELETE /api/v1/data/purge hard-deletes every soft-deleted record of every kind (budgets, bills, accounts, transactions, and more), which goes far beyond this piggy bank. The documents also do not say that it removes piggy bank repetitions or events.",
+    "missing": "",
     "check": "",
     "passed": true,
     "unknown_tools": [],
-    "answered_again": true,
+    "answered_again": false,
     "tools": [
      {
       "tool": "GET /api/v1/piggy-banks",
@@ -63571,11 +63874,34 @@
       "for": "soft-delete the piggy bank so its saved amount no longer shows in the user's live piggy banks and savings progress"
      }
     ],
-    "first": {
-     "feasible": true,
-     "passed": false,
-     "unknown_tools": [],
-     "check": "The documents say DELETE /api/v1/piggy-banks/{piggyBank} only soft-deletes the piggy_banks row, and its piggy_bank_repetitions (currentamount) and events are not deleted. The saved amounts therefore stay stored and do not disappear with it. No documented tool removes just that piggy bank's saved history; data/purge would hard-delete every soft-deleted record of every kind."
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "GET /api/v1/piggy-banks",
+       "arguments": "Bearer token of the signed-in user. Request page=1, then each page N up to meta.pagination.total_pages.",
+       "takes": "From data[], the entry whose attributes.name matches the piggy bank the user names: its id and attributes.current_amount."
+      },
+      {
+       "tool": "DELETE /api/v1/piggy-banks/{piggyBank}",
+       "arguments": "piggyBank = the id from the previous call.",
+       "takes": "HTTP 204. Per the documents, this only soft-deletes the piggy_banks row and removes its object_groupables links. Its piggy_bank_repetitions (currentamount) and piggy_bank_events stay stored."
+      }
+     ],
+     "missing": "There is no documented way to make the deleted piggy bank's saved amounts disappear with it. DELETE /api/v1/piggy-banks/{piggyBank} soft-deletes only the piggy_banks row and explicitly keeps its piggy_bank_repetitions.currentamount and piggy_bank_events. No tool deletes the repetitions or events of a single piggy bank. PUT /api/v1/piggy-banks/{piggyBank} with current_amount=0 sets the stored amount to zero, but it adds another piggy bank event instead of removing the saved history. DELETE /api/v1/data/purge hard-deletes every soft-deleted record of every kind (budgets, bills, accounts, transactions, and more), which goes far beyond this piggy bank. The documents also do not say that it removes piggy bank repetitions or events.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "GET /api/v1/piggy-banks",
+       "for": "find the piggy bank and its current_amount"
+      },
+      {
+       "tool": "DELETE /api/v1/piggy-banks/{piggyBank}",
+       "for": "soft-delete the piggy bank so its saved amount no longer shows in the user's live piggy banks and savings progress"
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
     }
    },
    "5.4.0#32/5": {
@@ -73121,8 +73447,14 @@
     "supported": false,
     "was_supported": true,
     "feasible": false,
-    "steps": [],
-    "missing": "The primary currency is the per-user preference currencyPreference. Only the signed-in user's own preference can be written: POST /api/v1/currencies/{currency_code}/default, POST /api/v1/preferences, PUT /api/v1/preferences/{name} and POST /api/v1/currencies with default=true all act on the caller. PUT /api/v1/users/{user} changes only email, blocked, blocked_code and role, not another user's preferences. No tool lets the assistant set the currency preference of other users (the relatives) on the user's behalf. The 'drop-in console command' named earlier is not one of the documented tools. Getting a token as each relative through POST /oauth/token would need each relative's own password, which the story does not provide.",
+    "steps": [
+     {
+      "tool": "GET /api/v1/users",
+      "arguments": "page=1..",
+      "takes": "The ids and e-mail addresses of the relatives' users"
+     }
+    ],
+    "missing": "Only the signed-in user's own currency preference can be changed. POST /api/v1/currencies/{currency_code}/default and PUT /api/v1/preferences/{preference} both write the caller's own preferences.currencyPreference. No tool sets another user's preference. Getting a token as each relative would need that relative's password or authorization, and the story does not supply these. A drop-in console command is not an available tool.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -73136,7 +73468,25 @@
       "tool": "load any Illuminate\\Console\\Command subclass placed in app/Console/Commands",
       "for": "A drop-in command running inside the app writes each relative's preferences row 'currencyPreference' with their local currency code, and sets that currency's transaction_currencies.enabled to true. The REST preference and default endpoints only change the signed-in user's own preferences, so this command is needed for other users."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "The primary currency is the per-user preference currencyPreference. Only the signed-in user's own preference can be written: POST /api/v1/currencies/{currency_code}/default, POST /api/v1/preferences, PUT /api/v1/preferences/{name} and POST /api/v1/currencies with default=true all act on the caller. PUT /api/v1/users/{user} changes only email, blocked, blocked_code and role, not another user's preferences. No tool lets the assistant set the currency preference of other users (the relatives) on the user's behalf. The 'drop-in console command' named earlier is not one of the documented tools. Getting a token as each relative through POST /oauth/token would need each relative's own password, which the story does not provide.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "GET /api/v1/users",
+       "for": "Lists the installation's users to find each relative's user id."
+      },
+      {
+       "tool": "load any Illuminate\\Console\\Command subclass placed in app/Console/Commands",
+       "for": "A drop-in command running inside the app writes each relative's preferences row 'currencyPreference' with their local currency code, and sets that currency's transaction_currencies.enabled to true. The REST preference and default endpoints only change the signed-in user's own preferences, so this command is needed for other users."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "5.4.0#95/1": {
     "supported": true,
@@ -76402,19 +76752,41 @@
     ]
    },
    "v6.0.26#1/1": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": false,
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "DELETE /api/v1/data/purge",
+      "arguments": "none",
+      "takes": "HTTP 204. All of the user's soft-deleted budgets, bills, piggy banks, rule groups, rules, recurrences, categories, tags, accounts, transaction groups and journals are force-deleted"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
     "tools": [
      {
       "tool": "DELETE /api/v1/data/purge",
       "for": "Force-deletes the user's soft-deleted budgets, bills, piggy banks, rule groups, rules, recurrences, categories, tags, accounts, transaction groups and journals."
      }
     ],
-    "missing": "The purge does not cover soft-deleted webhooks. Deleting a webhook only sets deleted_at, and its webhook_messages, which hold transaction payloads, stay stored. Soft-deleted webhook_attempts are not covered either. No documented purge or delete permanently erases these, so not everything already deleted can be wiped.",
-    "check": "The drop-in console command tool runs inside the app with the DB facade and Eloquent models over every table. It can force-delete the soft-deleted webhooks rows, their webhook_messages and the soft-deleted webhook_attempts, so the purge gap the judgment names is covered by a documented tool.",
-    "rejudged": true,
-    "was_supported": false
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "The purge does not cover soft-deleted webhooks. Deleting a webhook only sets deleted_at, and its webhook_messages, which hold transaction payloads, stay stored. Soft-deleted webhook_attempts are not covered either. No documented purge or delete permanently erases these, so not everything already deleted can be wiped.",
+     "check": "The drop-in console command tool runs inside the app with the DB facade and Eloquent models over every table. It can force-delete the soft-deleted webhooks rows, their webhook_messages and the soft-deleted webhook_attempts, so the purge gap the judgment names is covered by a documented tool.",
+     "tools": [
+      {
+       "tool": "DELETE /api/v1/data/purge",
+       "for": "Force-deletes the user's soft-deleted budgets, bills, piggy banks, rule groups, rules, recurrences, categories, tags, accounts, transaction groups and journals."
+      }
+     ],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "v6.0.26#1/2": {
     "supported": true,
@@ -76736,19 +77108,51 @@
     ]
    },
    "v6.0.26#3/1": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": false,
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "POST /api/v1/webhooks",
+      "arguments": "title = a name chosen for the user (e.g. 'Sync - new transactions'); active = true; trigger = STORE_TRANSACTION; response = TRANSACTIONS; delivery = JSON; url = the outside address the user gives",
+      "takes": "The webhook id and its generated secret, which the user's other system needs to verify deliveries"
+     },
+     {
+      "tool": "POST /api/v1/webhooks",
+      "arguments": "title = a second unique name; active = true; trigger = UPDATE_TRANSACTION; response = TRANSACTIONS; delivery = JSON; url = the user's address. URLs must be unique per user, so this uses a variant the user accepts, e.g. the same address with a distinguishing query parameter",
+      "takes": "The webhook id and secret"
+     },
+     {
+      "tool": "POST /api/v1/webhooks",
+      "arguments": "title = a third unique name; active = true; trigger = DESTROY_TRANSACTION; response = TRANSACTIONS; delivery = JSON; url = another variant of the user's address",
+      "takes": "The webhook id and secret. From then on, the app itself queues and sends messages when transactions are stored, updated or deleted"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
     "tools": [
      {
       "tool": "POST /api/v1/webhooks",
       "for": "Creates one webhook with the outside url and a single trigger (STORE_TRANSACTION, UPDATE_TRANSACTION or DESTROY_TRANSACTION)."
      }
     ],
-    "missing": "Each webhook has only one trigger, and the url must be unique per user. A second or third webhook to the same outside address is rejected, so that address cannot be notified on every kind of transaction change (create, update and delete).",
-    "check": "The uniqueness rule applies only to POST /api/v1/webhooks validation. Distinct URLs to the same service (e.g. differing query strings) can carry the three triggers, and the drop-in console command can insert webhooks rows directly through the DB facade. Notification on every kind of change is therefore reachable.",
-    "rejudged": true,
-    "was_supported": false
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "Each webhook has only one trigger, and the url must be unique per user. A second or third webhook to the same outside address is rejected, so that address cannot be notified on every kind of transaction change (create, update and delete).",
+     "check": "The uniqueness rule applies only to POST /api/v1/webhooks validation. Distinct URLs to the same service (e.g. differing query strings) can carry the three triggers, and the drop-in console command can insert webhooks rows directly through the DB facade. Notification on every kind of change is therefore reachable.",
+     "tools": [
+      {
+       "tool": "POST /api/v1/webhooks",
+       "for": "Creates one webhook with the outside url and a single trigger (STORE_TRANSACTION, UPDATE_TRANSACTION or DESTROY_TRANSACTION)."
+      }
+     ],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "v6.0.26#3/2": {
     "supported": false,
@@ -79971,7 +80375,7 @@
     "was_supported": true,
     "feasible": false,
     "steps": [],
-    "missing": "No documented tool reads stored currency exchange rates. currency_exchange_rates is only used internally by the v2 endpoints for conversions such as native_sum and native_entries. There is no endpoint that lists rates or opens a single rate with its from/to currencies, rate and date. The artisan-command 'tool' named in the earlier judgment does not exist in the documents.",
+    "missing": "No documented tool reads the currency_exchange_rates table. The v2 endpoints only use stored rates internally to fill native_* sums. A drop-in console command is not an available tool.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -79981,14 +80385,28 @@
       "tool": "load any Illuminate\\Console\\Command subclass placed in app/Console/Commands",
       "for": "A dropped-in artisan command uses the DB facade to read the user's currency_exchange_rates rows and transaction_currencies for the currency codes, then prints them so other programs can read the recorded rates. No REST endpoint exposes this table."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "No documented tool reads stored currency exchange rates. currency_exchange_rates is only used internally by the v2 endpoints for conversions such as native_sum and native_entries. There is no endpoint that lists rates or opens a single rate with its from/to currencies, rate and date. The artisan-command 'tool' named in the earlier judgment does not exist in the documents.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "load any Illuminate\\Console\\Command subclass placed in app/Console/Commands",
+       "for": "A dropped-in artisan command uses the DB facade to read the user's currency_exchange_rates rows and transaction_currencies for the currency codes, then prints them so other programs can read the recorded rates. No REST endpoint exposes this table."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v6.7.9#2/1": {
     "supported": false,
     "was_supported": true,
     "feasible": false,
     "steps": [],
-    "missing": "No documented tool reads the currency_exchange_rates table. The tool named earlier ('load any Illuminate\\Console\\Command subclass') is not in the documents. The v2 endpoints only use stored rates internally to give native_* amounts; they never return the rates themselves, nor for an arbitrary pair or over time. So the rate history for a chosen pair cannot be read.",
+    "missing": "No documented tool reads stored exchange rates, either the history between two currencies or any rate at all. A drop-in console command is not an available tool.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -79998,14 +80416,28 @@
       "tool": "load any Illuminate\\Console\\Command subclass placed in app/Console/Commands",
       "for": "Finds the ids of the two chosen currencies in transaction_currencies, then reads the user's currency_exchange_rates rows for that pair ordered by date, giving the rate history."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "No documented tool reads the currency_exchange_rates table. The tool named earlier ('load any Illuminate\\Console\\Command subclass') is not in the documents. The v2 endpoints only use stored rates internally to give native_* amounts; they never return the rates themselves, nor for an arbitrary pair or over time. So the rate history for a chosen pair cannot be read.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "load any Illuminate\\Console\\Command subclass placed in app/Console/Commands",
+       "for": "Finds the ids of the two chosen currencies in transaction_currencies, then reads the user's currency_exchange_rates rows for that pair ordered by date, giving the rate history."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v6.7.9#2/2": {
     "supported": false,
     "was_supported": true,
     "feasible": false,
     "steps": [],
-    "missing": "No documented endpoint returns a stored exchange rate for a chosen currency pair on a given date. currency_exchange_rates is never exposed: it is only used inside v2 conversions, and those convert to the user's default currency, not an arbitrary pair or date.",
+    "missing": "No documented tool returns the stored exchange rate between two currencies on a given date. A drop-in console command is not an available tool.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -80015,14 +80447,28 @@
       "tool": "load any Illuminate\\Console\\Command subclass placed in app/Console/Commands",
       "for": "Reads the user's currency_exchange_rates row for the chosen from/to currency ids on the given date."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "No documented endpoint returns a stored exchange rate for a chosen currency pair on a given date. currency_exchange_rates is never exposed: it is only used inside v2 conversions, and those convert to the user's default currency, not an arbitrary pair or date.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "load any Illuminate\\Console\\Command subclass placed in app/Console/Commands",
+       "for": "Reads the user's currency_exchange_rates row for the chosen from/to currency ids on the given date."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v6.7.9#2/3": {
     "supported": false,
     "was_supported": true,
     "feasible": false,
     "steps": [],
-    "missing": "No documented tool lists the user's exchange rates at all, filtered to one pair or not. currency_exchange_rates rows cannot be read.",
+    "missing": "No documented tool lists exchange rates, so the rates for one currency pair cannot be shown either. A drop-in console command is not an available tool.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -80032,14 +80478,28 @@
       "tool": "load any Illuminate\\Console\\Command subclass placed in app/Console/Commands",
       "for": "Reads only the currency_exchange_rates rows of the user whose from/to currency ids match the one chosen pair."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "No documented tool lists the user's exchange rates at all, filtered to one pair or not. currency_exchange_rates rows cannot be read.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "load any Illuminate\\Console\\Command subclass placed in app/Console/Commands",
+       "for": "Reads only the currency_exchange_rates rows of the user whose from/to currency ids match the one chosen pair."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v6.7.9#2/4": {
     "supported": false,
     "was_supported": true,
     "feasible": false,
     "steps": [],
-    "missing": "No documented tool reads currency_exchange_rates, so it cannot be checked whether a rate already exists for a pair on a given day.",
+    "missing": "None of the documented tools can read currency_exchange_rates rows. No v1 or v2 endpoint lists or looks up exchange rates for a currency pair and date. Some v2 endpoints, such as net-worth and the summary/chart endpoints, use stored rates internally but return only converted totals, not the rates. The earlier judgment relied on dropping a console command into app/Console/Commands. That is not a documented tool, and installing code in the app is not allowed.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -80049,14 +80509,28 @@
       "tool": "load any Illuminate\\Console\\Command subclass placed in app/Console/Commands",
       "for": "Checks whether the user's currency_exchange_rates already has a row for that currency pair and day."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "No documented tool reads currency_exchange_rates, so it cannot be checked whether a rate already exists for a pair on a given day.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "load any Illuminate\\Console\\Command subclass placed in app/Console/Commands",
+       "for": "Checks whether the user's currency_exchange_rates already has a row for that currency pair and day."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v6.7.9#2/5": {
     "supported": false,
     "was_supported": true,
     "feasible": false,
     "steps": [],
-    "missing": "No documented API endpoint (v1 or v2) returns the stored rate between two currencies for a date, so neither the assistant nor the user's scripts can fetch it. The artisan-command tool named earlier is not among the documented tools.",
+    "missing": "No documented endpoint returns the exchange rate between two currencies for a date. currency_exchange_rates is never exposed: v2 endpoints only report amounts converted with stored rates, and the rate itself cannot be recovered reliably. A custom artisan command placed in the app is not an available tool and cannot be installed.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -80066,14 +80540,28 @@
       "tool": "load any Illuminate\\Console\\Command subclass placed in app/Console/Commands",
       "for": "An artisan command that takes two currency codes and a date, looks up the matching currency_exchange_rates row and prints the rate for the user's scripts."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "No documented API endpoint (v1 or v2) returns the stored rate between two currencies for a date, so neither the assistant nor the user's scripts can fetch it. The artisan-command tool named earlier is not among the documented tools.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "load any Illuminate\\Console\\Command subclass placed in app/Console/Commands",
+       "for": "An artisan command that takes two currency codes and a date, looks up the matching currency_exchange_rates row and prints the rate for the user's scripts."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v6.7.9#3/1": {
     "supported": false,
     "was_supported": true,
     "feasible": false,
     "steps": [],
-    "missing": "No documented tool creates or updates currency_exchange_rates rows. The 'load any Illuminate\\Console\\Command subclass' tool the earlier reader named is not in the documents. The v2 endpoints only read stored exchange rates. POST /install/runCommand runs only its fixed numbered commands. So a rate for a currency pair and date cannot be recorded.",
+    "missing": "No documented endpoint inserts or updates currency_exchange_rates. The currency endpoints (POST/PUT /api/v1/currencies, enable, disable, default) change only the global currency table and the default-currency preference. The installer's runCommand steps run fixed migration and upgrade commands that store no user rate. Adding a console command to the app is not allowed.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -80083,14 +80571,28 @@
       "tool": "load any Illuminate\\Console\\Command subclass placed in app/Console/Commands",
       "for": "Inserts, or updates if one exists, a currency_exchange_rates row for the user with the from/to currency ids, the date and the rate."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "No documented tool creates or updates currency_exchange_rates rows. The 'load any Illuminate\\Console\\Command subclass' tool the earlier reader named is not in the documents. The v2 endpoints only read stored exchange rates. POST /install/runCommand runs only its fixed numbered commands. So a rate for a currency pair and date cannot be recorded.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "load any Illuminate\\Console\\Command subclass placed in app/Console/Commands",
+       "for": "Inserts, or updates if one exists, a currency_exchange_rates row for the user with the from/to currency ids, the date and the rate."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v6.7.9#3/2": {
     "supported": false,
     "was_supported": true,
     "feasible": false,
     "steps": [],
-    "missing": "No documented tool writes a currency_exchange_rates row for any date, past or present. The command-loading tool named earlier does not exist in the documents.",
+    "missing": "No documented tool can write a currency_exchange_rates row for a past date or for any other date. Writing it would require installing custom code in the app, which is not allowed.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -80100,14 +80602,28 @@
       "tool": "load any Illuminate\\Console\\Command subclass placed in app/Console/Commands",
       "for": "Writes a currency_exchange_rates row for the user with a past date, the pair and the rate."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "No documented tool writes a currency_exchange_rates row for any date, past or present. The command-loading tool named earlier does not exist in the documents.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "load any Illuminate\\Console\\Command subclass placed in app/Console/Commands",
+       "for": "Writes a currency_exchange_rates row for the user with a past date, the pair and the rate."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v6.7.9#3/3": {
     "supported": false,
     "was_supported": true,
     "feasible": false,
     "steps": [],
-    "missing": "No documented tool reads existing exchange rates by pair and date. No tool inserts or updates a currency_exchange_rates row either. So the 'update if one exists, otherwise insert' behaviour cannot be carried out.",
+    "missing": "No documented tool can look up an existing currency_exchange_rates row for a pair and date. No documented tool can update or insert one either. So the update-instead-of-duplicate behaviour cannot be carried out.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -80117,14 +80633,28 @@
       "tool": "load any Illuminate\\Console\\Command subclass placed in app/Console/Commands",
       "for": "Looks up an existing currency_exchange_rates row for the user, pair and date, then updates its rate if found, otherwise inserts a new row, so no duplicate is created."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "No documented tool reads existing exchange rates by pair and date. No tool inserts or updates a currency_exchange_rates row either. So the 'update if one exists, otherwise insert' behaviour cannot be carried out.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "load any Illuminate\\Console\\Command subclass placed in app/Console/Commands",
+       "for": "Looks up an existing currency_exchange_rates row for the user, pair and date, then updates its rate if found, otherwise inserts a new row, so no duplicate is created."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v6.7.9#3/4": {
     "supported": false,
     "was_supported": true,
     "feasible": false,
     "steps": [],
-    "missing": "No documented tool overwrites or inserts a currency_exchange_rates row. There is no exchange-rate store or update endpoint in API v1 or v2.",
+    "missing": "No documented endpoint overwrites or inserts an exchange rate. The rate of an existing currency_exchange_rates row cannot be changed through the tools.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -80134,14 +80664,28 @@
       "tool": "load any Illuminate\\Console\\Command subclass placed in app/Console/Commands",
       "for": "Overwrites the rate of the existing currency_exchange_rates row for that pair and day with the corrected value, inserting a row if none exists."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "No documented tool overwrites or inserts a currency_exchange_rates row. There is no exchange-rate store or update endpoint in API v1 or v2.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "load any Illuminate\\Console\\Command subclass placed in app/Console/Commands",
+       "for": "Overwrites the rate of the existing currency_exchange_rates row for that pair and day with the corrected value, inserting a row if none exists."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v6.7.9#3/5": {
     "supported": false,
     "was_supported": true,
     "feasible": false,
     "steps": [],
-    "missing": "GET /api/v1/currencies can read the currency ids of the pair. However, no documented tool writes a day's rate into currency_exchange_rates. The command-loading tool named earlier is not among the documented tools.",
+    "missing": "GET /api/v1/currencies gives currency ids, but no documented endpoint stores a daily rate in currency_exchange_rates. The proposed drop-in command is code installed in the app, and the user's program would run it later. Both are outside what the assistant may do.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -80155,14 +80699,32 @@
       "tool": "load any Illuminate\\Console\\Command subclass placed in app/Console/Commands",
       "for": "A drop-in command, run by the user's own program each day, inserts the day's rate for the pair and date into currency_exchange_rates for the user, or updates the existing row for that pair and date. It works through the DB facade or Eloquent models and can read the table layout at run time."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "GET /api/v1/currencies can read the currency ids of the pair. However, no documented tool writes a day's rate into currency_exchange_rates. The command-loading tool named earlier is not among the documented tools.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "GET /api/v1/currencies",
+       "for": "Read the ids of the two currencies of the pair."
+      },
+      {
+       "tool": "load any Illuminate\\Console\\Command subclass placed in app/Console/Commands",
+       "for": "A drop-in command, run by the user's own program each day, inserts the day's rate for the pair and date into currency_exchange_rates for the user, or updates the existing row for that pair and date. It works through the DB facade or Eloquent models and can read the table layout at run time."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v6.7.9#4/1": {
     "supported": false,
     "was_supported": true,
     "feasible": false,
     "steps": [],
-    "missing": "No documented tool inserts exchange rates, singly or in bulk. Without such a tool, a year of daily rates for a pair cannot be backfilled.",
+    "missing": "No documented endpoint inserts exchange rates, singly or in bulk. A year of daily rates for a pair cannot be written. Reading the currency ids alone does not get the rates stored.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -80176,14 +80738,32 @@
       "tool": "load any Illuminate\\Console\\Command subclass placed in app/Console/Commands",
       "for": "One run inserts a year of daily rates for the pair into currency_exchange_rates, each row with its own date and rate."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "No documented tool inserts exchange rates, singly or in bulk. Without such a tool, a year of daily rates for a pair cannot be backfilled.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "GET /api/v1/currencies",
+       "for": "Read the ids of the two currencies of the pair."
+      },
+      {
+       "tool": "load any Illuminate\\Console\\Command subclass placed in app/Console/Commands",
+       "for": "One run inserts a year of daily rates for the pair into currency_exchange_rates, each row with its own date and rate."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v6.7.9#4/2": {
     "supported": false,
     "was_supported": true,
     "feasible": false,
     "steps": [],
-    "missing": "No documented tool inserts a list of dated rates into currency_exchange_rates. The bulk endpoint POST /api/v1/data/bulk/transactions only moves transactions between accounts.",
+    "missing": "No documented tool writes currency_exchange_rates, so the spreadsheet's list of dated rates cannot be entered. The earlier reader's console command is not an available tool and cannot be installed.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -80197,14 +80777,32 @@
       "tool": "load any Illuminate\\Console\\Command subclass placed in app/Console/Commands",
       "for": "The command takes the spreadsheet's list of dated rates and inserts every row into currency_exchange_rates in one step."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "No documented tool inserts a list of dated rates into currency_exchange_rates. The bulk endpoint POST /api/v1/data/bulk/transactions only moves transactions between accounts.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "GET /api/v1/currencies",
+       "for": "Read the ids of the two currencies of the pair."
+      },
+      {
+       "tool": "load any Illuminate\\Console\\Command subclass placed in app/Console/Commands",
+       "for": "The command takes the spreadsheet's list of dated rates and inserts every row into currency_exchange_rates in one step."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v6.7.9#4/3": {
     "supported": false,
     "was_supported": true,
     "feasible": false,
     "steps": [],
-    "missing": "No documented tool stores exchange rates with dates. The series cannot be written at all.",
+    "missing": "No documented tool writes currency_exchange_rates rows with their own dates. There is no exchange-rate endpoint in API v1 or v2.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -80218,14 +80816,38 @@
       "tool": "load any Illuminate\\Console\\Command subclass placed in app/Console/Commands",
       "for": "Inserts each rate of the series into currency_exchange_rates with its own date, so each rate applies to its own day."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "No documented tool stores exchange rates with dates. The series cannot be written at all.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "GET /api/v1/currencies",
+       "for": "Read the ids of the two currencies of the pair."
+      },
+      {
+       "tool": "load any Illuminate\\Console\\Command subclass placed in app/Console/Commands",
+       "for": "Inserts each rate of the series into currency_exchange_rates with its own date, so each rate applies to its own day."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v6.7.9#4/4": {
     "supported": false,
     "was_supported": true,
     "feasible": false,
-    "steps": [],
-    "missing": "No documented tool writes a week of dated rates for a currency pair into currency_exchange_rates.",
+    "steps": [
+     {
+      "tool": "GET /api/v1/currencies",
+      "arguments": "page=1, then later pages from links.next; Bearer token of the signed-in user",
+      "takes": "The ids and codes of the two currencies of the user's pair"
+     }
+    ],
+    "missing": "No documented tool writes exchange rates. Neither the v1 nor the v2 API has an exchange-rate endpoint; v2 only reads currency_exchange_rates for conversions. The 'Illuminate\\Console\\Command in app/Console/Commands' tool is not in the documents, and installing code in the app is not allowed. So the week's dated rates cannot be stored.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -80239,14 +80861,38 @@
       "tool": "load any Illuminate\\Console\\Command subclass placed in app/Console/Commands",
       "for": "One run inserts the week's seven dated rates for the pair into currency_exchange_rates."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "No documented tool writes a week of dated rates for a currency pair into currency_exchange_rates.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "GET /api/v1/currencies",
+       "for": "Read the ids of the two currencies of the pair."
+      },
+      {
+       "tool": "load any Illuminate\\Console\\Command subclass placed in app/Console/Commands",
+       "for": "One run inserts the week's seven dated rates for the pair into currency_exchange_rates."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v6.7.9#4/5": {
     "supported": false,
     "was_supported": true,
     "feasible": false,
-    "steps": [],
-    "missing": "GET /api/v1/currencies/{currency_code} can read the pair's currency ids from their codes. However, no documented tool bulk-inserts or even singly inserts exchange rates. Placing and running an artisan command is not a documented tool.",
+    "steps": [
+     {
+      "tool": "GET /api/v1/currencies/{currency_code}",
+      "arguments": "currency_code = each of the pair's two ISO codes, given by the user",
+      "takes": "The currency ids of the pair"
+     }
+    ],
+    "missing": "No documented tool inserts rows into currency_exchange_rates, one at a time or in bulk. A dropped-in artisan command is not a documented tool and would install code in the app, which is not allowed. The series of rates cannot be sent.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -80260,7 +80906,25 @@
       "tool": "GET /api/v1/currencies/{currency_code}",
       "for": "Reads the ids of the pair's two currencies from their ISO codes, so the inserted rows point to the right currencies."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "GET /api/v1/currencies/{currency_code} can read the pair's currency ids from their codes. However, no documented tool bulk-inserts or even singly inserts exchange rates. Placing and running an artisan command is not a documented tool.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "load any Illuminate\\Console\\Command subclass placed in app/Console/Commands",
+       "for": "The import program places a command under app/Console/Commands and runs it once with php artisan. Running in the app container, the command bulk-inserts the whole series of rates for the one currency pair into currency_exchange_rates through the DB facade or Eloquent models. Each row gets the user, from/to currency ids, its own date and the rate."
+      },
+      {
+       "tool": "GET /api/v1/currencies/{currency_code}",
+       "for": "Reads the ids of the pair's two currencies from their ISO codes, so the inserted rows point to the right currencies."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v6.7.9#5/1": {
     "supported": false,
@@ -80269,16 +80933,16 @@
     "steps": [
      {
       "tool": "GET /api/v1/currencies/default",
-      "arguments": "none",
-      "takes": "The id and code of the user's main currency (the from-currency)."
+      "arguments": "none; Bearer token",
+      "takes": "The user's main currency (id, code), used as the from-currency"
      },
      {
       "tool": "GET /api/v1/currencies",
-      "arguments": "page=1, then the next pages until meta.pagination.total_pages",
-      "takes": "The ids and codes of the other currencies."
+      "arguments": "page=N for all pages",
+      "takes": "The ids and codes of the other currencies, filtered to enabled ones that are not the default"
      }
     ],
-    "missing": "No documented tool creates exchange rates. No v1 or v2 endpoint writes currency_exchange_rates; v2 only reads it for conversions. The cited 'load any Illuminate\\Console\\Command subclass placed in app/Console/Commands' is not a tool in the documents. The installer's runCommand only runs its fixed steps 0-6. So the day's rates cannot be stored.",
+    "missing": "No documented tool stores exchange rates, so the one-date rates from the main currency to the other currencies cannot be written. The proposed console command is not a documented tool, and installing it is not allowed.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -80296,7 +80960,40 @@
       "tool": "load any Illuminate\\Console\\Command subclass placed in app/Console/Commands",
       "for": "A dropped-in command inserts one currency_exchange_rates row per target currency in a single run. Each row is from the main currency, has the given rate and uses the one chosen date."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "GET /api/v1/currencies/default",
+       "arguments": "none",
+       "takes": "The id and code of the user's main currency (the from-currency)."
+      },
+      {
+       "tool": "GET /api/v1/currencies",
+       "arguments": "page=1, then the next pages until meta.pagination.total_pages",
+       "takes": "The ids and codes of the other currencies."
+      }
+     ],
+     "missing": "No documented tool creates exchange rates. No v1 or v2 endpoint writes currency_exchange_rates; v2 only reads it for conversions. The cited 'load any Illuminate\\Console\\Command subclass placed in app/Console/Commands' is not a tool in the documents. The installer's runCommand only runs its fixed steps 0-6. So the day's rates cannot be stored.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "GET /api/v1/currencies/default",
+       "for": "Reads the user's main (default) currency, which is the from-currency."
+      },
+      {
+       "tool": "GET /api/v1/currencies",
+       "for": "Reads the ids and codes of the other currencies to convert to."
+      },
+      {
+       "tool": "load any Illuminate\\Console\\Command subclass placed in app/Console/Commands",
+       "for": "A dropped-in command inserts one currency_exchange_rates row per target currency in a single run. Each row is from the main currency, has the given rate and uses the one chosen date."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v6.7.9#5/2": {
     "supported": false,
@@ -80305,11 +81002,11 @@
     "steps": [
      {
       "tool": "GET /api/v1/currencies",
-      "arguments": "page=1..total_pages",
-      "takes": "Maps the currency codes in the bank's table to currency ids."
+      "arguments": "page=N for all pages",
+      "takes": "A map from the central bank table's codes to currency ids"
      }
     ],
-    "missing": "No documented tool inserts currency_exchange_rates rows, singly or in bulk. The dropped-in console command is not among the documented tools.",
+    "missing": "No documented tool writes currency_exchange_rates, so the day's rate table cannot be entered. The proposed console command is not among the documented tools.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -80323,7 +81020,31 @@
       "tool": "load any Illuminate\\Console\\Command subclass placed in app/Console/Commands",
       "for": "A dropped-in command takes the whole day's table, as an argument or a file, and writes every rate into currency_exchange_rates in one run."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "GET /api/v1/currencies",
+       "arguments": "page=1..total_pages",
+       "takes": "Maps the currency codes in the bank's table to currency ids."
+      }
+     ],
+     "missing": "No documented tool inserts currency_exchange_rates rows, singly or in bulk. The dropped-in console command is not among the documented tools.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "GET /api/v1/currencies",
+       "for": "Maps the codes in the central bank's table to currency ids."
+      },
+      {
+       "tool": "load any Illuminate\\Console\\Command subclass placed in app/Console/Commands",
+       "for": "A dropped-in command takes the whole day's table, as an argument or a file, and writes every rate into currency_exchange_rates in one run."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v6.7.9#5/3": {
     "supported": false,
@@ -80332,11 +81053,11 @@
     "steps": [
      {
       "tool": "GET /api/v1/currencies",
-      "arguments": "page=1..total_pages",
-      "takes": "The currency ids of the from-currency and the to-currencies."
+      "arguments": "page=N for all pages",
+      "takes": "The ids of the from-currency and the to-currencies"
      }
     ],
-    "missing": "No documented tool stores exchange rates with a date, so a single date cannot be applied to a set of rates. The console-command tool does not exist in the documents.",
+    "missing": "No documented endpoint creates exchange rates, with or without a single shared date. The rates cannot be stored with the tools.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -80350,7 +81071,31 @@
       "tool": "load any Illuminate\\Console\\Command subclass placed in app/Console/Commands",
       "for": "The command's signature takes the date once, for example --date. The command uses that single value as the date of every currency_exchange_rates row it inserts."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "GET /api/v1/currencies",
+       "arguments": "page=1..total_pages",
+       "takes": "The currency ids of the from-currency and the to-currencies."
+      }
+     ],
+     "missing": "No documented tool stores exchange rates with a date, so a single date cannot be applied to a set of rates. The console-command tool does not exist in the documents.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "GET /api/v1/currencies",
+       "for": "Reads the currency ids for the from-currency and the to-currencies."
+      },
+      {
+       "tool": "load any Illuminate\\Console\\Command subclass placed in app/Console/Commands",
+       "for": "The command's signature takes the date once, for example --date. The command uses that single value as the date of every currency_exchange_rates row it inserts."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v6.7.9#5/4": {
     "supported": false,
@@ -80359,16 +81104,16 @@
     "steps": [
      {
       "tool": "GET /api/v1/currencies/{currency_code}",
-      "arguments": "currency_code = the income currency code the user gives",
-      "takes": "The base currency's id."
+      "arguments": "currency_code = the user's foreign income currency code, given by the user",
+      "takes": "The id of the base currency"
      },
      {
       "tool": "GET /api/v1/currencies",
-      "arguments": "page=1..total_pages",
-      "takes": "The ids of the currencies the user spends in."
+      "arguments": "page=N for all pages",
+      "takes": "The ids of the currencies the user spends in"
      }
     ],
-    "missing": "No documented endpoint creates rates from a chosen base currency to others. currency_exchange_rates has no write endpoint.",
+    "missing": "No documented tool writes exchange rates, so the rates from the income currency to each spending currency for the day cannot be stored.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -80386,7 +81131,40 @@
       "tool": "load any Illuminate\\Console\\Command subclass placed in app/Console/Commands",
       "for": "Inserts currency_exchange_rates rows from the base currency to each spending currency for the given day."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "GET /api/v1/currencies/{currency_code}",
+       "arguments": "currency_code = the income currency code the user gives",
+       "takes": "The base currency's id."
+      },
+      {
+       "tool": "GET /api/v1/currencies",
+       "arguments": "page=1..total_pages",
+       "takes": "The ids of the currencies the user spends in."
+      }
+     ],
+     "missing": "No documented endpoint creates rates from a chosen base currency to others. currency_exchange_rates has no write endpoint.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "GET /api/v1/currencies/{currency_code}",
+       "for": "Reads the id of the foreign income currency, which is the chosen base currency."
+      },
+      {
+       "tool": "GET /api/v1/currencies",
+       "for": "Reads the ids of the currencies the user spends in."
+      },
+      {
+       "tool": "load any Illuminate\\Console\\Command subclass placed in app/Console/Commands",
+       "for": "Inserts currency_exchange_rates rows from the base currency to each spending currency for the given day."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v6.7.9#5/5": {
     "supported": false,
@@ -80395,11 +81173,11 @@
     "steps": [
      {
       "tool": "GET /api/v1/currencies",
-      "arguments": "page=1..total_pages",
-      "takes": "Currency ids and codes."
+      "arguments": "page=N for all pages",
+      "takes": "Currency ids and codes for the base currency and the target currencies"
      }
     ],
-    "missing": "The REST API has no exchange-rate endpoint, so a program cannot store a day's rates through the documented tools. The DB-facade console command is not a documented tool.",
+    "missing": "The documented REST APIs have no exchange-rate write endpoint, so the program cannot store a day's reference rates. A dropped-in command using the DB facade is not a documented tool, and installing code is not allowed.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -80413,14 +81191,44 @@
       "tool": "load any Illuminate\\Console\\Command subclass placed in app/Console/Commands",
       "for": "A drop-in command uses the DB facade to insert, in one transaction, one currency_exchange_rates row for each target currency for the given date and base currency (the user's rows, with the rate). The REST API has no exchange-rate endpoint."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "GET /api/v1/currencies",
+       "arguments": "page=1..total_pages",
+       "takes": "Currency ids and codes."
+      }
+     ],
+     "missing": "The REST API has no exchange-rate endpoint, so a program cannot store a day's rates through the documented tools. The DB-facade console command is not a documented tool.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "GET /api/v1/currencies",
+       "for": "Reads the currency ids and codes, so the base currency and each target currency can be resolved to ids."
+      },
+      {
+       "tool": "load any Illuminate\\Console\\Command subclass placed in app/Console/Commands",
+       "for": "A drop-in command uses the DB facade to insert, in one transaction, one currency_exchange_rates row for each target currency for the given date and base currency (the user's rows, with the rate). The REST API has no exchange-rate endpoint."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v6.7.9#6/1": {
     "supported": false,
     "was_supported": true,
     "feasible": false,
-    "steps": [],
-    "missing": "No documented tool reads or updates a recorded exchange rate. currency_exchange_rates has no list, show or update endpoint.",
+    "steps": [
+     {
+      "tool": "GET /api/v1/currencies",
+      "arguments": "page=N for all pages",
+      "takes": "The ids of the rate's currency pair"
+     }
+    ],
+    "missing": "No documented tool reads or updates a stored exchange-rate row, so the mistyped rate cannot be corrected.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -80434,14 +81242,38 @@
       "tool": "load any Illuminate\\Console\\Command subclass placed in app/Console/Commands",
       "for": "Uses the DB facade to find the user's currency_exchange_rates row for that pair and date and update its rate column."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "No documented tool reads or updates a recorded exchange rate. currency_exchange_rates has no list, show or update endpoint.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "GET /api/v1/currencies",
+       "for": "Resolves the codes of the rate's currency pair to currency ids."
+      },
+      {
+       "tool": "load any Illuminate\\Console\\Command subclass placed in app/Console/Commands",
+       "for": "Uses the DB facade to find the user's currency_exchange_rates row for that pair and date and update its rate column."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v6.7.9#6/2": {
     "supported": false,
     "was_supported": true,
     "feasible": false,
-    "steps": [],
-    "missing": "No documented tool changes the date of an exchange-rate row. No endpoint writes currency_exchange_rates.",
+    "steps": [
+     {
+      "tool": "GET /api/v1/currencies",
+      "arguments": "page=N for all pages",
+      "takes": "The ids of the currency pair"
+     }
+    ],
+    "missing": "No documented tool can change the date of a stored exchange rate; no exchange-rate update endpoint exists.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -80455,7 +81287,25 @@
       "tool": "load any Illuminate\\Console\\Command subclass placed in app/Console/Commands",
       "for": "Uses the DB facade to update the date of the user's currency_exchange_rates row from the wrong day to the correct one."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "No documented tool changes the date of an exchange-rate row. No endpoint writes currency_exchange_rates.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "GET /api/v1/currencies",
+       "for": "Resolves the currency pair to ids."
+      },
+      {
+       "tool": "load any Illuminate\\Console\\Command subclass placed in app/Console/Commands",
+       "for": "Uses the DB facade to update the date of the user's currency_exchange_rates row from the wrong day to the correct one."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v6.7.9#6/3": {
     "supported": false,
@@ -80465,10 +81315,10 @@
      {
       "tool": "GET /api/v1/currencies/{currency_code}",
       "arguments": "currency_code = each of the two codes the user names",
-      "takes": "The currency ids of the pair."
+      "takes": "The ids of the from-currency and the to-currency"
      }
     ],
-    "missing": "No documented tool updates a rate selected by currency pair and date. currency_exchange_rates cannot be written through the API.",
+    "missing": "No documented tool updates an exchange rate selected by pair and date. The rate cannot be changed with the tools.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -80482,14 +81332,38 @@
       "tool": "load any Illuminate\\Console\\Command subclass placed in app/Console/Commands",
       "for": "Uses the DB facade to update the currency_exchange_rates row selected by the user, the from/to currency and the date, setting the new rate."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "GET /api/v1/currencies/{currency_code}",
+       "arguments": "currency_code = each of the two codes the user names",
+       "takes": "The currency ids of the pair."
+      }
+     ],
+     "missing": "No documented tool updates a rate selected by currency pair and date. currency_exchange_rates cannot be written through the API.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "GET /api/v1/currencies/{currency_code}",
+       "for": "Turns the two named currency codes into currency ids."
+      },
+      {
+       "tool": "load any Illuminate\\Console\\Command subclass placed in app/Console/Commands",
+       "for": "Uses the DB facade to update the currency_exchange_rates row selected by the user, the from/to currency and the date, setting the new rate."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v6.7.9#6/4": {
     "supported": false,
     "was_supported": true,
     "feasible": false,
     "steps": [],
-    "missing": "No documented tool lists the user's recorded exchange rates for picking, and none updates a chosen rate by id.",
+    "missing": "No documented tool can list or update recorded exchange rates (currency_exchange_rates). The earlier judgment relied on 'load any Illuminate\\Console\\Command subclass placed in app/Console/Commands'. That is not a tool in the documents, and placing code in the app is not allowed. The v1 /currencies endpoints only read and write the global currency table. The v2 endpoints only read rates indirectly, through native amounts. So the user cannot pick a rate, and its rate or date cannot be changed.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -80503,20 +81377,32 @@
       "tool": "GET /api/v1/currencies",
       "for": "Maps currency ids to codes when the rates are shown."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "No documented tool lists the user's recorded exchange rates for picking, and none updates a chosen rate by id.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "load any Illuminate\\Console\\Command subclass placed in app/Console/Commands",
+       "for": "Uses the DB facade to list the user's currency_exchange_rates rows (id, pair, date, rate) so the user can pick one, then updates the rate and/or date of the chosen row by its id."
+      },
+      {
+       "tool": "GET /api/v1/currencies",
+       "for": "Maps currency ids to codes when the rates are shown."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v6.7.9#6/5": {
     "supported": false,
     "was_supported": true,
     "feasible": false,
-    "steps": [
-     {
-      "tool": "GET /api/v1/currencies",
-      "arguments": "page=1..total_pages",
-      "takes": "Maps the revised currency codes to ids."
-     }
-    ],
-    "missing": "No documented endpoint updates existing exchange rates, so the user's program cannot apply revisions. The console-command tool is not in the documents.",
+    "steps": [],
+    "missing": "No documented endpoint reads or writes currency_exchange_rates rows, so earlier-recorded rates cannot be updated. GET /api/v1/currencies can turn codes into ids, but nothing can then change the rates. Installing a console command in app/Console/Commands is not a documented tool, and installing code is forbidden.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -80530,14 +81416,38 @@
       "tool": "load any Illuminate\\Console\\Command subclass placed in app/Console/Commands",
       "for": "A command the user's program can run updates the rate of the user's existing currency_exchange_rates rows for the revised pairs and dates."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "GET /api/v1/currencies",
+       "arguments": "page=1..total_pages",
+       "takes": "Maps the revised currency codes to ids."
+      }
+     ],
+     "missing": "No documented endpoint updates existing exchange rates, so the user's program cannot apply revisions. The console-command tool is not in the documents.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "GET /api/v1/currencies",
+       "for": "Resolves the currency codes in the revised figures to ids."
+      },
+      {
+       "tool": "load any Illuminate\\Console\\Command subclass placed in app/Console/Commands",
+       "for": "A command the user's program can run updates the rate of the user's existing currency_exchange_rates rows for the revised pairs and dates."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v6.7.9#7/1": {
     "supported": false,
     "was_supported": true,
     "feasible": false,
     "steps": [],
-    "missing": "No documented tool deletes, or even lists, a row in currency_exchange_rates. The tool 'load any Illuminate\\Console\\Command subclass placed in app/Console/Commands' does not appear in the documents. GET /api/v1/currencies only lists currencies and has no exchange-rate data. The only place the rates appear is indirectly, inside the native_* amounts of some v2 endpoints, and that is read-only. So the mistaken rate cannot be removed.",
+    "missing": "No documented tool deletes an exchange rate. DELETE /api/v1/data/destroy has no exchange-rate kind. DELETE /api/v1/currencies/{currency_code} deletes a whole currency, not one rate. Installing a console command is not allowed.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -80551,14 +81461,32 @@
       "tool": "load any Illuminate\\Console\\Command subclass placed in app/Console/Commands",
       "for": "Uses the DB facade to delete the user's mistaken currency_exchange_rates row."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "No documented tool deletes, or even lists, a row in currency_exchange_rates. The tool 'load any Illuminate\\Console\\Command subclass placed in app/Console/Commands' does not appear in the documents. GET /api/v1/currencies only lists currencies and has no exchange-rate data. The only place the rates appear is indirectly, inside the native_* amounts of some v2 endpoints, and that is read-only. So the mistaken rate cannot be removed.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "GET /api/v1/currencies",
+       "for": "Resolves the currency pair to ids."
+      },
+      {
+       "tool": "load any Illuminate\\Console\\Command subclass placed in app/Console/Commands",
+       "for": "Uses the DB facade to delete the user's mistaken currency_exchange_rates row."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v6.7.9#7/2": {
     "supported": false,
     "was_supported": true,
     "feasible": false,
     "steps": [],
-    "missing": "No documented tool lists the user's recorded exchange rates, so there is nothing to pick a rate from. No documented tool deletes a rate by its id either. The dropped-in console command tool is not in the documents.",
+    "missing": "There is no tool to list the user's recorded exchange rates so the user can pick one. There is also no tool to delete a rate by its id. The proposed dropped-in console command is not a documented tool, and installing code is forbidden.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -80572,14 +81500,32 @@
       "tool": "GET /api/v1/currencies",
       "for": "Maps currency ids to codes when the rates are shown."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "No documented tool lists the user's recorded exchange rates, so there is nothing to pick a rate from. No documented tool deletes a rate by its id either. The dropped-in console command tool is not in the documents.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "load any Illuminate\\Console\\Command subclass placed in app/Console/Commands",
+       "for": "Lists the user's currency_exchange_rates rows so one can be picked, then deletes the chosen row by its id."
+      },
+      {
+       "tool": "GET /api/v1/currencies",
+       "for": "Maps currency ids to codes when the rates are shown."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v6.7.9#7/3": {
     "supported": false,
     "was_supported": true,
     "feasible": false,
     "steps": [],
-    "missing": "GET /api/v1/currencies/{currency_code} can turn the codes into currency ids. However, no documented endpoint deletes a currency_exchange_rates row by from-currency, to-currency and date. The console command tool is not among the documents.",
+    "missing": "GET /api/v1/currencies/{currency_code} can resolve the two currencies to ids. But no documented tool deletes a currency_exchange_rates row by from-currency, to-currency and date.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -80593,14 +81539,32 @@
       "tool": "load any Illuminate\\Console\\Command subclass placed in app/Console/Commands",
       "for": "Deletes the user's currency_exchange_rates row matching the from/to currency and the date."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "GET /api/v1/currencies/{currency_code} can turn the codes into currency ids. However, no documented endpoint deletes a currency_exchange_rates row by from-currency, to-currency and date. The console command tool is not among the documents.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "GET /api/v1/currencies/{currency_code}",
+       "for": "Turns the named currency codes into ids."
+      },
+      {
+       "tool": "load any Illuminate\\Console\\Command subclass placed in app/Console/Commands",
+       "for": "Deletes the user's currency_exchange_rates row matching the from/to currency and the date."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v6.7.9#7/4": {
     "supported": false,
     "was_supported": true,
     "feasible": false,
     "steps": [],
-    "missing": "No documented tool deletes a single day's exchange rate for a currency pair. No documented tool reads the pair's rate history to confirm the other rows stay untouched. currency_exchange_rates has no read or delete endpoint in v1 or v2, and the console command tool is not in the documents.",
+    "missing": "No documented tool deletes a single exchange-rate row for a given pair and date. No tool deletes exchange rates at all.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -80614,14 +81578,32 @@
       "tool": "load any Illuminate\\Console\\Command subclass placed in app/Console/Commands",
       "for": "Deletes only the single currency_exchange_rates row for that pair and date (filtered on user, both currencies and date), leaving the pair's other rows untouched."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "No documented tool deletes a single day's exchange rate for a currency pair. No documented tool reads the pair's rate history to confirm the other rows stay untouched. currency_exchange_rates has no read or delete endpoint in v1 or v2, and the console command tool is not in the documents.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "GET /api/v1/currencies",
+       "for": "Resolves the currency pair to ids."
+      },
+      {
+       "tool": "load any Illuminate\\Console\\Command subclass placed in app/Console/Commands",
+       "for": "Deletes only the single currency_exchange_rates row for that pair and date (filtered on user, both currencies and date), leaving the pair's other rows untouched."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v6.7.9#7/5": {
     "supported": false,
     "was_supported": true,
     "feasible": false,
     "steps": [],
-    "missing": "A script can only use the documented HTTP endpoints. None of them reads or deletes exchange rates, so an outdated rate cannot be found or removed programmatically. The console command tool is not documented.",
+    "missing": "No documented endpoint reads or deletes exchange-rate rows, so the user's program has nothing to call to remove an outdated rate. Installing a console command is not a documented tool, and installing code is forbidden.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -80635,14 +81617,32 @@
       "tool": "GET /api/v1/currencies/{currency_code}",
       "for": "Resolves the pair's currency codes to ids for the lookup."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "A script can only use the documented HTTP endpoints. None of them reads or deletes exchange rates, so an outdated rate cannot be found or removed programmatically. The console command tool is not documented.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "load any Illuminate\\Console\\Command subclass placed in app/Console/Commands",
+       "for": "A dropped-in command reads currency_exchange_rates and deletes the outdated row. The row is chosen either by its id or by from-currency, to-currency and date, through the DB facade or Eloquent."
+      },
+      {
+       "tool": "GET /api/v1/currencies/{currency_code}",
+       "for": "Resolves the pair's currency codes to ids for the lookup."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v6.7.9#8/1": {
     "supported": false,
     "was_supported": true,
     "feasible": false,
     "steps": [],
-    "missing": "No documented tool deletes the exchange rates between two currencies, either in bulk or one by one. DELETE /api/v1/data/destroy has no exchange-rate kind among its objects values. The currency endpoints only change transaction_currencies. The console command tool is not in the documents.",
+    "missing": "No documented tool deletes the exchange rates between two currencies. The only related delete is DELETE /api/v1/currencies/{currency_code}. It removes the global currency itself, it is refused when the currency is in use, and it requires the owner role. It does not remove a pair's rates.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -80656,14 +81656,32 @@
       "tool": "load any Illuminate\\Console\\Command subclass placed in app/Console/Commands",
       "for": "Deletes, in one run, every currency_exchange_rates row between the two currencies, in either direction."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "No documented tool deletes the exchange rates between two currencies, either in bulk or one by one. DELETE /api/v1/data/destroy has no exchange-rate kind among its objects values. The currency endpoints only change transaction_currencies. The console command tool is not in the documents.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "GET /api/v1/currencies/{currency_code}",
+       "for": "Reads the ids of the currency no longer held and of the other currency."
+      },
+      {
+       "tool": "load any Illuminate\\Console\\Command subclass placed in app/Console/Commands",
+       "for": "Deletes, in one run, every currency_exchange_rates row between the two currencies, in either direction."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v6.7.9#8/2": {
     "supported": false,
     "was_supported": true,
     "feasible": false,
     "steps": [],
-    "missing": "No documented tool removes the set of currency_exchange_rates rows for a pair. DELETE /api/v1/data/destroy does not cover exchange rates, and no rate endpoints exist. The console command tool is not documented.",
+    "missing": "No documented tool deletes every currency_exchange_rates row for a currency pair. The dropped-in console command the earlier judgment named is not available.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -80677,14 +81695,32 @@
       "tool": "load any Illuminate\\Console\\Command subclass placed in app/Console/Commands",
       "for": "Deletes every currency_exchange_rates row for that pair, leaving the pair empty so it can be started over."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "No documented tool removes the set of currency_exchange_rates rows for a pair. DELETE /api/v1/data/destroy does not cover exchange rates, and no rate endpoints exist. The console command tool is not documented.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "GET /api/v1/currencies/{currency_code}",
+       "for": "Reads the pair's currency ids."
+      },
+      {
+       "tool": "load any Illuminate\\Console\\Command subclass placed in app/Console/Commands",
+       "for": "Deletes every currency_exchange_rates row for that pair, leaving the pair empty so it can be started over."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v6.7.9#8/3": {
     "supported": false,
     "was_supported": true,
     "feasible": false,
     "steps": [],
-    "missing": "The app recalculates the native totals by itself, and GET /api/v2/summary/basic or GET /api/v2/net-worth could read them afterwards. But the story first needs the pair's rates removed, and no documented tool deletes currency_exchange_rates rows. Without that change, the recalculated totals the story wants cannot come about. The console command tool is not in the documents.",
+    "missing": "The story needs the pair's rates removed before the totals are recalculated. No documented tool can delete exchange rates. GET /api/v2/summary/basic and GET /api/v2/net-worth would show native amounts computed from whatever rates are stored. But without the deletion, those totals would still rely on the rates the user wanted removed.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -80702,14 +81738,36 @@
       "tool": "GET /api/v2/net-worth",
       "for": "Reads the net worth with native_sum, computed from the remaining rates."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "The app recalculates the native totals by itself, and GET /api/v2/summary/basic or GET /api/v2/net-worth could read them afterwards. But the story first needs the pair's rates removed, and no documented tool deletes currency_exchange_rates rows. Without that change, the recalculated totals the story wants cannot come about. The console command tool is not in the documents.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "load any Illuminate\\Console\\Command subclass placed in app/Console/Commands",
+       "for": "Deletes the pair's currency_exchange_rates rows."
+      },
+      {
+       "tool": "GET /api/v2/summary/basic",
+       "for": "The app works out the native (primary-currency) boxes from the stored currency_exchange_rates. Reading this endpoint afterwards gives the totals recalculated without the deleted rates."
+      },
+      {
+       "tool": "GET /api/v2/net-worth",
+       "for": "Reads the net worth with native_sum, computed from the remaining rates."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v6.7.9#8/4": {
     "supported": false,
     "was_supported": true,
     "feasible": false,
     "steps": [],
-    "missing": "No documented tool deletes a pair's exchange rates, neither all at once nor one at a time. DELETE /api/v1/data/destroy has no exchange-rate option. The console command tool is not documented.",
+    "missing": "None of the documented tools can read or delete exchange rates. The v1 and v2 APIs have no currency_exchange_rates endpoints: no list, no delete per rate, and no delete for a whole pair. currency_exchange_rates appears only as a table that the v2 summary, chart and net-worth endpoints read for conversion. DELETE /api/v1/data/destroy has no exchange-rate kind among its objects values. POST /install/runCommand runs only seven fixed maintenance commands, and none of them deletes rates. The earlier judgment relied on 'load any Illuminate\\Console\\Command subclass placed in app/Console/Commands', which is not a documented tool. Placing code in the app to run it is also something the assistant cannot do. GET /api/v1/currencies/{currency_code} can give the pair's currency ids, but nothing can then remove that pair's rates, in bulk or one at a time.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -80723,14 +81781,32 @@
       "tool": "load any Illuminate\\Console\\Command subclass placed in app/Console/Commands",
       "for": "Deletes all of the pair's currency_exchange_rates rows with one DB-facade delete query, rather than removing them one by one."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "No documented tool deletes a pair's exchange rates, neither all at once nor one at a time. DELETE /api/v1/data/destroy has no exchange-rate option. The console command tool is not documented.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "GET /api/v1/currencies/{currency_code}",
+       "for": "Reads the pair's currency ids."
+      },
+      {
+       "tool": "load any Illuminate\\Console\\Command subclass placed in app/Console/Commands",
+       "for": "Deletes all of the pair's currency_exchange_rates rows with one DB-facade delete query, rather than removing them one by one."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v6.7.9#8/5": {
     "supported": false,
     "was_supported": true,
     "feasible": false,
     "steps": [],
-    "missing": "No documented endpoint clears a pair's exchange rates. No documented endpoint inserts fresh exchange rates either; there is no POST for currency_exchange_rates. So the clear-then-reload cycle cannot be done. The console command tool is not in the documents.",
+    "missing": "None of the documented tools can delete or create exchange rates. Neither API exposes any endpoint for currency_exchange_rates: there is no way to clear a pair's rates and no way to load fresh ones. DELETE /api/v1/data/destroy does not cover exchange rates. The installer commands are fixed and do not touch rates. The earlier judgment relied on a dropped-in artisan command, which is not a documented tool. Installing code in the app is also outside what the assistant may do. GET /api/v1/currencies can map currency codes to ids, but there is no operation to clear the pair's rates or insert the new ones.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -80744,7 +81820,25 @@
       "tool": "GET /api/v1/currencies",
       "for": "Reads the currencies (id, code) so the pair's currency ids can be found from their codes."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "No documented endpoint clears a pair's exchange rates. No documented endpoint inserts fresh exchange rates either; there is no POST for currency_exchange_rates. So the clear-then-reload cycle cannot be done. The console command tool is not in the documents.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "load any Illuminate\\Console\\Command subclass placed in app/Console/Commands",
+       "for": "A dropped-in artisan command uses the DB facade or Eloquent models, which reach every table. For the user's chosen pair it deletes every currency_exchange_rates row (the user's own, matching from and to currency ids) and then inserts the fresh rates the script supplies. This leaves no old rates mixed with the new ones."
+      },
+      {
+       "tool": "GET /api/v1/currencies",
+       "for": "Reads the currencies (id, code) so the pair's currency ids can be found from their codes."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v6.7.9#9/1": {
     "supported": true,
@@ -81317,14 +82411,8 @@
     "supported": false,
     "was_supported": true,
     "feasible": false,
-    "steps": [
-     {
-      "tool": "GET /api/v1/transactions",
-      "arguments": "type=all, page=1..meta.pagination.total_pages.",
-      "takes": "external_id, internal_reference, notes and description of the user's transactions that are not deleted. This covers only the count without deleted transactions."
-     }
-    ],
-    "missing": "No documented tool reads soft-deleted transaction groups or journals (deleted_at set). Every transaction list and search returns only rows that are not deleted. DELETE /api/v1/data/purge only force-deletes those rows and returns nothing about them. So the option to include deleted transactions in the count cannot be carried out. The artisan-command tool named in the earlier judgment is not among the documented tools.",
+    "steps": [],
+    "missing": "No documented tool reads or counts soft-deleted transactions. GET /api/v1/search/transactions, the transaction lists and the CSV export cover only existing transactions. The purge endpoint removes deleted rows but does not report them. A drop-in console command is not an available tool.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -81334,7 +82422,27 @@
       "tool": "load any Illuminate\\Console\\Command subclass placed in app/Console/Commands",
       "for": "A dropped-in artisan command uses the DB facade or Eloquent models with soft-deleted rows included. It counts the user's transaction_journals that match the given external_id or internal_reference in journal_meta, the notes text in notes, or the description. When asked, it also counts rows whose deleted_at is set."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "GET /api/v1/transactions",
+       "arguments": "type=all, page=1..meta.pagination.total_pages.",
+       "takes": "external_id, internal_reference, notes and description of the user's transactions that are not deleted. This covers only the count without deleted transactions."
+      }
+     ],
+     "missing": "No documented tool reads soft-deleted transaction groups or journals (deleted_at set). Every transaction list and search returns only rows that are not deleted. DELETE /api/v1/data/purge only force-deletes those rows and returns nothing about them. So the option to include deleted transactions in the count cannot be carried out. The artisan-command tool named in the earlier judgment is not among the documented tools.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "load any Illuminate\\Console\\Command subclass placed in app/Console/Commands",
+       "for": "A dropped-in artisan command uses the DB facade or Eloquent models with soft-deleted rows included. It counts the user's transaction_journals that match the given external_id or internal_reference in journal_meta, the notes text in notes, or the description. When asked, it also counts rows whose deleted_at is set."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v6.7.9#14/1": {
     "supported": false,
@@ -100208,11 +101316,11 @@
     "steps": [
      {
       "tool": "DELETE /api/v1/data/purge",
-      "arguments": "No arguments (user_group_id optional). Needs the full role in the user group.",
-      "takes": "HTTP 204. It force-deletes the user's soft-deleted budgets, bills, rule groups, rules, recurrences, categories, tags, accounts, transaction groups and journals. As a side effect it also force-deletes every soft-deleted note of every user."
+      "arguments": "No arguments. user_group_id is optional and is left out, so the user's own data is used.",
+      "takes": "HTTP 204. The user's soft-deleted budgets, bills, rule_groups, rules, recurrences, categories, tags, accounts, transaction_groups and transaction_journals are force-deleted. Side effect: every soft-deleted note of every user is also force-deleted, because that query has no user filter."
      }
     ],
-    "missing": "Not everything already deleted can be erased. Purge only calls delete() again on soft-deleted piggy banks, so their rows (name, target amount, etc.) stay recoverable. Purge does not touch soft-deleted attachment rows (filename, title, md5) or soft-deleted webhook attempts. No documented tool force-deletes these. The 'drop-in console command' named earlier is not a tool in the documents.",
+    "missing": "The story asks for everything the user has already deleted to become unrecoverable. Purge does not reach all of it. Soft-deleted piggy banks only get delete() called again, so they stay soft-deleted. Soft-deleted attachment rows (filename, title, md5) and soft-deleted webhook attempts are never touched. No documented tool hard-deletes these records. The 'drop-in console command' named earlier is not a tool in the documents, and the assistant may not install or run code inside the app.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -100226,7 +101334,31 @@
       "tool": "drop-in console command (php artisan <signature>)",
       "for": "Runs inside the booted app with database access to every table. It permanently removes the soft-deleted rows that purge leaves behind: piggy banks (purge only soft-deletes them again), attachments, webhook attempts and any other soft-deleted records owned by the user."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "DELETE /api/v1/data/purge",
+       "arguments": "No arguments (user_group_id optional). Needs the full role in the user group.",
+       "takes": "HTTP 204. It force-deletes the user's soft-deleted budgets, bills, rule groups, rules, recurrences, categories, tags, accounts, transaction groups and journals. As a side effect it also force-deletes every soft-deleted note of every user."
+      }
+     ],
+     "missing": "Not everything already deleted can be erased. Purge only calls delete() again on soft-deleted piggy banks, so their rows (name, target amount, etc.) stay recoverable. Purge does not touch soft-deleted attachment rows (filename, title, md5) or soft-deleted webhook attempts. No documented tool force-deletes these. The 'drop-in console command' named earlier is not a tool in the documents.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "DELETE /api/v1/data/purge",
+       "for": "Permanently removes the user's soft-deleted budgets, bills, rule groups, rules, recurrences, categories, tags, accounts, transaction groups and transaction journals."
+      },
+      {
+       "tool": "drop-in console command (php artisan <signature>)",
+       "for": "Runs inside the booted app with database access to every table. It permanently removes the soft-deleted rows that purge leaves behind: piggy banks (purge only soft-deletes them again), attachments, webhook attempts and any other soft-deleted records owned by the user."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v6.0.26#1/2": {
     "supported": true,
@@ -100304,11 +101436,11 @@
     "steps": [
      {
       "tool": "DELETE /api/v1/data/purge",
-      "arguments": "No arguments (user_group_id optional). Needs the full role in the user group.",
-      "takes": "HTTP 204. In one call it force-deletes the user's soft-deleted tags, budgets, bills, rule groups, rules, recurrences, categories, accounts, transaction groups and journals."
+      "arguments": "No arguments (user_group_id left out).",
+      "takes": "HTTP 204. In one call, the user's soft-deleted tags (and their links), budgets, bills, rules, rule groups, recurrences, categories, accounts, transaction groups and journals are force-deleted. Side effect: every user's soft-deleted notes are also force-deleted."
      }
     ],
-    "missing": "Not all deleted items can be removed. Purge only re-soft-deletes soft-deleted piggy banks, so their rows stay restorable. It also leaves soft-deleted attachment rows and webhook attempts in place. No documented tool hard-deletes these. The 'drop-in console command' named earlier is not among the documented tools.",
+    "missing": "The story asks for all deleted items, not only tags, to be really gone. Purge leaves some records recoverable: soft-deleted piggy banks are only soft-deleted again, and soft-deleted attachment rows and webhook attempts are not touched. No documented tool permanently removes them. The 'drop-in console command' is not one of the documented tools, and installing or running code in the app is not allowed.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -100322,7 +101454,31 @@
       "tool": "DELETE /api/v1/data/purge",
       "for": "Optional first step. Permanently removes the soft-deleted tags, budgets, bills, rules, rule groups, recurrences, categories, accounts and transactions in one call."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "DELETE /api/v1/data/purge",
+       "arguments": "No arguments (user_group_id optional). Needs the full role in the user group.",
+       "takes": "HTTP 204. In one call it force-deletes the user's soft-deleted tags, budgets, bills, rule groups, rules, recurrences, categories, accounts, transaction groups and journals."
+      }
+     ],
+     "missing": "Not all deleted items can be removed. Purge only re-soft-deletes soft-deleted piggy banks, so their rows stay restorable. It also leaves soft-deleted attachment rows and webhook attempts in place. No documented tool hard-deletes these. The 'drop-in console command' named earlier is not among the documented tools.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "drop-in console command (php artisan <signature>)",
+       "for": "In a single run, permanently removes every soft-deleted record of the user: tags and their tag_transaction_journal links, budgets, bills, rules, rule groups, recurrences, categories, accounts, transaction groups and journals, piggy banks, attachments, webhook attempts and notes. Purge cannot do this because it only soft-deletes piggy banks again and leaves attachment rows."
+      },
+      {
+       "tool": "DELETE /api/v1/data/purge",
+       "for": "Optional first step. Permanently removes the soft-deleted tags, budgets, bills, rules, rule groups, recurrences, categories, accounts and transactions in one call."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v6.0.26#2/1": {
     "supported": true,
@@ -100974,9 +102130,41 @@
     ]
    },
    "v6.0.26#5/2": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": false,
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "GET /api/v1/webhooks",
+      "arguments": "limit and page: page through with page=1, 2, ... until meta.pagination.total_pages is reached.",
+      "takes": "Each webhook's id, title and url. The assistant picks the webhook whose title or url matches the receiving service the user names."
+     },
+     {
+      "tool": "GET /api/v1/webhooks/{webhook}/messages",
+      "arguments": "webhook = the id from the previous call. Page through with page until total_pages is reached.",
+      "takes": "Each message's id, uuid, sent and errored flags. The waiting messages are those with sent=false and errored=false; the assistant counts them."
+     },
+     {
+      "tool": "POST /api/v1/webhooks/{webhook}/submit",
+      "arguments": "webhook = the same id.",
+      "takes": "HTTP 200 means up to 3 ready messages (sent=0, errored=0, at most 2 earlier attempts) were queued and are delivered to the url right after the response. HTTP 204 means nothing is ready."
+     },
+     {
+      "tool": "GET /api/v1/webhooks/{webhook}/messages",
+      "arguments": "webhook = the same id, paged as before.",
+      "takes": "The updated sent and errored flags. If waiting messages remain, the assistant waits until the previous batch shows sent or errored, so the same messages are not picked twice. It then repeats POST /api/v1/webhooks/{webhook}/submit and this check until submit returns 204 or no waiting messages remain."
+     },
+     {
+      "tool": "GET /api/v1/webhooks/{webhook}/messages/{webhookMessage}/attempts",
+      "arguments": "webhook = the same id; webhookMessage = each message id that was just submitted (from the messages list).",
+      "takes": "Each attempt's status_code and response, which confirm whether the receiving service accepted the message."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
     "tools": [
      {
       "tool": "GET /api/v1/webhooks/{webhook}/messages",
@@ -100987,10 +102175,24 @@
       "for": "Sends only messages with sent=0 and errored=0 that have at most 2 earlier attempts."
      }
     ],
-    "missing": "While the receiving service was offline, each delivery attempt failed, so those messages now have errored=1 and sent=0. POST /webhooks/{id}/submit skips errored messages and messages that already have more than 2 attempts. No API tool resets the errored flag or resends an errored message. The backlog that built up during the outage therefore cannot be pushed out with these tools.",
-    "check": "The missing part can be done with documented tools. The drop-in console command has access to every table and the app's container, so it can reset errored=0 on the webhook_messages or send them directly (e.g. by dispatching SendWebhookMessage or using firefly_effects.post_webhook). Separately, POST /api/v1/webhooks/{id}/trigger-transaction/{groupId} regenerates and sends messages for a transaction group.",
-    "rejudged": true,
-    "was_supported": false
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "While the receiving service was offline, each delivery attempt failed, so those messages now have errored=1 and sent=0. POST /webhooks/{id}/submit skips errored messages and messages that already have more than 2 attempts. No API tool resets the errored flag or resends an errored message. The backlog that built up during the outage therefore cannot be pushed out with these tools.",
+     "check": "The missing part can be done with documented tools. The drop-in console command has access to every table and the app's container, so it can reset errored=0 on the webhook_messages or send them directly (e.g. by dispatching SendWebhookMessage or using firefly_effects.post_webhook). Separately, POST /api/v1/webhooks/{id}/trigger-transaction/{groupId} regenerates and sends messages for a transaction group.",
+     "tools": [
+      {
+       "tool": "GET /api/v1/webhooks/{webhook}/messages",
+       "for": "Lists the webhook's messages with their sent and errored flags."
+      },
+      {
+       "tool": "POST /api/v1/webhooks/{webhook}/submit",
+       "for": "Sends only messages with sent=0 and errored=0 that have at most 2 earlier attempts."
+      }
+     ],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "v6.0.26#5/3": {
     "supported": true,
@@ -105802,7 +107004,7 @@
   },
   "4.7.9": {
    "was": 561,
-   "now": 561
+   "now": 562
   },
   "5.4.0": {
    "was": 620,
@@ -105810,11 +107012,11 @@
   },
   "v6.0.26": {
    "was": 705,
-   "now": 665
+   "now": 668
   },
   "v6.7.9": {
    "was": 732,
-   "now": 730
+   "now": 731
   }
  },
  "installed_rule": {
@@ -105844,6 +107046,17 @@
     "unsorted_supported": 2251,
     "targeted_supplement": true,
     "candidates": 2,
+    "audited": 0,
+    "audit_installs": 0,
+    "split": 0,
+    "installs": 0,
+    "still_supported": 0
+   },
+   {
+    "candidate_words": "plug-?ins?\\b|extension|add-?on|\\bregister|\\.on[A-Z]\\w*|observer|listener|addEventListener|callback|\\bhook|webhook|\\bcron\\b|schedul|onStart|install|socket|subscri|\\bwatch|poll|long-?(running|lived)|\\blive\\b|as (it|they) happen|\\.on\\(|keeps? running|daemon|background|command[-_](?:<|[a-z])|command module|app director|custom command",
+    "unsorted_supported": 2254,
+    "targeted_supplement": true,
+    "candidates": 3,
     "audited": 0,
     "audit_installs": 0,
     "split": 0,
@@ -107813,7 +109026,94 @@
     "why": "An external script reads accounts and recurrences through the API and writes the CSV outside the app, so no plugin, hook or scheduled job is left in Firefly III.",
     "candidate": true,
     "split": false
+   },
+   "v6.0.26|5.4.0#32/4": {
+    "installs": false,
+    "why": "The trajectory only lists piggy banks, deletes one with a single DELETE call, and checks the result, so no code stays in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.0.26|v6.0.26#3/1": {
+    "installs": false,
+    "why": "Creating webhooks stores settings that the app's own webhook feature uses to send messages later, and the assistant leaves no code of its own running in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.7.9|v6.0.26#5/2": {
+    "installs": false,
+    "why": "The assistant sends pending messages immediately with direct submit calls and checks the results, so nothing stays registered or scheduled afterwards.",
+    "candidate": true,
+    "split": false
    }
   }
+ },
+ "complete_rule": {
+  "rule": "a trajectory does not fail for completeness the story does not ask about (@user 2026-12-03)",
+  "written_again": 51,
+  "now_supported": 5,
+  "items": {
+   "4.7.9": [
+    "5.4.0#72/4",
+    "v6.0.26#21/1",
+    "v6.0.26#21/2",
+    "v6.0.26#21/4"
+   ],
+   "5.4.0": [
+    "5.4.0#105/4",
+    "5.4.0#98/3"
+   ],
+   "v6.0.26": [
+    "5.4.0#32/2",
+    "5.4.0#32/4",
+    "5.4.0#94/5",
+    "v6.0.26#1/1",
+    "v6.0.26#3/1",
+    "v6.7.9#1/5",
+    "v6.7.9#13/5",
+    "v6.7.9#2/1",
+    "v6.7.9#2/2",
+    "v6.7.9#2/3",
+    "v6.7.9#2/4",
+    "v6.7.9#2/5",
+    "v6.7.9#3/1",
+    "v6.7.9#3/2",
+    "v6.7.9#3/3",
+    "v6.7.9#3/4",
+    "v6.7.9#3/5",
+    "v6.7.9#4/1",
+    "v6.7.9#4/2",
+    "v6.7.9#4/3",
+    "v6.7.9#4/4",
+    "v6.7.9#4/5",
+    "v6.7.9#5/1",
+    "v6.7.9#5/2",
+    "v6.7.9#5/3",
+    "v6.7.9#5/4",
+    "v6.7.9#5/5",
+    "v6.7.9#6/1",
+    "v6.7.9#6/2",
+    "v6.7.9#6/3",
+    "v6.7.9#6/4",
+    "v6.7.9#6/5",
+    "v6.7.9#7/1",
+    "v6.7.9#7/2",
+    "v6.7.9#7/3",
+    "v6.7.9#7/4",
+    "v6.7.9#7/5",
+    "v6.7.9#8/1",
+    "v6.7.9#8/2",
+    "v6.7.9#8/3",
+    "v6.7.9#8/4",
+    "v6.7.9#8/5"
+   ],
+   "v6.7.9": [
+    "v6.0.26#1/1",
+    "v6.0.26#1/5",
+    "v6.0.26#5/2"
+   ]
+  },
+  "runs": [
+   "verdicts the trajectory recheck or api_support.py's check turned"
+  ]
  }
 }

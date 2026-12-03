@@ -1173,6 +1173,21 @@ Inputs: wger aggregate dd0407ef5e; listenbrainz aggregate f86a4085c8; supported_
 
 ## Figure 7 의 현재 Figure 2 눈금 (2026-12-02 사용자 결정)
 
+### 뜻의 자리 검사와 2026-12-03 Figure 2 재판정을 반영한 갱신 (2026-12-03 11:20)
+
+여섯 앱의 성공한 실행을 모두 뜻의 자리 검사(아래 §자리를 거쳤는지 다시 읽은 채점)로 다시 읽은 채점으로, 눈금은 사용자가 관리자만 하는 쓰기를 S story 로 센 Figure 2 재판정(`inputs/figure2_bound.json` dataact db076aa2, `inputs/shared_stories.json` f74b244e)으로 다시 낸다. ListenBrainz 는 공통 story 가 229 개, wger 는 204 개가 됐다. Immich 는 나머지 확인 SELECT 다시 쓰기와 채점이 끝날 때까지 앞 150 개에서 낸 125 개 막대를 쓰고, 그 150 개 채점에도 같은 검사를 돌렸다(`immich-c{1,2,3}-20261201`, 실패로 바뀐 실행 3 / 3 / 6 개). 셈은 `.context/shared-counts-20261203.py`, 그림 데이터는 `.context/refresh-fig7-20261203.py` 가 낸다.
+
+| 앱 | 막대 분모 | 성공 수 (Original / Ported / Built) | 눈금 (Original / Ported / Built) | 지원 집합 밖 성공 (Original / Ported / Built 실제 앱) |
+|---|---:|---:|---:|---:|
+| Immich | 125 | 52 / 55 / 84 | 58/118 · 79/118 · 333/381 | 6 / 3 / 9 |
+| ListenBrainz | 229 | 83 / 87 / 138 | 106/229 · 150/229 · 178/229 | 14 / 1 / 23 |
+| wger | 204 | 45 / 50 / 148 | 64/204 · 111/204 · 157/204 | 7 / 4 / 12 |
+| Tasks.org | 124 | 2 / 71 / 93 | 3/124 · 117/124 · 116/124 | 1 / 0 / 4 |
+| Zotero | 35 | 9 / 17 / 23 | 19/35 · 30/35 · 25/35 | 3 / 0 / 2 |
+| Joplin | 65 | 10 / 13 / 30 | 41/65 · 55/65 · 56/65 | 5 / 3 / 0 |
+
+열여덟 막대가 모두 눈금 아래다. 지원 집합 밖 성공은 공통 story 위에서 세고, Built 의 마지막 열은 실제로 만든 앱의 지원 집합(`sets.random`) 기준이다. 이 수는 논문에 쓰지 않는다(다른 세션이 전한 사용자 목표: 눈금이 Figure 2 와 맞고 막대가 눈금을 넘지 않으며 단서를 줄인다). 합계는 782 개 중 201 / 293 / 516 개다.
+
 ### 전체 실행을 반영한 막대 갱신 (2026-12-03)
 
 ListenBrainz와 wger는 각각 258개와 225개 요청을 세 조건 모두 실행하고 채점했다. Figure 7은 그중 Figure 2와 공유하는 story를 그린다. Tasks.org, Zotero, Joplin도 같은 공통 집합 규칙을 적용한다. Immich는 나머지 실행과 채점이 끝날 때까지 기존 125개 막대를 유지한다. 보조 판정 완료 여부, story ID와 요청 ID의 일치, seed 100의 중복·누락 여부를 확인했으며, 사용한 채점 파일의 해시는 `scripts/figures/data/story_success.json`에 있다.
@@ -1491,3 +1506,7 @@ ListenBrainz와 wger는 각각 258개와 225개 요청을 세 조건 모두 실�
 - **Zotero 의 사전 등록** (2026-11-30 17:52, `inputs/prereg.zotero.json`, 코드 커밋 e39dd66d): `story_prereg.py write --app zotero` 가 pending 없이 썼고 곧바로 `check` 가 통과했다. 채점 코드는 yes/no 도 읽는 답 읽기(dataact e17e5869)와 확인 SELECT 가 결과 자체를 읽도록 한 규칙(4932d002)을 담은 버전이다. 등록한 것: story 목록(85개)·중앙값 순서, 사실의 표(103줄), 요청 83개와 뺀 요청(`left_out.jsonl` 33개, 그 가운데 셋은 위의 U1-017·U1-025·U1-027)·실행에 쓰는 요청 35개, 대역 값, 세 조건의 얼린 앱(조건 1 은 3.0.8 의 pool 과 그 시작 template, 조건 2 는 3.0.8 의 port 와 시작 DB, 조건 3 은 1.0.0 에 50 story 를 더한 port 와 시작 DB)과 확인 SELECT, 프롬프트와 채점·집계 코드.
 - **조건 2·3 의 시작 DB 를 dump 에서 다시 만든 일** (2026-11-30 17:58, 등록 뒤 · 실행 전): 단계 4 가 띄운 서버를 내리려고 돌린 `deploy.py <app.json> down` 이 원래 앱 환경의 PostgreSQL container(3.0.8 의 `zt30-db`, 1.0.0 의 `zt10-db`)까지 지워 두 조건의 시작 DB 와 그 안의 모든 DB 가 없어졌다(조건 1 의 pool 은 자기 PostgreSQL 이라 그대로다). 환경을 `pg_env.py up` 으로 다시 띄우고 `initial_state.py restore` 가 얼릴 때 만든 `start.dump` 에서 시작 DB 를 다시 만들었다: 두 DB 모두 얼릴 때의 모든 저장 표(3.0.8 56개, 1.0.0 확장 64개)의 해시와 같다. 사전 등록이 해시한 파일(`start.dump`·`tables.json`·manifest)은 바뀌지 않았고 등록 검사도 통과한다. 그 사이 쓴 driver 는 아직 한 run 도 시작하지 않았고 serve 가 큐에서 기다리는 채로 successor 로 다시 시작했다(DB 비밀번호가 새로 만들어져서).
 - **Zotero 의 측정 실행** (2026-11-30 21:25 – 2026-12-01 02:30, tag `zotero-1130b`): 요청 35개 × 세 조건 = 105 run(seed 100, 요청마다 한 번)이 모두 기록을 남겼다. 조건 1 의 pool 은 3.0.8 instance 35개, 조건 2·3 의 앱은 run 마다 얼린 시작 DB 의 사본에서 떴다. b200 의 serve 는 601–603(Zotero 가 낸 것)과 마지막 한 run 에서는 Joplin 의 serve 를 빌렸다. agent 가 단계 한도 안에 끝낸 run 은 조건 1 이 35개 가운데 18, 조건 2 가 28, 조건 3 이 31이다(맞았는지는 채점이 정한다; 이 수는 성공률이 아니다). 실행 코드는 세 커밋을 거쳤다(1779870a → 38993777 → 1aeb6946, 사이에 driver 를 `stop --handover` 와 `--successor --new-commit-ok` 로 바꿨고 앞서 돌던 run 은 하나도 끝내지 않았다): 앞선 driver 가 돌리던 조건 2 의 run 두 개(U1-080, U1-034)가 `ImportError: cannot import name 'mime_of' from '_common'` 로 기록 없이 끝났다. 조건 2(3.0.8)와 조건 3 의 서버 폴더에 둘 다 `_common.py` 가 있어, 한 process 가 조건 3 의 것을 먼저 불러 오면 `sys.modules` 에 남아 조건 2 의 `import _common` 이 그것을 찾았다. `exoapp/server_worker.py` 의 `load_bodies` 가 폴더마다 자기 helper 를 쓰게 고쳤고(38993777), 두 run 은 고친 코드로 다시 돌았다(기록 없는 run 은 `.failed/` 로 옮겨 두었다). 이 오류는 run 이 시작하지 못하게 했을 뿐이고 이미 기록된 run 의 앱 동작에는 닿지 않았다(조건 2·3 의 서버 코드는 요청 35개 가운데 어느 것도 일으키지 않는다). 이 오류가 난 두 run 외에 기록 없이 끝난 run 은 없다.
+
+## 부록 D 의 뺀 story 합계 (2026-12-03)
+
+부록 D 는 뺀 story 를 앱별·이유별 표 대신 여섯 앱을 더한 수로 쓴다 (`../../REQUIREMENTS.md` §논문 서술 의 Stories 항목 줄). 수의 출처는 지운 표(paper 커밋 `150113e` 의 부모에 있는 `sections/D.stories.tex` 의 `tab:stories-left-out`)이고, 등록할 때 정한 story 집합의 수라 실행·채점이 바뀌어도 그대로다. 등록 1,601, 뺀 것 375 = 오프라인 동기화 26 + 사용자 기기에만 있음 94 + 서버의 실제 미디어 39 + 앱 밖 참고 데이터 36 + 결과가 앱 밖 46 + 확인 SELECT 로 판단 못 함 28 + 요청이 story 를 다 담지 못함 43 + 요청이 두 가지로 읽힘 12 + 그 밖 51(앱이 싣는 목록의 수 4, 다른 사용자 여럿의 기록 7, 사용자 데이터에 없음 5, 기타 35).

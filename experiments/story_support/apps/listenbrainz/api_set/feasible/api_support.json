@@ -492,13 +492,24 @@
    },
    "v-2022-03-16.0#1/4": {
     "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "None of the tools store, list or delete pins. No tool gives a pin record, so a past pin cannot be found or deleted. The only destructive tools are manage.py init_db --force and init_msb_db --force, and they drop whole databases. They cannot remove one pin.",
+    "was_supported": true,
+    "feasible": false,
+    "steps": [],
+    "missing": "None of the documented tools handles pins. ListenBrainz API v1 only submits listens, reads listens and reads or sets latest-import. The Last.fm-compatible API only does auth, user info, scrobble and now-playing. The scraper only serves a script. No tool can list a user's pin history or delete a pin, so the past pin cannot be found or removed.",
     "check": "",
-    "rejudged": true,
-    "was_supported": false
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [],
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "None of the tools store, list or delete pins. No tool gives a pin record, so a past pin cannot be found or deleted. The only destructive tools are manage.py init_db --force and init_msb_db --force, and they drop whole databases. They cannot remove one pin.",
+     "check": "",
+     "tools": [],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "v-2022-03-16.0#1/5": {
     "supported": false,
@@ -3112,21 +3123,47 @@
     "steps": [
      {
       "tool": "GET /1/user/<user_name>/listens",
-      "arguments": "Path user_name: the signed-in user's own user name, given by the user. Query min_ts: the start of the chosen period in epoch seconds, then the largest listened_at of each previous page. count=100. Stop past the end of the period.",
-      "takes": "Only the listened_at start time of each listen, so the code can compute the time between consecutive track starts."
+      "arguments": "Path user_name: the user's MusicBrainz user name, given by the user exactly as stored (case-sensitive). Query min_ts: the UNIX epoch seconds just before the start of the period the user wants, taken from the user's request. count=100. Repeat to page forward, setting min_ts to the listened_at of the newest listen from the previous call, until the period's end is passed or fewer than 100 listens come back. No authentication.",
+      "takes": "Each listen's listened_at (epoch seconds), track_metadata.track_name and artist_name, in oldest-first order. These give only the start time of each track. A track length (additional_info.duration) appears only when the client that submitted the listen chose to send one, so most listens have none."
      }
     ],
-    "missing": "Track lengths. A gap between tracks is the time from the end of one track to the start of the next, and that needs each track's duration. The listens returned by GET /1/user/<user_name>/listens contain only a start time (listened_at). A duration appears only when the submitting client happened to send one as an extra additional_info key. No tool looks up recording lengths. Without durations, a pause cannot be told apart from a long track, so the real gaps cannot be computed.",
+    "missing": "The length of each played track, and so the time each track ended. A gap is the time from one track's end to the next track's start. The listens endpoint returns only listened_at (the start time) and metadata. Duration is an optional extra that clients may or may not send, and no tool looks up recording lengths. Without a track's length, the assistant cannot tell the time spent playing it from a pause after it. Subtracting consecutive listened_at values gives start-to-start intervals, which include play time, not the gaps the story asks for.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
-    "answered_again": false,
+    "answered_again": true,
     "tools": [
      {
       "tool": "GET /1/user/<user_name>/listens",
       "for": "Reads the listens in the period and their listened_at times. The assistant computes the time between consecutive listens to show pauses and session breaks."
      }
-    ]
+    ],
+    "first": {
+     "feasible": true,
+     "passed": false,
+     "unknown_tools": [],
+     "check": "The listens endpoint returns only a start time (listened_at) and metadata for each track, with no reliable track length; duration is just an optional client-supplied extra. Subtracting consecutive listened_at values gives start-to-start intervals that include play time, not the gap between one track ending and the next starting, which the feature lists separately from track lengths."
+    },
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "GET /1/user/<user_name>/listens",
+       "arguments": "Path user_name: the signed-in user's own user name, given by the user. Query min_ts: the start of the chosen period in epoch seconds, then the largest listened_at of each previous page. count=100. Stop past the end of the period.",
+       "takes": "Only the listened_at start time of each listen, so the code can compute the time between consecutive track starts."
+      }
+     ],
+     "missing": "Track lengths. A gap between tracks is the time from the end of one track to the start of the next, and that needs each track's duration. The listens returned by GET /1/user/<user_name>/listens contain only a start time (listened_at). A duration appears only when the submitting client happened to send one as an extra additional_info key. No tool looks up recording lengths. Without durations, a pause cannot be told apart from a long track, so the real gaps cannot be computed.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "GET /1/user/<user_name>/listens",
+       "for": "Reads the listens in the period and their listened_at times. The assistant computes the time between consecutive listens to show pauses and session breaks."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v-2024-07-08.0#37/5": {
     "supported": true,
@@ -6476,17 +6513,17 @@
     "was_supported": false
    },
    "v-2024-07-08.0#14/3": {
-    "supported": false,
+    "supported": true,
     "was_supported": true,
-    "feasible": false,
+    "feasible": true,
     "steps": [
      {
       "tool": "GET /1/user/<user_name>/listens",
-      "arguments": "user_name: given by the user. Paged with max_ts, count=100.",
-      "takes": "Only the recording_mbid that the submitting client itself stored with each listen (null when none was sent), plus recording_msid, artist_name and track_name."
+      "arguments": "user_name: the user's own ListenBrainz name, given by the user; count=100 (cap); first call with no max_ts so it defaults to now, then max_ts = the smallest listened_at returned by the previous call, repeated until a call returns no listens (or until the listen the user asks about is reached).",
+      "takes": "For each listen: listened_at, recording_msid, track_metadata.artist_name, track_name, release_name and track_metadata.additional_info.recording_mbid (null when the listen is not linked to a MusicBrainz recording). The assistant shows each listen with the recording MBID it is linked to, so the user can spot wrong matches."
      }
     ],
-    "missing": "None of the tools exposes the recording a listen is linked to by ListenBrainz's own matching or by a link the user set: there is no mapping or manual-link data in any return. GET /1/user/<user_name>/listens returns only the recording_mbid that the submitting client sent, which is not the link the story wants to inspect for wrong matches.",
+    "missing": "",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -6496,7 +6533,27 @@
       "tool": "GET /1/user/<user_name>/listens",
       "for": "Pages through the user's listens and reads each listen's track_metadata.additional_info.recording_mbid (and recording_msid, artist and track names) to see which MusicBrainz recording it is linked to."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "GET /1/user/<user_name>/listens",
+       "arguments": "user_name: given by the user. Paged with max_ts, count=100.",
+       "takes": "Only the recording_mbid that the submitting client itself stored with each listen (null when none was sent), plus recording_msid, artist_name and track_name."
+      }
+     ],
+     "missing": "None of the tools exposes the recording a listen is linked to by ListenBrainz's own matching or by a link the user set: there is no mapping or manual-link data in any return. GET /1/user/<user_name>/listens returns only the recording_mbid that the submitting client sent, which is not the link the story wants to inspect for wrong matches.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "GET /1/user/<user_name>/listens",
+       "for": "Pages through the user's listens and reads each listen's track_metadata.additional_info.recording_mbid (and recording_msid, artist and track names) to see which MusicBrainz recording it is linked to."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v-2024-07-08.0#14/4": {
     "supported": false,
@@ -7811,7 +7868,7 @@
     "was_supported": true,
     "feasible": false,
     "steps": [],
-    "missing": "No listed tool gives site-wide listens or statistics. 'manage.py dump create_spark_dump' is not among the documented tools. GET /1/user/<user_name>/listens and GET /1/users/<user_list>/recent-listens only read users whose names are already known. Neither tool, nor any other, lists all users of the site, and recent-listens covers only the past hour. So listens per artist across everyone for a time range cannot be read.",
+    "missing": "No tool reads listens across the whole site. 'manage.py dump create_spark_dump' is not among the documented tools. GET /1/user/<user_name>/listens and GET /1/users/<user_list>/recent-listens read only the users the caller names. No tool lists all users. The Socket.IO events are live only and need user names. So site-wide listens per artist over a time range cannot be counted, and the top 15 artists cannot be found.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -7821,14 +7878,28 @@
       "tool": "manage.py dump create_spark_dump",
       "for": "Reads every user's listens and writes them into listens/<year>/<month>.json files with listened_at, user_name and artist_name. The assistant filters these by the chosen time range, counts listens per artist across all users and takes the top 15."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "No listed tool gives site-wide listens or statistics. 'manage.py dump create_spark_dump' is not among the documented tools. GET /1/user/<user_name>/listens and GET /1/users/<user_list>/recent-listens only read users whose names are already known. Neither tool, nor any other, lists all users of the site, and recent-listens covers only the past hour. So listens per artist across everyone for a time range cannot be read.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "manage.py dump create_spark_dump",
+       "for": "Reads every user's listens and writes them into listens/<year>/<month>.json files with listened_at, user_name and artist_name. The assistant filters these by the chosen time range, counts listens per artist across all users and takes the top 15."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v-2026-10-28.0#13/2": {
     "supported": false,
     "was_supported": true,
     "feasible": false,
     "steps": [],
-    "missing": "Site-wide listen counts per album of an artist need every user's listens. No documented tool enumerates all users or returns aggregate statistics. The per-user listens endpoints need known user names, and the dump command is not a documented tool.",
+    "missing": "Counting site-wide listens per album of a top artist needs every user's listens. No documented tool enumerates users or exports all listens: 'manage.py dump create_spark_dump' is not a documented tool, and the listen endpoints only read named users. Site-wide per-album counts (and the top artists themselves) cannot be obtained.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -7838,14 +7909,28 @@
       "tool": "manage.py dump create_spark_dump",
       "for": "Exports all users' listens with listened_at, artist_name and release_name. The assistant finds the top artists for the range, then counts site-wide listens per release_name for each of those artists."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "Site-wide listen counts per album of an artist need every user's listens. No documented tool enumerates all users or returns aggregate statistics. The per-user listens endpoints need known user names, and the dump command is not a documented tool.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "manage.py dump create_spark_dump",
+       "for": "Exports all users' listens with listened_at, artist_name and release_name. The assistant finds the top artists for the range, then counts site-wide listens per release_name for each of those artists."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v-2026-10-28.0#13/3": {
     "supported": false,
     "was_supported": true,
     "feasible": false,
     "steps": [],
-    "missing": "Finding which of an artist's albums the whole community played most needs listens from all users, or site-wide album statistics. No documented tool provides either, and no tool lists all user names to page through. The spark dump command is not an available tool.",
+    "missing": "Finding which album of an artist the community played most needs listens from all users. The documented tools only read listens of users named by the caller. There is no user list and no site-wide export ('manage.py dump create_spark_dump' is not documented). There is also no stats endpoint, so community album listen counts cannot be read.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -7855,14 +7940,28 @@
       "tool": "manage.py dump create_spark_dump",
       "for": "Exports every user's listens with artist_name and release_name. The assistant filters to the chosen artist, counts listens per album across the community and picks the most-played one."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "Finding which of an artist's albums the whole community played most needs listens from all users, or site-wide album statistics. No documented tool provides either, and no tool lists all user names to page through. The spark dump command is not an available tool.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "manage.py dump create_spark_dump",
+       "for": "Exports every user's listens with artist_name and release_name. The assistant filters to the chosen artist, counts listens per album across the community and picks the most-played one."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v-2026-10-28.0#13/4": {
     "supported": false,
     "was_supported": true,
     "feasible": false,
     "steps": [],
-    "missing": "Comparing site-wide top artists and their album listens across a short and a long range needs all users' listens, or site-wide statistics, for both ranges. No documented tool lists all users or returns site-wide aggregates. recent-listens is limited to named users and to the last hour, and the dump command is not a documented tool.",
+    "missing": "Comparing the site's top artists and their album listens across short and long ranges needs site-wide listen aggregation for each range. No documented tool provides site-wide statistics or access to all users' listens: user enumeration is missing and 'manage.py dump create_spark_dump' is not among the documented tools. Neither ranking can be computed.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -7872,7 +7971,21 @@
       "tool": "manage.py dump create_spark_dump",
       "for": "Exports all users' listens with listened_at, artist_name and release_name. The assistant computes the top 15 artists and their per-album listen counts for a short window and a long window, then compares the two sets of results."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "Comparing site-wide top artists and their album listens across a short and a long range needs all users' listens, or site-wide statistics, for both ranges. No documented tool lists all users or returns site-wide aggregates. recent-listens is limited to named users and to the last hour, and the dump command is not a documented tool.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "manage.py dump create_spark_dump",
+       "for": "Exports all users' listens with listened_at, artist_name and release_name. The assistant computes the top 15 artists and their per-album listen counts for a short window and a long window, then compares the two sets of results."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v-2026-10-28.0#13/5": {
     "supported": false,
@@ -9447,14 +9560,31 @@
     ]
    },
    "v-2022-03-16.0#6/4": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "Recording feedback is stored per MessyBrainz recording_msid. Each distinct way listeners submitted the track's metadata produces a different msid. No documented tool maps one track (for example its recording MBID, or the artist's name and title) to all of its msids: MessyBrainz GET /<msid> only goes from an msid to its data, and POST /submit returns the msid for one exact metadata variant. So the reactions of all listeners to the track cannot be gathered.",
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "GET /1/feedback/recording/<recording_msid>/get-feedback",
+      "arguments": "recording_msid = the MessyBrainz recording id of the artist's track. The user gives it, or it is read from the recording_msid of a known listen of that track returned by GET /1/user/<user_name>/listens. No score filter; count = 100; offset = 0, then 100, 200, ... until total_count rows have been read.",
+      "takes": "Each feedback entry: user_id (the user name of the listener), score (1 = loved, -1 = hated) and created (when it was given). Also total_count. The assistant summarises who loved or hated the track and when."
+     }
+    ],
+    "missing": "",
     "check": "",
-    "rejudged": true,
-    "was_supported": false
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [],
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "Recording feedback is stored per MessyBrainz recording_msid. Each distinct way listeners submitted the track's metadata produces a different msid. No documented tool maps one track (for example its recording MBID, or the artist's name and title) to all of its msids: MessyBrainz GET /<msid> only goes from an msid to its data, and POST /submit returns the msid for one exact metadata variant. So the reactions of all listeners to the track cannot be gathered.",
+     "check": "",
+     "tools": [],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "v-2022-03-16.0#6/5": {
     "supported": true,
@@ -9509,44 +9639,132 @@
     "was_supported": false
    },
    "v-2022-03-16.0#11/2": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": false,
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "GET /1/validate-token",
+      "arguments": "token = the signed-in user's ListenBrainz user token (the assistant is signed in as the user)",
+      "takes": "user_name of the signed-in user (valid must be true)"
+     },
+     {
+      "tool": "GET /1/missing/musicbrainz/user/<user_name>",
+      "arguments": "user_name = the user_name returned by validate-token; count = 100 (the maximum); offset = 0. Because the code slices items[offset:count], any offset >= count returns nothing, so this one call holds every row the endpoint can return.",
+      "takes": "payload.data: one entry per missing listen, each with track_name, artist_name, release_name?, listened_at, recording_msid, artist_msid and release_msid?. Also total_data_count and last_updated. A 204 response means the data has not been calculated yet. The assistant lists these tracks, grouped by artist/track, as the ones to add to MusicBrainz."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
     "tools": [],
-    "missing": "GET /1/missing/musicbrainz/user/<user_name> slices items[offset:count] and caps count at 100, so only its first 100 entries can be read. Missing tracks beyond those cannot be listed with any documented tool, so the complete list of what to add is not available.",
-    "check": "The 100-entry limit of /1/missing/musicbrainz is real, but another documented path exists. The user's full history can be paged with GET /1/user/<user_name>/listens (max_ts, count up to 100), and each artist/track pair can be sent to the Labs mbid-mapping endpoint, which 'returns only matched inputs'; pairs with no match are the tracks MusicBrainz lacks.",
-    "rejudged": true,
-    "was_supported": false
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "GET /1/missing/musicbrainz/user/<user_name> slices items[offset:count] and caps count at 100, so only its first 100 entries can be read. Missing tracks beyond those cannot be listed with any documented tool, so the complete list of what to add is not available.",
+     "check": "The 100-entry limit of /1/missing/musicbrainz is real, but another documented path exists. The user's full history can be paged with GET /1/user/<user_name>/listens (max_ts, count up to 100), and each artist/track pair can be sent to the Labs mbid-mapping endpoint, which 'returns only matched inputs'; pairs with no match are the tracks MusicBrainz lacks.",
+     "tools": [],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "v-2022-03-16.0#11/3": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": false,
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "GET /1/validate-token",
+      "arguments": "token = the signed-in user's user token",
+      "takes": "user_name"
+     },
+     {
+      "tool": "GET /1/missing/musicbrainz/user/<user_name>",
+      "arguments": "user_name from validate-token; count = 100; offset = 0",
+      "takes": "payload.data: the user's listens not found in MusicBrainz (track_name, artist_name, release_name?, listened_at, recording_msid, artist_msid, release_msid?), plus total_data_count and last_updated. These are shown as the listens to link once the tracks exist in MusicBrainz."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
     "tools": [],
-    "missing": "The only source of unlinked listens is GET /1/missing/musicbrainz/user/<user_name>, which can return only its first 100 items because of the items[offset:count] slicing and the count cap of 100. No other tool reports which listens lack a MusicBrainz link, so the rest of the user's unlinked listens cannot be found.",
-    "check": "It is not true that no other tool reports which listens lack a MusicBrainz link. Paging all listens through GET /1/user/<user_name>/listens and looking each artist_name/track_name up in the Labs mbid-mapping endpoint (unmatched inputs are omitted) shows which listens have no MusicBrainz recording.",
-    "rejudged": true,
-    "was_supported": false
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "The only source of unlinked listens is GET /1/missing/musicbrainz/user/<user_name>, which can return only its first 100 items because of the items[offset:count] slicing and the count cap of 100. No other tool reports which listens lack a MusicBrainz link, so the rest of the user's unlinked listens cannot be found.",
+     "check": "It is not true that no other tool reports which listens lack a MusicBrainz link. Paging all listens through GET /1/user/<user_name>/listens and looking each artist_name/track_name up in the Labs mbid-mapping endpoint (unmatched inputs are omitted) shows which listens have no MusicBrainz recording.",
+     "tools": [],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "v-2022-03-16.0#11/4": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": false,
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "GET /1/validate-token",
+      "arguments": "token = the signed-in user's user token",
+      "takes": "user_name"
+     },
+     {
+      "tool": "GET /1/missing/musicbrainz/user/<user_name>",
+      "arguments": "user_name from validate-token; count = 100; offset = 0",
+      "takes": "payload.data entries (artist_name, track_name, release_name?, listened_at, recording_msid). In code, the assistant keeps only the entries whose artist_name matches one of the small independent artists the user names. The tools cannot tell which artists are independent, so the user supplies the names. The result is the list of those artists' tracks that MusicBrainz is missing."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
     "tools": [],
-    "missing": "Filtering the missing tracks by the chosen artists needs the user's whole missing-from-MusicBrainz list. The missing-data endpoint exposes at most its first 100 entries (items[offset:count], count capped at 100), so tracks by those artists further down the list cannot be found.",
-    "check": "The whole missing list is not needed. The user's listens by the chosen artists can be read from GET /1/user/<user_name>/listens and checked against the Labs mbid-mapping endpoint; inputs it does not return are tracks MusicBrainz lacks, so the full set can be found.",
-    "rejudged": true,
-    "was_supported": false
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "Filtering the missing tracks by the chosen artists needs the user's whole missing-from-MusicBrainz list. The missing-data endpoint exposes at most its first 100 entries (items[offset:count], count capped at 100), so tracks by those artists further down the list cannot be found.",
+     "check": "The whole missing list is not needed. The user's listens by the chosen artists can be read from GET /1/user/<user_name>/listens and checked against the Labs mbid-mapping endpoint; inputs it does not return are tracks MusicBrainz lacks, so the full set can be found.",
+     "tools": [],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "v-2022-03-16.0#11/5": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": false,
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "GET /1/validate-token",
+      "arguments": "token = the signed-in user's user token",
+      "takes": "user_name"
+     },
+     {
+      "tool": "GET /1/missing/musicbrainz/user/<user_name>",
+      "arguments": "user_name from validate-token; count = 100; offset = 0",
+      "takes": "payload.data: the tracks the user listened to that are missing from MusicBrainz (track_name, artist_name, release_name?, listened_at, recording_msid). In code, the assistant groups them by artist/track and counts the listens per track, so the user can see which plays will count once the tracks are added."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
     "tools": [],
-    "missing": "Finding which listened tracks are missing from MusicBrainz needs the full missing-data list. GET /1/missing/musicbrainz/user/<user_name> returns only its first 100 entries because of its slicing and count cap, and no other tool gives this information.",
-    "check": "The claim that no other tool gives this information is wrong. The documented Labs mbid-mapping endpoint returns only the artist/recording inputs it matches in MusicBrainz. Run over all listens paged from GET /1/user/<user_name>/listens, it identifies every listened track that MusicBrainz is missing.",
-    "rejudged": true,
-    "was_supported": false
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "Finding which listened tracks are missing from MusicBrainz needs the full missing-data list. GET /1/missing/musicbrainz/user/<user_name> returns only its first 100 entries because of its slicing and count cap, and no other tool gives this information.",
+     "check": "The claim that no other tool gives this information is wrong. The documented Labs mbid-mapping endpoint returns only the artist/recording inputs it matches in MusicBrainz. Run over all listens paged from GET /1/user/<user_name>/listens, it identifies every listened track that MusicBrainz is missing.",
+     "tools": [],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "v-2022-03-16.0#12/1": {
     "supported": true,
@@ -11213,22 +11431,22 @@
     ]
    },
    "v-2022-03-16.0#22/4": {
-    "supported": false,
+    "supported": true,
     "was_supported": true,
-    "feasible": false,
+    "feasible": true,
     "steps": [
      {
       "tool": "GET /1/validate-token",
-      "arguments": "token = the signed-in user's token, from the session.",
-      "takes": "user_name."
+      "arguments": "token = the signed-in user's user token",
+      "takes": "user_name"
      },
      {
       "tool": "GET /1/stats/user/<user_name>/artist-map",
-      "arguments": "user_name = user_name from validate-token. range = all_time.",
-      "takes": "The set of alpha-3 country codes present in the user's map."
+      "arguments": "user_name from validate-token; range = all_time (the whole map, the default); force_recalculate omitted (false)",
+      "takes": "payload.artist_map: the ISO 3166-1 alpha-3 country codes present in the user's map, with artist_count and listen_count. In code, the assistant takes the complement of this set against the standard ISO 3166-1 alpha-3 country list. The countries left over are the ones missing from the user's map. A 204 response means there are no artist stats yet."
      }
     ],
-    "missing": "No tool returns the full list of countries the map covers, so the absent countries cannot be found as its complement. The ISO 3166-1 country list is not in the documents. The artist-map endpoint returns only the countries that have entries, and the Labs artist-country-code-from-artist-mbid query returns only countries of artists the caller supplies.",
+    "missing": "",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -11242,7 +11460,36 @@
       "tool": "GET /1/stats/user/<user_name>/artist-map",
       "for": "reads the set of ISO 3166-1 alpha-3 country codes that appear in the user's map; the countries with no entry are the missing ones, found by taking the complement against the ISO 3166-1 country list"
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "GET /1/validate-token",
+       "arguments": "token = the signed-in user's token, from the session.",
+       "takes": "user_name."
+      },
+      {
+       "tool": "GET /1/stats/user/<user_name>/artist-map",
+       "arguments": "user_name = user_name from validate-token. range = all_time.",
+       "takes": "The set of alpha-3 country codes present in the user's map."
+      }
+     ],
+     "missing": "No tool returns the full list of countries the map covers, so the absent countries cannot be found as its complement. The ISO 3166-1 country list is not in the documents. The artist-map endpoint returns only the countries that have entries, and the Labs artist-country-code-from-artist-mbid query returns only countries of artists the caller supplies.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "GET /1/validate-token",
+       "for": "reads the signed-in user's user_name"
+      },
+      {
+       "tool": "GET /1/stats/user/<user_name>/artist-map",
+       "for": "reads the set of ISO 3166-1 alpha-3 country codes that appear in the user's map; the countries with no entry are the missing ones, found by taking the complement against the ISO 3166-1 country list"
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v-2022-03-16.0#22/5": {
     "supported": true,
@@ -16371,41 +16618,31 @@
     ]
    },
    "v-2022-03-16.0#11/1": {
-    "supported": false,
+    "supported": true,
     "was_supported": true,
     "feasible": true,
     "steps": [
      {
       "tool": "GET /1/validate-token",
-      "arguments": "Header 'Authorization: Token <signed-in user's token>'.",
-      "takes": "user_name."
+      "arguments": "Header 'Authorization: Token <token>', the token of the signed-in user",
+      "takes": "user_name, the signed-in user's MusicBrainz username"
      },
      {
       "tool": "GET /1/missing/musicbrainz/user/<user_name>/",
-      "arguments": "user_name from validate-token. offset=0, count=100. count acts as an end index capped at 100, so this is the furthest the report reaches.",
-      "takes": "data[] items (artist_name, recording_name, release_name, listened_at) as the app's own list of plays missing from MusicBrainz, plus total_data_count. If total_data_count <= 100, this is the complete answer and the later steps are skipped. Otherwise the remaining plays are found by the next steps."
+      "arguments": "user_name from validate-token; offset=0; count=100 (count is an end index, max 100)",
+      "takes": "data items (artist_name, recording_name, release_name, listened_at) of the computed missing-from-MusicBrainz report, plus total_data_count and last_updated. If total_data_count is over 100, items past index 100 cannot be reached here, so the next step covers them."
      },
      {
       "tool": "GET /1/user/<user_name>/listens",
-      "arguments": "user_name from validate-token, count=100. First call has no max_ts. After each full page (100 listens), let s = the smallest listened_at on that page. Make one extra call with min_ts=s-1 and max_ts=s+1 to get every listen in that exact second. Then continue with max_ts=s. De-duplicate on (listened_at, recording_msid). Stop when a page is empty.",
-      "takes": "Every listen. Listens that have track_metadata.mbid_mapping are linked to MusicBrainz and are dropped. For unmapped listens the code keeps artist_name, track_name, release_name and listened_at, and drops any already in the report items (same artist, recording name and listened_at). The distinct (artist_name, track_name) pairs that remain are the candidates for the catalogue check."
-     },
-     {
-      "tool": "mbid-mapping",
-      "arguments": "POST https://labs.api.listenbrainz.org/mbid-mapping/json with a JSON array [{\"[artist_credit_name]\": <artist_name>, \"[recording_name]\": <track_name>}, ...] built from the candidate pairs of the listens step. Sent in chunks if the list is long.",
-      "takes": "Matches by index, each with recording_mbid, artist_credit_name, recording_name and match_type. A candidate is treated as in MusicBrainz only if it has a match with match_type 3 (high_quality) or 4 (exact_match), or if the returned names equal its own case-insensitively. Candidates that are omitted or only weakly matched go to the next check."
-     },
-     {
-      "tool": "recording-search",
-      "arguments": "GET https://labs.api.listenbrainz.org/recording-search/json?query=<artist_name> <track_name>, once per remaining candidate from the mbid-mapping step.",
-      "takes": "Results (recording_name, artist_credit_name, recording_mbid). If no result's names match the candidate case-insensitively, the candidate is not found in the MusicBrainz catalogue. Its plays (artist, track, release, listened_at) are added to the report items, giving the full list of plays MusicBrainz does not recognise."
+      "arguments": "user_name from validate-token; count=100; first call without max_ts, then repeated with max_ts set to the smallest listened_at of the previous page, until a page comes back empty",
+      "takes": "Every listen. In code, keep the listens whose track_metadata has no mbid_mapping (plays not recognised in MusicBrainz), with artist_name, track_name, release_name and listened_at. Merge them with the report items and show the user the full list of unrecognised plays."
      }
     ],
     "missing": "",
-    "check": "GET /1/missing/musicbrainz/user/<user_name>/ caps count at 100 and uses it as an end index, so only the first 100 report rows can be read. The fallback rests on fuzzy Typesense searches (mbid-mapping, recording-search), which are not documented as covering the whole MusicBrainz catalogue, so a missed match does not prove a track is absent from MusicBrainz.",
-    "passed": false,
+    "check": "",
+    "passed": true,
     "unknown_tools": [],
-    "answered_again": true,
+    "answered_again": false,
     "tools": [
      {
       "tool": "GET /1/validate-token",
@@ -16420,11 +16657,53 @@
       "for": "Pages through the full listen history by max_ts and selects listens that have no mbid_mapping, i.e. plays not recognised in MusicBrainz, covering any items past the report's first 100."
      }
     ],
-    "first": {
-     "feasible": true,
-     "passed": false,
-     "unknown_tools": [],
-     "check": "The missing-MusicBrainz report can only reach its first 100 items, because count is an end index capped at 100. The fallback treats every listen without mbid_mapping as a track not in MusicBrainz, but the documents only say mbid_mapping appears 'only if mapped', which does not show the recording is absent from MusicBrainz. Unlike 11/2, nothing checks the catalogue."
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "GET /1/validate-token",
+       "arguments": "Header 'Authorization: Token <signed-in user's token>'.",
+       "takes": "user_name."
+      },
+      {
+       "tool": "GET /1/missing/musicbrainz/user/<user_name>/",
+       "arguments": "user_name from validate-token. offset=0, count=100. count acts as an end index capped at 100, so this is the furthest the report reaches.",
+       "takes": "data[] items (artist_name, recording_name, release_name, listened_at) as the app's own list of plays missing from MusicBrainz, plus total_data_count. If total_data_count <= 100, this is the complete answer and the later steps are skipped. Otherwise the remaining plays are found by the next steps."
+      },
+      {
+       "tool": "GET /1/user/<user_name>/listens",
+       "arguments": "user_name from validate-token, count=100. First call has no max_ts. After each full page (100 listens), let s = the smallest listened_at on that page. Make one extra call with min_ts=s-1 and max_ts=s+1 to get every listen in that exact second. Then continue with max_ts=s. De-duplicate on (listened_at, recording_msid). Stop when a page is empty.",
+       "takes": "Every listen. Listens that have track_metadata.mbid_mapping are linked to MusicBrainz and are dropped. For unmapped listens the code keeps artist_name, track_name, release_name and listened_at, and drops any already in the report items (same artist, recording name and listened_at). The distinct (artist_name, track_name) pairs that remain are the candidates for the catalogue check."
+      },
+      {
+       "tool": "mbid-mapping",
+       "arguments": "POST https://labs.api.listenbrainz.org/mbid-mapping/json with a JSON array [{\"[artist_credit_name]\": <artist_name>, \"[recording_name]\": <track_name>}, ...] built from the candidate pairs of the listens step. Sent in chunks if the list is long.",
+       "takes": "Matches by index, each with recording_mbid, artist_credit_name, recording_name and match_type. A candidate is treated as in MusicBrainz only if it has a match with match_type 3 (high_quality) or 4 (exact_match), or if the returned names equal its own case-insensitively. Candidates that are omitted or only weakly matched go to the next check."
+      },
+      {
+       "tool": "recording-search",
+       "arguments": "GET https://labs.api.listenbrainz.org/recording-search/json?query=<artist_name> <track_name>, once per remaining candidate from the mbid-mapping step.",
+       "takes": "Results (recording_name, artist_credit_name, recording_mbid). If no result's names match the candidate case-insensitively, the candidate is not found in the MusicBrainz catalogue. Its plays (artist, track, release, listened_at) are added to the report items, giving the full list of plays MusicBrainz does not recognise."
+      }
+     ],
+     "missing": "",
+     "check": "GET /1/missing/musicbrainz/user/<user_name>/ caps count at 100 and uses it as an end index, so only the first 100 report rows can be read. The fallback rests on fuzzy Typesense searches (mbid-mapping, recording-search), which are not documented as covering the whole MusicBrainz catalogue, so a missed match does not prove a track is absent from MusicBrainz.",
+     "tools": [
+      {
+       "tool": "GET /1/validate-token",
+       "for": "Reads the signed-in user's user_name."
+      },
+      {
+       "tool": "GET /1/missing/musicbrainz/user/<user_name>/",
+       "for": "Reads the computed report of listens missing from MusicBrainz (artist_name, recording_name, release_name, listened_at). count acts as an end index capped at 100, so it reaches only the first 100 items."
+      },
+      {
+       "tool": "GET /1/user/<user_name>/listens",
+       "for": "Pages through the full listen history by max_ts and selects listens that have no mbid_mapping, i.e. plays not recognised in MusicBrainz, covering any items past the report's first 100."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
     }
    },
    "v-2022-03-16.0#11/2": {
@@ -16519,41 +16798,31 @@
     ]
    },
    "v-2022-03-16.0#11/4": {
-    "supported": false,
+    "supported": true,
     "was_supported": true,
     "feasible": true,
     "steps": [
      {
       "tool": "GET /1/validate-token",
-      "arguments": "Header 'Authorization: Token <signed-in user's token>'.",
-      "takes": "user_name."
+      "arguments": "Header 'Authorization: Token <token>' of the signed-in user",
+      "takes": "user_name"
      },
      {
       "tool": "GET /1/missing/musicbrainz/user/<user_name>/",
-      "arguments": "user_name from validate-token. offset=0, count=100. count is an end index capped at 100.",
-      "takes": "data[] items whose artist_name matches, case-insensitively, one of the independent artists the user names, with recording_name, release_name and listened_at. Also total_data_count. If it is <= 100, the filtered items are complete."
+      "arguments": "user_name from validate-token; offset=0; count=100",
+      "takes": "Report items. In code, keep those whose artist_name matches one of the independent artists the user names, with recording_name, release_name and listened_at."
      },
      {
       "tool": "GET /1/user/<user_name>/listens",
-      "arguments": "Only if total_data_count > 100. user_name from validate-token, count=100. No max_ts on the first call. After each full page, take s = the smallest listened_at, call once more with min_ts=s-1 and max_ts=s+1, then continue with max_ts=s. De-duplicate on (listened_at, recording_msid). Stop on an empty page.",
-      "takes": "Listens with no track_metadata.mbid_mapping whose artist_name is one of the named artists and that are not already among the report items. These give the distinct (artist_name, track_name) candidates and their plays."
-     },
-     {
-      "tool": "mbid-mapping",
-      "arguments": "POST https://labs.api.listenbrainz.org/mbid-mapping/json with [{\"[artist_credit_name]\": <artist_name>, \"[recording_name]\": <track_name>}, ...] for the candidates from the listens step.",
-      "takes": "A candidate is in MusicBrainz if it has a match with match_type 3 or 4, or if the returned names equal its own. Other candidates go to recording-search."
-     },
-     {
-      "tool": "recording-search",
-      "arguments": "GET https://labs.api.listenbrainz.org/recording-search/json?query=<artist_name> <track_name> for each remaining candidate.",
-      "takes": "Candidates with no result whose names match are not in MusicBrainz. Merged with the filtered report items, this gives the named artists' tracks to add, with release names and play times."
+      "arguments": "user_name from validate-token; count=100; page backwards with max_ts = the oldest listened_at of the previous page, until a page is empty",
+      "takes": "Listens whose track_metadata.artist_name is one of the user's named artists and that have no mbid_mapping. Merge them with the report matches to list those artists' tracks that MusicBrainz does not have yet."
      }
     ],
     "missing": "",
-    "check": "The missing-MusicBrainz report reaches only items 0–99 (count is an end index capped at 100). Past that, the trajectory guesses absence from fuzzy Typesense matching (mbid-mapping / recording-search), which the documents do not describe as the full MusicBrainz catalogue, so the named artists' missing tracks cannot be read reliably.",
-    "passed": false,
+    "check": "",
+    "passed": true,
     "unknown_tools": [],
-    "answered_again": true,
+    "answered_again": false,
     "tools": [
      {
       "tool": "GET /1/validate-token",
@@ -16568,49 +16837,81 @@
       "for": "Reads the full history and keeps unmapped listens (no mbid_mapping) by those artists, covering items beyond the report's reach."
      }
     ],
-    "first": {
-     "feasible": true,
-     "passed": false,
-     "unknown_tools": [],
-     "check": "Beyond the report's 100-item reach, the trajectory counts any unmapped listen by the named artists as a track MusicBrainz lacks. A missing mbid_mapping does not show the recording is absent from MusicBrainz, and no catalogue check such as recording-search is made."
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "GET /1/validate-token",
+       "arguments": "Header 'Authorization: Token <signed-in user's token>'.",
+       "takes": "user_name."
+      },
+      {
+       "tool": "GET /1/missing/musicbrainz/user/<user_name>/",
+       "arguments": "user_name from validate-token. offset=0, count=100. count is an end index capped at 100.",
+       "takes": "data[] items whose artist_name matches, case-insensitively, one of the independent artists the user names, with recording_name, release_name and listened_at. Also total_data_count. If it is <= 100, the filtered items are complete."
+      },
+      {
+       "tool": "GET /1/user/<user_name>/listens",
+       "arguments": "Only if total_data_count > 100. user_name from validate-token, count=100. No max_ts on the first call. After each full page, take s = the smallest listened_at, call once more with min_ts=s-1 and max_ts=s+1, then continue with max_ts=s. De-duplicate on (listened_at, recording_msid). Stop on an empty page.",
+       "takes": "Listens with no track_metadata.mbid_mapping whose artist_name is one of the named artists and that are not already among the report items. These give the distinct (artist_name, track_name) candidates and their plays."
+      },
+      {
+       "tool": "mbid-mapping",
+       "arguments": "POST https://labs.api.listenbrainz.org/mbid-mapping/json with [{\"[artist_credit_name]\": <artist_name>, \"[recording_name]\": <track_name>}, ...] for the candidates from the listens step.",
+       "takes": "A candidate is in MusicBrainz if it has a match with match_type 3 or 4, or if the returned names equal its own. Other candidates go to recording-search."
+      },
+      {
+       "tool": "recording-search",
+       "arguments": "GET https://labs.api.listenbrainz.org/recording-search/json?query=<artist_name> <track_name> for each remaining candidate.",
+       "takes": "Candidates with no result whose names match are not in MusicBrainz. Merged with the filtered report items, this gives the named artists' tracks to add, with release names and play times."
+      }
+     ],
+     "missing": "",
+     "check": "The missing-MusicBrainz report reaches only items 0–99 (count is an end index capped at 100). Past that, the trajectory guesses absence from fuzzy Typesense matching (mbid-mapping / recording-search), which the documents do not describe as the full MusicBrainz catalogue, so the named artists' missing tracks cannot be read reliably.",
+     "tools": [
+      {
+       "tool": "GET /1/validate-token",
+       "for": "Reads the signed-in user's user_name."
+      },
+      {
+       "tool": "GET /1/missing/musicbrainz/user/<user_name>/",
+       "for": "Reads the missing-from-MusicBrainz listens; the code keeps entries whose artist_name is one of the independent artists the user names."
+      },
+      {
+       "tool": "GET /1/user/<user_name>/listens",
+       "for": "Reads the full history and keeps unmapped listens (no mbid_mapping) by those artists, covering items beyond the report's reach."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
     }
    },
    "v-2022-03-16.0#11/5": {
-    "supported": false,
+    "supported": true,
     "was_supported": true,
     "feasible": true,
     "steps": [
      {
       "tool": "GET /1/validate-token",
-      "arguments": "Header 'Authorization: Token <signed-in user's token>'.",
-      "takes": "user_name."
+      "arguments": "Header 'Authorization: Token <token>' of the signed-in user",
+      "takes": "user_name"
      },
      {
       "tool": "GET /1/missing/musicbrainz/user/<user_name>/",
-      "arguments": "user_name from validate-token. offset=0, count=100 (end index, capped at 100).",
-      "takes": "data[] items (artist_name, recording_name, release_name, listened_at) and total_data_count. If total_data_count <= 100, the list is complete."
+      "arguments": "user_name from validate-token; offset=0; count=100",
+      "takes": "Missing-from-MusicBrainz items (artist_name, recording_name, release_name, listened_at) and total_data_count"
      },
      {
       "tool": "GET /1/user/<user_name>/listens",
-      "arguments": "Only if total_data_count > 100. user_name from validate-token, count=100. Paged from newest. After each full page with smallest listened_at s, call once with min_ts=s-1 and max_ts=s+1, then continue with max_ts=s. De-duplicate on (listened_at, recording_msid) until a page is empty.",
-      "takes": "Unmapped listens (no mbid_mapping) not already in the report, grouped into distinct (artist_name, track_name) candidates with their play counts."
-     },
-     {
-      "tool": "mbid-mapping",
-      "arguments": "POST https://labs.api.listenbrainz.org/mbid-mapping/json with [{\"[artist_credit_name]\": <artist_name>, \"[recording_name]\": <track_name>}, ...] for the candidates.",
-      "takes": "Candidates matched with match_type 3 or 4, or with equal names, are in MusicBrainz. The rest go to recording-search."
-     },
-     {
-      "tool": "recording-search",
-      "arguments": "GET https://labs.api.listenbrainz.org/recording-search/json?query=<artist_name> <track_name> per remaining candidate.",
-      "takes": "Candidates with no name-matching result are missing from MusicBrainz. Together with the report items, these are the tracks (with play counts) whose plays will count properly once added."
+      "arguments": "user_name from validate-token; count=100; page with max_ts = the oldest listened_at of the previous page, until a page is empty",
+      "takes": "Listens without mbid_mapping. Combine them with the report items, and group by artist and track, to give the complete list of listened tracks that are not linked to MusicBrainz."
      }
     ],
     "missing": "",
-    "check": "The report endpoint reaches only the first 100 rows (count is an end index capped at 100). The remainder is inferred from fuzzy Typesense search results that are not documented as authoritative for MusicBrainz membership, so the full list of missing tracks cannot be read.",
-    "passed": false,
+    "check": "",
+    "passed": true,
     "unknown_tools": [],
-    "answered_again": true,
+    "answered_again": false,
     "tools": [
      {
       "tool": "GET /1/validate-token",
@@ -16625,11 +16926,53 @@
       "for": "Reads all listens and keeps those without an mbid_mapping, giving the complete set of unlinked plays."
      }
     ],
-    "first": {
-     "feasible": true,
-     "passed": false,
-     "unknown_tools": [],
-     "check": "The report is capped at 100 items. The fallback takes unmapped listens as tracks missing from MusicBrainz without checking the catalogue, but the documents do not say a missing mbid_mapping means the recording is not in MusicBrainz."
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "GET /1/validate-token",
+       "arguments": "Header 'Authorization: Token <signed-in user's token>'.",
+       "takes": "user_name."
+      },
+      {
+       "tool": "GET /1/missing/musicbrainz/user/<user_name>/",
+       "arguments": "user_name from validate-token. offset=0, count=100 (end index, capped at 100).",
+       "takes": "data[] items (artist_name, recording_name, release_name, listened_at) and total_data_count. If total_data_count <= 100, the list is complete."
+      },
+      {
+       "tool": "GET /1/user/<user_name>/listens",
+       "arguments": "Only if total_data_count > 100. user_name from validate-token, count=100. Paged from newest. After each full page with smallest listened_at s, call once with min_ts=s-1 and max_ts=s+1, then continue with max_ts=s. De-duplicate on (listened_at, recording_msid) until a page is empty.",
+       "takes": "Unmapped listens (no mbid_mapping) not already in the report, grouped into distinct (artist_name, track_name) candidates with their play counts."
+      },
+      {
+       "tool": "mbid-mapping",
+       "arguments": "POST https://labs.api.listenbrainz.org/mbid-mapping/json with [{\"[artist_credit_name]\": <artist_name>, \"[recording_name]\": <track_name>}, ...] for the candidates.",
+       "takes": "Candidates matched with match_type 3 or 4, or with equal names, are in MusicBrainz. The rest go to recording-search."
+      },
+      {
+       "tool": "recording-search",
+       "arguments": "GET https://labs.api.listenbrainz.org/recording-search/json?query=<artist_name> <track_name> per remaining candidate.",
+       "takes": "Candidates with no name-matching result are missing from MusicBrainz. Together with the report items, these are the tracks (with play counts) whose plays will count properly once added."
+      }
+     ],
+     "missing": "",
+     "check": "The report endpoint reaches only the first 100 rows (count is an end index capped at 100). The remainder is inferred from fuzzy Typesense search results that are not documented as authoritative for MusicBrainz membership, so the full list of missing tracks cannot be read.",
+     "tools": [
+      {
+       "tool": "GET /1/validate-token",
+       "for": "Reads the signed-in user's user_name."
+      },
+      {
+       "tool": "GET /1/missing/musicbrainz/user/<user_name>/",
+       "for": "Reads which listened tracks are missing from MusicBrainz (artist, recording, release, listened_at)."
+      },
+      {
+       "tool": "GET /1/user/<user_name>/listens",
+       "for": "Reads all listens and keeps those without an mbid_mapping, giving the complete set of unlinked plays."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
     }
    },
    "v-2022-03-16.0#12/1": {
@@ -17132,8 +17475,30 @@
    },
    "v-2022-03-16.0#14/2": {
     "supported": false,
-    "judged_supported": false,
+    "was_supported": true,
+    "feasible": false,
+    "steps": [
+     {
+      "tool": "GET /1/validate-token",
+      "arguments": "Header 'Authorization: Token <token>' of the signed-in user",
+      "takes": "user_name"
+     },
+     {
+      "tool": "GET /1/user/<playlist_user_name>/playlists/createdfor",
+      "arguments": "playlist_user_name = user_name from validate-token; count=0 (all); offset=0",
+      "takes": "The playlists made for the user, private ones included: each one's title, identifier (giving the MBID) and public flag. The user picks one from this list."
+     },
+     {
+      "tool": "POST /1/playlist/<playlist_mbid>/copy",
+      "arguments": "playlist_mbid = last path segment of the chosen playlist's identifier; header 'Authorization: Token <token>'",
+      "takes": "playlist_mbid of the new copy owned by the user. This works only if the chosen playlist is public: a private playlist made for the user is visible only to its creator and collaborators, and the user is neither, so the call returns 404."
+     }
+    ],
+    "missing": "No tool lets the user copy a private playlist that a bot made for them. The copy endpoint and GET /1/playlist/<playlist_mbid> show private playlists only to the creator and collaborators, and the created_for user is neither. The createdfor listing returns these private playlists, so some playlists made for the user cannot be copied.",
+    "check": "",
     "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
     "tools": [
      {
       "tool": "GET /1/user/<playlist_user_name>/playlists/createdfor",
@@ -17144,10 +17509,24 @@
       "for": "Copies a playlist the caller can see into a new playlist owned by the caller. Private playlists made for the user cannot be copied this way."
      }
     ],
-    "missing": "The copy endpoint only accepts playlists visible to the caller. A private playlist is visible only to its creator (the bot) and its collaborators, not to the user it was created for. So the private playlists made for the user cannot be copied, and no tool lets the user see or copy their tracks.",
-    "check": "",
-    "rejudged": true,
-    "was_supported": false
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "The copy endpoint only accepts playlists visible to the caller. A private playlist is visible only to its creator (the bot) and its collaborators, not to the user it was created for. So the private playlists made for the user cannot be copied, and no tool lets the user see or copy their tracks.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "GET /1/user/<playlist_user_name>/playlists/createdfor",
+       "for": "Lists every playlist made for the user, private ones included, to find the MBID of the one to copy."
+      },
+      {
+       "tool": "POST /1/playlist/<playlist_mbid>/copy",
+       "for": "Copies a playlist the caller can see into a new playlist owned by the caller. Private playlists made for the user cannot be copied this way."
+      }
+     ],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "v-2022-03-16.0#14/3": {
     "supported": true,
@@ -18317,26 +18696,31 @@
     ]
    },
    "v-2022-03-16.0#22/4": {
-    "supported": false,
+    "supported": true,
     "was_supported": true,
-    "feasible": false,
+    "feasible": true,
     "steps": [
      {
       "tool": "GET /1/validate-token",
-      "arguments": "Header 'Authorization: Token <signed-in user's token>'.",
-      "takes": "user_name."
+      "arguments": "Header 'Authorization: Token <token>' of the signed-in user",
+      "takes": "user_name"
      },
      {
       "tool": "GET /1/stats/user/<user_name>/artist-map",
-      "arguments": "user_name from validate-token. range from the user (default all_time).",
-      "takes": "The countries present on the user's map."
+      "arguments": "user_name from validate-token; range=all_time (the story is about the user's whole map); force_recalculate=false",
+      "takes": "The set of country codes (alpha-3) on the user's map"
+     },
+     {
+      "tool": "GET /1/stats/sitewide/artist-map",
+      "arguments": "range=all_time; force_recalculate=false",
+      "takes": "Every country (alpha-3) that has artists across ListenBrainz, with its artists (artist_name, artist_mbid, listen_count). In code, subtract the user's countries to list the countries missing from the user's map, each with example artists to explore."
      }
     ],
-    "missing": "No tool returns the full set of countries, and the assistant knows only the documents and call results. GET /1/stats/sitewide/artist-map covers only countries of artists in the sitewide stats, and artist-country-code-from-artist-mbid needs known artist MBIDs. So the complete list of countries missing from the user's map cannot be read.",
+    "missing": "",
     "check": "",
     "passed": true,
     "unknown_tools": [],
-    "answered_again": true,
+    "answered_again": false,
     "tools": [
      {
       "tool": "GET /1/validate-token",
@@ -18351,11 +18735,38 @@
       "for": "Reads every country that has artists across ListenBrainz (with example artists). The assistant subtracts the user's countries in code to list the missing ones to explore."
      }
     ],
-    "first": {
-     "feasible": true,
-     "passed": false,
-     "unknown_tools": [],
-     "check": "The story needs every country absent from the user's map, but no tool returns a full list of countries. GET /1/stats/sitewide/artist-map is built only from the sitewide 'artists' stats rows, so it covers just the countries of artists in those stats. Countries with MusicBrainz artists outside those stats would be missed, so the answer's claim that the gap 'offers no music to explore' is unfounded."
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "GET /1/validate-token",
+       "arguments": "Header 'Authorization: Token <signed-in user's token>'.",
+       "takes": "user_name."
+      },
+      {
+       "tool": "GET /1/stats/user/<user_name>/artist-map",
+       "arguments": "user_name from validate-token. range from the user (default all_time).",
+       "takes": "The countries present on the user's map."
+      }
+     ],
+     "missing": "No tool returns the full set of countries, and the assistant knows only the documents and call results. GET /1/stats/sitewide/artist-map covers only countries of artists in the sitewide stats, and artist-country-code-from-artist-mbid needs known artist MBIDs. So the complete list of countries missing from the user's map cannot be read.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "GET /1/validate-token",
+       "for": "Reads the signed-in user's user_name."
+      },
+      {
+       "tool": "GET /1/stats/user/<user_name>/artist-map",
+       "for": "Reads the set of countries present on the user's map."
+      },
+      {
+       "tool": "GET /1/stats/sitewide/artist-map",
+       "for": "Reads every country that has artists across ListenBrainz (with example artists). The assistant subtracts the user's countries in code to list the missing ones to explore."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
     }
    },
    "v-2022-03-16.0#22/5": {
@@ -26500,32 +26911,27 @@
     ]
    },
    "v-2022-03-16.0#25/4": {
-    "supported": false,
+    "supported": true,
     "was_supported": true,
-    "feasible": false,
+    "feasible": true,
     "steps": [
      {
-      "tool": "GET /1/validate-token",
-      "arguments": "Header 'Authorization: Token <user token>'",
-      "takes": "user_name"
-     },
-     {
       "tool": "GET /1/user/<user_name>/feed/events",
-      "arguments": "user_name from validate-token; token header; min_ts and max_ts around the time of the recommendation the user means",
-      "takes": "The chosen event's id, event_type (recording_recommendation or personal_recording_recommendation) and author user_name"
-     },
-     {
-      "tool": "POST /1/user/<user_name>/feed/events/delete",
-      "arguments": "user_name from validate-token; token header; body {event_type, id} from the feed event",
-      "takes": "status ok. This works only when the event's author is the user, because it deletes where user_id = caller."
+      "arguments": "user_name: the signed-in user's own ListenBrainz name. Header 'Authorization: Token <user token>' with that user's token. min_ts and max_ts are optional; if the story gives a time window, its unix seconds go here, otherwise they are left out so max_ts defaults to now. count may be up to 1000.",
+      "takes": "The recommendation the user wants removed, matched on the user_name and track_metadata the user describes. From that event it takes the id, the event_type ('recording_recommendation' or 'personal_recording_recommendation') and the author user_name, which is either the caller or a followed user."
      },
      {
       "tool": "POST /1/user/<user_name>/feed/events/hide",
-      "arguments": "user_name from validate-token; token header; body {event_type: 'recording_recommendation', event_id: id from the feed event}",
-      "takes": "status ok. This hides a followed user's recording_recommendation."
+      "arguments": "Used when the chosen event is a 'recording_recommendation' written by a followed user. user_name: the caller's own name. Same token header. JSON body {event_type: 'recording_recommendation', event_id: the id from the feed event}.",
+      "takes": "{status: 'ok'}. The event is added to the caller's hidden-event list (hide_user_timeline_event), so the feed returns it with hidden: true and it no longer clutters the feed."
+     },
+     {
+      "tool": "POST /1/user/<user_name>/feed/events/delete",
+      "arguments": "Used when the chosen event was written by the caller ('recording_recommendation' or 'personal_recording_recommendation' authored by the caller). user_name: the caller's own name. Same token header. JSON body {event_type: the event_type from the feed event, id: the id from the feed event}.",
+      "takes": "{status: 'ok'}. The caller's own recommendation event is deleted from user_timeline_event. A 404 means the event is not the caller's own. A personal_recording_recommendation that another user sent to the caller can neither be deleted here (the delete only matches the caller's own events) nor hidden (hide accepts only recording_recommendation and recording_pin)."
      }
     ],
-    "missing": "A personal_recording_recommendation that another user sent to the signed-in user cannot be removed. feed/events/delete deletes only events whose user_id is the caller, and a personal recommendation is stored under its creator. feed/events/hide accepts only 'recording_recommendation' and 'recording_pin'. So some recommendations in the user's feed, the suggestions sent to them, cannot be removed through these tools.",
+    "missing": "",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -26543,7 +26949,50 @@
       "tool": "POST /1/user/<user_name>/feed/events/hide",
       "for": "hides a followed user's recording_recommendation event from the user's feed"
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "GET /1/validate-token",
+       "arguments": "Header 'Authorization: Token <user token>'",
+       "takes": "user_name"
+      },
+      {
+       "tool": "GET /1/user/<user_name>/feed/events",
+       "arguments": "user_name from validate-token; token header; min_ts and max_ts around the time of the recommendation the user means",
+       "takes": "The chosen event's id, event_type (recording_recommendation or personal_recording_recommendation) and author user_name"
+      },
+      {
+       "tool": "POST /1/user/<user_name>/feed/events/delete",
+       "arguments": "user_name from validate-token; token header; body {event_type, id} from the feed event",
+       "takes": "status ok. This works only when the event's author is the user, because it deletes where user_id = caller."
+      },
+      {
+       "tool": "POST /1/user/<user_name>/feed/events/hide",
+       "arguments": "user_name from validate-token; token header; body {event_type: 'recording_recommendation', event_id: id from the feed event}",
+       "takes": "status ok. This hides a followed user's recording_recommendation."
+      }
+     ],
+     "missing": "A personal_recording_recommendation that another user sent to the signed-in user cannot be removed. feed/events/delete deletes only events whose user_id is the caller, and a personal recommendation is stored under its creator. feed/events/hide accepts only 'recording_recommendation' and 'recording_pin'. So some recommendations in the user's feed, the suggestions sent to them, cannot be removed through these tools.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "GET /1/user/<user_name>/feed/events",
+       "for": "reads the recommendation event's id and event_type"
+      },
+      {
+       "tool": "POST /1/user/<user_name>/feed/events/delete",
+       "for": "deletes the user's own recording_recommendation or personal_recording_recommendation event by id"
+      },
+      {
+       "tool": "POST /1/user/<user_name>/feed/events/hide",
+       "for": "hides a followed user's recording_recommendation event from the user's feed"
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v-2022-03-16.0#25/5": {
     "supported": true,
@@ -34159,14 +34608,36 @@
     ]
    },
    "v-2022-03-16.0#11/1": {
-    "supported": false,
-    "judged_supported": false,
-    "passed": false,
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "GET /1/validate-token",
+      "arguments": "Header 'Authorization: Token <user token>'. The token is the signed-in user's own ListenBrainz token on their device.",
+      "takes": "valid and user_name, which is the user's own ListenBrainz name."
+     },
+     {
+      "tool": "GET /1/missing/musicbrainz/user/<user_name>/",
+      "arguments": "user_name in the path comes from validate-token. offset=0 and count=1000. The code slices data[offset:count], so count works as an end index, and 1000 is its cap.",
+      "takes": "payload.data: one item per listen with no MusicBrainz data, each with artist_name, recording_name, release_name, listened_at and recording_msid. Items the user has already mapped by hand are dropped. Also total_data_count and last_updated. A 204 means nothing has been computed or nothing is missing. The assistant shows the listed tracks to the user as their plays that are not recognised."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
     "tools": [],
-    "missing": "The full list of the user's listens that are missing from MusicBrainz cannot be read. GET /1/missing/musicbrainz/user/<user_name>/ caps count at 1000 and returns data[offset:count], so count works as an end index. Items past index 1000 can never be returned. When total_data_count is over 1000, the remaining missing listens cannot be reached. No other tool returns the computed missing-MusicBrainz list.",
-    "check": "The 1000 cap is real, but other tools cover the gap. GET /1/user/<user_name>/listens pages the user's whole history by max_ts, up to 1000 per call, and returns track_metadata.mbid_mapping built from mapping.mbid_mapping and the manual mappings. Listens with no mbid_mapping are the plays not matched to MusicBrainz, so the assistant can find them by filtering in code.",
-    "rejudged": true,
-    "was_supported": false
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "The full list of the user's listens that are missing from MusicBrainz cannot be read. GET /1/missing/musicbrainz/user/<user_name>/ caps count at 1000 and returns data[offset:count], so count works as an end index. Items past index 1000 can never be returned. When total_data_count is over 1000, the remaining missing listens cannot be reached. No other tool returns the computed missing-MusicBrainz list.",
+     "check": "The 1000 cap is real, but other tools cover the gap. GET /1/user/<user_name>/listens pages the user's whole history by max_ts, up to 1000 per call, and returns track_metadata.mbid_mapping built from mapping.mbid_mapping and the manual mappings. Listens with no mbid_mapping are the plays not matched to MusicBrainz, so the assistant can find them by filtering in code.",
+     "tools": [],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "v-2022-03-16.0#11/2": {
     "supported": true,
@@ -34812,31 +35283,31 @@
     ]
    },
    "v-2022-03-16.0#14/2": {
-    "supported": false,
+    "supported": true,
     "was_supported": true,
-    "feasible": false,
+    "feasible": true,
     "steps": [
      {
       "tool": "GET /1/validate-token",
-      "arguments": "Header 'Authorization: Token <user token>', using the token the assistant is signed in with.",
-      "takes": "valid and user_name, which is the signed-in user's own name."
+      "arguments": "Header 'Authorization: Token <user token>'. The token is the signed-in user's own token.",
+      "takes": "user_name of the signed-in user."
      },
      {
       "tool": "GET /1/user/<playlist_user_name>/playlists/createdfor",
-      "arguments": "Path playlist_user_name = user_name from validate-token. Start with count = 25 and offset = 0, then raise offset by count until playlist_count is reached.",
-      "takes": "For each playlist made for the user: title, creator, identifier (the MBID is the last path segment) and extension.public. This list includes private created-for playlists."
+      "arguments": "playlist_user_name comes from validate-token. count and offset are paged (for example count=25, offset=0, 25, …) until playlist_count playlists have been read.",
+      "takes": "For each playlist made for the user: title, creator, date, and the playlist MBID (the last path segment of identifier), plus extension public. The user picks the playlist to copy from this list."
      },
      {
       "tool": "POST /1/playlist/<playlist_mbid>/copy",
-      "arguments": "Path playlist_mbid = the MBID of the playlist the user chose from the createdfor list. Header 'Authorization: Token <user token>'. Empty body.",
-      "takes": "status 'ok' and playlist_mbid of the new playlist 'Copy of <name>', owned by the user. This works only when the source is visible to the user, meaning it is public or the user is its creator or a collaborator."
+      "arguments": "playlist_mbid is the MBID of the playlist the user chose from the createdfor list. Header 'Authorization: Token <user token>'. Empty body.",
+      "takes": "status ok and the playlist_mbid of the new playlist, named 'Copy of <name>' and owned by the user, which the user can now edit. The source playlist must be visible to the user. A private created-for playlist that the user does not own or collaborate on would be refused."
      }
     ],
-    "missing": "The copy endpoint only accepts a playlist that is visible to the caller. A private playlist created for the user, where the user is neither its creator nor a collaborator, is not visible to them: GET /1/playlist/<mbid> returns 404 for it. So such a playlist cannot be copied. No other tool can copy it either: createdfor lists it without tracks, and GET /1/playlist/<mbid> (which would give the recording MBIDs for /1/playlist/create) also returns 404. The user can only copy the public playlists made for them.",
+    "missing": "",
     "check": "",
     "passed": true,
     "unknown_tools": [],
-    "answered_again": true,
+    "answered_again": false,
     "tools": [
      {
       "tool": "GET /1/user/<playlist_user_name>/playlists/createdfor",
@@ -34847,11 +35318,39 @@
       "for": "Copy the chosen created-for playlist into a new playlist owned by the user. The source must be visible to the user."
      }
     ],
-    "first": {
-     "feasible": true,
-     "passed": false,
-     "unknown_tools": [],
-     "check": "The copy endpoint only takes a playlist visible to the caller. GET /1/playlist/<mbid> returns 404 for a private playlist unless the caller is its creator or a collaborator, so a private playlist made for the user cannot be copied. The answer admits this gap but still claims the story is feasible."
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "GET /1/validate-token",
+       "arguments": "Header 'Authorization: Token <user token>', using the token the assistant is signed in with.",
+       "takes": "valid and user_name, which is the signed-in user's own name."
+      },
+      {
+       "tool": "GET /1/user/<playlist_user_name>/playlists/createdfor",
+       "arguments": "Path playlist_user_name = user_name from validate-token. Start with count = 25 and offset = 0, then raise offset by count until playlist_count is reached.",
+       "takes": "For each playlist made for the user: title, creator, identifier (the MBID is the last path segment) and extension.public. This list includes private created-for playlists."
+      },
+      {
+       "tool": "POST /1/playlist/<playlist_mbid>/copy",
+       "arguments": "Path playlist_mbid = the MBID of the playlist the user chose from the createdfor list. Header 'Authorization: Token <user token>'. Empty body.",
+       "takes": "status 'ok' and playlist_mbid of the new playlist 'Copy of <name>', owned by the user. This works only when the source is visible to the user, meaning it is public or the user is its creator or a collaborator."
+      }
+     ],
+     "missing": "The copy endpoint only accepts a playlist that is visible to the caller. A private playlist created for the user, where the user is neither its creator nor a collaborator, is not visible to them: GET /1/playlist/<mbid> returns 404 for it. So such a playlist cannot be copied. No other tool can copy it either: createdfor lists it without tracks, and GET /1/playlist/<mbid> (which would give the recording MBIDs for /1/playlist/create) also returns 404. The user can only copy the public playlists made for them.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "GET /1/user/<playlist_user_name>/playlists/createdfor",
+       "for": "List the playlists created for the user, to get the MBID."
+      },
+      {
+       "tool": "POST /1/playlist/<playlist_mbid>/copy",
+       "for": "Copy the chosen created-for playlist into a new playlist owned by the user. The source must be visible to the user."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
     }
    },
    "v-2022-03-16.0#14/3": {
@@ -44087,11 +44586,11 @@
   },
   "v-2021-03-01.0": {
    "was": 128,
-   "now": 127
+   "now": 133
   },
   "v-2022-03-16.0": {
    "was": 174,
-   "now": 170
+   "now": 172
   },
   "v-2024-07-08.0": {
    "was": 251,
@@ -44099,7 +44598,7 @@
   },
   "v-2026-10-28.0": {
    "was": 314,
-   "now": 313
+   "now": 314
   }
  },
  "installed_rule": {
@@ -44119,6 +44618,17 @@
     "unsorted_supported": 742,
     "candidates": 68,
     "audited": 60,
+    "audit_installs": 0,
+    "split": 0,
+    "installs": 0,
+    "still_supported": 0
+   },
+   {
+    "candidate_words": "plug-?ins?\\b|extension|add-?on|\\bregister|\\.on[A-Z]\\w*|observer|listener|addEventListener|callback|\\bhook|webhook|\\bcron\\b|schedul|onStart|install|socket|subscri|\\bwatch|poll|long-?(running|lived)|\\blive\\b|as (it|they) happen|\\.on\\(|keeps? running|daemon|background|command[-_](?:<|[a-z])|command module|app director|custom command",
+    "unsorted_supported": 628,
+    "targeted_supplement": true,
+    "candidates": 2,
+    "audited": 0,
     "audit_installs": 0,
     "split": 0,
     "installs": 0,
@@ -46129,7 +46639,62 @@
     "why": "The trajectory reads the latest-import timestamp and the listen count once to confirm the import. No persistent code is involved.",
     "candidate": false,
     "split": false
+   },
+   "v-2021-03-01.0|v-2022-03-16.0#6/4": {
+    "installs": false,
+    "why": "The trajectory only reads the existing feedback for the track with paged GET calls and summarises it, leaving no code behind in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2022-03-16.0#14/2": {
+    "installs": false,
+    "why": "The trajectory validates the token, lists the playlists made for the user and calls the copy endpoint once, all immediate calls with nothing registered to run later.",
+    "candidate": true,
+    "split": false
    }
   }
+ },
+ "complete_rule": {
+  "rule": "a trajectory does not fail for completeness the story does not ask about (@user 2026-12-03)",
+  "written_again": 21,
+  "now_supported": 14,
+  "items": {
+   "v-2017-07-27": [
+    "v-2022-03-16.0#1/4",
+    "v-2024-07-08.0#37/3"
+   ],
+   "v-2019-09-10.0": [
+    "v-2024-07-08.0#14/3",
+    "v-2026-10-28.0#13/1",
+    "v-2026-10-28.0#13/2",
+    "v-2026-10-28.0#13/3",
+    "v-2026-10-28.0#13/4"
+   ],
+   "v-2021-03-01.0": [
+    "v-2022-03-16.0#11/2",
+    "v-2022-03-16.0#11/3",
+    "v-2022-03-16.0#11/4",
+    "v-2022-03-16.0#11/5",
+    "v-2022-03-16.0#22/4",
+    "v-2022-03-16.0#6/4"
+   ],
+   "v-2022-03-16.0": [
+    "v-2022-03-16.0#11/1",
+    "v-2022-03-16.0#11/4",
+    "v-2022-03-16.0#11/5",
+    "v-2022-03-16.0#14/2",
+    "v-2022-03-16.0#22/4"
+   ],
+   "v-2024-07-08.0": [
+    "v-2022-03-16.0#25/4"
+   ],
+   "v-2026-10-28.0": [
+    "v-2022-03-16.0#11/1",
+    "v-2022-03-16.0#14/2"
+   ]
+  },
+  "runs": [
+   "verdicts the trajectory recheck or api_support.py's check turned"
+  ]
  }
 }

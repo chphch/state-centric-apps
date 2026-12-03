@@ -996,17 +996,32 @@
     ]
    },
    "v2.5.0#7/3": {
-    "supported": false,
+    "supported": true,
     "was_supported": true,
-    "feasible": false,
+    "feasible": true,
     "steps": [
      {
       "tool": "GET /api/get-objects/{entity}",
-      "arguments": "entity=stock",
-      "takes": "Each stock row's product_id, amount and best_before_date. This is the only date the app stores for an item."
+      "arguments": "entity = 'stock' (fixed table name from the documents); no other parameters.",
+      "takes": "Every stock row, with id, product_id, amount (in stock units), best_before_date ('YYYY-MM-DD') and purchased_date. In code, the assistant keeps the rows whose best_before_date is earlier than today's date, taken from the device clock. These are the expired stock entries. It groups them by product_id and sums their amounts, so that only the expired portion of each product is counted, not stock with later dates."
+     },
+     {
+      "tool": "GET /api/get-objects/{entity}",
+      "arguments": "entity = 'products' (fixed table name); no other parameters.",
+      "takes": "Every product row. For each product_id kept from the expired stock rows, the assistant takes name, qu_id_stock and location_id, so it can name each expired product and say where it is stored."
+     },
+     {
+      "tool": "GET /api/get-objects/{entity}",
+      "arguments": "entity = 'quantity_units' (fixed table name); no other parameters.",
+      "takes": "Every quantity unit row. The assistant matches id to each expired product's qu_id_stock and takes the name, so the expired amount can be shown in the right unit."
+     },
+     {
+      "tool": "GET /api/get-objects/{entity}",
+      "arguments": "entity = 'locations' (fixed table name); no other parameters.",
+      "takes": "Every location row. The assistant matches id to each expired product's location_id and takes the name, so the user knows where to find the item to throw away. The assistant then lists each expired product with its name, expired amount and unit, best-before date(s) and location."
      }
     ],
-    "missing": "The app stores only best_before_date. It has no expiration date and no field saying whether a product's date is a best-before date or an expiry date. Products and stock have no such column. So the assistant cannot tell expired items (unsafe, to throw away) apart from items that are only past their best-before date (story 7/2). Nothing can be read that marks a product as expired.",
+    "missing": "",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -1020,7 +1035,31 @@
       "tool": "GET /api/get-current-stock",
       "for": "Optional per-product summary: the summed amount and the earliest best_before_date of each product in stock."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "GET /api/get-objects/{entity}",
+       "arguments": "entity=stock",
+       "takes": "Each stock row's product_id, amount and best_before_date. This is the only date the app stores for an item."
+      }
+     ],
+     "missing": "The app stores only best_before_date. It has no expiration date and no field saying whether a product's date is a best-before date or an expiry date. Products and stock have no such column. So the assistant cannot tell expired items (unsafe, to throw away) apart from items that are only past their best-before date (story 7/2). Nothing can be read that marks a product as expired.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "GET /api/get-objects/{entity}",
+       "for": "Reads every stock row (product_id, amount, best_before_date) with entity=stock. The assistant keeps the rows whose best_before_date is before today; those are the expired items. Also reads products (id, name) with entity=products to name them."
+      },
+      {
+       "tool": "GET /api/get-current-stock",
+       "for": "Optional per-product summary: the summed amount and the earliest best_before_date of each product in stock."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v2.5.0#7/4": {
     "supported": false,
@@ -4591,7 +4630,7 @@
     "was_supported": true,
     "feasible": false,
     "steps": [],
-    "missing": "No tool reads a stock_log row (a booking) by its id. Only the add, consume and open calls return the booking they themselves write. GET /api/stock/products/{productId} gives only last_purchased, last_used and last_price. Price-history gives only date and price. Entries show current stock rows, not bookings. The earlier reader's barcode lookup plug-in is not one of the tools: no tool can place a file in data/plugins or set STOCK_BARCODE_LOOKUP_PLUGIN. PUT /api/files writes only under data/storage/<group>.",
+    "missing": "The assistant cannot install or run a barcode lookup plug-in. No tool reads a stock_log row by id or lists past bookings: stock_log is not an exposed /api/objects entity. GET /api/stock/products/{productId} gives only last_purchased, last_used and last_price, and price-history gives only dates and prices. Only add, consume and open return a booking row, and only for a booking the assistant makes now. The product, amount and timestamps of a past booking cannot be read.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -4605,14 +4644,32 @@
       "tool": "GET /api/stock/barcodes/external-lookup",
       "for": "Runs the plug-in without add=true, so no product is created, and returns the booking's product_id, amount, transaction_type, purchased_date, used_date and row_created_timestamp as JSON or as error_message."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "No tool reads a stock_log row (a booking) by its id. Only the add, consume and open calls return the booking they themselves write. GET /api/stock/products/{productId} gives only last_purchased, last_used and last_price. Price-history gives only date and price. Entries show current stock rows, not bookings. The earlier reader's barcode lookup plug-in is not one of the tools: no tool can place a file in data/plugins or set STOCK_BARCODE_LOOKUP_PLUGIN. PUT /api/files writes only under data/storage/<group>.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "Barcode lookup plug-in: ExecuteLookup($barcode)",
+       "for": "A plug-in file placed in data/plugins and named in STOCK_BARCODE_LOOKUP_PLUGIN opens data/grocy.db through \\Grocy\\Services\\DatabaseService. It reads the stock_log row with the wanted id (fixed in the plug-in code, because $barcode is always null) and returns it. It can return the row as extra keys next to the required name, location_id, qu ids, factor and barcode, or as the message of a thrown Exception."
+      },
+      {
+       "tool": "GET /api/stock/barcodes/external-lookup",
+       "for": "Runs the plug-in without add=true, so no product is created, and returns the booking's product_id, amount, transaction_type, purchased_date, used_date and row_created_timestamp as JSON or as error_message."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v2.5.0#8/2": {
     "supported": false,
     "was_supported": true,
     "feasible": false,
     "steps": [],
-    "missing": "The undo itself exists (POST /api/stock/bookings/{bookingId}/undo), but the check before it does not. No tool reads a past booking's product_id, amount, transaction_type, dates or undone flag by id, and none lists the stock_log. The plug-in route cannot be set up with the tools, because no tool writes data/plugins or the plug-in setting.",
+    "missing": "No tool can read a past stock_log booking (its id, product_id, amount, transaction_type, dates or undone flag) to check it before undoing, and the plug-in route cannot be installed. Without the booking id and its details, POST /api/stock/bookings/{bookingId}/undo cannot be aimed at the right booking.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -4630,14 +4687,36 @@
       "tool": "POST /api/stock/bookings/{bookingId}/undo",
       "for": "Reverses the confirmed booking: sets stock_log.undone=1 and restores the stock rows."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "The undo itself exists (POST /api/stock/bookings/{bookingId}/undo), but the check before it does not. No tool reads a past booking's product_id, amount, transaction_type, dates or undone flag by id, and none lists the stock_log. The plug-in route cannot be set up with the tools, because no tool writes data/plugins or the plug-in setting.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "Barcode lookup plug-in: ExecuteLookup($barcode)",
+       "for": "Reads the stock_log row (or recent rows) in-process through DatabaseService: id, product_id, amount, transaction_type, dates, stock_id, undone."
+      },
+      {
+       "tool": "GET /api/stock/barcodes/external-lookup",
+       "for": "Runs the plug-in and returns the booking details so the assistant can check them."
+      },
+      {
+       "tool": "POST /api/stock/bookings/{bookingId}/undo",
+       "for": "Reverses the confirmed booking: sets stock_log.undone=1 and restores the stock rows."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v2.5.0#8/3": {
     "supported": false,
     "was_supported": true,
     "feasible": false,
     "steps": [],
-    "missing": "The transaction was made by the user's own scripts or scanner, not by the assistant, so the assistant never sees the response of that add or consume call. No tool reads stock_log rows afterwards, either by id or as a list of newest bookings. Stock entries show only current stock rows, not the booking (transaction_type, used_date, the negative amounts of consumes). The plug-in route is not available through the tools.",
+    "missing": "The transaction was made by the user's own scripts or scanner, not by the assistant, so its returned stock_log row is not available to the assistant. No tool lists or reads stock_log rows: they are not exposed through /api/objects, and the plug-in route cannot be installed. GET /api/stock/products/{productId}/entries shows only current stock rows, not the booking (for example, a consume booking leaves no stock row).",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -4651,14 +4730,32 @@
       "tool": "GET /api/stock/barcodes/external-lookup",
       "for": "Returns those rows (product_id, amount, transaction_type, dates, price, location_id) so the assistant can confirm the recording."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "The transaction was made by the user's own scripts or scanner, not by the assistant, so the assistant never sees the response of that add or consume call. No tool reads stock_log rows afterwards, either by id or as a list of newest bookings. Stock entries show only current stock rows, not the booking (transaction_type, used_date, the negative amounts of consumes). The plug-in route is not available through the tools.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "Barcode lookup plug-in: ExecuteLookup($barcode)",
+       "for": "Reads the newest stock_log rows (for example ORDER BY id DESC) in-process through DatabaseService."
+      },
+      {
+       "tool": "GET /api/stock/barcodes/external-lookup",
+       "for": "Returns those rows (product_id, amount, transaction_type, dates, price, location_id) so the assistant can confirm the recording."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v2.5.0#8/4": {
     "supported": false,
     "was_supported": true,
     "feasible": false,
     "steps": [],
-    "missing": "The price, best_before_date and location_id recorded with a purchase booking (stock_log) cannot be read. GET /api/stock/products/{productId}/price-history gives only date and price. GET /api/stock/products/{productId}/entries shows these values only while the lot is still in stock, and best_before_date there changes when the lot is opened. A consumed purchase is gone from there entirely. So the booking's recorded values are not reachable for all purchases.",
+    "missing": "The purchase booking's recorded price, best_before_date and location_id live in stock_log, and no tool can read stock_log. GET /api/stock/products/{productId}/price-history gives only date and price. GET /api/stock/products/{productId}/entries covers only lots still in stock, and their best_before_date and amount may have changed since purchase (for example after opening or partial consumption). So the values recorded with a past purchase cannot be read in general. The plug-in route cannot be installed.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -4672,14 +4769,32 @@
       "tool": "GET /api/stock/barcodes/external-lookup",
       "for": "Runs the plug-in and returns those recorded values."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "The price, best_before_date and location_id recorded with a purchase booking (stock_log) cannot be read. GET /api/stock/products/{productId}/price-history gives only date and price. GET /api/stock/products/{productId}/entries shows these values only while the lot is still in stock, and best_before_date there changes when the lot is opened. A consumed purchase is gone from there entirely. So the booking's recorded values are not reachable for all purchases.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "Barcode lookup plug-in: ExecuteLookup($barcode)",
+       "for": "Reads the purchase stock_log row's price, best_before_date, location_id and purchased_date through DatabaseService."
+      },
+      {
+       "tool": "GET /api/stock/barcodes/external-lookup",
+       "for": "Runs the plug-in and returns those recorded values."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v2.5.0#8/5": {
     "supported": false,
     "was_supported": true,
     "feasible": false,
     "steps": [],
-    "missing": "No tool reads inventory-correction bookings (stock_log rows with transaction_type 'inventory-correction'). A negative correction deletes or reduces stock rows and leaves no readable trace. A positive one shows up only as an unlabeled stock entry, with no amount sign or booking. The plug-in route is not available through the tools.",
+    "missing": "Inventory-correction bookings (their amount and sign, dates and product) exist only in stock_log, which no tool exposes. No endpoint lists bookings by transaction_type. The plug-in route cannot be installed.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -4697,14 +4812,36 @@
       "tool": "GET /api/objects/{entity}/{objectId}",
       "for": "Reads the product's name (products row)."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "No tool reads inventory-correction bookings (stock_log rows with transaction_type 'inventory-correction'). A negative correction deletes or reduces stock rows and leaves no readable trace. A positive one shows up only as an unlabeled stock entry, with no amount sign or booking. The plug-in route is not available through the tools.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "Barcode lookup plug-in: ExecuteLookup($barcode)",
+       "for": "Reads the stock_log rows with transaction_type 'inventory-correction' for the product: amount (its sign shows added or removed), dates and product_id."
+      },
+      {
+       "tool": "GET /api/stock/barcodes/external-lookup",
+       "for": "Returns those rows to the assistant."
+      },
+      {
+       "tool": "GET /api/objects/{entity}/{objectId}",
+       "for": "Reads the product's name (products row)."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v2.5.0#9/1": {
     "supported": false,
     "was_supported": true,
     "feasible": false,
     "steps": [],
-    "missing": "POST /api/stock/bookings/{bookingId}/undo needs the purchase's stock_log id, and no tool reads or lists bookings to find it. Stock entries give the stock row id and stock_id, not the booking id. Booking a consume as an inventory correction on that stock_entry_id would remove the stock, but it is not an undo: the purchase booking stays active in price history and last_purchased/last_price. The plug-in route cannot be set up with the tools.",
+    "missing": "POST /api/stock/bookings/{bookingId}/undo needs the stock_log.id of the mistaken purchase. No tool returns the ids of past bookings. GET /api/stock/products/{productId}/entries gives stock.id and stock_id, but not the stock_log id the undo needs. The plug-in route cannot be installed.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -4722,14 +4859,36 @@
       "tool": "POST /api/stock/bookings/{bookingId}/undo",
       "for": "Marks the purchase undone and deletes the stock rows with its stock_id."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "POST /api/stock/bookings/{bookingId}/undo needs the purchase's stock_log id, and no tool reads or lists bookings to find it. Stock entries give the stock row id and stock_id, not the booking id. Booking a consume as an inventory correction on that stock_entry_id would remove the stock, but it is not an undo: the purchase booking stays active in price history and last_purchased/last_price. The plug-in route cannot be set up with the tools.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "Barcode lookup plug-in: ExecuteLookup($barcode)",
+       "for": "Reads stock_log in-process and finds the mistaken purchase booking: id, product_id, amount, transaction_type 'purchase', undone=0."
+      },
+      {
+       "tool": "GET /api/stock/barcodes/external-lookup",
+       "for": "Returns the booking id."
+      },
+      {
+       "tool": "POST /api/stock/bookings/{bookingId}/undo",
+       "for": "Marks the purchase undone and deletes the stock rows with its stock_id."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v2.5.0#9/2": {
     "supported": false,
     "was_supported": true,
     "feasible": false,
     "steps": [],
-    "missing": "Undoing the consume needs its stock_log id, which no tool can read or list. Re-adding the items with POST /api/stock/products/{productId}/add would not restore the original details: it gives a new stock_id, today's purchased_date and no opened state. The original best_before_date, price and opened_date of the consumed lot are also unreadable, because the stock row is deleted and stock_log cannot be read. The plug-in route is not available through the tools.",
+    "missing": "Undoing the accidental consumption needs its stock_log booking id. No tool can list or read past consume bookings, and the consumed lot no longer appears in the stock entries. The plug-in route cannot be installed.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -4747,7 +4906,29 @@
       "tool": "POST /api/stock/bookings/{bookingId}/undo",
       "for": "Marks the consume undone and re-adds the lot with the original dates, stock_id, price and opened_date."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "Undoing the consume needs its stock_log id, which no tool can read or list. Re-adding the items with POST /api/stock/products/{productId}/add would not restore the original details: it gives a new stock_id, today's purchased_date and no opened state. The original best_before_date, price and opened_date of the consumed lot are also unreadable, because the stock row is deleted and stock_log cannot be read. The plug-in route is not available through the tools.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "Barcode lookup plug-in: ExecuteLookup($barcode)",
+       "for": "Reads stock_log in-process and finds the mistaken consume booking: id, product_id, amount, transaction_type 'consume'."
+      },
+      {
+       "tool": "GET /api/stock/barcodes/external-lookup",
+       "for": "Returns the booking id."
+      },
+      {
+       "tool": "POST /api/stock/bookings/{bookingId}/undo",
+       "for": "Marks the consume undone and re-adds the lot with the original dates, stock_id, price and opened_date."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v2.5.0#9/3": {
     "supported": false,
@@ -5950,19 +6131,8 @@
     "supported": false,
     "was_supported": true,
     "feasible": false,
-    "steps": [
-     {
-      "tool": "GET /api/objects/{entity}",
-      "arguments": "entity=batteries",
-      "takes": "The id of the battery the charge was wrongly logged for."
-     },
-     {
-      "tool": "GET /api/batteries/{batteryId}",
-      "arguments": "batteryId = id from the previous call",
-      "takes": "last_charged and charge_cycles_count only. No charge cycle ids are returned."
-     }
-    ],
-    "missing": "The id of the mistaken battery_charge_cycles row. POST /api/batteries/charge-cycles/{chargeCycleId}/undo needs that id. However, battery_charge_cycles is not an exposed entity of /api/objects, and no tool lists a battery's charge cycles or their ids. The id is only returned by POST /api/batteries/{batteryId}/charge at the moment the charge is recorded, so it cannot be recovered for a charge logged earlier. The barcode lookup plug-in is not a tool the assistant can use to read tables: it only runs the configured plug-in and always receives a null barcode.",
+    "steps": [],
+    "missing": "The assistant cannot install or run a barcode lookup plug-in, so the earlier route through ExecuteLookup and /api/stock/barcodes/external-lookup is not available. POST /api/batteries/charge-cycles/{chargeCycleId}/undo needs the battery_charge_cycles.id of the mistaken charge. No tool lists charge cycles or their ids. GET /api/batteries/{batteryId} returns only last_charged, charge_cycles_count and next_estimated_charge_time. GET /api/batteries returns only aggregates. battery_charge_cycles is not an exposed entity for /api/objects. Only POST /api/batteries/{batteryId}/charge returns a cycle id, and only for a charge the assistant records itself, not for a charge recorded earlier by mistake.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -5984,7 +6154,44 @@
       "tool": "GET /api/batteries/{batteryId}",
       "for": "Confirms the updated charge_cycles_count and last_charged."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "GET /api/objects/{entity}",
+       "arguments": "entity=batteries",
+       "takes": "The id of the battery the charge was wrongly logged for."
+      },
+      {
+       "tool": "GET /api/batteries/{batteryId}",
+       "arguments": "batteryId = id from the previous call",
+       "takes": "last_charged and charge_cycles_count only. No charge cycle ids are returned."
+      }
+     ],
+     "missing": "The id of the mistaken battery_charge_cycles row. POST /api/batteries/charge-cycles/{chargeCycleId}/undo needs that id. However, battery_charge_cycles is not an exposed entity of /api/objects, and no tool lists a battery's charge cycles or their ids. The id is only returned by POST /api/batteries/{batteryId}/charge at the moment the charge is recorded, so it cannot be recovered for a charge logged earlier. The barcode lookup plug-in is not a tool the assistant can use to read tables: it only runs the configured plug-in and always receives a null barcode.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "Barcode lookup plug-in: ExecuteLookup($barcode)",
+       "for": "Reads battery_charge_cycles in-process (id, battery_id, tracked_time, undone) to find the mistaken charge."
+      },
+      {
+       "tool": "GET /api/stock/barcodes/external-lookup",
+       "for": "Returns the charge cycle id, as JSON or as error_message."
+      },
+      {
+       "tool": "POST /api/batteries/charge-cycles/{chargeCycleId}/undo",
+       "for": "Marks the cycle undone, so it no longer counts in the cycle count or last charged date."
+      },
+      {
+       "tool": "GET /api/batteries/{batteryId}",
+       "for": "Confirms the updated charge_cycles_count and last_charged."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v2.5.0#18/4": {
     "supported": true,
@@ -6961,22 +7168,22 @@
     "was_supported": false
    },
    "v2.5.0#27/1": {
-    "supported": false,
+    "supported": true,
     "was_supported": true,
-    "feasible": false,
+    "feasible": true,
     "steps": [
      {
       "tool": "GET /api/user/settings/{settingKey}",
-      "arguments": "settingKey = 'product_presets_location_id' (fixed by the story); the scanner app's GROCY-API-KEY identifies the user.",
-      "takes": "{value}: the location id only if the user has saved this preference, otherwise null."
+      "arguments": "settingKey = 'product_presets_location_id' (the setting key named in the documents for the default location; the story asks for the default location). Sent with the user's GROCY-API-KEY, so it reads the calling user's own setting.",
+      "takes": "value: the stored default location id. It is null if the user never set one; config defaults are not applied."
      },
      {
-      "tool": "GET /api/objects/{entity}",
-      "arguments": "entity = 'locations'.",
-      "takes": "The name of the location whose id equals the stored value."
+      "tool": "GET /api/objects/{entity}/{objectId}",
+      "arguments": "entity = 'locations'; objectId = the value returned by the previous call (skipped if that value is null).",
+      "takes": "The locations row (id, name, description), so the scanner app can use the location id and show its name."
      }
     ],
-    "missing": "GET /api/user/settings/{settingKey} returns only values the user has stored; the defaults from config are not applied. When the user has never saved product_presets_location_id, the default location actually in effect comes from the config file, and no tool reads it. So the user's effective default location cannot always be read.",
+    "missing": "",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -6990,7 +7197,36 @@
       "tool": "GET /api/objects/{entity}",
       "for": "Optionally reads entity locations to map the id to a location name."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "GET /api/user/settings/{settingKey}",
+       "arguments": "settingKey = 'product_presets_location_id' (fixed by the story); the scanner app's GROCY-API-KEY identifies the user.",
+       "takes": "{value}: the location id only if the user has saved this preference, otherwise null."
+      },
+      {
+       "tool": "GET /api/objects/{entity}",
+       "arguments": "entity = 'locations'.",
+       "takes": "The name of the location whose id equals the stored value."
+      }
+     ],
+     "missing": "GET /api/user/settings/{settingKey} returns only values the user has stored; the defaults from config are not applied. When the user has never saved product_presets_location_id, the default location actually in effect comes from the config file, and no tool reads it. So the user's effective default location cannot always be read.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "GET /api/user/settings/{settingKey}",
+       "for": "Reads the calling user's product_presets_location_id (the default location) so the scanner app can use it."
+      },
+      {
+       "tool": "GET /api/objects/{entity}",
+       "for": "Optionally reads entity locations to map the id to a location name."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v2.5.0#27/2": {
     "supported": true,
@@ -7084,7 +7320,7 @@
     "was_supported": true,
     "feasible": false,
     "steps": [],
-    "missing": "No tool lists all of a user's settings, and no tool returns the config defaults. GET /api/user/settings/{settingKey} returns only a stored value for one key the caller already names, without defaults. The barcode lookup plug-in is not a tool the assistant can call or install. GET /api/stock/barcodes/external-lookup only runs whatever plug-in is already configured, and it cannot read user settings.",
+    "missing": "No tool returns all of the user's preferences, and no tool returns the config default values. GET /api/user/settings/{settingKey} reads one key at a time and returns only a stored value, or null with no default applied. It cannot list which keys exist or show the effective defaults. The plug-in route calling UsersService GetUserSettings cannot be installed.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -7102,14 +7338,36 @@
       "tool": "GET /api/user/settings/{settingKey}",
       "for": "Shows which keys have a stored (changed) value as opposed to a default."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "No tool lists all of a user's settings, and no tool returns the config defaults. GET /api/user/settings/{settingKey} returns only a stored value for one key the caller already names, without defaults. The barcode lookup plug-in is not a tool the assistant can call or install. GET /api/stock/barcodes/external-lookup only runs whatever plug-in is already configured, and it cannot read user settings.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "Barcode lookup plug-in: ExecuteLookup($barcode)",
+       "for": "Calls \\Grocy\\Services\\UsersService GetUserSettings for the user's id. This merges the config defaults with the user's stored user_settings rows. The plug-in returns the result as extra keys or as a thrown Exception message."
+      },
+      {
+       "tool": "GET /api/stock/barcodes/external-lookup",
+       "for": "Runs the plug-in and returns all effective preferences."
+      },
+      {
+       "tool": "GET /api/user/settings/{settingKey}",
+       "for": "Shows which keys have a stored (changed) value as opposed to a default."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v3.1.3#1/2": {
     "supported": false,
     "was_supported": true,
     "feasible": false,
     "steps": [],
-    "missing": "The default values are not readable through any tool. GET /api/user/settings/{settingKey} returns only stored values (null when unset) and does not apply the config defaults. Invoking a custom plug-in is not a documented tool capability.",
+    "missing": "No tool reads the default values of user settings. GET /api/user/settings/{settingKey} returns only values the user has stored (null otherwise) and does not apply the config defaults. It also needs each key named in advance, so the user's full set of keys cannot be listed. The earlier answer depended on a barcode lookup plug-in that is not one of the tools. The assistant also cannot install code in the app, and the external-lookup route passes the plug-in a null barcode.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -7131,14 +7389,40 @@
       "tool": "GET /api/user/settings/{settingKey}",
       "for": "Reads which keys the user actually stored (a non-null value), so changed values can be shown next to the defaults."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "The default values are not readable through any tool. GET /api/user/settings/{settingKey} returns only stored values (null when unset) and does not apply the config defaults. Invoking a custom plug-in is not a documented tool capability.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "Barcode lookup plug-in: ExecuteLookup($barcode)",
+       "for": "Runs inside the app and calls UsersService GetUserSettings for the calling user. That call returns the config DefaultUserSetting values overlaid by the user's stored values. The plug-in hands the defaults and stored values back by throwing an exception with them as the message, or by writing them to a file under data/storage."
+      },
+      {
+       "tool": "GET /api/stock/barcodes/external-lookup",
+       "for": "Triggers the plug-in without add=true, so no product is inserted. The response's error_message carries the settings when the plug-in throws them."
+      },
+      {
+       "tool": "GET /api/files/{group}/{fileName}",
+       "for": "Reads the file the plug-in wrote, if a file was used instead of the error message."
+      },
+      {
+       "tool": "GET /api/user/settings/{settingKey}",
+       "for": "Reads which keys the user actually stored (a non-null value), so changed values can be shown next to the defaults."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v3.1.3#1/3": {
     "supported": false,
     "was_supported": true,
     "feasible": false,
     "steps": [],
-    "missing": "No tool deletes a user_settings row or resets a key to its default. PUT /api/user/settings/{settingKey} can only store a value, and the default to write is not readable through any tool. The plug-in route cannot be used to delete rows.",
+    "missing": "No tool deletes a user_settings row. PUT /api/user/settings/{settingKey} can only store a value, and the default cannot be read through any tool (see #1/2), so the assistant cannot even write the default back. user_settings is not an exposed entity for DELETE /api/objects. The plug-in route is not an available tool.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -7156,14 +7440,36 @@
       "tool": "GET /api/user/settings/{settingKey}",
       "for": "Confirms afterwards that the stored value is gone (value null)."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "No tool deletes a user_settings row or resets a key to its default. PUT /api/user/settings/{settingKey} can only store a value, and the default to write is not readable through any tool. The plug-in route cannot be used to delete rows.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "Barcode lookup plug-in: ExecuteLookup($barcode)",
+       "for": "Through DatabaseService, deletes the calling user's user_settings row for the chosen key. The app then falls back to the config default for that preference."
+      },
+      {
+       "tool": "GET /api/stock/barcodes/external-lookup",
+       "for": "Triggers the plug-in, which returns null so nothing is added."
+      },
+      {
+       "tool": "GET /api/user/settings/{settingKey}",
+       "for": "Confirms afterwards that the stored value is gone (value null)."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v3.1.3#1/4": {
     "supported": false,
     "was_supported": true,
     "feasible": false,
     "steps": [],
-    "missing": "No tool removes a single stored setting so that it falls back to its default. The default value cannot be read either, so it cannot be written back with PUT /api/user/settings/{settingKey}.",
+    "missing": "Same gap as #1/3. Resetting one preference to its default means removing the stored user_settings row or writing the default value. No tool deletes the row, and no tool reads the default value.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -7181,14 +7487,36 @@
       "tool": "GET /api/user/settings/{settingKey}",
       "for": "Checks that the reset key is now null and that the other keys still hold their values."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "No tool removes a single stored setting so that it falls back to its default. The default value cannot be read either, so it cannot be written back with PUT /api/user/settings/{settingKey}.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "Barcode lookup plug-in: ExecuteLookup($barcode)",
+       "for": "Deletes only the one user_settings row (calling user, that key) through DatabaseService. All other stored rows are left untouched."
+      },
+      {
+       "tool": "GET /api/stock/barcodes/external-lookup",
+       "for": "Triggers the plug-in, which returns null."
+      },
+      {
+       "tool": "GET /api/user/settings/{settingKey}",
+       "for": "Checks that the reset key is now null and that the other keys still hold their values."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v3.1.3#1/5": {
     "supported": false,
     "was_supported": true,
     "feasible": false,
     "steps": [],
-    "missing": "There is no endpoint for the full effective preference set (defaults plus stored values). GET /api/user/settings/{settingKey} gives only stored values for keys that are named in advance, and it shows no defaults. Having a plug-in write a file is not something any tool can make happen.",
+    "missing": "The full set of preferences cannot be read. GET /api/user/settings/{settingKey} returns only stored values for keys the caller already knows. It does not return defaults and cannot list all keys. No tool exports the merged settings. The plug-in or custom_js route would need code installed in the app, which the assistant cannot do.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -7206,14 +7534,67 @@
       "tool": "GET /api/files/{group}/{fileName}",
       "for": "Lets the other program read the full preference set with its API key."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "There is no endpoint for the full effective preference set (defaults plus stored values). GET /api/user/settings/{settingKey} gives only stored values for keys that are named in advance, and it shows no defaults. Having a plug-in write a file is not something any tool can make happen.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "Barcode lookup plug-in: ExecuteLookup($barcode)",
+       "for": "Computes the full settings set (defaults overlaid by stored values) through UsersService GetUserSettings and writes it as a JSON file under data/storage. Alternatively, PHP in data/custom_js.html can use $userSettings or Grocy.UserSettings."
+      },
+      {
+       "tool": "GET /api/stock/barcodes/external-lookup",
+       "for": "Triggers the plug-in, so the exported file is refreshed."
+      },
+      {
+       "tool": "GET /api/files/{group}/{fileName}",
+       "for": "Lets the other program read the full preference set with its API key."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v3.1.3#2/5": {
-    "supported": false,
+    "supported": true,
     "was_supported": true,
-    "feasible": false,
-    "steps": [],
-    "missing": "No tool reports which user the caller is signed in as. GET /api/users lists every user but does not mark the calling one, and api_keys cannot be read. The earlier reader's workaround writes data: it tracks a chore execution to learn done_by_user_id and then undoes it. The undone chores_log row stays, and the chores_current view still counts undone executions, so the chore's last_tracked_time and next_estimated_execution_time shift. Some chores_log rows always remain, even if a temporary chore is created and deleted. This read-only story would therefore leave changes it does not want, and the trick stretches the chore tool beyond its purpose. Without a current-user read, the assistant cannot pick out the user's own first_name and last_name.",
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "POST /api/objects/{entity}",
+      "arguments": "entity='chores'; body {name: <a temporary name chosen by the assistant>, period_type: 'manually', period_days: 0}",
+      "takes": "HTTP 204. The new id is not returned. A temporary chore is used so that no real chore's chores_current data is affected, since that view also counts undone executions."
+     },
+     {
+      "tool": "GET /api/objects/{entity}",
+      "arguments": "entity='chores'",
+      "takes": "The id of the temporary chore, found by its name."
+     },
+     {
+      "tool": "POST /api/chores/{choreId}/execute",
+      "arguments": "choreId=<the temporary chore's id from the previous call>; body {} with no done_by, so the execution is credited to the calling user",
+      "takes": "done_by_user_id (the signed-in user's id) and id (the execution id)."
+     },
+     {
+      "tool": "POST /api/chores/executions/{executionId}/undo",
+      "arguments": "executionId=<the id returned by execute>",
+      "takes": "HTTP 204. The test execution is undone."
+     },
+     {
+      "tool": "DELETE /api/objects/{entity}/{objectId}",
+      "arguments": "entity='chores'; objectId=<the temporary chore's id>",
+      "takes": "HTTP 204. The temporary chore is removed."
+     },
+     {
+      "tool": "GET /api/users",
+      "arguments": "none",
+      "takes": "first_name and last_name (and display_name) of the user whose id equals done_by_user_id."
+     }
+    ],
+    "missing": "",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -7235,7 +7616,33 @@
       "tool": "GET /api/users",
       "for": "Reads first_name and last_name (and display_name) of the user with that id."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "No tool reports which user the caller is signed in as. GET /api/users lists every user but does not mark the calling one, and api_keys cannot be read. The earlier reader's workaround writes data: it tracks a chore execution to learn done_by_user_id and then undoes it. The undone chores_log row stays, and the chores_current view still counts undone executions, so the chore's last_tracked_time and next_estimated_execution_time shift. Some chores_log rows always remain, even if a temporary chore is created and deleted. This read-only story would therefore leave changes it does not want, and the trick stretches the chore tool beyond its purpose. Without a current-user read, the assistant cannot pick out the user's own first_name and last_name.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "GET /api/objects/{entity}",
+       "for": "Reads the chores list to pick a chore id. If there is none, one can be created with POST /api/objects/chores."
+      },
+      {
+       "tool": "POST /api/chores/{choreId}/execute",
+       "for": "Called without done_by, so the execution is credited to the calling user. The returned done_by_user_id is the signed-in user's id."
+      },
+      {
+       "tool": "POST /api/chores/executions/{executionId}/undo",
+       "for": "Undoes that test execution."
+      },
+      {
+       "tool": "GET /api/users",
+       "for": "Reads first_name and last_name (and display_name) of the user with that id."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v3.1.3#3/1": {
     "supported": false,
@@ -7625,8 +8032,19 @@
     "supported": false,
     "was_supported": true,
     "feasible": false,
-    "steps": [],
-    "missing": "The amount of an existing stock entry can only be lowered, not raised. Lowering works: POST /api/stock/products/{productId}/consume with stock_entry_id, a positive amount, and both 'transaction_type' and 'transactiontype' = 'inventory-correction'. The documents give no meaning to a negative consume amount. The stock table is not exposed through PUT /api/objects/{entity}/{objectId}. Add and inventory only insert a new stock row, with a new stock_id and today's purchased_date, so they do not raise the existing entry. Undoing the original purchase and re-adding also creates a different entry, and that undo fails when the purchase has later dependent bookings. A user who counted too few cannot correct that specific item.",
+    "steps": [
+     {
+      "tool": "GET /api/stock/products/{productId}/entries",
+      "arguments": "productId=<the product id from the user>",
+      "takes": "The specific entry's stock_id and its current amount."
+     },
+     {
+      "tool": "POST /api/stock/products/{productId}/consume",
+      "arguments": "productId=<same>; body {amount: <current amount minus the correct amount>, stock_entry_id: <stock_id from entries>, transaction_type: 'inventory-correction', transactiontype: 'inventory-correction'}",
+      "takes": "The stock_log row. This only lowers that entry."
+     }
+    ],
+    "missing": "The entry's amount can only be lowered. Nothing documented raises the amount of a specific stock entry. Consume is documented only for taking stock away; a negative amount is not documented. /add and /inventory create a new stock entry, not a change to the existing one. The stock table is not exposed through /api/objects. So an undercount of that item cannot be corrected.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -7640,7 +8058,25 @@
       "tool": "POST /api/stock/products/{productId}/consume",
       "for": "changes the amount of only that entry by sending stock_entry_id, with transaction_type inventory-correction. A positive amount lowers it. A negative amount raises it, which is the documented update-branch behaviour, not a dedicated edit"
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "The amount of an existing stock entry can only be lowered, not raised. Lowering works: POST /api/stock/products/{productId}/consume with stock_entry_id, a positive amount, and both 'transaction_type' and 'transactiontype' = 'inventory-correction'. The documents give no meaning to a negative consume amount. The stock table is not exposed through PUT /api/objects/{entity}/{objectId}. Add and inventory only insert a new stock row, with a new stock_id and today's purchased_date, so they do not raise the existing entry. Undoing the original purchase and re-adding also creates a different entry, and that undo fails when the purchase has later dependent bookings. A user who counted too few cannot correct that specific item.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "GET /api/stock/products/{productId}/entries",
+       "for": "finds the specific entry (stock_id) and its current amount"
+      },
+      {
+       "tool": "POST /api/stock/products/{productId}/consume",
+       "for": "changes the amount of only that entry by sending stock_entry_id, with transaction_type inventory-correction. A positive amount lowers it. A negative amount raises it, which is the documented update-branch behaviour, not a dedicated edit"
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v3.1.3#9/2": {
     "supported": false,
@@ -7872,11 +8308,42 @@
     ]
    },
    "v3.1.3#11/1": {
-    "supported": false,
+    "supported": true,
     "was_supported": true,
-    "feasible": false,
-    "steps": [],
-    "missing": "No tool changes a stock entry's location. The stock table is not exposed through /api/objects, and there is no transfer endpoint. The barcode lookup plug-in is not a callable tool. A consume followed by an add with location_id is not a transfer: it writes the amount as a new entry with purchased_date = today and a new stock_id. It also drops the opened state, and re-opening would change best_before_date. So the moved stock would not keep its original values.",
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "GET /api/objects/{entity}",
+      "arguments": "entity='products'",
+      "takes": "The id of the product the user names, its location_id (the default location) and enable_tare_weight_handling/tare_weight."
+     },
+     {
+      "tool": "GET /api/objects/{entity}",
+      "arguments": "entity='locations'",
+      "takes": "The ids of the source and target locations the user names."
+     },
+     {
+      "tool": "GET /api/stock/products/{productId}/entries",
+      "arguments": "productId = id from the products call",
+      "takes": "The stock rows (stock_id, amount, best_before_date, price, location_id; null means the product's default location). In code, pick the rows at the source location, in the returned order, until they cover the amount the user gives."
+     },
+     {
+      "tool": "POST /api/stock/products/{productId}/consume",
+      "arguments": "productId as above; body {amount: the portion taken from this row, stock_entry_id: that row's stock_id, transaction_type: 'inventory-correction', transactiontype: 'inventory-correction'}, sent once per selected row. For a tare-weight product, amount = current stock + tare_weight - portion.",
+      "takes": "The stock_log row of the correction. A null response means insufficient stock, so stop."
+     },
+     {
+      "tool": "POST /api/stock/products/{productId}/add",
+      "arguments": "productId as above; body {amount: the same portion (for a tare-weight product: current stock + tare_weight + portion), best_before_date: the source row's best_before_date, price: the source row's price, location_id: target location id, transaction_type: 'inventory-correction', transactiontype: 'inventory-correction'}, sent once per consumed portion",
+      "takes": "The new booking with the stock_id of the new entry at the target location."
+     },
+     {
+      "tool": "GET /api/stock/products/{productId}/entries",
+      "arguments": "productId as above",
+      "takes": "Confirms the amount now sits at the target location and has left the source. Limits: the moved entries get today's purchased_date and a new stock_id, and an opened state is not carried over."
+     }
+    ],
+    "missing": "",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -7898,14 +8365,40 @@
       "tool": "GET /api/stock/barcodes/external-lookup",
       "for": "Triggers the plug-in, which returns null."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "No tool changes a stock entry's location. The stock table is not exposed through /api/objects, and there is no transfer endpoint. The barcode lookup plug-in is not a callable tool. A consume followed by an add with location_id is not a transfer: it writes the amount as a new entry with purchased_date = today and a new stock_id. It also drops the opened state, and re-opening would change best_before_date. So the moved stock would not keep its original values.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "GET /api/objects/{entity}",
+       "for": "Reads products and locations to get the product id and the source and target location ids."
+      },
+      {
+       "tool": "GET /api/stock/products/{productId}/entries",
+       "for": "Reads the product's stock rows with their amounts and location_id (null means the product's default location)."
+      },
+      {
+       "tool": "Barcode lookup plug-in: ExecuteLookup($barcode)",
+       "for": "Through DatabaseService, sets stock.location_id to the target location for rows covering the amount. A partly moved row is split: a new stock row with the same stock_id, dates, price and open state gets the moved amount, and the original row's amount is reduced."
+      },
+      {
+       "tool": "GET /api/stock/barcodes/external-lookup",
+       "for": "Triggers the plug-in, which returns null."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v3.1.3#11/2": {
     "supported": false,
     "was_supported": true,
     "feasible": false,
     "steps": [],
-    "missing": "No tool changes the location_id of an existing stock row. The stock table is not an exposed entity for PUT /api/objects/{entity}/{objectId}, and no stock endpoint moves or relocates entries. Consuming with stock_entry_id and re-adding with POST /api/stock/products/{productId}/add does not keep that package. The add sets purchased_date to today, makes a new stock_id and drops the opened state and opened_date. It also books a consume and a purchase in the history. The earlier judgment's 'Barcode lookup plug-in: ExecuteLookup($barcode)' is not a documented tool. The documents give no way to write data/plugins/<STOCK_BARCODE_LOOKUP_PLUGIN>.php or to set that setting: PUT /api/files writes only under data/storage/<group>. GET /api/stock/barcodes/external-lookup only runs whatever plug-in is already configured.",
+    "missing": "No tool changes stock.location_id of an existing stock entry. stock is not an exposed entity, and the plug-in route is not usable. The only workaround is to consume the entry and add a new one, which gives a new entry with a new stock_id, today's purchased_date and no opened state/opened_date. So 'exactly that package, with its own dates' cannot be kept.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -7927,14 +8420,71 @@
       "tool": "GET /api/stock/barcodes/external-lookup",
       "for": "Triggers the plug-in, which returns null."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "No tool changes the location_id of an existing stock row. The stock table is not an exposed entity for PUT /api/objects/{entity}/{objectId}, and no stock endpoint moves or relocates entries. Consuming with stock_entry_id and re-adding with POST /api/stock/products/{productId}/add does not keep that package. The add sets purchased_date to today, makes a new stock_id and drops the opened state and opened_date. It also books a consume and a purchase in the history. The earlier judgment's 'Barcode lookup plug-in: ExecuteLookup($barcode)' is not a documented tool. The documents give no way to write data/plugins/<STOCK_BARCODE_LOOKUP_PLUGIN>.php or to set that setting: PUT /api/files writes only under data/storage/<group>. GET /api/stock/barcodes/external-lookup only runs whatever plug-in is already configured.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "GET /api/stock/products/{productId}/entries",
+       "for": "Finds the specific stock row (id, stock_id, dates, open state) and its current location_id."
+      },
+      {
+       "tool": "GET /api/objects/{entity}",
+       "for": "Reads locations to get the target location id."
+      },
+      {
+       "tool": "Barcode lookup plug-in: ExecuteLookup($barcode)",
+       "for": "Updates only that stock row's location_id through DatabaseService, keeping its dates, stock_id, price and opened state."
+      },
+      {
+       "tool": "GET /api/stock/barcodes/external-lookup",
+       "for": "Triggers the plug-in, which returns null."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v3.1.3#11/3": {
-    "supported": false,
+    "supported": true,
     "was_supported": true,
-    "feasible": false,
-    "steps": [],
-    "missing": "Finding the product by barcode works: GET /api/objects/{entity} with products returns products.barcode. Moving stock to another location does not. No tool updates stock.location_id or splits a stock row, because stock is not writable through /api/objects and no stock endpoint does a transfer. A consume followed by an add with location_id is not a move. It changes purchased dates and stock_ids, loses the opened state, and records a false consume and purchase. The plug-in route cannot be used: the documents give no way to install or configure plug-in code, so ExecuteLookup is not an available tool.",
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "GET /api/objects/{entity}",
+      "arguments": "entity='products'",
+      "takes": "In code, split each products.barcode on commas and find the product containing the barcode the user scanned. Take its id, location_id and tare settings."
+     },
+     {
+      "tool": "GET /api/objects/{entity}",
+      "arguments": "entity='locations'",
+      "takes": "The source and target location ids from the names the user gives."
+     },
+     {
+      "tool": "GET /api/stock/products/{productId}/entries",
+      "arguments": "productId from the barcode match",
+      "takes": "Stock rows at the source location (null location_id means the product's default location), selected to cover the amount."
+     },
+     {
+      "tool": "POST /api/stock/products/{productId}/consume",
+      "arguments": "body {amount: portion, stock_entry_id: row's stock_id, transaction_type: 'inventory-correction', transactiontype: 'inventory-correction'}, per selected row",
+      "takes": "The correction booking (non-null confirms it)."
+     },
+     {
+      "tool": "POST /api/stock/products/{productId}/add",
+      "arguments": "body {amount: portion, best_before_date: row's best_before_date, price: row's price, location_id: target id, transaction_type: 'inventory-correction', transactiontype: 'inventory-correction'}, per portion",
+      "takes": "The new entry at the target location."
+     },
+     {
+      "tool": "GET /api/stock/products/{productId}/entries",
+      "arguments": "same productId",
+      "takes": "Checks the new locations. The new entries have today's purchased_date and a new stock_id."
+     }
+    ],
+    "missing": "",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -7956,14 +8506,66 @@
       "tool": "GET /api/stock/barcodes/external-lookup",
       "for": "Triggers the plug-in, which returns null."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "Finding the product by barcode works: GET /api/objects/{entity} with products returns products.barcode. Moving stock to another location does not. No tool updates stock.location_id or splits a stock row, because stock is not writable through /api/objects and no stock endpoint does a transfer. A consume followed by an add with location_id is not a move. It changes purchased dates and stock_ids, loses the opened state, and records a false consume and purchase. The plug-in route cannot be used: the documents give no way to install or configure plug-in code, so ExecuteLookup is not an available tool.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "GET /api/objects/{entity}",
+       "for": "Reads products.barcode (comma-separated values) to find the product with the scanned barcode, and reads locations for the target id."
+      },
+      {
+       "tool": "GET /api/stock/products/{productId}/entries",
+       "for": "Reads that product's stock rows and their locations."
+      },
+      {
+       "tool": "Barcode lookup plug-in: ExecuteLookup($barcode)",
+       "for": "Updates stock.location_id for the amount moved, splitting a row when only part of it moves."
+      },
+      {
+       "tool": "GET /api/stock/barcodes/external-lookup",
+       "for": "Triggers the plug-in, which returns null."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v3.1.3#11/4": {
-    "supported": false,
+    "supported": true,
     "was_supported": true,
-    "feasible": false,
-    "steps": [],
-    "missing": "No API call moves stock between locations, so a script has nothing to call. stock.location_id cannot be written: stock is not an exposed entity, and no transfer endpoint exists. Writing a parameter file with PUT /api/files only stores bytes under data/storage and runs no code. GET /api/stock/barcodes/external-lookup only runs the already-configured plug-in, which the documents give no way to supply or change.",
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "GET /api/objects/{entity}",
+      "arguments": "entity='products'",
+      "takes": "The id of the product the user's program names (matched on name), plus its default location_id and tare settings."
+     },
+     {
+      "tool": "GET /api/objects/{entity}",
+      "arguments": "entity='locations'",
+      "takes": "The source and target location ids."
+     },
+     {
+      "tool": "GET /api/stock/products/{productId}/entries",
+      "arguments": "the resolved productId",
+      "takes": "Source-location rows covering the requested amount."
+     },
+     {
+      "tool": "POST /api/stock/products/{productId}/consume",
+      "arguments": "body {amount: portion, stock_entry_id: row's stock_id, transaction_type: 'inventory-correction', transactiontype: 'inventory-correction'}",
+      "takes": "The correction booking."
+     },
+     {
+      "tool": "POST /api/stock/products/{productId}/add",
+      "arguments": "body {amount: portion, best_before_date: row's best_before_date, price: row's price, location_id: target id, transaction_type: 'inventory-correction', transactiontype: 'inventory-correction'}",
+      "takes": "The new entry at the target. The user's own scripts can repeat these same API calls with their API key to automate transfers. The new entries get today's purchased_date."
+     }
+    ],
+    "missing": "",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -7985,7 +8587,33 @@
       "tool": "GET /api/stock/barcodes/external-lookup",
       "for": "Lets the script trigger the move."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "No API call moves stock between locations, so a script has nothing to call. stock.location_id cannot be written: stock is not an exposed entity, and no transfer endpoint exists. Writing a parameter file with PUT /api/files only stores bytes under data/storage and runs no code. GET /api/stock/barcodes/external-lookup only runs the already-configured plug-in, which the documents give no way to supply or change.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "GET /api/objects/{entity}",
+       "for": "Resolves the named product and the locations to their ids."
+      },
+      {
+       "tool": "GET /api/stock/products/{productId}/entries",
+       "for": "Reads the product's stock rows."
+      },
+      {
+       "tool": "Barcode lookup plug-in: ExecuteLookup($barcode)",
+       "for": "Writes stock.location_id (and splits rows when needed) through DatabaseService. The script can pass its parameters in a file it uploads first with PUT /api/files."
+      },
+      {
+       "tool": "GET /api/stock/barcodes/external-lookup",
+       "for": "Lets the script trigger the move."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v3.1.3#11/5": {
     "supported": false,
@@ -8002,7 +8630,7 @@
     "was_supported": true,
     "feasible": false,
     "steps": [],
-    "missing": "A merge must move the removed product's stock entries and stock_log history to the kept product. Neither stock nor stock_log is exposed for writing, and no endpoint reassigns their product_id. Barcodes, recipes_pos and shopping_list rows can be moved with PUT /api/objects/{entity}/{objectId}. The stock and history would still be left on the deleted product: DELETE does not cascade. The earlier judgment relies on 'ExecuteLookup' plug-in code, which the documents give no way to install or configure.",
+    "missing": "The removed product's history cannot be moved. No tool updates stock_log.product_id (or stock.product_id), and the plug-in route is not an available tool. Consume plus add could rebuild current stock under the kept product, but every past booking would stay on the deleted product's id. A merge that moves 'all of the removed product's stock, history...' cannot be done.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -8028,14 +8656,44 @@
       "tool": "DELETE /api/objects/{entity}/{objectId}",
       "for": "Deletes the duplicate products row. No meal plan data exists in these documents, so nothing is left on the removed product."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "A merge must move the removed product's stock entries and stock_log history to the kept product. Neither stock nor stock_log is exposed for writing, and no endpoint reassigns their product_id. Barcodes, recipes_pos and shopping_list rows can be moved with PUT /api/objects/{entity}/{objectId}. The stock and history would still be left on the deleted product: DELETE does not cascade. The earlier judgment relies on 'ExecuteLookup' plug-in code, which the documents give no way to install or configure.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "GET /api/objects/{entity}",
+       "for": "Reads both products (including barcode), recipes_pos and shopping_list rows that reference the removed product."
+      },
+      {
+       "tool": "PUT /api/objects/{entity}/{objectId}",
+       "for": "Appends the removed product's barcodes to the kept product's barcode, and sets product_id to the kept product on recipes_pos and shopping_list rows."
+      },
+      {
+       "tool": "Barcode lookup plug-in: ExecuteLookup($barcode)",
+       "for": "Through DatabaseService, sets product_id to the kept product on the removed product's stock and stock_log rows."
+      },
+      {
+       "tool": "GET /api/stock/barcodes/external-lookup",
+       "for": "Triggers the plug-in, which returns null."
+      },
+      {
+       "tool": "DELETE /api/objects/{entity}/{objectId}",
+       "for": "Deletes the duplicate products row. No meal plan data exists in these documents, so nothing is left on the removed product."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v3.1.3#12/2": {
     "supported": false,
     "was_supported": true,
     "feasible": false,
     "steps": [],
-    "missing": "No tool updates stock.product_id or stock_log.product_id. Both tables are not exposed through /api/objects, and no stock endpoint reassigns entries or bookings. The stock amounts could be recreated: inventory to 0 on the removed product, then add on the kept product. That would create new entries with today's purchased_date and new stock_ids. The past purchases, consumes and prices would stay on the removed product, so history is lost. The plug-in route ('ExecuteLookup') is not a documented, usable tool.",
+    "missing": "No tool reassigns stock_log rows (past purchases, consumes and prices) or keeps the original stock rows with their purchased dates when changing product_id. stock and stock_log are not exposed entities. Moving the history, as the story explicitly asks, is impossible.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -8065,7 +8723,41 @@
       "tool": "DELETE /api/objects/{entity}/{objectId}",
       "for": "Delete the removed product's products row once its stock and history are moved."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "No tool updates stock.product_id or stock_log.product_id. Both tables are not exposed through /api/objects, and no stock endpoint reassigns entries or bookings. The stock amounts could be recreated: inventory to 0 on the removed product, then add on the kept product. That would create new entries with today's purchased_date and new stock_ids. The past purchases, consumes and prices would stay on the removed product, so history is lost. The plug-in route ('ExecuteLookup') is not a documented, usable tool.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "GET /api/objects/{entity}",
+       "for": "Read the products rows to find the ids of the kept and removed products."
+      },
+      {
+       "tool": "GET /api/stock/products/{productId}/entries",
+       "for": "Read the removed product's stock entries before the move, and the kept product's entries after it, to check that the amounts arrived."
+      },
+      {
+       "tool": "ExecuteLookup($barcode)",
+       "for": "Plug-in PHP code runs in-process and uses DatabaseService to UPDATE stock and stock_log, setting product_id = kept id where product_id = removed id. This moves every stock lot and every past booking (purchases, consumes, prices). It returns null, so no product is added."
+      },
+      {
+       "tool": "GET /api/stock/barcodes/external-lookup",
+       "for": "Trigger the plug-in so it runs the reassignment (called without add=true)."
+      },
+      {
+       "tool": "GET /api/stock/products/{productId}",
+       "for": "Check the kept product's stock_amount, last_purchased, last_used and last_price after the merge."
+      },
+      {
+       "tool": "DELETE /api/objects/{entity}/{objectId}",
+       "for": "Delete the removed product's products row once its stock and history are moved."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v3.1.3#12/3": {
     "supported": true,
@@ -8121,8 +8813,25 @@
    },
    "v3.1.3#12/4": {
     "supported": false,
-    "judged_supported": true,
-    "passed": false,
+    "was_supported": true,
+    "feasible": false,
+    "steps": [
+     {
+      "tool": "GET /api/objects/{entity}",
+      "arguments": "entity='recipes_pos' (from the story: recipe uses)",
+      "takes": "The ids of the recipes_pos rows whose product_id equals the removed product's id (the user gives the removed and kept product ids)."
+     },
+     {
+      "tool": "PUT /api/objects/{entity}/{objectId}",
+      "arguments": "entity='recipes_pos'; objectId=each id found above; body {product_id: <kept product id from the user>}",
+      "takes": "HTTP 204 for each row. The recipe uses now point to the kept product."
+     }
+    ],
+    "missing": "Meal plan entries cannot be moved. No meal plan table is exposed: it is not in the entity list of /api/objects, and no other endpoint reads or changes one. 'ExecuteLookup($barcode)' is not a tool in the documents. Running plug-in code would need installing code in the app, which the assistant cannot do. GET /api/stock/barcodes/external-lookup only runs the plug-in that is already configured.",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
     "tools": [
      {
       "tool": "GET /api/objects/{entity}",
@@ -8141,10 +8850,32 @@
       "for": "Trigger the plug-in so it runs the meal plan update."
      }
     ],
-    "missing": "",
-    "check": "The documents describe no meal plan table, entity or feature. The tables listed are products, chores, batteries, locations, quantity_units, shopping_list, recipes, recipes_pos, recipes_nestings, tasks, task_categories, product_groups, equipment, plus stock, stock_log and similar. So the plug-in step that re-points 'meal plan rows' refers to records the documents never show, and the meal plan part of the story is not covered.",
-    "rejudged": true,
-    "was_supported": false
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "",
+     "check": "The documents describe no meal plan table, entity or feature. The tables listed are products, chores, batteries, locations, quantity_units, shopping_list, recipes, recipes_pos, recipes_nestings, tasks, task_categories, product_groups, equipment, plus stock, stock_log and similar. So the plug-in step that re-points 'meal plan rows' refers to records the documents never show, and the meal plan part of the story is not covered.",
+     "tools": [
+      {
+       "tool": "GET /api/objects/{entity}",
+       "for": "Read recipes_pos to find the positions whose product_id is the removed product."
+      },
+      {
+       "tool": "PUT /api/objects/{entity}/{objectId}",
+       "for": "Set product_id to the kept product on each of those recipes_pos rows, so the recipe uses move."
+      },
+      {
+       "tool": "ExecuteLookup($barcode)",
+       "for": "Plug-in PHP code uses in-process DatabaseService access to any table to re-point the meal plan rows that reference the removed product to the kept product."
+      },
+      {
+       "tool": "GET /api/stock/barcodes/external-lookup",
+       "for": "Trigger the plug-in so it runs the meal plan update."
+      }
+     ],
+     "judged_supported": true,
+     "rejudged": true
+    }
    },
    "v3.1.3#12/5": {
     "supported": true,
@@ -8192,8 +8923,14 @@
     "supported": false,
     "was_supported": true,
     "feasible": false,
-    "steps": [],
-    "missing": "A merge must keep both chores' completion history on the kept chore. chores_log is not an exposed entity, so its chore_id cannot be updated. Its rows also cannot be listed: GET /api/chores/{choreId} gives only last_tracked, tracked_count and last_done_by, not each execution. Without the list, the executions cannot be recreated on the kept chore with POST /api/chores/{choreId}/execute. Deleting the duplicate chores row alone would drop its history from the merged chore. The plug-in route ('ExecuteLookup') is not a documented, usable tool.",
+    "steps": [
+     {
+      "tool": "GET /api/objects/{entity}",
+      "arguments": "entity='chores'",
+      "takes": "The ids, names and schedules of the two duplicate chores."
+     }
+    ],
+    "missing": "Merging means the removed chore's completion history ends up on the kept chore. chores_log is not an exposed entity. GET /api/chores/{choreId} returns only last_tracked, tracked_count and last_done_by, not each execution. No tool lists the removed chore's executions or changes their chore_id. 'ExecuteLookup($barcode)' is not a documented tool, and plug-in code cannot be installed. Deleting the duplicate alone loses its history instead of merging it.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -8215,14 +8952,46 @@
       "tool": "DELETE /api/objects/{entity}/{objectId}",
       "for": "Delete the duplicate chores row so the list no longer shows it."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "A merge must keep both chores' completion history on the kept chore. chores_log is not an exposed entity, so its chore_id cannot be updated. Its rows also cannot be listed: GET /api/chores/{choreId} gives only last_tracked, tracked_count and last_done_by, not each execution. Without the list, the executions cannot be recreated on the kept chore with POST /api/chores/{choreId}/execute. Deleting the duplicate chores row alone would drop its history from the merged chore. The plug-in route ('ExecuteLookup') is not a documented, usable tool.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "GET /api/objects/{entity}",
+       "for": "List the chores to find the two duplicate chores and their ids."
+      },
+      {
+       "tool": "ExecuteLookup($barcode)",
+       "for": "Plug-in PHP code uses DatabaseService to UPDATE chores_log, setting chore_id = kept id where chore_id = removed id, so the history is kept."
+      },
+      {
+       "tool": "GET /api/stock/barcodes/external-lookup",
+       "for": "Trigger the plug-in to run the update."
+      },
+      {
+       "tool": "DELETE /api/objects/{entity}/{objectId}",
+       "for": "Delete the duplicate chores row so the list no longer shows it."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v3.1.3#13/2": {
     "supported": false,
     "was_supported": true,
     "feasible": false,
-    "steps": [],
-    "missing": "Moving the removed chore's chores_log rows is not possible. No tool writes chores_log.chore_id. No tool lists the individual executions with their tracked_time, done_by_user_id and undone state, which would be needed to recreate them with POST /api/chores/{choreId}/execute. GET /api/chores/{choreId} returns only the last execution and a count. The earlier judgment's plug-in code is not something the documents let the assistant install or run.",
+    "steps": [
+     {
+      "tool": "GET /api/chores/{choreId}",
+      "arguments": "choreId=<the removed chore's id from the user>",
+      "takes": "Only tracked_count, last_tracked and last_done_by. The individual executions are not returned."
+     }
+    ],
+    "missing": "Moving the logged completions needs each chores_log row (tracked_time, done_by_user_id), either to change its chore_id or to re-create it on the kept chore. chores_log is not exposed through /api/objects, and no endpoint lists a chore's executions or re-points them. 'ExecuteLookup($barcode)' is not a documented tool, and plug-in code cannot be installed.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -8244,14 +9013,46 @@
       "tool": "DELETE /api/objects/{entity}/{objectId}",
       "for": "Delete the removed chore after its executions are moved."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "Moving the removed chore's chores_log rows is not possible. No tool writes chores_log.chore_id. No tool lists the individual executions with their tracked_time, done_by_user_id and undone state, which would be needed to recreate them with POST /api/chores/{choreId}/execute. GET /api/chores/{choreId} returns only the last execution and a count. The earlier judgment's plug-in code is not something the documents let the assistant install or run.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "ExecuteLookup($barcode)",
+       "for": "Plug-in PHP code reads the removed chore's chores_log rows and changes their chore_id to the kept chore. The rows keep their tracked_time, done_by_user_id and undone values."
+      },
+      {
+       "tool": "GET /api/stock/barcodes/external-lookup",
+       "for": "Trigger the plug-in."
+      },
+      {
+       "tool": "GET /api/chores/{choreId}",
+       "for": "Check that the kept chore's tracked_count and last_tracked now include the moved executions."
+      },
+      {
+       "tool": "DELETE /api/objects/{entity}/{objectId}",
+       "for": "Delete the removed chore after its executions are moved."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v3.1.3#13/3": {
     "supported": false,
     "was_supported": true,
     "feasible": false,
-    "steps": [],
-    "missing": "Choosing the survivor is possible: GET /api/objects/{entity} with chores, then optionally PUT /api/objects/{entity}/{objectId} to adjust its name or schedule. The merge itself is not. The other chore's completion history cannot be moved to the survivor: chores_log is not writable, and its rows cannot be listed for recreation. Deleting the non-chosen chore would lose its records. 'ExecuteLookup' plug-in code is not an available tool.",
+    "steps": [
+     {
+      "tool": "GET /api/objects/{entity}",
+      "arguments": "entity='chores'",
+      "takes": "Both chores' name, description, period_type and period_days, so the user can choose the survivor."
+     }
+    ],
+    "missing": "The merge itself is not possible. The other chore's completion history (chores_log rows) cannot be read in full or moved to the chosen survivor: chores_log is not exposed, and no endpoint re-points executions. 'ExecuteLookup($barcode)' is not a documented tool, and plug-in code cannot be installed.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -8277,14 +9078,50 @@
       "tool": "DELETE /api/objects/{entity}/{objectId}",
       "for": "Delete the chore that was not chosen."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "Choosing the survivor is possible: GET /api/objects/{entity} with chores, then optionally PUT /api/objects/{entity}/{objectId} to adjust its name or schedule. The merge itself is not. The other chore's completion history cannot be moved to the survivor: chores_log is not writable, and its rows cannot be listed for recreation. Deleting the non-chosen chore would lose its records. 'ExecuteLookup' plug-in code is not an available tool.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "GET /api/objects/{entity}",
+       "for": "Read both chores rows (name, description, period_type, period_days) so the user can choose which one survives."
+      },
+      {
+       "tool": "PUT /api/objects/{entity}/{objectId}",
+       "for": "Optionally set the surviving chore's name and schedule to the values the user prefers."
+      },
+      {
+       "tool": "ExecuteLookup($barcode)",
+       "for": "Plug-in PHP code re-points the other chore's chores_log rows to the chosen survivor."
+      },
+      {
+       "tool": "GET /api/stock/barcodes/external-lookup",
+       "for": "Trigger the plug-in."
+      },
+      {
+       "tool": "DELETE /api/objects/{entity}/{objectId}",
+       "for": "Delete the chore that was not chosen."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v3.1.3#13/4": {
     "supported": false,
     "was_supported": true,
     "feasible": false,
-    "steps": [],
-    "missing": "No tool reads a chore's full completion history. GET /api/chores/{choreId} returns only last_tracked, tracked_count and last_done_by. chores_log is not an exposed entity, so the documents give no way to list each execution's tracked_time and done_by_user_id for the duplicate chore. No tool changes chores_log.chore_id to move executions onto the kept chore either. 'ExecuteLookup($barcode)' is not a documented tool. GET /api/stock/barcodes/external-lookup only runs the plug-in set by STOCK_BARCODE_LOOKUP_PLUGIN, and no tool installs or changes that plug-in. Re-creating the executions with POST /api/chores/{choreId}/execute is not possible, because their times and users cannot be read.",
+    "steps": [
+     {
+      "tool": "GET /api/chores/{choreId}",
+      "arguments": "choreId=<the partner's chore id from the user>",
+      "takes": "Only the count and the latest execution (last_tracked, last_done_by). The full list of when and by whom is not returned."
+     }
+    ],
+    "missing": "Combining both histories needs every execution of the partner's chore (tracked_time, done_by_user_id), either moved or re-created on the kept chore. No tool reads chores_log rows individually or changes their chore_id. 'ExecuteLookup($barcode)' is not a documented tool, and plug-in code cannot be installed.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -8310,14 +9147,50 @@
       "tool": "DELETE /api/objects/{entity}/{objectId}",
       "for": "Delete the now-empty duplicate chore."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "No tool reads a chore's full completion history. GET /api/chores/{choreId} returns only last_tracked, tracked_count and last_done_by. chores_log is not an exposed entity, so the documents give no way to list each execution's tracked_time and done_by_user_id for the duplicate chore. No tool changes chores_log.chore_id to move executions onto the kept chore either. 'ExecuteLookup($barcode)' is not a documented tool. GET /api/stock/barcodes/external-lookup only runs the plug-in set by STOCK_BARCODE_LOOKUP_PLUGIN, and no tool installs or changes that plug-in. Re-creating the executions with POST /api/chores/{choreId}/execute is not possible, because their times and users cannot be read.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "ExecuteLookup($barcode)",
+       "for": "Plug-in PHP code updates chores_log.chore_id from the partner's chore to the kept chore. Each execution keeps its tracked_time and done_by_user_id, so the combined record shows when and by whom the task was done."
+      },
+      {
+       "tool": "GET /api/stock/barcodes/external-lookup",
+       "for": "Trigger the plug-in."
+      },
+      {
+       "tool": "GET /api/users",
+       "for": "Read the users so done_by_user_id values can be shown as names."
+      },
+      {
+       "tool": "GET /api/chores/{choreId}",
+       "for": "Read the kept chore's combined tracked_count, last_tracked and last_done_by."
+      },
+      {
+       "tool": "DELETE /api/objects/{entity}/{objectId}",
+       "for": "Delete the now-empty duplicate chore."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v3.1.3#13/5": {
     "supported": false,
     "was_supported": true,
     "feasible": false,
-    "steps": [],
-    "missing": "Same gap as v3.1.3#13/4. Chores can be listed with GET /api/objects/{entity} (chores) and deleted with DELETE /api/objects/{entity}/{objectId}. No tool reads every chores_log execution (tracked_time, done_by_user_id) of a duplicate chore, and none re-points chores_log.chore_id to the kept chore. The earlier reader's 'ExecuteLookup($barcode)' plug-in is not a tool the assistant can write or configure, and the external-lookup route only runs the already configured plug-in. So no script can merge the histories.",
+    "steps": [
+     {
+      "tool": "GET /api/objects/{entity}",
+      "arguments": "entity='chores'",
+      "takes": "All chores, so the script can find duplicate pairs."
+     }
+    ],
+    "missing": "A script can find duplicates and delete chores, but it cannot merge them. The removed chores' chores_log executions cannot be listed or re-pointed to the kept chores through any documented tool. 'ExecuteLookup($barcode)' is not a tool, and plug-in code cannot be installed.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -8339,7 +9212,33 @@
       "tool": "DELETE /api/objects/{entity}/{objectId}",
       "for": "Delete each removed duplicate chore from the script."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "Same gap as v3.1.3#13/4. Chores can be listed with GET /api/objects/{entity} (chores) and deleted with DELETE /api/objects/{entity}/{objectId}. No tool reads every chores_log execution (tracked_time, done_by_user_id) of a duplicate chore, and none re-points chores_log.chore_id to the kept chore. The earlier reader's 'ExecuteLookup($barcode)' plug-in is not a tool the assistant can write or configure, and the external-lookup route only runs the already configured plug-in. So no script can merge the histories.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "GET /api/objects/{entity}",
+       "for": "List all chores so the script can find duplicate pairs in bulk."
+      },
+      {
+       "tool": "ExecuteLookup($barcode)",
+       "for": "Plug-in PHP code re-points chores_log.chore_id for every duplicate pair to the kept chore."
+      },
+      {
+       "tool": "GET /api/stock/barcodes/external-lookup",
+       "for": "Trigger the plug-in from the script."
+      },
+      {
+       "tool": "DELETE /api/objects/{entity}/{objectId}",
+       "for": "Delete each removed duplicate chore from the script."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v3.1.3#14/1": {
     "supported": true,
@@ -13987,14 +14886,8 @@
     "supported": false,
     "was_supported": true,
     "feasible": false,
-    "steps": [
-     {
-      "tool": "GET /api/user/settings/{settingKey}",
-      "arguments": "Path settingKey is each setting name the documents list as examples (night_mode_enabled, auto_night_mode_enabled, stock_expring_soon_days, …).",
-      "takes": "The stored value for each of those keys, or null when the user never stored that key."
-     }
-    ],
-    "missing": "The full set of preferences cannot be read. No tool lists all of a user's setting keys; the documents give only example names, and any key is accepted. GET /api/user/settings/{settingKey} returns null for keys the user never stored, and does not fill in defaults from config, so default values cannot be read at all. The 'custom_css.html / custom_js.html include' named by the earlier reader is not one of the documented tools.",
+    "steps": [],
+    "missing": "No tool returns the full set of a user's preferences, and none returns their default values. GET /api/user/settings/{settingKey} reads only one key, which the caller must already know by name. It returns only a value the user stored, or null; config defaults are not filled in. No endpoint lists all setting keys. The 'include custom_css.html/custom_js.html' route the earlier reader named is not one of the documented tools. It would also mean installing custom code in the app, which the assistant cannot do.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -14008,20 +14901,44 @@
       "tool": "GET /api/user/settings/{settingKey}",
       "for": "reads the stored value of a single named preference for the calling user"
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "GET /api/user/settings/{settingKey}",
+       "arguments": "Path settingKey is each setting name the documents list as examples (night_mode_enabled, auto_night_mode_enabled, stock_expring_soon_days, …).",
+       "takes": "The stored value for each of those keys, or null when the user never stored that key."
+      }
+     ],
+     "missing": "The full set of preferences cannot be read. No tool lists all of a user's setting keys; the documents give only example names, and any key is accepted. GET /api/user/settings/{settingKey} returns null for keys the user never stored, and does not fill in defaults from config, so default values cannot be read at all. The 'custom_css.html / custom_js.html include' named by the earlier reader is not one of the documented tools.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "include <data>/custom_css.html and <data>/custom_js.html",
+       "for": "server-side PHP reads the Blade variable $userSettings, and page script reads Grocy.UserSettings: the user's full settings, defaults overlaid with stored values (settings.user_settings). The custom code can hand these to the user's other program."
+      },
+      {
+       "tool": "GET /api/user/settings/{settingKey}",
+       "for": "reads the stored value of a single named preference for the calling user"
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v3.1.3#2/5": {
-    "supported": false,
+    "supported": true,
     "was_supported": true,
-    "feasible": false,
+    "feasible": true,
     "steps": [
      {
       "tool": "GET /api/users",
-      "arguments": "None.",
-      "takes": "All users with first_name and last_name. Nothing in the response marks which user is the signed-in caller."
+      "arguments": "No arguments. The header GROCY-API-KEY is the user's own key.",
+      "takes": "Takes the array of users and selects the row whose username equals the username the user signs in with, a value the user gives. From that row it takes first_name and last_name (display_name is also available) to put on the printed or shared lists."
      }
     ],
-    "missing": "No read tool returns the id or username of the user the API key or session belongs to. api_keys cannot be read through /api/objects, and /api/user/settings returns only setting values, not the user id. So the caller's own row in GET /api/users cannot be identified. The only path is a side-effecting write: executing a chore without done_by returns done_by_user_id. That creates chores_log rows, changes next assignments and may consume stock, which the story does not want. The include-file method the earlier reader named is not a documented tool.",
+    "missing": "",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -14035,7 +14952,31 @@
       "tool": "GET /api/users",
       "for": "reads first_name and last_name of the user with that id"
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "GET /api/users",
+       "arguments": "None.",
+       "takes": "All users with first_name and last_name. Nothing in the response marks which user is the signed-in caller."
+      }
+     ],
+     "missing": "No read tool returns the id or username of the user the API key or session belongs to. api_keys cannot be read through /api/objects, and /api/user/settings returns only setting values, not the user id. So the caller's own row in GET /api/users cannot be identified. The only path is a side-effecting write: executing a chore without done_by returns done_by_user_id. That creates chores_log rows, changes next assignments and may consume stock, which the story does not want. The include-file method the earlier reader named is not a documented tool.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "include <data>/custom_css.html and <data>/custom_js.html",
+       "for": "reads the signed-in user's id (Grocy.UserId in custom_js, GROCY_USER_ID server-side)"
+      },
+      {
+       "tool": "GET /api/users",
+       "for": "reads first_name and last_name of the user with that id"
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v3.1.3#3/1": {
     "supported": false,
@@ -14389,14 +15330,8 @@
     "supported": false,
     "was_supported": true,
     "feasible": false,
-    "steps": [
-     {
-      "tool": "GET /api/stock/products/{productId}/entries",
-      "arguments": "productId from the user's product (found via GET /api/objects/{entity}/search/{searchString} with entity=products).",
-      "takes": "The stock rows with id, stock_id and amount, so the specific item can be picked."
-     }
-    ],
-    "missing": "No tool sets the amount of a given stock row. The stock table is not an exposed entity for PUT /api/objects. POST /api/stock/products/{productId}/consume with stock_entry_id can only lower that entry's amount, and only by consuming. /add creates a new entry with a new stock_id and today's purchase date. /inventory adjusts the product total, not a chosen entry. So raising, or freely setting, the amount of one specific item is impossible. The plug-in path the earlier reader named is not a documented tool: the external-lookup route only runs whatever plug-in is already configured.",
+    "steps": [],
+    "missing": "Some of the change is possible, but not all of it. A specific stock entry can be lowered with POST /api/stock/products/{productId}/consume, using stock_entry_id, the difference as amount, and transaction_type/transactiontype 'inventory-correction'. Nothing can raise the amount of a specific existing stock row. POST /api/stock/products/{productId}/add and POST /api/stock/products/{productId}/inventory always insert a new stock row with a new stock_id and today's purchased_date. Undoing the original purchase and re-adding it replaces the item instead of correcting it, and it changes the purchase date. A miscount that was too low therefore cannot be fixed on that item.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -14414,20 +15349,42 @@
       "tool": "GET /api/stock/barcodes/external-lookup",
       "for": "triggers the plug-in so its database update runs"
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "GET /api/stock/products/{productId}/entries",
+       "arguments": "productId from the user's product (found via GET /api/objects/{entity}/search/{searchString} with entity=products).",
+       "takes": "The stock rows with id, stock_id and amount, so the specific item can be picked."
+      }
+     ],
+     "missing": "No tool sets the amount of a given stock row. The stock table is not an exposed entity for PUT /api/objects. POST /api/stock/products/{productId}/consume with stock_entry_id can only lower that entry's amount, and only by consuming. /add creates a new entry with a new stock_id and today's purchase date. /inventory adjusts the product total, not a chosen entry. So raising, or freely setting, the amount of one specific item is impossible. The plug-in path the earlier reader named is not a documented tool: the external-lookup route only runs whatever plug-in is already configured.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "GET /api/stock/products/{productId}/entries",
+       "for": "lists the product's stock rows (id, amount, stock_id) to pick the specific item"
+      },
+      {
+       "tool": "ExecuteLookup($barcode)",
+       "for": "plug-in PHP running in the app process uses DatabaseService (whole SQLite database) to update stock.amount of the chosen stock row"
+      },
+      {
+       "tool": "GET /api/stock/barcodes/external-lookup",
+       "for": "triggers the plug-in so its database update runs"
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v3.1.3#9/2": {
     "supported": false,
     "was_supported": true,
     "feasible": false,
-    "steps": [
-     {
-      "tool": "GET /api/stock/products/{productId}/entries",
-      "arguments": "productId from the user's product.",
-      "takes": "best_before_date and purchased_date of each stock row, to pick the item."
-     }
-    ],
-    "missing": "No tool writes stock.best_before_date or stock.purchased_date of an existing stock row. stock is not exposed to PUT /api/objects. /open only resets best_before_date to today plus default_best_before_days_after_open. /add always uses today as the purchase date and creates a new entry. Undoing a purchase and re-adding it would neither keep the item nor set its purchase date. The plug-in approach is not a documented tool.",
+    "steps": [],
+    "missing": "No tool sets stock.best_before_date or stock.purchased_date of an existing stock row. stock is not an exposed entity for PUT /api/objects. The add endpoints always use today as purchased_date. POST /api/stock/products/{productId}/open only sets best_before_date to today plus the product's default after-open days, and it also marks the item opened.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -14445,17 +15402,56 @@
       "tool": "GET /api/stock/barcodes/external-lookup",
       "for": "triggers the plug-in run"
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "GET /api/stock/products/{productId}/entries",
+       "arguments": "productId from the user's product.",
+       "takes": "best_before_date and purchased_date of each stock row, to pick the item."
+      }
+     ],
+     "missing": "No tool writes stock.best_before_date or stock.purchased_date of an existing stock row. stock is not exposed to PUT /api/objects. /open only resets best_before_date to today plus default_best_before_days_after_open. /add always uses today as the purchase date and creates a new entry. Undoing a purchase and re-adding it would neither keep the item nor set its purchase date. The plug-in approach is not a documented tool.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "GET /api/stock/products/{productId}/entries",
+       "for": "lists stock rows with best_before_date and purchased_date to pick the item"
+      },
+      {
+       "tool": "ExecuteLookup($barcode)",
+       "for": "plug-in updates stock.best_before_date and/or stock.purchased_date of the chosen row through DatabaseService"
+      },
+      {
+       "tool": "GET /api/stock/barcodes/external-lookup",
+       "for": "triggers the plug-in run"
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v3.1.3#9/3": {
     "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "Stock entries have no store field, so no tool can read or set the store of a stock item. The price itself can be rewritten in stock.price through the barcode plug-in's or the custom include's direct database access, but the store part of the story cannot be done.",
+    "was_supported": true,
+    "feasible": false,
+    "steps": [],
+    "missing": "No tool changes the price of an existing stock row or its stock_log booking. The stock entity cannot be edited through /api/objects, and the stock endpoints take price only when they create a new booking. The documents also have no store field on stock entries, and no tool to set one.",
     "check": "",
-    "rejudged": true,
-    "was_supported": false
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [],
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "Stock entries have no store field, so no tool can read or set the store of a stock item. The price itself can be rewritten in stock.price through the barcode plug-in's or the custom include's direct database access, but the store part of the story cannot be done.",
+     "check": "",
+     "tools": [],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "v3.1.3#9/4": {
     "supported": true,
@@ -14545,13 +15541,30 @@
    },
    "v3.1.3#9/5": {
     "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "Stock entries have no note field, so a note cannot be kept with a stock item. stock.location_id itself can be changed through the barcode plug-in's or the custom include's direct database access, but the note part of the story cannot be done.",
+    "was_supported": true,
+    "feasible": false,
+    "steps": [
+     {
+      "tool": "GET /api/stock/products/{productId}/entries",
+      "arguments": "productId: the product the user names, or its id looked up with GET /api/objects/{entity}/search/{searchString} using entity 'products' and the name from the story",
+      "takes": "the product's stock rows (id, amount, best_before_date, purchased_date, stock_id, price, open, opened_date, location_id), so the specific item can be identified. This is read-only; no tool can then change that row."
+     }
+    ],
+    "missing": "No tool can edit an existing stock entry. The stock table is not among the entities /api/objects/{entity} exposes, so PUT /api/objects/{entity}/{objectId} cannot update its location_id. No stock endpoint changes a stock row's location or note. The documents also give stock rows no note column, and no endpoint accepts a note for a stock item.\n\nA workaround would be to consume the entry by stock_entry_id and then add the same amount with a new location_id. That is not an edit: it books a consumption and a new purchase, resets purchased_date to today, creates a new stock_id, and drops the opened state and opened_date. It still cannot store a note. So neither the location change nor the note can be made to the specific stock item.",
     "check": "",
-    "rejudged": true,
-    "was_supported": false
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [],
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "Stock entries have no note field, so a note cannot be kept with a stock item. stock.location_id itself can be changed through the barcode plug-in's or the custom include's direct database access, but the note part of the story cannot be done.",
+     "check": "",
+     "tools": [],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "v3.1.3#10/1": {
     "supported": true,
@@ -14932,7 +15945,7 @@
     "was_supported": true,
     "feasible": false,
     "steps": [],
-    "missing": "Merging means keeping both chores' completion history on the chore that stays. Execution records live in chores_log. No tool lists chores_log rows, and no tool changes their chore_id: chores_log is not an exposed entity of /api/objects, and GET /api/chores/{choreId} gives only last_tracked, tracked_count and last_done_by. Deleting the duplicate chore would lose its history. 'ExecuteLookup($barcode)' is not a tool in the documents. GET /api/stock/barcodes/external-lookup only runs an already-configured barcode plug-in, and no tool can install or change plug-in code.",
+    "missing": "Merging, as this feature defines it, keeps both chores' completion histories on the kept chore. No tool can read or write individual chores_log rows: chores_log is not an exposed entity, and no endpoint changes chores_log.chore_id. GET /api/chores/{choreId} gives only last_tracked, tracked_count and last_done_by, so the duplicate's executions cannot even be listed to re-track them. 'ExecuteLookup' is plug-in code, not a documented tool, and the assistant cannot install a plug-in. GET /api/stock/barcodes/external-lookup only runs whichever plug-in is already configured.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -14958,14 +15971,44 @@
       "tool": "POST /api/chores/executions/calculate-next-assignments",
       "for": "recalculates the next assignment of the kept chore from the merged history"
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "Merging means keeping both chores' completion history on the chore that stays. Execution records live in chores_log. No tool lists chores_log rows, and no tool changes their chore_id: chores_log is not an exposed entity of /api/objects, and GET /api/chores/{choreId} gives only last_tracked, tracked_count and last_done_by. Deleting the duplicate chore would lose its history. 'ExecuteLookup($barcode)' is not a tool in the documents. GET /api/stock/barcodes/external-lookup only runs an already-configured barcode plug-in, and no tool can install or change plug-in code.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "GET /api/objects/chores",
+       "for": "reads both duplicate chores (ids, names, schedules)"
+      },
+      {
+       "tool": "ExecuteLookup($barcode)",
+       "for": "plug-in updates chores_log.chore_id from the duplicate to the kept chore through DatabaseService"
+      },
+      {
+       "tool": "GET /api/stock/barcodes/external-lookup",
+       "for": "triggers the plug-in run"
+      },
+      {
+       "tool": "DELETE /api/objects/{entity}/{objectId}",
+       "for": "deletes the duplicate chores row"
+      },
+      {
+       "tool": "POST /api/chores/executions/calculate-next-assignments",
+       "for": "recalculates the next assignment of the kept chore from the merged history"
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v3.1.3#13/2": {
     "supported": false,
     "was_supported": true,
     "feasible": false,
     "steps": [],
-    "missing": "The removed chore's completions (chores_log rows) cannot be read one by one or re-pointed to the kept chore. No exposed entity or endpoint reads or updates chores_log. Re-creating them with POST /api/chores/{choreId}/execute would need each tracked_time and done_by, which no tool returns. The plug-in route (ExecuteLookup / external-lookup) is not a documented way to change chores_log.",
+    "missing": "Moving the removed chore's completions onto the kept chore needs to read and re-point chores_log rows. chores_log is not an exposed entity, and no tool updates chores_log.chore_id. Re-tracking with POST /api/chores/{choreId}/execute does not work either: the individual executions (tracked_time, done_by_user_id, undone) of the removed chore cannot be read. GET /api/chores/{choreId} only gives the last one and a count. Installing an 'ExecuteLookup' plug-in is not possible for the assistant.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -14987,14 +16030,40 @@
       "tool": "DELETE /api/objects/{entity}/{objectId}",
       "for": "removes the emptied duplicate chore"
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "The removed chore's completions (chores_log rows) cannot be read one by one or re-pointed to the kept chore. No exposed entity or endpoint reads or updates chores_log. Re-creating them with POST /api/chores/{choreId}/execute would need each tracked_time and done_by, which no tool returns. The plug-in route (ExecuteLookup / external-lookup) is not a documented way to change chores_log.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "ExecuteLookup($barcode)",
+       "for": "plug-in reads the removed chore's chores_log rows and re-points their chore_id to the kept chore through DatabaseService"
+      },
+      {
+       "tool": "GET /api/stock/barcodes/external-lookup",
+       "for": "triggers the plug-in run"
+      },
+      {
+       "tool": "GET /api/chores/{choreId}",
+       "for": "checks tracked_count and last_tracked of the kept chore after the move"
+      },
+      {
+       "tool": "DELETE /api/objects/{entity}/{objectId}",
+       "for": "removes the emptied duplicate chore"
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v3.1.3#13/3": {
     "supported": false,
     "was_supported": true,
     "feasible": false,
     "steps": [],
-    "missing": "GET /api/objects/{entity} with entity chores can show both chores so the user can choose a survivor. But the merge itself needs the other chore's chores_log rows moved to the survivor, and no tool can read or change chores_log.",
+    "missing": "Choosing the survivor only matters as part of the merge. The merge needs the other chore's chores_log rows moved to the survivor, and no tool can read or update chores_log rows. The chosen-survivor merge therefore cannot be carried out. Deleting the other chore with DELETE /api/objects/{entity}/{objectId} would lose its history rather than merge it. The plug-in route needs code the assistant cannot install.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -15016,14 +16085,40 @@
       "tool": "DELETE /api/objects/{entity}/{objectId}",
       "for": "deletes the chore that was not chosen"
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "GET /api/objects/{entity} with entity chores can show both chores so the user can choose a survivor. But the merge itself needs the other chore's chores_log rows moved to the survivor, and no tool can read or change chores_log.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "GET /api/objects/chores",
+       "for": "reads both chores so the user can choose which one survives"
+      },
+      {
+       "tool": "ExecuteLookup($barcode)",
+       "for": "plug-in moves the other chore's chores_log rows to the chosen survivor through DatabaseService"
+      },
+      {
+       "tool": "GET /api/stock/barcodes/external-lookup",
+       "for": "triggers the plug-in run"
+      },
+      {
+       "tool": "DELETE /api/objects/{entity}/{objectId}",
+       "for": "deletes the chore that was not chosen"
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v3.1.3#13/4": {
     "supported": false,
     "was_supported": true,
     "feasible": false,
     "steps": [],
-    "missing": "The combined history (each execution's tracked_time and done_by_user_id) is in chores_log. No tool lists those rows or moves them between chores. Only aggregates are returned: tracked_count, last_tracked and last_done_by. The plug-in path is not a documented tool.",
+    "missing": "Combining both histories, with when each execution was done and by whom, needs every chores_log row of both chores: tracked_time and done_by_user_id. Those rows then have to be re-pointed or re-created on the kept chore. No tool exposes chores_log rows. GET /api/chores/{choreId} gives only last_tracked, tracked_count and last_done_by. No tool updates chores_log.chore_id. The 'ExecuteLookup' plug-in is not an available tool, and the assistant cannot install one.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -15053,14 +16148,48 @@
       "tool": "GET /api/chores/{choreId}",
       "for": "checks the kept chore's merged result: tracked_count, last_tracked and last_done_by"
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "The combined history (each execution's tracked_time and done_by_user_id) is in chores_log. No tool lists those rows or moves them between chores. Only aggregates are returned: tracked_count, last_tracked and last_done_by. The plug-in path is not a documented tool.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "GET /api/objects/chores",
+       "for": "reads every chore's id and name, to find the chore to keep and its duplicate"
+      },
+      {
+       "tool": "ExecuteLookup($barcode)",
+       "for": "plug-in PHP code in data/plugins uses the app's DatabaseService, which gives the whole SQLite database. It reads the chores_log rows of both chores (tracked_time, done_by_user_id, undone) and updates chore_id on the duplicate's rows to the kept chore's id. The kept chore then holds both histories."
+      },
+      {
+       "tool": "GET /api/stock/barcodes/external-lookup",
+       "for": "triggers the configured plug-in so its merge code runs inside the app (without add=true, so no product is created)"
+      },
+      {
+       "tool": "DELETE /api/objects/{entity}/{objectId}",
+       "for": "deletes the duplicate chores row after its history has been moved"
+      },
+      {
+       "tool": "POST /api/chores/executions/calculate-next-assignments",
+       "for": "recalculates next_execution_assigned_to_user_id of the kept chore from the merged history"
+      },
+      {
+       "tool": "GET /api/chores/{choreId}",
+       "for": "checks the kept chore's merged result: tracked_count, last_tracked and last_done_by"
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v3.1.3#13/5": {
     "supported": false,
     "was_supported": true,
     "feasible": false,
     "steps": [],
-    "missing": "A script could find duplicate chores with GET /api/objects/{entity} (entity chores) and delete rows with DELETE /api/objects/{entity}/{objectId}. It cannot move chores_log rows to the kept chores, because no API reads or writes chores_log. So no merge that keeps history is possible, in bulk or one at a time.",
+    "missing": "A bulk merge needs the same capability as a single merge: moving each duplicate's chores_log executions to the kept chore. No tool reads or writes chores_log rows. A plug-in triggered through GET /api/stock/barcodes/external-lookup would have to be installed by the assistant, which it cannot do. Deleting the duplicates alone would discard their histories.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -15086,7 +16215,37 @@
       "tool": "POST /api/chores/executions/calculate-next-assignments",
       "for": "recalculates the next assignee of all chores after the histories are merged"
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "A script could find duplicate chores with GET /api/objects/{entity} (entity chores) and delete rows with DELETE /api/objects/{entity}/{objectId}. It cannot move chores_log rows to the kept chores, because no API reads or writes chores_log. So no merge that keeps history is possible, in bulk or one at a time.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "GET /api/objects/chores",
+       "for": "the script reads all chores to find the duplicate groups (for example by name) and pick the chore to keep in each"
+      },
+      {
+       "tool": "ExecuteLookup($barcode)",
+       "for": "plug-in PHP code reaches the whole database through DatabaseService. In bulk, it updates chores_log.chore_id of every duplicate chore's executions to the kept chore's id."
+      },
+      {
+       "tool": "GET /api/stock/barcodes/external-lookup",
+       "for": "called from the user's script to run the plug-in's merge code"
+      },
+      {
+       "tool": "DELETE /api/objects/{entity}/{objectId}",
+       "for": "deletes each duplicate chores row (entity chores) after the merge"
+      },
+      {
+       "tool": "POST /api/chores/executions/calculate-next-assignments",
+       "for": "recalculates the next assignee of all chores after the histories are merged"
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v3.1.3#14/1": {
     "supported": true,
@@ -16704,22 +17863,62 @@
     }
    },
    "v2.5.0#2/4": {
-    "supported": false,
+    "supported": true,
     "was_supported": true,
-    "feasible": false,
+    "feasible": true,
     "steps": [
      {
       "tool": "GET /api/objects/{entity}",
-      "arguments": "entity = 'locations'; query[] = 'name~<location name the user gives>'.",
-      "takes": "The location id."
+      "arguments": "entity 'products' with query[] 'name=<product name the user gives>'",
+      "takes": "The product's id."
+     },
+     {
+      "tool": "GET /api/objects/{entity}",
+      "arguments": "entity 'locations' with query[] 'name=<place the user names>'",
+      "takes": "The location_id where the stock is put."
+     },
+     {
+      "tool": "GET /api/objects/{entity}",
+      "arguments": "entity 'userfields' with query[] 'entity=stock'",
+      "takes": "Whether a text userfield for notes already exists on stock entries, its name, and the userfields columns (from any returned rows)."
+     },
+     {
+      "tool": "GET /api/openapi/specification",
+      "arguments": "none (only needed when no note userfield exists)",
+      "takes": "The documented schema or columns of the userfields entity, so a valid definition can be created."
+     },
+     {
+      "tool": "POST /api/objects/{entity}",
+      "arguments": "Only if no note userfield exists: entity 'userfields', JSON body with entity 'stock', name e.g. 'note', and the remaining required columns as learned from the previous two calls",
+      "takes": "created_object_id of the new note userfield."
      },
      {
       "tool": "POST /api/stock/products/{productId}/add",
-      "arguments": "productId = the product id (found via GET /api/objects/products). JSON body: {amount: <user's amount>, location_id: <location id from the previous call>}.",
-      "takes": "The stock_log rows, with location_id and stock_id. The location part of the story is covered."
+      "arguments": "productId from the products lookup; body: amount (user), location_id (from the locations lookup), and optionally best_before_date, price and shopping_location_id if the user gives them",
+      "takes": "The stock_log rows of the transaction, including stock_id (the stock entry's uniqid)."
+     },
+     {
+      "tool": "GET /api/stock/products/{productId}/entries",
+      "arguments": "productId as above",
+      "takes": "The stock entry whose stock_id equals the stock_id in the returned stock_log rows, and its id (stock.id)."
+     },
+     {
+      "tool": "PUT /api/userfields/{entity}/{objectId}",
+      "arguments": "entity 'stock', objectId = that stock.id, body {<note userfield name>: <note text the user gives>}",
+      "takes": "204: the note is stored on the new stock entry."
+     },
+     {
+      "tool": "GET /api/stock/products/{productId}/locations",
+      "arguments": "productId (later, when finding it)",
+      "takes": "Amount of the product per location, with location_name."
+     },
+     {
+      "tool": "GET /api/userfields/{entity}/{objectId}",
+      "arguments": "entity 'stock', objectId = the stock entry id",
+      "takes": "The stored note."
      }
     ],
-    "missing": "There is no way to store a note on the new stock. POST /api/stock/products/{productId}/add takes no note, and the documented stock columns (and PUT /api/stock/entry) have no note field. The only workaround is a custom userfield on entity 'stock'. Creating one through POST /api/objects/userfields needs userfields columns and a text type value that the documents do not give, so a note can be attached only if such a userfield already happens to exist.",
+    "missing": "",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -16749,7 +17948,52 @@
       "tool": "GET /api/userfields/{entity}/{objectId}",
       "for": "Later reads the note stored on the stock entry."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "GET /api/objects/{entity}",
+       "arguments": "entity = 'locations'; query[] = 'name~<location name the user gives>'.",
+       "takes": "The location id."
+      },
+      {
+       "tool": "POST /api/stock/products/{productId}/add",
+       "arguments": "productId = the product id (found via GET /api/objects/products). JSON body: {amount: <user's amount>, location_id: <location id from the previous call>}.",
+       "takes": "The stock_log rows, with location_id and stock_id. The location part of the story is covered."
+      }
+     ],
+     "missing": "There is no way to store a note on the new stock. POST /api/stock/products/{productId}/add takes no note, and the documented stock columns (and PUT /api/stock/entry) have no note field. The only workaround is a custom userfield on entity 'stock'. Creating one through POST /api/objects/userfields needs userfields columns and a text type value that the documents do not give, so a note can be attached only if such a userfield already happens to exist.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "GET /api/objects/{entity}",
+       "for": "Reads locations to find the location_id, and userfields (entity 'stock') to check whether a note userfield already exists."
+      },
+      {
+       "tool": "POST /api/objects/{entity}",
+       "for": "If none exists, creates a text userfield for entity 'stock' (entity 'userfields') to hold the note."
+      },
+      {
+       "tool": "POST /api/stock/products/{productId}/add",
+       "for": "Adds the new stock with the chosen location_id. The returned stock_log rows include stock_row_id, the new stock entry's id."
+      },
+      {
+       "tool": "PUT /api/userfields/{entity}/{objectId}",
+       "for": "Stores the note in the stock userfield of the new stock entry (entity 'stock', objectId = stock_row_id)."
+      },
+      {
+       "tool": "GET /api/stock/products/{productId}/locations",
+       "for": "Later shows where the product's stock is kept, per location."
+      },
+      {
+       "tool": "GET /api/userfields/{entity}/{objectId}",
+       "for": "Later reads the note stored on the stock entry."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v2.5.0#2/5": {
     "supported": true,
@@ -19384,13 +20628,30 @@
    },
    "v2.5.0#18/3": {
     "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "The id of a charge cycle recorded earlier cannot be read. battery_charge_cycles is not an exposed entity for GET /api/objects, and GET /api/batteries and GET /api/batteries/{batteryId} return no cycle ids. Only a new charge call returns an id, and that call records another charge. So POST /api/batteries/charge-cycles/{chargeCycleId}/undo cannot be given the mistaken cycle's id.",
+    "was_supported": true,
+    "feasible": false,
+    "steps": [
+     {
+      "tool": "GET /api/batteries/{batteryId}",
+      "arguments": "batteryId = the battery the user names, matched by name against the rows of GET /api/objects/{entity} with entity 'batteries'",
+      "takes": "last_charged and charge_cycles_count only. No charge cycle id is returned."
+     }
+    ],
+    "missing": "POST /api/batteries/charge-cycles/{chargeCycleId}/undo needs the id of the mistaken battery_charge_cycles row. No tool lists battery_charge_cycles rows or their ids: the table is not an entity of GET /api/objects/{entity}, and GET /api/batteries/{batteryId} gives only last_charged and the count. So a charge recorded earlier cannot be found, and guessing ids could undo the wrong charges.",
     "check": "",
-    "rejudged": true,
-    "was_supported": false
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [],
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "The id of a charge cycle recorded earlier cannot be read. battery_charge_cycles is not an exposed entity for GET /api/objects, and GET /api/batteries and GET /api/batteries/{batteryId} return no cycle ids. Only a new charge call returns an id, and that call records another charge. So POST /api/batteries/charge-cycles/{chargeCycleId}/undo cannot be given the mistaken cycle's id.",
+     "check": "",
+     "tools": [],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "v2.5.0#18/4": {
     "supported": true,
@@ -21064,43 +22325,109 @@
    },
    "v3.1.3#3/1": {
     "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "GET /api/users/{userId}/permissions returns only numeric permission_id values. No tool reads permission_hierarchy (permission names and parent/child links), so what the user is allowed to do cannot be determined.",
+    "was_supported": true,
+    "feasible": false,
+    "steps": [
+     {
+      "tool": "GET /api/users",
+      "arguments": "query[] 'username=<user named>' or none",
+      "takes": "The user's id."
+     },
+     {
+      "tool": "GET /api/users/{userId}/permissions",
+      "arguments": "userId from GET /api/users",
+      "takes": "permission_id values only."
+     }
+    ],
+    "missing": "The permission ids cannot be turned into the permissions they stand for. permission_hierarchy (permission names and the hierarchy) is readable through no tool; the documents give only 1 = ADMIN. So the assistant cannot tell the administrator which permissions the user actually has.",
     "check": "",
-    "rejudged": true,
-    "was_supported": false
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [],
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "GET /api/users/{userId}/permissions returns only numeric permission_id values. No tool reads permission_hierarchy (permission names and parent/child links), so what the user is allowed to do cannot be determined.",
+     "check": "",
+     "tools": [],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "v3.1.3#3/2": {
     "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "Granting the shopping-list-add permission needs its permission_id. permission_hierarchy cannot be read through any tool, and the documents give only 1 = ADMIN, so the id for POST /api/users/{userId}/permissions is unknown.",
+    "was_supported": true,
+    "feasible": false,
+    "steps": [],
+    "missing": "POST /api/users/{userId}/permissions needs the integer permission_id of the wanted permission (for example SHOPPINGLIST_ITEMS_ADD). permission_hierarchy cannot be read through any tool, and the documents give only ADMIN = 1, so the id to grant cannot be found.",
     "check": "",
-    "rejudged": true,
-    "was_supported": false
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [],
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "Granting the shopping-list-add permission needs its permission_id. permission_hierarchy cannot be read through any tool, and the documents give only 1 = ADMIN, so the id for POST /api/users/{userId}/permissions is unknown.",
+     "check": "",
+     "tools": [],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "v3.1.3#3/3": {
     "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "PUT /api/users/{userId}/permissions needs the ids of the smaller permission set. The meaning of each permission id (permission_hierarchy names and descendants) is not readable through any tool, so the restricted set cannot be chosen.",
+    "was_supported": true,
+    "feasible": false,
+    "steps": [],
+    "missing": "PUT /api/users/{userId}/permissions takes an array of permission ids. The ids of the permissions to keep cannot be found, and the user's current ids cannot be interpreted, because permission_hierarchy is not readable through any tool (only ADMIN = 1 is documented).",
     "check": "",
-    "rejudged": true,
-    "was_supported": false
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [],
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "PUT /api/users/{userId}/permissions needs the ids of the smaller permission set. The meaning of each permission id (permission_hierarchy names and descendants) is not readable through any tool, so the restricted set cannot be chosen.",
+     "check": "",
+     "tools": [],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "v3.1.3#3/4": {
     "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "Per-member permissions come back only as permission_id numbers. Without a readable permission_hierarchy (names and implied descendant permissions), each member's access cannot be judged.",
+    "was_supported": true,
+    "feasible": false,
+    "steps": [
+     {
+      "tool": "GET /api/users",
+      "arguments": "none",
+      "takes": "The ids of all users."
+     },
+     {
+      "tool": "GET /api/users/{userId}/permissions",
+      "arguments": "each user id from GET /api/users",
+      "takes": "permission_id values per user."
+     }
+    ],
+    "missing": "Each member's permission ids can be listed, but not what they mean or what access they imply. permission_hierarchy (names and parent/child relations) is not readable through any tool, and only ADMIN = 1 is documented. So the administrator cannot judge whether anyone has more access than needed.",
     "check": "",
-    "rejudged": true,
-    "was_supported": false
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [],
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "Per-member permissions come back only as permission_id numbers. Without a readable permission_hierarchy (names and implied descendant permissions), each member's access cannot be judged.",
+     "check": "",
+     "tools": [],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "v3.1.3#3/5": {
     "supported": true,
@@ -25987,21 +27314,16 @@
     "feasible": false,
     "steps": [
      {
-      "tool": "GET /api/objects/{entity}",
-      "arguments": "entity = shopping_lists, with no filter.",
-      "takes": "The id of the list the user named. This is the list_id for the add."
-     },
-     {
       "tool": "POST /api/stock/shoppinglist/add-missing-products",
-      "arguments": "Header GROCY-API-KEY and Content-Type: application/json. Body {\"list_id\": <id from the previous call>}, or {} for the default list 1.",
-      "takes": "204 No Content: every product below its minimum stock is now on that list. This happens once, at the moment the assistant makes the call."
+      "arguments": "Body {} (default list 1) or {list_id: <shopping_lists.id the user names>}, sent with Content-Type: application/json",
+      "takes": "204 No Content: every product below its minimum stock is put on the list, but only once, at the moment of this call"
      }
     ],
-    "missing": "The story needs the add to happen every night without the user doing anything. No documented tool schedules or repeats a call. Grocy also stores no setting (such as a user setting or a config value) that would make it run add-missing-products on its own. The setting shopping_list_auto_add_below_min_stock_amount only adds products when stock is consumed, opened or inventoried, or when a product is saved; it is not a nightly run of the whole list. The assistant can do a single add, but only a scheduler outside these tools could repeat it every night.",
+    "missing": "The story wants the add to run again every night. The assistant cannot register a scheduled job, and its code stops when the request ends. The app stores no schedule for adding missing products. The user setting shopping_list_auto_add_below_min_stock_amount only acts on certain stock actions (consume, open, lowering inventory, product edits). It is not the nightly run of all missing products the story asks for, so no tool can make the add repeat.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
-    "answered_again": true,
+    "answered_again": false,
     "tools": [
      {
       "tool": "POST /api/stock/shoppinglist/add-missing-products",
@@ -26012,11 +27334,34 @@
       "for": "Optionally reads shopping_lists to pick the target list_id, or shopping_list to check the result"
      }
     ],
-    "first": {
-     "feasible": true,
-     "passed": false,
-     "unknown_tools": [],
-     "check": "The story needs the add to run every night without the user. None of the documented tools can schedule a recurring call, and Grocy stores no value that would make it run add-missing-products on its own. The answer depends on a cron job outside the documented tools."
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "GET /api/objects/{entity}",
+       "arguments": "entity = shopping_lists, with no filter.",
+       "takes": "The id of the list the user named. This is the list_id for the add."
+      },
+      {
+       "tool": "POST /api/stock/shoppinglist/add-missing-products",
+       "arguments": "Header GROCY-API-KEY and Content-Type: application/json. Body {\"list_id\": <id from the previous call>}, or {} for the default list 1.",
+       "takes": "204 No Content: every product below its minimum stock is now on that list. This happens once, at the moment the assistant makes the call."
+      }
+     ],
+     "missing": "The story needs the add to happen every night without the user doing anything. No documented tool schedules or repeats a call. Grocy also stores no setting (such as a user setting or a config value) that would make it run add-missing-products on its own. The setting shopping_list_auto_add_below_min_stock_amount only adds products when stock is consumed, opened or inventoried, or when a product is saved; it is not a nightly run of the whole list. The assistant can do a single add, but only a scheduler outside these tools could repeat it every night.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "POST /api/stock/shoppinglist/add-missing-products",
+       "for": "Called by the nightly script with the API key (body {} or {list_id}) to put all missing products on the shopping list"
+      },
+      {
+       "tool": "GET /api/objects/{entity}",
+       "for": "Optionally reads shopping_lists to pick the target list_id, or shopping_list to check the result"
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
     }
    },
    "v2.5.0#12/1": {
@@ -29146,8 +30491,25 @@
    },
    "v3.1.3#3/1": {
     "supported": false,
-    "judged_supported": false,
+    "was_supported": true,
+    "feasible": false,
+    "steps": [
+     {
+      "tool": "GET /api/users",
+      "arguments": "No arguments (USERS_READ permission)",
+      "takes": "The id of the user the administrator names, matched by username or display_name"
+     },
+     {
+      "tool": "GET /api/users/{userId}/permissions",
+      "arguments": "userId = the id from GET /api/users (ADMIN permission)",
+      "takes": "The user's user_permissions rows: only numeric permission_id values"
+     }
+    ],
+    "missing": "Permission names and their hierarchy (which permission includes which) are in the permission_hierarchy table. No tool reads that table: it is not an exposed entity for GET /api/objects/{entity}. The documents name only id 1 = ADMIN. So the numeric permission_id values cannot be turned into what the user is allowed to do.",
+    "check": "",
     "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
     "tools": [
      {
       "tool": "GET /api/users",
@@ -29158,15 +30520,41 @@
       "for": "reads the user's user_permissions rows, but only as numeric permission_id values"
      }
     ],
-    "missing": "The meaning of each permission_id (its permission name in permission_hierarchy) cannot be read. permission_hierarchy is not an exposed entity and no tool returns it. The documents name only id 1 = ADMIN, so the user's permissions cannot be told apart.",
-    "check": "",
-    "rejudged": true,
-    "was_supported": false
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "The meaning of each permission_id (its permission name in permission_hierarchy) cannot be read. permission_hierarchy is not an exposed entity and no tool returns it. The documents name only id 1 = ADMIN, so the user's permissions cannot be told apart.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "GET /api/users",
+       "for": "finds the user's id"
+      },
+      {
+       "tool": "GET /api/users/{userId}/permissions",
+       "for": "reads the user's user_permissions rows, but only as numeric permission_id values"
+      }
+     ],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "v3.1.3#3/2": {
     "supported": false,
-    "judged_supported": false,
+    "was_supported": true,
+    "feasible": false,
+    "steps": [
+     {
+      "tool": "GET /api/users",
+      "arguments": "No arguments",
+      "takes": "The child's user id, matched by the name the parent gives"
+     }
+    ],
+    "missing": "POST /api/users/{userId}/permissions needs the permission_hierarchy id of the wanted permission, e.g. SHOPPINGLIST_ITEMS_ADD. No tool reads permission_hierarchy, and the documents give no id other than 1 = ADMIN. So the id for the extra permission cannot be found, and the permission cannot be granted correctly.",
+    "check": "",
     "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
     "tools": [
      {
       "tool": "GET /api/users",
@@ -29177,15 +30565,46 @@
       "for": "would insert one user_permissions row, but needs the permission_hierarchy id"
      }
     ],
-    "missing": "The permission_hierarchy id of the permission to grant (e.g. SHOPPINGLIST_ITEMS_ADD) cannot be found. No tool reads permission_hierarchy, and the documents give only id 1 = ADMIN.",
-    "check": "",
-    "rejudged": true,
-    "was_supported": false
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "The permission_hierarchy id of the permission to grant (e.g. SHOPPINGLIST_ITEMS_ADD) cannot be found. No tool reads permission_hierarchy, and the documents give only id 1 = ADMIN.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "GET /api/users",
+       "for": "finds the child's user id"
+      },
+      {
+       "tool": "POST /api/users/{userId}/permissions",
+       "for": "would insert one user_permissions row, but needs the permission_hierarchy id"
+      }
+     ],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "v3.1.3#3/3": {
     "supported": false,
-    "judged_supported": false,
+    "was_supported": true,
+    "feasible": false,
+    "steps": [
+     {
+      "tool": "GET /api/users",
+      "arguments": "No arguments",
+      "takes": "The user's id, matched by the name the administrator gives"
+     },
+     {
+      "tool": "GET /api/users/{userId}/permissions",
+      "arguments": "userId from GET /api/users",
+      "takes": "The current permission_id numbers, without names"
+     }
+    ],
+    "missing": "PUT /api/users/{userId}/permissions needs an array of permission_hierarchy ids for the smaller set. No tool reads permission_hierarchy, so the ids of the wanted permissions (other than 1 = ADMIN) cannot be known. The current ids cannot be interpreted either, so a correct smaller set cannot be built.",
+    "check": "",
     "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
     "tools": [
      {
       "tool": "GET /api/users",
@@ -29196,15 +30615,46 @@
       "for": "would replace the user's permissions with an array of permission_hierarchy ids"
      }
     ],
-    "missing": "To choose the smaller set by meaning, the assistant must know which permission each permission_hierarchy id stands for. No tool exposes permission_hierarchy (only id 1 = ADMIN is documented), so the ids to send cannot be chosen.",
-    "check": "",
-    "rejudged": true,
-    "was_supported": false
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "To choose the smaller set by meaning, the assistant must know which permission each permission_hierarchy id stands for. No tool exposes permission_hierarchy (only id 1 = ADMIN is documented), so the ids to send cannot be chosen.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "GET /api/users",
+       "for": "finds the user's id"
+      },
+      {
+       "tool": "PUT /api/users/{userId}/permissions",
+       "for": "would replace the user's permissions with an array of permission_hierarchy ids"
+      }
+     ],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "v3.1.3#3/4": {
     "supported": false,
-    "judged_supported": false,
+    "was_supported": true,
+    "feasible": false,
+    "steps": [
+     {
+      "tool": "GET /api/users",
+      "arguments": "No arguments",
+      "takes": "Every user's id and display_name"
+     },
+     {
+      "tool": "GET /api/users/{userId}/permissions",
+      "arguments": "Called once for each id from GET /api/users",
+      "takes": "Each member's permission_id numbers only"
+     }
+    ],
+    "missing": "To judge whether anyone has more access than needed, the assistant must know what each permission_id means and what it includes. That is stored in the permission_hierarchy table (names and parent links), which no tool exposes. Only id 1 = ADMIN is given in the documents.",
+    "check": "",
     "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
     "tools": [
      {
       "tool": "GET /api/users",
@@ -29215,10 +30665,24 @@
       "for": "returns each member's permission_id numbers only"
      }
     ],
-    "missing": "The permission names and hierarchy behind the permission_id values cannot be read. permission_hierarchy is not exposed by any tool, so the assistant cannot tell what access each member actually has or whether it is more than they need.",
-    "check": "",
-    "rejudged": true,
-    "was_supported": false
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "The permission names and hierarchy behind the permission_id values cannot be read. permission_hierarchy is not exposed by any tool, so the assistant cannot tell what access each member actually has or whether it is more than they need.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "GET /api/users",
+       "for": "lists every user and their id"
+      },
+      {
+       "tool": "GET /api/users/{userId}/permissions",
+       "for": "returns each member's permission_id numbers only"
+      }
+     ],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "v3.1.3#3/5": {
     "supported": true,
@@ -34301,18 +35765,45 @@
    },
    "v2.5.0#11/4": {
     "supported": false,
-    "judged_supported": false,
+    "was_supported": true,
+    "feasible": false,
+    "steps": [
+     {
+      "tool": "POST /api/stock/shoppinglist/add-missing-products",
+      "arguments": "JSON body {list_id: the shopping list id the user names (default 1)}",
+      "takes": "HTTP 204: every product below its minimum stock is added to or updated on that list, once, at the moment of the call"
+     },
+     {
+      "tool": "PUT /api/user/settings/{settingKey}",
+      "arguments": "settingKey = 'shopping_list_auto_add_below_min_stock_amount' (setting named in the documents); JSON body {value: '1'} to turn it on",
+      "takes": "HTTP 204: the app adds below-minimum products to a shopping list by itself, but only on the operations the documents name (saving a product, consume, open), not on a nightly schedule"
+     }
+    ],
+    "missing": "There is no way to run add-missing-products every night. The assistant's code runs only while it handles a request, and it cannot register a scheduled job in Grocy or elsewhere. Grocy has no stored setting that makes it add missing products to a chosen list on a schedule. The nearest built-in behavior is the user setting shopping_list_auto_add_below_min_stock_amount, and the documents say it acts only on product save/update, consume and open. Products that fall below minimum stock through inventory corrections, stock entry edits or undos are not covered, and the documents do not say which list the setting uses. So the nightly add of all missing products to the chosen list cannot be set up. Only a one-time add via POST /api/stock/shoppinglist/add-missing-products is possible.",
+    "check": "",
     "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
     "tools": [
      {
       "tool": "POST /api/stock/shoppinglist/add-missing-products",
       "for": "Adds every product below its minimum stock (from stock_missing_products) to the chosen shopping list (list_id), but only once per call."
      }
     ],
-    "missing": "The nightly repetition. No documented tool or stored app value makes the call run on a schedule, and the app does not re-run add-missing-products by itself. The custom_js/css includes run only when a page loads. The user setting shopping_list_auto_add_below_min_stock_amount only acts when a product is saved or stock is consumed. So the 'every night without my remembering' part cannot be set up with these tools.",
-    "check": "",
-    "rejudged": true,
-    "was_supported": false
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "The nightly repetition. No documented tool or stored app value makes the call run on a schedule, and the app does not re-run add-missing-products by itself. The custom_js/css includes run only when a page loads. The user setting shopping_list_auto_add_below_min_stock_amount only acts when a product is saved or stock is consumed. So the 'every night without my remembering' part cannot be set up with these tools.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "POST /api/stock/shoppinglist/add-missing-products",
+       "for": "Adds every product below its minimum stock (from stock_missing_products) to the chosen shopping list (list_id), but only once per call."
+      }
+     ],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "v2.5.0#12/1": {
     "supported": true,
@@ -40815,19 +42306,19 @@
  "rechecked": {
   "v0.1.0": {
    "was": 33,
-   "now": 32
+   "now": 33
   },
   "v2.1.0": {
    "was": 140,
-   "now": 113
+   "now": 118
   },
   "v2.5.0": {
    "was": 150,
-   "now": 141
+   "now": 142
   },
   "v3.1.3": {
    "was": 210,
-   "now": 209
+   "now": 210
   },
   "v4.2.0": {
    "was": 222,
@@ -40855,6 +42346,17 @@
     "unsorted_supported": 775,
     "candidates": 27,
     "audited": 60,
+    "audit_installs": 0,
+    "split": 0,
+    "installs": 0,
+    "still_supported": 0
+   },
+   {
+    "candidate_words": "plug-?ins?\\b|extension|add-?on|\\bregister|\\.on[A-Z]\\w*|observer|listener|addEventListener|callback|\\bhook|webhook|\\bcron\\b|schedul|onStart|install|socket|subscri|\\bwatch|poll|long-?(running|lived)|\\blive\\b|as (it|they) happen|\\.on\\(|keeps? running|daemon|background|command[-_](?:<|[a-z])|command module|app director|custom command",
+    "unsorted_supported": 696,
+    "targeted_supplement": true,
+    "candidates": 3,
+    "audited": 0,
     "audit_installs": 0,
     "split": 0,
     "installs": 0,
@@ -42379,7 +43881,99 @@
     "why": "The trajectory reads the nestings, calls the copy endpoint and confirms the copy with reads.",
     "candidate": false,
     "split": false
+   },
+   "v2.1.0|v3.1.3#11/1": {
+    "installs": false,
+    "why": "The steps move the stock with one-time consume and add API calls per stock row; the barcode lookup plug-in in the tools list is never used, so nothing has to stay installed in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v2.1.0|v3.1.3#11/3": {
+    "installs": false,
+    "why": "The scanned barcode is matched in code against products read from the API, and the move is done with direct consume and add calls; the plug-in is not used in any step.",
+    "candidate": true,
+    "split": false
+   },
+   "v2.1.0|v3.1.3#11/4": {
+    "installs": false,
+    "why": "The move uses direct API calls that the user's external scripts can repeat with their own API key; that automation runs outside the app, and no plug-in or hook is installed in it.",
+    "candidate": true,
+    "split": false
    }
   }
+ },
+ "complete_rule": {
+  "rule": "a trajectory does not fail for completeness the story does not ask about (@user 2026-12-03)",
+  "written_again": 52,
+  "now_supported": 8,
+  "items": {
+   "v0.1.0": [
+    "v2.5.0#7/3"
+   ],
+   "v2.1.0": [
+    "v2.5.0#18/3",
+    "v2.5.0#27/1",
+    "v2.5.0#8/1",
+    "v2.5.0#8/2",
+    "v2.5.0#8/3",
+    "v2.5.0#8/4",
+    "v2.5.0#8/5",
+    "v2.5.0#9/1",
+    "v2.5.0#9/2",
+    "v3.1.3#1/1",
+    "v3.1.3#1/2",
+    "v3.1.3#1/3",
+    "v3.1.3#1/4",
+    "v3.1.3#1/5",
+    "v3.1.3#11/1",
+    "v3.1.3#11/2",
+    "v3.1.3#11/3",
+    "v3.1.3#11/4",
+    "v3.1.3#12/1",
+    "v3.1.3#12/2",
+    "v3.1.3#12/4",
+    "v3.1.3#13/1",
+    "v3.1.3#13/2",
+    "v3.1.3#13/3",
+    "v3.1.3#13/4",
+    "v3.1.3#13/5",
+    "v3.1.3#2/5",
+    "v3.1.3#9/1"
+   ],
+   "v2.5.0": [
+    "v3.1.3#1/5",
+    "v3.1.3#13/1",
+    "v3.1.3#13/2",
+    "v3.1.3#13/3",
+    "v3.1.3#13/4",
+    "v3.1.3#13/5",
+    "v3.1.3#2/5",
+    "v3.1.3#9/1",
+    "v3.1.3#9/2",
+    "v3.1.3#9/3",
+    "v3.1.3#9/5"
+   ],
+   "v3.1.3": [
+    "v2.5.0#18/3",
+    "v2.5.0#2/4",
+    "v3.1.3#3/1",
+    "v3.1.3#3/2",
+    "v3.1.3#3/3",
+    "v3.1.3#3/4"
+   ],
+   "v4.2.0": [
+    "v2.5.0#11/4",
+    "v3.1.3#3/1",
+    "v3.1.3#3/2",
+    "v3.1.3#3/3",
+    "v3.1.3#3/4"
+   ],
+   "v4.7.1": [
+    "v2.5.0#11/4"
+   ]
+  },
+  "runs": [
+   "verdicts the trajectory recheck or api_support.py's check turned"
+  ]
  }
 }

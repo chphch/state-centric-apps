@@ -611,8 +611,14 @@
     "supported": false,
     "was_supported": true,
     "feasible": false,
-    "steps": [],
-    "missing": "The documented result of the external lookup covers name, location_id, the unit columns, barcode and 'any other product columns' the plug-in returns. Nothing documents that the lookup returns a picture or stores one in productpictures; ExecuteLookup is plug-in code, not a tool in the documents. No tool fetches an image from the external database. PUT /api/files/{group}/{fileName} and PUT /api/objects/{entity}/{objectId} could store a picture and link it to the product, but the assistant has no source for the picture's bytes. So bringing in the product picture automatically cannot be done with the documented tools.",
+    "steps": [
+     {
+      "tool": "GET /api/stock/barcodes/external-lookup/{barcode}",
+      "arguments": "path barcode: the barcode the user gives; query add=true (literal string from the documents) so the found product is created",
+      "takes": "Either null (nothing found) or the plug-in's product array plus id, the new products.id. The documents guarantee only name, location_id, qu_id_purchase, qu_id_stock, qu_factor_purchase_to_stock and barcode. Whether the plug-in returns any picture is not documented."
+     }
+    ],
+    "missing": "No documented tool brings the product's picture in from the external barcode database. The external lookup is documented to insert only the product columns the configured plug-in returns. Nothing says any plug-in fetches an image, stores it in productpictures, or returns picture_file_name. 'ExecuteLookup($barcode)' is plug-in code, not a tool in the documents, and the assistant cannot install or change a plug-in. The assistant could upload a file with PUT /api/files/{group}/{fileName} and set products.picture_file_name with PUT /api/objects/{entity}/{objectId}, but it has no tool to get the picture bytes or an image URL from the external database. Making this happen automatically on every future barcode-created product would also need plug-in behavior the assistant cannot add.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -634,7 +640,33 @@
       "tool": "PUT /api/objects/{entity}/{objectId}",
       "for": "Alternative: sets products.picture_file_name on the new product."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "The documented result of the external lookup covers name, location_id, the unit columns, barcode and 'any other product columns' the plug-in returns. Nothing documents that the lookup returns a picture or stores one in productpictures; ExecuteLookup is plug-in code, not a tool in the documents. No tool fetches an image from the external database. PUT /api/files/{group}/{fileName} and PUT /api/objects/{entity}/{objectId} could store a picture and link it to the product, but the assistant has no source for the picture's bytes. So bringing in the product picture automatically cannot be done with the documented tools.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "ExecuteLookup($barcode)",
+       "for": "In-process plug-in code with no restrictions. It fetches the product image from the external database, stores it in the productpictures storage, and returns picture_file_name as an extra product column."
+      },
+      {
+       "tool": "GET /api/stock/barcodes/external-lookup/{barcode}",
+       "for": "With add=true, inserts the product including picture_file_name."
+      },
+      {
+       "tool": "PUT /api/files/{group}/{fileName}",
+       "for": "Alternative: uploads the picture bytes into group productpictures."
+      },
+      {
+       "tool": "PUT /api/objects/{entity}/{objectId}",
+       "for": "Alternative: sets products.picture_file_name on the new product."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v2.5.0#10/5": {
     "supported": true,
@@ -854,8 +886,19 @@
     "supported": false,
     "was_supported": true,
     "feasible": false,
-    "steps": [],
-    "missing": "Nothing in the documents brings in a product picture from the external lookup. The documented result of GET /api/stock/barcodes/external-lookup/{barcode} has name, location_id, qu_id_purchase, qu_id_stock, qu_factor_purchase_to_stock, barcode and 'any extra product columns'. The documents do not say the plugin returns a picture or stores an image file under productpictures. 'ExecuteLookup' is not a listed tool. No listed tool fetches an image from the external database, so the assistant has no image bytes to upload with PUT /api/files/{group}/{fileName}, and none to point products.picture_file_name at with PUT /api/objects/{entity}/{objectId}.",
+    "steps": [
+     {
+      "tool": "GET /api/stock/barcodes/external-lookup/{barcode}",
+      "arguments": "barcode = the scanned barcode the user gives; add = 'true' (from the story: create the product from the lookup)",
+      "takes": "The plugin's associative array: name, location_id, qu_id_purchase, qu_id_stock, qu_factor_purchase_to_stock, barcode, any extra product columns, and id of the new products row. The documents do not say this array carries a picture, its bytes or an image URL. They also do not say any picture file is fetched or stored."
+     },
+     {
+      "tool": "PUT /api/files/{group}/{fileName}",
+      "arguments": "group = productpictures; fileName = base64 of a picture file name. The body would have to be the picture's raw bytes, but no documented call returns those bytes from the external barcode database, and the user does not supply them.",
+      "takes": "Nothing usable: the required bytes have no documented source."
+     }
+    ],
+    "missing": "No documented tool brings in the product's picture from the external barcode database. GET /api/stock/barcodes/external-lookup/{barcode} with add=true is documented to insert only the plugin's returned product columns, plus the barcode and the unit conversion. It does not download or store an image file in the productpictures group, and its response returns no image bytes or image URL that the assistant could upload with PUT /api/files/{group}/{fileName} and link via PUT /api/objects/products/{id} (picture_file_name). The 'ExecuteLookup' plugin behaviour named by the earlier reader is not a tool in the documents. Its supposed ability to fetch and save images is not documented, and the assistant cannot install or change a plugin. So the picture cannot be obtained or stored, neither for one product now nor automatically for later creations.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -881,7 +924,37 @@
       "tool": "GET /api/files/{group}/{fileName}",
       "for": "Reads the stored product picture from productpictures to confirm it is available."
      }
-    ]
+    ],
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "Nothing in the documents brings in a product picture from the external lookup. The documented result of GET /api/stock/barcodes/external-lookup/{barcode} has name, location_id, qu_id_purchase, qu_id_stock, qu_factor_purchase_to_stock, barcode and 'any extra product columns'. The documents do not say the plugin returns a picture or stores an image file under productpictures. 'ExecuteLookup' is not a listed tool. No listed tool fetches an image from the external database, so the assistant has no image bytes to upload with PUT /api/files/{group}/{fileName}, and none to point products.picture_file_name at with PUT /api/objects/{entity}/{objectId}.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "ExecuteLookup($barcode)",
+       "for": "The barcode lookup plugin is set through STOCK_BARCODE_LOOKUP_PLUGIN. For the barcode it returns the required product fields (name, location_id, qu_id_purchase, qu_id_stock, qu_factor_purchase_to_stock, barcode). It also returns the extra key picture_file_name, which add=true stores as a products column. Because the plugin runs inside the app with full access, it can fetch the external product image and save it under the productpictures storage group."
+      },
+      {
+       "tool": "GET /api/stock/barcodes/external-lookup/{barcode}",
+       "for": "Called with add=true, it runs the plugin and creates the product, including its picture_file_name, its barcode and its unit conversion. The response gives the new product id."
+      },
+      {
+       "tool": "PUT /api/files/{group}/{fileName}",
+       "for": "Another way to store the picture: upload the image bytes to group productpictures under the base64-encoded file name."
+      },
+      {
+       "tool": "PUT /api/objects/{entity}/{objectId}",
+       "for": "Sets products.picture_file_name on the new product when the picture is stored afterwards rather than returned by the plugin."
+      },
+      {
+       "tool": "GET /api/files/{group}/{fileName}",
+       "for": "Reads the stored product picture from productpictures to confirm it is available."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v2.5.0#10/5": {
     "supported": true,
@@ -1396,5 +1469,21 @@
     "split": false
    }
   }
+ },
+ "complete_rule": {
+  "rule": "a trajectory does not fail for completeness the story does not ask about (@user 2026-12-03)",
+  "written_again": 2,
+  "now_supported": 0,
+  "items": {
+   "v3.1.3": [
+    "v2.5.0#10/4"
+   ],
+   "v4.2.0": [
+    "v2.5.0#10/4"
+   ]
+  },
+  "runs": [
+   "verdicts the trajectory recheck or api_support.py's check turned"
+  ]
  }
 }

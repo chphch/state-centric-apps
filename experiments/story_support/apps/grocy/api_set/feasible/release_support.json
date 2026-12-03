@@ -1132,6 +1132,26 @@
     "check": "",
     "rejudged": false,
     "was_supported": false
+   },
+   "v2.5.0#6/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Past prices can be read from grocy.stock_log (product_price_history), but no table holds a store per purchase. The store behind each past price cannot be shown.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.1.3#8/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "grocy.stock has purchased_date and price for a lot, but no store column. No table records the store a stock item was bought at.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
    }
   },
   "v2.5.0": {
@@ -2103,6 +2123,26 @@
     "passed": true,
     "tools": [],
     "missing": "The app has no Grocy printed code that the assistant could scan and resolve to a product or stock entry. The by-barcode routes and product_id_from_barcode match only the store barcodes in grocy.products.barcode. The app also has no transfer booking that moves stock between locations. Stock rows are written only by purchase, consume, inventory, open and undo (stock.C1–C4, stock_log.C2), so changing a stock entry's location_id is not one of the documented changes.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.5.0#6/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The price history (stock_log price and purchased_date, product_price_history) has no store per purchase. No store or shopping-location value is kept anywhere.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.1.3#8/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "grocy.stock has purchased_date and price, but no store column exists anywhere in the schema. The store where an item was bought cannot be read.",
     "check": "",
     "rejudged": false,
     "was_supported": false

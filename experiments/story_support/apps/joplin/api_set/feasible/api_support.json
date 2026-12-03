@@ -3732,15 +3732,41 @@
     }
    },
    "v1.0.180#16/1": {
-    "supported": false,
+    "supported": true,
     "was_supported": true,
-    "feasible": false,
-    "steps": [],
-    "missing": "No documented tool receives text, a subject or files shared from another Android app through Android's share mechanism. No tool reaches the Android app's own database either. Every tool works on a CLI profile (database.sqlite under --profile, default ~/.config/joplin). Saving a note in a CLI profile from text the user retypes is not the share-into-Joplin action the story asks for, so no trajectory gives this story.",
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "ls",
+      "arguments": "joplin ls --format json (no other values needed; in one-shot mode it always lists notebooks)",
+      "takes": "The id and title of every notebook. The assistant picks the target notebook: the one the user names, matched by title. If the user names none, it reads the activeFolderId setting in the next step."
+     },
+     {
+      "tool": "config",
+      "arguments": "joplin config activeFolderId (only when the user named no notebook; the key name comes from the documents)",
+      "takes": "The stored activeFolderId, used as parent_id if it matches an id from the ls output. Otherwise the assistant uses the first notebook from ls."
+     },
+     {
+      "tool": "joplin_items.default_title",
+      "arguments": "title = the subject the user shared ('' if none); body = the shared text the user gives the assistant",
+      "takes": "The note title: the subject, or else the first line of the text cut to 80 characters, or else 'Untitled'."
+     },
+     {
+      "tool": "command module action(args)",
+      "arguments": "Run through joplin <relative path> (or command-<name>.js) so the database is open and the app's models are loaded. Inside action(), the code calls the app's save as below.",
+      "takes": "An execution context with the app's open database (BaseModel.db_)."
+     },
+     {
+      "tool": "joplin_sync.save_item",
+      "arguments": "conn = the profile's database (<profile>/database.sqlite); item_type = 1 (note); item = {parent_id: notebook id from ls/config, title: from default_title, body: the shared text from the user}; is_new = True; auto_timestamp = True",
+      "takes": "The written row: the new note's id, created_time and source/source_application. This confirms that the note exists in the chosen notebook."
+     }
+    ],
+    "missing": "",
     "check": "",
     "passed": true,
     "unknown_tools": [],
-    "answered_again": true,
+    "answered_again": false,
     "tools": [
      {
       "tool": "command module action(args)",
@@ -3755,11 +3781,27 @@
       "for": "Inserts a new note (item type 1) with the shared text as its body, in the chosen notebook (parent_id)."
      }
     ],
-    "first": {
-     "feasible": true,
-     "passed": false,
-     "unknown_tools": [],
-     "check": "No documented tool receives content shared from other Android apps or reaches the mobile app's data; every tool works on the CLI profile (~/.config/joplin). The trajectory only creates a CLI note from text the user retypes, which is not the Android share the story asks for."
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "No documented tool receives text, a subject or files shared from another Android app through Android's share mechanism. No tool reaches the Android app's own database either. Every tool works on a CLI profile (database.sqlite under --profile, default ~/.config/joplin). Saving a note in a CLI profile from text the user retypes is not the share-into-Joplin action the story asks for, so no trajectory gives this story.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "command module action(args)",
+       "for": "Runs the code inside the app. It picks the target notebook by reading folders."
+      },
+      {
+       "tool": "joplin_items.default_title",
+       "for": "Gives the note a title from the shared text when no title is given."
+      },
+      {
+       "tool": "joplin_sync.save_item",
+       "for": "Inserts a new note (item type 1) with the shared text as its body, in the chosen notebook (parent_id)."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
     }
    },
    "v1.0.180#16/2": {
@@ -4770,13 +4812,24 @@
    },
    "v2.8.6#3/2": {
     "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "Nothing watches an attachment file opened in another program, and nothing saves edits back automatically when the file changes. joplin_effects.store_attachment can overwrite a resource file and the module loader gives the Resource model, but only on an explicit call. No watch or auto-save behaviour is available.",
+    "was_supported": true,
+    "feasible": false,
+    "steps": [],
+    "missing": "Saving edits back automatically needs a file watcher that keeps running after the request. The app has no such behaviour driven by stored values, and the assistant cannot register watchers or jobs.",
     "check": "",
-    "rejudged": true,
-    "was_supported": false
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [],
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "Nothing watches an attachment file opened in another program, and nothing saves edits back automatically when the file changes. joplin_effects.store_attachment can overwrite a resource file and the module loader gives the Resource model, but only on an explicit call. No watch or auto-save behaviour is available.",
+     "check": "",
+     "tools": [],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "v2.8.6#4/1": {
     "supported": false,
@@ -4830,23 +4883,45 @@
    },
    "v2.8.6#6/4": {
     "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "Note bodies can be changed through the Note model (module loader) or joplin_sync.save_item. But no tool reads which note is open in the editor, since no current-note value is stored or exposed. There is also no editor plugin interface to insert or reformat text in the open note.",
+    "was_supported": true,
+    "feasible": false,
+    "steps": [],
+    "missing": "Editor plugins cannot be installed. The note open in the editor, and its live text, are not reachable through any tool.",
     "check": "",
-    "rejudged": true,
-    "was_supported": false
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [],
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "Note bodies can be changed through the Note model (module loader) or joplin_sync.save_item. But no tool reads which note is open in the editor, since no current-note value is stored or exposed. There is also no editor plugin interface to insert or reformat text in the open note.",
+     "check": "",
+     "tools": [],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "v2.8.6#6/5": {
     "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "There is no live channel between the editor and a plugin. Nothing reports edits as the user types, and nothing pushes plugin results into the open editor. Stored note bodies can be rewritten through the Note model or joplin_sync.save_item, but not as messages tied to the open editor.",
+    "was_supported": true,
+    "feasible": false,
+    "steps": [],
+    "missing": "Two-way messaging between the running editor and a plugin needs installed code and event listeners. Neither exists in the documents, and the assistant cannot register them.",
     "check": "",
-    "rejudged": true,
-    "was_supported": false
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [],
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "There is no live channel between the editor and a plugin. Nothing reports edits as the user types, and nothing pushes plugin results into the open editor. Stored note bodies can be rewritten through the Note model or joplin_sync.save_item, but not as messages tied to the open editor.",
+     "check": "",
+     "tools": [],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "v2.8.6#7/3": {
     "supported": false,
@@ -4916,8 +4991,14 @@
    },
    "v2.8.6#9/2": {
     "supported": false,
-    "judged_supported": true,
-    "passed": false,
+    "was_supported": true,
+    "feasible": false,
+    "steps": [],
+    "missing": "The story wants plugins that keep sorting and filing notes automatically, which is code running in the app later. That cannot be installed or registered, and the app does no rule-based filing on its own. Opening a note in the app's UI also has no tool. A one-off move and tag done now would not meet the story.",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
     "tools": [
      {
       "tool": "command module action(args)",
@@ -4932,10 +5013,28 @@
       "for": "Reads notebooks, notes and tags so the code can decide where each note is filed and which tags to apply."
      }
     ],
-    "missing": "",
-    "check": "The story asks plugins to open notes, but no tool shows a note to the user or sets an open note; no current-note value is stored, as judgments 6/4 and 15/1 note. Loading a row through the Note model is not opening it in the app, so only moving and tagging are covered.",
-    "rejudged": true,
-    "was_supported": false
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "",
+     "check": "The story asks plugins to open notes, but no tool shows a note to the user or sets an open note; no current-note value is stored, as judgments 6/4 and 15/1 note. Loading a row through the Note model is not opening it in the app, so only moving and tagging are covered.",
+     "tools": [
+      {
+       "tool": "command module action(args)",
+       "for": "A custom command-*.js uses the app's Note, Tag and BaseModel instances. It opens (loads) notes, moves them by changing notes.parent_id, and tags them by creating tags and adding note_tags links."
+      },
+      {
+       "tool": "joplin_sync.save_item",
+       "for": "Writes the changed note row (parent_id) and new tag / note_tag rows."
+      },
+      {
+       "tool": "dump",
+       "for": "Reads notebooks, notes and tags so the code can decide where each note is filed and which tags to apply."
+      }
+     ],
+     "judged_supported": true,
+     "rejudged": true
+    }
    },
    "v2.8.6#9/3": {
     "supported": true,
@@ -5070,13 +5169,24 @@
    },
    "v2.8.6#15/1": {
     "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "No current open note is stored or exposed. Only activeFolderId (the current notebook) exists, so a plugin cannot tell which note the user has open. Note bodies can be changed through the Note model or joplin_sync.save_item once the note is named.",
+    "was_supported": true,
+    "feasible": false,
+    "steps": [],
+    "missing": "No plugin can be installed, and no code can be registered to run later. The note currently open in the app's UI cannot be read: in one-shot CLI mode there is no current notebook or note, activeFolderId is only a notebook, and nothing exposes the open note.",
     "check": "",
-    "rejudged": true,
-    "was_supported": false
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [],
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "No current open note is stored or exposed. Only activeFolderId (the current notebook) exists, so a plugin cannot tell which note the user has open. Note bodies can be changed through the Note model or joplin_sync.save_item once the note is named.",
+     "check": "",
+     "tools": [],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "v2.8.6#15/2": {
     "supported": false,
@@ -5090,13 +5200,24 @@
    },
    "v2.8.6#15/3": {
     "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "No multi-note selection is stored or exposed, so the notes the user selected together cannot be read. Tagging, moving (Note/Tag models via the module loader) and exporting (joplin_export.export_to_directory with source_note_ids) work only when the note ids are given.",
+    "was_supported": true,
+    "feasible": false,
+    "steps": [],
+    "missing": "The user's multi-note selection in the UI is not stored or exposed by any tool, and plugins cannot be installed. No trajectory can identify 'the notes I've selected'.",
     "check": "",
-    "rejudged": true,
-    "was_supported": false
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [],
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "No multi-note selection is stored or exposed, so the notes the user selected together cannot be read. Tagging, moving (Note/Tag models via the module loader) and exporting (joplin_export.export_to_directory with source_note_ids) work only when the note ids are given.",
+     "check": "",
+     "tools": [],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "v2.8.6#15/4": {
     "supported": true,
@@ -5599,13 +5720,24 @@
    },
    "v3.0.14#1/1": {
     "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "The documents describe no reminder notifications, on Android or anywhere else. No tool or documented app behaviour schedules or shows a notification when a to-do's todo_due arrives, and none re-arms reminders after the phone restarts. todo_due itself can be written, for example through the app's Note model in a command-*.js module or through joplin_sync.save_item, but nothing turns that stored value into a phone notification.",
+    "was_supported": true,
+    "feasible": false,
+    "steps": [],
+    "missing": "The documented app has no reminder notifications: nothing turns a stored todo_due into an Android notification, and no tool can post one.",
     "check": "",
-    "rejudged": true,
-    "was_supported": false
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [],
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "The documents describe no reminder notifications, on Android or anywhere else. No tool or documented app behaviour schedules or shows a notification when a to-do's todo_due arrives, and none re-arms reminders after the phone restarts. todo_due itself can be written, for example through the app's Note model in a command-*.js module or through joplin_sync.save_item, but nothing turns that stored value into a phone notification.",
+     "check": "",
+     "tools": [],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "v3.0.14#1/2": {
     "supported": false,
@@ -5739,13 +5871,24 @@
    },
    "v3.0.14#3/5": {
     "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "The documents describe no reminder notifications. No stored value or tool records that a notification was dismissed or swiped away, or stops a one-time reminder from firing again. Note fields such as todo_due and todo_completed can be updated through a command-*.js module using the Note model, or through joplin_sync.save_item, but no documented notification behaviour reads them as 'dismissed'.",
+    "was_supported": true,
+    "feasible": false,
+    "steps": [],
+    "missing": "There are no reminder notifications in the documented app, so swiping one away cannot be recorded as a dismissal. No tool or stored value covers this.",
     "check": "",
-    "rejudged": true,
-    "was_supported": false
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [],
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "The documents describe no reminder notifications. No stored value or tool records that a notification was dismissed or swiped away, or stops a one-time reminder from firing again. Note fields such as todo_due and todo_completed can be updated through a command-*.js module using the Note model, or through joplin_sync.save_item, but no documented notification behaviour reads them as 'dismissed'.",
+     "check": "",
+     "tools": [],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "v3.0.14#4/1": {
     "supported": false,
@@ -5769,13 +5912,24 @@
    },
    "v3.0.14#4/3": {
     "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "The app keeps no saved older versions of notes. The notes table holds only the current title and body, and no revision store or history tool exists, so a note's past titles cannot be read. Notes can be retitled, through the Note model in a command module or through joplin_sync.save_item, but earlier titles are not kept.",
+    "was_supported": true,
+    "feasible": false,
+    "steps": [],
+    "missing": "The app keeps no saved older versions of notes (no note history table or tool). Notes are updated in place, so past titles cannot be read.",
     "check": "",
-    "rejudged": true,
-    "was_supported": false
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [],
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "The app keeps no saved older versions of notes. The notes table holds only the current title and body, and no revision store or history tool exists, so a note's past titles cannot be read. Notes can be retitled, through the Note model in a command module or through joplin_sync.save_item, but earlier titles are not kept.",
+     "check": "",
+     "tools": [],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "v3.0.14#4/4": {
     "supported": false,
@@ -5809,13 +5963,24 @@
    },
    "v3.0.14#5/2": {
     "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "The app has no note history or revision store, and no tool to add, change or delete history entries. A custom command module or joplin_sync.save_item can change notes, but nothing saves an older version as a note-history entry that the app could later restore.",
+    "was_supported": true,
+    "feasible": false,
+    "steps": [],
+    "missing": "The documents describe no note history or revision feature: there is no table for saved older versions of notes, and no tool or app function creates, changes or deletes one. Export (export / joplin_export.export_to_directory) or dump can only copy notes to files at the moment the assistant runs them. The story also wants the user's own bulk-edit tool to save a version before every change it makes later. That would need a hook or recurring behavior inside the app. The assistant cannot register one, and the app does not do this by itself from any stored setting.",
     "check": "",
-    "rejudged": true,
-    "was_supported": false
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [],
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "The app has no note history or revision store, and no tool to add, change or delete history entries. A custom command module or joplin_sync.save_item can change notes, but nothing saves an older version as a note-history entry that the app could later restore.",
+     "check": "",
+     "tools": [],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "v3.0.14#5/3": {
     "supported": false,
@@ -11197,13 +11362,24 @@
    },
    "v2.8.6#16/3": {
     "supported": false,
-    "judged_supported": false,
-    "passed": false,
+    "was_supported": true,
+    "feasible": false,
+    "steps": [],
+    "missing": "The story wants plugin code to run automatically whenever a note is deleted. That means registering an event handler or hook that the app calls later, and the assistant cannot do that. None of the documented interfaces (CLI, REST API, share intent, remote debugging) offers a stored setting that makes the app clean up a deleted note's related data or links by itself. The assistant could only clean up once, at request time, not react to future deletions.",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
     "tools": [],
-    "missing": "No documented tool delivers a deletion event or callback, so code cannot be triggered automatically when a note is deleted. The remote debugging port and sync can read deleted_items and item_changes after the fact, but nothing documented makes clean-up run in response to the deletion.",
-    "check": "--remote-debugging-port runs arbitrary JavaScript in the main window, with app models and the open database. That code can keep running (for example on a timer) and react to the deleted-note JSON that note deletion writes to item_changes, or wrap Note.delete. The same judgment set accepts this kind of persistent in-window code as the file watcher in v2.8.6#3/2.",
-    "rejudged": true,
-    "was_supported": false
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "No documented tool delivers a deletion event or callback, so code cannot be triggered automatically when a note is deleted. The remote debugging port and sync can read deleted_items and item_changes after the fact, but nothing documented makes clean-up run in response to the deletion.",
+     "check": "--remote-debugging-port runs arbitrary JavaScript in the main window, with app models and the open database. That code can keep running (for example on a timer) and react to the deleted-note JSON that note deletion writes to item_changes, or wrap Note.delete. The same judgment set accepts this kind of persistent in-window code as the file watcher in v2.8.6#3/2.",
+     "tools": [],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "v2.8.6#16/4": {
     "supported": false,
@@ -12159,11 +12335,11 @@
     "was_supported": true,
     "feasible": false,
     "steps": [],
-    "missing": "No documented tool can dismiss or remove a notification that is already shown in the OS tray. joplin_effects.show_notification can only display one, and it has no removal counterpart. Writing a note (PUT /notes/:id or set) can at most let the app's alarm logic delete a joplin.alarms row and cancel a scheduled notification, and the documents do not say this clears a notification already shown in the tray. The tray state is not a stored value that any tool reads or changes, so the swipe-away the story wants cannot be done.",
+    "missing": "No tool removes a notification that is already shown in the system notification tray. joplin_effects.show_notification only shows notifications; it cannot dismiss them. The earlier reader's plan was to clear todo_due with PUT /notes/:id. That changes the to-do's due date, which the story does not ask for. It also does not dismiss a notification that has already fired: once todo_due is in the past, note_needs_alarm is already false, and the documents only describe cancelling a scheduled alarm, not removing a delivered one from the tray. Syncing to the phone does not change this. The swipe-away gesture on the OS tray cannot be done or reproduced with these tools.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
-    "answered_again": true,
+    "answered_again": false,
     "tools": [
      {
       "tool": "GET /notes",
@@ -12178,11 +12354,27 @@
       "for": "Brings the change to the phone."
      }
     ],
-    "first": {
-     "feasible": true,
-     "passed": false,
-     "unknown_tools": [],
-     "check": "Clearing a notification that is already shown in the OS tray is not a stored value, and no documented tool removes one; show_notification only displays a notification (notify-send/osascript/PowerShell), and no removal counterpart is documented. The trajectory's no-op PUT can at most make alarm_actions delete an alarm row and cancel a scheduled notification, so the claim that this clears the notification from the tray is not supported by the documents."
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "No documented tool can dismiss or remove a notification that is already shown in the OS tray. joplin_effects.show_notification can only display one, and it has no removal counterpart. Writing a note (PUT /notes/:id or set) can at most let the app's alarm logic delete a joplin.alarms row and cancel a scheduled notification, and the documents do not say this clears a notification already shown in the tray. The tray state is not a stored value that any tool reads or changes, so the swipe-away the story wants cannot be done.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "GET /notes",
+       "for": "Finds the to-do whose reminder is showing (todo_due passed, todo_completed 0)."
+      },
+      {
+       "tool": "PUT /notes/:id",
+       "for": "Clears todo_due (0). The app deletes the alarm and cancels its notification, which clears it from the tray."
+      },
+      {
+       "tool": "sync",
+       "for": "Brings the change to the phone."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
     }
    },
    "v3.0.14#3/3": {
@@ -18098,11 +18290,11 @@
     "was_supported": true,
     "feasible": false,
     "steps": [],
-    "missing": "The documents give no way to make a plug-in's rendering reach exported files. A markdownItPlugin content script is loaded only by the desktop note editor and viewer (useMarkupToHtml / contentScriptsToRendererRules). Nothing says the app's exporters, PDF export or print use it, and its assets are never loaded. joplin.interop.registerExportModule only hands the plug-in raw note rows and attachment paths. No tool gives an export module the app's own Markdown renderer, theme, CSS or resource handling, so a plug-in export cannot reproduce what the viewer shows.",
+    "missing": "Changing how the app renders notes in exported files needs a plug-in installed in the app. That plug-in must register code the app runs later, during each export the user starts. The two ways the documents offer are an export module, whose onProcessItem and onProcessResource callbacks run at export time, and a markdownItPlugin content script, which runs at each render. The assistant cannot install a plug-in or register code for the app to run later. Even with one installed, a content script's assets are never loaded in this release. No stored setting makes the app's own exporters (jex, raw, md, pdf) apply plug-in rendering. So the lasting change to exported output cannot be left in place.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
-    "answered_again": true,
+    "answered_again": false,
     "tools": [
      {
       "tool": "joplin.plugins.register",
@@ -18113,11 +18305,23 @@
       "for": "Adds the plug-in's own export format. During an export, onProcessItem receives each exported note, folder and tag row, and onProcessResource receives each attachment's file path. The module renders the notes its own way and writes the output files to context.destPath, so the exported files match the plug-in's rendering."
      }
     ],
-    "first": {
-     "feasible": true,
-     "passed": false,
-     "unknown_tools": [],
-     "check": "The documents never say a markdownItPlugin content script affects exports; it only runs in the desktop editor/viewer (useMarkupToHtml). The custom export module renders notes with only the plug-in's own markdown-it rules, without the app's renderer and resource handling, so the exported files would not match what the viewer shows."
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "The documents give no way to make a plug-in's rendering reach exported files. A markdownItPlugin content script is loaded only by the desktop note editor and viewer (useMarkupToHtml / contentScriptsToRendererRules). Nothing says the app's exporters, PDF export or print use it, and its assets are never loaded. joplin.interop.registerExportModule only hands the plug-in raw note rows and attachment paths. No tool gives an export module the app's own Markdown renderer, theme, CSS or resource handling, so a plug-in export cannot reproduce what the viewer shows.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "joplin.plugins.register",
+       "for": "Starts the plug-in."
+      },
+      {
+       "tool": "joplin.interop.registerExportModule",
+       "for": "Adds the plug-in's own export format. During an export, onProcessItem receives each exported note, folder and tag row, and onProcessResource receives each attachment's file path. The module renders the notes its own way and writes the output files to context.destPath, so the exported files match the plug-in's rendering."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
     }
    },
    "v2.8.6#7/4": {
@@ -21264,11 +21468,11 @@
     "was_supported": true,
     "feasible": false,
     "steps": [],
-    "missing": "This release has no per-plugin data store on items. Only the notes table has a free-form column, application_data, which joplin.data.get and joplin.data.put can read and write. It is a single string with no plugin namespace or documented structure, so a plugin cannot tell or remove its own entries apart from other plugins' data. Folders, tags and resources have no such column at all. The tools therefore cannot store, find or remove a plugin's extra information on notebooks, attachments and tags, and cannot remove only that plugin's information from notes.",
+    "missing": "This release has no per-item plug-in data store, so there is no plug-in data on items to read or remove. joplin.data.get/post/put/delete only mirror the Data REST API routes, and the documents name no route or field for plug-in data on notes, notebooks, attachments or tags. Notebooks, tags and attachments have no column for it at all. notes.application_data exists, but nothing in the documents says plug-ins write their data there, or how one plug-in's or one feature's data would be told apart from anything else in it. Emptying that column would therefore be a guess, not a removal of the plug-in's stored data, and it would not cover the other item types. The plug-in's own settings (joplin.settings.value/setValue) are app settings, not data stored on items. Also, the assistant cannot install or run a plug-in, so it cannot act as the plug-in either.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
-    "answered_again": false,
+    "answered_again": true,
     "tools": [
      {
       "tool": "joplin.plugins.register",
@@ -21282,7 +21486,35 @@
       "tool": "joplin.data.put",
       "for": "Writes ['notes', id] with application_data set to empty, removing the plug-in's data from each of those notes."
      }
-    ]
+    ],
+    "first": {
+     "feasible": true,
+     "passed": false,
+     "unknown_tools": [],
+     "check": "Nothing in the documents says plug-ins store per-item data in notes.application_data. This release has no plug-in custom-data API: joplin.data.* only mirrors the REST routes, and folders, tags and resources have no such column. So clearing application_data is a guess, not a removal of the plug-in's stored data. The trajectory also leaves it to the user to recognise which data belongs to the plug-in."
+    },
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "This release has no per-plugin data store on items. Only the notes table has a free-form column, application_data, which joplin.data.get and joplin.data.put can read and write. It is a single string with no plugin namespace or documented structure, so a plugin cannot tell or remove its own entries apart from other plugins' data. Folders, tags and resources have no such column at all. The tools therefore cannot store, find or remove a plugin's extra information on notebooks, attachments and tags, and cannot remove only that plugin's information from notes.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "joplin.plugins.register",
+       "for": "Starts the plug-in."
+      },
+      {
+       "tool": "joplin.data.get",
+       "for": "Reads ['notes'] with fields id,application_data, paging through the results, to find the notes that hold the plug-in's stored data."
+      },
+      {
+       "tool": "joplin.data.put",
+       "for": "Writes ['notes', id] with application_data set to empty, removing the plug-in's data from each of those notes."
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
+    }
    },
    "v3.0.14#9/2": {
     "supported": true,
@@ -37945,11 +38177,11 @@
     "was_supported": true,
     "feasible": false,
     "steps": [],
-    "missing": "Hiding a view that an installed plug-in provides cannot be done with the documented tools. joplin.views.panels.* hide(handle), show(handle, bool) and visible(handle) only accept a ViewHandle returned by the calling plug-in's own panels.create(). No documented call lists or returns the handles of another plug-in's panels. No documented app command hides or toggles a plug-in panel for joplin.commands.execute to run. The remote-debugging route names no action or module for plug-in view visibility. An assistant can only hide a new panel it builds itself, not the user's existing plug-in view.",
+    "missing": "Only a plugin can hide a plugin's panel. joplin.views.panels.hide(handle) and show(handle, bool) take a ViewHandle that joplin.views.panels.create(id) returns inside the plugin that owns the panel. The assistant cannot install a plugin, so it cannot get another plugin's panel handle. It also cannot register a command, menu item or toolbar button, because that is code the app runs later. No documented Data API endpoint, CLI command, joplin.commands.execute command or stored setting controls whether a plugin panel is visible. The Electron remote debugging port gives access to the Redux store, but the documents describe no action or state for panel visibility, so using it would go beyond what they say.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
-    "answered_again": true,
+    "answered_again": false,
     "tools": [
      {
       "tool": "joplin.views.panels.*",
@@ -37964,11 +38196,27 @@
       "for": "puts the toggle command in a menu or toolbar"
      }
     ],
-    "first": {
-     "feasible": true,
-     "passed": false,
-     "unknown_tools": [],
-     "check": "joplin.views.panels.hide/show take a ViewHandle from the calling plug-in's own create(), so the trajectory can hide only a new panel it builds itself. No documented tool hides a view provided by another, already installed plug-in, which is what the story wants."
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "Hiding a view that an installed plug-in provides cannot be done with the documented tools. joplin.views.panels.* hide(handle), show(handle, bool) and visible(handle) only accept a ViewHandle returned by the calling plug-in's own panels.create(). No documented call lists or returns the handles of another plug-in's panels. No documented app command hides or toggles a plug-in panel for joplin.commands.execute to run. The remote-debugging route names no action or module for plug-in view visibility. An assistant can only hide a new panel it builds itself, not the user's existing plug-in view.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "joplin.views.panels.*",
+       "for": "hide(handle) hides the plugin's panel; visible(handle) checks its state"
+      },
+      {
+       "tool": "joplin.commands.register",
+       "for": "registers a hide/toggle command the user can run from a menu or toolbar"
+      },
+      {
+       "tool": "joplin.views.menuItems.create / menus.create / toolbarButtons.create",
+       "for": "puts the toggle command in a menu or toolbar"
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
     }
    },
    "v2.8.6#12/3": {
@@ -37976,11 +38224,11 @@
     "was_supported": true,
     "feasible": false,
     "steps": [],
-    "missing": "Bringing back a hidden view of an existing plug-in has the same gap. joplin.views.panels.* show(handle, true) and visible(handle) only accept handles from the calling plug-in's own create(). No documented call returns another plug-in's view handle, and no documented app command re-shows a plug-in panel for joplin.commands.execute to run. So a hidden view of the user's installed plug-in cannot be shown again through these tools.",
+    "missing": "Bringing a hidden panel back has the same blocker. joplin.views.panels.show(handle, true) and visible(handle) need the panel's ViewHandle, which exists only inside the plugin that created the panel. The assistant cannot become or install a plugin, and it cannot register a command, menu item or toolbar button for later use. No documented API, command or setting outside the owning plugin reads or changes a plugin panel's visibility.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
-    "answered_again": true,
+    "answered_again": false,
     "tools": [
      {
       "tool": "joplin.views.panels.*",
@@ -37995,11 +38243,27 @@
       "for": "exposes that command in a menu or toolbar"
      }
     ],
-    "first": {
-     "feasible": true,
-     "passed": false,
-     "unknown_tools": [],
-     "check": "The panel calls take only handles from the plug-in's own panels.create(), and no documented command or API reaches another plug-in's hidden view. So the trajectory cannot bring back a view of the user's existing plug-in."
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "Bringing back a hidden view of an existing plug-in has the same gap. joplin.views.panels.* show(handle, true) and visible(handle) only accept handles from the calling plug-in's own create(). No documented call returns another plug-in's view handle, and no documented app command re-shows a plug-in panel for joplin.commands.execute to run. So a hidden view of the user's installed plug-in cannot be shown again through these tools.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "joplin.views.panels.*",
+       "for": "show(handle, true) brings the hidden panel back without a restart; visible(handle) reads whether it is shown"
+      },
+      {
+       "tool": "joplin.commands.register",
+       "for": "a show/toggle command the user can run"
+      },
+      {
+       "tool": "joplin.views.menuItems.create / menus.create / toolbarButtons.create",
+       "for": "exposes that command in a menu or toolbar"
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
     }
    },
    "v2.8.6#14/4": {
@@ -41590,31 +41854,36 @@
     ]
    },
    "v3.7.22#1/2": {
-    "supported": false,
+    "supported": true,
     "was_supported": true,
-    "feasible": false,
+    "feasible": true,
     "steps": [
      {
       "tool": "GET /search",
-      "arguments": "token = the API token; query = the note's title, from the user; fields = id,title.",
-      "takes": "The id of the often-edited note."
+      "arguments": "query = the title of the often-edited note, as given by the user; type=note; fields=id,title; token = the user's API token. Skip this step if the user gives the note id directly.",
+      "takes": "The id of the matching note (the user confirms which one if several match)."
      },
      {
       "tool": "GET /revisions",
-      "arguments": "token; fields = id,item_id,item_type; limit 100; paged until has_more is false.",
-      "takes": "The ids of the revisions with item_type 1 and item_id = that note's id."
+      "arguments": "fields=id,item_id; limit=100; page=1, then 2, 3 and so on while has_more is true; token = the API token.",
+      "takes": "Every revision row. In code, the assistant keeps the ids of rows whose item_id equals the note id from the previous step. All ids are collected before any deletion, so the pages do not shift while being read."
      },
      {
       "tool": "DELETE /revisions/:id",
-      "arguments": "token; each revision id collected above.",
-      "takes": "An empty 200 for each. This removes only the local rows of the revisions table."
+      "arguments": "path id = each revision id collected in the previous step, one call per id; token = the API token.",
+      "takes": "An empty body with HTTP 200 for each call. All of that note's saved past versions are removed."
+     },
+     {
+      "tool": "GET /revisions",
+      "arguments": "fields=id,item_id; limit=100; page through while has_more is true; token = the API token.",
+      "takes": "A check that no remaining revision has item_id equal to the note id."
      }
     ],
-    "missing": "The story wants the old copies to stop taking space on all the user's devices. DELETE /revisions/:id and joplin.data.delete(['revisions', id]) are documented only as deleting local revisions rows. Unlike the note, notebook and tag deletes, they record no deleted_items entry, so the deletion is not synced. Nothing in the documents removes the revisions already copied to the sync target or to the user's other devices. The assistant also runs only on this one device.",
-    "check": "The listed calls do what the story asks: GET /revisions is paged and filtered by item_id, then DELETE /revisions/:id (or joplin.data.delete(['revisions', id])) removes every saved past version of the note. The claim that the delete is never synced is not in the documents, which only leave deleted_items unmentioned for revisions, and 'joplin sync' is documented as covering the revisions table. Propagating the deletion to other devices is the app's own sync behaviour, not a value the tools must set.",
-    "passed": false,
+    "missing": "",
+    "check": "",
+    "passed": true,
     "unknown_tools": [],
-    "answered_again": true,
+    "answered_again": false,
     "tools": [
      {
       "tool": "GET /revisions",
@@ -41625,11 +41894,39 @@
       "for": "removes each of those revision rows so they no longer take up space"
      }
     ],
-    "first": {
-     "feasible": true,
-     "passed": false,
-     "unknown_tools": [],
-     "check": "The story wants the old copies to stop taking space on all the user's devices. DELETE /revisions/:id is documented only as deleting rows from the local revisions table. Unlike the note and tag deletes, it records no deleted_items entry, so nothing documented removes the copies already synced to other devices."
+    "before_complete": {
+     "supported": false,
+     "steps": [
+      {
+       "tool": "GET /search",
+       "arguments": "token = the API token; query = the note's title, from the user; fields = id,title.",
+       "takes": "The id of the often-edited note."
+      },
+      {
+       "tool": "GET /revisions",
+       "arguments": "token; fields = id,item_id,item_type; limit 100; paged until has_more is false.",
+       "takes": "The ids of the revisions with item_type 1 and item_id = that note's id."
+      },
+      {
+       "tool": "DELETE /revisions/:id",
+       "arguments": "token; each revision id collected above.",
+       "takes": "An empty 200 for each. This removes only the local rows of the revisions table."
+      }
+     ],
+     "missing": "The story wants the old copies to stop taking space on all the user's devices. DELETE /revisions/:id and joplin.data.delete(['revisions', id]) are documented only as deleting local revisions rows. Unlike the note, notebook and tag deletes, they record no deleted_items entry, so the deletion is not synced. Nothing in the documents removes the revisions already copied to the sync target or to the user's other devices. The assistant also runs only on this one device.",
+     "check": "The listed calls do what the story asks: GET /revisions is paged and filtered by item_id, then DELETE /revisions/:id (or joplin.data.delete(['revisions', id])) removes every saved past version of the note. The claim that the delete is never synced is not in the documents, which only leave deleted_items unmentioned for revisions, and 'joplin sync' is documented as covering the revisions table. Propagating the deletion to other devices is the app's own sync behaviour, not a value the tools must set.",
+     "tools": [
+      {
+       "tool": "GET /revisions",
+       "for": "reads all revisions (id, item_id) and selects those of the frequently edited note"
+      },
+      {
+       "tool": "DELETE /revisions/:id",
+       "for": "removes each of those revision rows so they no longer take up space"
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
     }
    },
    "v3.7.22#1/3": {
@@ -50180,7 +50477,7 @@
     "was_supported": true,
     "feasible": false,
     "steps": [],
-    "missing": "Acting on the dismissal means sending AlarmDismissReceiver (extra com.emekalites.react.alarm.notification.NOTIFICATION_ID) or AlarmReceiver ACTION_DISMISS (extra AlarmId), which deletes the one-time alarm row. Both need the int alarm row id in rnandb.alarmtbl for the user's to-do. No tool reads rnandb.alarmtbl, or maps a note or notification to that row id, so the assistant cannot target the right reminder. ACTION_DISMISS also does nothing when the React context is not running. Changing todo_due or todo_completed with PUT /notes/:id would erase the reminder date or mark the to-do done, which the user did not ask for and is not a dismissal.",
+    "missing": "Dismissing a reminder without changing the to-do itself needs one of two Android receivers: AlarmReceiver ACTION_DISMISS (AlarmId) or AlarmDismissReceiver (com.emekalites.react.alarm.notification.NOTIFICATION_ID). Both remove the notification and delete the alarm row, but both need the integer row id of that reminder in the library database rnandb, table alarmtbl. No tool reads rnandb.alarmtbl, and no tool links a note id to its alarm row id. The Data API, MCP tools, CLI and plugin data API reach only the notes database, and AlarmReceiver ADD_INTENT returns nothing to the sender. The only other way to make sure the reminder never fires again is through stored note values: setting todo_due to 0 or setting todo_completed with PUT /notes/:id. That changes the to-do's due date or completion state, which the story does not ask for, and it does not dismiss the notification. On desktop, alarms still due are scheduled again at each app start, and a needed alarm is re-created from todo_due, so deleting only the alarm is not lasting either. So the change the story needs cannot be made: dismissing that particular reminder so it is removed and its one-time alarm is deleted, with the to-do left as it is.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -50199,7 +50496,25 @@
      "feasible": true,
      "passed": false,
      "unknown_tools": [],
-     "check": "The story wants a dismissed one-time reminder not to fire again. This plan never acts on the dismissal: it erases the to-do's stored todo_due (or marks the to-do done) through joplin.data.put. Those are changes the user did not ask for, and they lose the reminder date instead of only dismissing the notification."
+     "check": "The story asks for a dismissed reminder to be removed and not fire again, but the trajectory instead sets todo_due to 0 with PUT /notes/:id. That erases the to-do's stored due date, which the story never asks to change, and it does not remove the notification itself. The documented dismiss paths (AlarmReceiver ACTION_DISMISS and AlarmDismissReceiver) need an rnandb alarm row id, which no step reads or uses."
+    },
+    "before_complete": {
+     "supported": false,
+     "steps": [],
+     "missing": "Acting on the dismissal means sending AlarmDismissReceiver (extra com.emekalites.react.alarm.notification.NOTIFICATION_ID) or AlarmReceiver ACTION_DISMISS (extra AlarmId), which deletes the one-time alarm row. Both need the int alarm row id in rnandb.alarmtbl for the user's to-do. No tool reads rnandb.alarmtbl, or maps a note or notification to that row id, so the assistant cannot target the right reminder. ACTION_DISMISS also does nothing when the React context is not running. Changing todo_due or todo_completed with PUT /notes/:id would erase the reminder date or mark the to-do done, which the user did not ask for and is not a dismissal.",
+     "check": "",
+     "tools": [
+      {
+       "tool": "GET /search",
+       "for": "find the to-do with the one-time reminder and read its id"
+      },
+      {
+       "tool": "PUT /notes/:id",
+       "for": "set todo_due to 0 or set todo_completed, so the note no longer needs an alarm and the app clears its stored alarm and OS reminder; it never fires again"
+      }
+     ],
+     "judged_supported": null,
+     "rejudged": null
     }
    },
    "v3.0.14#3/4": {
@@ -52513,27 +52828,27 @@
  "rechecked": {
   "v0.10.65": {
    "was": 102,
-   "now": 101
+   "now": 100
   },
   "v1.0.180": {
    "was": 143,
-   "now": 142
+   "now": 141
   },
   "v1.4.10": {
    "was": 179,
-   "now": 177
+   "now": 152
   },
   "v2.8.6": {
    "was": 191,
-   "now": 191
+   "now": 152
   },
   "v3.0.14": {
    "was": 204,
-   "now": 201
+   "now": 160
   },
   "v3.7.22": {
    "was": 218,
-   "now": 217
+   "now": 169
   }
  },
  "installed_rule": {
@@ -52568,6 +52883,17 @@
     "split": 0,
     "installs": 16,
     "still_supported": 15
+   },
+   {
+    "candidate_words": "plug-?ins?\\b|extension|add-?on|\\bregister|\\.on[A-Z]\\w*|observer|listener|addEventListener|callback|\\bhook|webhook|\\bcron\\b|schedul|onStart|install|socket|subscri|\\bwatch|poll|long-?(running|lived)|\\blive\\b|as (it|they) happen|\\.on\\(|keeps? running|daemon|background|command[-_](?:<|[a-z])|command module|app director|custom command",
+    "unsorted_supported": 280,
+    "targeted_supplement": true,
+    "candidates": 1,
+    "audited": 0,
+    "audit_installs": 0,
+    "split": 0,
+    "installs": 0,
+    "still_supported": 0
    }
   ],
   "sorted": {
@@ -57076,7 +57402,52 @@
     "why": "The edited text is saved to the note once through the custom command and save_item, with no lasting code required.",
     "candidate": true,
     "split": false
+   },
+   "v0.10.65|v1.0.180#16/1": {
+    "installs": false,
+    "why": "The trajectory reads the notebooks and activeFolderId once, then runs a one-shot command module that saves the note immediately; it leaves no plugin, handler or scheduled job behind.",
+    "candidate": true,
+    "split": false
    }
   }
+ },
+ "complete_rule": {
+  "rule": "a trajectory does not fail for completeness the story does not ask about (@user 2026-12-03)",
+  "written_again": 19,
+  "now_supported": 2,
+  "items": {
+   "v0.10.65": [
+    "v1.0.180#16/1",
+    "v2.8.6#15/1",
+    "v2.8.6#15/3",
+    "v2.8.6#3/2",
+    "v2.8.6#6/4",
+    "v2.8.6#6/5",
+    "v2.8.6#9/2",
+    "v3.0.14#1/1",
+    "v3.0.14#3/5",
+    "v3.0.14#4/3",
+    "v3.0.14#5/2"
+   ],
+   "v1.0.180": [
+    "v2.8.6#16/3",
+    "v3.0.14#3/2"
+   ],
+   "v1.4.10": [
+    "v2.8.6#7/3",
+    "v3.0.14#7/4"
+   ],
+   "v3.0.14": [
+    "v2.8.6#12/2",
+    "v2.8.6#12/3",
+    "v3.7.22#1/2"
+   ],
+   "v3.7.22": [
+    "v3.0.14#3/3"
+   ]
+  },
+  "runs": [
+   "verdicts the trajectory recheck or api_support.py's check turned"
+  ]
  }
 }

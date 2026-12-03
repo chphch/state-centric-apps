@@ -16,8 +16,9 @@ an alias, which an Access rule gives only to some accounts). For the S and X sto
 the latest version's state spec and items (the same shared prefix for every call of an app, so it is read from the
 prompt cache) and, per story, the story, its need with each item's description, the statements the trajectory wrote, and why it
 needs a function of its own; it proposes items to drop and, for a story with a function of its own, whether plain
-statements do it (then the items they need that the need lacks). A check call that did not make the proposals agrees
-or not with each proposed change (principle 5); only agreed changes are applied, and none that would leave a story
+statements do it (then the items they need that the need lacks). A check call that did not make the proposals decides
+itself, for each proposed change, whether the item is needed or the story needs code, and may name items the
+statements take that the proposal left out (principle 5); only changes it agrees with are applied, and none that would leave a story
 needing nothing. An X story still needs its own function when it needs code (@user 2026-11-14); only stories that do
 not are moved. Every call is claude-opus-5-5 at effort high through stories.ask (cache and calls.jsonl as there).
 Standard library only.
@@ -60,10 +61,10 @@ An assistant does what its user wants by sending SQL statements through apis.sql
 # What to check
 
 You get several stories, each with its need (items with what each holds), the statements an earlier reader wrote, why that reader said it needs a function of its own (if so), and the proposed changes. Judge each story on its own.
-- A proposed drop is right only when all of what the story asks can be done without the item: it is not needed to pick out the rows the story works on, to hold the story's information, or to read or change what the story asks for.
-- A proposed to_s true is right only when plain statements over this state, with the app's own behaviour from its stored values, do all of what the story asks (nothing such as an App code function that must run on what the story gives, another service, a file or picture the app must make or process, a sensor, an AI's output, logic beyond simple computation, or information the state does not hold), and the need with the added items holds every item those statements take.
+For each proposed drop, decide yourself whether the story needs the item: needed is true when some part of what the story asks cannot be done without it (to pick out the rows the story works on, to hold the story's information, or to read or change what the story asks for), and false when all of the story can be done without it.
+For a proposed to_s true, decide yourself whether the story needs code: code_needed is true when plain statements over this state, with the app's own behaviour from its stored values, cannot do all of what the story asks (it needs an App code function that must run on what the story gives, another service, a file or picture the app must make or process, a sensor, an AI's output, logic beyond simple computation, or information the state does not hold), and false otherwise. When it is false, also_needs lists the items those statements take that are neither in the need nor among the added items (ids from the list; empty if none).
 
-Judge each change on its own. Answer with JSON only: {{"stories": [{{"sid": "<sid>", "drops": [{{"id": "<item id>", "agree": true | false, "reason": "<one sentence>"}}], "to_s": {{"agree": true | false, "reason": "<one sentence>"}} or null when no to_s true is proposed}}]}}, with every story given."""
+Judge each story on its own, from the story and the state spec, not from the other reader's reasons. Answer with JSON only: {{"stories": [{{"sid": "<sid>", "drops": [{{"id": "<item id>", "needed": true | false, "reason": "<one sentence>"}}], "to_s": {{"code_needed": true | false, "also_needs": ["<item id>"], "reason": "<one sentence>"}} or null when no to_s true is proposed}}]}}, with every story given."""
 
 
 def contexts(app: str) -> tuple[str, str, dict, dict]:
@@ -186,10 +187,12 @@ def audit(app: str, only: list[str] | None = None) -> dict:
             c = got.get(s, {})
             by = {d.get("id"): d for d in c.get("drops", []) if isinstance(d, dict)}
             ts = c.get("to_s") if isinstance(c.get("to_s"), dict) else {}
-            res[s] = {"drops": {d["id"]: {"agree": by.get(d["id"], {}).get("agree") is True,
+            res[s] = {"drops": {d["id"]: {"agree": by.get(d["id"], {}).get("needed") is False,
                                           "reason": str(by.get(d["id"], {}).get("reason", ""))}
                                 for d in props[s]["drop"]},
-                      "to_s": ({"agree": ts.get("agree") is True, "reason": str(ts.get("reason", ""))}
+                      "to_s": ({"agree": ts.get("code_needed") is False, "reason": str(ts.get("reason", "")),
+                                "also_needs": sorted({i for i in ts.get("also_needs", []) or [] if i in known
+                                                      and i not in nd[s]["items"]})}
                                if props[s]["to_s"] else None)}
         return res
 
@@ -210,7 +213,7 @@ def audit(app: str, only: list[str] | None = None) -> dict:
         n, p, c = nd[s], props[s], checks.get(s)
         drop = [d["id"] for d in p["drop"] if c and c["drops"][d["id"]]["agree"]]
         to_s = bool(p["to_s"] and c and c["to_s"]["agree"])
-        add = p["add"] if to_s else []
+        add = sorted(set(p["add"]) | set(c["to_s"]["also_needs"])) if to_s else []
         left = (set(n["items"]) - set(drop)) | set(add)
         refused = ""
         if not left and not (n["fn"] and not to_s) and not n["missing"]:

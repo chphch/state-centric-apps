@@ -39,6 +39,7 @@
   "v-2022-03-16.0#13/4",
   "v-2022-03-16.0#13/5",
   "v-2022-03-16.0#14/1",
+  "v-2022-03-16.0#14/2",
   "v-2022-03-16.0#14/3",
   "v-2022-03-16.0#14/4",
   "v-2022-03-16.0#15/1",
@@ -240,25 +241,25 @@
   {
    "tag": "v-2019-09-10.0",
    "date": "2019-09-11",
-   "judged": 215,
-   "judged_new": 1
+   "judged": 216,
+   "judged_new": 0
   },
   {
    "tag": "v-2021-03-01.0",
    "date": "2021-03-01",
-   "judged": 144,
-   "judged_new": 0
+   "judged": 143,
+   "judged_new": 1
   },
   {
    "tag": "v-2022-03-16.0",
    "date": "2022-03-16",
-   "judged": 88,
-   "judged_new": 1
+   "judged": 85,
+   "judged_new": 0
   },
   {
    "tag": "v-2024-07-08.0",
    "date": "2024-07-08",
-   "judged": 35,
+   "judged": 34,
    "judged_new": 0
   },
   {
@@ -270,38 +271,19 @@
  ],
  "support": {
   "v-2017-07-27": {},
-  "v-2019-09-10.0": {
-   "v-2019-09-10.0#2/2": {
+  "v-2019-09-10.0": {},
+  "v-2021-03-01.0": {
+   "v-2026-10-28.0#17/3": {
     "supported": false,
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "The push itself is the problem. The app sends playing_now events only to Socket.IO browser connections that follow a user name (listenbrainz.live_follow rows, keyed by the connection's sid). These rows come from a `json` message sent by a connected socket (live_follow.C1), and they go away when that socket disconnects. The tools are apis.sql.execute and the App code functions it can reach. None of them can open a follow-server socket, receive the pushed playing_now events, or forward them to an overlay. The overlay's Socket.IO session id is also nowhere to be read, so the assistant cannot even attach a live_follow row to the overlay's connection. Reading listenbrainz.playing_now would show the current track only when someone asks; it does not push the track to the overlay when it changes.",
+    "missing": "The schema stores no genre for any listen, recording or artist. listenbrainz.listen.data holds only the submitted track metadata, where tags are optional and free-form, plus MessyBrainz ids. listenbrainz.statistics_user.daily_activity gives listen counts by weekday and hour per time range, but not by genre. No table and no named function gives genres, so genres by hour of day cannot be read or computed.",
     "check": "",
     "rejudged": false
    }
   },
-  "v-2021-03-01.0": {},
-  "v-2022-03-16.0": {
-   "v-2022-03-16.0#11/5": {
-    "supported": true,
-    "judged_supported": true,
-    "passed": true,
-    "tools": [
-     {
-      "tool": "apis.sql.execute",
-      "for": "Reads the user's own row in listenbrainz.user (id, musicbrainz_id) to get their user id."
-     },
-     {
-      "tool": "apis.sql.execute",
-      "for": "Reads the user's listenbrainz.missing_musicbrainz_data row (source 'cf'). Its data.missing_musicbrainz_data lists each listen whose recording is missing from MusicBrainz, with artist_name, recording_name, release_name and listened_at. This row is the list the app shows; it is written by the Spark-fed missing_musicbrainz_data.C1."
-     }
-    ],
-    "missing": "",
-    "check": "",
-    "rejudged": false
-   }
-  },
+  "v-2022-03-16.0": {},
   "v-2024-07-08.0": {},
   "v-2026-10-28.0": {}
  }

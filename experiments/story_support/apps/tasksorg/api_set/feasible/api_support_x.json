@@ -923,13 +923,24 @@
    },
    "15.13#3/1": {
     "supported": false,
-    "judged_supported": false,
-    "passed": true,
-    "tools": [],
-    "missing": "COMPLETE_TASK can mark a task done, but it needs that task's tasks._id. No tool reliably maps the task the user names to its _id. The tasks provider returns at most 100 rows, and only tasks with completed = 0, deleted = 0 and hideUntil < now. An open task that is hidden until a future time, or that falls past the 100-row cap, cannot be found. The list-notification bundle shows titles only in a notification and returns no ids. DashClock returns only a count and at most one title. Ids are sequential, but no tool returns a title for an arbitrary _id, so a guessed id could complete the wrong task. The documents also give no Siri or iOS entry point: every tool is an Android intent, broadcast, provider or service on the user's device.",
+    "was_supported": true,
+    "feasible": false,
+    "steps": [],
+    "missing": "The story asks to mark a task done by asking Siri on an iPhone. Tasks.org, as documented here, is an Android app. None of its interfaces is a Siri, iOS or Shortcuts integration: the only voice entry is the Android Gmail AUTO_SEND VoiceCommandActivity, and it only creates tasks. The assistant also cannot install or register anything that Siri would call later. A task can be completed on the Android device with the TasksWidget broadcast receiver's COMPLETE_TASK, using an id taken from the query of content://org.tasks.tasksprovider/tasks. That does not give the user a way to complete tasks by asking Siri on an iPhone, which is what the story wants.",
     "check": "",
-    "rejudged": true,
-    "was_supported": false
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [],
+    "before_complete": {
+     "supported": false,
+     "steps": null,
+     "missing": "COMPLETE_TASK can mark a task done, but it needs that task's tasks._id. No tool reliably maps the task the user names to its _id. The tasks provider returns at most 100 rows, and only tasks with completed = 0, deleted = 0 and hideUntil < now. An open task that is hidden until a future time, or that falls past the 100-row cap, cannot be found. The list-notification bundle shows titles only in a notification and returns no ids. DashClock returns only a count and at most one title. Ids are sequential, but no tool returns a title for an arbitrary _id, so a guessed id could complete the wrong task. The documents also give no Siri or iOS entry point: every tool is an Android intent, broadcast, provider or service on the user's device.",
+     "check": "",
+     "tools": [],
+     "judged_supported": false,
+     "rejudged": true
+    }
    },
    "15.13#4/1": {
     "supported": false,
@@ -2727,13 +2738,20 @@
  },
  "complete_rule": {
   "rule": "a trajectory does not fail for completeness the story does not ask about (@user 2026-12-03)",
-  "written_again": 2,
+  "written_again": 3,
   "now_supported": 0,
   "items": {
+   "6.3.1": [
+    "15.13#3/1"
+   ],
    "13.4": [
     "11.2#1/1",
     "15.13#1/1"
    ]
-  }
+  },
+  "runs": [
+   "verdicts the trajectory recheck turned",
+   "verdicts the trajectory recheck or api_support.py's check turned"
+  ]
  }
 }

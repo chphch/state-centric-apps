@@ -2583,6 +2583,29 @@
     "check": "",
     "rejudged": false,
     "was_supported": false
+   },
+   "15.13#11/5": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT p.place_id, p.uid, p.name, p.address, p.phone, p.url, p.latitude, p.longitude, g.geofence_id, g.task, g.radius, g.arrival, g.departure, t.title, t.completed, t.deleted FROM tasksorg.places p LEFT JOIN tasksorg.geofences g ON g.place = p.uid LEFT JOIN tasksorg.tasks t ON t._id = g.task ORDER BY p.place_id, g.radius. The table and column names come from the state schema. The radius is not a column of tasksorg.places. It is stored for each task's location reminder in tasksorg.geofences.radius, which links to the place through geofences.place = places.uid. The story asks for every saved place, so no values from the user are needed.",
+      "takes": "Every saved place, with its name, address, phone, web site and coordinates, and for each place every geofence there with its radius, its arrival and departure flags, and its task's title, completed and deleted values. A place with no geofence comes back as one row with NULL geofence columns. In code the assistant groups the rows by place_id. For each place it lists the radius of each task's location reminder. Per geofences.C3, the place's platform geofence covers only rows where arrival or departure = 1 and the task has completed = 0 and deleted = 0. The assistant takes the smallest radius among those rows as the distance at which a reminder for that place goes off. A place with no such row has no registered geofence and no active radius, and the assistant reports that."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads tasksorg.places (place_id, uid, name, address, latitude, longitude) joined on places.uid = geofences.place with tasksorg.geofences (task, radius, arrival, departure). The radius is stored per task's location reminder, not per place. For each place this lists the radius of every geofence there, or none when no task uses it. Filtering out deleted or completed tasks via tasksorg.tasks gives the active ones, and their smallest radius (MIN(radius)) is the distance at which the platform reminder for that place goes off."
+     }
+    ]
    }
   },
   "11.2": {
@@ -3129,6 +3152,75 @@
      {
       "tool": "tasksorg_effects.request_sync",
       "for": "Request a CalDAV sync for the changed tasks (geofences.C2)."
+     }
+    ]
+   },
+   "15.13#11/5": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "One SELECT written from the story, with no user values: SELECT p.place_id, p.uid, p.name, p.address, p.phone, p.url, p.latitude, p.longitude, g.geofence_id, g.task, g.radius, g.arrival, g.departure, t.title, t.completed, t.deleted FROM tasksorg.places p LEFT JOIN tasksorg.geofences g ON g.place = p.uid LEFT JOIN tasksorg.tasks t ON t._id = g.task. A place has no radius column; the radius is stored on each geofence (geofences.radius), so the join is needed.",
+      "takes": "Every saved place with each of its geofences: radius, arrival and departure, and the task the geofence belongs to. In code, per place, the assistant lists the radius of each task's place reminder. It also computes the radius the app actually registers for the place (geofences.C3): the smallest radius among geofences whose task exists with completed = 0 and deleted = 0 and whose arrival or departure is 1. A place with no geofence, or only inactive ones, has no radius set and no reminder registered. A geofence with task = 0 (left by quick add) belongs to no active task, so it does not count toward the registered radius."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads tasksorg.places (place_id, uid, name, address, latitude, longitude) joined on geofences.place = places.uid to tasksorg.geofences. From the join it reads radius, arrival and departure for each task's reminder at that place. A place has no radius column of its own: the radius lives on each task's geofence, and the platform registers the smallest radius among the place's active tasks."
+     }
+    ]
+   },
+   "15.13#12/1": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT place_id, uid, name, address, latitude, longitude FROM tasksorg.places WHERE latitude LIKE tasksorg_common.to_like_string(<lat>) AND longitude LIKE tasksorg_common.to_like_string(<lon>). <lat> and <lon> are the coordinates the user gives from the other app. tasksorg_common.to_like_string is a pure function called inside the statement, and this is the 4-decimal match that places.C1 uses.",
+      "takes": "Whether a place already exists at those coordinates. If a row comes back, places.C1 reuses that place: the assistant reports its uid and name to the user and stops. Otherwise it goes on to the next step."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "Calls tasksorg_effects.reverse_geocode the documented way for an effect function: an INSERT into that function's own argument table with latitude = <lat> and longitude = <lon> (the user's coordinates), followed by a SELECT of that row to read the result the function writes back.",
+      "takes": "The returned dict, or None. From the dict the assistant takes the name and address (and phone or url if the dict gives them). If the result is None, the assistant uses the coordinate string \"<lat>,<lon>\" as the name and leaves address NULL. A coordinate-string name still satisfies places.R2 (non-empty), and the app shows the coordinates for it."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "INSERT INTO tasksorg.places (uid, name, address, phone, url, latitude, longitude, place_color, place_icon, place_order) VALUES (tasksorg_common.new_uuid(), <name from the geocode step or the coordinate string>, <address from the geocode step or NULL>, <phone or NULL>, <url or NULL>, <lat>, <lon>, 0, -1, -1). The uid comes from tasksorg_common.new_uuid() called inside the statement. The coordinates come from the user. The colour, icon and order values (0, -1, -1) are the documented 'none' and default-icon values.",
+      "takes": "Confirmation that one row was inserted."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT place_id, uid, name, address, latitude, longitude FROM tasksorg.places WHERE latitude = <lat> AND longitude = <lon>, using the user's coordinates.",
+      "takes": "The new place's place_id and uid, which tasks can now be tied to through tasksorg.geofences.place, and its stored name and address, which the assistant reports back to the user."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "First looks in tasksorg.places for a place whose latitude and longitude match the given coordinates to 4 decimals, using tasksorg_common.to_like_string with LIKE, so an existing place is reused as places.C1 does. If there is none, inserts a tasksorg.places row with uid = tasksorg_common.new_uuid(), the latitude and longitude, and place_color 0, place_icon -1, place_order -1."
+     },
+     {
+      "tool": "tasksorg_effects.reverse_geocode (reached through apis.sql.execute)",
+      "for": "Looks up the name and address for the coordinates, which are stored in the new place's name and address columns. If it returns nothing, name and address are left NULL and the app shows the coordinates."
+     },
+     {
+      "tool": "tasksorg_common.new_uuid (called inside a statement)",
+      "for": "Makes the new place's unique uid."
      }
     ]
    }
