@@ -129,44 +129,12 @@ class LimitReached(RuntimeError):
     once calls go through (run_api_set.py) calls the model only for the answers still missing."""
 
 
-def _bullet(o: dict) -> str:
-    """One operation as the API documents list it (api_support.api_docs, feasible.agent_api_docs)."""
-    return (f"\n- **{o['name']}**\n  - how to call: {o.get('how', '')}\n  - takes: {o.get('arguments', '')}"
-            f"\n  - returns: {o.get('returns', '')}\n  - reads or writes: {o.get('reaches', '')}"
-            f"\n  - rows: {o.get('rows', '')}")
-
-
-def _superseded() -> list[tuple[str, str]]:
-    """(the text now, the text before) of each operation description ../inputs/superseded.json names."""
-    p = INPUTS / "superseded.json"
-    if not p.exists():
-        return []
-    out = []
-    for d in json.loads(p.read_text())["descriptions"]:
-        now = next(json.loads(l) for l in (INPUTS / d["file"]).read_text().splitlines()
-                   if l.strip() and json.loads(l)["id"] == d["id"])
-        out.append((_bullet(now), _bullet(d["was"])))
-    return out
-
-
-SUPERSEDED = _superseded()
-"""An operation description that changed after answers were made with it (../inputs/superseded.json): ask() looks a
-saved answer up under the earlier text too, when the prompt holds the text now and no answer is saved under it."""
-
-
 def ask(step: str, key: str, system: str, prompt: str, effort: str = EFFORT) -> str:
     """One call, or its saved answer. The cache key covers the system prompt, the prompt and the effort. A call that
     fails is not saved; one that fails on the account's usage limit raises LimitReached, and so does every later
     call of the process that has no saved answer, so a step stops within one call's retries of the limit."""
     h = sha(json.dumps([system, prompt, effort]))
     cached = CACHE / f"{h}.json"
-    if not cached.exists():
-        for now, before in SUPERSEDED:
-            if now in system or now in prompt:
-                h_ = sha(json.dumps([system.replace(now, before), prompt.replace(now, before), effort]))
-                if (CACHE / f"{h_}.json").exists():
-                    h, cached = h_, CACHE / f"{h_}.json"
-                    break
     USED.add(h)
     if cached.exists():
         return json.loads(cached.read_text())["text"]

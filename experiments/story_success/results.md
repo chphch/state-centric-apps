@@ -1188,6 +1188,12 @@ Inputs: wger aggregate dd0407ef5e; listenbrainz aggregate f86a4085c8; supported_
 
 열여덟 막대가 모두 눈금 아래다. 지원 집합 밖 성공은 공통 story 위에서 세고, Built 의 마지막 열은 실제로 만든 앱의 지원 집합(`sets.random`) 기준이다. 이 수는 논문에 쓰지 않는다(다른 세션이 전한 사용자 목표: 눈금이 Figure 2 와 맞고 막대가 눈금을 넘지 않으며 단서를 줄인다). 합계는 782 개 중 201 / 293 / 516 개다.
 
+같은 집단에서 §6 의 짝 지은 수(`figure7_counts.json`, 여섯 앱 합): Ported 는 Original 이 해낸 201 개 가운데 14 개를 놓치고, Original 이 못 한 106 개를 해내며 그 가운데 78 개는 Figure 2 의 API 지원 집합 밖이다. Built 가 Original 보다 더 해낸 346 개 가운데 286 개(83%)는 Original 의 실패 원인이 `no_place` 이고, 그 286 개 가운데 134 개(47%)는 앱을 넓힐 때 받지 않은 story 다. Built 의 실패 266 개 가운데 119 개는 `no_place` 와 `disputed` 가 아닌 원인이다. 판정 호출이 정한 story 는 한 조건에서 많아야 44 개(ListenBrainz Built)이고, 코드만으로 채점하면 성공률이 많아야 11.8 점(wger Original, 69 대 45) 달라진다.
+
+토큰(`scripts/token_use.py --figure7`, casablanca `runs/token_use-figure7.json`): 두 조건이 다 해낸 187 story 가운데 Ported 가 117 개에서 싸고, 요청당 비용 중앙값은 $0.0053 대 $0.0060 이다. 앱마다 비용 비(Ported/Original)의 중앙값은 Immich 0.63(51 개, 범위 0.07–7.96), ListenBrainz 1.09(77), wger 0.61(39), Tasks.org 2.27(2), Zotero 0.45(9), Joplin 0.74(9) 다.
+
+서버 부하(`harness/server_load.py summary --figure7`, `pooled --figure7`, casablanca `server_load/pooled.figure7.json`): 세 앱의 둘 다 해낸 요청 가운데 다시 보낸 결과가 원래와 같은 141 개(Immich 48 / 51, ListenBrainz 60 / 74, wger 33 / 38)에서, 서버 CPU 시간 합은 106 개에서 state-centric 앱이 적고, 중앙값은 73.6 ms 대 235.2 ms 다. 앱 서버 몫은 126 개, DB 몫은 88 개에서 적다. 새로 잰 요청은 없고, 앞서 잰 측정을 이 집단과 뜻의 자리 검사를 거친 채점으로 다시 골랐다. 세 casablanca 산출물의 sha256 은 `outputs_sha256.json` 이 갖고 `run.py repro-check` 가 casablanca 에서 대조한다.
+
 ### 전체 실행을 반영한 막대 갱신 (2026-12-03)
 
 ListenBrainz와 wger는 각각 258개와 225개 요청을 세 조건 모두 실행하고 채점했다. Figure 7은 그중 Figure 2와 공유하는 story를 그린다. Tasks.org, Zotero, Joplin도 같은 공통 집합 규칙을 적용한다. Immich는 나머지 실행과 채점이 끝날 때까지 기존 125개 막대를 유지한다. 보조 판정 완료 여부, story ID와 요청 ID의 일치, seed 100의 중복·누락 여부를 확인했으며, 사용한 채점 파일의 해시는 `scripts/figures/data/story_success.json`에 있다.

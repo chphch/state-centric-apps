@@ -19,6 +19,7 @@ of the ones before it:
   complete         feasible.py complete: the API verdicts a check turned unsupported, written again under the
                    completeness rule, first for Tasks.org with the narrower selection, then for every app.
   need-audit       need_audit.py: what each story needs, corrected; inputs/need_corrections.json.
+  release-again    feasible.py release: the per-release state judgments the corrected count needs.
   installed-again  feasible.py installed --extend-installed: the verdicts complete made supported, sorted (2026-12-03).
   count            trajectory.py, feasible.py place and the per-app figures again, with the corrections and the shared
                    story set.
@@ -125,6 +126,11 @@ STAGES = [
           notes="Per app, an audit call per five stories proposes items to drop and whether a story's own function "
                 "is needed; a check call that did not propose judges each change, and only agreed changes are "
                 "merged (need_audit.py)."),
+    Stage("release-again", "macmini", (f"{S} feasible.py release all",),
+          reads=(f"{FEAS}/", "inputs/need_corrections.json", "inputs/aligned_stories.json"),
+          writes=(f"{FEAS}/release_support.json", f"{FEAS}/release_judged/"), llm=True,
+          notes="The per-release state judgments the corrected count needs that no earlier run made (feasible.release; "
+                "a rebuild keeps these files, so it calls no model here)."),
     Stage("installed-again", "macmini", (f"{S} feasible.py installed all --extend-installed",),
           reads=(f"{FEAS}/api_support*.json",), writes=(f"{FEAS}/api_support*.json",), llm=True,
           notes="The supplement again, for the verdicts complete made supported (2026-12-03)."),
@@ -214,7 +220,7 @@ def later(stage: str) -> list[str]:
     return cmds
 
 
-LATER = ("installed", "fig7-rules", "aligned-build", "complete", "need-audit", "installed-again", "count", "shared",
+LATER = ("installed", "fig7-rules", "aligned-build", "complete", "need-audit", "release-again", "installed-again", "count", "shared",
          "bound")
 
 

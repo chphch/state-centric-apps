@@ -7,6 +7,7 @@ server's CPU time read before and after. Run it on casablanca. Standard library 
     python3 -I server_load.py run     --app wger --date 20261129 [--reps 3] [--only CID ...]
     python3 -I server_load.py summary --app wger --date 20261129 [--every]    summary.json and a table
     python3 -I server_load.py pooled  --apps wger listenbrainz immich [--every]    the apps' requests together
+    (--figure7 on summary and pooled: Figure 7's population with its place-checked grades, the paper's numbers)
     python3 -I server_load.py down    --app wger
 
 Why a stack of its own: the runs' two database servers (the pool's and app.json's cluster) serve other jobs at the
@@ -478,9 +479,13 @@ def measure_c2(s: Stack, run_dir: Path, unit_dir: Path, cid: str) -> dict[str, A
 def run_folders(grading: Path) -> list[Path]:
     """The run folders a grading graded, in the order to look a request up: its grading.json's source, then those of
     the gradings it was merged from (merged_from.json: a grading of some reruns joined to an earlier grading of every
-    other run, each run graded against the start it started from)."""
-    out = [Path(json.loads((grading / "grading.json").read_text(encoding="utf-8"))["source"])]
+    other run, each run graded against the start it started from). A grading merged from cohorts graded on
+    different start snapshots (merged_from.json's "cohorts", no grading.json of its own) looks a request up in each
+    cohort's source."""
     merged = grading / "merged_from.json"
+    if not (grading / "grading.json").exists() and merged.exists():
+        return [Path(c["source"]) for c in json.loads(merged.read_text(encoding="utf-8"))["cohorts"]]
+    out = [Path(json.loads((grading / "grading.json").read_text(encoding="utf-8"))["source"])]
     if merged.exists():
         out += run_folders(OUT / "runs" / json.loads(merged.read_text(encoding="utf-8"))["merged_from"])
     return out
@@ -632,11 +637,29 @@ def same_rows(app: str, cid: str, rep: int, source: Path) -> bool:
 
 
 # ── summary ─────────────────────────────────────────────────────────────────────────────────────────────────────
-def summary(app: str, date: str, only_150: bool = True) -> dict[str, Any]:
+def scope_name(only_150: bool, figure7: bool) -> str:
+    """The suffix of a summary's files: "" for the 150, ".every" for every request, ".figure7" for Figure 7's."""
+    return ".figure7" if figure7 else ("" if only_150 else ".every")
+
+
+def figure7_cids(app: str) -> set[str]:
+    """The requests of Figure 7's population (../scripts/shared_counts.py population)."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+    import shared_counts
+    shared = json.loads((shared_counts.HERE / "inputs/shared_stories.json").read_text())["apps"]
+    return set(shared_counts.population(OUT, app, shared))
+
+
+def summary(app: str, date: str, only_150: bool = True, figure7: bool = False) -> dict[str, Any]:
     """Over the requests both conditions solved under the grades of runs/<app>-<c>-<date> (measured lines of
-    requests a later grade no longer counts as solved by both are left out)."""
+    requests a later grade no longer counts as solved by both are left out). figure7: only the requests of Figure 7's
+    population (figure7_cids), with the place-checked grades of that date; nothing is measured again."""
     f = folder(app)
     solved, source, _ = both_solved(app, date)
+    if figure7:
+        population = figure7_cids(app)
+        solved = [c for c in solved if c in population]
+        only_150 = False
     lines = [json.loads(x) for x in (f / "units.jsonl").read_text(encoding="utf-8").splitlines() if x.strip()]
     last: dict[tuple[str, str, int], dict[str, Any]] = {}  # the last line of each measurement of a graded run
     replaced = 0
@@ -686,7 +709,8 @@ def summary(app: str, date: str, only_150: bool = True) -> dict[str, Any]:
         vals = sorted(ratio_of_sums([rnd.choice(kept) for _ in kept], key) for _ in range(n))
         return [vals[int(0.025 * n)], vals[int(0.975 * n) - 1]]
 
-    out: dict[str, Any] = {"app": app, "grades": date, "only_150": only_150, "requests_both_solved": len(cids), "kept": len(kept),
+    out: dict[str, Any] = {"app": app, "grades": date, "only_150": only_150, "figure7": figure7,
+                           "requests_both_solved": len(cids), "kept": len(kept),
                            "dropped_unmatched": dropped, "lines_of_replaced_runs": replaced, "idle": rate}
     if kept:
         for key in ("calls", "app_ms", "ml_ms", "db_ms", "total_ms", "rows_read", "pages"):
@@ -695,8 +719,9 @@ def summary(app: str, date: str, only_150: bool = True) -> dict[str, Any]:
                         "c1_sum": sum(x["c1"][key] for x in kept), "c2_sum": sum(x["c2"][key] for x in kept),
                         "ratio_of_sums": ratio_of_sums(kept, key), "ratio_of_sums_95": boot(key),
                         "c1_more": sum(x["c1"][key] > x["c2"][key] for x in kept)}
-    (f / ("summary.json" if only_150 else "summary.every.json")).write_text(json.dumps(out, indent=1) + "\n")
-    (f / ("per_request.json" if only_150 else "per_request.every.json")).write_text(json.dumps(kept, indent=1) + "\n")
+    s = scope_name(only_150, figure7)
+    (f / f"summary{s}.json").write_text(json.dumps(out, indent=1) + "\n")
+    (f / f"per_request{s}.json").write_text(json.dumps(kept, indent=1) + "\n")
     print(f"{app}: {len(kept)} of {len(cids)} requests both solved replayed alike (dropped {len(dropped)})")
     for key in ("calls", "app_ms", "ml_ms", "db_ms", "total_ms", "rows_read", "pages"):
         if key in out:
@@ -707,19 +732,18 @@ def summary(app: str, date: str, only_150: bool = True) -> dict[str, Any]:
     return out
 
 
-def pooled(apps: list[str], only_150: bool = True) -> dict[str, Any]:
+def pooled(apps: list[str], only_150: bool = True, figure7: bool = False) -> dict[str, Any]:
     """The requests that summary kept for each app, taken together: the paper's server-load paragraph states these
     totals, not each app's (@user 2026-12-01). For each measure, the medians over all the requests and on how many
     the API (c1) spends more than the state-centric app (c2). Reads each app's per_request file; measures nothing."""
-    name = "per_request.json" if only_150 else "per_request.every.json"
-    kept = [x for app in apps for x in json.loads((folder(app) / name).read_text(encoding="utf-8"))]
-    out: dict[str, Any] = {"apps": apps, "only_150": only_150, "requests": len(kept)}
+    s = scope_name(only_150, figure7)
+    kept = [x for app in apps for x in json.loads((folder(app) / f"per_request{s}.json").read_text(encoding="utf-8"))]
+    out: dict[str, Any] = {"apps": apps, "only_150": only_150 and not figure7, "figure7": figure7, "requests": len(kept)}
     for key in ("calls", "app_ms", "ml_ms", "db_ms", "total_ms", "rows_read", "pages"):
         out[key] = {"c1_median": st.median(x["c1"][key] for x in kept),
                     "c2_median": st.median(x["c2"][key] for x in kept),
                     "c1_more": sum(x["c1"][key] > x["c2"][key] for x in kept)}
-    (OUT / "server_load" / ("pooled.json" if only_150 else "pooled.every.json")).write_text(
-        json.dumps(out, indent=1) + "\n")
+    (OUT / "server_load" / f"pooled{s}.json").write_text(json.dumps(out, indent=1) + "\n")
     print(f"{'+'.join(apps)}: {len(kept)} requests")
     for key in ("calls", "app_ms", "ml_ms", "db_ms", "total_ms", "rows_read", "pages"):
         v = out[key]
@@ -751,9 +775,11 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--only", nargs="+")
     sub.choices["summary"].add_argument("--date", required=True, help="the grading folders' date")
     sub.choices["summary"].add_argument("--every", action="store_true", help="every request both solved, not the 150")
+    sub.choices["summary"].add_argument("--figure7", action="store_true", help="Figure 7's population (figure7_cids)")
     p = sub.add_parser("pooled")
     p.add_argument("--apps", nargs="+", required=True, choices=sorted(POOLS))
     p.add_argument("--every", action="store_true", help="the summaries over every request both solved")
+    p.add_argument("--figure7", action="store_true", help="the summaries over Figure 7's population")
     a = ap.parse_args(argv)
     if a.cmd == "up":
         up(a.app, a.tag)
@@ -762,9 +788,9 @@ def main(argv: list[str] | None = None) -> int:
     elif a.cmd == "run":
         run(a.app, a.date, a.reps, a.only)
     elif a.cmd == "summary":
-        summary(a.app, a.date, only_150=not a.every)
+        summary(a.app, a.date, only_150=not a.every, figure7=a.figure7)
     elif a.cmd == "pooled":
-        pooled(a.apps, only_150=not a.every)
+        pooled(a.apps, only_150=not a.every, figure7=a.figure7)
     else:
         down(a.app)
     return 0

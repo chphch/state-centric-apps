@@ -4,6 +4,7 @@ not hashed by inputs/prereg.<app>.json and changes no grade). Run it where the o
 of the files it reads.
 
     python3 -I scripts/token_use.py --runs-dir RUNS --date D [--apps ...] [--out JSON]
+    python3 -I scripts/token_use.py --runs-dir RUNS --figure7 [--apps ...] [--out JSON]   (the paper's: Figure 7's population)
 
 Over the stories the paper keeps (sg.paper_set, analysis without_load_mismatch, the same set as story_gains.py), the
 stories that both c1 and c2 complete (per_story rate 1 in RUNS/<app>-all-<D>/aggregate.json) are paired, and from each
@@ -49,8 +50,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import story_aggregate as agg  # noqa: E402  (the plan)
 import story_groups as sg  # noqa: E402  (jl, out_root, paper_set)
+import shared_counts  # noqa: E402  (Figure 7's population, dates and split cohorts)
 
 ANALYSIS = "without_load_mismatch"
+HERE = Path(__file__).resolve().parents[1]
 APPS = ["immich", "listenbrainz", "wger", "tasksorg", "zotero", "joplin"]
 MEASURES = ("total", "prompt", "uncached", "generated", "steps", "first", "observed", "doc_lookups", "max_obs",
             "new_input", "cached_input", "reasoning", "action", "cost_usd",
@@ -149,6 +152,27 @@ def app_pairs(app: str, runs: Path, date: str, plan: dict) -> list[tuple[dict, d
     return [(run("c1", s), run("c2", s), {"app": app, "cid": cid[s], "sid": s}) for s in both]
 
 
+def figure7_pairs(app: str, runs: Path) -> list[tuple[dict, dict]]:
+    """--figure7: the stories of Figure 7's population (shared_counts.population: the shared stories, or an app's
+    earlier evaluated sample while it is in SAMPLE) that both c1 and c2 complete in the place-checked grades of
+    shared_counts.DATES, read from each condition's grades.jsonl (ListenBrainz c1 from its two cohorts)."""
+    root = sg.out_root()
+    mapping = shared_counts.population(root, app, json.loads((HERE / "inputs/shared_stories.json").read_text())["apps"])
+    date = shared_counts.DATES[app]
+    done = {}
+    for c in ("c1", "c2"):
+        folder = runs / f"{app}-{c}-{date}"
+        files = [Path(f"{folder}{s}") / "grades.jsonl" for s in shared_counts.SPLIT.get((app, c), ("",))]
+        done[c] = {r["cid"] for f in files for r in sg.jl(f) if r["cid"] in mapping and r["verdict"] == "correct"}
+
+    def run(c: str, cid: str) -> dict:
+        path = runs / f"{app}-{c}-{date}" / "input" / cid / "seed100" / "run.json"
+        return measures(json.loads(path.read_text(encoding="utf-8")))
+
+    return [(run("c1", cid), run("c2", cid), {"app": app, "cid": cid, "sid": mapping[cid]})
+            for cid in sorted(done["c1"] & done["c2"])]
+
+
 def all_runs(apps: list[str], runs: Path, date: str, plan: dict) -> dict:
     """Each condition's mean and median of every measure over every run of the kept stories, apps pooled."""
     rows: dict[str, list[dict]] = {c: [] for c in agg.CONDS}
@@ -169,17 +193,25 @@ def all_runs(apps: list[str], runs: Path, date: str, plan: dict) -> dict:
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("--runs-dir", type=Path, required=True)
-    p.add_argument("--date", required=True)
+    p.add_argument("--date", help="the grading folders' date (not with --figure7, which takes shared_counts.DATES)")
+    p.add_argument("--figure7", action="store_true", help="Figure 7's population and place-checked grades "
+                   "(figure7_pairs) instead of the 150-story analysis")
     p.add_argument("--apps", nargs="+", default=APPS)
     p.add_argument("--out", type=Path)
     p.add_argument("--all-runs", action="store_true", help="also every run of the kept stories, per condition")
     args = p.parse_args()
     plan = json.loads(agg.PLAN.read_text(encoding="utf-8"))
-    pairs = {app: app_pairs(app, args.runs_dir, args.date, plan) for app in args.apps}
-    doc = {"date": args.date, "analysis": ANALYSIS, "apps": {app: summary(v) for app, v in pairs.items()},
+    if args.figure7:
+        pairs = {app: figure7_pairs(app, args.runs_dir) for app in args.apps}
+    elif args.date:
+        pairs = {app: app_pairs(app, args.runs_dir, args.date, plan) for app in args.apps}
+    else:
+        p.error("--date or --figure7")
+    doc = {"date": args.date or {a: shared_counts.DATES[a] for a in args.apps},
+           "analysis": "figure7" if args.figure7 else ANALYSIS, "apps": {app: summary(v) for app, v in pairs.items()},
            "all": summary([x for v in pairs.values() for x in v]),
            "stories": [{**ids, "c1": c1, "c2": c2} for v in pairs.values() for c1, c2, ids in v]}
-    if args.all_runs:
+    if args.all_runs and not args.figure7:
         doc["all_runs"] = all_runs(args.apps, args.runs_dir, args.date, plan)
     if args.out:
         args.out.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")

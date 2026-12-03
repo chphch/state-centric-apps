@@ -20,6 +20,10 @@ library only.
 """
 from __future__ import annotations
 
+import hashlib
+import json
+import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -27,7 +31,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "shared"))
 from stages import Stage, main  # noqa: E402
 
-APPS = ("immich", "listenbrainz", "wger", "joplin", "zotero")
+APPS = ("immich", "listenbrainz", "wger", "tasksorg", "joplin", "zotero")
 PY = "python3 -I"
 O = "$STORY_SUCCESS_OUT"
 
@@ -182,12 +186,93 @@ def grading_stages() -> list[Stage]:
     out.append(Stage("figure-data", "macmini", (f"{PY} scripts/figure_data.py write --date $DATE --redraw",),
                      reads=("runs/<app>-all-$DATE/aggregate.json",),
                      writes=("../../scripts/figures/data/story_success.json", "../../paper/figures/fig_eval_stories.tex"),
-                     notes="Last stage: measured true, the aggregate files' sha256; then `uv run "
-                           "scripts/figures/fig_eval_stories.py` (--redraw does both)."))
+                     notes="The figure over the 150-story analysis, before Figures 2 and 7 shared their stories; the "
+                           "paper's figure now comes from shared-counts and figure-shared below."))
+    for app in APPS:
+        for cond in ("c1", "c2", "c3"):
+            out.append(Stage(
+                f"place-{app}-{cond}", "casablanca",
+                (f"{PY} scripts/story_grade.py place --app {app} --cond {cond} --out runs/{app}-{cond}-$DATE "
+                 f"--requests {o}/{app}/requests/request_set.jsonl --checks {o}/{app}/{cond}/checks.jsonl "
+                 f"--outside-expected {o}/{app}/{cond}/outside_expected.jsonl",
+                 f"bash scripts/causes_resume.sh {app}:{cond}:$DATE"),
+                reads=(f"runs/{app}-{cond}-$DATE/grades.before-place.jsonl",),
+                writes=(f"runs/{app}-{cond}-$DATE/grades.jsonl", f"runs/{app}-{cond}-$DATE/grades_place_calls.jsonl",
+                        f"runs/{app}-{cond}-$DATE/causes.jsonl"), llm=True,
+                notes="The place reader (README.md §채점) again on a folder graded before it joined grading; grade "
+                      "runs it itself now. It starts from grades.before-place.jsonl, so it can be repeated; the "
+                      "calls file answers an unchanged prompt again. Then the causes of the runs it failed."))
+    out.append(Stage("shared-counts", "casablanca", (f"{PY} scripts/shared_counts.py > figure7_counts.json",),
+                     reads=("runs/<app>-<c>-<shared_counts.DATES[app]>/{grades,causes}.jsonl",
+                            "inputs/{shared_stories,figure2_bound,median_order,feasibility_population}.json"),
+                     writes=("figure7_counts.json",),
+                     notes="Figure 7's counts and the paired counts §6 quotes, on each app's population, with every "
+                           "grade file's sha256. Commit figure7_counts.json."))
+    out.append(Stage("figure-shared", "macmini",
+                     ("python3 scripts/figure_shared.py", "python3 ../../scripts/figures/fig_eval_stories.py"),
+                     reads=("figure7_counts.json", "inputs/shared_stories.json", "inputs/figure2_bound.json"),
+                     writes=("../../scripts/figures/data/story_success.json", "../../paper/figures/fig_eval_stories.tex"),
+                     notes="Bars from figure7_counts.json; ticks from figure2_ticks.py (REQUIREMENTS.md, the Figure 7 line)."))
+    out.append(Stage("token-use", "casablanca",
+                     (f"uv run --no-project --with transformers python -I scripts/token_use.py --runs-dir {o}/runs "
+                      f"--figure7 --out {o}/runs/token_use-figure7.json",),
+                     reads=("runs/<app>-c1|c2-<shared_counts.DATES[app]>/{grades.jsonl,input/<cid>/seed100/run.json}",),
+                     writes=(f"{o}/runs/token_use-figure7.json",),
+                     notes="The token paragraph's numbers on the stories of Figure 7's population both c1 and c2 "
+                           "complete; record the output's sha256 in outputs_sha256.json."))
+    out.append(Stage("token-cdf", "macmini",
+                     ("uv run ../../scripts/figures/fig_token_cost_cdf.py --data <a copy of token_use-figure7.json>",),
+                     reads=(f"{o}/runs/token_use-figure7.json",), writes=("../../paper/figures/fig_token_cost_cdf.pdf",),
+                     notes="The appendix's six cost-ratio CDFs."))
+    for app, date in (("immich", "$IMMICH_DATE"), ("listenbrainz", "20261202"), ("wger", "20261202")):
+        out.append(Stage(f"server-load-{app}", "casablanca",
+                         (f"{PY} harness/server_load.py up --app {app}", f"{PY} harness/server_load.py idle --app {app}",
+                          f"{PY} harness/server_load.py run --app {app} --date {date}",
+                          f"{PY} harness/server_load.py summary --app {app} --date {date} --figure7",
+                          f"{PY} harness/server_load.py down --app {app}"),
+                         reads=(f"runs/{app}-c1|c2-{date}/grades.jsonl",),
+                         writes=(f"{o}/server_load/{app}/{{units.jsonl,summary.figure7.json,per_request.figure7.json}}",),
+                         notes="README.md §서버 부하; run measures only requests not measured yet, so after a regrade "
+                               "only summary --figure7 is needed. The date is the one shared_counts.DATES names."))
+    out.append(Stage("server-load-pooled", "casablanca",
+                     (f"{PY} harness/server_load.py pooled --apps wger listenbrainz immich --figure7",),
+                     writes=(f"{o}/server_load/pooled.figure7.json",),
+                     notes="The server-load paragraph's pooled numbers; record its sha256 in outputs_sha256.json."))
+    out.append(Stage("story-gains", "casablanca",
+                     (f"{PY} scripts/story_gains.py --runs-dir {o}/runs --date $DATE --out {o}/runs/story_gains-$DATE.json",),
+                     reads=("runs/<app>-all-$DATE/aggregate.json",), writes=(f"{o}/runs/story_gains-$DATE.json",),
+                     notes="The 150-story analysis's breakdown, kept as a record; the paper's paired counts come from "
+                           "shared-counts."))
     return out
 
 
 STAGES += grading_stages()
 
+OUTPUTS = HERE / "outputs_sha256.json"
+
+
+def repro() -> bool:
+    """Figure 7's data rebuilt from the committed figure7_counts.json and compared with the committed data (any
+    host). Where the outputs are (STORY_SUCCESS_OUT set: casablanca), also figure7_counts.json counted again from the
+    grade files, and the sha256 of each casablanca-only output that outputs_sha256.json records."""
+    ok = subprocess.run([sys.executable, str(HERE / "scripts/figure_shared.py"), "--check"]).returncode == 0
+    root = os.environ.get("STORY_SUCCESS_OUT")
+    if not root:
+        print("SKIP: the counts from the grade files and the outputs' sha256 (STORY_SUCCESS_OUT unset; casablanca)")
+        return ok
+    sys.path.insert(0, str(HERE / "scripts"))
+    import shared_counts
+    again = shared_counts.count(Path(root))
+    same = again == json.loads((HERE / "figure7_counts.json").read_text())
+    print(f"{'ok' if same else 'DIFFERS'}: figure7_counts.json from the grade files")
+    ok = ok and same
+    for rel, want in json.loads(OUTPUTS.read_text())["files"].items() if OUTPUTS.exists() else []:
+        path = Path(root) / rel
+        got = hashlib.sha256(path.read_bytes()).hexdigest() if path.exists() else None
+        print(f"{'ok' if got == want else 'DIFFERS'}: {rel}")
+        ok = ok and got == want
+    return ok
+
+
 if __name__ == "__main__":
-    main(STAGES, HERE)
+    main(STAGES, HERE, repro)

@@ -10,7 +10,6 @@
 | `<앱>/releases/<태그>/exoapp/library/*.py` | 앱의 객체를 바깥 코드에 넘기는 interface 가 있는 릴리스의 minimal library | API 판정 |
 | `<앱>/releases/<태그>/api/calls.jsonl` | 더한 측정 릴리스에만 있다: 그 릴리스의 API 설명, minimal library, state schema 를 만든 호출. 세션마다 한 줄, 근거 판정은 호출마다 한 줄(`step`, `models`, `effort`, `usage`, `cost_usd`, `commit`, `claude_version`) | 어느 단계도 읽지 않는다 (`../results.md` 가 센다) |
 | `<앱>/releases/<태그>/exoapp/state_schema/<태그>.md` | 측정 릴리스마다 ExoApp 으로 옮긴 state schema | 열(`matrix.py columns`, 마지막), ExoApp 의 시작 state 판정(`api_support.py --way exoapp-first`, 첫), 측정 릴리스마다 가진 state 의 판정(`api_support.py --way exoapp-release`, 첫 릴리스 뒤) |
-| `superseded.json` | 저장한 답을 만든 뒤 고친 operation 설명과 고치기 전의 글: Immich v1.105.1 의 `GET /api/memories`(O0072). 첫째 실험이 원래 앱의 버그를 고치며 설명을 바꿨고(`../../story_success/results.md` 2026-11-30), 그 전에 한 판정은 고치기 전의 글을 읽었다 | 저장한 답 찾기(`../scripts/stories.py` 의 `SUPERSEDED`) |
 | `aligned_sources.json` | `../scripts/aligned.py build` 가 읽은 첫째 실험의 파일: 앱마다 casablanca 에 있는 요청 묶음 파일 넷의 자리와 sha256, 이 저장소의 `analysis.json`·`stories.jsonl` 의 자리·커밋·sha256 | `aligned.py fetch`, `build` (다른 파일이면 멈춘다) |
 | `need_corrections.json`, `aligned_stories.json` | 이 실험이 만든 것(`../scripts/need_audit.py merge`, `aligned.py build`)으로, 궤적이 읽는다 | `trajectory.py`, `feasible.py bound`, `aligned.py shared` |
 
