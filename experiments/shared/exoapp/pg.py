@@ -1248,6 +1248,11 @@ def _view(t: Table, rules: Rules, app: str, base: str, owner: str, group: str) -
     if insert_cols:
         out.append(f"GRANT INSERT ({', '.join(ident(c) for c in insert_cols)}) ON {q} TO {g};")
         privileges.append("INSERT")
+    elif any((w := rules.write.get(s.id)) and w.ops.get("insert") is not None for s in t.access_writes):
+        # a sentence lets the user add rows whose every column the app sets (wger_c2n's exercises_variation, "Every user
+        # adds groups.", 2026-12-04): INSERT ... DEFAULT VALUES names no column, so it needs INSERT on the table
+        out.append(f"GRANT INSERT ON {q} TO {g};")
+        privileges.append("INSERT")
     if t.access_writes:
         update_cols = _user_columns(t, hidden)
         if update_cols:

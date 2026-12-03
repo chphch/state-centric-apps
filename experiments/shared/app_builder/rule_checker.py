@@ -2079,7 +2079,7 @@ def _jsonable(v: Any) -> Any:
     if isinstance(v, (dt.date, dt.time)):
         return v.isoformat()
     if isinstance(v, (bytes, memoryview)):
-        return bytes(v).hex()
+        return "\\x" + bytes(v).hex()  # bytea as PostgreSQL writes it, as an example's after does (wger_c2n's T1)
     return v
 
 

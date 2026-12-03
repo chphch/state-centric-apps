@@ -4,15 +4,13 @@ and write to the server's disk through the app container (_release.read_file, wr
 
     open_image(data) -> Image          a photo's pixels, turned as its EXIF orientation says; AttemptFailed when
                                        Pillow cannot read the format (RAW files, HEIC)
-    video_frame(data) -> Image         a video's first frame (ffmpeg)
+    video_frame(data, at) -> Image     a video's frame at `at` seconds (the state spec: its first second), else, for a
+                                       video shorter than that, its first frame (ffmpeg)
     image_of(data, asset_type) -> Image
     jpeg(img, long_side) / webp(img, short_side) -> bytes
-    size_of(data) -> (width, height)   the size in pixels of an image file the bodies made (immich.asset_files keeps it)
-    edited(img, edits) -> Image        the asset_edits applied in order (crop, rotate clockwise, mirror)
-    crop_face(img, face, side) -> bytes   a face's box, scaled from the image it was measured on, as a JPEG
-    probe(data) -> {"width", "height"}  a video's size (ffprobe)
-    hls(data, heights) -> files        H.264 renditions as single-file HLS streams and a master playlist, each
-                                       rendition with its width (ffmpeg's scale=-2:<height> of the original's size)
+    edited(img, edits) -> Image        the asset_edits applied in the order given (crop, rotate clockwise, mirror)
+    face_square(img, face, side) -> bytes   a face's box, scaled from the image it was measured on, as a square JPEG
+                                       of side x side pixels
 """
 from __future__ import annotations
 
@@ -26,7 +24,8 @@ from typing import Any
 
 import _release
 
-FFMPEG, FFPROBE = shutil.which("ffmpeg") or "ffmpeg", shutil.which("ffprobe") or "ffprobe"
+FFMPEG = shutil.which("ffmpeg") or "ffmpeg"
+FRAME_AT = 1.0  # seconds: the state spec's "a video's frame at its first second"
 
 
 def _pil():
@@ -48,15 +47,19 @@ def open_image(data: bytes):
     return img.convert("RGB")
 
 
-def video_frame(data: bytes):
-    with tempfile.TemporaryDirectory(prefix="imc3-") as d:
+def video_frame(data: bytes, at: float = FRAME_AT):
+    with tempfile.TemporaryDirectory(prefix="imc2n-") as d:
         src, out = Path(d) / "in", Path(d) / "frame.png"
         src.write_bytes(data)
-        done = subprocess.run([FFMPEG, "-v", "error", "-y", "-i", str(src), "-frames:v", "1", str(out)],
-                              capture_output=True, text=True, timeout=300, check=False)
-        if done.returncode != 0 or not out.exists():
-            raise _release.AttemptFailed(f"no frame could be read from the video: {done.stderr.strip()[:300]}")
-        return open_image(out.read_bytes())
+        err = ""
+        for seek in ([str(at)] if at else []) + [None]:  # the frame at `at`, else (a shorter video) the first
+            cmd = [FFMPEG, "-v", "error", "-y", *(["-ss", seek] if seek else []), "-i", str(src), "-frames:v", "1",
+                   str(out)]
+            done = subprocess.run(cmd, capture_output=True, text=True, timeout=300, check=False)
+            if done.returncode == 0 and out.exists() and out.stat().st_size:
+                return open_image(out.read_bytes())
+            err = done.stderr.strip()
+        raise _release.AttemptFailed(f"no frame could be read from the video: {err[:300]}")
 
 
 def image_of(data: bytes, asset_type: str | None):
@@ -85,24 +88,11 @@ def webp(img, short_side: int = 250, quality: int = 80) -> bytes:
     return out.getvalue()
 
 
-def size_of(data: bytes) -> tuple[int, int]:
-    """(width, height) in pixels of an image file, as it was written (no EXIF turn: the bodies write none)."""
-    Image, _ = _pil()
-    with Image.open(io.BytesIO(data)) as img:
-        return int(img.width), int(img.height)
-
-
-def scaled_width(width: int, height: int, to_height: int) -> int:
-    """The width ffmpeg's scale=-2:<to_height> gives a frame of width x height: the aspect kept (rounded), then down to
-    an even number (libavfilter's scale_eval)."""
-    return max(2, round(width * to_height / height) // 2 * 2)
-
-
 def edited(img, edits: list[dict[str, Any]]):
-    """`edits` in position order, each {"action", "parameters"}: crop {x, y, width, height} in pixels of the image as
-    it stands when the crop comes, rotate {angle} clockwise, mirror {axis}: horizontal flips left and right,
-    vertical top and bottom."""
-    Image, ImageOps = _pil()
+    """`edits` in the order given (the caller sorts them by sequence), each {"action", "parameters"}: crop {x, y,
+    width, height} in pixels of the image as it stands when the crop comes, rotate {angle} clockwise, mirror {axis}:
+    horizontal flips left and right, vertical top and bottom."""
+    _, ImageOps = _pil()
     for e in edits:
         p = e.get("parameters") or {}
         if isinstance(p, str):
@@ -121,58 +111,27 @@ def edited(img, edits: list[dict[str, Any]]):
     return img
 
 
-def crop_face(img, face: dict[str, Any], side: int = 250) -> bytes:
-    """The face's box, measured on an image of imageWidth by imageHeight, scaled to `img`, with a margin of a tenth of
-    its size, as a JPEG at most `side` pixels on its long side."""
-    sx = img.width / max(1, int(face.get("imageWidth") or img.width))
-    sy = img.height / max(1, int(face.get("imageHeight") or img.height))
+def square_box(width: int, height: int, face: dict[str, Any], margin: float = 0.1) -> tuple[int, int, int, int]:
+    """The square around a face's box, measured on an image of imageWidth by imageHeight and scaled to an image of
+    width by height, with a margin of `margin` of its side, kept inside the image (it stays square while it fits)."""
+    sx = width / max(1, int(face.get("imageWidth") or width))
+    sy = height / max(1, int(face.get("imageHeight") or height))
     x1, y1 = int(face["boundingBoxX1"]) * sx, int(face["boundingBoxY1"]) * sy
     x2, y2 = int(face["boundingBoxX2"]) * sx, int(face["boundingBoxY2"]) * sy
-    mx, my = (x2 - x1) / 10, (y2 - y1) / 10
-    box = (max(0, round(x1 - mx)), max(0, round(y1 - my)), min(img.width, round(x2 + mx)),
-           min(img.height, round(y2 + my)))
+    side = min(max(x2 - x1, y2 - y1) * (1 + 2 * margin), width, height)
+    cx, cy = (x1 + x2) / 2, (y1 + y2) / 2
+    left = min(max(0.0, cx - side / 2), width - side)
+    top = min(max(0.0, cy - side / 2), height - side)
+    box = (round(left), round(top), round(left + side), round(top + side))
     if box[2] <= box[0] or box[3] <= box[1]:
-        raise _release.AttemptFailed(f"the face's box {box} is empty on the {img.width}x{img.height} image")
-    return jpeg(img.crop(box), side)
+        raise _release.AttemptFailed(f"the face's box {box} is empty on the {width}x{height} image")
+    return box
 
 
-def probe(data: bytes) -> dict[str, int]:
-    with tempfile.TemporaryDirectory(prefix="imc3-") as d:
-        src = Path(d) / "in"
-        src.write_bytes(data)
-        done = subprocess.run([FFPROBE, "-v", "error", "-select_streams", "v:0", "-show_entries",
-                               "stream=width,height", "-of", "json", str(src)], capture_output=True, text=True,
-                              timeout=120, check=False)
-        streams = (json.loads(done.stdout or "{}").get("streams") or []) if done.returncode == 0 else []
-        if not streams:
-            raise _release.AttemptFailed(f"the file has no video stream: {done.stderr.strip()[:300]}")
-        return {"width": int(streams[0]["width"]), "height": int(streams[0]["height"])}
-
-
-def hls(data: bytes, heights: list[int]) -> dict[str, Any]:
-    """One H.264 (and AAC) rendition per height, each a single-file fMP4 HLS stream (<height>.mp4 and <height>.m3u8),
-    and master.m3u8 listing them: {"renditions": {height: {"m3u8": bytes, "files": {name: bytes}, "width": int}},
-    "master": bytes}."""
-    out: dict[str, Any] = {"renditions": {}}
-    lines = ["#EXTM3U", "#EXT-X-VERSION:7"]
-    source = probe(data)
-    with tempfile.TemporaryDirectory(prefix="imc3-") as d:
-        src = Path(d) / "in"
-        src.write_bytes(data)
-        for h in heights:
-            playlist = Path(d) / f"{h}.m3u8"
-            done = subprocess.run(
-                [FFMPEG, "-v", "error", "-y", "-i", str(src), "-vf", f"scale=-2:{h}", "-c:v", "libx264", "-preset",
-                 "veryfast", "-crf", "23", "-c:a", "aac", "-b:a", "128k", "-f", "hls", "-hls_time", "4",
-                 "-hls_playlist_type", "vod", "-hls_segment_type", "fmp4", "-hls_flags", "single_file",
-                 "-hls_fmp4_init_filename", f"{h}.mp4", str(playlist)],
-                capture_output=True, text=True, timeout=1800, check=False, cwd=d)
-            media = sorted(Path(d).glob(f"{h}*.m4s")) or sorted(p for p in Path(d).glob(f"{h}*.mp4"))
-            if done.returncode != 0 or not playlist.exists() or not media:
-                raise _release.AttemptFailed(f"ffmpeg could not make the {h}p rendition: {done.stderr.strip()[:300]}")
-            width = scaled_width(source["width"], source["height"], h)
-            out["renditions"][h] = {"m3u8": playlist.read_bytes(), "files": {p.name: p.read_bytes() for p in media},
-                                    "width": width}
-            lines += [f"#EXT-X-STREAM-INF:BANDWIDTH={h * 4000},RESOLUTION={width}x{h}", f"{h}.m3u8"]
-    out["master"] = ("\n".join(lines) + "\n").encode()
-    return out
+def face_square(img, face: dict[str, Any], side: int = 250) -> bytes:
+    """The face cut from `img` (square_box) and scaled to side x side pixels, as a JPEG."""
+    Image, ImageOps = _pil()
+    cut = img.crop(square_box(img.width, img.height, face))
+    out = io.BytesIO()
+    ImageOps.fit(cut, (side, side), Image.LANCZOS).save(out, "JPEG", quality=80)
+    return out.getvalue()

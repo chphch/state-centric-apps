@@ -90,11 +90,11 @@ def check() -> None:
     print((ml.stdout or ml.stderr).strip())
 
 
-PLUGIN_TABLES = ("plugins", "plugin_methods", "plugin_templates")
+PLUGIN_TABLES = ("plugins", "plugin_methods")  # this app's state spec has no plugin_templates
 
 
 def core_plugin_sql(schema_path: Path) -> str:
-    """The server's own plugin as the template gets it: its three tables, made as pg.emit makes a table the port adds
+    """The server's own plugin as the template gets it: its two tables, made as pg.emit makes a table the port adds
     (and so left by pg.emit as they are), owned by the app's role, then its rows (server/_core_plugin.py)."""
     sys.path[:0] = [str(HERE.parents[3]), str(HERE / "server")]  # experiments/shared (exoapp), the plugin's helper
     import _core_plugin  # noqa: PLC0415
@@ -124,7 +124,7 @@ def install_core_plugin(name: str) -> None:
         raise SystemExit(f"the server's own plugin did not go into {name}: {done.stderr.strip()[:1500]}")
     count = E.ssh(["docker", "exec", f"{R.key}-db", "psql", "-U", "postgres", "-d", name, "-tAc",
                    "SELECT (SELECT count(*) FROM plugins) || ' plugin, ' || (SELECT count(*) FROM plugin_methods) "
-                   "|| ' methods, ' || (SELECT count(*) FROM plugin_templates) || ' templates'"]).strip()
+                   "|| ' methods'"]).strip()
     print(f"installed the server's own plugin in {name}: {count} (state spec {schema_path.name})")
 
 
