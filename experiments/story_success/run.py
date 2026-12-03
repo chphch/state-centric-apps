@@ -255,7 +255,11 @@ def repro() -> bool:
     """Figure 7's data rebuilt from the committed figure7_counts.json and compared with the committed data (any
     host). Where the outputs are (STORY_SUCCESS_OUT set: casablanca), also figure7_counts.json counted again from the
     grade files, and the sha256 of each casablanca-only output that outputs_sha256.json records."""
-    ok = subprocess.run([sys.executable, str(HERE / "scripts/figure_shared.py"), "--check"]).returncode == 0
+    if (HERE.parents[1] / "scripts/figures/data/story_success.json").exists():
+        ok = subprocess.run([sys.executable, str(HERE / "scripts/figure_shared.py"), "--check"]).returncode == 0
+    else:  # casablanca's deployed copy holds the experiment folders only
+        print("SKIP: the figure data (scripts/figures/data/story_success.json is not in this copy)")
+        ok = True
     root = os.environ.get("STORY_SUCCESS_OUT")
     if not root:
         print("SKIP: the counts from the grade files and the outputs' sha256 (STORY_SUCCESS_OUT unset; casablanca)")
