@@ -13,6 +13,8 @@ labelled by two calls at OUTCOME_EFFORT high, written again once when they misju
     python3 -I scripts/checks.py assemble --app wger --tables c3     the grader's file(s), <app>/<cond>/checks.jsonl
     python3 -I scripts/checks.py reset    --app wger --tables c3 --only-file CIDS --aside NAME
                                          the check SELECTs of those requests set aside, for write to write them again
+    python3 -I scripts/checks.py restore  --app wger --tables c3 --only-file CIDS --aside NAME
+                                         those requests' lines copied back from checks.<tables>.<NAME>
 
 --only CID ... and --only-file FILE (one cid a line, or a JSON object with "cids") limit write and reset to those
 requests. reset first copies the whole folder to OUT/<app>/checks.<tables>.<NAME> (it refuses a NAME already used),
@@ -915,6 +917,35 @@ def reset(app: str, tables: str, cids: list[str], aside: str, every: bool = Fals
     return scope
 
 
+def restore(app: str, tables: str, cids: list[str], aside: str) -> list[str]:
+    """reset's reverse: the given requests' lines of every working file copied back from checks.<tables>.<aside>, so
+    that they are graded with the checks written there (REQUIREMENTS.md §평가, the 2026-12-03 line on Immich Built's
+    outside-150 checks: only the ones the new rule can change are written again). A request that already has a row,
+    skipped row or review row in the working files is refused: it was written again and keeps that."""
+    folder = env.app_out(app) / f"checks.{tables}"
+    copy = folder.with_name(f"{folder.name}.{aside}")
+    if not copy.is_dir():
+        raise SystemExit(f"no {copy}")
+    have = {r["cid"] for k in ("rows", "skipped", "review") for r in read_jsonl(folder / f"{k}.jsonl")}
+    clash = sorted(set(cids) & have)
+    if clash:
+        raise SystemExit(f"already in {folder}: {clash[:10]} ({len(clash)})")
+    want, added = set(cids), {}
+    for kind in WORKING:
+        src = copy / f"{kind}.jsonl"
+        if not src.exists():
+            continue
+        lines = [x for x in src.read_text(encoding="utf-8").splitlines() if x.strip() and json.loads(x).get("cid") in want]
+        with (folder / f"{kind}.jsonl").open("a", encoding="utf-8") as out:
+            out.write("".join(x + "\n" for x in lines))
+        added[kind] = len(lines)
+    found = {json.loads(x)["cid"] for k in ("rows", "skipped", "review") if (copy / f"{k}.jsonl").exists()
+             for x in (copy / f"{k}.jsonl").read_text(encoding="utf-8").splitlines() if x.strip()} & want
+    print(json.dumps({"app": app, "tables": tables, "from": str(copy), "given": len(want), "restored": len(found),
+                      "not_in_copy": sorted(want - found), "lines_added": added}))
+    return sorted(found)
+
+
 def cid_list(only: list[str] | None, only_file: Path | None) -> list[str] | None:
     """--only and --only-file together, in order; None when neither is given."""
     if not only and not only_file:
@@ -1036,19 +1067,25 @@ def change_text(cond: pgapp.Cond, before: Any, after: Any) -> dict[str, Any]:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("step", choices=("write", "confirm", "rejudge", "relabel", "assemble", "reset"))
+    ap.add_argument("step", choices=("write", "confirm", "rejudge", "relabel", "assemble", "reset", "restore"))
     ap.add_argument("--app", required=True)
     ap.add_argument("--tables", required=True, choices=sorted(GROUPS))
     ap.add_argument("--workers", type=int, default=16)
     ap.add_argument("--only", nargs="+")
     ap.add_argument("--only-file", type=Path, help="cids, one a line, or a JSON object with \"cids\"")
-    ap.add_argument("--aside", help="reset: the name the folder's copy gets, checks.<tables>.<NAME>")
+    ap.add_argument("--aside", help="reset: the name the folder's copy gets, checks.<tables>.<NAME>; restore: the copy "
+                                    "to take the requests' lines from")
     ap.add_argument("--all-given", action="store_true", help="reset: every given request, with check SELECTs or not")
     ap.add_argument("--copy-lock", type=Path, help="the runs' folder whose copy lock the start's copies also take")
     a = ap.parse_args()
     only = cid_list(a.only, a.only_file)
     if a.step == "assemble":
         assemble(a.app, a.tables)
+        return
+    if a.step == "restore":
+        if not only or not a.aside:
+            raise SystemExit("restore needs --only or --only-file, and --aside (the copy to take them from)")
+        restore(a.app, a.tables, only, a.aside)
         return
     if a.step == "reset":
         if not only or not a.aside:
