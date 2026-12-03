@@ -16,8 +16,10 @@ The shared plumbing for the new condition 2 (../../../../REQUIREMENTS.md §평�
   assemble --app <app> --tables c2n. Do NOT run the `c12` group: it now writes condition 1's and c2p's files.
 - Condition 1 reads c2p (driver.Condition.state_m, initial_state.py pool-template, story_grade.state_spec_for).
   Do not run initial_state.py pool-template or re-run condition 1.
-- outside.py <app> write writes every condition's outside_expected.jsonl: afterwards condition 1's and condition 3's
-  files must be byte-identical to before (compare sha256); tell the parent if not.
+- Outside-service expectations: run `outside.py <app> write --cond c2` (30413ddda), which writes condition 2's
+  outside_expected.jsonl only. A plain `write` rewrites conditions 1 and 3's registered files and standin/values.json,
+  and drops the lines of requests excluded after their registration; if you ran it, check those files' sha256 against
+  inputs/prereg.<app>.c2ported.json and restore them (as wger did) before registering.
 - Pre-registration: keep the old manifest as inputs/prereg.<app>.c2ported.json (git mv), write a new
   inputs/prereg.<app>.json with story_prereg.py write --app <app>, and check that every condition-1 and condition-3
   entry has the same sha256 in both; record the comparison in results.md.

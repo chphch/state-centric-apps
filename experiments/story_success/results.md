@@ -3,6 +3,7 @@
 ## 2026-12-04 조건 2 를 빨간 선 story 로 만든 앱으로 바꿈 (진행 중)
 
 - 무엇: `../../REQUIREMENTS.md` §평가 1a. 옛 조건 2(옮긴 앱)는 `c2p` 로 남고 조건 1 은 그것을 읽는다(`inputs/condition2/PLUMBING_READY`). 앱마다의 만들기·준비·실행·채점은 아래에 앱마다 `## 새 조건 2: <앱>` 절로 더한다.
+- 사전 등록: 앱마다 옛 등록을 `inputs/prereg.<앱>.c2ported.json` 으로 두고 새로 등록한다. 배관 커밋(fddb4040)이 조건 1·3 의 채점 코드 `scripts/story_grade.py` 를 바꿨다(`state_spec_for` 가 조건 1 의 state spec 을 `c2` 대신 `c2p` 폴더에서 찾음; 그 폴더는 옛 `c2` 를 옮긴 것이라 같은 파일을 읽는다). 조건 1·3 은 다시 채점하지 않으므로 옛 등록에 amendment 를 두지 않고, 새 등록이 지금 코드를 해시한다.
 - 조건 3 의 알려진 결함 (새 조건 2 를 만들다 찾음): 쓰기 문장이 row 를 더하게 하지만 사용자가 채우는 column 이 없는 표에 ExoApp 이 INSERT 권한을 주지 않았다(`exoapp/pg.py`, 10ebce8e2 에서 고침). 이미 얼린 앱 가운데 이것에 걸리는 것은 Joplin 조건 3 의 `master_keys` 하나다: 그 앱의 agent 는 암호화 키 row 를 더할 수 없었다. 조건 3 은 다시 돌리지 않으므로(§평가 1a) 그 수를 그대로 두고, 이 결함에 걸린 실패가 있는지는 Joplin 조건 3 의 실패 원인에서 따로 센다.
 
 ## 2026-12-01 여섯 앱의 성공률 (뜻의 자리 검사 전, 앞 150개 분석)
@@ -1616,3 +1617,28 @@ ListenBrainz와 wger는 각각 258개와 225개 요청을 세 조건 모두 실�
 ## 부록 D 의 뺀 story 합계 (2026-12-03)
 
 부록 D 는 뺀 story 를 앱별·이유별 표 대신 여섯 앱을 더한 수로 쓴다 (`../../REQUIREMENTS.md` §논문 서술 의 Stories 항목 줄). 수의 출처는 지운 표(paper 커밋 `150113e` 의 부모에 있는 `sections/D.stories.tex` 의 `tab:stories-left-out`)이고, 등록할 때 정한 story 집합의 수라 실행·채점이 바뀌어도 그대로다. 등록 1,601, 뺀 것 375 = 오프라인 동기화 26 + 사용자 기기에만 있음 94 + 서버의 실제 미디어 39 + 앱 밖 참고 데이터 36 + 결과가 앱 밖 46 + 확인 SELECT 로 판단 못 함 28 + 요청이 story 를 다 담지 못함 43 + 요청이 두 가지로 읽힘 12 + 그 밖 51(앱이 싣는 목록의 수 4, 다른 사용자 여럿의 기록 7, 사용자 데이터에 없음 5, 기타 35).
+
+## 새 조건 2: Tasks.org (2026-12-04)
+
+조건 2 를 Figure 2 의 빨간 선 state 로 새로 만든 앱으로 바꾼 것의 Tasks.org 기록이다 (`../../REQUIREMENTS.md` §평가 1a). 옛 조건 2 (8.7.1 을 옮긴 앱) 의 기록은 위 절들에 `c2` 로 남아 있고, 그 casablanca 산출물은 이제 `$STORY_SUCCESS_OUT/tasksorg/c2p/` 다.
+
+- **만든 앱** (`../shared/app_builder/apps/tasksorg/c2n/`, casablanca `app-builder/tasksorg_c2n/4.6.8-redline/`): 조건 3 과 같은 방법으로, 첫 측정 릴리스 4.6.8 을 옮긴 앱을 빨간 선이 반절 지점에서 지원한다고 센 story 106개(`inputs/condition2/tasksorg/stories.md`)로 넓혔다. 1단계는 표 4개(accounts, lists, places, alarms), column 28개, 상태 규칙 44개를 더했고 개발자 자리가 질문 26개에 답했다. 2단계는 상태 규칙 85개를 모두 통과했다(예시 194개). 4단계는 세 라운드를 돌아 story 106개 중 92개, 94개, 96개가 통과했다(마지막 `step4/20261204-025255-all`: criteria 305개 중 294개, 3단계는 `step3/20261204-025253-deploy`).
+  - 둘째 라운드는 4단계가 1단계로 돌려보낸 실패를 개발자 자리가 판정해(`story_writer.py findings`) state spec 의 문장 셋을 고쳤다: 중요도 숫자의 높음·보통·낮음, 바깥 앱의 찾기가 끝나지 않은 할 일만 보이는 것, 필터 없이 읽는 예전 add-on 의 기본값.
+  - 셋째 라운드는 손으로 더한 검토 의견 하나로 돌았다(`step1/20261204-025127-add`, 조건 3 도 답을 손으로 더한 적이 있다). 둘째 라운드가 바깥 앱의 찾기에 대한 안내를 `tasks.A1`(사용자가 볼 수 있는 row 를 정하는 문장)에 넣었는데, State catalog 는 이 문장을 agent 에게 주지 않아 두 실패(s054, s010)의 agent 가 그 안내를 보지 못했다. 의견은 `tasks.A1` 을 "All tasks." 로 두고 안내를 tasks 표 설명으로 옮기라는 것이고, 셋째 라운드에서 두 story 가 통과했다. 4단계의 원인 찾기는 s054 를 번역 탓으로 적었지만, 문장대로 번역하면 끝난 할 일 자체가 보이지 않게 되어 끝난 일을 묻는 story(s002, s003)가 깨진다.
+  - 남은 실패 criteria 11개는 시험 코드 3(Given 의 알림 설정을 기본값으로 둠), agent 4, criterion 2, 그리고 state 로 줄 수 없는 story 2(s017 다른 기기에서 지운 할 일, s078 폰에 있는 파일에서 가져오기)다. 조건 3 처럼 앱 쪽 원인이 남지 않아 멈췄다.
+- **처음 state** (`$STORY_SUCCESS_OUT/tasksorg/c2/`): 사실 row 172개 가운데 21개는 자리가 없어 건너뛰었다. 넣는 코드가 "넣을 것이 없다"며 건너뛴 F081(Jordan 이 공유 목록 Groceries 의 색을 노랑에서 연두로 바꿈)은 이 앱에 자리(`tasksorg.lists.color`)가 있고, state spec 은 공유받은 사람이 바꾼 색이 이 사용자의 목록에 오지 않는다고 말하지 않는다. 그래서 `c2n/condition.py` 의 finish 단계 `tasksorg_c2_groceries_color` 가 F081 의 시각에 그 사람의 쓰기로 `#8bc34a` 를 넣었다(Joplin 조건 3 의 `joplin_c3_keys` 와 같은 손 고침; agent 기본값, 사용자 확인 전). 넣은 결과 대조의 마지막 판정은 4개를 not ok 로 남겼지만 모두 대조 호출의 잘못이다: F039·F077 은 지운 Moving 목록이 원본 표에 `deleted` 1785942000000 으로 남아 있는데 사용자 화면(`lists.A1`)이 지운 목록을 숨겨 보지 못했고, F037·F081 은 원래 코드의 건너뛴 이유를 그대로 믿었다.
+- **확인 SELECT** (`--tables c2n`): 요청 128개 가운데 70개가 확인 SELECT 를, 12개가 자리 없음을 받았다. F081 을 고친 뒤 Groceries 색에 기대는 U1-026·U1-038·U1-135 를 치워 두고(`checks.c2n.before-f081`) 다시 썼다. 두 호출이 끝 상태를 다르게 가른 6개는 조건 3 의 원칙으로 손 판정했다(`checks.c2n/decisions.jsonl`): 앱에 있는 기능 대신 다른 기능으로 대신하면 해낸 것이 아니다(U1-048·U1-049 는 상대 알림 대신 고정 시각 알림, U1-116·U1-121 은 그 반대), 끝 상태가 정한다(U1-082), 장소의 주소가 그 사람의 메모에서 온 것은 요청을 해낸 것이다(U1-106). relabel 에서 지금 확인 SELECT 가 여섯 모두 그 판정대로 갈라 다시 쓴 것은 없다.
+- **바깥 서비스**: Tasks.org 의 요청에는 대역이 받아야 할 호출이 없다(`standin/values.json` 의 요청 하나도 `initial_state`). `outside.py tasksorg write` 뒤 조건 1·3 의 `outside_expected.jsonl` 은 전과 같다(sha256 `5c651d84…`).
+- **사전 등록**: 옛 manifest 는 `inputs/prereg.tasksorg.c2ported.json` 으로 두고 새 `inputs/prereg.tasksorg.json` 을 썼다(커밋 `2d6fefd5`). 두 manifest 의 파일 84개 가운데 조건 1·3 에만 딸린 파일은 모두 같다: `c1/checks.jsonl` 과 `c3/checks.jsonl` 은 옛 manifest 와 해시가 다르지만 `inputs/prereg.tasksorg.amend.json` 의 해시와 같다. 공유 채점 코드 가운데 amendment 없이 바뀐 것은 `scripts/story_grade.py` 하나이고, 위 절이 적은 배관 변경(조건 1 의 state spec 을 `c2p` 폴더에서 찾음)이다.
+- **실행**: tag `c2n-tasksorg`, 조건 2 만, serve 2개. 2026-12-04 04:01–05:03 에 128개가 모두 기록을 남겼다.
+- **채점** (`$STORY_SUCCESS_OUT/runs/tasksorg-c2-20261204/`): 05:05 의 첫 채점은 Claude 한도로 판정 호출이 모두 실패해, 그 파일을 `limit-failed-0505/` 로 치우고 08:07 에 처음부터 다시 했다. 128개 중 109개 성공(코드만으로 112개; 두 선택지 질문의 짐작 확인에서 10개 중 1개, 자리를 거쳤는지의 확인에서 111개 중 2개가 떨어짐). 실패 19개의 원인은 자리 없음 14, agent 가 짠 연산의 잘못 5다.
+- **Figure 7 의 story 124개로 센 수** (`inputs/shared_stories.json`; 조건 1·3 과 옛 조건 2 는 `runs/tasksorg-c{1,2,3}-20261201/grades.jsonl` 로 다시 세어 `figure7_counts-20261203c.json` 과 같다):
+
+| 조건 | 해낸 story | 비율 |
+|---|---|---|
+| 조건 1 (API) | 2 | 1.6% |
+| 옛 조건 2 (8.7.1 을 옮긴 앱) | 71 | 57.3% |
+| 새 조건 2 (빨간 선 state 의 앱) | 108 | 87.1% |
+| 조건 3 (무작위 순서로 넓힌 앱) | 93 | 75.0% |
+
+  새 조건 2 는 조건 3 이 해낸 story 가운데 U1-103·U1-107(장소의 전화번호와 웹사이트, 이 앱의 places 표에 자리가 없음) 둘을 못 했고, 조건 3 이 못 한 17개를 해냈다.

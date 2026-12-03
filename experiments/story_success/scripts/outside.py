@@ -8,6 +8,8 @@ whose expected result includes something outside the app is handled, what the ou
     python3 -I scripts/outside.py <app> shown    [--workers 8]   what a request that only shows a lookup must show
     python3 -I scripts/outside.py <app> shown-check [--workers 8]  the same, checked by a call that did not make it
     python3 -I scripts/outside.py <app> write                    standin/values.json and <cond>/outside_expected.jsonl
+    python3 -I scripts/outside.py <app> write --cond C           C's outside_expected.jsonl only (a condition added after
+                                                                 the others were registered: the new condition 2)
     python3 -I scripts/outside.py <app> status
 
 - classify: for every request of the request set that the set keeps and that has an outside text, one `claude -p`
@@ -608,7 +610,7 @@ def expected_row(r: dict[str, Any], c: dict[str, Any],
                else {})}
 
 
-def write(a: App) -> int:
+def write(a: App, only: str | None = None) -> int:
     got, open_ = settled(a)
     shown_by, shown_open = shown_settled(a) if not open_ else ({}, [])
     open_ += shown_open
@@ -636,9 +638,12 @@ def write(a: App) -> int:
         if row is not None:
             rows.append(row)
     a.dir.mkdir(parents=True, exist_ok=True)
-    (a.dir / "values.json").write_text(json.dumps({"app": a.app, "requests": values}, ensure_ascii=False, indent=1)
-                                       + "\n", encoding="utf-8")
-    for cond in CONDS:  # a condition's rows differ only where its app keeps a read's data itself (kept)
+    # only: one condition's file, leaving the files the other conditions' pre-registration hashes as they are (a write
+    # of all of them dropped the lines of requests excluded after their registration: wger U1-266-269, 2026-12-04)
+    if only is None:
+        (a.dir / "values.json").write_text(json.dumps({"app": a.app, "requests": values}, ensure_ascii=False,
+                                                      indent=1) + "\n", encoding="utf-8")
+    for cond in ([only] if only else CONDS):  # a condition's rows differ only where its app keeps a read's data (kept)
         keeps = kept(a.app, cond)
         own = []
         for cid, c in sorted(got.items()):
@@ -650,8 +655,9 @@ def write(a: App) -> int:
         (a.out / cond).mkdir(parents=True, exist_ok=True)
         (a.out / cond / "outside_expected.jsonl").write_text(
             "".join(json.dumps(x, ensure_ascii=False) + "\n" for x in own), encoding="utf-8")
-    (a.dir / "left_out.jsonl").write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in left))
-    (a.dir / "findings.jsonl").write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in findings))
+    if only is None:
+        (a.dir / "left_out.jsonl").write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in left))
+        (a.dir / "findings.jsonl").write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in findings))
     kinds: dict[str, int] = {}
     for c in got.values():
         kinds[c["kind"]] = kinds.get(c["kind"], 0) + 1
@@ -679,6 +685,7 @@ def main() -> int:
     ap.add_argument("app", choices=env.APPS)
     ap.add_argument("step", choices=("classify", "check", "redo", "shown", "shown-check", "shown-redo", "write", "status"))
     ap.add_argument("--workers", type=int, default=8)
+    ap.add_argument("--cond", choices=CONDS, help="write: this condition's outside_expected.jsonl only")
     x = ap.parse_args()
     a = App(x.app)
     if x.step == "classify":
@@ -694,7 +701,7 @@ def main() -> int:
     elif x.step == "shown-check":
         shown_check(a, x.workers)
     elif x.step == "write":
-        return write(a)
+        return write(a, x.cond)
     else:
         status(a)
     return 0

@@ -52,4 +52,4 @@ def spec(c3: Any) -> Any:
         drain_rounds=60)
 
 
-THREE = "joplin_c2n/v0.10.65-redline/step3/20261204-011003-deploy"  # the step-3 run the experiment freezes
+THREE = "joplin_c2n/v0.10.65-redline/step3/20261204-025952-deploy"  # the step-3 run the experiment freezes
