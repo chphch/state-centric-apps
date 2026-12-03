@@ -124,8 +124,8 @@ def legend(lines: list[str], x: float, y: float) -> None:
         lx += 0.48 + 0.115 * len(label.replace("\\", "")) + 0.35
     lines.append(f"  \\draw[sideOrder, line width=0.7pt] ({lx:.3f}, {y:.3f}) -- ({lx + 0.4:.3f}, {y:.3f});")
     lines.append(f"  \\fill[sideOrder] ({lx + 0.2:.3f}, {y:.3f}) circle ({MARK:.3f});")
-    lines.append(f"  \\node[anchor=west, inner sep=0pt] at ({lx + 0.48:.3f}, {y:.3f}) {{each release's state}};")
-    lx += 0.48 + 0.115 * len("each release's state") + 0.6
+    lines.append(f"  \\node[anchor=west, inner sep=0pt] at ({lx + 0.48:.3f}, {y:.3f}) {{in the API's order}};")
+    lx += 0.48 + 0.115 * len("in the API's order") + 0.6
     lines.append(f"  \\draw[sideApi, line width=0.9pt] ({lx:.3f}, {y:.3f}) -- ({lx + 0.4:.3f}, {y:.3f});")
     lines.append(f"  \\filldraw[draw=white, fill=sideApi, line width=0.3pt] ({lx + 0.2 - MARK:.3f}, {y - MARK:.3f}) "
                  f"rectangle ({lx + 0.2 + MARK:.3f}, {y + MARK:.3f});")
