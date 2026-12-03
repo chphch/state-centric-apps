@@ -785,7 +785,7 @@ def pool_template(app: str) -> dict:
     import runtime_tester as RT  # noqa: PLC0415
     if app not in PERSON or not PERSON[app]:
         raise SystemExit(f"initial_state.py: the person's name for {app} is not set (PERSON: the facts table's)")
-    two = Loading(app, "c2")
+    two = Loading(app, "c2p")  # the port that was condition 2 until 2026-12-04 (pgapp.py _load_condition2)
     c = two.c
     if not c.exists(two.start):
         raise SystemExit(f"{two.start} is not there: make condition 2's start first (freeze --cond c2)")

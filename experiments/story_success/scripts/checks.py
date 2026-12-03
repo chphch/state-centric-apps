@@ -118,7 +118,9 @@ def claude(kind: str, prompt: str, system: str, **kw: Any) -> tuple[str, dict]:
         stem.with_suffix(".prompt.txt").write_text(prompt, encoding="utf-8")
         stem.with_suffix(".system.txt").write_text(system, encoding="utf-8")
         raise RuntimeError(f"{e} [{kind} call: prompt {len(prompt)} chars, system {len(system)} chars; {stem}]") from e
-GROUPS = {"c12": ("c2", ("c1", "c2")), "c3": ("c3", ("c3",))}  # tables -> (the condition they run on, the files)
+# tables -> (the condition they run on, the files). c12 is the port's tables, which condition 1's API app and the port
+# that was condition 2 until 2026-12-04 (now c2p) share; c2n is condition 2's app since then (pgapp.py _load_condition2).
+GROUPS = {"c12": ("c2p", ("c1", "c2p")), "c2n": ("c2", ("c2",)), "c3": ("c3", ("c3",))}
 ZONE_TEXT = {"America/Los_Angeles": "US Pacific time"}
 TIME_FUNCTIONS = re.compile(r"\b(now|current_date|current_timestamp|current_time|localtimestamp|localtime|"
                             r"clock_timestamp|statement_timestamp|transaction_timestamp|timeofday)\b|'now'", re.I)

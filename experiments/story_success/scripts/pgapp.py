@@ -730,7 +730,7 @@ CONDITIONS: dict[tuple[str, str], Spec] = {
     # the API's only writes), with its step 3 at 20261130-132911-deploy. One local account and no other user: the
     # person is user 1 and there is nothing to register, look up or clean; its template is the mirror of a fresh install
     # (the app's tables empty), which the environment's snapshot makes.
-    ("tasksorg", "c2"): Spec(app_json="apps/tasksorg/8.7.1/app.json", three="tasksorg/8.7.1/step3/20261130-132911-deploy",
+    ("tasksorg", "c2p"): Spec(app_json="apps/tasksorg/8.7.1/app.json", three="tasksorg/8.7.1/step3/20261130-132911-deploy",
                              template="ss_tasksorg_c2_tmpl", snapshot="apps/tasksorg/8.7.1/pg_env.py"),
     # the port of the first measured release 4.6.8 extended by the median order's 72 stories (apps/tasksorg/c3/), final
     # at step 4 run 20261130-152552-all (64 of 71 stories; the 10 failed criteria are criteria, tests and the agent,
@@ -743,7 +743,7 @@ CONDITIONS: dict[tuple[str, str], Spec] = {
     # the same schema.md, rules.compiled.json and agent_description.md as the twin run's. The original app runs with
     # the bug patches of apps/wger/images/2.0/, which the port follows. The template is a snapshot of the release's
     # served database: the admin the release's fixtures ship (user 1) and the person (user 2), whom sign-up made
-    ("wger", "c2"): Spec(app_json="apps/wger/2.0/app.json", three="wger/2.0/step3/20261127-222401-deploy",
+    ("wger", "c2p"): Spec(app_json="apps/wger/2.0/app.json", three="wger/2.0/step3/20261127-222401-deploy",
                          template="ss_wger_c2_tmpl", snapshot="apps/wger/2.0/pg_env.py",
                          registered=(("core_userprofile", "user_id"), ("core_usercache", "user_id")),
                          solo="SELECT count(*) FROM public.auth_user WHERE id::text <> %s AND username <> 'admin'",
@@ -753,7 +753,7 @@ CONDITIONS: dict[tuple[str, str], Spec] = {
     # 20261127-222401-deploy, checked for clock reads, with the same spec files and deploy.json. The template is a
     # snapshot of the release's served database (pg_env.py snapshot), which holds the person alone: the twin test's
     # second listener `friend` is put only into that test's own copies (twin_smoke.py seed_2022)
-    ("listenbrainz", "c2"): Spec(app_json="apps/listenbrainz/v-2022-03-16.0/app.json",
+    ("listenbrainz", "c2p"): Spec(app_json="apps/listenbrainz/v-2022-03-16.0/app.json",
                                  three="listenbrainz/v-2022-03-16.0/step3/20261127-222401-deploy",
                                  template="ss_listenbrainz_c2_tmpl",
                                  snapshot="apps/listenbrainz/v-2022-03-16.0/pg_env.py",
@@ -767,7 +767,7 @@ CONDITIONS: dict[tuple[str, str], Spec] = {
     # immich_encode_text calls the release's machine-learning service from inside the database. The template is a
     # snapshot of the environment's served app (the admin, who is the person, and the API key the environment keeps);
     # its seed photos and second user go before the facts do.
-    ("immich", "c2"): Spec(app_json="apps/immich/1.105.1/app.json", three="immich/1.105.1/step3/20261128-013921-deploy",
+    ("immich", "c2p"): Spec(app_json="apps/immich/1.105.1/app.json", three="immich/1.105.1/step3/20261128-013921-deploy",
                            template="ss_immich_c2_tmpl", snapshot="apps/immich/1.105.1/pg_env.py",
                            clean=tuple(IMMICH_SEED), person_account=IMMICH_PERSON_ACCOUNT,
                            integrity=IMMICH_INTEGRITY, digest=IMMICH_DIGEST, registered=(("users", "id"),),
@@ -817,7 +817,7 @@ CONDITIONS: dict[tuple[str, str], Spec] = {
     # baseline database (the blank profile's rows: apps/joplin/joplin_env.py snapshot), which holds the profile's own
     # rows (settings, the schema's table_fields and version) and none of the person's, so nothing is cleaned; there are
     # no accounts. Its step 3 is the deploy run of the frozen port (step 4's twin test 20261130-133019-twin passed over it).
-    ("joplin", "c2"): Spec(app_json="apps/joplin/v1.4.10/app.json", three="joplin/v1.4.10/step3/20261130-131551-deploy",
+    ("joplin", "c2p"): Spec(app_json="apps/joplin/v1.4.10/app.json", three="joplin/v1.4.10/step3/20261130-131551-deploy",
                            template="ss_joplin_c2_tmpl", snapshot="apps/joplin/v1.4.10/pg_env.py",
                            integrity=JOPLIN_INTEGRITY_1_4, digest=JOPLIN_DIGEST_1_4, first_start=joplin_first_start),
     # Joplin v0.10.65's port extended by the median order's stories (SP.128.32 step 2): apps/joplin/c3/ is made then,
@@ -833,7 +833,7 @@ CONDITIONS: dict[tuple[str, str], Spec] = {
     # database (the blank profile's rows: apps/zotero/zotero_env.py snapshot), which holds the app's own reference rows
     # (item types, fields, creator types, ...) and the quick-start guide's item, and none of the person's; the app's first
     # start over the frozen rows (zotero_env.py has none to do: an idle run changes no table, checked at the first freeze).
-    ("zotero", "c2"): Spec(app_json="apps/zotero/3.0.8/app.json", three="zotero/3.0.8/step3/20261130-132706-deploy",
+    ("zotero", "c2p"): Spec(app_json="apps/zotero/3.0.8/app.json", three="zotero/3.0.8/step3/20261130-132706-deploy",
                            template="ss_zotero_c2_tmpl", snapshot="apps/zotero/3.0.8/pg_env.py",
                            integrity=ZOTERO_INTEGRITY, digest=ZOTERO_DIGEST),
     # Zotero 1.0.0's port extended by the median order's stories (SP.128.35 step 2): apps/zotero/c3/ over the release's own
@@ -844,6 +844,29 @@ CONDITIONS: dict[tuple[str, str], Spec] = {
                            account=zotero_c3_account,
                            lookup='SELECT "userID"::int FROM public.users WHERE username = %s'),
 }
+
+
+# Condition 2 since 2026-12-04 (../../../REQUIREMENTS.md §평가 1a): each app's app built like condition 3 from the first
+# release's port, from the stories Figure 2's red line counts at the half-way release. Its entry is the app folder's
+# c2n/condition.py, spec(c3) -> Spec, which starts from condition 3's entry (the same base port and cluster) and
+# replaces what differs; the port that was condition 2 stays as c2p, which condition 1's start reads.
+def _load_condition2() -> None:
+    import importlib.util  # noqa: PLC0415
+    for (app, cond), c3 in list(CONDITIONS.items()):
+        if cond != "c3":
+            continue
+        folder = BUILDER / Path(c3.app_json).parent.parent / "c2n"
+        if app == "immich":
+            folder = BUILDER / "apps" / "immich" / "c2n"
+        path = folder / "condition.py"
+        if path.exists():
+            spec = importlib.util.spec_from_file_location(f"c2n_{app}", path)
+            module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module)
+            CONDITIONS[(app, "c2")] = module.spec(c3)
+
+
+_load_condition2()
 
 
 class Cond:
@@ -869,7 +892,8 @@ class Cond:
 
     # databases ---------------------------------------------------------------------------------------------------
     def db(self, part: str) -> str:
-        return f"ss_{self.name}_{self.cond}_{part}"
+        # c2p, the port that was condition 2 until 2026-12-04, keeps the databases it made as c2 on its own cluster
+        return f"ss_{self.name}_{'c2' if self.cond == 'c2p' else self.cond}_{part}"
 
     def exists(self, db: str) -> bool:
         with self.cluster.connect() as c:

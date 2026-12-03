@@ -545,7 +545,7 @@ def reader_spec(path: Path) -> dict[str, Any]:
 def state_spec_for(checks: Path) -> Path | None:
     """The state spec of the tables a checks file reads (step 3's schema.md that the condition's frozen manifest
     names), for what the tables' columns mean: condition 1 has the tables of condition 2's port, whose file it shares."""
-    for cond_dir in (checks.parent, checks.parent.parent / "c2"):
+    for cond_dir in (checks.parent, checks.parent.parent / "c2p"):  # c2p: the port that was condition 2
         manifest = cond_dir / "frozen" / "manifest.json"
         if manifest.exists():
             three = json.loads(manifest.read_text(encoding="utf-8")).get("three")

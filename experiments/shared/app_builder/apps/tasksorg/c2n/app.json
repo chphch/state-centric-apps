@@ -1,0 +1,34 @@
+{
+ "name": "tasksorg_c2n",
+ "title": "Tasks.org",
+ "what": "an Android to-do list app: a person's tasks with due dates and times, priorities, repeats, reminders, notes, tags and lists, kept on the phone",
+ "prefix": "tasksorg",
+ "version": "4.6.8-redline",
+ "work": "/data/users/hyunwoojung/work/app-builder/work/tasksorg_c2n/4.6.8-redline",
+ "ui_tables": false,
+ "stories": "stories.md",
+ "base": {
+  "app_json": "../4.6.8/app.json"
+ },
+ "rule_checker": {
+  "setup": "../4.6.8/pg_setup.sql",
+  "base": "public",
+  "me_type": "integer",
+  "owner": "tasks_owner"
+ },
+ "deploy": {
+  "port": 19783,
+  "device_wait": 10,
+  "users": [
+   "1"
+  ],
+  "cluster": {
+   "port": 55468,
+   "password_file": "~/.cache/tasksorg-4.6.8/pg_password"
+  },
+  "template": "tso468_c2n_start",
+  "env": "pg_env.py",
+  "base": "public",
+  "owner": "tasks_owner"
+ }
+}

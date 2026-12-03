@@ -79,8 +79,11 @@ def deploy() -> str:
     if have != commit:
         archive = subprocess.run(["git", "-C", str(REPO), "archive", commit, *SENT], capture_output=True,
                                  check=True).stdout
-        remote(f"rm -rf {folder}.part && mkdir -p {folder}.part && tar -C {folder}.part -xf - && "
-               f"echo {commit} > {folder}.part/COMMIT && rm -rf {folder} && mv {folder}.part {folder}",
+        # Each deploy unpacks into a folder of its own and swaps it in under a lock, only when the commit is not there
+        # yet: several conversations deploying the same commit at once removed each other's .part (2026-12-04).
+        remote(f"P={folder}.part.$$ && rm -rf $P && mkdir -p $P && tar -C $P -xf - && echo {commit} > $P/COMMIT && "
+               f"flock {CODE}/.deploy.lock sh -c 'if [ \"$(cat {folder}/COMMIT 2>/dev/null)\" = {commit} ]; then "
+               f"rm -rf $0; else rm -rf {folder} && mv $0 {folder}; fi' $P",
                stdin=archive)
     sys.path.insert(0, str(HERE))
     import runs  # noqa: PLC0415 - its PLAN_DOCS name the plan documents

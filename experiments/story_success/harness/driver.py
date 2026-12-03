@@ -267,8 +267,10 @@ def manifest_path(frozen: Path, app: str, cond: str) -> Path:
     return frozen / app / cond / "frozen" / "manifest.json"
 
 
-def read_manifest(frozen: Path, app: str, cond: str) -> dict[str, Any] | None:
-    path = manifest_path(frozen, app, cond)
+def read_manifest(frozen: Path, app: str, cond: str, folder: str | None = None) -> dict[str, Any] | None:
+    """folder: the condition's folder when it is not named after it (c2p holds the port that was condition 2 until
+    2026-12-04, whose manifest still says c2)."""
+    path = manifest_path(frozen, app, folder or cond)
     if not path.exists():
         return None
     m = json.loads(path.read_text(encoding="utf-8"))
@@ -625,7 +627,8 @@ class Condition:
     def __init__(self, p: Plan, app: str, cond: str, folder: Path, log: Log):
         self.app, self.cond, self.kind, self.folder, self.log = app, cond, KIND[cond], folder, log
         self.m = p.manifests[(app, cond)]
-        self.state_m = p.manifests.get((app, "c2")) or read_manifest(p.frozen, app, "c2")  # condition 2's start
+        # condition 1 starts from the rows of the port that was condition 2 until 2026-12-04, kept as c2p
+        self.state_m = read_manifest(p.frozen, app, "c2", folder="c2p")
         self.title, self.what = p.title[app], p.what[app]
         self.cap = 10 ** 6
         self.functions: dict[str, Any] | None = None

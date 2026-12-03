@@ -79,8 +79,11 @@ def deploy() -> str:
     if have != commit:
         archive = subprocess.run(["git", "-C", str(REPO), "archive", commit, *SENT], capture_output=True,
                                  check=True).stdout
-        casa.remote(f"rm -rf {folder}.part && mkdir -p {folder}.part && tar -C {folder}.part -xf - && "
-                    f"echo {commit} > {folder}.part/COMMIT && rm -rf {folder} && mv {folder}.part {folder}",
+        # Each deploy unpacks into a folder of its own and swaps it in under a lock, only when the commit is not there
+        # yet: several conversations deploying the same commit at once removed each other's .part (2026-12-04).
+        casa.remote(f"P={folder}.part.$$ && rm -rf $P && mkdir -p $P && tar -C $P -xf - && echo {commit} > $P/COMMIT && "
+                    f"flock {folder}.lock sh -c 'if [ \"$(cat {folder}/COMMIT 2>/dev/null)\" = {commit} ]; then "
+                    f"rm -rf $0; else rm -rf {folder} && mv $0 {folder}; fi' $P",
                     stdin=archive)
     plan = json.dumps(runs.plan_at(commit), ensure_ascii=False, indent=1) + "\n"
     casa.remote(f"cat > {folder}/{runs.PLAN_FILE}.tmp && mv {folder}/{runs.PLAN_FILE}.tmp "
