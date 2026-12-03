@@ -873,13 +873,27 @@ def emit(schema: StateSchema, rules: Rules, *, base: str | None = None, create: 
     if not create:
         out += _app_clock(app, base)
     out += _zone_function(schema, base, owner, group)
+    views: list[str] = []
     for t in schema.tables:  # every view first: an access condition may read any table's full view
-        out += _view(t, rules, app, base, owner, group)
-        out += _full_view(t, rules, base, owner, group)
+        views += _view(t, rules, app, base, owner, group)
+        views += _full_view(t, rules, base, owner, group)
     # the A1 conditions: their <app>.<table> names become the full views, and so does a bare table name
-    out.append(f"SET LOCAL search_path = exoapp, pg_catalog, {FULL};")
+    policies = [f"SET LOCAL search_path = exoapp, pg_catalog, {FULL};"]
     for t in schema.tables:
-        out += _policies(t, rules, app, base, group, names)
+        policies += _policies(t, rules, app, base, group, names)
+    # The SQL functions a view or an A1 condition calls must exist before it (zotero_c2n's A1 sentences call
+    # zotero_library_readable, 2026-12-04). They are made here with their bodies unchecked, since a body may read the
+    # views made next; a SQL function's body is parsed when it is called. The others stay below, so an app whose views
+    # and policies call none builds from the same SQL as before.
+    called = "\n".join(views + policies)
+    early = [n for n in rules.functions if re.search(rf"\b{re.escape(n.split('.')[-1])}\s*\(", called)]
+    if early:
+        out += ["-- SQL functions of the minimal code library that the views and A1 conditions call",
+                "SET LOCAL check_function_bodies = off;"]
+        for name in early:
+            out += [f"-- function {name}", clock_sql(rules.functions[name].rstrip().rstrip(";")) + ";"]
+        out.append("SET LOCAL check_function_bodies = on;")
+    out += views + policies
     out.append(f"SET LOCAL search_path = exoapp, pg_catalog, {ident(app)};")
     for t in schema.tables:
         if t.access_writes:
@@ -889,10 +903,11 @@ def emit(schema: StateSchema, rules: Rules, *, base: str | None = None, create: 
             out += _owner_trigger(t, base, owner, group, trace)
         if t.delete:
             out += _soft_delete(t, rules, app, base, owner, names, trace)
-    if rules.functions:
+    if set(rules.functions) - set(early):
         out.append("-- SQL functions of the minimal code library (step 2 wrote their bodies)")
         for name, f in rules.functions.items():
-            out += [f"-- function {name}", clock_sql(f.rstrip().rstrip(";")) + ";"]
+            if name not in early:
+                out += [f"-- function {name}", clock_sql(f.rstrip().rstrip(";")) + ";"]
     for t in schema.tables:
         out += _app_triggers(t, rules, app, base, owner, names, trace)
     if trace:

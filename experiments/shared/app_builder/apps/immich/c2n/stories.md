@@ -1,0 +1,241 @@
+- s001: As someone organizing a group event, I want to choose the people to share an album with as I create it, so that everyone who was there can see the photos right away without a separate sharing step.
+- s002: As someone careful about privacy, I want to see a list of everyone I share my library with, so that I know exactly who can see my photos.
+- s003: As someone whose timeline includes photos from relatives, I want to see a list of the people who share their libraries with me, so that I understand whose photos I am seeing.
+- s004: As a parent who once shared my library with a relative's account, I want to stop sharing with that one person while still sharing with others, so that only the people I still trust keep access.
+- s005: As someone who has just stopped sharing with a partner, I want to check the list of people I share with, so that I can confirm that partner no longer has access.
+- s006: As someone organizing photos with nested tags, I want to look at a single tag on its own, so that I can check what that tag is before deciding what to do with it.
+- s007: As someone who made a tag I no longer need, I want to delete it, so that my tag list stays tidy.
+- s008: As someone who archives old photos, I want to choose whether archived photos appear on the map, so that the map shows the part of my library I want to see.
+- s009: As someone whose family shares photos with me, I want to optionally include my partners' photos and the photos in albums shared with me on the map, so that I can see all the places our family has been together.
+- s010: As someone with many faces recognized in my photos, I want to see a list of the people found in my library, so that I can find photos of the people I care about.
+- s011: As someone looking for a particular friend, I want to filter the recognized people by name, so that I can find that person quickly.
+- s012: As a parent browsing my children's photos, I want to open a person's details and see their face picture, so that I can confirm I've picked the right person.
+- s013: As someone browsing memories of a specific person or event, I want to limit the month-by-month view to an album, a person or a tag, so that I see the timeline of just that subject.
+- s014: As someone browsing photos shared with me, I want to limit the month-by-month view to a partner's photos, an area on the map or a shared link, so that I can browse those photos by month too.
+- s015: As someone browsing albums that several people contribute to, I want to see other people's profile pictures, so that I can tell at a glance who is who.
+- s016: As the owner of a shared group album, I want to open it and see its details, its members and how many photos each member added, so that I know who is taking part and how much each person has contributed.
+- s017: As someone who shares their life with a partner, I want to let them see all the photos in my timeline, so that we don't have to share album by album.
+- s018: As someone who records a lot of video, I want my partner to see my videos as well as my photos, so that they don't miss any moments.
+- s019: As someone who takes photos every day, I want my partner to see what I add without me sharing it each time, so that sharing takes no effort.
+- s020: As someone on a server with several users, I want to choose exactly which person becomes my partner, so that only that person sees my whole library.
+- s021: As someone sharing with people who have no account on my server, I want to create a link to an album or to a few chosen photos, so that they can view them in a browser.
+- s022: As someone collecting photos from a party, I want to choose whether visitors can upload, download or see photo details, so that guests can add their own pictures while I control what else they can do.
+- s023: As a parent sharing a child's milestones with relatives, I want to add new videos to a link I already sent, so that the family can watch the clips alongside the photos they already have.
+- s024: As someone who noticed a picture missing from a link they shared, I want to add that one forgotten photo to the existing link, so that the collection is complete without resending anything.
+- s025: As someone whose pictures fit more than one theme, I want to add the same photos to several albums at once, so that I do not have to repeat the work for each album.
+- s026: As a parent collecting family memories, I want to add videos as well as photos to an album, so that the album tells the whole story.
+- s027: As someone planning a group trip album, I want to invite friends to my album as editors, so that they can add their own photos and videos to it.
+- s028: As someone preserving family history, I want to write a description on a photo or a group of photos, so that the story behind them is kept with the pictures.
+- s029: As someone organizing photos of family and friends, I want to name a recognized person, so that I can find all photos of them by name.
+- s030: As someone cleaning up a crowded album, I want to take several photos or videos out of it at once, so that I don't have to remove them one by one.
+- s031: As someone who wants to keep their originals, I want removing photos from an album to leave them in my library, so that I can reorganize an album without losing any pictures.
+- s032: As someone who added the wrong videos to an album by mistake, I want to pull those videos back out, so that the album only shows what belongs in it.
+- s033: As someone removing a large selection from an album, I want to see which removals succeeded and which did not, so that I know whether anything was left behind and needs another try.
+- s034: As someone reusing photos across several albums, I want to remove a photo from one album while it stays in the others, so that each album can hold its own selection independently.
+- s035: As an album owner who shared with someone by mistake, I want to stop sharing the album with that one person, so that they no longer see photos that weren't meant for them.
+- s036: As the organizer of a shared album whose group has changed, I want to remove a member who is no longer part of it, so that only the current group has access.
+- s037: As an album owner sharing with several people, I want to remove just one member without affecting the others, so that everyone else keeps their access undisturbed.
+- s038: As someone who has shared many photos publicly, I want to list all my shared links, or only those for one album, and open any link's details, so that I know exactly what I have shared and how.
+- s039: As someone sharing photos for a limited time, I want to set or change when a link expires, so that access ends automatically when I want it to.
+- s040: As someone sharing an album with guests, I want to choose whether viewers can upload, download or see photo details, and delete links I no longer want, so that I control what others can do and can shut off access completely.
+- s041: As someone who shared a set of photos through a link, I want to take an individual photo out of that link, so that I can stop sharing it without having to create a whole new link.
+- s042: As someone who accidentally included a private video in a shared link, I want to remove just that video, so that viewers can no longer see it while the rest stays shared.
+- s043: As someone trimming a shared link down to the best shots, I want to remove several photos from it at once, so that I can tidy up what I'm sharing quickly.
+- s044: As someone removing photos from a shared link, I want to be told which ones could not be found in it, so that I know whether my removal actually did what I intended.
+- s045: As someone who wants to keep their originals, I want removing photos from a shared link to leave them in my library, so that I can change what I share without losing any pictures.
+- s046: As a friend who received a shared link, I want to open it and view the photos behind it, so that I can see what was shared with me.
+- s047: As someone who keeps metadata in their own records, I want my script to read the faces in a photo and the people they belong to, so that I can copy who appears in each photo into my own records.
+- s048: As someone catching up on naming the people in my photos, I want to rename several people in one go, so that I can finish naming in a single pass.
+- s049: As a user with many named people, I want to find a person by typing part of their name, so that I can reach them without scrolling through everyone.
+- s050: As someone who is not sure how a name was spelled, I want my search to find people whose names only roughly match what I type, so that small typos don't stop me from finding them.
+- s051: As someone writing scripts for their photo server, I want my program to look up people by name, so that my tool can work with the right person without knowing their exact name.
+- s052: As a parent, I want random photos narrowed to the people I choose, so that my slideshow shows only my children.
+- s053: As someone setting up a tagging system for my library, I want to create many tags at once, so that I don't have to add them one by one.
+- s054: As a developer of an import script, I want to create all the tags a batch of photos needs before tagging them, so that the tagging step never fails on a missing tag.
+- s055: As someone who made a typo when creating a tag, I want to rename it, so that my tags read correctly.
+- s056: As a user reorganizing how I label things, I want to rename a tag and have every photo carrying it updated to match, so that I don't have to retag anything.
+- s057: As someone browsing an album from a road trip, I want each map marker to show the city, state and country, so that I know which place each photo is from without zooming in.
+- s058: As someone with a shared album from a group event across several locations, I want to see only that album's photos on the map, so that other pictures from my library don't clutter it.
+- s059: As someone putting together a travel story, I want to see at a glance which countries and regions an album covers, so that I can describe the places it includes.
+- s060: As someone sorting old photos into albums, I want to see an album's photo locations on a map, so that I can spot pictures that ended up in the wrong album.
+- s061: As someone checking why a photo looks wrong in the timeline, I want to look at the thumbnail and preview generated for it, so that I can tell whether the generated image is the problem rather than the original.
+- s062: As someone whose album has grown beyond its original purpose, I want to rename it and rewrite its description, so that its title and summary still match what it holds.
+- s063: As someone who curates how an album looks and reads, I want to change its cover photo and the order its photos are sorted in, so that it opens with the best shot and tells the story in the order I prefer.
+- s064: As an album owner, I want to turn comments on or off for an album and delete albums I no longer need, so that I control the conversation around it and keep my album list free of clutter.
+- s065: As a photographer who stacks the best shot of a series with its alternates, I want to take a single photo out of a stack, so that one picture that doesn't belong stands on its own while the rest stay grouped.
+- s066: As someone nervous about cleaning up my library, I want unstacking to keep every photo, so that I can reorganize without losing any pictures.
+- s067: As someone who wants to share one specific shot from a series, I want to pull that photo out of its stack, so that it is easy to find and pick on its own.
+- s068: As someone tidying up, I want to see how many items are in the trash, so that I know how much I would clear by emptying it.
+- s069: As someone planning to upload a large batch of trip photos, I want to see how much storage I'm allowed in total, so that I know whether they will fit.
+- s070: As someone who deleted photos on purpose, I want to learn which files are already sitting in my trash, so that I don't upload again photos I chose to throw away.
+- s071: As an admin adding a family member to the server, I want to create their account with a storage limit and a storage label, so that one person can't fill the disk and their files are kept in a folder I can recognize.
+- s072: As an admin who sets storage limits, I want to see each person's usage next to their quota, so that I can adjust limits before someone runs out.
+- s073: As someone sharing private photos, I want to protect a link with a password, so that only people I give the password to can open it.
+- s074: As a relative who was sent a password-protected album link, I want to enter the password I was given, so that I can view the album.
+- s075: As a friend who received a protected link to a few individual photos, I want to unlock it with its password, so that I can see the photos meant for me.
+- s076: As a guest without an account on the sharer's server, I want to get into a protected link with just its password, so that I can see what was shared without signing up.
+- s077: As someone curating a set of similar shots, I want to choose which photo is the cover of the stack, so that the best shot is the one I see when browsing.
+- s078: As someone who keeps edited versions of a picture, I want to stack the original with its edits, so that all versions stay together without cluttering my library.
+- s079: As a parent sharing photos with grandparents, I want to invite them to an album as viewers, so that they can enjoy the photos without changing the album.
+- s080: As someone organizing a family event album, I want to invite several users at once, giving some edit access and others view-only access, so that everyone gets the right level of involvement.
+- s081: As a parent tracking how their kids grow, I want to set a person's birth date, so that I can see how old they were in each photo.
+- s082: As an admin managing limited disk space, I want to set a user's storage label and storage quota, so that each person's files are kept apart on disk and nobody fills the server.
+- s083: As someone sharing sensitive photos, I want to add or change a password on a shared link, so that only people I give the password to can open it.
+- s084: As a family member viewing an album someone shared with me, I want to leave a comment on the album as a whole, so that I can tell everyone what I think of the event it covers.
+- s085: As a friend looking through a shared trip album, I want to comment on one particular photo in it, so that my remark is tied to the moment I am talking about.
+- s086: As someone who has been invited to a shared album, I want to like the album, so that the owner knows I enjoyed it without having to write anything.
+- s087: As a relative browsing a shared album, I want to like a single photo in it, so that I can quickly show which shots I love most.
+- s088: As someone who posted something on a shared album, I want to delete a comment or like I made, so that I can take back a mistake or a remark I no longer want others to see.
+- s089: As someone who has been through a painful loss or breakup, I want to delete a memory that brings back that time, so that it does not keep surfacing when I am not ready to see it.
+- s090: As someone who sees the same kind of memory again and again, I want to delete memories I find dull or repetitive, so that the memories I am shown feel worth looking at.
+- s091: As someone who only wants to stop being reminded of a moment, I want to delete a memory while the photos in it stay in my library, so that I lose the reminder but not the pictures.
+- s092: As someone who shares a screen with family when looking at memories, I want to delete a memory that shows something private, so that it never appears in front of others.
+- s093: As someone whose memory of a day misses some of its best shots, I want to add my own photos to that memory, so that it tells the whole story of the day.
+- s094: As someone who dislikes a blurry or unflattering picture in a memory, I want to take that photo out of the memory, so that the memory only shows pictures I enjoy seeing.
+- s095: As someone whose memory of a trip includes a photo from a different event, I want to take that out-of-place photo out of the memory, so that the memory stays about the one occasion it is meant to recall.
+- s096: As someone who keeps the photo in their library but not in the memory, I want removing a photo from a memory to leave the photo itself in my library, so that tidying a memory never costs me a picture.
+- s097: As someone who builds memories with their own app or script, I want that tool to add photos to a memory and take them out again, so that I can put together memories automatically from my own rules.
+- s098: As an administrator managing many accounts with scripts, I want a script to view and change other users' preferences, so that I can apply the same setup across every account at once.
+- s099: As a user checking face recognition, I want to see every face that was found in a photo, so that I can tell whether anyone in the picture was missed.
+- s100: As someone tidying up the people in my library, I want to see which person each face in a photo belongs to, so that I can spot faces that were matched to the wrong person.
+- s101: As a member of a busy shared album, I want to read all its comments and likes from oldest to newest, so that I can follow the conversation in the order it happened.
+- s102: As someone curious about one photo in a shared album, I want to see only the comments and likes on that photo, so that I can read what people said about it without scrolling past everything else.
+- s103: As an album owner, I want to see only the comments and likes left on the album itself rather than on its photos, so that I can read general reactions to the whole collection.
+- s104: As someone catching up on a shared album, I want to see only the comments, or only the likes, so that I can read the discussion or see who reacted without the two mixed together.
+- s105: As a member of a shared album with many contributors, I want to see only the posts from one person, so that I can find everything a particular friend or relative said.
+- s106: As a user setting up the people in my library, I want to create a new person with a name, so that I can start organizing photos of them.
+- s107: As someone who doesn't want certain people showing up when browsing, I want to create a person as hidden, so that they stay out of sight from the start.
+- s108: As someone whose library is full of strangers' faces, I want to hide many people in one go, so that I don't have to hide each one separately.
+- s109: As a parent recording family details, I want to set the birthdays of several people at once, so that everyone's birthday is filled in without editing each person.
+- s110: As a user whose friend was recognized as two separate people, I want to merge them into one person, so that all of my friend's photos are in one place.
+- s111: As someone tidying up people, I want merging to combine all the faces of the merged people, so that no photos of that person are left behind.
+- s112: As someone who has already named one of the duplicates, I want to choose which person the others are merged into, so that the name and details I set are kept.
+- s113: As a user browsing my people, I want to see how many photos show a given person, so that I know how often they appear in my library.
+- s114: As a grandparent who wants fair photo albums, I want to compare how many photos show each grandchild, so that I can see who I should photograph more.
+- s115: As someone who just fixed face recognition mistakes, I want to check how many photos a person now has, so that I can confirm the fix worked.
+- s116: As someone building a dashboard for their photo server, I want my program to get the number of photos showing each person, so that I can display my own statistics.
+- s117: As someone who hid people in the past, I want to include hidden people when searching by name, so that I can find someone I hid.
+- s118: As someone with many hidden strangers, I want name searches to leave out hidden people unless I ask for them, so that my results only show people I care about.
+- s119: As someone who writes scripts to clean up location data in bulk, I want my own program to look up places by name, so that I can fill in coordinates for many photos without doing it by hand.
+- s120: As someone downloading a large collection, I want to see how it will be split into separate archives, so that I know how many files to expect and can make sure none are missed.
+- s121: As someone running low on storage space, I want to permanently delete everything in my trash, so that the space is freed right away.
+- s122: As someone who deleted sensitive photos, I want to empty my trash for good, so that I know those photos are really gone.
+- s123: As someone who has already decided what I don't want, I want to empty the trash now, so that I don't have to wait for it to be cleared automatically.
+- s124: As someone who automates library cleanup with my own scripts, I want my program to empty the trash, so that my cleanup routine finishes without manual steps.
+- s125: As a member of several shared albums, I want to see how many comments a shared album has received, so that I can tell whether there is a discussion worth catching up on.
+- s126: As an album owner, I want to see how many likes my shared album has received, so that I know how much the people I shared it with enjoyed it.
+- s127: As someone browsing a shared album, I want to see how many comments a photo in it has, so that I can spot the photos people are talking about.
+- s128: As a parent who shared photos of the kids with relatives, I want to see how many likes each photo has, so that I can find the family favourites to print.
+- s129: As someone who shares albums with different groups, I want to compare the comment and like counts across my shared albums, so that I can see which ones drew the most interest.
+- s130: As someone who accidentally deleted a large batch of photos, I want to restore everything in my trash at once, so that my library is back the way it was.
+- s131: As someone reviewing my trash before it's cleared, I want to restore only the photos I want to keep, so that the rest can still be deleted.
+- s132: As someone who needs one photo I deleted last week, I want to bring back just that photo, so that I can use it without restoring everything else.
+- s133: As someone whose phone sync mistakenly deleted many photos, I want to undo the whole deletion in one step, so that I don't have to find and restore each photo.
+- s134: As someone who manages my library with my own scripts, I want my program to restore chosen photos from the trash, so that I can recover items automatically when a cleanup goes wrong.
+- s135: As someone who shared a family album, I want to make a relative an editor, so that they can add their own photos to it.
+- s136: As someone sharing an album with a large group, I want to make some members viewers, so that they can look at the photos but not change the album.
+- s137: As someone who collected photos from guests at an event, I want to switch everyone to viewers once the event is over, so that the finished album stays as it is.
+- s138: As someone who gave a member the wrong level of access, I want to change their role directly, so that I don't have to remove them and invite them again.
+- s139: As someone organizing a big shared album, I want to promote a trusted friend from viewer to editor, so that they can help me sort and fill it in.
+- s140: As someone sharing a household with my partner, I want their shared photos to appear in my own timeline, so that I see our family's photos together in one place.
+- s141: As someone who prefers my timeline to show only my own photos, I want to keep my partner's shared photos out of it, so that it stays uncluttered while I can still browse theirs separately.
+- s142: As someone with more than one partner sharing with me, I want to choose for each partner whether their photos appear in my timeline, so that I see only the ones I care about there.
+- s143: As someone who turned on my partner's photos in my timeline, I want to be able to turn them off again later, so that I can change my mind if my timeline becomes too busy.
+- s144: As someone who regularly sorts and deletes my own uploads, I want my partner's photos kept out of my timeline, so that I don't confuse their photos with mine while organizing.
+- s145: As a photographer who shoots bursts, I want to choose the sharpest shot in a stack as the one that is shown, so that my library shows my best frame instead of whichever photo happened to be first.
+- s146: As someone who keeps RAW and JPEG copies of the same shot together, I want the finished JPEG to be the photo a stack shows, so that I see a ready-to-view image rather than a flat raw file.
+- s147: As someone who stacked several shots of a group photo, I want the one where everyone has their eyes open to represent the stack, so that friends browsing my photos see the good one.
+- s148: As someone who changes their mind about favourite shots, I want to switch which photo a stack shows to a different one later, so that the stack always reflects my current pick.
+- s149: As someone who manages their library with their own scripts or another app, I want to set a stack's main photo from outside the Immich apps, so that my automated tidy-ups can also choose the best photo.
+- s150: As someone with more than one library, I want to rename a library, so that I can tell at a glance which collection is which.
+- s151: As a server administrator, I want to list all the libraries on my server, so that I know which collections have been set up.
+- s152: As someone looking after a library, I want to see which folders it imports from, so that I can confirm it points at the right places.
+- s153: As someone who adds files to my server folders regularly, I want to see when a library was last scanned, so that I know whether recent files are likely to be in it yet.
+- s154: As a user with a large library, I want to see how many photos and how many videos it holds, so that I can check that everything I expected was imported.
+- s155: As a server administrator watching disk usage, I want to see how much space a library takes up, so that I can plan storage before it runs out.
+- s156: As someone planning ahead for an anniversary, I want to see the memories for a chosen date, including upcoming ones not shown yet, so that I know what will come up on that day.
+- s157: As someone browsing my memories, I want to open a single memory and see all of its photos, so that I can relive that moment in full.
+- s158: As someone who likes looking back each year, I want to create an 'on this day' memory, so that a past moment is brought back to me on its anniversary.
+- s159: As someone making a memory, I want to choose exactly which photos go into it, so that it shows only the shots that matter to me.
+- s160: As someone who loves looking back at old moments, I want to save a memory I like, so that it stays with me instead of disappearing after its day passes.
+- s161: As someone who checks their memories every morning, I want to mark a memory as seen, so that I can tell which memories are new to me and which I have already looked at.
+- s162: As someone whose memory shows up on the wrong day, I want to change the date of a memory, so that it comes back on the anniversary it actually belongs to.
+- s163: As someone who saved a memory on impulse, I want to stop keeping a memory I saved earlier, so that only the memories I really care about stay saved.
+- s164: As someone who uses a third-party app or script with their library, I want that app to save, mark as seen and redate my memories, so that I can manage my memories without opening the official apps.
+- s165: As a user who reminisces on a particular day, I want to count the memories for a chosen date, so that I know whether there is anything worth opening before I look.
+- s166: As someone who keeps favorite memories, I want to count only the memories I have saved, so that I can see how many I have chosen to hold on to.
+- s167: As a developer of a companion app, I want the count to follow exactly the same filters I use to list memories, so that the number I show always matches the list I display.
+- s168: As someone who groups burst shots and edited versions into stacks, I want to list all my stacks, so that I can review every set I have grouped.
+- s169: As a developer of a photo-management script, I want to find the stack that a given main photo leads, so that I can work with its whole set starting from just that one picture.
+- s170: As someone who shoots RAW and JPEG together, I want to see every file grouped under one stack, so that I can check that both versions of a shot are kept together.
+- s171: As a user cleaning up duplicate-looking shots, I want to go through my stacks one by one with all their photos, so that I can decide which extra frames to keep or remove.
+- s172: As someone who organized my photos into folders before importing them, I want to see all the folders my photos came from, so that I can keep finding things the way I always have.
+- s173: As a user looking for a specific trip, I want to list the photos and videos stored in a chosen folder, so that I can go straight to the pictures I filed there.
+- s174: As someone who imports from an external drive, I want to check which folders made it into my library, so that I can confirm nothing was left out.
+- s175: As a user with deeply nested folders, I want a folder to show only the photos stored directly in it and not those in its subfolders, so that I see exactly what is in that one place.
+- s176: As a developer of a backup-checking tool, I want to read the folder layout of my library and the files in each folder, so that I can compare it against the original copy on disk.
+- s177: As a user who describes photos with several labels, I want to add several tags to a group of photos at once, so that each photo gets all its labels in a single pass.
+- s178: As a user who just tagged a batch, I want to see how many tags were added, so that I can confirm the change did what I expected.
+- s179: As a developer syncing tags from another catalog, I want to tag many photos in one request, so that large libraries sync quickly.
+- s180: As someone who doesn't want a stranger in the background tracked in their library, I want to hide a face that was found in a photo, so that it doesn't clutter my people list.
+- s181: As someone whose people list has duplicate or wrong entries for the same person, I want to delete the extra entries, so that each person appears only once.
+- s182: As someone who groups burst shots and edits into stacks, I want a replacement photo to join the stack the original belonged to, so that my related shots stay grouped together.
+- s183: As someone who likes albums listed in a particular order, I want to see and set my default album sort order, so that my albums are arranged the way I expect each time I open them.
+- s184: As someone who has no use for some features, I want to turn memories, people, ratings and tags on or off for myself, so that the app only offers the features I want.
+- s185: As someone with limited storage or a slow connection, I want to choose whether I get email notifications and how large my download archives are, so that my inbox stays quiet and downloads fit what my connection and storage can handle.
+- s186: As someone who watches photos on a TV and has bought a supporter license, I want to view and change my casting preference and whether my supporter badge is shown, so that casting works the way I like and my badge only appears when I want it to.
+- s187: As an administrator helping a user who says the app behaves oddly, I want to view that user's preferences, so that I can find which preference is causing the problem.
+- s188: As an administrator whose user complains about too many emails, I want to change that user's email notification preference, so that they stop getting emails they do not want.
+- s189: As an administrator who sets up accounts for less technical relatives, I want to set a new user's preferences for them, so that the app is ready for them to use from the start.
+- s190: As an administrator running a family server with children on it, I want to turn features such as memories or people on or off for a particular user, so that each person only sees the features that suit them.
+- s191: As someone who enjoys looking back on special days, I want to list only one type of memory, such as birthdays, so that I can browse that kind of moment on its own.
+- s192: As someone running a digital photo frame, I want to get memories in random order a page at a time, so that the frame shows a fresh mix without loading everything at once.
+- s193: As a parent, I want to create a birthday memory for my child, so that their birthday photos are gathered into a keepsake.
+- s194: As someone preparing a surprise, I want to set when a memory starts being shown, so that it appears on the day I have in mind and not before.
+- s195: As someone making a memory meant for a particular occasion, I want to set when it stops being shown, so that it goes away once the occasion has passed.
+- s196: As an administrator running low on disk space, I want to see how many items a user has in the trash, so that I can suggest they empty it to free up room.
+- s197: As an administrator, I want to see how many of a user's items are favorites or kept in their locked folder, without viewing the items themselves, so that I understand how they use the library while respecting their privacy.
+- s198: As a user with a nested tag scheme like places and their cities, I want to create a tag from its full nested name, so that it lands in the right spot in my hierarchy.
+- s199: As someone creating deeply nested tags, I want any missing parent tags created automatically, so that I don't have to build each level by hand first.
+- s200: As someone who tells tags apart by color, I want to change a tag's color, so that I can spot it quickly among my other tags.
+- s201: As a user who color-codes related tags, I want to recolor a tag to match its group, so that my tags look consistent.
+- s202: As someone cleaning up after face recognition created many unwanted people, I want to delete several people at once, so that I don't have to remove them one by one.
+- s203: As someone who has fallen out of touch with a person, I want to remove them from my people list, so that they are no longer suggested to me.
+- s204: As someone getting their library ready to share with family, I want to delete people I don't want others to see named, so that my people list only shows who I choose.
+- s205: As someone with a whole branch of nested tags that I no longer use, I want deleting a tag to also remove its sub-tags, so that I can clear the entire branch in one step.
+- s206: As someone sending a link to guests, I want to give it an easy-to-remember address and a description, so that people can type it and know what they are looking at.
+- s207: As a hobbyist cataloging collections, I want to build several levels of nested tags, such as Birds under Animals under Nature, so that I can file photos as broadly or as narrowly as I need.
+- s208: As someone inviting others to an album, I want the people I invite to be notified, so that they know the album is waiting for them without me telling them separately.
+- s209: As a traveler whose photos show the wrong time, I want to correct the date taken and time zone of a photo, so that it appears at the right moment in my timeline.
+- s210: As an iPhone user whose live photo parts were uploaded separately, I want to attach the motion video to its still photo, so that it plays as a live photo again.
+- s211: As someone who migrated from another photo service that split live photos apart, I want to pair the videos back with their photos, so that my imported live photos work as they did before.
+- s212: As a photographer who edits stills and re-uploads them, I want to attach the original motion video to the edited photo, so that the edited version still plays as a live photo.
+- s213: As someone sharing photos with relatives, I want to change a link's description and give it a custom address, so that the link is easy to recognize and remember.
+- s214: As someone who shares recognized people with my family, I want to see which of my recognized people I am sharing with other users, so that I know exactly who I have made visible to others.
+- s215: As someone careful about privacy, I want to see what level of access I have given each user to the people I share, so that I can check nobody can do more than I intended.
+- s216: As someone who has been given access to other users' recognized people, I want to see what level of access I have to each of them, so that I know what I'm allowed to do with them.
+- s217: As someone who shares with several people, I want to see which users each of my recognized people is shared with, so that I can review who can see a particular person, such as my child.
+- s218: As someone whose relationship with another user has ended, I want to stop sharing my recognized people with them, so that they can no longer see the people in my library.
+- s219: As a parent protecting my child's privacy, I want to stop sharing a particular recognized person with others, so that my child is no longer visible to those users.
+- s220: As someone who shared people with the wrong user by mistake, I want to undo that sharing, so that my mistake doesn't expose people from my library.
+- s221: As someone who shares many people with a relative, I want to stop sharing just some of them while keeping the rest shared, so that I can narrow what they see without cutting them off entirely.
+- s222: As someone tightening my privacy on a shared server, I want to withdraw sharing of recognized people that I gave out in the past, so that only the sharing I still want remains in place.
+- s223: As someone who has moved out of a shared household, I want to leave the household's face-recognition group, so that my photos are no longer recognized together with theirs.
+- s224: As someone about to add a lot of photos to my library, I want to see who belongs to my face-recognition group, so that I know whose recognized people my faces will be combined with.
+- s225: As someone whose people suddenly include unfamiliar faces, I want to see the members of my group, so that I can work out whose photos those faces came from.
+- s226: As a privacy-conscious member, I want to see everyone in a shared group, so that I can make sure no one I don't trust is part of it.
+- s227: As a member of a long-running group, I want to see whether someone who has moved away is still a member, so that I can ask them to leave if they no longer belong.
+- s228: As someone whose phone backs up receipts and screenshots along with real photos, I want newly added photos that match my rules to be hidden automatically, so that they don't clutter my timeline.
+- s229: As a photographer who tags my best shots, I want photos to be favorited automatically when they get a certain tag, so that my favorites stay in step with my tags without extra effort.
+- s230: As someone importing scanned prints that have no useful dates or places, I want a date and location set automatically once a photo's metadata has been read, so that the scans land in the right spot on my timeline and map.
+- s231: As someone who imports from a particular camera, I want new photos to get a description and rating set automatically by steps from my installed plugins, so that I don't have to label each one by hand.
+- s232: As someone building an automation with several steps, I want a step that stops the workflow when a photo shouldn't go further, so that later steps don't change photos they weren't meant for.
+- s233: As someone who cropped a photo too tightly, I want to remove all edits from it, so that I get back the full picture I took.
+- s234: As someone who has replaced an old automation with a better one, I want to delete the workflow I no longer use, so that it stops acting on my photos.
+- s235: As a user who built a workflow by mistake, I want deleting a workflow to also remove all of its steps, so that no leftover pieces of it stay behind in my library.
+- s236: As someone who keeps their automations tidy, I want to get rid of workflows I have finished experimenting with, so that my list only shows the ones I actually rely on.
+- s237: As a privacy-minded user, I want deleting a workflow to also erase its run history, so that no record of which photos it touched remains.
+- s238: As someone who manages automations from my own scripts, I want my programs to delete a workflow, so that I can clean up automations without opening the app.
+- s239: As someone who wants help keeping faces in order, I want to let a group member edit the people I share, so that they can make corrections to them for me.
+- s240: As someone who trusts a co-organizer completely, I want to let a group member fully manage the people I share, so that they can look after those people without needing me.
+- s241: As someone who backs up photos from several devices, I want to see how many photos I uploaded each day, so that I can spot days when backups didn't run.
