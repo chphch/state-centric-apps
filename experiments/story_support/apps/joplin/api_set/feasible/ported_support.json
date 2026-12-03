@@ -1,0 +1,166 @@
+{
+ "app": "joplin",
+ "release": "v1.4.10",
+ "catalog": "story_success/inputs/ported_catalog/joplin.md",
+ "catalog_sha256": "3e4138f783bd50ff8cdafa17d0625509b7c6ee90246c3f239100a1839e89fb81",
+ "judged": [
+  "v1.0.180#1/4",
+  "v1.0.180#10/5",
+  "v1.0.180#11/1",
+  "v1.0.180#14/5",
+  "v2.8.6#25/5",
+  "v2.8.6#26/2",
+  "v3.0.14#6/1",
+  "v3.0.14#6/2",
+  "v3.0.14#6/3",
+  "v3.0.14#6/4",
+  "v3.0.14#6/5",
+  "v3.7.22#2/4",
+  "v3.7.22#6/4",
+  "v3.7.22#7/3"
+ ],
+ "judged_supported": 0,
+ "supported": 0,
+ "support": {
+  "v1.0.180#1/4": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "The state has no trash. joplin.notes has no column marking a note as trashed, and deleting a note removes its row for good. Deleted notes cannot be listed alongside the user's notes.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "v1.0.180#10/5": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "There is no trash to move a note into. notes.A4 only deletes a note permanently, so the tools offer no choice between trashing and permanent removal.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "v1.0.180#11/1": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "There is no trash state for notebooks. folders.A4 deletes a notebook and its notes permanently, so nothing can be recovered from a trash.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "v1.0.180#14/5": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "The attachment's file is not state, and no tool reads it or renders an image at a chosen size. joplin.resources holds only metadata such as title, mime, extension and size.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "v2.8.6#25/5": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "No tool opens a note in the desktop app from an external link. No tool reports to the user whether such an opening failed.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "v2.8.6#26/2": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "No tool opens a tag's notes in the desktop app from an external link. The documents give no link format for tags.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "v3.0.14#6/1": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "There is no trash: deleted notes are permanently removed. The joplin.deleted_items sync-deletion rows cannot be removed. The app-set created_time and updated_time cannot be restored, so a deleted note cannot be brought back as it was.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "v3.0.14#6/2": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "There is no trash: a deleted notebook's row is gone and only its id remains in joplin.deleted_items. Its title and other values cannot be read, so the notebook cannot be restored with its notes.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "v3.0.14#6/3": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "There is no trash and no restore operation. Deleted notes and notebooks are permanently removed, and their deleted_items rows cannot be cleared.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "v3.0.14#6/4": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "There is no trash and no restore operation for notes or notebooks. Deleted notebooks keep only their id, and deleted_items rows cannot be removed.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "v3.0.14#6/5": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "The state has no trash. Deleting a note removes its row from joplin.notes, and nothing records a deleted note as being in a trash or lets a write restore it. Only the note's last change JSON in joplin.item_changes and its id in joplin.deleted_items remain, and the app-set created_time and updated_time cannot be restored. Deleted notebooks keep no content at all.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "v3.7.22#2/4": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "No tool or SQL function finds note passages that match a question by meaning (semantic or embedding search), whether across all notes or within one notebook or tag. Relevance levels are not available either.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "v3.7.22#6/4": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "A note can be added through apis.sql.execute and its id read back. However, the documents give no app link (URL scheme) that opens a note from another app. They also give no way to create a note through such a link, so the link to return cannot be formed.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "v3.7.22#7/3": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "The note currently selected in the desktop app is not in any table, so it cannot be read. The documents also give no app link format that opens a note from another app.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  }
+ }
+}

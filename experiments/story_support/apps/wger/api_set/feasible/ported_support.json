@@ -1,0 +1,578 @@
+{
+ "app": "wger",
+ "release": "2.0",
+ "catalog": "story_success/inputs/ported_catalog/wger.md",
+ "catalog_sha256": "b857937ffee72be5d6da4f04db20a64a508531dc4f2f7c1e092a81db018d9200",
+ "judged": [
+  "1.7#1/2",
+  "1.7#11/3",
+  "1.7#14/3",
+  "1.7#19/2",
+  "1.7#19/3",
+  "1.7#19/5",
+  "1.7#20/4",
+  "1.7#21/5",
+  "1.7#27/1",
+  "1.7#27/3",
+  "1.7#29/2",
+  "1.7#3/4",
+  "1.7#32/4",
+  "1.7#4/3",
+  "1.7#6/1",
+  "1.7#7/3",
+  "2.1#14/2",
+  "2.1#15/3",
+  "2.1#16/5",
+  "2.1#19/1",
+  "2.1#19/4",
+  "2.1#23/1",
+  "2.1#23/4",
+  "2.1#5/2",
+  "2.1#6/2",
+  "2.1#8/4",
+  "2.1#8/5",
+  "2.7#1/3",
+  "2.7#1/4",
+  "2.7#13/1",
+  "2.7#13/5",
+  "2.7#14/1",
+  "2.7#14/2",
+  "2.7#14/3",
+  "2.7#16/1",
+  "2.7#16/2",
+  "2.7#2/2",
+  "2.7#2/3",
+  "2.7#2/4",
+  "2.7#2/5",
+  "2.7#3/1",
+  "2.7#3/2",
+  "2.7#3/4",
+  "2.7#4/1",
+  "2.7#4/3",
+  "2.7#7/5",
+  "2.7#8/4"
+ ],
+ "judged_supported": 2,
+ "supported": 2,
+ "support": {
+  "1.7#1/2": {
+   "supported": false,
+   "judged_supported": true,
+   "passed": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Reads the user's routines in wger.manager_workout (id, comment, creation_date) and finds the ones trained within the given date range. It does this by selecting the distinct workout_id of the user's rows in wger.manager_workoutsession and wger.manager_workoutlog whose date falls between the range's start and end."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "for": "Reads the user's wger.manager_schedule rows (start_date, is_loop) and their wger.manager_schedulestep rows (workout_id, duration, order) to work out when each scheduled workout ran. Each step starts at the schedule's start_date plus the durations of the earlier steps, in weeks. The assistant then keeps the steps whose period overlaps the given range."
+    }
+   ],
+   "missing": "",
+   "check": "The documents store no start or end dates for a workout: wger.manager_workout has only creation_date and comment. The judgment's substitute is not the period a routine ran: logs and sessions show only days trained, and every schedule step gets order 1 (manager_schedulestep.T1), so the order and timing of steps is not defined.",
+   "rejudged": true,
+   "was_supported": false
+  },
+  "1.7#11/3": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "wger.nutrition_meal has no name column (only plan_id, order and time), so a meal's name cannot be read.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "1.7#14/3": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "wger.nutrition_ingredient stores no diet (vegan or vegetarian) attribute and no Nutri-Score, so results cannot be narrowed by diet or Nutri-Score. Only filtering by nutrient values is possible.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "1.7#19/2": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "wger.exercises_exercise is read-only: no statement may add an exercise's name or description in a language.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "1.7#19/3": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "wger.exercises_exercise is read-only: no statement may add an exercise's name and description in a second language.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "1.7#19/5": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "wger.exercises_exercise is read-only: no statement may delete an exercise translation.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "1.7#20/4": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "A SELECT that finds the image the user means. If the user names the exercise, the statement is SELECT i.id, i.image, i.is_main, i.status, i.exercise_id FROM wger.exercises_exerciseimage i JOIN wger.exercises_exercise e ON e.exercise_base_id = i.exercise_id WHERE e.name ILIKE '%<name>%'. The exercise name comes from the user. If the user gives the image id or file path, the statement filters wger.exercises_exerciseimage by that id or path instead.",
+     "takes": "The id of the image the user means. If several images match, the assistant uses their image paths and is_main flags to ask the user which one."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT i.id, i.uuid, i.image, i.license_author, i.license_id, l.full_name, l.short_name, l.url FROM wger.exercises_exerciseimage i JOIN wger.core_license l ON l.id = i.license_id WHERE i.id = <image id>. The image id comes from the previous call or from the user.",
+     "takes": "The license's full name, short name and link (url, which is NULL when there is none), and the license_author (the author or source to credit, NULL when none). The assistant reports these to the user."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Read the image's license_id and license_author from wger.exercises_exerciseimage, and join wger.core_license to get the license's full_name, short_name and url."
+    }
+   ]
+  },
+  "1.7#21/5": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "wger.exercises_exerciseimage is read-only: no statement may delete an exercise image.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "1.7#27/1": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "wger.nutrition_meal has no name column, so a meal cannot be added with its own name. Only plan_id and time can be written.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "1.7#27/3": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "wger.nutrition_meal has no name column, so a meal cannot be renamed.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "1.7#29/2": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "wger.manager_workout holds only comment, creation_date and user_id. It has no flag saying a routine fits in a single week, so this cannot be set or read.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "1.7#3/4": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "wger.manager_day holds only training_id and description. It has no rest-day flag, so a day cannot be marked as a rest day.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "1.7#32/4": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "wger.manager_setting can set repetition_unit_id and weight_unit_id, but no table holds how the weight is rounded, so the rounding cannot be chosen.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "1.7#4/3": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "The units of each planned setting can be read from wger.manager_setting, but no table holds the rounding of a planned exercise, so it cannot be shown.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "1.7#6/1": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "wger.manager_workoutsession links a session only to a workout (workout_id), not to a training day, so sessions cannot be listed for a particular training day.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "1.7#7/3": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "wger.manager_workoutlog does not link a log to the planned setting it was meant to meet. A set may hold several settings of one exercise, so there is no planned target per logged set to compare reps or weight against.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "2.1#14/2": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "There is no body measurement table in the catalog, so measurements cannot be read.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "2.1#15/3": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "There is no body measurement table in the catalog, so a measurement cannot be changed.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "2.1#16/5": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "If the user does not know the entry id, a SELECT that lists candidate entries: SELECT l.id, l.datetime, l.amount, ing.name FROM wger.nutrition_logitem l JOIN wger.nutrition_nutritionplan p ON p.id = l.plan_id JOIN wger.nutrition_ingredient ing ON ing.id = l.ingredient_id WHERE p.user_id = me(), filtered by the day or food the user describes.",
+     "takes": "The id of the entry the user means."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT l.id, l.plan_id, p.description, l.datetime, l.comment, l.ingredient_id, ing.name, l.weight_unit_id, wu.name AS unit_name, iwu.gram, iwu.amount AS unit_amount, l.amount, item_nutritional_values(l.ingredient_id, l.weight_unit_id, l.amount, 1) AS nutritional_values FROM wger.nutrition_logitem l JOIN wger.nutrition_nutritionplan p ON p.id = l.plan_id LEFT JOIN wger.nutrition_ingredient ing ON ing.id = l.ingredient_id LEFT JOIN wger.nutrition_ingredientweightunit iwu ON iwu.id = l.weight_unit_id LEFT JOIN wger.nutrition_weightunit wu ON wu.id = iwu.unit_id WHERE l.id = <entry id>. The entry id comes from the previous call or from the user. The SQL function item_nutritional_values is called inside the statement.",
+     "takes": "Everything recorded on the entry: its plan and the plan's description, when it was eaten (datetime), the comment, the ingredient and its name, the amount, and the unit (grams when weight_unit_id is NULL, otherwise the unit's name and gram size). Also the entry's computed nutritional values."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "SELECT the entry by id from wger.nutrition_logitem (plan_id, datetime, ingredient_id, weight_unit_id, amount, comment), joined to wger.nutrition_ingredient for the ingredient name and to wger.nutrition_ingredientweightunit / wger.nutrition_weightunit for the unit name"
+    },
+    {
+     "tool": "item_nutritional_values",
+     "for": "Called inside the SELECT with the entry's ingredient_id, weight_unit_id and amount, to show the entry's nutritional values"
+    }
+   ]
+  },
+  "2.1#19/1": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "There is no ingredient image or thumbnail table, so an ingredient's picture and thumbnails cannot be read. Its language and license can be read from wger.nutrition_ingredient.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "2.1#19/4": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "No table holds a picture for an ingredient. wger.nutrition_ingredient has no image column, and no ingredient image table exists, so the ingredient's picture cannot be read.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "2.1#23/1": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "There are no routine templates and no public sharing. Workouts in wger.manager_workout are the user's own, ro_access is web-only sharing that is out of scope, and no table lists other people's publicly shared routines.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "2.1#23/4": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "There is no public-template flag or listing. A workout cannot be marked public, and no table shows the public templates, so the user cannot find their routine among them.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "2.1#5/2": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "variations_id of wger.exercises_exercisebase is read-only to the user. No write is allowed on wger.exercises_exercisebase or wger.exercises_variation, so an exercise cannot be put into a variation group.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "2.1#6/2": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "wger.exercises_exercise is read-only to the user, so the description of an exercise translation cannot be changed.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "2.1#8/4": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "wger.exercises_exerciseimage is read-only to the user, so an exercise image cannot be deleted.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "2.1#8/5": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "wger.exercises_exerciseimage is read-only, and no moderation write exists, so an exercise image cannot be deleted.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "2.7#1/3": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "There is no set-count progression and no upper limit. wger.manager_set holds only a fixed sets number (0–10), with no column for a maximum or for automatic increases.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "2.7#1/4": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "There is no progression rule tied to earlier logs. No table stores a set-count change or a condition on previous workout logs.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "2.7#13/1": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "No measurement table exists; only body weight is stored, in wger.weight_weightentry. Measurements cannot be read, so they cannot be grouped by day, week or month.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "2.7#13/5": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "The catalog has no measurement categories or measurement entries. It has only body weight entries in wger.weight_weightentry, and nothing that lets readings be grouped per period across measurement categories, so there are no per-period minimum and maximum values to read.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "2.7#14/1": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "No table holds measurement categories or their entries, so there are no per-category values whose frequency can be counted.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "2.7#14/2": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "No table holds measurement categories or their entries, so there is no last-recorded date of a value within a measurement category.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "2.7#14/3": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "No table holds the single entries of measurement categories, so there is nothing to count the frequency of exact readings from.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "2.7#16/1": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "There is no ingredient image table. wger.nutrition_ingredient has no picture, size, license-of-image or author-of-image column, and only exercise images exist, in wger.exercises_exerciseimage.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "2.7#16/2": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "There is no ingredient image table, so there is no list of available ingredient pictures.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "2.7#2/2": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "wger.manager_setting holds only one fixed weight per setting. There are no routines, weeks or cycles, no fixed or percentage weight change, and no repeat flag that could be stored.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "2.7#2/3": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "There is no per-week or per-cycle weight configuration, and no replace operation, in which a replacement weight for a given week or cycle could be set. wger.manager_setting has only a single weight.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "2.7#2/4": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "There is no upper-limit (max weight) column for a setting or a weight progression, and there are no automatic increases for such a limit to cap.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "2.7#2/5": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "There is no weight progression rule at all, so no stored condition can make a weight change depend on earlier logs. Logs in wger.manager_workoutlog do not drive any planned weight.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "2.7#3/1": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "wger.manager_setting holds one reps value per setting of a set, and that value is the same in every week. Nothing in the catalog stores reps per week or per cycle of a routine, so the tools cannot store a different rep count for each week or cycle.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "2.7#3/2": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "manager_setting.reps is a single integer. No column holds a minimum and maximum, so a rep range such as 8 to 12 cannot be stored.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "2.7#3/4": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "Settings carry no week or cycle. The only reps stored are one static value per setting, so there are no per-week planned reps to review.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "2.7#4/1": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "manager_setting.rir is one value per setting and does not vary by week. Nothing stores a reps-in-reserve target per week or cycle of a routine.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "2.7#4/3": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "No stored rule or column makes rir change by itself over weeks or cycles. A setting keeps the rir written to it until the user changes it.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "2.7#7/5": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "A setting holds one static reps, weight and rir value, with no progression by date, week or cycle. set_computed_settings orders the sets, but the tools cannot give a target that differs by date within a progressing routine.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "2.7#8/4": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "Logs in wger.manager_workoutlog give only workout_id and date. They are not linked to a training day of the routine, and the catalog has no cycle structure for a routine. There is also no app-defined volume or intensity figure. So training figures per routine day and per cycle cannot be read or derived.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  }
+ }
+}

@@ -391,31 +391,31 @@
   {
    "tag": "v1.58.0",
    "date": "2023-05-27",
-   "judged": 251,
-   "judged_new": 5
+   "judged": 316,
+   "judged_new": 46
   },
   {
    "tag": "v1.105.1",
    "date": "2024-05-14",
-   "judged": 148,
-   "judged_new": 5
+   "judged": 165,
+   "judged_new": 0
   },
   {
    "tag": "v1.108.0",
    "date": "2024-07-10",
-   "judged": 136,
-   "judged_new": 5
+   "judged": 179,
+   "judged_new": 30
   },
   {
    "tag": "v1.140.1",
    "date": "2025-08-30",
-   "judged": 85,
-   "judged_new": 5
+   "judged": 108,
+   "judged_new": 20
   },
   {
    "tag": "v3.3.5",
    "date": "2026-10-21",
-   "judged": 3,
+   "judged": 0,
    "judged_new": 0
   }
  ],
@@ -4435,6 +4435,455 @@
     "passed": true,
     "tools": [],
     "missing": "The state schema has no workflows table, so no program can delete a workflow through apis.sql.execute or any App code function.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.58.0#1/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "immich.albums has albumName but no description column, so the album's description cannot be read or rewritten.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.58.0#1/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The cover can be changed through immich.albums albumThumbnailAssetId, but no album sort-order value is stored anywhere. Album views always order photos by fileCreatedAt, oldest first.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.58.0#6/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "immich.shared_links has a description column but no custom address (slug). The link address is always derived from the random key.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.58.0#6/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "immich.shared_links has no password column, and no password check governs access to a link.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.58.0#24/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "immich.shared_links has no password column, so a link cannot be created with a password.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.58.0#24/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "immich.shared_links has no custom address (slug) column. The address is only <origin>/share/<hex of key>.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.58.0#26/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Shared links have no password to enter. Access depends only on the key and expiresAt (shared_link_is_usable).",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.58.0#26/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Shared links have no password. No stored password exists for a visitor to unlock with.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.58.0#28/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "immich.tags has no parent-tag column, so tags cannot be nested. renameTagId is an unused rename pointer, not a parent, and tags have no color either.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.58.0#32/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "immich.albums_shared_users_users has no role (editor/viewer) column. Every shared user can add assets, so a viewer-only invite cannot be recorded. Invite notifications are not part of the state either.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.58.0#32/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "immich.albums_shared_users_users has only albumsId and usersId and no role column, and every shared user can read and add assets. No view-only access can be given, so an editor-or-viewer level cannot be stored when inviting users.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#21/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "immich.person has no hidden flag (only id, ownerId, name, thumbnailPath and timestamps), so no person can be marked hidden, one at a time or many at once.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#23/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Read the user's own immich.users id. Read immich.person rows with that ownerId to find the person by name or id. Count distinct immich.asset_faces assetId for that personId, joined to immich.assets (e.g. type IMAGE), to get how many photos show the person."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#23/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Read the user's immich.person rows for each grandchild by name. Count distinct immich.asset_faces assetId per personId, joined to immich.assets, and compare the counts."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#23/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Read the person's immich.person row. Count the distinct assets in immich.asset_faces with that personId as they are now, to confirm the person's photo count."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#23/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Group immich.asset_faces by personId, joined to the user's immich.person rows (id, name) and to immich.assets. Count distinct assetId per person, returning the number of photos showing each person for the statistics."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#24/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no hidden status for people: immich.person has no hidden column, and no tool hides people. A name search cannot tell hidden people apart in order to include them.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#24/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "immich.person has no hidden flag, so a name search cannot leave hidden people out by default or include them on request.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#31/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Read the signed-in user's row in immich.users to get their id. Read immich.albums to find the family album, which must have ownerId equal to that id. Read the relative's id from immich.users by name or email, and check immich.albums_shared_users_users to see whether the relative is already listed for the album. Per the usersId column and albums_assets_assets.R2, every listed user may already add assets, which is all an 'editor' needs here. If the relative is not listed, insert an immich.albums_shared_users_users row (albumsId, usersId = the relative) as albums_shared_users_users.C1 does, and set the album's updatedAt to now. No role column exists, but none is needed for the relative to add their own photos."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": true
+   },
+   "v1.108.0#31/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no viewer role: immich.albums_shared_users_users has no role column, and every shared user can add assets. No change can stop a member from changing the album while keeping them able to view it.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#31/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Album members have no role in this version. immich.albums_shared_users_users holds only albumsId and usersId, and every listed user can add assets. There is no editor/viewer value to set, so members cannot be switched to viewers.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#31/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no per-member role (editor/viewer) in immich.albums_shared_users_users, and no change that sets one. A member's access level cannot be changed in place.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#31/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No viewer/editor role is stored for album members, so there is no value to change when promoting a member from viewer to editor.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#32/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "immich.partners has no setting for whether a partner's assets appear in the user's own timeline (only sharedById, sharedWithId and timestamps). The timeline shows only the user's own assets, and nothing can be changed to include the partner's.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#32/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no stored per-partner timeline choice in immich.partners to set or keep turned off. The story needs a setting this version does not have.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#32/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "immich.partners rows carry no per-partner flag for showing that partner's assets in the user's timeline, so no choice can be made partner by partner.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#32/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no stored setting for showing a partner's photos in the timeline that could be turned on or off. immich.partners has no such column.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#32/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no per-partner setting in immich.partners for keeping a partner's photos out of the user's timeline. The preference the story asks for cannot be stored or changed.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.140.1#17/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The folders the photos came from are not stored. immich.assets originalPath is the server's own storage path (upload/<ownerId>/<uuid>.ext or the storage-template path), and originalFileName holds only the file name. No original source-folder value exists to list.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.140.1#17/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No asset records its original source folder: originalPath is the server-assigned upload or storage-template path, not the folder the user filed it in. The photos filed in a chosen folder cannot be listed.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.140.1#17/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The folders the photos came from on the external drive are not stored. This release has no external-library import. An upload is stored as originalPath <media root>/upload/<ownerId>/<uuid><ext>, or under a server-made storage-template path after the move. Only the file name is kept (originalFileName), not its source folder, so the folders that made it in cannot be read.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.140.1#17/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The folders the user's photos came from, and so their nesting, are not stored anywhere in the state. immich.assets originalPath is made by the server: `<media root>/upload/<ownerId>/<uuid><ext>`, or a storage-template path under `library/<storageLabel or ownerId>/`. Its directories are therefore not the user's own folders. deviceAssetId and originalFileName hold no source directory either. No tool can list the photos stored directly in one of the user's folders while leaving out its subfolders.",
+    "check": "",
+    "rejudged": true
+   },
+   "v1.140.1#17/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Read the user's id from immich.users. Then read all of the user's immich.assets rows with originalPath, sidecarPath, originalFileName, checksum and the immich.exif fileSizeInByte. In code, build the folder tree from the originalPath directories and the file list of each folder, for the tool to compare against the copy on disk."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.140.1#20/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "immich.tags has no parent link or hierarchy; a tag is only a flat name (with type and an unused renameTagId). A tag cannot be placed under a parent from a nested name.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.140.1#20/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Tags have no parent/child structure in this release, so there are no parent tags to create automatically. No change can build a tag hierarchy.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.140.1#22/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "immich.tags has no color column; a tag's color cannot be stored or changed.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.140.1#22/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "immich.tags has no color value, so a tag cannot be recolored to match its group.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#6/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Read the user's id from immich.users by email. Then count the user's immich.assets rows (isVisible 1) grouped by the day of createdAt, the time the row was added at upload, over the chosen date range. Days with no uploads show up as gaps."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#11/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "This release has no sharing of recognized people. immich.person has only owner, name and thumbnail, and immich.partners shares a whole library, not single people. No table records which people are shared with which users.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#11/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No per-person sharing or access level is stored. immich.person and immich.partners have no access-level value for shared people.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#11/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Nothing in the state records recognized people shared from other users or an access level for each one. immich.person rows are read only by their owner. The only sharing is immich.partners (a whole library, no level) and album shares.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#11/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No table links an immich.person row to the users it is shared with. People are not shared one by one. immich.partners and immich.albums_shared_users_users share whole libraries or albums, not people, so no per-person share list can be read.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#12/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no record that shares recognized people, so there is nothing to remove. Partners never get the sharer's people list (immich.person is read only by its owner). Deleting an immich.partners row or an album share revokes asset access, not a people share.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#12/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Sharing cannot be revoked for one person: no per-person share rows exist. The only shares are whole-library partner shares and album shares, which are not tied to an immich.person row.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#12/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no people-sharing record in the state to undo. Only immich.partners and album shares exist, and neither shares recognized people.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#12/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No per-person sharing exists, so some people cannot be unshared while others stay shared. The partner share covers the whole library with no per-person selection.",
     "check": "",
     "rejudged": false
    }
@@ -9640,6 +10089,316 @@
     "missing": "No workflow table or workflow-deletion change exists in the schema. apis.sql.execute cannot delete a workflow because the app's state holds none.",
     "check": "",
     "rejudged": false
+   },
+   "v1.58.0#6/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "could change immich.shared_links.description of the user's link"
+     }
+    ],
+    "missing": "immich.shared_links has no column for a custom address (slug); the link URL carries only the random key, so a custom address cannot be set.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.58.0#24/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "could insert an immich.shared_links row with a description"
+     }
+    ],
+    "missing": "There is no custom address (slug) for a shared link; only the random 50-byte key is stored.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.58.0#28/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "immich.tags has only id, type, name and userId. It has no parent column (and no color), so tags cannot be nested under other tags.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.58.0#37/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "read immich.users (by the user's email) and immich.assets to find the user's still IMAGE asset and the motion VIDEO asset; then UPDATE immich.assets to set the still's livePhotoVideoId to the video id and the video's isVisible to 0; and DELETE the video's immich.albums_assets_assets rows so it leaves albums as live-photo linking does"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.58.0#37/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "read the user's immich.assets with their immich.exif (livePhotoCID, names, times) to pair each video with its photo; then UPDATE each still's livePhotoVideoId to its VIDEO asset (same owner) and set the video's isVisible to 0; then remove the videos from albums in immich.albums_assets_assets"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.58.0#37/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "read immich.assets to find the edited still and the original motion VIDEO asset of the same owner; then UPDATE the still's livePhotoVideoId to that video and keep the video's isVisible at 0"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#7/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "SELECT from immich.memories (id, type, data, memoryAt, isSaved, seenAt) WHERE ownerId = the signed-in user's id and type = the chosen type (e.g. 'on_this_day'), ordered by memoryAt newest first, with a join to immich.memories_assets_assets to list each memory's assets; the user's id comes from immich.users by their email"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": true
+   },
+   "v1.108.0#7/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "read the user's id from immich.users; then SELECT from immich.memories (joined with immich.memories_assets_assets for their photos) where ownerId is the user, ORDER BY random() with LIMIT/OFFSET to return one page at a time"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#8/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "A birthday memory type does not exist: immich.memories.type must be 'on_this_day', with data {year}.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#8/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "immich.memories has no 'show from' time. memoryAt is the moment the memory is about and seenAt is when it was last viewed, so there is no stored time that controls when a memory starts being shown.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#8/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "immich.memories has no column for when a memory stops being shown (no hide or end time). It only has memoryAt, seenAt and isSaved, so there is no stored value to set.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#24/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Read the signed-in user's id from immich.users by email. Then read immich.person rows with that ownerId (id, name, isHidden, birthDate, thumbnailPath) so code can rank names by approximate match to the typed text, optionally keeping hidden people (isHidden = 1)."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.140.1#20/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "immich.tags has only id, type, name and userId. There is no parent link or hierarchy, so a tag cannot be placed under a parent in a nested scheme.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.140.1#20/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "immich.tags has no parent column or tag hierarchy, so missing parent tags cannot be created and linked as parents.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.140.1#22/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "immich.tags has no color column, so a tag's color cannot be stored or changed.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.140.1#22/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "immich.tags has no color column, so a tag cannot be recolored.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#11/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No table records sharing of recognized people (immich.person) with other users. Only whole-library partner shares and album or link shares exist, and those exclude faces and people, so which people the user shares cannot be read.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#11/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No per-person sharing records or access levels exist for immich.person, so the access level given to each user cannot be read.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#11/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No records of other users' people shared with this user, or of access levels on them, exist. People are visible only to their owner.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#11/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No table links a person to the users it is shared with, so the users each recognized person is shared with cannot be read.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#12/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no record of recognized people shared with another user. immich.person rows are seen and changed only by their owner. Partners and album members never get faces or people. So there is no people-share to remove.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#12/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no per-person share record linking a person to other users. People are visible only to their owner, so the change of un-sharing one particular person cannot be made.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#12/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no table recording people shared with a user, so a mistaken people-share cannot be read or undone. Only asset sharing (partners, albums, links) exists.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#12/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no per-person sharing record with a relative, so some shared people cannot be removed while others are kept. The person table has no sharing columns.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#17/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No face-recognition group or group membership exists in the schema. Face recognition matches only faces of the same owner (asset_faces.C2), so group members cannot be read.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#17/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no shared face-recognition group or membership list. A person's faces all come from the owner's own assets, so there are no group members whose photos could be identified.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#17/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no table of shared groups or their members, so the list of everyone in a group cannot be read.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#17/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no group membership record, so whether a given user is still a member of a face-recognition group cannot be read.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#27/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no groups, no people-sharing, and no per-member permission such as edit on people. Only the owner can change a person (person Access), so an edit right cannot be granted.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#27/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no record granting another user full management of someone's people. The person table is owner-only, and there are no groups or people-share roles to set.",
+    "check": "",
+    "rejudged": false
    }
   },
   "v1.140.1": {
@@ -11624,6 +12383,191 @@
     "passed": true,
     "tools": [],
     "missing": "The schema has no workflow table, and no app function deletes a workflow. A script using apis.sql.execute therefore has no workflow to delete.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#7/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads the signed-in user's rows of immich.memory (ownerId = the user, deletedAt NULL) with ORDER BY random() and LIMIT/OFFSET, so memories come back in random order one page at a time. Also reads each memory's photos from immich.memory_asset joined to immich.asset, keeping only non-trashed timeline assets."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#8/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Memory type can only be `on_this_day` (memory.R1). There is no birthday memory type, so a birthday memory cannot be created.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#8/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "immich.memory.showAt is set only by the app during nightly generation. Creating or updating a memory (memory.C2, memory.C3) lets the user set type, data, isSaved, memoryAt and seenAt, but not showAt.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.108.0#8/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "immich.memory.hideAt is set only by the app during nightly generation. The user's create and update (memory.C2, memory.C3) do not include hideAt.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.140.1#22/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "After a tag is created, the owner can change only its color (tag.C3). There is no change that rewrites a tag's value or name.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.140.1#22/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "A tag cannot be renamed (only color can change, tag.C3), so there is no rename that updates the tagged photos or their sidecar TagsList.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#11/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No table records recognized people shared with other users. Only the owner can see a person (person.R5, person Access).",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#11/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no person-sharing record and no access level for shared people in the schema.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#11/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "People cannot be shared with other users (owner-only, person.R5), so there is no record of the user's access to other users' people.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#11/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No table lists which users a person is shared with. People are visible only to their owner.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#12/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents have no way to share recognized people with another user, so there is nothing to stop sharing. immich.person is visible only to its owner (person.R5). No table records person shares, and no change removes one.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#12/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No table or change shares a single person with other users, so there is no per-person share to remove. People are owner-only (person.R5).",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#12/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No people-sharing records exist that could be read or deleted, so a mistaken people share cannot be undone. People are visible only to their owner.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#12/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no per-person sharing state, so the user cannot unshare some people and keep others shared with a relative. No such table or change exists.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#17/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents have no face-recognition group and no group membership. Recognition matches only the owner's own faces (asset_face.C2), so there are no group members to read.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#17/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No face-recognition group or membership table exists, so the members of a group cannot be listed. People and faces belong only to the owner's library.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#17/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No shared face-recognition group exists in the state, so the user cannot see everyone in one.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#17/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no group membership state to check whether someone is still a member.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#27/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no way to share people with group members or to give a member an edit role. Person updates are owner-only (person.R5), and no table holds per-member people permissions.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.3.5#27/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no table or change for sharing people with a 'manage' role for another user. Only the owner reads, updates, merges or deletes a person (person.R5).",
     "check": "",
     "rejudged": false
    }

@@ -1480,6 +1480,26 @@
     "check": "",
     "rejudged": false,
     "was_supported": false
+   },
+   "10.0.7#15/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Nothing records when an attachment's indexed text changed. zotero.fulltextItems holds only a constant version (1) and page/character counts, with no timestamp or changing version. zotero.fulltextItemWords is only a set of words, with no time. The item's dateModified does not follow reindexing. storageFiles.modificationTime covers only imported files' modification times, not linked files, and it does not mark changes to the extracted text. So the tools cannot list the attachments whose text changed since a given point.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "10.0.7#21/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents place PDF metadata recognition and saving from the browser out of scope, and they describe no EPUB recognition. There is no stored record of what a saved EPUB was recognized as.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
    }
   },
   "4.0.29.19": {
@@ -1867,6 +1887,56 @@
     "check": "",
     "rejudged": false,
     "was_supported": false
+   },
+   "10.0.7#21/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Saving from the browser and document metadata recognition (PDF metadata retrieval, translators) are out of scope. EPUB recognition is not described, and no stored value records which item was automatically created by recognizing a saved EPUB, so there is no 'recognized as' result to read.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "10.0.7#21/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema lists PDF metadata retrieval and saving from the browser as out of scope (translators, connector). No stored value marks which item the app created from a saved PDF's content, so the title of the recognized item cannot be identified.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "10.0.7#21/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Recognizing a saved PDF/EPUB and creating an item from its content is out of scope (PDF metadata retrieval, translators). No state records the created item, so its item type cannot be identified as the recognition result.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "10.0.7#21/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Showing results in the browser needs the connector, which is out of scope. The recognition result (which item was created for each saved document) is not recorded in any table the tools reach.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "10.0.7#21/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No stored value records whether automatic recognition of a saved document succeeded or failed. Recognition and saving from the browser are out of scope.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
    }
   },
   "6.0.0": {
@@ -2016,6 +2086,71 @@
     "passed": true,
     "tools": [],
     "missing": "The state schema has no plugins and no main-window lifecycle (window opening or closing) that a plugin could hook into: no table or function adds plugin controls to the main window or removes them when it closes.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "3.0.8#8/3": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "A SELECT that calls parse_object_uri(<link>) inside the statement. The link is the one the user gives, for example http://zotero.org/users/<userID>/items/<key> or http://zotero.org/users/local/<localUserKey>/items/<key>.",
+      "takes": "The parts of the URI: the library part and the item key. Linked files exist only in the user library (itemAttachments.R2), so the library is libraryID 1. If parse_object_uri returns NULL, the link is not a Zotero item link and the assistant tells the user."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT i.itemID, i.key, a.linkMode, a.path, a.contentType FROM zotero.items i JOIN zotero.itemAttachments a ON a.itemID = i.itemID WHERE i.libraryID = 1 AND i.key = <key from step 1>.",
+      "takes": "The attachment's itemID, key, linkMode and path. A linked file has linkMode 2. Its path is either absolute or of the form 'attachments:<relative path>'. If no row comes back, or linkMode is not 2, the assistant reports that the link is not a linked-file attachment."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT key, value FROM zotero.prefs WHERE key IN ('baseAttachmentPath', 'dataDir', 'useDataDir', 'fallbackLauncher.unix', 'fallbackLauncher.windows').",
+      "takes": "The value of baseAttachmentPath, or the documented default '' when the pref has no row. Also the fallback launcher pref for the platform, with defaults '/usr/bin/xdg-open' for unix and '' for windows. dataDir is read only to fill the data_dir argument of the next step."
+     },
+     {
+      "tool": "attachment_file_path",
+      "arguments": "Called inside a SELECT through apis.sql.execute: attachment_file_path(<dataDir from step 3>, <key from step 2>, 2, <path from step 2>, <baseAttachmentPath from step 3>). For a path starting with 'attachments:', the same result can be computed with resolve_relative_path(<path from step 2>, <baseAttachmentPath from step 3>).",
+      "takes": "The absolute location of the linked file, wherever the user keeps it. If the result is NULL, the relative path cannot be resolved because no base directory is set, and the assistant tells the user."
+     },
+     {
+      "tool": "launch_file",
+      "arguments": "Run through apis.sql.execute as an INSERT of one row into launch_file's own argument table. The row holds path = <absolute file path from step 4> and fallback_launcher = <platform fallbackLauncher pref from step 3>. A later SELECT on that row reads back the result the function wrote.",
+      "takes": "Confirmation that the system handler opened the linked file. If an error was written back, the assistant reports it to the user."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "reads zotero.items and zotero.itemAttachments (itemID, key, linkMode 2, path) to find the user's linked-file attachment, and reads pref baseAttachmentPath from zotero.prefs"
+     },
+     {
+      "tool": "attachment_file_path",
+      "for": "called inside a statement to turn the attachment's path (absolute, or attachments:-relative via baseAttachmentPath) into the absolute file location, wherever the file is stored"
+     },
+     {
+      "tool": "resolve_relative_path",
+      "for": "resolves an attachments: relative linked-file path against baseAttachmentPath when needed"
+     },
+     {
+      "tool": "launch_file",
+      "for": "opens the linked file with the system handler: a row holding the file path (and pref fallbackLauncher.*) is written to its argument table, which opens it outside the database"
+     }
+    ]
+   },
+   "3.0.8#8/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents define no link form that opens an attachment from inside a note. item_uri gives only zotero.org relation URIs, and no open-attachment link is documented. The note editor's handling of clicked links is out of scope. The assistant could write HTML into zotero.itemNotes.note, but no documented link value makes the app open the other item's attachment from the note.",
     "check": "",
     "rejudged": false,
     "was_supported": false

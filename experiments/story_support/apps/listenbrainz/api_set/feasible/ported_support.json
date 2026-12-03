@@ -1,0 +1,709 @@
+{
+ "app": "listenbrainz",
+ "release": "v-2022-03-16.0",
+ "catalog": "story_success/inputs/ported_catalog/listenbrainz.md",
+ "catalog_sha256": "d7f045943feadc5459c726feaabac270b3273a35077e59e452f18491516a753c",
+ "judged": [
+  "v-2022-03-16.0#14/2",
+  "v-2022-03-16.0#17/1",
+  "v-2022-03-16.0#24/2",
+  "v-2022-03-16.0#24/3",
+  "v-2022-03-16.0#24/5",
+  "v-2022-03-16.0#25/1",
+  "v-2022-03-16.0#25/4",
+  "v-2022-03-16.0#31/5",
+  "v-2024-07-08.0#1/2",
+  "v-2024-07-08.0#1/3",
+  "v-2024-07-08.0#18/1",
+  "v-2024-07-08.0#18/2",
+  "v-2024-07-08.0#18/5",
+  "v-2024-07-08.0#21/2",
+  "v-2024-07-08.0#21/3",
+  "v-2024-07-08.0#21/5",
+  "v-2024-07-08.0#27/1",
+  "v-2024-07-08.0#27/2",
+  "v-2024-07-08.0#27/3",
+  "v-2024-07-08.0#27/4",
+  "v-2024-07-08.0#27/5",
+  "v-2024-07-08.0#28/1",
+  "v-2024-07-08.0#28/2",
+  "v-2024-07-08.0#28/3",
+  "v-2024-07-08.0#28/4",
+  "v-2024-07-08.0#28/5",
+  "v-2024-07-08.0#34/1",
+  "v-2024-07-08.0#34/2",
+  "v-2024-07-08.0#34/3",
+  "v-2024-07-08.0#34/4",
+  "v-2024-07-08.0#34/5",
+  "v-2026-10-28.0#11/4",
+  "v-2026-10-28.0#11/5",
+  "v-2026-10-28.0#17/1",
+  "v-2026-10-28.0#17/2",
+  "v-2026-10-28.0#17/3",
+  "v-2026-10-28.0#17/5",
+  "v-2026-10-28.0#19/3",
+  "v-2026-10-28.0#19/5",
+  "v-2026-10-28.0#20/1",
+  "v-2026-10-28.0#20/2",
+  "v-2026-10-28.0#20/3",
+  "v-2026-10-28.0#20/4",
+  "v-2026-10-28.0#20/5"
+ ],
+ "judged_supported": 11,
+ "supported": 11,
+ "support": {
+  "v-2022-03-16.0#14/2": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT p.id, p.mbid, p.name, p.description, p.public, p.created, p.creator_id, u.musicbrainz_id AS creator FROM listenbrainz.playlist__playlist p LEFT JOIN listenbrainz.\"user\" u ON u.id = p.creator_id WHERE p.created_for_id = me() ORDER BY p.created DESC. Only me() and the column names from the catalog are used. If the user named a playlist or gave its mbid, the assistant adds AND p.name = '<name from user>' or AND p.mbid = '<mbid from user>'.",
+     "takes": "The playlists made for the user that the user can see. The assistant picks the one the user means and keeps its id and name. If more than one matches, it asks the user which one."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "INSERT INTO listenbrainz.playlist__playlist (name, copied_from_id) VALUES ('<the source's name from step 1>', <the source's id from step 1>) RETURNING id, mbid, name, description, public, copied_from_id, creator_id. The name is given only so that A2's non-empty name rule holds; under playlist__playlist.T2 the app names the copy \"Copy of <source name>\" and copies the description, public and algorithm_metadata. The app sets creator_id to me().",
+     "takes": "The new copy's id, mbid (its page is https://listenbrainz.org/playlist/<mbid>), name \"Copy of …\" and creator_id = me(). Because the user created the copy, the user can edit it under playlist__playlist.A3 and playlist__playlist_recording.A2."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT \"position\", mbid, added_by_id, created FROM listenbrainz.playlist__playlist_recording WHERE playlist_id = <new id from step 2> ORDER BY \"position\"",
+     "takes": "Confirmation that the source's recordings were copied into the new playlist in order, as playlist__playlist.T2 says."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Read listenbrainz.playlist__playlist rows where created_for_id = me() to find the playlist made for the user and its id, name and mbid."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "for": "Insert a row into listenbrainz.playlist__playlist with copied_from_id set to that playlist's id (playlist__playlist.A2). The app names it 'Copy of …', copies its description, public and algorithm_metadata, and copies its recordings into listenbrainz.playlist__playlist_recording (T2). The copy's creator_id is me(), so the user can then edit it (A3 and playlist__playlist_recording.A2)."
+    }
+   ]
+  },
+  "v-2022-03-16.0#17/1": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT p.id, p.mbid, p.name, p.creator_id, p.last_updated FROM listenbrainz.playlist__playlist p WHERE (p.mbid = '<mbid the user gives>' OR p.name = '<name the user gives>') AND (p.creator_id = me() OR EXISTS (SELECT 1 FROM listenbrainz.playlist__playlist_collaborator c WHERE c.playlist_id = p.id AND c.collaborator_id = me()))",
+     "takes": "The id of the shared playlist that the user collaborates on (or created), which the user may edit under playlist__playlist_recording.A2."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT r.\"position\", r.mbid, r.added_by_id, u.musicbrainz_id AS added_by, r.created FROM listenbrainz.playlist__playlist_recording r LEFT JOIN listenbrainz.\"user\" u ON u.id = r.added_by_id WHERE r.playlist_id = <id from step 1> ORDER BY r.\"position\". The assistant runs this again whenever the user wants to see the latest state, and right before each addition.",
+     "takes": "The playlist's current recordings, including those other collaborators just added, with who added each and when. The assistant shows them to the user and checks whether the mbid the user wants to add is already in the playlist."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "INSERT INTO listenbrainz.playlist__playlist_recording (playlist_id, mbid) SELECT <id from step 1>, '<recording mbid the user gives>' WHERE NOT EXISTS (SELECT 1 FROM listenbrainz.playlist__playlist_recording WHERE playlist_id = <id from step 1> AND mbid = '<same mbid>') RETURNING id, \"position\". The mbid check happens in the same statement, so the latest state is checked at the moment of adding. A position may be given if the user wants one.",
+     "takes": "The new row and its position. If no row is returned, the song was already in the playlist (possibly just added by someone else), and the assistant tells the user it was not added again."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Reads listenbrainz.playlist__playlist_recording for the shared playlist (mbid, position, added_by_id, created). Other collaborators' additions appear there as soon as they are stored, and the assistant can re-read as often as needed, so it can check for a song already in the list before adding it."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "for": "Reads listenbrainz.playlist__playlist_collaborator and listenbrainz.playlist__playlist to confirm the user may edit the playlist, and reads listenbrainz.user to name who added each recording via added_by_id."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "for": "Inserts the new recording into listenbrainz.playlist__playlist_recording (playlist_id, mbid, optional position) under playlist__playlist_recording.A2, only when its mbid is not already in the playlist."
+    }
+   ]
+  },
+  "v-2022-03-16.0#24/2": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "listenbrainz.statistics__year_in_music keeps one row per user with no year column, so no Year in Music review for a chosen year can be read.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "v-2022-03-16.0#24/3": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "Archived Year in Music reviews from earlier years, as first published, are not stored. statistics__year_in_music holds only one current report per user, with no year.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "v-2022-03-16.0#24/5": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "Reviews for several different years cannot be read. statistics__year_in_music has one row per user and no year, and keeps no earlier years' reports.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "v-2022-03-16.0#25/1": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "Follows (user_relationship), recommendations (user_timeline_event) and pins (pinned_recording) can be read, but the friends' reviews (CritiqueBrainz reviews) are in no table. user_timeline_event holds only recording_recommendation and notification events.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "v-2022-03-16.0#25/4": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "user_timeline_event.A4 lets the user delete only events whose user_id is the user. No write hides another user's recommendation from the user's feed: there is no hidden-event table or column.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "v-2022-03-16.0#31/5": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT id, mbid, name, last_updated FROM listenbrainz.playlist__playlist WHERE creator_id = me() AND (mbid = '<mbid the user gives>' OR name = '<name the user gives>')",
+     "takes": "The owner's playlist id and its last_updated. The app stamps last_updated on every recording or collaborator change (playlist__playlist_recording.T5, playlist__playlist_collaborator.T2) and on name, description or public changes."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT r.id, r.\"position\", r.mbid, r.added_by_id, u.musicbrainz_id AS added_by, r.created FROM listenbrainz.playlist__playlist_recording r LEFT JOIN listenbrainz.\"user\" u ON u.id = r.added_by_id WHERE r.playlist_id = <id from step 1> ORDER BY r.\"position\"",
+     "takes": "A snapshot of the playlist's recordings, with who added each and when."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT c.collaborator_id, u.musicbrainz_id FROM listenbrainz.playlist__playlist_collaborator c LEFT JOIN listenbrainz.\"user\" u ON u.id = c.collaborator_id WHERE c.playlist_id = <id from step 1>",
+     "takes": "The collaborators' names, used to label the edits they make."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT last_updated, name, description, public FROM listenbrainz.playlist__playlist WHERE id = <id from step 1>. The assistant repeats this check at short intervals while the user has the playlist open.",
+     "takes": "When last_updated changes, an edit has happened."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "The same recordings query as step 2, run again after last_updated changes (and the collaborators query as step 3)",
+     "takes": "The assistant compares this read with the previous snapshot in code. New row ids are additions, shown with their added_by and created. Missing row ids are removals. Rows whose position changed are moves. Collaborators added or removed show in the collaborator list. The assistant reports each change to the user as it appears."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Reads the owner's playlist in listenbrainz.playlist__playlist, including last_updated, which is stamped on every recording or collaborator change (T5, collaborator.T2). Read repeatedly, it shows when an edit has happened."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "for": "Reads listenbrainz.playlist__playlist_recording for that playlist (mbid, position, added_by_id, created) on each check, so the assistant can compare with the previous read to find added, removed and moved recordings and who added them."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "for": "Reads listenbrainz.playlist__playlist_collaborator and listenbrainz.user to name the collaborators whose edits appear."
+    }
+   ]
+  },
+  "v-2024-07-08.0#1/2": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "pinned_recording.A3 allows changing only pinned_until (to now) and deleting pins. blurb_content of an existing pin cannot be changed. Re-adding the pin would mean pinning it again, with a new created time and a new pinned_until.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "v-2024-07-08.0#1/3": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "No write may change blurb_content of an existing pin in listenbrainz.pinned_recording. Only unpinning (pinned_until = now) and deleting are allowed.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "v-2024-07-08.0#18/1": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT p.mbid, p.name, p.description, p.created, p.last_updated, p.creator_id, u.musicbrainz_id AS creator FROM listenbrainz.playlist__playlist p LEFT JOIN listenbrainz.\"user\" u ON u.id = p.creator_id WHERE p.public = true AND p.name ILIKE '%<words the user gives>%' ORDER BY p.created DESC",
+     "takes": "The public playlists whose name matches the theme, with each one's creator and mbid (page https://listenbrainz.org/playlist/<mbid>)."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "SELECT from listenbrainz.playlist__playlist WHERE public = true AND name ILIKE '%<words>%' to read the matching public playlists (name, description, creator_id, mbid). Joining listenbrainz.user on creator_id gives each creator's musicbrainz_id."
+    }
+   ]
+  },
+  "v-2024-07-08.0#18/2": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT p.mbid, p.name, p.description, p.created, p.creator_id, u.musicbrainz_id AS creator FROM listenbrainz.playlist__playlist p LEFT JOIN listenbrainz.\"user\" u ON u.id = p.creator_id WHERE p.public = true AND p.description ILIKE '%<mood or genre words the user gives>%' ORDER BY p.created DESC",
+     "takes": "The public playlists whose description mentions the words, even when their names do not, with their name, creator and mbid."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "SELECT from listenbrainz.playlist__playlist WHERE public = true AND description ILIKE '%<words>%' to read the public playlists whose description matches, together with their name, creator and mbid."
+    }
+   ]
+  },
+  "v-2024-07-08.0#18/5": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT id, musicbrainz_id FROM listenbrainz.\"user\" WHERE lower(musicbrainz_id) = lower('<user name the user gives>')",
+     "takes": "The id of the user whose playlists are searched. The app finds users by name ignoring case."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT p.mbid, p.name, p.description, p.public, p.created, p.creator_id, u.musicbrainz_id AS creator, (p.creator_id = <id from step 1>) AS from_that_user FROM listenbrainz.playlist__playlist p LEFT JOIN listenbrainz.\"user\" u ON u.id = p.creator_id WHERE (p.creator_id = <id from step 1> OR p.public = true) AND (p.name ILIKE '%<query the user gives>%' OR p.description ILIKE '%<same query>%') ORDER BY from_that_user DESC, p.created DESC",
+     "takes": "In one result: the matching playlists of that user that the signed-in user can see (including the signed-in user's own private ones when searching their own name), plus matching public playlists by everyone else, marked by from_that_user."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Read listenbrainz.user to find the user's id by musicbrainz_id. Then SELECT from listenbrainz.playlist__playlist the playlists matching the query in name or description, where creator_id is that user OR public = true. Every playlist the user may see is visible to the assistant, including the signed-in user's own private ones."
+    }
+   ]
+  },
+  "v-2024-07-08.0#21/2": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT id, musicbrainz_id, created FROM listenbrainz.\"user\" WHERE musicbrainz_id ILIKE '%<part of the name the user remembers>%' ORDER BY musicbrainz_id",
+     "takes": "The users whose names contain the remembered part."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "SELECT id, musicbrainz_id FROM listenbrainz.\"user\" WHERE musicbrainz_id ILIKE '%<part>%' to read the users whose name contains the remembered part."
+    }
+   ]
+  },
+  "v-2024-07-08.0#21/3": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT id, musicbrainz_id FROM listenbrainz.\"user\" WHERE musicbrainz_id ILIKE '%<name the user gives>%' AND id <> me()",
+     "takes": "The matching users. The user picks the one to follow, and the assistant keeps that id."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "INSERT INTO listenbrainz.user_relationship (user_1, relationship_type) VALUES (<id chosen from step 1>, 'follow') RETURNING user_0, user_1, created. The app sets user_0 to me(), and user_relationship.A2 allows this.",
+     "takes": "The new follow row. Once it exists, the user follows that person."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "SELECT from listenbrainz.\"user\" by musicbrainz_id ILIKE to find the user's id. Then INSERT INTO listenbrainz.user_relationship (user_1, relationship_type) VALUES (<id>, 'follow') to follow them (user_relationship.A2)."
+    }
+   ]
+  },
+  "v-2024-07-08.0#21/5": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT u.id, u.musicbrainz_id, u.created, m.count AS listen_count FROM listenbrainz.\"user\" u LEFT JOIN listenbrainz.listen_user_metadata m ON m.user_id = u.id WHERE u.musicbrainz_id ILIKE '%<name the user gives>%' ORDER BY u.musicbrainz_id",
+     "takes": "The full list of matching users, with their exact names, sign-up dates and listen counts, so that people with similar names can be told apart and the right one picked."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "SELECT id, musicbrainz_id, created FROM listenbrainz.\"user\" WHERE musicbrainz_id ILIKE '%<name>%' to list all matching users, so similar names can be told apart."
+    }
+   ]
+  },
+  "v-2024-07-08.0#27/1": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "No table records hidden feed events, so the 'hidden' state of a recommendation in the user's feed cannot be set. user_timeline_event.A4 only deletes the user's own events; it cannot hide another user's recommendation from the user's feed.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "v-2024-07-08.0#27/2": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "No table records hidden feed events, so pins (pinned_recording rows of other users) and reviews cannot be marked hidden in the user's feed. Reviews are not in the catalog at all.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "v-2024-07-08.0#27/3": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "No table records hidden feed events, so notifications cannot be marked hidden; deleting them is not hiding. Thanks events are not in the catalog at all.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "v-2024-07-08.0#27/4": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "There is no hidden-event state to read or clear, so a hidden feed item cannot be shown again.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "v-2024-07-08.0#27/5": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "No table records which feed events a user has hidden, so the tools can neither read hidden items nor unhide them.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "v-2024-07-08.0#28/1": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "A recording_recommendation event in listenbrainz.user_timeline_event goes to all followers. It has no column naming recipients, so the tools cannot send a personal recommendation to chosen followers.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "v-2024-07-08.0#28/2": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "A recommendation's metadata keeps only artist_name, track_name, release_name, recording_mbid and recording_msid (user_timeline_event.T1). There is no field for a personal note, and no personal recommendation to chosen users.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "v-2024-07-08.0#28/3": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "No column or table holds the recipients of a recommendation, so the followers who receive it cannot be chosen.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "v-2024-07-08.0#28/4": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "Recommendations cannot be limited to picked users: there are no recipient fields, and recording_recommendation events show to followers in general.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "v-2024-07-08.0#28/5": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "There is no personal recommendation with a note and chosen recipients. user_timeline_event holds no note and no recipient list.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "v-2024-07-08.0#34/1": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "The user's service connections are kept in external_service_oauth, which is outside the catalog. listenbrainz.listens_importer only shows import rows for some services, not every connected service.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "v-2024-07-08.0#34/2": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "external_service_oauth, which lists the connected services, is out of scope. listens_importer covers only listen imports, not all connections.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "v-2024-07-08.0#34/3": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "Whether a service is connected is recorded in the out-of-scope external_service_oauth table. listens_importer rows show only importer state and do not reliably show the connection.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "v-2024-07-08.0#34/4": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "Connections used for playback live in the out-of-scope external_service_oauth table. No catalog table lists the connected services available to listen through.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "v-2024-07-08.0#34/5": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "The tools cannot show which outside services are connected to the account. The table that holds service connections (external_service_oauth) is out of scope. listenbrainz.listens_importer shows only listen-import rows, through external_service_oauth_id, and nothing tells whether a service is connected for sending playlists.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "v-2026-10-28.0#11/4": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT p.id, p.user_id, u.musicbrainz_id, p.recording_msid, p.recording_mbid, p.blurb_content, p.created, p.pinned_until FROM listenbrainz.pinned_recording p JOIN listenbrainz.\"user\" u ON u.id = p.user_id WHERE p.id = <pin id the user gives>",
+     "takes": "The pinner's user_id and musicbrainz_id, which names their profile, so the user can go on to visit it and explore their music."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Read the pin's row in listenbrainz.pinned_recording by its id to get its user_id. Join listenbrainz.user on that id to get the pinner's musicbrainz_id, which names their profile."
+    }
+   ]
+  },
+  "v-2026-10-28.0#11/5": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "One read statement. The pin's row id comes from the user (the companion app has one pin id, for example from a link). The statement is: SELECT p.id, p.user_id, u.musicbrainz_id AS pinned_by, p.blurb_content, p.created, p.pinned_until, (p.pinned_until >= now()) AS is_active, p.recording_msid, p.recording_mbid, rj.data AS msid_track, md.recording_name, md.artist_credit_name, md.release_name, md.release_mbid, md.artist_mbids, COALESCE(p.recording_mbid, mm.recording_mbid) AS resolved_mbid FROM listenbrainz.pinned_recording p JOIN listenbrainz.\"user\" u ON u.id = p.user_id LEFT JOIN listenbrainz.recording r ON r.gid = p.recording_msid LEFT JOIN listenbrainz.recording_json rj ON rj.id = r.data LEFT JOIN listenbrainz.mbid_mapping mm ON mm.recording_msid = p.recording_msid LEFT JOIN listenbrainz.mbid_mapping_metadata md ON md.recording_mbid = COALESCE(p.recording_mbid, mm.recording_mbid) WHERE p.id = <pin id from the user>. The table names, the columns, the join keys (recording.gid = recording_msid, recording.data = recording_json.id, mbid_mapping.recording_msid, mbid_mapping_metadata.recording_mbid) and now() all come from the State catalog.",
+     "takes": "The single row for that pin. From it the assistant takes: the blurb (blurb_content); the pin dates (created and pinned_until, and whether the pin is still active, meaning pinned_until is not earlier than now); the user who pinned it (user_id and musicbrainz_id); the pin's recording_msid and recording_mbid; and the track details. The track details come from the MusicBrainz metadata (recording_name, artist_credit_name, release_name, release_mbid, artist_mbids) when the pin has an MBID or its MSID is mapped. Otherwise they come from the MessyBrainz description in recording_json.data (artist, title, release). If no row comes back, the pin does not exist or is not visible to the user."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Read one row of listenbrainz.pinned_recording by id: blurb_content, created, pinned_until, recording_msid and recording_mbid. Join listenbrainz.user for the pinner's musicbrainz_id. Get track details from listenbrainz.recording and listenbrainz.recording_json (by recording_msid) or from listenbrainz.mbid_mapping_metadata (by recording_mbid)."
+    }
+   ]
+  },
+  "v-2026-10-28.0#17/1": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "No table holds genres per hour of day. The stats_type values of listenbrainz.statistics__user have no genre activity statistic, and no stored genre data exists to compute one from listens.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "v-2026-10-28.0#17/2": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "No genre-by-time-of-day statistic or genre data for recordings is readable. listenbrainz.statistics__user has only artists, releases, recordings, daily_activity, listening_activity and artist_map.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "v-2026-10-28.0#17/3": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "There is no genre-by-hour statistic for any time range, and no genre data from which to compute one.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "v-2026-10-28.0#17/5": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "A user's genres by hour of day for a time range are not stored or derivable. There is no genre statistic in listenbrainz.statistics__user and no genre data for recordings.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "v-2026-10-28.0#19/3": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "listenbrainz.playing_now allows only adding rows (playing_now.A2). Its row cannot be deleted, and expires_at cannot be set to end it now, so the current playing-now track cannot be cleared.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "v-2026-10-28.0#19/5": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "The playing-now row cannot be deleted or expired, because playing_now.A2 only allows adds. Clearing it, conditionally on the sending player or otherwise, is not possible.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "v-2026-10-28.0#20/1": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "There is no way to send a thank-you. listenbrainz.user_timeline_event accepts only recording_recommendation events and, from approved bots only, notification events. No table records thanks for a recommendation or pin.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "v-2026-10-28.0#20/2": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "There is no way to send a thank-you for a pinned track. listenbrainz.user_timeline_event only accepts recording_recommendation events, and only on the user's own timeline (user_timeline_event.A2). Notification events to another user may be added only by an approved bot (user_timeline_event.A3). No table holds thank-you events or messages to the pin's owner.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "v-2026-10-28.0#20/3": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "There is no way to send a thank-you, with or without a personal message. user_timeline_event allows only the user's own recording_recommendation events, and notifications only from approved bots. No table stores a thank-you or its message to another user.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "v-2026-10-28.0#20/4": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "There is no way to send even a message-less thank-you to another user. No thank-you event type or table exists. user_timeline_event accepts only the user's own recording_recommendation events, and notifications only from approved bots.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "v-2026-10-28.0#20/5": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "There is no way to send a thank-you, with or without a message, to a followed user for a recommendation or pin. No table or event type represents a thank-you. user_timeline_event allows only the user's own recording_recommendation events, and notifications only from approved bots.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  }
+ }
+}

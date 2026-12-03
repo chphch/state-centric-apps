@@ -8,8 +8,9 @@ set built from the latest API's features, with the release added to the measured
 experiment's inputs/apps.json, and writes paper/figures/fig_story_support.tex, as TikZ so the figure uses the paper's
 fonts: the apps four per row, from the largest gap between the median of the random orders and the API (the areas
 under the two curves) to the smallest. Both axes are shares of the app's stories, since the apps' story counts
-differ by more than tenfold (trajectory.json n). The API's curve and the one with each release's state (the state that release holds plus the state of the
-stories that arrived by then in the API's order) are straight lines between their values at the measured releases;
+differ by more than tenfold (trajectory.json n). The API's curve and the one with each release's state (the stories that release ported to state-centric
+development supports: its API's, and those its own state serves, trajectory.json steps[].exoapp) are straight lines
+between their values at the measured releases;
 the other state-centric curves are drawn through every story.
 Standard library only; run from anywhere: python3 scripts/figures/fig_story_support.py [--out DIR]
 """

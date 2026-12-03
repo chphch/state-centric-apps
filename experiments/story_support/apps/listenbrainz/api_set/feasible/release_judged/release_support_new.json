@@ -247,20 +247,20 @@
   {
    "tag": "v-2021-03-01.0",
    "date": "2021-03-01",
-   "judged": 143,
-   "judged_new": 1
+   "judged": 152,
+   "judged_new": 9
   },
   {
    "tag": "v-2022-03-16.0",
    "date": "2022-03-16",
-   "judged": 85,
+   "judged": 86,
    "judged_new": 0
   },
   {
    "tag": "v-2024-07-08.0",
    "date": "2024-07-08",
-   "judged": 34,
-   "judged_new": 0
+   "judged": 45,
+   "judged_new": 10
   },
   {
    "tag": "v-2026-10-28.0",
@@ -273,18 +273,226 @@
   "v-2017-07-27": {},
   "v-2019-09-10.0": {},
   "v-2021-03-01.0": {
-   "v-2026-10-28.0#17/3": {
+   "v-2022-03-16.0#27/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "read listenbrainz.user to get my own id (my musicbrainz_id and gdpr_agreed) and to find the target user's id by matching musicbrainz_id ignoring case; then insert a listenbrainz.user_relationship row (user_0 = my id, user_1 = the target's id, relationship_type 'follow') (user_relationship.C1), which makes the target's listens part of my followed users' feed"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v-2022-03-16.0#27/2": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "read listenbrainz.user for my id and the target user's id; then delete the listenbrainz.user_relationship row with user_0 = my id and user_1 = the target's id (user_relationship.C2), so their listens leave my followed users' feed"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v-2022-03-16.0#27/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "select the listenbrainz.user_relationship rows with user_0 = my id, joined to listenbrainz.user on user_1, to list each followed user's musicbrainz_id and the created time of the follow"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v-2022-03-16.0#27/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "read listenbrainz.user for the other listener's id; select the listenbrainz.user_relationship rows where user_0 is that id (whom they follow) and where user_1 is that id (who follows them), joined to listenbrainz.user for the musicbrainz_id names"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v-2024-07-08.0#18/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "select from listenbrainz.playlist the rows whose name or description matches the search text, in two sets combined: (1) playlists of the chosen user, as creator_id or through listenbrainz.playlist_collaborator, including private ones only when that user is me; (2) all rows with public = 1. Return mbid, name, description and creator, ordered by created"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v-2026-10-28.0#17/1": {
     "supported": false,
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "The schema stores no genre for any listen, recording or artist. listenbrainz.listen.data holds only the submitted track metadata, where tags are optional and free-form, plus MessyBrainz ids. listenbrainz.statistics_user.daily_activity gives listen counts by weekday and hour per time range, but not by genre. No table and no named function gives genres, so genres by hour of day cannot be read or computed.",
+    "missing": "No table stores genres. Listens hold only submitted track metadata. statistics_user.daily_activity has listen counts per day and hour but no genre. No tool gives the genre of a listen or genres per hour of the day.",
+    "check": "",
+    "rejudged": false
+   },
+   "v-2026-10-28.0#17/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No genre data exists in any table or tool, so the genres a user plays in the morning and at night cannot be read or computed.",
+    "check": "",
+    "rejudged": false
+   },
+   "v-2026-10-28.0#17/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No table or tool gives a user's genres by hour of the day for a time range; genres are not stored anywhere.",
+    "check": "",
+    "rejudged": false
+   },
+   "v-2026-10-28.0#19/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No change clears a listenbrainz.playing_now row. The row is only replaced by a new playing-now submission (playing_now.C1) or removed by itself when expires_at passes (playing_now.C2). Its fields also do not record which player app sent it, so the clear cannot be limited to one app.",
     "check": "",
     "rejudged": false
    }
   },
   "v-2022-03-16.0": {},
-  "v-2024-07-08.0": {},
+  "v-2024-07-08.0": {
+   "v-2022-03-16.0#24/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "reads the user's own listenbrainz.user row to get their id, then reads the listenbrainz.year_in_music row for that user_id with the greatest stored year and returns its data (top artists, recordings, releases, listens per day and the rest)"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v-2024-07-08.0#27/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "reads the feed's listenbrainz.user_timeline_event recommendation rows by authors the user follows (from listenbrainz.user_relationship); then inserts a listenbrainz.hide_user_timeline_event row with event_type 'recording_recommendation', the event's id and the user's id for each recommendation to hide"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v-2024-07-08.0#27/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "can hide pins: inserts a listenbrainz.hide_user_timeline_event row with event_type 'recording_pin' and the listenbrainz.pinned_recording id"
+     }
+    ],
+    "missing": "Reviews cannot be hidden. hide_user_timeline_event.event_type allows only 'recording_recommendation' and 'recording_pin', so there is no way to hide a critiquebrainz_review event.",
+    "check": "",
+    "rejudged": false
+   },
+   "v-2024-07-08.0#27/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no 'thanks' event at all. Notifications cannot be hidden either: hide_user_timeline_event.event_type allows only 'recording_recommendation' and 'recording_pin'. Deleting a notification (user_timeline_event.C5) removes it; it does not hide it.",
+    "check": "",
+    "rejudged": false
+   },
+   "v-2024-07-08.0#27/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "reads the user's listenbrainz.hide_user_timeline_event rows to see the hidden items, then deletes the row with the user's id, event_type and event_id to unhide it (hide_user_timeline_event.C1). Only recommendations and pins can ever be hidden, so these are the only items there are to bring back."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v-2026-10-28.0#20/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no thank-you record or change. No table or event type stores a thanks, since user_timeline_event types are recording_recommendation, personal_recording_recommendation, critiquebrainz_review and notification, and notifications may be added only by approved bots.",
+    "check": "",
+    "rejudged": false
+   },
+   "v-2026-10-28.0#20/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No table or event type stores a thank-you for a pinned recording, and no change creates one.",
+    "check": "",
+    "rejudged": false
+   },
+   "v-2026-10-28.0#20/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no thank-you record, so there is nowhere to store a thank-you message.",
+    "check": "",
+    "rejudged": false
+   },
+   "v-2026-10-28.0#20/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no thank-you record or change in the schema.",
+    "check": "",
+    "rejudged": false
+   },
+   "v-2026-10-28.0#20/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no thank-you event, message or API change, so neither the user nor a client app can send one.",
+    "check": "",
+    "rejudged": false
+   }
+  },
   "v-2026-10-28.0": {}
  }
 }

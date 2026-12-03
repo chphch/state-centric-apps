@@ -1152,6 +1152,435 @@
     "check": "",
     "rejudged": false,
     "was_supported": false
+   },
+   "v2.5.0#9/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads grocy.stock_log to find the mistaken product-opened row (id, stock_id, amount, purchased_date, best_before_date before opening). Checks that no later row of the same stock_id exists (stock_log.R3). Undoes it (stock_log.C2): sets undone = 1 and undone_timestamp = now, and sets open = 0 and opened_date = NULL on the matching grocy.stock row."
+     },
+     {
+      "tool": "plan_undo_booking (called inside a statement)",
+      "for": "Computes, from the log row and the grocy.stock_log rows, whether the undo is allowed and which stock change it makes."
+     }
+    ],
+    "missing": "The undo of a product-opened booking (stock_log.C2) does not restore the best-before date that opening changed (opened_best_before_date). grocy.stock changes only through the stock endpoints, which have no change that resets best_before_date. So the shelf life cannot be made correct again; only the opened status is reset.",
+    "check": "",
+    "rejudged": true,
+    "was_supported": false
+   },
+   "v2.5.0#9/4": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT l.id, l.product_id, p.name, l.amount, l.best_before_date, l.purchased_date, l.stock_id, l.price, l.opened_date, l.undone, l.row_created_timestamp FROM grocy.stock_log l JOIN grocy.products p ON p.id = l.product_id WHERE l.transaction_type = 'inventory-correction' AND l.undone = 0 AND p.name = <product the user names> ORDER BY l.row_created_timestamp DESC.",
+      "takes": "The mistaken correction's log row(s), confirmed with the user. A removing correction has one row per lot taken, all at the same moment."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT a.id FROM grocy.stock_log a WHERE a.id IN (<ids from step 1>) AND EXISTS (SELECT 1 FROM grocy.stock_log b WHERE b.stock_id = a.stock_id AND b.id > a.id).",
+      "takes": "Which rows have a later booking of the same lot. Those cannot be undone (stock_log.R3) and are reported to the user."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "UPDATE grocy.stock_log SET undone = 1, undone_timestamp = <current local time as YYYY-MM-DD HH:MM:SS> WHERE id IN (<undoable ids from steps 1–2>) AND undone = 0.",
+      "takes": "Confirmation that the rows are marked undone."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "For each undone row with amount > 0: DELETE FROM grocy.stock WHERE stock_id = <its stock_id>. For each with amount < 0: INSERT INTO grocy.stock (product_id, amount, best_before_date, purchased_date, stock_id, price, open, opened_date, location_id, row_created_timestamp) VALUES (<product_id>, -<amount>, <best_before_date>, <purchased_date>, <stock_id>, <price>, 0, <opened_date>, NULL, <now>), with all values from step 1.",
+      "takes": "The lots restored with their earlier amounts and dates (or the added lot removed), with no retyping."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads the mistaken grocy.stock_log row(s) with transaction_type 'inventory-correction' and checks that no later booking of the same stock_id exists. Sets undone = 1 and undone_timestamp = now. If the amount is > 0, deletes the grocy.stock rows with that stock_id. If the amount is < 0, inserts for each such log row a grocy.stock row with amount = −amount and the logged best_before_date, purchased_date, stock_id, price and opened_date, with open 0. The earlier amounts and dates come back without retyping."
+     },
+     {
+      "tool": "plan_undo_booking (called inside a statement)",
+      "for": "Checks that each booking can be undone and gives the stock change it makes."
+     }
+    ]
+   },
+   "v2.5.0#19/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "grocy.chores has no assigned-to column. Only grocy.chores_log.done_by_user_id records who did a chore, not who it is assigned to.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.1.3#17/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "grocy.stock_log has no transaction id that groups the bookings of one consumption. Each lot's booking has its own stock_id, so the bookings a single consume was split into cannot be reliably identified.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.1.3#18/1": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT l.id, p.name, l.amount, l.stock_id, l.price, l.best_before_date, l.row_created_timestamp FROM grocy.stock_log l JOIN grocy.products p ON p.id = l.product_id WHERE l.transaction_type = 'purchase' AND l.undone = 0 AND <product name / date the user describes> ORDER BY l.row_created_timestamp DESC.",
+      "takes": "The mistaken purchase booking, confirmed with the user: its id and stock_id. In this version a purchase is one log row for one lot."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT COUNT(*) FROM grocy.stock_log WHERE stock_id = <stock_id from step 1> AND id > <id from step 1>.",
+      "takes": "Whether a later booking of the lot exists. If it does, the undo is refused (stock_log.R3) and the user is told."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "UPDATE grocy.stock_log SET undone = 1, undone_timestamp = <current local time as YYYY-MM-DD HH:MM:SS> WHERE id = <id from step 1> AND undone = 0.",
+      "takes": "Confirmation that the purchase is marked undone."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "DELETE FROM grocy.stock WHERE stock_id = <stock_id from step 1>.",
+      "takes": "Every stock row the purchase added is removed (stock_log.C2)."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Read grocy.stock_log to find the mistaken purchase booking (transaction_type purchase, product, row_created_timestamp, undone 0)."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "for": "Undo that booking (stock_log.C2): set undone = 1 on the row. This deletes every grocy.stock row with its stock_id, removing the lot the purchase added. It is refused if a later booking of the same lot exists (stock_log.R3)."
+     }
+    ]
+   },
+   "v3.1.3#18/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Each lot's consume booking can be undone one at a time. However, there is no transaction id linking the several grocy.stock_log rows of one consumption, so they cannot be reliably found and reverted together.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.1.3#18/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no transfer or move booking between locations. transaction_type is only purchase, consume, inventory-correction or product-opened, so there is no move to undo.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.1.3#18/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no stock transaction concept grouping bookings, and no action that undoes several bookings together. Undo works only per single grocy.stock_log row.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.1.3#18/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "This version has no stock transaction. grocy.stock_log has no transaction id that groups the bookings one action wrote, such as the several lot rows of one consume. The assistant cannot find every booking of a transaction in order to revert them together. Only single bookings (stock_log.C2) can be undone.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.5.0#1/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents have no Grocy product code. Products can be matched only on their name or the free barcode text in grocy.products.barcode, so there is no app-issued code to look a product up by.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.5.0#5/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "grocy.products has no parent or sub-product link, so the stock entries of a product's varieties cannot be gathered under one general product.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.5.0#8/2": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT l.id, l.product_id, p.name, l.amount, l.transaction_type, l.best_before_date, l.purchased_date, l.used_date, l.opened_date, l.price, l.stock_id, l.spoiled, l.location_id, l.recipe_id, l.undone, l.row_created_timestamp FROM grocy.stock_log l LEFT JOIN grocy.products p ON p.id = l.product_id WHERE <the booking id the user gives, or the product name / date the user describes> ORDER BY l.row_created_timestamp DESC.",
+      "takes": "The full details of the booking, shown to the user to confirm it is the right one, and its id, stock_id, transaction_type, amount and undone flag."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT COUNT(*) FROM grocy.stock_log WHERE stock_id = <stock_id from step 1> AND id > <id from step 1>.",
+      "takes": "Whether a later booking of the same lot exists. If it does, or step 1 showed undone = 1, the undo is refused (stock_log.R3) and nothing is written."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "After the user confirms: UPDATE grocy.stock_log SET undone = 1, undone_timestamp = <current local time as YYYY-MM-DD HH:MM:SS> WHERE id = <id from step 1> AND undone = 0.",
+      "takes": "Confirmation that the booking is marked undone."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "Change grocy.stock by the type from step 1 (stock_log.C2). For a purchase, or an inventory-correction with amount > 0: DELETE FROM grocy.stock WHERE stock_id = <stock_id>. For a consume, or an inventory-correction with amount < 0: INSERT INTO grocy.stock (product_id, amount, best_before_date, purchased_date, stock_id, price, open, opened_date, location_id, row_created_timestamp) VALUES (<product_id>, -<amount>, <best_before_date>, <purchased_date>, <stock_id>, <price>, 0, <opened_date>, NULL, <now>), with all values from step 1. For a product-opened: UPDATE grocy.stock SET open = 0, opened_date = NULL WHERE id = (SELECT id FROM grocy.stock WHERE stock_id = <stock_id> AND amount = <amount> AND purchased_date = <purchased_date> LIMIT 1).",
+      "takes": "The stock change the undo makes, so stock returns to how it was before the booking."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "SELECT the grocy.stock_log row by id (product, amount, transaction_type, dates, price, stock_id, undone), joined to grocy.products for the name. Check for later bookings with the same stock_id. Then undo it per stock_log.C2: UPDATE the row's undone = 1 and undone_timestamp, and change grocy.stock by its type."
+     },
+     {
+      "tool": "plan_undo_booking",
+      "for": "Called inside a statement on the log row and the stock_log rows to work out the stock change (or refusal) that the undo makes."
+     }
+    ]
+   },
+   "v2.5.0#8/4": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT l.id, p.name, l.amount, l.purchased_date, l.row_created_timestamp, l.undone FROM grocy.stock_log l JOIN grocy.products p ON p.id = l.product_id WHERE l.transaction_type = 'purchase' AND p.name = <product the user names> ORDER BY l.row_created_timestamp DESC.",
+      "takes": "The candidate purchase bookings. The user picks the one to check, or gives its id directly."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT l.price, l.best_before_date, l.location_id, loc.name AS location_name, l.amount, l.purchased_date, l.stock_id FROM grocy.stock_log l LEFT JOIN grocy.locations loc ON loc.id = l.location_id WHERE l.id = <id from step 1>.",
+      "takes": "The recorded price per purchase unit (NULL when none was given, shown in config CURRENCY), the due (best-before) date, where 2999-12-31 means never expires, and the location posted with the purchase with its name (NULL when none was posted)."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "SELECT price, best_before_date and location_id from the grocy.stock_log purchase row, joined to grocy.locations for the location name."
+     }
+    ]
+   },
+   "v2.5.0#8/5": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT l.id, p.name, l.amount, l.best_before_date, l.purchased_date, l.used_date, l.stock_id, l.price, l.undone, l.row_created_timestamp FROM grocy.stock_log l JOIN grocy.products p ON p.id = l.product_id WHERE l.transaction_type = 'inventory-correction' AND p.name = <product the user names> (optionally around the date the user gives) ORDER BY l.row_created_timestamp DESC.",
+      "takes": "The inventory-correction bookings. A positive amount was added and a negative amount was removed, in stock units. A removing correction that took several lots shows one row per lot at the same moment; summing the amounts gives the total change."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "SELECT the grocy.stock_log row with transaction_type 'inventory-correction'. Its signed amount shows how much was added (positive) or removed (negative), with product, dates and row_created_timestamp."
+     }
+    ]
+   },
+   "v2.5.0#12/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "grocy.shopping_list has no unit column. A line's amount is always in the product's purchase unit (qu_id_purchase), so the unit cannot be chosen per line.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.5.0#13/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is only one shopping list: grocy.shopping_list rows have no list identifier, so one list cannot be cleared apart from others.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.5.0#19/5": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT id, name, period_type, period_days FROM grocy.chores WHERE name = <chore name the user gives> (or LIKE on it).",
+      "takes": "The chore's id. If several match, the user picks one."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT l.done_by_user_id, u.username, u.first_name, u.last_name, COUNT(*) AS times, MAX(l.tracked_time) AS last_time FROM grocy.chores_log l LEFT JOIN grocy.users u ON u.id = l.done_by_user_id WHERE l.chore_id = <id from step 1> AND l.undone = 0 GROUP BY l.done_by_user_id, u.username, u.first_name, u.last_name ORDER BY times DESC. Undone executions are left out, as in the chore details.",
+      "takes": "Per user, how many times they did the chore and when they last did it. A user whose row was deleted (users.C4) shows only an id."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT l.id, l.tracked_time, l.done_by_user_id, u.first_name, u.last_name, u.username FROM grocy.chores_log l LEFT JOIN grocy.users u ON u.id = l.done_by_user_id WHERE l.chore_id = <id from step 1> AND l.undone = 0 ORDER BY l.tracked_time DESC.",
+      "takes": "Each execution with who did it and when. This lets the user judge how fairly the chore is split over time."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "SELECT the grocy.chores_log rows of the chore (tracked_time, done_by_user_id, undone), joined to grocy.users for first and last names, and count them per user."
+     }
+    ]
+   },
+   "v3.1.3#8/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "grocy.stock has a location_id but no note column, so no note on a stock item can be read.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.1.3#10/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "grocy.locations has no freezer flag; it holds only name and description.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.1.3#10/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no parent/sub-product relation: grocy.products has no parent product column. Sub-products cannot be found or counted, and locations have no freezer flag either.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.1.3#15/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is only one shopping list. grocy.shopping_list has no list identifier and no table of shopping lists exists, so the user cannot choose a list for the expired products.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.1.3#16/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is only one shopping list. grocy.shopping_list has no list identifier and no table of shopping lists exists, so the user cannot choose a list for the overdue products.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.1.3#17/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "grocy.stock_log has no transaction id. Each purchase booking gets its own stock_id (one per lot), so nothing groups the bookings of one multi-product purchase into a single transaction.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.1.3#17/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The app has no transfer between locations. transaction_type is only purchase, consume, inventory-correction or product-opened, so no outgoing or incoming transfer bookings exist, and no transaction id links them.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.1.3#17/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "grocy.stock_log has no transaction id. stock_id identifies a lot, not an action: a consume that spans several lots writes rows with different stock_ids. So the bookings of one transaction cannot be looked up together.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.1.3#17/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "grocy.stock_log has no transaction id, so there is no value that identifies the set of bookings one action produced.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v4.2.0#2/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "grocy.stock has no note column, so notes on stock entries cannot be read. The opened state (stock.open) and location (stock.location_id) are stored, but the notes are not.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
    }
   },
   "v2.5.0": {
@@ -2146,6 +2575,307 @@
     "check": "",
     "rejudged": false,
     "was_supported": false
+   },
+   "v3.1.3#17/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Each stock_log row of a consume carries the stock_id of the entry it drew from. No transaction id ties together the rows of one consumption, so the bookings that one consume was split into cannot be identified reliably.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.5.0#1/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents have no Grocy product code. A barcode lookup (product_id_from_barcode, stock.C5) only matches codes stored in grocy.products.barcode. Nothing recognizes or resolves an app-generated product code.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.5.0#9/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "read the product-opened grocy.stock_log row and the matching grocy.stock entry"
+     },
+     {
+      "tool": "plan_undo_booking (via apis.sql.execute)",
+      "for": "undo the opened booking (stock_log.C2): sets open 0 and opened_date NULL on the entry, and undone 1 on the journal row"
+     }
+    ],
+    "missing": "Undoing a product-opened booking leaves the best-before date as opening set it (stock_log.C2). Stock rows can be changed only by bookings, so the shelf life cannot be put back, even though the journal row keeps the old date.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.5.0#12/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "grocy.shopping_list has no unit column. An item's amount is always in the product's purchase unit, so no other unit can be recorded for it.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.5.0#19/5": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT id, name, assignment_type, assignment_config, next_execution_assigned_to_user_id FROM grocy.chores WHERE name LIKE '%<chore name>%'. The chore name comes from the user.",
+      "takes": "The chore's id, and who the next execution is assigned to. If several chores match, the user picks one."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT l.id, l.tracked_time, l.done_by_user_id, user_display_name(u) AS who FROM grocy.chores_log l LEFT JOIN grocy.users u ON u.id = l.done_by_user_id WHERE l.chore_id = <chore id from the previous call> AND l.undone = 0 ORDER BY l.tracked_time DESC. user_display_name is the read-only function in ../library/chores.py, called inside the statement and given the user row.",
+      "takes": "Every executions of the chore that was not undone, with when it was done and who did it (display name: 'first last', or the one name set, else the username). Undone executions count nowhere, so they are left out."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT l.done_by_user_id, user_display_name(u) AS who, COUNT(*) AS times, MAX(l.tracked_time) AS last_time FROM grocy.chores_log l LEFT JOIN grocy.users u ON u.id = l.done_by_user_id WHERE l.chore_id = <chore id> AND l.undone = 0 GROUP BY l.done_by_user_id ORDER BY times DESC",
+      "takes": "How many times each family member did the chore and when they last did it. The user can see from this whether the work is split fairly."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "read grocy.chores to find the chore, then its grocy.chores_log rows with undone = 0 (done_by_user_id, tracked_time) joined to grocy.users for names, and count executions per user"
+     },
+     {
+      "tool": "user_display_name (via apis.sql.execute)",
+      "for": "show each user's display name"
+     }
+    ]
+   },
+   "v2.5.0#26/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Users are not an entity that custom fields can extend. grocy.userfields.entity and userfield_values.R2 accept only object-API entities and user entities, and 'users' is not one of them, so custom values on users cannot be stored or read.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.5.0#27/2": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT id, name, name_plural FROM grocy.quantity_units WHERE name LIKE '%<unit the user names>%' OR name_plural LIKE '%<unit the user names>%'. The unit comes from the user.",
+      "takes": "The id of the preferred unit. If more than one unit matches, the user picks one."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT s.user_id FROM grocy.browser_storage b JOIN grocy.sessions s ON s.session_key = b.value WHERE b.key = 'grocy_session' AND s.expires > datetime('now','localtime'); and SELECT key, value FROM grocy.config WHERE key = 'DISABLE_AUTH'",
+      "takes": "The signed-in user's id from the browser's valid session. Without auth or a session (DISABLE_AUTH true), every request acts as user 1."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT id, value FROM grocy.user_settings WHERE user_id = <user id from the previous call> AND key = 'product_presets_qu_id'",
+      "takes": "Whether the user already has this setting row, and its current value. With no row, the default -1 (no preset) applies."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "If a row exists: UPDATE grocy.user_settings SET value = '<unit id>' WHERE id = <row id>. If not: INSERT INTO grocy.user_settings (user_id, key, value) VALUES (<user id>, 'product_presets_qu_id', '<unit id>'). The unit id comes from the first call and is stored as integer text (user_settings.C1, R1: one row per user and key).",
+      "takes": "The changed or added row. New products now preset both units to this unit."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT value FROM grocy.user_settings WHERE user_id = <user id> AND key = 'product_presets_qu_id'",
+      "takes": "Confirmation that the stored preset is the chosen unit id."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "read grocy.quantity_units to find the unit's id, read the current user's id (the browser's grocy_session key in grocy.browser_storage, matched in grocy.sessions), then update or insert that user's grocy.user_settings row with key product_presets_qu_id and the unit id"
+     }
+    ]
+   },
+   "v3.1.3#8/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "grocy.stock has no note column, so a stock entry's note cannot be read. Location, amount and dates are available.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.1.3#10/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "grocy.locations has no freezer flag; it holds only a name and a description.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.1.3#17/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No transaction id links the bookings of one purchase session. Each booking gets its own stock_id, so bookings for several products cannot be grouped as one transaction.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.1.3#17/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "This version has no transfer booking: the stock_log transaction types have no transfer_from or transfer_to. There is also no transaction id linking an outgoing and an incoming booking.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.1.3#17/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state has no transaction id. grocy.stock_log rows carry only the stock_id of the entry each one is about. A consume that draws from several entries writes rows with different stock_ids, and nothing records which bookings came from one action, so the bookings of a single transaction cannot be found.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.1.3#17/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Nothing stored groups bookings into a transaction: there is no transaction id on grocy.stock_log. The documents also give no API through which the user's own programs could ask for a transaction's bookings.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.1.3#18/1": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT l.id, l.product_id, p.name, l.amount, l.stock_id, l.transaction_type, l.purchased_date, l.price, l.undone, l.row_created_timestamp FROM grocy.stock_log l LEFT JOIN grocy.products p ON p.id = l.product_id WHERE l.transaction_type = 'purchase' AND l.undone = 0 ORDER BY l.row_created_timestamp DESC. The product, date or amount the user gives about the mistaken purchase narrows the results.",
+      "takes": "The mistaken purchase's booking row: its id and stock_id. In this release one purchase is one booking with its own new stock_id (stock.C1)."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT id, stock_id, transaction_type, undone FROM grocy.stock_log WHERE stock_id = '<stock_id from the previous call>' AND id > <booking id>",
+      "takes": "The stock_log.R2 check. The undo is allowed only when no later journal row (undone or not) has the same stock_id. If one exists (for example the stock was later consumed or opened), the undo is refused and the assistant tells the user."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT * FROM grocy.stock WHERE stock_id = '<stock_id>'. Optionally, also call plan_undo_booking(<booking row>, <stock_log rows>, <these stock rows>, now) inside the statement: it is the read-only function in ../library/stock.py.",
+      "takes": "Every stock entry the purchase added, including the parts of a split entry. These are the rows the undo removes (stock_log.C2), and plan_undo_booking confirms the effects and the R2 check."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "DELETE FROM grocy.stock WHERE stock_id = '<stock_id>'",
+      "takes": "The count of deleted entries. Every item the purchase added is now out of stock."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "UPDATE grocy.stock_log SET undone = 1, undone_timestamp = datetime('now','localtime') WHERE id = <booking id> AND undone = 0",
+      "takes": "The booking is now marked undone, so reports stop counting it (stock_log.C2)."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT COUNT(*) FROM grocy.stock WHERE stock_id = '<stock_id>'; SELECT undone, undone_timestamp FROM grocy.stock_log WHERE id = <booking id>",
+      "takes": "Confirmation that no stock from the purchase is left and that the booking is undone."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads the purchase's grocy.stock_log row (id, stock_id, undone) and the grocy.stock rows with that stock_id. Then it deletes every grocy.stock row with that stock_id and sets undone 1 and undone_timestamp now on the log row (stock_log.C2). A purchase is a single booking with its own new stock_id."
+     },
+     {
+      "tool": "plan_undo_booking",
+      "for": "Called inside a statement to compute the undo's effects and the stock_log.R2 check (undone 0, no later row with the same stock_id) from the booking, stock_log and stock rows."
+     }
+    ]
+   },
+   "v3.1.3#18/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "A consume that draws from several entries leaves one grocy.stock_log row per entry, each with that entry's stock_id. No stored transaction id ties these rows together, so the assistant cannot reliably find all the bookings of that one consumption to undo them together.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.1.3#18/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "This version has no move (transfer) booking between locations. The transaction types are only purchase, consume, inventory-correction and product-opened, so there is no stored move to find or undo.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.1.3#18/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No stored transaction id groups bookings. A multi-entry consume's rows cannot be identified as one transaction, so they cannot all be reverted together. Undo works only booking by booking, by stock_id.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.1.3#18/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No transaction grouping is stored, so bookings cannot be reverted as one transaction. The documents also give no route through which the user's own scripts could undo a transaction.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v4.2.0#2/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "grocy.stock has no note column. The opened state (open, opened_date) and location_id can be read, but no note on a stock entry is stored.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
    }
   },
   "v3.1.3": {
@@ -2419,6 +3149,36 @@
       "for": "Run by writing a row to its own argument table with the LABEL_PRINTER_WEBHOOK URL, the label data and as_json from LABEL_PRINTER_HOOK_JSON. This posts the recipe label to the configured label printer. A later statement reads the result row back."
      }
     ]
+   },
+   "v3.1.3#8/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "reads location_id of the one grocy.stock row, joined to grocy.locations for its name"
+     }
+    ],
+    "missing": "A note on a stock entry: grocy.stock has no note column, and no other stored table holds a remark for an individual stock entry. The location can be read, but the note cannot.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v4.2.0#2/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "reads the open and opened_date of every grocy.stock row with the given location_id"
+     }
+    ],
+    "missing": "Notes on stock entries: grocy.stock has no note column, so a note for each entry at the location cannot be read. The opened state can be read, but the notes cannot.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
    }
   },
   "v4.2.0": {

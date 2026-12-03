@@ -53,20 +53,20 @@
   {
    "tag": "3.0.8",
    "date": "2012-07-04",
-   "judged": 9,
+   "judged": 11,
    "judged_new": 0
   },
   {
    "tag": "4.0.29.19",
    "date": "2017-05-09",
-   "judged": 8,
-   "judged_new": 0
+   "judged": 12,
+   "judged_new": 4
   },
   {
    "tag": "6.0.0",
    "date": "2022-03-17",
    "judged": 3,
-   "judged_new": 0
+   "judged_new": 2
   },
   {
    "tag": "10.0.7",
@@ -77,13 +77,43 @@
  ],
  "support": {
   "1.0.0": {},
-  "1.0.1": {
-   "10.0.7#11/4": {
+  "1.0.1": {},
+  "3.0.8": {
+   "10.0.7#15/3": {
     "supported": false,
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "There is no trash, since deleted items are erased at once, so there are no trashed items whose tags could be listed.",
+    "missing": "Nothing records when an attachment's indexed text changed. zotero.fulltextItems holds only a constant version (1) and page/character counts, with no timestamp or changing version. zotero.fulltextItemWords is only a set of words, with no time. The item's dateModified does not follow reindexing. storageFiles.modificationTime covers only imported files' modification times, not linked files, and it does not mark changes to the extracted text. So the tools cannot list the attachments whose text changed since a given point.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#21/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents place PDF metadata recognition and saving from the browser out of scope, and they describe no EPUB recognition. There is no stored record of what a saved EPUB was recognized as.",
+    "check": "",
+    "rejudged": false
+   }
+  },
+  "4.0.29.19": {
+   "10.0.7#21/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Saving from the browser and document metadata recognition (PDF metadata retrieval, translators) are out of scope. EPUB recognition is not described, and no stored value records which item was automatically created by recognizing a saved EPUB, so there is no 'recognized as' result to read.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#21/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema lists PDF metadata retrieval and saving from the browser as out of scope (translators, connector). No stored value marks which item the app created from a saved PDF's content, so the title of the recognized item cannot be identified.",
     "check": "",
     "rejudged": false
    },
@@ -92,14 +122,66 @@
     "judged_supported": false,
     "passed": true,
     "tools": [],
-    "missing": "The app never creates an item from a saved document's content, so there is no recognized item type to read. Saved PDFs stay attachments of type 14, and nothing records a recognized kind.",
+    "missing": "Recognizing a saved PDF/EPUB and creating an item from its content is out of scope (PDF metadata retrieval, translators). No state records the created item, so its item type cannot be identified as the recognition result.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#21/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Showing results in the browser needs the connector, which is out of scope. The recognition result (which item was created for each saved document) is not recorded in any table the tools reach.",
+    "check": "",
+    "rejudged": false
+   },
+   "10.0.7#21/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No stored value records whether automatic recognition of a saved document succeeded or failed. Recognition and saving from the browser are out of scope.",
     "check": "",
     "rejudged": false
    }
   },
-  "3.0.8": {},
-  "4.0.29.19": {},
-  "6.0.0": {},
+  "6.0.0": {
+   "3.0.8#8/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "reads zotero.items and zotero.itemAttachments (itemID, key, linkMode 2, path) to find the user's linked-file attachment, and reads pref baseAttachmentPath from zotero.prefs"
+     },
+     {
+      "tool": "attachment_file_path",
+      "for": "called inside a statement to turn the attachment's path (absolute, or attachments:-relative via baseAttachmentPath) into the absolute file location, wherever the file is stored"
+     },
+     {
+      "tool": "resolve_relative_path",
+      "for": "resolves an attachments: relative linked-file path against baseAttachmentPath when needed"
+     },
+     {
+      "tool": "launch_file",
+      "for": "opens the linked file with the system handler: a row holding the file path (and pref fallbackLauncher.*) is written to its argument table, which opens it outside the database"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "3.0.8#8/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents define no link form that opens an attachment from inside a note. item_uri gives only zotero.org relation URIs, and no open-attachment link is documented. The note editor's handling of clicked links is out of scope. The assistant could write HTML into zotero.itemNotes.note, but no documented link value makes the app open the other item's attachment from the note.",
+    "check": "",
+    "rejudged": false
+   }
+  },
   "10.0.7": {}
  }
 }

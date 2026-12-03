@@ -7305,6 +7305,211 @@
     "check": "",
     "rejudged": false,
     "was_supported": false
+   },
+   "v-2022-03-16.0#27/1": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT id, musicbrainz_id, gdpr_agreed FROM listenbrainz.\"user\" WHERE lower(musicbrainz_id) = lower(:me). :me is the signed-in user's own MusicBrainz name, which the user gives.",
+      "takes": "My id. Also gdpr_agreed: if it is empty, user_relationship.R4 refuses the follow, so the assistant stops and tells the user they must first agree to the terms."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT id, musicbrainz_id FROM listenbrainz.\"user\" WHERE lower(musicbrainz_id) = lower(:target). :target is the name of the listener to follow, which the user gives.",
+      "takes": "The target's id and stored name. If no row comes back, there is no such user and the assistant stops. If the id equals my id, the follow is refused (user_relationship.R2)."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT 1 FROM listenbrainz.user_relationship WHERE user_0 = :my_id AND user_1 = :target_id AND relationship_type = 'follow'. Both ids come from the earlier calls.",
+      "takes": "Whether I already follow them. If a row exists, the follow is refused (user_relationship.R3) and the assistant reports that I already follow them."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "INSERT INTO listenbrainz.user_relationship (user_0, user_1, relationship_type, created) VALUES (:my_id, :target_id, 'follow', <now as ISO 8601 UTC text>). The ids come from the earlier calls, 'follow' comes from user_relationship.R1, and created is now (user_relationship.C1).",
+      "takes": "Confirmation that one row was inserted. The app then includes the target's listens in my followed users' feed on its own."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "read listenbrainz.user to get my own id (my musicbrainz_id and gdpr_agreed) and to find the target user's id by matching musicbrainz_id ignoring case; then insert a listenbrainz.user_relationship row (user_0 = my id, user_1 = the target's id, relationship_type 'follow') (user_relationship.C1), which makes the target's listens part of my followed users' feed"
+     }
+    ]
+   },
+   "v-2022-03-16.0#27/2": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT id, gdpr_agreed FROM listenbrainz.\"user\" WHERE lower(musicbrainz_id) = lower(:me). :me is my MusicBrainz name, which the user gives.",
+      "takes": "My id. Also gdpr_agreed: if it is empty, the unfollow is refused (user_relationship.R4)."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT id FROM listenbrainz.\"user\" WHERE lower(musicbrainz_id) = lower(:target). :target is the listener to unfollow, which the user gives.",
+      "takes": "The target's id. If no row comes back, there is no such user."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT 1 FROM listenbrainz.user_relationship WHERE user_0 = :my_id AND user_1 = :target_id AND relationship_type = 'follow'. Both ids come from the earlier calls.",
+      "takes": "Whether the follow exists. If it does not, the unfollow is refused (user_relationship.R3) and the assistant reports that I do not follow them."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "DELETE FROM listenbrainz.user_relationship WHERE user_0 = :my_id AND user_1 = :target_id AND relationship_type = 'follow' (user_relationship.C2). Both ids come from the earlier calls.",
+      "takes": "Confirmation that one row was deleted. The target's listens then leave my followed users' feed."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "read listenbrainz.user for my id and the target user's id; then delete the listenbrainz.user_relationship row with user_0 = my id and user_1 = the target's id (user_relationship.C2), so their listens leave my followed users' feed"
+     }
+    ]
+   },
+   "v-2022-03-16.0#27/3": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT id FROM listenbrainz.\"user\" WHERE lower(musicbrainz_id) = lower(:me). :me is my MusicBrainz name, which the user gives.",
+      "takes": "My id."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT u.musicbrainz_id, r.created FROM listenbrainz.user_relationship r JOIN listenbrainz.\"user\" u ON u.id = r.user_1 WHERE r.user_0 = :my_id AND r.relationship_type = 'follow' ORDER BY r.created DESC. :my_id comes from the previous call.",
+      "takes": "The name of each user I follow and when I followed them, which the assistant shows to the user."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "select the listenbrainz.user_relationship rows with user_0 = my id, joined to listenbrainz.user on user_1, to list each followed user's musicbrainz_id and the created time of the follow"
+     }
+    ]
+   },
+   "v-2022-03-16.0#27/5": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT id, musicbrainz_id FROM listenbrainz.\"user\" WHERE lower(musicbrainz_id) = lower(:other). :other is the other listener's name, which the user gives.",
+      "takes": "The other listener's id and stored name."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT u.musicbrainz_id, r.created FROM listenbrainz.user_relationship r JOIN listenbrainz.\"user\" u ON u.id = r.user_1 WHERE r.user_0 = :other_id AND r.relationship_type = 'follow'. :other_id comes from the first call.",
+      "takes": "The names of the users the other listener follows."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT u.musicbrainz_id, r.created FROM listenbrainz.user_relationship r JOIN listenbrainz.\"user\" u ON u.id = r.user_0 WHERE r.user_1 = :other_id AND r.relationship_type = 'follow'. :other_id comes from the first call.",
+      "takes": "The names of the users who follow the other listener. The assistant shows both lists so the user can find people to follow."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "read listenbrainz.user for the other listener's id; select the listenbrainz.user_relationship rows where user_0 is that id (whom they follow) and where user_1 is that id (who follows them), joined to listenbrainz.user for the musicbrainz_id names"
+     }
+    ]
+   },
+   "v-2024-07-08.0#18/5": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT id, musicbrainz_id FROM listenbrainz.\"user\" WHERE lower(musicbrainz_id) IN (lower(:me), lower(:chosen)). :me is my MusicBrainz name and :chosen is the user whose playlists are searched; the user gives both.",
+      "takes": "My id and the chosen user's id."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT DISTINCT p.mbid, p.name, p.description, p.public, p.created, c.musicbrainz_id AS creator FROM listenbrainz.playlist p JOIN listenbrainz.\"user\" c ON c.id = p.creator_id WHERE (lower(p.name) LIKE lower('%' || :q || '%') OR lower(coalesce(p.description, '')) LIKE lower('%' || :q || '%')) AND ( ((p.creator_id = :chosen_id OR p.id IN (SELECT playlist_id FROM listenbrainz.playlist_collaborator WHERE collaborator_id = :chosen_id)) AND (p.public = 1 OR :chosen_id = :my_id)) OR p.public = 1 ) ORDER BY p.created DESC. :q is the search text the user gives. The ids come from the first call.",
+      "takes": "The matching playlists in one set: the chosen user's created or collaborated playlists, which include private ones only when the chosen user is me, together with all matching public playlists. For each, the assistant takes the mbid, name, description, creator and created time and shows them as the search results."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "select from listenbrainz.playlist the rows whose name or description matches the search text, in two sets combined: (1) playlists of the chosen user, as creator_id or through listenbrainz.playlist_collaborator, including private ones only when that user is me; (2) all rows with public = 1. Return mbid, name, description and creator, ordered by created"
+     }
+    ]
+   },
+   "v-2026-10-28.0#17/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No table stores genres. Listens hold only submitted track metadata. statistics_user.daily_activity has listen counts per day and hour but no genre. No tool gives the genre of a listen or genres per hour of the day.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2026-10-28.0#17/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No genre data exists in any table or tool, so the genres a user plays in the morning and at night cannot be read or computed.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2026-10-28.0#17/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No table or tool gives a user's genres by hour of the day for a time range; genres are not stored anywhere.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2026-10-28.0#19/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No change clears a listenbrainz.playing_now row. The row is only replaced by a new playing-now submission (playing_now.C1) or removed by itself when expires_at passes (playing_now.C2). Its fields also do not record which player app sent it, so the clear cannot be limited to one app.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
    }
   },
   "v-2022-03-16.0": {
@@ -10954,6 +11159,175 @@
     "passed": true,
     "tools": [],
     "missing": "The schema has no donor or donation data, so donation dates cannot be read.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2022-03-16.0#24/1": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT u.id, u.musicbrainz_id FROM listenbrainz.user u JOIN listenbrainz.web_session s ON s.login_id = u.login_id — identifies the signed-in user through the browser's own login session (web_session.login_id = user.login_id); no value from the user is needed",
+      "takes": "the user's id (and musicbrainz_id to confirm whose account it is)"
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT year, data FROM listenbrainz.year_in_music WHERE user_id = <id from step 1> ORDER BY year DESC LIMIT 1 — 'latest year' from the story is taken as the greatest year stored for this user",
+      "takes": "the year of the latest review and its data object (top_artists, top_recordings, top_releases, listens_per_day, day_of_week, most_listened_year, total_listen_count, new_releases_of_top_artists, similar_users, playlist-* entries), shown to the user as their Year in Music review"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "reads the user's own listenbrainz.user row to get their id, then reads the listenbrainz.year_in_music row for that user_id with the greatest stored year and returns its data (top artists, recordings, releases, listens per day and the rest)"
+     }
+    ]
+   },
+   "v-2024-07-08.0#27/1": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT u.id FROM listenbrainz.user u JOIN listenbrainz.web_session s ON s.login_id = u.login_id — the signed-in user's own session",
+      "takes": "the user's id"
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT e.id, e.event_type, e.user_id, au.musicbrainz_id AS author, e.metadata, e.created, m.recording, m.artist_credit FROM listenbrainz.user_timeline_event e JOIN listenbrainz.user_relationship r ON r.user_1 = e.user_id AND r.user_0 = <id from step 1> JOIN listenbrainz.user au ON au.id = e.user_id LEFT JOIN listenbrainz.msb_submission m ON m.gid = e.metadata->>'recording_msid' WHERE e.event_type IN ('recording_recommendation','personal_recording_recommendation') ORDER BY e.created DESC — the recommendation events of users the user follows (the feed's recommendations; personal ones come only from authors the user follows, user_timeline_event.R2)",
+      "takes": "each recommendation's event id, author name, recording (track and artist name via msid, or recording_mbid) and time, shown to the user so they pick the ones they are not interested in"
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: INSERT INTO listenbrainz.hide_user_timeline_event (user_id, event_type, event_id, created) VALUES (<id from step 1>, 'recording_recommendation', <event id chosen by the user from step 2>, now()), (...one row per chosen event...) ON CONFLICT (user_id, event_type, event_id) DO NOTHING — event_type 'recording_recommendation' is the documented type for hiding a listenbrainz.user_timeline_event id; each event exists and its author is followed (hide_user_timeline_event.R2), and an existing hide row is left as it is (C1)",
+      "takes": "the number of rows added, confirming the chosen recommendations are now hidden from the feed"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "reads the feed's listenbrainz.user_timeline_event recommendation rows by authors the user follows (from listenbrainz.user_relationship); then inserts a listenbrainz.hide_user_timeline_event row with event_type 'recording_recommendation', the event's id and the user's id for each recommendation to hide"
+     }
+    ]
+   },
+   "v-2024-07-08.0#27/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "can hide pins: inserts a listenbrainz.hide_user_timeline_event row with event_type 'recording_pin' and the listenbrainz.pinned_recording id"
+     }
+    ],
+    "missing": "Reviews cannot be hidden. hide_user_timeline_event.event_type allows only 'recording_recommendation' and 'recording_pin', so there is no way to hide a critiquebrainz_review event.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#27/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no 'thanks' event at all. Notifications cannot be hidden either: hide_user_timeline_event.event_type allows only 'recording_recommendation' and 'recording_pin'. Deleting a notification (user_timeline_event.C5) removes it; it does not hide it.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2024-07-08.0#27/5": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT u.id FROM listenbrainz.user u JOIN listenbrainz.web_session s ON s.login_id = u.login_id — the signed-in user's own session",
+      "takes": "the user's id"
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT h.id, h.event_type, h.event_id, h.created, e.metadata AS rec_metadata, eu.musicbrainz_id AS rec_author, p.recording_msid AS pin_msid, p.recording_mbid AS pin_mbid, p.blurb_content, pu.musicbrainz_id AS pin_author FROM listenbrainz.hide_user_timeline_event h LEFT JOIN listenbrainz.user_timeline_event e ON h.event_type = 'recording_recommendation' AND e.id = h.event_id LEFT JOIN listenbrainz.user eu ON eu.id = e.user_id LEFT JOIN listenbrainz.pinned_recording p ON h.event_type = 'recording_pin' AND p.id = h.event_id LEFT JOIN listenbrainz.user pu ON pu.id = p.user_id WHERE h.user_id = <id from step 1> ORDER BY h.created DESC — everything the user has hidden; per the schema only recommendations and pins can be hidden, so dismissed reviews can never appear here",
+      "takes": "each hidden item's event_type and event_id with its author and recording (and blurb for pins), shown to the user so they pick which to bring back"
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: DELETE FROM listenbrainz.hide_user_timeline_event WHERE user_id = <id from step 1> AND event_type = <event_type of the chosen item from step 2> AND event_id = <event_id of the chosen item from step 2> — repeated (or combined with OR) for each item the user wants back (hide_user_timeline_event.C1 unhide)",
+      "takes": "the number of rows deleted, confirming the items show again in the feed"
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "reads the user's listenbrainz.hide_user_timeline_event rows to see the hidden items, then deletes the row with the user's id, event_type and event_id to unhide it (hide_user_timeline_event.C1). Only recommendations and pins can ever be hidden, so these are the only items there are to bring back."
+     }
+    ]
+   },
+   "v-2026-10-28.0#20/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no thank-you record or change. No table or event type stores a thanks, since user_timeline_event types are recording_recommendation, personal_recording_recommendation, critiquebrainz_review and notification, and notifications may be added only by approved bots.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2026-10-28.0#20/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No table or event type stores a thank-you for a pinned recording, and no change creates one.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2026-10-28.0#20/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no thank-you record, so there is nowhere to store a thank-you message.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2026-10-28.0#20/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no thank-you record or change in the schema.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v-2026-10-28.0#20/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no thank-you event, message or API change, so neither the user nor a client app can send one.",
     "check": "",
     "rejudged": false,
     "was_supported": false

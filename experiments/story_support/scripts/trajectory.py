@@ -19,11 +19,12 @@ supports (start_support.json and start_support_x.json, judged as the API is; non
   real      the API's order, counted at the measured releases (stories.measured(): ../inputs/<app>/versions.json and
             the release add_release.py added): a story arrives at the first measured release whose API supports it,
             all of a release's stories together (steps: each measured release's arrival count, ExoApp count and API
-            count), so ExoApp is never below the API at a measured release. At a measured release ExoApp has the state
-            the API's order has added by then plus the state that release holds: the items marked by the stories that
-            release, ported to ExoApp, supports (release_support.json and release_support_x.json, judged as the first
-            release is, for the stories the former does not support yet); each step keeps the count without the
-            release's own state as exoapp_api_order (real_api_order per arrival).
+            count), so ExoApp is never below the API at a measured release. At a measured release ExoApp (the red line)
+            supports what that release ported to ExoApp supports: the stories its API supports, those judged on its
+            ported state spec (release_support*.json; at the first experiment's half-way release, on condition 2's
+            State catalog, feasible/ported_support.json) and those the items it holds serve (setup_feasible's red);
+            each step keeps the count of the state the API's order has added, without the release's own state, as
+            exoapp_api_order (real_api_order per arrival).
 The real API: at each measured release, the number of stories that release's API supports (api_support.json,
 api_support_x.json); it moves at the same arrival counts as the real order. The area of a curve is the mean supported
 count over arrivals 1..n, divided by n. Writes ../apps/<app>/api_set/trajectory.json.
@@ -280,10 +281,26 @@ def setup_feasible(app: str, d, F) -> dict:
     state_at = [api_order[i] | held[i] for i in range(len(rels))]
     rs = support(F, "release_support")
     direct_rel = [frozenset(s for s in stories if rs and ok(rs["support"].get(v["tag"], {}), s)) for v in rels]
+    # The red line, per measured release (@user 2026-12-03, dataact REQUIREMENTS.md, the line on Figure 2's red line
+    # and Figure 7's original-stories tick): the stories the release's API supports, those its ported state spec is
+    # judged to support (direct0, direct_rel) and those the items it holds serve. The items the API's order brought
+    # (api_order, marked on the latest version) are not counted as the release's: they credited the release with state
+    # it lacks. At the first experiment's half-way release, the stories judged on the State catalog condition 2's agent
+    # was given (feasible/ported_support.json, feasible.py ported) stand in for the ported state spec's.
+    api_rel = [frozenset(s for s in stories if ok(api["support"].get(v["tag"], {}), s)) for v in rels]
+    ported = json.loads((F / "ported_support.json").read_text()) if (F / "ported_support.json").exists() else None
+    red = []
+    for i, v in enumerate(rels):
+        if ported and ported["release"] == v["tag"]:
+            red.append(api_rel[i] | frozenset(s for s in stories if ok(ported["support"], s)))
+        else:
+            red.append(api_rel[i] | frozenset(s for s in stories
+                                               if s in direct0 or s in direct_rel[i] or need[s] <= held[i]))
     return {"d": d, "need": need, "brings": brings, "implemented_brings": implemented_brings,
             "stories": stories, "n": n, "n_s": n_s, "rels": rels,
             "when": when, "real": real, "base": base, "api": api, "dropped": dropped, "arrived": arrived,
             "api_order": api_order, "direct0": direct0, "held": held, "state_at": state_at, "direct_rel": direct_rel,
+            "api_rel": api_rel, "red": red, "ported": ported,
             "feasible": True, "api_rechecked": api_rechecked,
             "never": sorted(s for s in stories if any(i.startswith("none:") for i in need[s]))}
 
@@ -309,10 +326,10 @@ def run(app: str) -> dict:
         out["api_rechecked"] = s_["api_rechecked"]
     # The real order and the real API move together at the measured releases: the stories whose first supporting
     # release is a measured release arrive together at it, and the API is that release's. ExoApp at a measured release
-    # supports what that release's state allows: the state the API's order has added by then (exoapp_api_order), plus
-    # the items marked by the stories that the release, ported to ExoApp, supports (release_support.json, judged as the
-    # first release is, for the stories that state does not support yet), so that the state the app holds and the
-    # API's features do not use counts too. Inside a step the counts stay where the release before left them.
+    # supports what that release, ported, supports (setup_feasible's red, @user 2026-12-03), so that the state the app
+    # holds and the API's features do not use counts too, and state the release lacks does not; exoapp_api_order keeps
+    # the count of the state the API's order has added. Inside a step the counts stay where the release before left
+    # them.
     rs = support(d, "release_support")
     steps = []
     for i, v in enumerate(rels):
@@ -320,7 +337,7 @@ def run(app: str) -> dict:
         if feasible:
             held, direct = s_["held"][i], s_["direct_rel"][i]
             steps.append({"tag": v["tag"], "date": v["date"], "x": len(s_["arrived"][i]),
-                          "exoapp": sum(1 for t in stories if t in direct0 or t in direct or need[t] <= have | held),
+                          "exoapp": len(s_["red"][i]),
                           "exoapp_api_order": sum(1 for t in stories if t in direct0 or need[t] <= have),
                           "release_items": len(held - have), "direct": len(direct - direct0),
                           "api": sum(1 for s in stories if api["support"][v["tag"]].get(s, {}).get("supported"))})

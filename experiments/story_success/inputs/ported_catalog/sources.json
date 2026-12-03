@@ -1,0 +1,42 @@
+{
+ "what": "The State catalog condition 2's agent was given, per app, as story_grade.interface_text renders a run's spec.json (its usage part and every table's doc); every condition-2 run of the app was given this same text. feasible.py ported judges the half-way release's stories on it (dataact REQUIREMENTS.md, the line on Figure 2's red line and Figure 7's original-stories tick, @user 2026-12-03).",
+ "outputs_root": "casablanca story_success outputs (env.py STORY_SUCCESS_OUT)",
+ "apps": {
+  "immich": {
+   "from": "runs/e2rest/immich/c2/U1-001/seed100/spec.json",
+   "runs_with_this_text": 956,
+   "texts_seen": 1,
+   "sha256": "24b130232ebbf33266252d508da98abaf46c416fc533e3275bd96e2c9f4730e9"
+  },
+  "listenbrainz": {
+   "from": "runs/e2rest-lbwg/listenbrainz/c2/U1-100/seed100/spec.json",
+   "runs_with_this_text": 521,
+   "texts_seen": 1,
+   "sha256": "d7f045943feadc5459c726feaabac270b3273a35077e59e452f18491516a753c"
+  },
+  "wger": {
+   "from": "runs/e2rest-lbwg/wger/c2/U1-146/seed100/spec.json",
+   "runs_with_this_text": 457,
+   "texts_seen": 1,
+   "sha256": "b857937ffee72be5d6da4f04db20a64a508531dc4f2f7c1e092a81db018d9200"
+  },
+  "tasksorg": {
+   "from": "runs/e2tasksorg/tasksorg/c2/U1-001/seed100/spec.json",
+   "runs_with_this_text": 128,
+   "texts_seen": 1,
+   "sha256": "3b6bd719d3fb1f31f08cf70cf05d6878674fc659026c80abb9644710be4e6f7a"
+  },
+  "zotero": {
+   "from": "runs/zotero-1130b/zotero/c2/U1-015/seed100/spec.json",
+   "runs_with_this_text": 35,
+   "texts_seen": 1,
+   "sha256": "6a793e09b5e36a09be639a7bd2fd96de44c96fc66bfa80e760ca01753b0e5e58"
+  },
+  "joplin": {
+   "from": "runs/e2joplin/joplin/c2/U1-001/seed100/spec.json",
+   "runs_with_this_text": 102,
+   "texts_seen": 1,
+   "sha256": "3e4138f783bd50ff8cdafa17d0625509b7c6ee90246c3f239100a1839e89fb81"
+  }
+ }
+}

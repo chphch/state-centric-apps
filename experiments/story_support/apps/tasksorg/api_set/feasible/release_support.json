@@ -876,6 +876,333 @@
     "check": "",
     "rejudged": false,
     "was_supported": false
+   },
+   "4.9.8#2/2": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "Narrowing by list or tag: SELECT t.* FROM tasksorg.tasks t JOIN tasksorg.metadata m ON m.task = t._id AND m.\"key\" = 'tags-tag' AND m.deleted = 0 JOIN tasksorg.tagdata g ON g.remoteId = m.value2 WHERE t.deleted = 0 AND g.name LIKE the list or tag name the user gives.",
+      "takes": "The tasks in that list or tag."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "Narrowing by place: SELECT t.* FROM tasksorg.tasks t JOIN tasksorg.metadata m ON m.task = t._id AND m.\"key\" = 'geofence' WHERE t.deleted = 0 AND (m.value = the place name the user gives, or m.value2/m.value3 matching the coordinates the user gives).",
+      "takes": "The tasks tied to that place."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "Narrowing to subtasks, first query: SELECT _id, remoteId FROM tasksorg.tasks WHERE deleted = 0 AND (_id = the parent task the user names, or title matched to the user's text).",
+      "takes": "The parent task's remoteId."
+     },
+     {
+      "tool": "subtasks.descendants",
+      "arguments": "Called inside SELECT filter, tag_uuid, subtasks.descendants(task_ids, parent remoteId from the previous query) FROM tasksorg.task_list_metadata, run through apis.sql.execute. Limited to the list the user names if any, otherwise all rows.",
+      "takes": "For each manual-order list, the uuids of the parent's subtasks in its tree."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT * FROM tasksorg.tasks WHERE deleted = 0 AND remoteId IN (the uuids returned by subtasks.descendants).",
+      "takes": "The parent task's subtasks."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads tasksorg.tasks rows that are not deleted. To narrow by list or tag, joins tasksorg.metadata rows with key 'tags-tag' and deleted = 0 on value2 = the tag's tasksorg.tagdata remoteId (or value = the tag name). To narrow by place, joins tasksorg.metadata rows with key 'geofence' on value = the place name, or on the value2/value3 coordinates. To narrow to subtasks, reads the list's tasksorg.task_list_metadata task_ids."
+     },
+     {
+      "tool": "subtasks.descendants",
+      "for": "Called inside the SELECT on the task_ids tree with the parent task's remoteId. It gives the uuids of that parent's subtasks, which are matched to tasks.remoteId."
+     }
+    ]
+   },
+   "4.9.8#5/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Tags have no icon. tasksorg.tagdata stores only remoteId, name, color, deleted and tagOrdering, so there is no tag icon to read.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "11.2#5/4": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "One SELECT on tasksorg.tasks t with the agenda's condition from the story or user (for example deleted = 0 AND completed = 0, plus any due-date range the user gives). It LEFT JOINs tasksorg.metadata m ON m.task = t._id AND m.\"key\" = 'tags-tag' AND m.deleted = 0, and LEFT JOINs tasksorg.tagdata g ON g.remoteId = m.value2. It returns t._id, t.title, t.dueDate, t.importance, g.name and g.color.",
+      "takes": "Each agenda task with the name and color of every list (tag) it is in. Rows of the same task are grouped in code, giving one line per task with its lists. A task with no tag row is shown with no list (Uncategorized)."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Selects the agenda's tasks from tasksorg.tasks with any condition. Left-joins the active tasksorg.metadata 'tags-tag' rows (task = _id, deleted = 0) and tasksorg.tagdata on remoteId = value2. This gives each task's list (tag) name and color."
+     }
+    ]
+   },
+   "15.13#8/3": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT _id, name, color FROM tasksorg.tagdata WHERE name LIKE the tag name the user gives.",
+      "takes": "The tag's _id."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT value FROM tasksorg.preferences WHERE \"key\" = 'purchased_themes'. Needed only for index 2 or more.",
+      "takes": "Whether the chosen color is allowed (tagdata.R2)."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "UPDATE tasksorg.tagdata SET color = the user's chosen index (-1 or 0–19) WHERE _id = the _id from step 1.",
+      "takes": "Confirmation that the color changed."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Finds the tag in tasksorg.tagdata by name and updates its color to -1 or 0–19. Reads tasksorg.preferences 'purchased_themes' first, because colors 2 and above need it set to 'true' (tagdata.R2)."
+     }
+    ]
+   },
+   "15.13#13/3": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT m._id, m.value, m.value2, m.value3, m.value4, t._id, t.title, t.notes, t.notificationFlags FROM tasksorg.metadata m JOIN tasksorg.tasks t ON t._id = m.task. The WHERE clause is m.\"key\" = 'geofence' AND t.completed = 0 AND t.deleted = 0, plus m.value = the place name the user gives, or m.value2/m.value3 equal to or near the coordinates the user gives.",
+      "takes": "Each reminder set for that place: the task's title and notes, its ring mode from notificationFlags, and the place's name, latitude, longitude and radius (value4)."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Selects tasksorg.metadata rows with key 'geofence' for the given place, matched by value (the place name) or by value2/value3 coordinates. Joins tasksorg.tasks to get each task's title and notificationFlags, keeping only tasks that are not completed or deleted. Value4 gives the radius."
+     }
+    ]
+   },
+   "15.13#14/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The app has no reminders with an offset from a start or due date. It stores only the notificationFlags bits for 'when due' and 'when overdue' and absolute alarm times (metadata 'alarm'). There is no start date and no offset value that could be added, changed or removed.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "15.13#15/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "apis.sql.execute runs one statement per call, and the documents give no transaction that spans several calls. An import touches tasksorg.tasks, tasksorg.tagdata and tasksorg.metadata, which needs several statements, so it cannot be made all-or-nothing.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "15.13#15/2": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT _id, remoteId, title, completed, deleted FROM tasksorg.tasks WHERE _id = the task the user names (or matched by its title).",
+      "takes": "The task's _id, and whether it is active (completed = 0 and deleted = 0)."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT \"key\", value FROM tasksorg.preferences WHERE \"key\" IN ('geolocation_radius', 'geofence_responsiveness').",
+      "takes": "The current radius (a missing row reads as 250) and responsiveness (a missing row reads as 60). These form the prefs to pass on."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "A single statement: INSERT INTO tasksorg.metadata (task, \"key\", value, value2, value3, value4) VALUES (task _id from step 1, 'geofence', the place name from the user, latitude from the user (-90 to 90), longitude from the user (-180 to 180), the radius from step 2). The app fills created and deleted = 0 (metadata.C1). In this app a place exists only as this row, so one statement saves the place and its reminder together, or saves neither.",
+      "takes": "Confirmation that the row was inserted."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT _id, task, value, value2, value3, value4 FROM tasksorg.metadata WHERE task = task _id from step 1 AND \"key\" = 'geofence'.",
+      "takes": "The task's geofence rows, including the new row's _id, which names its geofence."
+     },
+     {
+      "tool": "platform.register_geofences",
+      "arguments": "Run when the task from step 1 is active, by inserting a row into its own table through apis.sql.execute. rows = the geofence rows from step 4; prefs = the values from step 2. A later SELECT on that table reads the result.",
+      "takes": "Confirmation that the place is registered, so entering it shows the task's reminder (metadata.C3)."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "A place reminder is a single tasksorg.metadata row with key 'geofence' that holds the place's name, latitude, longitude and radius. One INSERT therefore saves the place and the reminder that uses it together."
+     },
+     {
+      "tool": "platform.register_geofences",
+      "for": "Run by writing a row with its arguments to its own table. It registers the new place for the active task so that arriving there triggers the reminder."
+     }
+    ]
+   },
+   "15.13#15/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "A task's dates are in tasksorg.tasks, but its alarm reminders are separate tasksorg.metadata 'alarm' rows. Changing both needs more than one statement, and the documents give no multi-statement transaction through apis.sql.execute. The changes therefore cannot be applied as one.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "15.13#17/2": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT _id, remoteId, name, color FROM tasksorg.tagdata WHERE name LIKE the tag name the user gives (case-insensitive match).",
+      "takes": "The tag's _id and its current color."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT value FROM tasksorg.preferences WHERE \"key\" = 'purchased_themes'. Needed only when the color the user picks is index 2 or more.",
+      "takes": "Whether purchased_themes is 'true'. If it is not, only -1, 0 and 1 are allowed (tagdata.R2)."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "UPDATE tasksorg.tagdata SET color = the user's chosen index (-1 or 0–19, mapped from the color name the user gives) WHERE _id = the _id from step 1.",
+      "takes": "Confirmation that the tag's color changed."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Updates the color of the tag's tasksorg.tagdata row to -1 or 0–19. Reads tasksorg.preferences 'purchased_themes' first, because colors 2 and above need it set to 'true' (tagdata.R2)."
+     }
+    ]
+   },
+   "15.13#17/3": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT _id, name, color FROM tasksorg.tagdata WHERE name LIKE the tag name the user gives.",
+      "takes": "The tag's _id."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "UPDATE tasksorg.tagdata SET color = -1 WHERE _id = the _id from step 1.",
+      "takes": "Confirmation that the tag has no color (it is drawn grey)."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads tasksorg.tagdata to find the tag by name (compared without ASCII case) and get its _id or remoteId. Then updates that row's color to -1 (no color, drawn grey), which tagdata.R2 allows without purchased_themes."
+     }
+    ]
+   },
+   "15.13#17/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Tags have no icon in the state schema. tasksorg.tagdata holds only remoteId, name, color, deleted and tagOrdering, so there is no tag icon to read or change.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "15.13#17/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Tags have no icon value: tasksorg.tagdata has no icon column. Access from other apps (the content providers and other apps' surfaces) is also out of scope, so a tag's icon cannot be removed from another app.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "15.13#18/2": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT _id, remoteId, name, color FROM tasksorg.tagdata WHERE name LIKE the list name the user gives. Tags are this app's lists.",
+      "takes": "The list's _id and its current color."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT value FROM tasksorg.preferences WHERE \"key\" = 'purchased_themes'. Needed only when the chosen color is index 2 or more.",
+      "takes": "Whether colors from index 2 up are allowed (tagdata.R2)."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "UPDATE tasksorg.tagdata SET color = the user's chosen index (-1 or 0–19) WHERE _id = the _id from step 1.",
+      "takes": "Confirmation that the list's color changed. The list and its chips are tinted with the new color."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Read tasksorg.tagdata (each tag is a list in the UI) to find the list by `name` (case-insensitive) and get its `_id` and current `color`. Read the `purchased_themes` row of tasksorg.preferences when the new color index is 2 or more. Then update tasksorg.tagdata `color` for that row to the chosen theme color index (-1 = none, 0–19), which tints the list and its chips. Indexes 2 and up are allowed only when purchased_themes is true (tagdata.R2)."
+     }
+    ]
    }
   },
   "6.3.1": {
@@ -1623,6 +1950,733 @@
     "passed": true,
     "tools": [],
     "missing": "The tools cannot notify another app when data changes. apis.sql.execute only runs one statement when called and returns its result to the assistant. It gives no trigger, subscription or callback that fires on later changes made by sync, the app or other programs. None of the App code functions sends a change notification or broadcast to another app: platform.notify only posts a status-bar notification, platform.set_badge only sets the launcher count, and the read-only content provider and DashClock are out of scope. So there is no way to make the widget or dashboard app be told whenever tasks change.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "4.9.8#2/2": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "Resolve the group the user names. For a list: SELECT remote_id FROM tasksorg.google_task_lists WHERE title = <name>, and SELECT uuid FROM tasksorg.caldav_calendar WHERE name = <name>. For a tag: SELECT remoteId FROM tasksorg.tagdata WHERE UPPER(name) = UPPER(<name>). For a place: match tasksorg.locations by name or address the user gives. For a parent: SELECT _id, remoteId FROM tasksorg.tasks WHERE title = <title> AND deleted = 0.",
+      "takes": "The list's remote_id or uuid, the tag's remoteId, the place's match terms, or the parent task's _id and remoteId."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "List: SELECT t.* FROM tasksorg.tasks t WHERE t.deleted = 0 AND (t._id IN (SELECT task FROM tasksorg.google_tasks WHERE list_id = <remote_id> AND deleted = 0) OR t._id IN (SELECT task FROM tasksorg.caldav_tasks WHERE calendar = <uuid> AND deleted = 0)). Tag: ... t._id IN (SELECT task FROM tasksorg.tags WHERE tag_uid = <tag remoteId>). Place: ... t._id IN (SELECT task FROM tasksorg.locations WHERE name = <place> OR address = <place>). Parent in a Google list: ... t._id IN (SELECT task FROM tasksorg.google_tasks WHERE parent = <parent _id> AND deleted = 0).",
+      "takes": "The tasks in the requested list, tag, place, or Google-list parent."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "For subtasks in a tag, My Tasks or Today manual tree: SELECT task_ids FROM tasksorg.task_list_metadata.",
+      "takes": "The tree texts that may hold the parent's uuid."
+     },
+     {
+      "tool": "manual_order.descendants",
+      "arguments": "Called inside a statement through apis.sql.execute: SELECT manual_order.descendants(<task_ids text from the previous call>, <parent remoteId from step 1>).",
+      "takes": "The uuids of the parent's descendants in that tree."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT * FROM tasksorg.tasks WHERE deleted = 0 AND remoteId IN (<uuids from the previous call>).",
+      "takes": "The subtask rows of the parent."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Selects tasksorg.tasks rows with deleted = 0, narrowed by one of: list membership (tasksorg.google_tasks.list_id or tasksorg.caldav_tasks.calendar with deleted = 0); tag (tasksorg.tags.tag_uid or name); place (tasksorg.locations.task). For the subtasks of one parent, it uses tasksorg.google_tasks.parent, or the tree in tasksorg.task_list_metadata.task_ids."
+     },
+     {
+      "tool": "manual_order.descendants",
+      "for": "Called inside the SELECT to get the uuids of the parent task's descendants from a task_list_metadata tree, which are then matched to tasksorg.tasks.remoteId."
+     }
+    ]
+   },
+   "4.9.8#3/4": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT l.title FROM tasksorg.google_tasks g JOIN tasksorg.google_task_lists l ON l.remote_id = g.list_id WHERE g.task = <task _id the other app gives> AND g.deleted = 0 UNION ALL SELECT c.name FROM tasksorg.caldav_tasks ct JOIN tasksorg.caldav_calendar c ON c.uuid = ct.calendar WHERE ct.task = <same _id> AND ct.deleted = 0. If the app gives the remoteId instead, first SELECT _id FROM tasksorg.tasks WHERE remoteId = <remoteId>.",
+      "takes": "The task's list name, or none when the task has no active membership."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT name, tag_uid FROM tasksorg.tags WHERE task = <same _id>.",
+      "takes": "The task's tag names and tag uuids."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT name, address, phone, url, latitude, longitude, radius, arrival, departure FROM tasksorg.locations WHERE task = <same _id>.",
+      "takes": "The task's places and their reminder settings."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads, for the task's _id/remoteId: its active list (tasksorg.google_tasks joined to tasksorg.google_task_lists.title, or tasksorg.caldav_tasks joined to tasksorg.caldav_calendar.name); its tags (tasksorg.tags.name / tag_uid); its places (tasksorg.locations name, address, latitude, longitude, radius, arrival, departure)."
+     }
+    ]
+   },
+   "4.9.8#5/2": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT remoteId, name, COALESCE(color, -1) AS color FROM tasksorg.tagdata ORDER BY UPPER(name), optionally with LIMIT/OFFSET for paging, or WHERE UPPER(name) = UPPER(<tag name given>) to look up one tag.",
+      "takes": "Each tag's name, uuid and color index (0..20 among the 21 theme colors; -1, including NULL, means no color, shown grey)."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads tasksorg.tagdata name, remoteId and color (index 0..20, or -1/NULL for none) for every tag or for one tag."
+     }
+    ]
+   },
+   "4.9.8#5/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Tags have no icon. tasksorg.tagdata holds only remoteId, name, color and tagOrdering, so no tag icon can be read.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "11.2#2/2": {
+    "supported": false,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT _id, account, error FROM tasksorg.google_task_accounts; then SELECT _id, uuid, name, url, username, password, error FROM tasksorg.caldav_account. No arguments; these are the user's sync accounts.",
+      "takes": "Each Google account name and each CalDAV account row to sync."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "Read the local state the sync functions are given. One SELECT each on tasksorg.tasks (WHERE deleted = 0), tasksorg.google_task_lists, tasksorg.google_tasks, tasksorg.caldav_calendar, tasksorg.caldav_tasks, tasksorg.tags and tasksorg.tagdata. Then SELECT key, value FROM tasksorg.app_settings WHERE key IN ('reminder_time_new','p_end_at_deadline','default_remote_list').",
+      "takes": "The state passed as the `state` argument: each task's _id, remoteId, title, notes, importance, dueDate, hideUntil, completed, recurrence, repeatUntil, calendarUri, timerStart, elapsedSeconds, snoozeTime and modified, and each membership's remote_id, etag, vtodo and last_sync. Also reminder_time_new (64800000 when no row) and p_end_at_deadline (true when no row)."
+     },
+     {
+      "tool": "platform.google_tasks_sync",
+      "arguments": "For each Google account: INSERT a row into this function's argument table. account = the account name from step 1; state = the rows from step 2.",
+      "takes": "From the row the function writes back: the account's error ('' on success), the lists the server has (title, remote_order, last_sync), and each task the user changed on the computer (remote id, list, title, notes, due date, completion, parent, position)."
+     },
+     {
+      "tool": "platform.caldav_sync",
+      "arguments": "For each CalDAV account: INSERT a row into this function's argument table. account = the account row from step 1, with its stored encrypted password, which the platform decrypts with its keystore key; state = the rows from step 2.",
+      "takes": "From the row the function writes back: the account's error, the list names and ctags, and for each changed or new server object its VTODO values (title, notes, priority, due, completion, recurrence, created) with etag and vtodo text."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "Write the account and list changes from steps 3 and 4. UPDATE tasksorg.google_task_accounts SET error = <returned error>, and the same for tasksorg.caldav_account. Update the list rows: INSERT, UPDATE title / remote_order / last_sync, or UPDATE name / ctag in tasksorg.google_task_lists and tasksorg.caldav_calendar.",
+      "takes": "The account and list rows match the server."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "For each changed Google task: UPDATE tasksorg.tasks SET title = <remote title>, notes = <remote notes>, completed = <remote completion ms or 0>, dueDate = sync_mapping.merge_dates(sync_mapping.gtasks_due_from_remote(<remote due>), <old dueDate>, <old hideUntil>) with hideUntil moved by task_dates.set_due_date_adjusting_hide_until(<old dueDate>, <old hideUntil>, <new dueDate>), modified = <now ms> WHERE _id = <task _id from step 2>. Then UPDATE tasksorg.google_tasks SET remote_id, remote_order, parent, last_sync = <now + 1000> with the returned values.",
+      "takes": "Google tasks carry the title, notes, date and completion edited on the computer, without being pushed back."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "For each changed CalDAV task: UPDATE tasksorg.tasks SET title, notes = <VTODO values>, importance = sync_mapping.caldav_priority_from_remote(<remote priority>), recurrence = sync_mapping.caldav_recurrence_from_remote(<RRULE text>, <old recurrence>), dueDate = sync_mapping.caldav_due_from_remote(<value>, <is_datetime>, <epoch ms>), hideUntil = task_dates.set_due_date_adjusting_hide_until(<old dueDate>, <old hideUntil>, <new dueDate>), completed = <remote completion ms or 0>, created = <remote CREATED>, modified = <now ms> WHERE _id = <task _id>. Then UPDATE tasksorg.caldav_tasks SET etag, vtodo = <returned>, last_sync = <now + 1000>. For objects new to the app, INSERT the task (defaults per tasks.C1) and its caldav_tasks row.",
+      "takes": "CalDAV tasks carry the title, notes, dates, priority and completion edited on the computer."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "For each task whose completed went from 0 to a time in steps 6–7: DELETE FROM tasksorg.notification WHERE task = <_id>; DELETE FROM tasksorg.reminder_queue WHERE task = <_id> AND kind = 'reminder'; SELECT _id FROM tasksorg.locations WHERE task = <_id>.",
+      "takes": "The notification and reminder rows are gone, and the task's place ids are known for cancelling geofences."
+     },
+     {
+      "tool": "platform.geofence_cancel",
+      "arguments": "Only for newly completed tasks with places. INSERT a row into its argument table with location_ids = the location _ids from step 8.",
+      "takes": "Confirmation, read back from its row, that the geofences are cancelled."
+     },
+     {
+      "tool": "platform.calendar_retitle_completed",
+      "arguments": "Only for newly completed tasks whose calendarUri is not empty. INSERT a row into its argument table with uri = calendarUri from step 2 and title = the task's new title from step 6/7.",
+      "takes": "The event is retitled \"<title> (completed)\"."
+     },
+     {
+      "tool": "task_save.stop_timer",
+      "arguments": "Only for newly completed tasks with timerStart > 0. Called inside a statement: SELECT task_save.stop_timer(<task row read back>, <now ms>); then UPDATE tasksorg.tasks SET elapsedSeconds, timerStart = 0 with the returned values.",
+      "takes": "The timer is stopped and the time spent is added to elapsedSeconds."
+     },
+     {
+      "tool": "recurrence.handle_repeat",
+      "arguments": "Only for newly completed tasks with recurrence not ''. Called inside a statement: SELECT recurrence.handle_repeat(<task row read back after step 6/7>, <now ms>).",
+      "takes": "Either that the rule has ended (the task stays completed), or the next dueDate, the shifted hideUntil, completed = 0, snoozeTime = 0 and the new recurrence text with COUNT lowered."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "For each task that repeats: UPDATE tasksorg.tasks SET dueDate, hideUntil, completed = 0, snoozeTime = 0, recurrence = <values from step 12> WHERE _id = <_id>. When the new due date is later: SELECT _id, time FROM tasksorg.alarms WHERE task = <_id>, then compute recurrence.shift_alarms(<alarm times>, <old dueDate>, <new dueDate>). DELETE that task's alarms rows and their 'alarm' rows in tasksorg.reminder_queue, then INSERT one alarms row and one queue row (kind 'alarm', type 4) for each shifted time.",
+      "takes": "The task is open at its next date, and its alarms are moved (tasks.C3, alarms.C2)."
+     },
+     {
+      "tool": "platform.calendar_event_calendar_id",
+      "arguments": "For each task that repeats and has a calendarUri. INSERT a row into its argument table with uri = calendarUri from step 2.",
+      "takes": "The id of the calendar that holds the task's event."
+     },
+     {
+      "tool": "platform.calendar_create_event",
+      "arguments": "For the same tasks. INSERT a row into its argument table with: task = the task row after step 13; calendar_id = the id from step 14; end_at_deadline = p_end_at_deadline from step 2; now_ms = now; tz_offset_ms = (strftime('%s','now','localtime') - strftime('%s','now')) * 1000, read with apis.sql.execute; tz_id = the device time zone the user gives (e.g. \"Asia/Seoul\").",
+      "takes": "The new event's URI. A following apis.sql.execute UPDATE tasksorg.tasks SET calendarUri = <new URI> WHERE _id = <_id> stores it, so the event is re-created at the new due date in the same calendar (tasks.C3)."
+     },
+     {
+      "tool": "platform.geofence_register",
+      "arguments": "For each task whose completed went from a time back to 0 in steps 6–7 (tasks.C5). INSERT a row into its argument table with locations = SELECT * FROM tasksorg.locations WHERE task = <_id>.",
+      "takes": "The task's place reminders are active again."
+     },
+     {
+      "tool": "reminders.next_reminder",
+      "arguments": "For every task changed in steps 6–7 and 13 that is not completed. DELETE FROM tasksorg.reminder_queue WHERE task = <_id> AND kind = 'reminder'; then INSERT INTO tasksorg.reminder_queue (kind, task, alarm, time, type) the 'reminder' row from SELECT reminders.next_reminder(<task row>, <now ms>, <reminder_time_new from step 2>), when it returns one.",
+      "takes": "Each task's next reminder follows its new dates (tasks.C2). Saves made by sync start no new sync."
+     }
+    ],
+    "missing": "",
+    "check": "The CalDAV path depends on caldav_account.password, which the documents mark as hidden (never shown, readable only through the platform keystore). Step 1 cannot read it and step 4 cannot pass it to platform.caldav_sync, so the CalDAV tasks that carry priority cannot be pulled and applied.",
+    "passed": false,
+    "unknown_tools": [],
+    "answered_again": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads the task by _id/remoteId, then updates tasksorg.tasks title, notes, dueDate, hideUntil, importance and completed with the edited values and sets modified = now."
+     },
+     {
+      "tool": "task_dates.edit_screen_due_date",
+      "for": "Computes a dueDate in the stored form (12:00 for a date-only value, :01 for a date with time) inside the UPDATE."
+     }
+    ],
+    "first": {
+     "feasible": true,
+     "passed": false,
+     "unknown_tools": [],
+     "check": "When a repeating task is completed, tasks.C3 also re-creates its calendar event at the new due date in the same calendar, and no step does this. The trajectory instead retitles the event \"(completed)\" and moves the task to its next date, so the event is left at the old date marked completed while the task is open again."
+    }
+   },
+   "11.2#2/3": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT _id, remoteId, title, timerStart FROM tasksorg.tasks WHERE deleted = 0 AND (remoteId IN (...) OR title IN (...)). The uuids or titles are those of the tasks the user deleted on the other device, as the user gives them.",
+      "takes": "The _ids of the tasks to delete."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "UPDATE tasksorg.tasks SET deleted = <now ms>, modified = <now ms> WHERE _id IN (<_ids from the first call>). now comes from strftime('%s','now')*1000.",
+      "takes": "The tasks are marked deleted (tasks.C7) and drop out of every list."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "DELETE FROM tasksorg.reminder_queue WHERE task IN (<_ids>)",
+      "takes": "Their reminder rows and alarm rows are removed."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "DELETE FROM tasksorg.notification WHERE task IN (<_ids>)",
+      "takes": "Their notification rows are removed."
+     },
+     {
+      "tool": "platform.geofence_cancel",
+      "arguments": "An INSERT into its argument table with location_ids = SELECT _id FROM tasksorg.locations WHERE task IN (<_ids>).",
+      "takes": "The geofences of the deleted tasks' places are cancelled."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Marks the deleted tasks with tasksorg.tasks deleted = modified = now. It also removes their tasksorg.notification rows and tasksorg.reminder_queue rows, as the app's delete does."
+     }
+    ]
+   },
+   "11.2#2/4": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT _id, remoteId, dueDate, completed, deleted, lastNotified FROM tasksorg.tasks WHERE remoteId = ? OR title = ?. The task is the one the user names.",
+      "takes": "The task's _id and remoteId."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT recurrence.parse_rrule(recurrence.recurrence_without_from(?)). The argument is the recurrence text the user gives (\"RRULE:...\" with an optional \";FROM=COMPLETION\").",
+      "takes": "Confirms that the rule reads and has FREQ, so it meets tasks.R6."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "UPDATE tasksorg.tasks SET recurrence = ?, repeatUntil = task_dates.repeat_until_from_date(y, m, d) or 0, notificationFlags = ? (bits 2/4/8/16, never 8 and 16 together), notifications = ? (period in ms), modified = <now ms> WHERE _id = <_id>. All values come from the user.",
+      "takes": "The recurrence and reminder settings are stored."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT remoteId, name FROM tasksorg.tagdata WHERE UPPER(name) IN (UPPER(?), ...), for the tag names the user gives.",
+      "takes": "The existing tags, and which names are new."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "For each new name: INSERT INTO tasksorg.tagdata (remoteId, name, color, tagOrdering) VALUES (ids.new_uuid(), <name>, -1, '[]').",
+      "takes": "The new tags are created."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "DELETE FROM tasksorg.tags WHERE task = <_id> AND tag_uid NOT IN (<chosen tag remoteIds>). Then INSERT INTO tasksorg.tags (task, name, tag_uid, task_uid) SELECT <_id>, name, remoteId, <task remoteId> FROM tasksorg.tagdata WHERE remoteId IN (<chosen>) AND remoteId NOT IN (SELECT tag_uid FROM tasksorg.tags WHERE task = <_id>).",
+      "takes": "The task's tag links equal the chosen tags."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "DELETE FROM tasksorg.reminder_queue WHERE alarm IN (SELECT _id FROM tasksorg.alarms WHERE task = <_id> AND time NOT IN (<user's alarm times>)). Then DELETE those tasksorg.alarms rows. Then INSERT INTO tasksorg.alarms (task, time) one row per time the user gives that is not already stored.",
+      "takes": "The task's fixed-time reminders equal the user's set."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "Replace the task's tasksorg.reminder_queue rows. One row of kind 'reminder' comes from reminders.next_reminder(<task row>, <now ms>, <reminder_time_new from tasksorg.app_settings, default 64800000>). One row of kind 'alarm' (type 4) goes in for each alarm of reminders.active_alarms(<task's alarms>, <task>).",
+      "takes": "The new reminders and alarms are queued, so they fire as set."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads and writes tasksorg.tasks recurrence, repeatUntil, notificationFlags, notifications and snoozeTime. Inserts or deletes tasksorg.tags links (creating tasksorg.tagdata rows when a tag name is new) and tasksorg.alarms rows for the task."
+     },
+     {
+      "tool": "recurrence.parse_rrule",
+      "for": "Checks that a recurrence rule text is valid before it is stored."
+     },
+     {
+      "tool": "ids.new_uuid",
+      "for": "Gives the remoteId for a newly created tag."
+     }
+    ]
+   },
+   "11.2#5/1": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT _id, title, dueDate, importance, task_dates.has_due_time(dueDate) FROM tasksorg.tasks WHERE deleted = 0 AND completed = 0 AND hideUntil <= <now ms> AND dueDate > 0 AND dueDate < task_dates.start_of_day(<now ms> + 86400000) ORDER BY dueDate, importance, UPPER(title). now comes from strftime('%s','now')*1000. This is the Today list: due today or overdue.",
+      "takes": "Today's open tasks with their title, due time (or date only) and priority, for the agenda widget to show beside the calendar events it already reads."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads today's open, visible tasks from tasksorg.tasks (deleted = 0, completed = 0, hideUntil <= now, dueDate within today): title, dueDate and importance, for the agenda."
+     },
+     {
+      "tool": "platform.calendar_events_between",
+      "for": "Reads the calendar events of the same day, to show them beside the tasks."
+     }
+    ]
+   },
+   "11.2#5/2": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT _id, title, dueDate, importance FROM tasksorg.tasks WHERE deleted = 0 AND completed = 0 AND hideUntil <= <now ms> AND dueDate > 0 AND dueDate >= task_dates.start_of_day(<first shown day ms>) AND dueDate < task_dates.start_of_day(<last shown day ms> + 86400000) ORDER BY dueDate. The shown day range comes from the user or agenda.",
+      "takes": "Only the open tasks due within the shown days."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Selects tasksorg.tasks with deleted = 0, completed = 0 and dueDate > 0 between the start of the first shown day and the end of the last shown day."
+     },
+     {
+      "tool": "task_dates.start_of_day",
+      "for": "Computes the local day boundaries used in the WHERE clause."
+     }
+    ]
+   },
+   "11.2#5/4": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT t._id, t.title, t.dueDate, gl.title AS google_list, gl.color AS google_color, cc.name AS caldav_list, cc.color AS caldav_color, (SELECT group_concat(name, ', ') FROM tasksorg.tags WHERE task = t._id) AS tags FROM tasksorg.tasks t LEFT JOIN tasksorg.google_tasks g ON g.task = t._id AND g.deleted = 0 LEFT JOIN tasksorg.google_task_lists gl ON gl.remote_id = g.list_id LEFT JOIN tasksorg.caldav_tasks c ON c.task = t._id AND c.deleted = 0 LEFT JOIN tasksorg.caldav_calendar cc ON cc.uuid = c.calendar WHERE t.deleted = 0 AND t.completed = 0 AND <the agenda's due-date window>",
+      "takes": "For each agenda task, its Google or CalDAV list name and color, and its tag names."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Joins each task to its active membership and list: tasksorg.google_tasks with google_task_lists (title, color), or tasksorg.caldav_tasks with caldav_calendar (name, color). Tag lists come from tasksorg.tags.name."
+     }
+    ]
+   },
+   "13.4#1/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no task start date and no reminder stored as a number of minutes before a date. tasksorg.alarms holds only fixed times. notificationFlags only gives 'at due' and 'overdue', with no offset. There is also no stored message or alert-kind choice for a reminder.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "13.4#4/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No table or column holds arbitrary extra task details written by other apps. caldav_tasks.vtodo is only the iCalendar text that sync last sent or received; it is not a store other apps write to and read back.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "13.4#4/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No store of other apps' extra task details exists, so there is nothing those apps could change or remove.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "15.13#8/3": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT _id, name, color FROM tasksorg.tagdata WHERE UPPER(name) = UPPER(<tag name the user gives>).",
+      "takes": "The tag's _id and its current color."
+     },
+     {
+      "tool": "billing.purchased_themes",
+      "arguments": "Only when the color index the user picks is not -1, 0, 1 or 7. Called inside a statement through apis.sql.execute: SELECT billing.purchased_themes(billing.purchased_skus((SELECT value FROM tasksorg.app_settings WHERE key = 'purchases'), <verify>), <flavor>). The hidden purchases value stays inside the statement.",
+      "takes": "True or false: whether themes are purchased, so a non-free color may be written (tagdata.R4). If false, the assistant tells the user and offers a free color."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "UPDATE tasksorg.tagdata SET color = <index the user picks, -1 or 0..20> WHERE _id = <_id from step 1>.",
+      "takes": "The count of changed rows (1), confirming the tag's new color."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Find the tag in tasksorg.tagdata by name, read app_settings `purchases`, and UPDATE tasksorg.tagdata.color to -1 or 0..20."
+     },
+     {
+      "tool": "billing.purchased_themes",
+      "for": "Called inside a statement to check whether a non-free color (other than -1, 0, 1, 7) may be written (tagdata.R4)."
+     }
+    ]
+   },
+   "15.13#11/3": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT _id, task, name, address, phone, url, latitude, longitude FROM tasksorg.locations WHERE name = ? OR address LIKE ?. The place name or address is the one the user gives.",
+      "takes": "The phone number and web site stored for the place (NULL when none)."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "SELECT name, address, phone, url from tasksorg.locations for the chosen place."
+     }
+    ]
+   },
+   "15.13#13/3": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT l._id, l.name, l.address, l.radius, l.arrival, l.departure, t._id, t.title FROM tasksorg.locations l JOIN tasksorg.tasks t ON t._id = l.task WHERE (l.name = ? OR (l.latitude = ? AND l.longitude = ?)) AND (l.arrival = 1 OR l.departure = 1) AND t.completed = 0 AND t.deleted = 0. The place comes from the user.",
+      "takes": "Each task with a reminder at that place, and whether it fires on arrival, on departure, or both."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "SELECT the tasksorg.locations rows matching the place (name/latitude/longitude) with their arrival and departure flags, joined to tasksorg.tasks for task titles, leaving out completed and deleted tasks."
+     }
+    ]
+   },
+   "15.13#14/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Reminders cannot be relative to a start date (there is none) or offset from the due date. notificationFlags offers only fixed 'at due' and 'overdue' bits, and tasksorg.alarms holds only absolute times that do not follow date changes.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "15.13#15/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "apis.sql.execute runs one statement per call. No transaction spanning several statements is given, so inserts into tasks, tags, tagdata and alarms cannot be made all-or-nothing.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "15.13#15/2": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT _id, completed, deleted FROM tasksorg.tasks WHERE remoteId = ? OR title = ?. The task is the one the user names.",
+      "takes": "The task's _id, and whether it is open."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT key, value FROM tasksorg.app_settings WHERE key IN ('p_def_location_radius', 'p_def_location_reminders')",
+      "takes": "The default radius (250 when no row) and the default arrival/departure choice (\"1\" when no row), used for any value the user leaves out."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "INSERT INTO tasksorg.locations (task, name, address, phone, url, latitude, longitude, radius, arrival, departure) VALUES (<_id>, <place values from the user>, <radius 75..1000>, <arrival>, <departure>). The place and its reminder are one row, so a single statement stores both or neither.",
+      "takes": "The new location _id."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "UPDATE tasksorg.tasks SET modified = <now ms> WHERE _id = <_id>",
+      "takes": "The task's change is recorded (locations.C1)."
+     },
+     {
+      "tool": "platform.geofence_register",
+      "arguments": "Only when the task is not completed or deleted. An INSERT into its argument table with locations = the task's tasksorg.locations rows, including the new one.",
+      "takes": "The geofence is registered, so the reminder fires at the place."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "One INSERT into tasksorg.locations stores the place (name, address, phone, url, coordinates, radius) together with its arrival/departure reminder for the task, since the place and its reminder are a single row. Then UPDATE the task's modified."
+     },
+     {
+      "tool": "platform.geofence_register",
+      "for": "Called by writing a row with the new location to its table, which registers the geofence when the task is not completed or deleted."
+     }
+    ]
+   },
+   "15.13#15/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The task's dates are in tasksorg.tasks and its fixed-time reminders are in tasksorg.alarms. apis.sql.execute runs one statement at a time with no transaction across statements, so a date change and an alarm change cannot be applied as one.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "15.13#17/2": {
+    "supported": false,
+    "was_supported": true,
+    "feasible": false,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT _id, remoteId, name, color FROM tasksorg.tagdata WHERE UPPER(name) = UPPER(<tag name the user gives>)",
+      "takes": "The tag's _id and current color."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "UPDATE tasksorg.tagdata SET color = <index from the user> WHERE _id = <_id from step 1>. This is allowed only when the index is -1, 0, 1 or 7.",
+      "takes": "The tag's color is changed to the free color the user chose."
+     }
+    ],
+    "missing": "Under tagdata.R4, only -1 (none) and indexes 0, 1 and 7 can always be written. Indexes 2–6 and 8–20 may be written only while billing.purchased_themes holds for app_settings `purchases`. The check needs the build flavor and a verify argument for billing.purchased_skus, and no stored value or call gives either. The `purchases` value is also not shown. So the assistant cannot tell whether the user may use 16 of the 20 colors, and cannot set a tag to any of those colors.",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "read the tag's row in tasksorg.tagdata by name, then UPDATE its color to an index from 0 to 20. Colors other than -1, 0, 1 and 7 are allowed only while billing.purchased_themes holds."
+     }
+    ],
+    "first": {
+     "feasible": true,
+     "passed": false,
+     "unknown_tools": [],
+     "check": "The check for a paid color calls billing.purchased_themes(skus, flavor, …) and billing.purchased_skus(purchases, verify), but no stored value or call gives the build flavor or a verify argument. The app_settings `purchases` value is also marked as not shown. So the arguments needed to write a color 2..20 under tagdata.R4 are not at hand."
+    }
+   },
+   "15.13#17/3": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT _id, remoteId, name, color FROM tasksorg.tagdata WHERE UPPER(name) = UPPER(<tag name the user gives>). Names are unique ignoring case (tagdata.R2).",
+      "takes": "The tag's _id and its current color, to confirm the tag exists and has a color (not -1 or NULL)."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "UPDATE tasksorg.tagdata SET color = -1 WHERE _id = <_id from the previous call>. -1 means no color (shown grey) and needs no purchase (tagdata.R4).",
+      "takes": "The count of changed rows (1), confirming the color is removed."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "find the tag's row in tasksorg.tagdata and UPDATE its color to -1 (no color, shown grey)."
+     }
+    ]
+   },
+   "15.13#17/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Tags have no icon. tasksorg.tagdata has only remoteId, name, color and tagOrdering, so there is no icon to read or change.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "15.13#17/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Tags have no icon. No table or column holds a tag icon, so there is nothing to remove.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "15.13#18/2": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "SELECT 'google' AS kind, _id, title AS name, color FROM tasksorg.google_task_lists WHERE UPPER(title) = UPPER(<list name the user gives>) UNION ALL SELECT 'caldav', _id, name, color FROM tasksorg.caldav_calendar WHERE UPPER(name) = UPPER(<same name>). Optionally also SELECT from tasksorg.tagdata if the user means a tag list in the drawer.",
+      "takes": "Which table the list is in, its _id and its current color. If more than one list matches, the assistant asks the user which one."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "Only when the color index the user picks is not -1, 0, 1 or 7: SELECT billing.purchased_themes(billing.purchased_skus((SELECT value FROM tasksorg.app_settings WHERE key = 'purchases'), <verify>), <flavor>) as a computing function inside the statement. The hidden purchases value is used inside the statement and never shown.",
+      "takes": "Whether a non-free color may be written (google_task_lists.R4 / caldav_calendar.R4). If it may not, the assistant tells the user and offers a free color (-1, 0, 1, 7)."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "UPDATE tasksorg.google_task_lists SET color = <index the user picks, -1 or 0..20> WHERE _id = <_id from step 1>, or UPDATE tasksorg.caldav_calendar SET color = <index> WHERE _id = <_id from step 1>, whichever table step 1 found.",
+      "takes": "The count of changed rows (1), confirming the new color. Recoloring is a local write (google_task_lists.C2, caldav_calendar.C2)."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "find the list in tasksorg.google_task_lists (by title) or tasksorg.caldav_calendar (by name), then UPDATE its color to -1 or an index from 0 to 20. The app's own recoloring is a local write too; non-free colors need billing.purchased_themes."
+     }
+    ]
+   },
+   "15.13#21/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No saved places exist to choose from. Places come only from the platform place picker and are stored as per-task rows in tasksorg.locations. No table holds the user's saved places, so the place to attach cannot be read.",
     "check": "",
     "rejudged": false,
     "was_supported": false
@@ -3223,6 +4277,205 @@
       "for": "Makes the new place's unique uid."
      }
     ]
+   },
+   "4.9.8#5/3": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT _id, remoteId, name, color, td_icon FROM tasksorg.tagdata WHERE name IS NOT NULL AND name <> '' ORDER BY CASE WHEN td_order = -1 THEN 1 ELSE 0 END, td_order, UPPER(name) LIMIT <page size> OFFSET <offset>. This lists the tags page by page; page size and offset come from the requesting app. To look up one tag instead, it uses ... WHERE _id = <id> or WHERE UPPER(name) = UPPER('<name>') with the value the requester gives.",
+      "takes": "Each tag's name, colour and td_icon. A td_icon of NULL or −1 is reported as the default label icon (1), so other apps see each tag's icon."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "reads each tag's name, color and td_icon from tasksorg.tagdata, either all of them or one at a time by _id or name"
+     }
+    ]
+   },
+   "11.2#2/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Sync with other sync apps and devices is out of scope. The tools can only change local rows and request a sync (request_sync); they cannot carry a task's recurrence, tags or reminders to another device, or bring in that device's edits.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "13.4#1/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no start date and no relative reminder. tasksorg.alarms stores only absolute times, and hideUntil is a hide-until date. There is no stored offset in minutes before a start date, and no message or alert-type setting.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "13.4#4/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No table or column holds extra task details from other apps that those apps can change or remove. cd_vtodo is set only by the app or by sync.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "15.13#14/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Reminders relative to a start or due date are not stored. Alarms are absolute times that do not follow date changes, and there is no start-date column.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "15.13#15/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "apis.sql.execute runs one statement per call, and the documents give no transaction across calls. An import that writes tasks, tags and alarms in several tables cannot be made all-or-nothing.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "15.13#15/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no transaction across separate statements, so a change to tasksorg.tasks dates and a change to tasksorg.alarms cannot be applied as one. Reminders relative to dates are also not stored.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "15.13#17/4": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT _id, remoteId, name, color, td_icon FROM tasksorg.tagdata WHERE UPPER(name) = UPPER('<tag name the user gives>'). The name comes from the story; tagdata.R2 makes names unique ignoring case.",
+      "takes": "The tag's _id and its current td_icon. If no row matches, the assistant lists all tags (SELECT _id, name FROM tasksorg.tagdata) for the user to pick from."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: UPDATE tasksorg.tagdata SET td_icon = <icon id the user chooses> WHERE _id = <_id from the previous call>. The icon id is a CustomIcons id given by the user; td_icon is set by the user and only the row is written.",
+      "takes": "The count of changed rows (1), which confirms the tag now shows the new icon."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "finds the tag in tasksorg.tagdata and updates its td_icon to the chosen icon id"
+     }
+    ]
+   },
+   "15.13#17/5": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT _id, name, td_icon FROM tasksorg.tagdata WHERE UPPER(name) = UPPER('<tag name the user gives>'). The name comes from the user's request.",
+      "takes": "The tag's _id and its current td_icon."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: UPDATE tasksorg.tagdata SET td_icon = -1 WHERE _id = <_id from the previous call>. Per the schema, NULL or −1 shows the default label icon (1), so this removes the custom icon.",
+      "takes": "The count of changed rows (1), which confirms the icon was cleared."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "finds the tag in tasksorg.tagdata and sets its td_icon to -1 (or NULL), which shows the default label icon"
+     }
+    ]
+   },
+   "15.13#18/3": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT cdl_id, cdl_uuid, cdl_account, cdl_name, cdl_icon FROM tasksorg.caldav_lists WHERE cdl_name = '<list name the user gives>'. A second statement does the same for Google lists: SELECT gtl_id, gtl_title, gtl_icon FROM tasksorg.google_task_lists WHERE gtl_title = '<list name>'.",
+      "takes": "Which table holds the list, and its cdl_id or gtl_id. If more than one row matches, the assistant asks the user which list is meant."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: UPDATE tasksorg.caldav_lists SET cdl_icon = <icon id the user chooses> WHERE cdl_id = <cdl_id from the previous call> (caldav_lists.C2 writes the row only). For a Google list: UPDATE tasksorg.google_task_lists SET gtl_icon = <icon id> WHERE gtl_id = <gtl_id> (google_task_lists.C1 allows changing only the icon).",
+      "takes": "The count of changed rows (1), which confirms the list now shows the new icon."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "updates cdl_icon in tasksorg.caldav_lists, or gtl_icon in tasksorg.google_task_lists, for the chosen list"
+     }
+    ]
+   },
+   "15.13#18/4": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT cdl_id, cdl_uuid, cdl_name, cdl_color, cdl_icon FROM tasksorg.caldav_lists, and in a second statement SELECT gtl_id, gtl_title, gtl_color, gtl_icon FROM tasksorg.google_task_lists. The assistant matches the list name the user gives against cdl_name / gtl_title.",
+      "takes": "The table and the cdl_id or gtl_id of the list the user means, plus its current colour and icon."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: for a CalDAV or local list, UPDATE tasksorg.caldav_lists SET cdl_color = 0 and/or cdl_icon = -1 WHERE cdl_id = <cdl_id from the previous call>. For a Google list, UPDATE tasksorg.google_task_lists SET gtl_color = 0 and/or gtl_icon = -1 WHERE gtl_id = <gtl_id>. The user chooses colour, icon or both; 0 means no colour, and −1 shows the default list icon (8).",
+      "takes": "The count of changed rows (1), which confirms the list now looks plain."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads tasksorg.caldav_lists (cdl_id, cdl_uuid, cdl_name, cdl_color, cdl_icon) and tasksorg.google_task_lists (gtl_id, gtl_title, gtl_color, gtl_icon) to find the list the user means."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "for": "Clears the colour and icon of that list. For a CalDAV or local list it sets cdl_color = 0 and/or cdl_icon = -1 (or NULL) in tasksorg.caldav_lists (caldav_lists.C2 writes the row only). For a Google list it sets gtl_color = 0 (or NULL) and/or gtl_icon = -1 (or NULL) in tasksorg.google_task_lists, which google_task_lists.C1 allows. With these values the list shows no colour and the default list icon (8)."
+     }
+    ]
    }
   },
   "13.4": {
@@ -3834,6 +5087,161 @@
      {
       "tool": "remove_geofence",
       "for": "Run by writing a row to its own table for each place left with no geofence of an open task, removing its OS geofence."
+     }
+    ]
+   },
+   "4.9.8#5/3": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT _id, remoteId, name, color, td_icon FROM tasksorg.tagdata ORDER BY CASE WHEN td_order = -1 THEN 1 ELSE 0 END, td_order, UPPER(name) LIMIT <page size> OFFSET <page start>. To look up one tag, use WHERE remoteId = '<uuid>' or UPPER(name) = UPPER('<name>') instead, with the value coming from the requesting app or the user.",
+      "takes": "For each tag: its name, color, and icon index. A td_icon of NULL or -1 means the default label icon. Further pages are read by raising OFFSET until fewer than <page size> rows come back."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "SELECT name, color, td_icon FROM tasksorg.tagdata, all rows or one tag by _id/remoteId/name (paged with LIMIT/OFFSET if wanted), to read each tag's icon index (NULL or -1 = default label icon) along with its name and color"
+     }
+    ]
+   },
+   "15.13#17/4": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT _id, remoteId, name, color, td_icon FROM tasksorg.tagdata WHERE UPPER(TRIM(name)) = UPPER(TRIM('<tag name the user gives>')). The name comes from the story's user; tag names are unique ignoring case (tagdata.R2).",
+      "takes": "The _id of the tag the user means and its current td_icon."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: UPDATE tasksorg.tagdata SET td_icon = <new icon index the user picks> WHERE _id = <_id from the previous call>. This is the icon part of editing a tag (tagdata.C2).",
+      "takes": "Confirmation that one row changed."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT name, td_icon FROM tasksorg.tagdata WHERE _id = <same _id>",
+      "takes": "The stored td_icon, now the new icon index, to report back to the user."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "find the tag in tasksorg.tagdata by name or remoteId, then UPDATE tasksorg.tagdata SET td_icon = <new icon index> for that row (tagdata.C2)"
+     }
+    ]
+   },
+   "15.13#17/5": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT _id, name, td_icon FROM tasksorg.tagdata WHERE UPPER(TRIM(name)) = UPPER(TRIM('<tag name the user gives>'))",
+      "takes": "The tag's _id and its current td_icon."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: UPDATE tasksorg.tagdata SET td_icon = -1 WHERE _id = <_id from the previous call>. -1 means the default label icon, so the tag has no custom icon (tagdata.td_icon).",
+      "takes": "Confirmation that one row changed."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT name, td_icon FROM tasksorg.tagdata WHERE _id = <same _id>",
+      "takes": "td_icon = -1, which confirms the icon was removed."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "find the tag in tasksorg.tagdata, then UPDATE tasksorg.tagdata SET td_icon = -1 (default label icon, i.e. no custom icon) for that row"
+     }
+    ]
+   },
+   "15.13#18/3": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT cdl_id, cdl_uuid, cdl_account, cdl_name, cdl_color, cdl_icon FROM tasksorg.caldav_lists WHERE UPPER(TRIM(cdl_name)) = UPPER(TRIM('<list name the user gives>'))",
+      "takes": "The cdl_id of the list the user means, plus its account and current icon. If several lists share the name, the assistant asks the user which account's list they mean."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: UPDATE tasksorg.caldav_lists SET cdl_icon = <new icon index the user picks> WHERE cdl_id = <cdl_id from the previous call>. This is the icon part of editing a list (caldav_lists.C2).",
+      "takes": "Confirmation that one row changed."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT cdl_name, cdl_icon FROM tasksorg.caldav_lists WHERE cdl_id = <same cdl_id>",
+      "takes": "The stored new cdl_icon, to confirm the change."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "find the list in tasksorg.caldav_lists by cdl_name or cdl_uuid, then UPDATE tasksorg.caldav_lists SET cdl_icon = <new icon index> for that row (caldav_lists.C2)"
+     }
+    ]
+   },
+   "15.13#18/4": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT cdl_id, cdl_account, cdl_name, cdl_color, cdl_icon FROM tasksorg.caldav_lists WHERE UPPER(TRIM(cdl_name)) = UPPER(TRIM('<list name the user gives>'))",
+      "takes": "The list's cdl_id and its current cdl_color and cdl_icon."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: UPDATE tasksorg.caldav_lists SET cdl_color = 0, cdl_icon = -1 WHERE cdl_id = <cdl_id from the previous call>. If the user asks to clear only one of them, set just that column. 0 = no color and -1 = default list icon (caldav_lists columns, caldav_lists.C2).",
+      "takes": "Confirmation that one row changed."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT cdl_name, cdl_color, cdl_icon FROM tasksorg.caldav_lists WHERE cdl_id = <same cdl_id>",
+      "takes": "cdl_color = 0 and/or cdl_icon = -1, which confirms the list looks plain."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "find the list in tasksorg.caldav_lists, then UPDATE tasksorg.caldav_lists SET cdl_color = 0 and/or cdl_icon = -1 for that row so it shows no color and the default list icon"
      }
     ]
    }

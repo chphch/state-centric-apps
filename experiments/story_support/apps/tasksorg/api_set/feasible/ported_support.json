@@ -1,0 +1,3433 @@
+{
+ "app": "tasksorg",
+ "release": "8.7.1",
+ "catalog": "story_success/inputs/ported_catalog/tasksorg.md",
+ "catalog_sha256": "3b6bd719d3fb1f31f08cf70cf05d6878674fc659026c80abb9644710be4e6f7a",
+ "judged": [
+  "11.2#2/2",
+  "11.2#2/3",
+  "11.2#2/4",
+  "11.2#3/3",
+  "11.2#4/2",
+  "11.2#4/5",
+  "11.2#5/1",
+  "11.2#5/2",
+  "11.2#5/3",
+  "11.2#5/4",
+  "11.2#5/5",
+  "13.4#1/1",
+  "13.4#1/2",
+  "13.4#1/3",
+  "13.4#2/3",
+  "13.4#2/4",
+  "13.4#3/1",
+  "13.4#3/2",
+  "13.4#3/3",
+  "13.4#3/4",
+  "13.4#3/5",
+  "13.4#4/2",
+  "13.4#4/5",
+  "15.13#1/3",
+  "15.13#1/4",
+  "15.13#10/1",
+  "15.13#10/2",
+  "15.13#10/4",
+  "15.13#10/5",
+  "15.13#11/1",
+  "15.13#11/2",
+  "15.13#11/3",
+  "15.13#11/4",
+  "15.13#11/5",
+  "15.13#12/1",
+  "15.13#12/2",
+  "15.13#12/3",
+  "15.13#12/4",
+  "15.13#12/5",
+  "15.13#13/1",
+  "15.13#13/2",
+  "15.13#13/3",
+  "15.13#13/4",
+  "15.13#13/5",
+  "15.13#14/1",
+  "15.13#14/2",
+  "15.13#14/3",
+  "15.13#14/4",
+  "15.13#15/1",
+  "15.13#15/2",
+  "15.13#15/4",
+  "15.13#17/1",
+  "15.13#17/2",
+  "15.13#17/3",
+  "15.13#17/4",
+  "15.13#17/5",
+  "15.13#18/1",
+  "15.13#18/2",
+  "15.13#18/3",
+  "15.13#19/1",
+  "15.13#19/2",
+  "15.13#19/3",
+  "15.13#19/4",
+  "15.13#19/5",
+  "15.13#2/1",
+  "15.13#2/3",
+  "15.13#2/4",
+  "15.13#20/1",
+  "15.13#20/2",
+  "15.13#20/3",
+  "15.13#20/4",
+  "15.13#20/5",
+  "15.13#21/1",
+  "15.13#21/2",
+  "15.13#21/3",
+  "15.13#21/4",
+  "15.13#21/5",
+  "15.13#3/2",
+  "15.13#3/3",
+  "15.13#3/4",
+  "15.13#4/2",
+  "15.13#4/3",
+  "15.13#4/4",
+  "15.13#4/5",
+  "15.13#5/1",
+  "15.13#5/5",
+  "15.13#6/2",
+  "15.13#6/4",
+  "15.13#6/5",
+  "15.13#7/2",
+  "15.13#8/2",
+  "15.13#8/3",
+  "15.13#8/4",
+  "15.13#8/5",
+  "15.13#9/2",
+  "15.13#9/3",
+  "15.13#9/4",
+  "4.9.8#2/1",
+  "4.9.8#2/2",
+  "4.9.8#2/3",
+  "4.9.8#2/4",
+  "4.9.8#3/1",
+  "4.9.8#3/2",
+  "4.9.8#3/3",
+  "4.9.8#3/4",
+  "4.9.8#3/5",
+  "4.9.8#4/4",
+  "4.9.8#5/2",
+  "4.9.8#5/3",
+  "4.9.8#5/4",
+  "4.9.8#5/5",
+  "6.3.1#2/2",
+  "6.3.1#2/3",
+  "6.3.1#2/5"
+ ],
+ "judged_supported": 102,
+ "supported": 102,
+ "support": {
+  "11.2#2/2": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "The edits made on the computer live on the CalDAV or Google Tasks server. No tool reaches the server or runs a sync. apis.sql.execute reaches only the local tasksorg tables, and these hold only the copy as last synced (cd_vtodo, cd_etag, gt_last_sync). So the changed title, notes, dates, priority or completion from the other device cannot be read and applied.",
+   "check": "",
+   "rejudged": true,
+   "was_supported": false
+  },
+  "11.2#2/3": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "No tool reaches the remote server or runs a sync, so the assistant cannot find out which tasks were deleted on the other device. The local tables hold only the phone's state and the last-synced copies.",
+   "check": "",
+   "rejudged": true,
+   "was_supported": false
+  },
+  "11.2#2/4": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "Carrying recurrence, tags and reminders between devices needs the values set on the other devices, and it needs the local values sent to the server. No tool reads from or writes to the CalDAV or Google server, and the ported app does no sync. apis.sql.execute changes only the local tasksorg tables.",
+   "check": "",
+   "rejudged": true,
+   "was_supported": false
+  },
+  "11.2#3/3": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "One read built from the story: SELECT 'google' AS service, l.gtl_id AS list_id, l.gtl_title AS list_name, a.gta_account AS account FROM tasksorg.google_task_lists l LEFT JOIN tasksorg.google_task_accounts a ON a.gta_account = l.gtl_account UNION ALL SELECT CASE c.cda_account_type WHEN 1 THEN 'etesync' ELSE 'caldav' END, cl.cdl_id, cl.cdl_name, coalesce(c.cda_name, c.cda_username, cl.cdl_account) FROM tasksorg.caldav_lists cl LEFT JOIN tasksorg.caldav_accounts c ON c.cda_uuid = cl.cdl_account ORDER BY account, list_name",
+     "takes": "Every list with its name, service and the account it belongs to. The assistant shows these grouped by account, and from them it learns the account names the user can pick from."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "The same statement with a WHERE on the account the user names, taken from the first call's account values: WHERE a.gta_account = '<account>' in the Google part and WHERE c.cda_name = '<account>' (or c.cda_uuid = '<uuid>') in the CalDAV part.",
+     "takes": "Only the lists of that one account, which the assistant shows to the user."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Reads tasksorg.google_task_lists (gtl_title, gtl_account) with tasksorg.google_task_accounts, and tasksorg.caldav_lists (cdl_name, cdl_account) joined with tasksorg.caldav_accounts (cda_name, cda_username), to show each list's account. A WHERE on the account gives one account's lists."
+    }
+   ]
+  },
+  "11.2#4/2": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "A read for the list the user names, found by its name (or id) from the story: SELECT 'google' AS service, gtl_id AS id, gtl_title AS name, gtl_color AS color, gtl_icon AS icon FROM tasksorg.google_task_lists WHERE gtl_title = '<list name>' UNION ALL SELECT 'caldav', cdl_id, cdl_name, cdl_color, cdl_icon FROM tasksorg.caldav_lists WHERE cdl_name = '<list name>'",
+     "takes": "The color of the one list as a 32-bit ARGB integer (0 or NULL means no color) and its icon index (-1 means the default icon). The assistant hands these values to the other app. If the name matches more than one row, the assistant asks the user which one and filters by id."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Reads gtl_color and gtl_icon of one row of tasksorg.google_task_lists, or cdl_color and cdl_icon of one row of tasksorg.caldav_lists."
+    }
+   ]
+  },
+  "11.2#4/5": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "A read for the list the user names (from the story): SELECT 'google' AS service, l.gtl_title AS list, l.gtl_account AS account, NULL AS url FROM tasksorg.google_task_lists l WHERE l.gtl_title = '<list name>' UNION ALL SELECT CASE a.cda_account_type WHEN 1 THEN 'etesync' ELSE 'caldav' END, cl.cdl_name, coalesce(a.cda_name, a.cda_username), a.cda_url FROM tasksorg.caldav_lists cl LEFT JOIN tasksorg.caldav_accounts a ON a.cda_uuid = cl.cdl_account WHERE cl.cdl_name = '<list name>'",
+     "takes": "The account the list belongs to: the Google account email, or the CalDAV/EteSync account name and server. The assistant tells the user this is where tasks put in that list are stored and synced."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Reads gtl_account of one Google Tasks list, or cdl_account of one CalDAV list joined with tasksorg.caldav_accounts (cda_name, cda_url, cda_account_type)."
+    }
+   ]
+  },
+  "11.2#5/1": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "The user's calendar events are not in the state, so tasks cannot be shown alongside them. No tool puts tasks into an agenda widget; the tools only read the tasksorg tables.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "11.2#5/2": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "A read whose number of days N comes from the agenda's shown range in the story: SELECT _id, title, dueDate, importance FROM tasksorg.tasks WHERE deleted = 0 AND dueDate <> 0 AND dueDate >= extract(epoch from date_trunc('day', now()))*1000 AND dueDate < extract(epoch from date_trunc('day', now()) + N * interval '1 day')*1000 ORDER BY dueDate. The day boundaries are local, because statements run in America/Los_Angeles.",
+     "takes": "Only the tasks due within the shown days. Tasks due next month and tasks with no due date (0) are left out. The assistant gives these tasks to the agenda."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Reads tasksorg.tasks with a WHERE on dueDate within the shown days (and on deleted = 0) to pick out only the near-term tasks."
+    }
+   ]
+  },
+  "11.2#5/3": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "A read with the conditions the user chooses: SELECT _id, title, dueDate, importance, completed FROM tasksorg.tasks t WHERE t.deleted = 0 AND t.completed = 0 [AND any further user condition, e.g. t.importance <= 1, t.hideUntil <= extract(epoch from now())*1000, or EXISTS (SELECT 1 FROM tasksorg.tags g WHERE g.task = t._id AND g.name = '<tag>')]",
+     "takes": "Only the open tasks that meet the chosen conditions. The assistant shows them in the agenda."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Reads tasksorg.tasks with any WHERE condition, such as completed = 0, deleted = 0, importance, hideUntil or tags joined from tasksorg.tags."
+    }
+   ]
+  },
+  "11.2#5/4": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "A read of the agenda's tasks (its conditions come from the user): SELECT t._id, t.title, t.dueDate, coalesce(gl.gtl_title, cl.cdl_name) AS list FROM tasksorg.tasks t LEFT JOIN tasksorg.google_tasks g ON g.gt_task = t._id AND g.gt_deleted = 0 LEFT JOIN tasksorg.google_task_lists gl ON gl.gtl_remote_id = g.gt_list_id LEFT JOIN tasksorg.caldav_tasks c ON c.cd_task = t._id AND c.cd_deleted = 0 LEFT JOIN tasksorg.caldav_lists cl ON cl.cdl_uuid = c.cd_calendar WHERE t.deleted = 0 [AND agenda conditions]",
+     "takes": "Each task with the name of the list it is in. When list is NULL, the task is in no list (a local task). The assistant shows the list name next to each task."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Reads tasksorg.tasks joined with tasksorg.google_tasks and tasksorg.google_task_lists (gtl_title), or with tasksorg.caldav_tasks and tasksorg.caldav_lists (cdl_name), using only the rows that are not deleted, to show each task's list."
+    }
+   ]
+  },
+  "11.2#5/5": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT t._id, t.title, t.dueDate, CASE WHEN g.gt_id IS NOT NULL THEN 'Google Tasks' WHEN ca.cda_account_type = 1 THEN 'EteSync' WHEN c.cd_id IS NOT NULL THEN 'CalDAV' ELSE 'local' END AS service, coalesce(ga.gta_account, gl.gtl_account, ca.cda_name, ca.cda_username) AS account, coalesce(gl.gtl_title, cl.cdl_name) AS list FROM tasksorg.tasks t LEFT JOIN tasksorg.google_tasks g ON g.gt_task = t._id AND g.gt_deleted = 0 LEFT JOIN tasksorg.google_task_lists gl ON gl.gtl_remote_id = g.gt_list_id LEFT JOIN tasksorg.google_task_accounts ga ON ga.gta_account = gl.gtl_account LEFT JOIN tasksorg.caldav_tasks c ON c.cd_task = t._id AND c.cd_deleted = 0 LEFT JOIN tasksorg.caldav_lists cl ON cl.cdl_uuid = c.cd_calendar LEFT JOIN tasksorg.caldav_accounts ca ON ca.cda_uuid = cl.cdl_account WHERE t.deleted = 0 [AND agenda conditions] [AND account NOT IN ('<hidden accounts>') / = '<shown account>' as the user chooses]",
+     "takes": "Each task with its sync service (Google Tasks, CalDAV, EteSync or local) and its account. The user's show/hide choice for whole accounts is applied as the WHERE filter on account."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Reads each task with its account and sync service. Google Tasks: join tasksorg.tasks to tasksorg.google_tasks (gt_task, gt_deleted=0), then to tasksorg.google_task_lists (gtl_remote_id, gtl_title) and tasksorg.google_task_accounts (gtl_account = gta_account). CalDAV/EteSync: join to tasksorg.caldav_tasks (cd_task, cd_deleted=0), then to tasksorg.caldav_lists (cdl_uuid, cdl_name) and tasksorg.caldav_accounts (cdl_account = cda_uuid; cda_name, cda_account_type 0 CalDAV or 1 EteSync). Tasks with no such row are local. Showing or hiding a whole account is a filter on these columns."
+    }
+   ]
+  },
+  "13.4#1/1": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT t._id, t.title, t.dueDate, t.notificationFlags, t.notifications, t.snoozeTime, t.lastNotified FROM tasksorg.tasks t WHERE t.deleted = 0 AND t.completed = 0 [AND t._id = <task> if the user names one]",
+     "takes": "Each task's built-in reminders: bit 2 means remind when due, bit 4 means remind when overdue, bit 8 means ring nonstop and bit 16 means ring five times. It also takes the random-reminder period in ms and any snooze time."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT a.task, a.time FROM tasksorg.alarms a JOIN tasksorg.tasks t ON t._id = a.task WHERE t.deleted = 0 AND t.completed = 0 AND a.time > t.lastNotified ORDER BY a.time",
+     "takes": "The fixed-time reminders still to go off on each task."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT g.task, coalesce(p.name, p.address) AS place, g.radius, g.arrival, g.departure FROM tasksorg.geofences g JOIN tasksorg.places p ON p.uid = g.place",
+     "takes": "The location reminders: the place, the radius, and whether each reminds on arriving and on leaving."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT key, value FROM tasksorg.preferences WHERE key IN ('reminder_time_new','enable_qhours','notif_qstart_new','notif_qend_new')",
+     "takes": "The time of day used for the due and overdue reminders of date-only tasks, so the assistant can say when those alerts come. The assistant combines all of the above to tell the user when each task will alert."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Reads the reminders on tasks: the fixed-time alarms in tasksorg.alarms (task, time); notificationFlags (when due, when overdue, ring mode), notifications (random period) and snoozeTime in tasksorg.tasks; and the location reminders in tasksorg.geofences joined to tasksorg.places."
+    }
+   ]
+  },
+  "13.4#1/2": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT _id, title, dueDate FROM tasksorg.tasks WHERE deleted = 0 AND title ILIKE '%<task the user names>%'",
+     "takes": "The task's _id and its dueDate. A value that is a multiple of 60000 at 12:00 means a date-only due date; a value ending in :01 means it has a time; 0 means there is no due date, and then the assistant tells the user to set one first."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "INSERT INTO tasksorg.alarms (task, time) SELECT _id, dueDate - <minutes from the user> * 60000 FROM tasksorg.tasks WHERE _id = <_id from the first call> AND dueDate <> 0 RETURNING _id, task, time",
+     "takes": "The new alarm's row and its time, which the assistant confirms to the user. The app sets the task's modified (alarms.T1) and fires the alarm at the stored time. If an alarm already exists at that time, alarms.S1 refuses the insert, and the assistant reports that a reminder is already set then."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Reads the task's dueDate from tasksorg.tasks, then INSERTs a tasksorg.alarms row (task, time = dueDate - minutes*60000), for example with INSERT ... SELECT. The app then fires the alarm at that stored time."
+    }
+   ]
+  },
+  "13.4#1/3": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT _id, title, hideUntil FROM tasksorg.tasks WHERE deleted = 0 AND title ILIKE '%<task the user names>%'",
+     "takes": "The task's _id and its start (hide-until) date. 0 means there is no start date, and then the assistant tells the user one must be set first."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "INSERT INTO tasksorg.alarms (task, time) SELECT _id, hideUntil - <minutes from the user> * 60000 FROM tasksorg.tasks WHERE _id = <_id from the first call> AND hideUntil <> 0 RETURNING _id, task, time",
+     "takes": "The new alarm and its time, which the assistant confirms to the user. The app fires it at that stored time."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Reads the task's start (hide-until) date from tasksorg.tasks.hideUntil, then INSERTs a tasksorg.alarms row with time = hideUntil - minutes*60000."
+    }
+   ]
+  },
+  "13.4#2/3": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT t._id, t.title, t.\"remoteId\", g.name, g.tag_uid FROM tasksorg.tasks t LEFT JOIN tasksorg.tags g ON g.task = t._id WHERE t.title ILIKE '%' || <task title the user gives> || '%' (or t._id = <the id the user gives>)",
+     "takes": "The task's _id, and the tags it already has, so the assistant can tell whether the new tag is already on it."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT _id, \"remoteId\", name FROM tasksorg.tagdata WHERE lower(name) = lower(<tag name the user gives>)",
+     "takes": "The tag's remoteId if the tag exists. Names are unique ignoring case (tagdata.S2)."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "Only when the previous call returned no row: INSERT INTO tasksorg.tagdata (name) VALUES (<tag name from the user>) RETURNING \"remoteId\", name (tagdata.A2; tagdata.T1 fills the uuid, color 0 and icon -1)",
+     "takes": "The new tag's remoteId."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "INSERT INTO tasksorg.tags (task, tag_uid) VALUES (<_id from the first call>, <remoteId from tagdata>) RETURNING _id, name, task_uid (tags.A2; tags.T1 fills name and task_uid and sets the task's modified)",
+     "takes": "Confirmation that the tag row was added. The task's other tag rows are left as they are. If the tag was already on the task, tags.T2 adds no row."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT DISTINCT name FROM tasksorg.tags WHERE task = <_id>",
+     "takes": "The task's full set of tags now, to show that it carries every area."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Finds the tag in tasksorg.tagdata by name, or adds a new tagdata row. Then INSERTs a tasksorg.tags row (task, tag_uid = tagdata.remoteId); the app fills name and task_uid and keeps the task's existing tags."
+    }
+   ]
+  },
+  "13.4#2/4": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT g._id, g.task, g.tag_uid, g.name, t.title FROM tasksorg.tags g JOIN tasksorg.tasks t ON t._id = g.task WHERE (t._id = <task id the user gives> OR t.title ILIKE '%' || <task title the user gives> || '%') AND lower(g.name) = lower(<tag name the user gives>)",
+     "takes": "The task's _id and the tag's tag_uid. There may be two rows if the tag came from the title (tasks.T2)."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "DELETE FROM tasksorg.tags WHERE task = <_id from the previous call> AND tag_uid = <tag_uid from the previous call> (tags.A2; tags.T1 sets the task's modified)",
+     "takes": "rows_changed: the tag rows removed. Both copies go if the tag was duplicated. The tag itself stays in tasksorg.tagdata for other tasks."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT DISTINCT name FROM tasksorg.tags WHERE task = <_id>",
+     "takes": "The tags left on the task, to confirm that the removed tag is gone."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "DELETEs the task's tasksorg.tags rows for that tag (task and tag_uid). The app updates the task's modified."
+    }
+   ]
+  },
+  "13.4#3/1": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT _id, title, parent, parent_uuid, \"remoteId\", completed FROM tasksorg.tasks WHERE deleted = 0 ORDER BY parent, _id",
+     "takes": "The parent of each task in no list or in a CalDAV list (tasks.parent; for CalDAV it follows cd_remote_parent). Tasks with parent 0 are top level."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT gt_task, gt_list_id, gt_parent, gt_order FROM tasksorg.google_tasks WHERE gt_deleted = 0 ORDER BY gt_list_id, gt_parent, gt_order",
+     "takes": "The parent of each task in a Google Tasks list (gt_parent; 0 is top level) and its position. The assistant joins this in code to the titles from the first call and builds the parent-to-children tree for every task."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Reads the parent links: tasksorg.tasks.parent and parent_uuid for local and CalDAV tasks, and tasksorg.google_tasks.gt_parent (with gt_order) for tasks in Google Tasks lists."
+    }
+   ]
+  },
+  "13.4#3/2": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"SELECT _id, title, parent, remoteId FROM tasksorg.tasks WHERE deleted = 0 AND (title ILIKE '%<name the user gives for the new step>%' OR title ILIKE '%<name the user gives for the project>%')\". Both names come from the user.",
+     "takes": "The _id of the child task C and of the parent task P. If a name matches several tasks, the assistant asks the user which one is meant."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"SELECT cd_task AS task, cd_calendar AS list, 'caldav' AS kind, NULL::bigint AS gparent FROM tasksorg.caldav_tasks WHERE cd_deleted = 0 AND cd_task IN (C, P) UNION ALL SELECT gt_task, gt_list_id, 'google', gt_parent FROM tasksorg.google_tasks WHERE gt_deleted = 0 AND gt_task IN (C, P)\". C and P come from step 1.",
+     "takes": "For each task: in no list (no row), in a CalDAV list (its cd_calendar), or in a Google Tasks list (its gt_list_id and gt_parent). This decides which writes follow."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"BEGIN\"",
+     "takes": "An open transaction, so that the move into P's list and the parent link are checked together at COMMIT (across.S1, across.S2)."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "Only when C is not already in P's list, move C into it. If P is in a Google Tasks list: \"INSERT INTO tasksorg.google_tasks (gt_task, gt_list_id, gt_parent) VALUES (C, '<P's gt_list_id from step 2>', 0)\". With gt_parent 0, google_tasks.T2 moves C: it sets C's parent to 0, deletes C's old CalDAV or Google rows, and takes C's subtasks along. If P is in a CalDAV list: \"INSERT INTO tasksorg.caldav_tasks (cd_task, cd_calendar) VALUES (C, '<P's cd_calendar from step 2>')\". caldav_tasks.T2 moves C there as a top-level task and deletes its old rows. If P is in no list: \"DELETE FROM tasksorg.caldav_tasks WHERE cd_task = C AND cd_deleted = 0\" or \"DELETE FROM tasksorg.google_tasks WHERE gt_task = C AND gt_deleted = 0\", whichever row C has (caldav_tasks.T3 or google_tasks.T4). Each write is allowed by caldav_tasks.A2 or google_tasks.A2.",
+     "takes": "C is now in the same list as P, or both are in no list. If a statement fails, the assistant sends \"ROLLBACK\" and reports the refusal."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "Set the parent link. If P is in a Google Tasks list: \"UPDATE tasksorg.google_tasks SET gt_parent = P WHERE gt_task = C AND gt_deleted = 0 AND gt_list_id = '<P's gt_list_id>' RETURNING gt_task, gt_parent, gt_order\". This is allowed by google_tasks.A2 and A3. P must be top level in that list, and if C has subtasks P must have none. google_tasks.T3 keeps the orders consecutive. If both tasks are in the same CalDAV list or both in no list: \"UPDATE tasksorg.tasks SET parent = P WHERE _id = C RETURNING _id, parent, parent_uuid\". This is allowed by tasks.A3 and A4. tasks.T8 sets parent_uuid and, for CalDAV, cd_remote_parent.",
+     "takes": "The stored parent link. A write that tasks.A4 or google_tasks.A3 forbids, such as making a task a subtask of its own subtask or a second level of subtasks in Google Tasks, is refused with that id. The assistant then sends \"ROLLBACK\" and tells the user why."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"COMMIT\"",
+     "takes": "The change is saved. If the COMMIT is refused, the assistant reports the constraint it names. If it failed because of a concurrent transaction, the assistant runs the whole transaction again."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"SELECT t._id, t.parent, t.parent_uuid, g.gt_parent, c.cd_remote_parent FROM tasksorg.tasks t LEFT JOIN tasksorg.google_tasks g ON g.gt_task = t._id AND g.gt_deleted = 0 LEFT JOIN tasksorg.caldav_tasks c ON c.cd_task = t._id AND c.cd_deleted = 0 WHERE t._id = C\"",
+     "takes": "Confirmation that C is now under P: either tasks.parent = P, or gt_parent = P for a Google Tasks list."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": true,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Makes a task a subtask. For tasks in no list or in the same CalDAV list, UPDATE tasksorg.tasks SET parent = the parent task's _id. For tasks in a Google Tasks list, UPDATE tasksorg.google_tasks SET gt_parent. The app sets parent_uuid and the CalDAV remote parent itself."
+    }
+   ],
+   "first": {
+    "feasible": true,
+    "passed": false,
+    "unknown_tools": [],
+    "check": "When P is in a Google Tasks list and C is not, the answer inserts C's google_tasks row with gt_parent = P. Under google_tasks.T2 the task is moved only when gt_parent is 0, so C's old CalDAV or Google row stays (across.S1 refuses the COMMIT), and a nonzero tasks.parent of C stays (across.S2 refuses it). The insert should use gt_parent 0 and then update gt_parent."
+   }
+  },
+  "13.4#3/3": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT t._id, t.title, t.parent, g.gt_list_id, g.gt_parent FROM tasksorg.tasks t LEFT JOIN tasksorg.google_tasks g ON g.gt_task = t._id AND g.gt_deleted = 0 WHERE t._id = <task id the user gives> OR t.title ILIKE <task title the user gives>",
+     "takes": "The task's parent: tasks.parent, or gt_parent and gt_list_id when the task is in a Google Tasks list. If the user names the parent task itself, this is that task's _id."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "For no-list or CalDAV tasks: SELECT _id, title, completed, \"dueDate\" FROM tasksorg.tasks WHERE parent = <parent from the previous call> AND deleted = 0 ORDER BY _id. For Google Tasks: SELECT t._id, t.title, g.gt_order FROM tasksorg.google_tasks g JOIN tasksorg.tasks t ON t._id = g.gt_task WHERE g.gt_list_id = <gt_list_id> AND g.gt_parent = <gt_parent> AND g.gt_deleted = 0 ORDER BY g.gt_order",
+     "takes": "All the subtasks that share that parent, in their list order, shown together as the task's steps."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Reads the tasks that share a parent: the tasksorg.tasks rows with the same parent, or the tasksorg.google_tasks rows with the same gt_list_id and gt_parent, ordered by gt_order."
+    }
+   ]
+  },
+  "13.4#3/4": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT _id, title, parent FROM tasksorg.tasks WHERE title ILIKE <names the user gives for the task to move (A) and the other task (B)>",
+     "takes": "The _ids of A and B, and B's tasks.parent."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT cd_task, cd_calendar, NULL AS gt_parent, NULL AS gt_order FROM tasksorg.caldav_tasks WHERE cd_deleted = 0 AND cd_task IN (A, B) UNION ALL SELECT gt_task, gt_list_id, gt_parent, gt_order FROM tasksorg.google_tasks WHERE gt_deleted = 0 AND gt_task IN (A, B)",
+     "takes": "The list of each task, and B's gt_parent and gt_order if B is in a Google Tasks list."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "If A is not in B's list, send BEGIN and move A there. For a CalDAV list: INSERT INTO tasksorg.caldav_tasks (cd_task, cd_calendar) VALUES (A, <B's list>). For a Google Tasks list: INSERT INTO tasksorg.google_tasks (gt_task, gt_list_id) VALUES (A, <B's list>). For no list: DELETE A's list row.",
+     "takes": "A is in the same list as B."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "Case 1, no list or CalDAV: UPDATE tasksorg.tasks SET parent = <B's parent> WHERE _id = A (tasks.A3/A4; T8 fills parent_uuid and cd_remote_parent). Case 2, Google Tasks: UPDATE tasksorg.google_tasks SET gt_parent = <B's gt_parent>, gt_order = <B's gt_order> + 1 WHERE gt_task = A AND gt_deleted = 0 (google_tasks.A2/A3; T3 shifts the other rows). Then COMMIT if a transaction was opened.",
+     "takes": "A now has the same parent as B and sits beside it."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "The sibling query from the previous steps, run for B's parent",
+     "takes": "Confirmation that A and B are listed side by side under the same parent."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Reads the other task's parent (tasks.parent, or gt_parent in tasksorg.google_tasks). Then UPDATEs the task's tasks.parent, or its gt_parent (and optionally gt_order), to that same parent so the two sit side by side."
+    }
+   ]
+  },
+  "13.4#3/5": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT _id, title, parent FROM tasksorg.tasks WHERE title ILIKE <names the user gives for the would-be parent and for the step tasks>",
+     "takes": "The _id of the parent P and of each step S1…Sn."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT cd_task, cd_calendar FROM tasksorg.caldav_tasks WHERE cd_deleted = 0 AND cd_task IN (P, S1…Sn) UNION ALL SELECT gt_task, gt_list_id FROM tasksorg.google_tasks WHERE gt_deleted = 0 AND gt_task IN (P, S1…Sn), and SELECT gt_task, gt_parent FROM tasksorg.google_tasks WHERE gt_deleted = 0 AND gt_parent IN (S1…Sn)",
+     "takes": "The list of each task, and whether any Google step has subtasks of its own, which would make a second level that Google Tasks refuses."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "BEGIN",
+     "takes": "Opens one transaction for all the steps."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "For each step in a list other than P's, move it into P's list. For CalDAV: INSERT INTO tasksorg.caldav_tasks (cd_task, cd_calendar) VALUES (Si, <P's list>). For Google Tasks: INSERT INTO tasksorg.google_tasks (gt_task, gt_list_id) VALUES (Si, <P's list>). For no list: DELETE Si's list row.",
+     "takes": "Each step is in P's list."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "For each step: in no list or CalDAV, UPDATE tasksorg.tasks SET parent = P WHERE _id = Si. In Google Tasks, UPDATE tasksorg.google_tasks SET gt_parent = P WHERE gt_task = Si AND gt_deleted = 0. Then COMMIT.",
+     "takes": "Each step is a child of P. A refusal names the rule (tasks.A4, google_tasks.A3, across.S1/S2), and the assistant sends ROLLBACK and reports it."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT _id, title FROM tasksorg.tasks WHERE parent = P AND deleted = 0, or for Google Tasks SELECT gt_task, gt_order FROM tasksorg.google_tasks WHERE gt_parent = P AND gt_deleted = 0 ORDER BY gt_order",
+     "takes": "P's children, to confirm that P is now the parent of the steps."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Read tasksorg.tasks (_id, title, parent) to find the would-be parent and the existing step tasks. Check tasksorg.google_tasks and tasksorg.caldav_tasks to see which list each task is in. Make the steps children of the parent by updating tasksorg.tasks.parent to the parent's _id (tasks.A3/A4; the app fills parent_uuid). For tasks in a Google Tasks list, update tasksorg.google_tasks.gt_parent instead (google_tasks.A2/A3)."
+    }
+   ]
+  },
+  "13.4#4/2": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "The state has no table or column for other apps' extra task details that the app does not otherwise understand. There is no such metadata to read back; only the fixed task columns, tags, comments and attachments are kept.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "13.4#4/5": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "The state has no table or column for arbitrary extra task details stored by other apps, so there is nothing such an app could change or remove.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "15.13#1/3": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "INSERT INTO tasksorg.tasks (title, importance, \"hideUntil\", \"dueDate\", recurrence, \"repeatUntil\") VALUES (<title from the user>, <priority from the user mapped to 0 high / 1 medium / 2 low / 3 none>, (extract(epoch from (timestamp '<start date> 00:00')::timestamptz)*1000)::bigint, (extract(epoch from (timestamp '<due date> 12:00:00')::timestamptz)*1000)::bigint, or with a due time timestamp '<date> <hh:mm>:01', '<RRULE built from the user's rule, e.g. RRULE:FREQ=WEEKLY;INTERVAL=1;BYDAY=MO, with ;FROM=COMPLETION if it repeats after completion>', <0, or the until day at 00:00 computed the same way>) RETURNING _id, title, importance, \"dueDate\", \"hideUntil\", recurrence, \"repeatUntil\" (tasks.A2; the session runs in America/Los_Angeles, so the timestamptz cast gives local times; the columns given are not replaced by tasks.T2's title parsing)",
+     "takes": "The stored task, with its priority (the app's flag is its importance), start date, due date and repeat rule."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "INSERT a row into tasksorg.tasks (tasks.A2) with title, importance (the priority), hideUntil (the start date), dueDate (the due date) and recurrence (an RRULE), plus repeatUntil if wanted. RETURNING reads back the stored values."
+    }
+   ]
+  },
+  "15.13#1/4": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT gtl_id, gtl_remote_id, gtl_title FROM tasksorg.google_task_lists UNION ALL-style second query: SELECT cdl_uuid, cdl_name FROM tasksorg.caldav_lists",
+     "takes": "The list the user names: its gtl_remote_id, or its cdl_uuid."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT \"remoteId\", name FROM tasksorg.tagdata WHERE lower(name) IN (<lowercased tag names from the user>)",
+     "takes": "The remoteIds of the tags that exist. The tags not found must be added."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT t._id, t.title, c.cd_calendar, g.gt_list_id, g.gt_parent FROM tasksorg.tasks t LEFT JOIN tasksorg.caldav_tasks c ON c.cd_task = t._id AND c.cd_deleted = 0 LEFT JOIN tasksorg.google_tasks g ON g.gt_task = t._id AND g.gt_deleted = 0 WHERE t.title ILIKE <parent title from the user>",
+     "takes": "The parent's _id P, and a check that P is in the chosen list (top level, gt_parent 0, for Google Tasks)."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "BEGIN",
+     "takes": "Opens one transaction."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "For each missing tag: INSERT INTO tasksorg.tagdata (name) VALUES (<tag name>) RETURNING \"remoteId\"",
+     "takes": "The remoteIds of the new tags."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "INSERT INTO tasksorg.tasks (title, notes, …) VALUES (<the user's values>) RETURNING _id, \"remoteId\" (tasks.A2). No parent is given yet, because the new task is still in no list.",
+     "takes": "The new task's _id N."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "Put the task in the list. For CalDAV: INSERT INTO tasksorg.caldav_tasks (cd_task, cd_calendar) VALUES (N, <cdl_uuid>). For Google Tasks: INSERT INTO tasksorg.google_tasks (gt_task, gt_list_id, gt_parent) VALUES (N, <gtl_remote_id>, P) (google_tasks.A2/A3).",
+     "takes": "The task is in the chosen list. For Google Tasks it is already under P."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "For CalDAV only: UPDATE tasksorg.tasks SET parent = P WHERE _id = N. Both tasks are now in the same CalDAV list (tasks.A4), and tasks.T8 sets parent_uuid and cd_remote_parent.",
+     "takes": "The parent link."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "For each tag: INSERT INTO tasksorg.tags (task, tag_uid) VALUES (N, <tagdata remoteId>) (tags.A2)",
+     "takes": "The task's tags."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "COMMIT. tasks.T12 adds nothing, since the task already has a list row.",
+     "takes": "Success, or the constraint that was broken (then ROLLBACK)."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT t._id, t.title, t.parent, c.cd_calendar, g.gt_list_id, g.gt_parent, (SELECT string_agg(DISTINCT name, ',') FROM tasksorg.tags WHERE task = t._id) FROM tasksorg.tasks t LEFT JOIN tasksorg.caldav_tasks c ON c.cd_task = t._id AND c.cd_deleted = 0 LEFT JOIN tasksorg.google_tasks g ON g.gt_task = t._id AND g.gt_deleted = 0 WHERE t._id = N",
+     "takes": "Confirmation of the task's list, tags and parent."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Read tasksorg.google_task_lists / tasksorg.caldav_lists, tasksorg.tagdata and tasksorg.tasks to find the list, the tags and the parent task. In one BEGIN…COMMIT transaction: INSERT the task into tasksorg.tasks with title and parent (tasks.A2/A4). INSERT tasksorg.tags rows naming each tagdata remoteId (tags.A2), first adding any missing tag to tasksorg.tagdata. Put the task in the list: for a CalDAV list, INSERT a tasksorg.caldav_tasks row (cd_task, cd_calendar), which keeps the parent as a new subtask. For a Google Tasks list, INSERT a tasksorg.google_tasks row with gt_task, gt_list_id and gt_parent set to the parent."
+    }
+   ]
+  },
+  "15.13#10/1": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT DISTINCT t._id, t.title, t.importance, t.\"dueDate\", t.completed FROM tasksorg.tags g JOIN tasksorg.tagdata d ON d.\"remoteId\" = g.tag_uid JOIN tasksorg.tasks t ON t._id = g.task WHERE lower(d.name) = lower(<tag name the user gives, e.g. 'urgent'>) AND t.deleted = 0 ORDER BY t.\"dueDate\"",
+     "takes": "Every task that carries the tag, listed once each even when the tag row is duplicated, for the dashboard."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "SELECT from tasksorg.tags joined to tasksorg.tasks (tags.task = tasks._id), filtered by the tag name or tag_uid from tasksorg.tagdata, to list the tasks that carry the tag."
+    }
+   ]
+  },
+  "15.13#10/2": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "One read from the story, with no user values: SELECT td._id AS tag_id, td.name AS tag_name, td.\"remoteId\" AS tag_uid, td.color, td.td_icon, t._id AS task_id, t.\"remoteId\" AS task_uid, t.title, t.completed FROM tasksorg.tagdata td LEFT JOIN (SELECT DISTINCT task, tag_uid FROM tasksorg.tags) tg ON tg.tag_uid = td.\"remoteId\" LEFT JOIN tasksorg.tasks t ON t._id = tg.task AND t.deleted = 0 ORDER BY td.name, t._id. DISTINCT folds the two identical rows tasks.T2 adds for a tag taken from a title. The deleted = 0 filter leaves out deleted tasks, whose tags rows stay (tasks.T4).",
+     "takes": "For each tag (name, uid, color and icon), the live tasks that carry it, with their ids, uuids, titles and completion. A tag that no task carries comes back with NULL task columns. The other app uses this as its label-to-task mapping."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "SELECT every tag in tasksorg.tagdata, joined through tasksorg.tags to tasksorg.tasks, to read for each tag the tasks that carry it."
+    }
+   ]
+  },
+  "15.13#10/4": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT _id, name, \"remoteId\" FROM tasksorg.tagdata WHERE lower(name) = lower('<tag name the user gives>'). The tag name comes from the user.",
+     "takes": "The tag's remoteId (its uuid). Tag names are unique ignoring case (tagdata.S2), so the query returns at most one row."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT DISTINCT t._id, t.title, t.completed, t.\"dueDate\" FROM tasksorg.tags tg JOIN tasksorg.tasks t ON t._id = tg.task WHERE tg.tag_uid = '<remoteId from the previous call>' AND t.deleted = 0 ORDER BY t._id.",
+     "takes": "The live tasks that still carry the tag, with whether each is completed. If no rows come back, no live task uses the tag and it is safe to stop using it."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "SELECT the tasksorg.tags rows of the tag (by tag_uid or name) joined to tasksorg.tasks, to show which tasks still carry it. Check tasks.deleted to tell live tasks from deleted ones."
+    }
+   ]
+  },
+  "15.13#10/5": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT _id, name, \"remoteId\" FROM tasksorg.tagdata WHERE lower(name) = lower('<tag name the user gives>'). The tag name comes from the user.",
+     "takes": "The tag's remoteId."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT DISTINCT t._id, t.\"remoteId\", t.title, t.notes, t.importance, t.\"dueDate\", t.\"hideUntil\", t.created, t.modified, t.completed, t.\"estimatedSeconds\", t.\"elapsedSeconds\", t.recurrence, t.\"repeatUntil\", t.parent FROM tasksorg.tags tg JOIN tasksorg.tasks t ON t._id = tg.task WHERE tg.tag_uid = '<remoteId from the previous call>' AND t.deleted = 0 ORDER BY t._id.",
+     "takes": "The project's tasks and their details, ready to export or summarise. Importance is 0 high to 3 none; times are epoch ms; 0 means none."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "SELECT the tasks having the given tag (tasksorg.tags joined to tasksorg.tasks and tasksorg.tagdata), with their title, notes, importance, dueDate, completed and other columns, for export or summary."
+    }
+   ]
+  },
+  "15.13#11/1": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "One read from the story: SELECT place_id, uid, name, address, phone, url, latitude, longitude, place_color, place_icon FROM tasksorg.places ORDER BY place_id.",
+     "takes": "Every saved place with its details. Where name is NULL or a coordinate text, the assistant shows the address or the coordinates instead."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "SELECT all rows of tasksorg.places (name, address, phone, url, latitude, longitude, color, icon) to list every saved place."
+    }
+   ]
+  },
+  "15.13#11/2": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "One read from the story: SELECT place_id, name, address, latitude, longitude FROM tasksorg.places ORDER BY name.",
+     "takes": "Each place's name and address. Where name is NULL or a coordinate text, the address (or the latitude and longitude, when the address is NULL) is shown as the place's label."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "SELECT name and address of each row in tasksorg.places; where name is NULL or a coordinate text, show the address or the latitude/longitude instead"
+    }
+   ]
+  },
+  "15.13#11/3": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT place_id, name, address, phone, url FROM tasksorg.places. If the user names a place, add WHERE name ILIKE '%<place name the user gives>%' OR address ILIKE '%<same>%'.",
+     "takes": "The phone number and website of the place(s). NULL means none is stored."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "SELECT name, phone and url of the rows in tasksorg.places"
+    }
+   ]
+  },
+  "15.13#11/4": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "One read from the story: SELECT place_id, uid, name, address, latitude, longitude FROM tasksorg.places.",
+     "takes": "The latitude and longitude in degrees of every saved place, with a label for each, which the map app can plot or route to."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "SELECT name, latitude and longitude of each row in tasksorg.places"
+    }
+   ]
+  },
+  "15.13#11/5": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "One read from the story: SELECT p.place_id, p.name, p.address, g.geofence_id, g.task, t.title, g.radius, g.arrival, g.departure FROM tasksorg.places p LEFT JOIN tasksorg.geofences g ON g.place = p.uid LEFT JOIN tasksorg.tasks t ON t._id = g.task ORDER BY p.place_id, g.geofence_id.",
+     "takes": "For each place, the radius in meters of each location reminder set there, with its task and whether it fires on arriving or leaving. The radius is kept per reminder, so a place with no reminders has none."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT value FROM tasksorg.preferences WHERE key = 'p_def_location_radius'.",
+     "takes": "The default radius that new location reminders take (250 m on a fresh install). It applies to places that have no reminder yet."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Read radius from tasksorg.geofences joined to tasksorg.places on place = uid. Radius is kept per location reminder, so this gives the radius of each reminder at each place; a place with no reminders has no radius stored"
+    }
+   ]
+  },
+  "15.13#12/1": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT place_id, name, latitude, longitude FROM tasksorg.places WHERE trunc(latitude::numeric, 4) = trunc(<latitude the map app gives>::numeric, 4) AND trunc(longitude::numeric, 4) = trunc(<longitude it gives>::numeric, 4).",
+     "takes": "Whether a place at those coordinates already exists, which places.S1 forbids. If one does, its existing place is used instead of adding a new one."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "INSERT INTO tasksorg.places (name, address, phone, url, latitude, longitude) VALUES ('<name from the map app or user>', '<address or NULL>', '<phone or NULL>', '<url or NULL>', <latitude>, <longitude>) RETURNING place_id, uid. All values come from the map app or the user. places.T1 sets place_id and uid and fills place_color 0 and place_icon -1.",
+     "takes": "The new place's place_id and uid."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "Optional, when the user wants to tie a task now. First SELECT _id, title FROM tasksorg.tasks WHERE title ILIKE '%<task the user names>%' AND deleted = 0 to get the task's _id. Then INSERT INTO tasksorg.geofences (task, place) VALUES (<that _id>, '<uid from the insert>') RETURNING geofence_id, radius, arrival, departure. geofences.T1 fills radius, arrival and departure from the preferences; arrival and/or departure can be given as 1 if the user wants them.",
+     "takes": "The location reminder that ties the task to the new place."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "INSERT INTO tasksorg.places with latitude, longitude, name (and optionally address, phone, url); places.T1 sets place_id and uid. Then INSERT INTO tasksorg.geofences (task, place = the new uid) to tie tasks to the place"
+    }
+   ]
+  },
+  "15.13#12/2": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "places.A2 lets the user change only name, place_color and place_icon of an existing place. Address, phone and url cannot be changed after the place is added.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "15.13#12/3": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT place_id, uid, name, address FROM tasksorg.places WHERE name ILIKE '%<place name the user gives>%' OR address ILIKE '%<same>%'.",
+     "takes": "The uid of the place the user means. If several match, the user picks one."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "UPDATE tasksorg.geofences SET radius = <radius in meters the user gives> WHERE place = '<uid from the previous call>' RETURNING geofence_id, task, radius. geofences.A2 allows changing radius. geofences.T2 sets each task's modified.",
+     "takes": "The location reminders at that place with their new radius. The radius is kept per reminder, so changing it here changes the reminders tied to the place. If no rows come back, the place has no reminders yet."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "UPDATE tasksorg.geofences SET radius for the rows whose place is the saved place's uid (radius is kept per location reminder; geofences.A2 allows changing it)"
+    }
+   ]
+  },
+  "15.13#12/4": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"SELECT place_id, uid, name, address, latitude, longitude, place_color, place_icon FROM tasksorg.places WHERE name ILIKE '%<place name the user gives>%' OR address ILIKE '%<same text>%'\". The place name comes from the user.",
+     "takes": "The place_id of the place the user means, and its current place_color and place_icon. If several places match, the assistant asks the user which one using name, address and coordinates."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"UPDATE tasksorg.places SET place_color = <color>, place_icon = <icon> WHERE place_id = <place_id from step 1> RETURNING place_id, name, place_color, place_icon\". The color is the 32-bit ARGB integer the user chooses (0 is no color). The icon is the icon index the user chooses (-1 is the default place icon). places.A2 allows changing both.",
+     "takes": "The updated row, which confirms the new color and icon."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "UPDATE tasksorg.places SET place_color and place_icon for the place"
+    }
+   ]
+  },
+  "15.13#12/5": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"SELECT p.place_id, p.uid, p.name, p.address, p.latitude, p.longitude, g.geofence_id, g.task, t.title FROM tasksorg.places p LEFT JOIN tasksorg.geofences g ON g.place = p.uid LEFT JOIN tasksorg.tasks t ON t._id = g.task WHERE p.name ILIKE '%<place name the user gives>%' OR p.address ILIKE '%<same text>%'\". The place name comes from the user.",
+     "takes": "The place_id and uid of the place the user means. Also the tasks filed at it (the geofence rows and their task titles), so the assistant can tell the user which tasks will lose it. If several places match, the assistant asks the user which one."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"DELETE FROM tasksorg.places WHERE place_id = <place_id from step 1>\". places.A2 allows the delete. places.T2 then deletes the tasksorg.geofences rows at the place. geofences.T2 sets each of those tasks' modified to now.",
+     "takes": "{\"rows_changed\": 1}, which confirms the place is deleted."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"SELECT count(*) AS left_rows FROM tasksorg.geofences WHERE place = '<uid from step 1>'\"",
+     "takes": "0, which confirms no task is still tied to the deleted place."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "DELETE FROM tasksorg.places for the place; places.T2 deletes the tasksorg.geofences rows at it, so no task stays tied to it"
+    }
+   ]
+  },
+  "15.13#13/1": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"SELECT _id, title, dueDate, hideUntil, completed, notificationFlags, notifications, snoozeTime, lastNotified, recurrence FROM tasksorg.tasks WHERE title ILIKE '%<task title the user gives>%'\". The task title comes from the user.",
+     "takes": "The task's _id. Also its task-level reminder settings: notificationFlags (2 means a reminder when due, 4 means a reminder when overdue, 8 means ring nonstop, 16 means ring five times), notifications (the random-reminder period in ms, 0 means none), snoozeTime, lastNotified, dueDate, hideUntil and completed. If several tasks match, the assistant asks the user which one."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"SELECT _id, time FROM tasksorg.alarms WHERE task = <_id from step 1> ORDER BY time\"",
+     "takes": "The task's fixed-time reminders and their times. An alarm fires only if its time is later than lastNotified and the task is neither completed nor deleted."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"SELECT g.geofence_id, g.radius, g.arrival, g.departure, p.name, p.address, p.latitude, p.longitude FROM tasksorg.geofences g JOIN tasksorg.places p ON p.uid = g.place WHERE g.task = <_id from step 1>\"",
+     "takes": "The task's location reminders: the place, the radius, and whether each fires on arriving and on leaving. These have no clock time."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"SELECT key, value FROM tasksorg.preferences WHERE key IN ('reminder_time_new','enable_qhours','notif_qstart_new','notif_qend_new')\"",
+     "takes": "reminder_time_new, the time of day used for the due and overdue reminders of a task whose due date has no time (a dueDate whose remainder by 60000 is 0). Also the quiet-hours settings, which are off on a fresh install. In code, the assistant then builds the list. The due reminder is at dueDate, or at reminder_time_new on the due day when the date has no time, if flag 2 is set. The overdue reminder is daily from one day after the due date if flag 4 is set. Snooze is at snoozeTime if it is not 0. The random reminder repeats every notifications ms, at times the app picks at random, and not while the task is hidden. The fixed-time alarms and the location reminders come from steps 2 and 3."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "For the task: read tasksorg.alarms (time); from tasksorg.tasks read dueDate, notificationFlags (when due / when overdue), notifications (random period), snoozeTime and lastNotified; read tasksorg.geofences joined to tasksorg.places for location reminders (place, radius, arrival, departure); read reminder_time_new from tasksorg.preferences for the time of a due reminder on a date-only due date. The reminder times are worked out in code from these stored values."
+    }
+   ]
+  },
+  "15.13#13/2": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "For location reminders (the kind the user names): \"SELECT g.geofence_id, g.task, t.title, p.name, p.address, g.radius, g.arrival, g.departure FROM tasksorg.geofences g JOIN tasksorg.places p ON p.uid = g.place JOIN tasksorg.tasks t ON t._id = g.task ORDER BY p.name, t.title\"",
+     "takes": "Every location reminder, with its task, place, radius and whether it fires on arriving or leaving. Tasks the user cannot see (deleted ones) drop out of the join."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "If the user asks for another kind, the assistant uses the matching query instead. Fixed-time: \"SELECT a._id, a.task, t.title, a.time FROM tasksorg.alarms a JOIN tasksorg.tasks t ON t._id = a.task ORDER BY a.time\". When due: \"SELECT _id, title, dueDate FROM tasksorg.tasks WHERE (notificationFlags & 2) <> 0 AND dueDate <> 0\". Overdue: \"... WHERE (notificationFlags & 4) <> 0 AND dueDate <> 0\". Random: \"SELECT _id, title, notifications FROM tasksorg.tasks WHERE notifications > 0\". Snoozed: \"SELECT _id, title, snoozeTime FROM tasksorg.tasks WHERE snoozeTime <> 0\".",
+     "takes": "The reminders of the chosen kind, each with its task. The assistant shows them together."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Reads the reminders of the chosen kind with their tasks. Location reminders come from tasksorg.geofences joined to tasksorg.places and tasksorg.tasks. Fixed-time reminders come from tasksorg.alarms. Due, overdue, random and snoozed reminders come from tasksorg.tasks (the notificationFlags bits, notifications and snoozeTime)."
+    }
+   ]
+  },
+  "15.13#13/3": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"SELECT place_id, uid, name, address, latitude, longitude FROM tasksorg.places WHERE name ILIKE '%<place name the user gives>%' OR address ILIKE '%<same text>%'\". The place name comes from the user.",
+     "takes": "The uid of the place the user means. If several places match, the assistant asks the user which one."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"SELECT g.geofence_id, g.task, t.title, t.completed, g.radius, g.arrival, g.departure FROM tasksorg.geofences g JOIN tasksorg.tasks t ON t._id = g.task WHERE g.place = '<uid from step 1>' ORDER BY t.title\"",
+     "takes": "The reminders set for that place: each task's title, the radius, and whether it fires on arriving (arrival = 1) or on leaving (departure = 1)."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Reads the tasksorg.geofences rows whose place is the given place's uid in tasksorg.places, with their radius, arrival and departure, joined to tasksorg.tasks for the task titles."
+    }
+   ]
+  },
+  "15.13#13/4": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"SELECT a._id AS alarm_id, a.task, t.title, a.time, t.dueDate, t.hideUntil, t.notificationFlags FROM tasksorg.alarms a JOIN tasksorg.tasks t ON t._id = a.task WHERE t.title ILIKE '%<task title, if the user names one>%' ORDER BY a.task, a.time\". The task filter comes from the user and is left out to cover all tasks.",
+     "takes": "For each fixed-time reminder: its time, and its task's due date and start date (hideUntil). In code, the assistant computes how far ahead each reminder is as dueDate minus time, and hideUntil minus time, for the dates that are not 0. It shows the result in days, hours and minutes, with a negative value meaning the reminder is after the date. The reminder on the due date itself (flag 2) is at the due date, so its offset is 0."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Reads each tasksorg.alarms time together with its task's dueDate and hideUntil (the start date) from tasksorg.tasks. The assistant then computes how far before the date each reminder fires, as the date minus the alarm time."
+    }
+   ]
+  },
+  "15.13#13/5": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"SELECT _id, title, dueDate, notificationFlags, notifications, snoozeTime, recurrence, repeatUntil FROM tasksorg.tasks WHERE notificationFlags <> 0 OR notifications > 0 OR snoozeTime <> 0 OR _id IN (SELECT task FROM tasksorg.alarms)\"",
+     "takes": "How each task's reminders repeat. Flag 4 means an overdue reminder once a day from one day after the due date. notifications is a random reminder every that many ms. Flag 8 means it rings nonstop and flag 16 means it rings five times. recurrence and repeatUntil show that the due and overdue reminders move to each new date when the task repeats (tasks.T6)."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"SELECT a._id, a.task, a.time FROM tasksorg.alarms a JOIN tasksorg.tasks t ON t._id = a.task ORDER BY a.task, a.time\"",
+     "takes": "The fixed-time reminders. Each fires once at its time. It moves later by the same amount only when its task repeats with a later due date (tasks.T6), according to the recurrence from step 1."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Reads tasksorg.tasks for each task. It gets notifications (the period of random reminders in ms) and notificationFlags (2 when due; 4 overdue, once a day from one day after the due date; 8 nonstop or 16 five times, which is how a reminder rings again). It also gets dueDate, recurrence and repeatUntil, because the due and overdue reminders and the alarms move with a repeating task (tasks.T6)."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "for": "Reads tasksorg.alarms (task, time) to show the fixed-time reminders. Each fires once at its time and moves only when its repeating task repeats."
+    }
+   ]
+  },
+  "15.13#14/1": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"SELECT _id, title, dueDate FROM tasksorg.tasks WHERE deleted = 0 AND title ILIKE '%<task title the user gives>%'\". The title comes from the user.",
+     "takes": "The task's _id, here called T. If several tasks match, the assistant asks the user which one."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"SELECT _id, time, to_timestamp(time / 1000.0) AS local_time FROM tasksorg.alarms WHERE task = T ORDER BY time\". T comes from step 1.",
+     "takes": "The task's existing fixed-time reminders, shown in local time. To change a reminder, the assistant takes the _id of the alarm the user means, here called A."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "To add a reminder: \"INSERT INTO tasksorg.alarms (task, time) VALUES (T, (extract(epoch from timestamptz '<date and time the user gives, e.g. 2026-12-05 09:30>') * 1000)::bigint) RETURNING _id, task, time\". A timestamptz literal without a zone is read in the session time zone America/Los_Angeles, so the stored epoch ms is the moment the user chose. To change a reminder, the assistant first sends \"BEGIN\".",
+     "takes": "For an add, the new alarm row; alarms.T1 sets the task's modified. For a change, an open transaction."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "For a change only: \"DELETE FROM tasksorg.alarms WHERE _id = A AND task = T\". A comes from step 2.",
+     "takes": "{\"rows_changed\": 1}. An alarm cannot be updated in place (alarms.A2), so the old one is deleted."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "For a change only: \"INSERT INTO tasksorg.alarms (task, time) VALUES (T, (extract(epoch from timestamptz '<new date and time the user gives>') * 1000)::bigint) RETURNING _id, time\"",
+     "takes": "The replacement alarm row at the new local time."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "For a change only: \"COMMIT\"",
+     "takes": "The change is saved. alarms.S1 (at most one alarm per time per task) is checked here. If the COMMIT is refused, the assistant reports the clash. If a statement failed earlier, it sends \"ROLLBACK\" instead."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": true,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Adds a fixed-time reminder by inserting a tasksorg.alarms row (task, time). An alarm cannot be changed after it is added, so to change one the assistant deletes the old row and inserts a row with the new time inside BEGIN…COMMIT."
+    }
+   ],
+   "first": {
+    "feasible": true,
+    "passed": false,
+    "unknown_tools": [],
+    "check": "The alarm time is computed as extract(epoch from timestamp '<date and time>') * 1000. In this SQL, extract(epoch) of a timestamp without time zone gives nominal UTC seconds and ignores the session zone America/Los_Angeles. The stored alarms.time is therefore 7 or 8 hours off the moment the user chose, so the reminder would not fire at the set time. A timestamptz literal or cast is needed."
+   }
+  },
+  "15.13#14/2": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "The state has no reminders set relative to a task's start or due date with an offset. tasksorg.alarms holds only absolute times, which do not move when the task's dates change; they move only when a repeating task repeats. The only date-tied settings are the remind-when-due and remind-when-overdue bits, which take no offset and do not apply to the start date.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "15.13#14/3": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"SELECT _id, title, notifications, hideUntil FROM tasksorg.tasks WHERE title ILIKE '%<task title the user gives>%'\". The task title comes from the user.",
+     "takes": "The task's _id and its current random-reminder period. If several tasks match, the assistant asks the user which one."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"UPDATE tasksorg.tasks SET notifications = <period in hours the user gives> * 3600000 WHERE _id = <_id from step 1> RETURNING _id, notifications\". The app's choices are 1, 24, 168, 336, 730 or 1460 hours. tasks.A3 allows this change.",
+     "takes": "The updated period, which confirms the random reminder is set. It does not fire while the task is hidden."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Sets tasksorg.tasks.notifications on the task to the random-reminder period in milliseconds."
+    }
+   ]
+  },
+  "15.13#14/4": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"SELECT _id, title, snoozeTime, lastNotified FROM tasksorg.tasks WHERE title ILIKE '%<task title the user gives>%'\". The task title comes from the user.",
+     "takes": "The task's _id and its lastNotified. If several tasks match, the assistant asks the user which one."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"UPDATE tasksorg.tasks SET snoozeTime = (extract(epoch from now()) * 1000)::bigint + <minutes the user gives> * 60000 WHERE _id = <_id from step 1> RETURNING _id, snoozeTime\". For an exact time instead, the assistant uses (extract(epoch from timestamp '<time the user gives>') * 1000)::bigint. tasks.A3 allows this change. Because the time is later than now, tasks.T10 removes the task's tasksorg.notification row.",
+     "takes": "The new snoozeTime. The reminder fires again then, since it is later than lastNotified."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Sets tasksorg.tasks.snoozeTime on the task to the later time; a time later than now also removes the task's tasksorg.notification row."
+    }
+   ]
+  },
+  "15.13#15/1": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"SELECT _id, remoteId, name FROM tasksorg.tagdata\": a fixed read from the story, before the import starts.",
+     "takes": "The existing tags with their names and remoteIds. Each imported tag whose name matches one of these, ignoring case, reuses that tag instead of adding a new one (tagdata.S2)."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"BEGIN\".",
+     "takes": "The transaction is open, so every later statement applies together or not at all."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "One \"INSERT INTO tasksorg.tasks (title, notes, importance, dueDate, hideUntil, completed, recurrence, repeatUntil, notificationFlags, notifications, ...) VALUES (...) RETURNING _id, remoteId\" for each imported task. The values come from the user's import data. Dates are written in the epoch-ms forms the catalog gives: a day at 12:00 local, a moment at :01.",
+     "takes": "The new _id and remoteId of each imported task, matched to its entry in the import."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"INSERT INTO tasksorg.tagdata (name, color, td_icon) VALUES (...) RETURNING _id, remoteId\" for each imported tag that the first read did not find. Name, color and icon come from the import data.",
+     "takes": "The remoteId of each new tag."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"INSERT INTO tasksorg.tags (task, tag_uid) VALUES (...)\" for each tag on a task in the import. task is the _id the task insert returned. tag_uid is the remoteId from the first read or from the tagdata insert.",
+     "takes": "Confirmation of the rows added. The app fills name and task_uid itself (tags.T1)."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"INSERT INTO tasksorg.alarms (task, time) VALUES (...)\" for each fixed-time reminder in the import. task is the returned _id; time is the import's reminder time in epoch ms.",
+     "takes": "Confirmation of the alarms added."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"COMMIT\".",
+     "takes": "Either success, so the whole import is in, or a refusal naming the broken constraint and rows. A refused COMMIT rolls everything back. If any earlier statement failed, the assistant sends \"ROLLBACK\" instead, so nothing of the import remains."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Sends BEGIN, then inserts the tasksorg.tasks rows (with RETURNING _id), the tasksorg.tagdata and tasksorg.tags rows and the tasksorg.alarms rows, then COMMIT. On any failure it sends ROLLBACK, so the import is applied entirely or not at all."
+    }
+   ]
+  },
+  "15.13#15/2": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"SELECT _id, title FROM tasksorg.tasks WHERE title ILIKE '%<words the user gives>%'\". The words come from the user's description of the task.",
+     "takes": "The _id of the task the reminder is for."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"SELECT place_id, uid, name, latitude, longitude FROM tasksorg.places\".",
+     "takes": "The saved places. This checks that the new coordinates, cut to four decimals, are not already saved (places.S1)."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"BEGIN\".",
+     "takes": "The transaction is open."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"INSERT INTO tasksorg.places (name, address, phone, url, latitude, longitude) VALUES (...) RETURNING uid\". The values come from the place the user gives.",
+     "takes": "The new place's uid."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"INSERT INTO tasksorg.geofences (task, place, radius, arrival, departure) VALUES (...)\". task is the _id from the task read; place is the uid just returned. radius, arrival and departure come from the user, or are left out to take the defaults.",
+     "takes": "Confirmation that the location reminder was added."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"COMMIT\". On any failure the assistant sends \"ROLLBACK\" instead.",
+     "takes": "Either both the place and the reminder are saved, or neither is."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Sends BEGIN, inserts the tasksorg.places row (RETURNING uid), inserts the tasksorg.geofences row with that place uid and the task, then COMMIT. On any failure it sends ROLLBACK, so the place and the reminder are saved together or not at all."
+    }
+   ]
+  },
+  "15.13#15/4": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"SELECT t._id, t.title, t.dueDate, t.hideUntil, t.notificationFlags, t.notifications, t.snoozeTime FROM tasksorg.tasks t WHERE t.title ILIKE '%<words the user gives>%'\" and \"SELECT _id, time FROM tasksorg.alarms WHERE task = <that _id>\".",
+     "takes": "The task's _id, its current dates and reminder settings, and its alarms (_id, time)."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"BEGIN\".",
+     "takes": "The transaction is open."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"UPDATE tasksorg.tasks SET dueDate = ..., hideUntil = ..., notificationFlags = ..., notifications = ..., snoozeTime = ... WHERE _id = <task _id>\". The new values come from the user, in the catalog's epoch-ms forms.",
+     "takes": "rows_changed. If snoozeTime is not set, a changed dueDate clears it (tasks.T9)."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"DELETE FROM tasksorg.alarms WHERE _id IN (...)\". The _ids are the alarms that no longer fit the new dates, from the alarm read.",
+     "takes": "rows_changed."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"INSERT INTO tasksorg.alarms (task, time) VALUES (...)\". These are the new reminder times the user gives. Alarms cannot be changed after they are added, so an old one is replaced by a delete and an insert.",
+     "takes": "Confirmation of the new alarms."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"COMMIT\". On any failure the assistant sends \"ROLLBACK\" instead.",
+     "takes": "Either all the date and reminder changes apply together, or none do."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Sends BEGIN, then the changes in one transaction, then COMMIT, so all apply or none do. The changes are: UPDATE tasksorg.tasks for dueDate, hideUntil, notificationFlags, notifications and snoozeTime; INSERT and DELETE on tasksorg.alarms for the fixed-time reminders; and changes to tasksorg.geofences if needed. It sends ROLLBACK to undo everything if a step fails."
+    }
+   ]
+  },
+  "15.13#17/1": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"SELECT _id, name FROM tasksorg.tagdata\".",
+     "takes": "The _id of the tag whose name matches the one the user gives. It also confirms that no other tag already has the new name, ignoring case (tagdata.S2)."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"UPDATE tasksorg.tagdata SET name = '<new name from the user>' WHERE _id = <tag _id>\".",
+     "takes": "rows_changed = 1. The app copies the new name into the tag's tasksorg.tags rows (tagdata.T2), so no task needs retagging."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Reads tasksorg.tagdata to find the tag, then UPDATEs its name. The app copies the new name into the tag's tasksorg.tags rows (tagdata.T2), so no task needs retagging."
+    }
+   ]
+  },
+  "15.13#17/2": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"SELECT _id, name, color FROM tasksorg.tagdata\".",
+     "takes": "The _id of the tag the user names."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"UPDATE tasksorg.tagdata SET color = <ARGB integer of the color the user picks> WHERE _id = <tag _id>\".",
+     "takes": "rows_changed = 1."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Reads tasksorg.tagdata to find the tag, then UPDATEs its color to the new ARGB value."
+    }
+   ]
+  },
+  "15.13#17/3": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"SELECT _id, name, color FROM tasksorg.tagdata\".",
+     "takes": "The _id of the tag the user names."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"UPDATE tasksorg.tagdata SET color = 0 WHERE _id = <tag _id>\". 0 means no color.",
+     "takes": "rows_changed = 1."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "UPDATEs the tag's color in tasksorg.tagdata to 0, which means no color."
+    }
+   ]
+  },
+  "15.13#17/4": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"SELECT _id, name, td_icon FROM tasksorg.tagdata\".",
+     "takes": "The _id of the tag the user names."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"UPDATE tasksorg.tagdata SET td_icon = <icon index the user picks> WHERE _id = <tag _id>\".",
+     "takes": "rows_changed = 1."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Reads tasksorg.tagdata to find the tag, then UPDATEs its td_icon to the new icon index."
+    }
+   ]
+  },
+  "15.13#17/5": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"SELECT _id, name, td_icon FROM tasksorg.tagdata\".",
+     "takes": "The _id of the tag the user names."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"UPDATE tasksorg.tagdata SET td_icon = -1 WHERE _id = <tag _id>\". -1 is the default label icon, so the custom icon is removed.",
+     "takes": "rows_changed = 1."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "UPDATEs the tag's td_icon in tasksorg.tagdata to -1, which sets it back to the default label icon."
+    }
+   ]
+  },
+  "15.13#18/1": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "A list's name cannot be changed. gtl_title in tasksorg.google_task_lists and cdl_name in tasksorg.caldav_lists are set by the app only, and no write sends a rename to the list's account.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "15.13#18/2": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "Only Google Tasks lists can be recolored (gtl_color, kept only on the phone). The color of a CalDAV or EteSync list (cdl_color) is set by the app only, and no write syncs a color change to the account.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "15.13#18/3": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"SELECT gtl_id, gtl_title, gtl_icon FROM tasksorg.google_task_lists\" and \"SELECT cdl_id, cdl_name, cdl_icon FROM tasksorg.caldav_lists\".",
+     "takes": "The list whose title matches the one the user names, which table it is in, and its id."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"UPDATE tasksorg.google_task_lists SET gtl_icon = <icon index from the user> WHERE gtl_id = <id>\", or \"UPDATE tasksorg.caldav_lists SET cdl_icon = <icon index from the user> WHERE cdl_id = <id>\", depending on which table the list is in.",
+     "takes": "rows_changed = 1."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "UPDATEs gtl_icon in tasksorg.google_task_lists, or cdl_icon in tasksorg.caldav_lists, to the new icon index. Both are kept only on the phone."
+    }
+   ]
+  },
+  "15.13#19/1": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"SELECT _id, title FROM tasksorg.tasks WHERE <condition the user gives, e.g. title ILIKE '%...%'> ORDER BY _id LIMIT 50\". Deleted tasks are not visible, so they are not picked.",
+     "takes": "The _ids and current titles of up to 50 tasks. The assistant computes each new title in code from the user's instruction."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"BEGIN\".",
+     "takes": "The transaction is open."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"UPDATE tasksorg.tasks SET title = '<new title computed for this task>' WHERE _id = <_id>\" for each picked task. Alternatively, one UPDATE with a CASE on _id. The title is stored as given, because parsing happens only on insert.",
+     "takes": "rows_changed for each task."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"COMMIT\". On any failure the assistant sends \"ROLLBACK\" instead.",
+     "takes": "All the titles are renamed together."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Reads tasksorg.tasks to pick the tasks and their current titles, then UPDATEs the title of up to 50 tasks, inside BEGIN and COMMIT if they should change together."
+    }
+   ]
+  },
+  "15.13#19/2": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT _id, title, notes FROM tasksorg.tasks WHERE <the user's selection, e.g. a title pattern, or _id IN the ids the user names> ORDER BY _id. The selection comes from the story. Deleted tasks are not shown, so every row returned is a live task.",
+     "takes": "The _id, title and current notes of each task to change, up to 50, so the user can confirm the set."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "UPDATE tasksorg.tasks SET notes = '<new notes text from the user>' WHERE _id IN (<_ids from the previous call>). To update only shared text inside longer notes, use SET notes = replace(notes, '<old text from user>', '<new text from user>') instead. tasks.A3 allows this. tasks.T3 sets modified to now.",
+     "takes": "{\"rows_changed\": n}. n equals the number of chosen tasks, which confirms that all were updated in one statement."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Reads tasksorg.tasks to pick the tasks (_id, title, notes), then updates notes on all of them at once with UPDATE tasksorg.tasks SET notes = ... WHERE _id IN (...), as tasks.A3 allows."
+    }
+   ]
+  },
+  "15.13#19/3": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT _id, title, importance FROM tasksorg.tasks WHERE <the user's selection, or _id IN the ids the user names> ORDER BY _id LIMIT 50. The selection comes from the story.",
+     "takes": "The _id, title and current importance of up to 50 tasks to change."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "UPDATE tasksorg.tasks SET importance = <0 high, 1 medium, 2 low or 3 none, from the priority the user gives> WHERE _id IN (<_ids from the previous call>). tasks.A3 allows this, and tasks.S1 holds because the value is 0 to 3.",
+     "takes": "{\"rows_changed\": n}, matching the number of chosen tasks."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Reads tasksorg.tasks to pick up to 50 tasks, then updates importance (0 high to 3 none) on all of them with one UPDATE, as tasks.A3 allows."
+    }
+   ]
+  },
+  "15.13#19/4": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT _id, title, \"dueDate\", \"hideUntil\" FROM tasksorg.tasks WHERE <the user's selection, e.g. the project's tasks the user names> ORDER BY _id. The selection comes from the story.",
+     "takes": "The _id, current dueDate and current hideUntil (epoch ms; 0 means none) of each chosen task."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "UPDATE tasksorg.tasks SET \"dueDate\" = CASE WHEN \"dueDate\" = 0 THEN 0 ELSE (extract(epoch FROM to_timestamp(\"dueDate\"/1000.0) + interval '<n> days')*1000)::bigint END, \"hideUntil\" = CASE WHEN \"hideUntil\" = 0 THEN 0 ELSE (extract(epoch FROM to_timestamp(\"hideUntil\"/1000.0) + interval '<n> days')*1000)::bigint END WHERE _id IN (<_ids from the first call>). The shift <n> comes from the user. Because the statement runs in America/Los_Angeles, adding days keeps the local 12:00 of a day due date, the :01 second of a due time, and 00:00 of a start date, also across a change of daylight saving time. To set fixed new dates instead, use for a due day (extract(epoch FROM timestamptz '<date from user> 12:00')*1000)::bigint, for a due time that minute plus 1000 ms, and for a start day (extract(epoch FROM timestamptz '<date from user> 00:00')*1000)::bigint. tasks.A3 allows this. tasks.T9 clears snoozeTime and tasks.T3 sets modified.",
+     "takes": "{\"rows_changed\": n}, matching the number of chosen tasks."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Reads dueDate and hideUntil of the chosen tasks in tasksorg.tasks, then updates dueDate (due date) and hideUntil (start date) on many tasks, for example shifting each by an offset or setting new epoch-ms values, in one UPDATE or one transaction, as tasks.A3 allows."
+    }
+   ]
+  },
+  "15.13#19/5": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT _id, title, recurrence, \"repeatUntil\", \"dueDate\" FROM tasksorg.tasks WHERE <the user's selection of routine tasks, e.g. recurrence <> '' or the titles the user names> ORDER BY _id. The selection comes from the story.",
+     "takes": "The _id and current repeat rule and repeatUntil of each chosen task."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "UPDATE tasksorg.tasks SET recurrence = '<RRULE built from the user's new rhythm, e.g. RRULE:FREQ=WEEKLY;INTERVAL=2;BYDAY=SA, with ;FROM=COMPLETION at the end if the user wants it counted from completion, or '' for no repeat>', \"repeatUntil\" = <0, or (extract(epoch FROM timestamptz '<end date from user> 00:00')*1000)::bigint> WHERE _id IN (<_ids from the previous call>). Leave out the repeatUntil assignment if the user gives no end. tasks.A3 allows this.",
+     "takes": "{\"rows_changed\": n}, matching the number of chosen tasks."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Reads the chosen tasks in tasksorg.tasks, then updates recurrence (an RRULE text, '' for no repeat) and, if wanted, repeatUntil on many tasks at once, as tasks.A3 allows."
+    }
+   ]
+  },
+  "15.13#2/1": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT _id, title, notes FROM tasksorg.tasks WHERE title ILIKE '%<words of the title from the user>%' ORDER BY modified DESC. The words come from the user.",
+     "takes": "The _id of the task the user means. If several match, the assistant shows the titles so the user can pick one."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "UPDATE tasksorg.tasks SET title = '<corrected title from user>' (and/or notes = '<corrected notes from user>') WHERE _id = <_id from the previous call>. tasks.A3 allows this. The title is stored as given, because parsing (tasks.T2) runs only on insert.",
+     "takes": "{\"rows_changed\": 1}"
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Finds the task in tasksorg.tasks by its title, then updates its title or notes, as tasks.A3 allows."
+    }
+   ]
+  },
+  "15.13#2/3": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT _id, title, importance, recurrence, \"repeatUntil\" FROM tasksorg.tasks WHERE title ILIKE '%<words from the user>%'. The words come from the user.",
+     "takes": "The task's _id and its current priority and repeat rule."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "UPDATE tasksorg.tasks SET importance = <0-3 from the user's priority> and/or recurrence = '<RRULE from the user's rule, or ''>' (and \"repeatUntil\" = <0 or 00:00 of the user's end date in epoch ms>) WHERE _id = <_id from the previous call>. tasks.A3 allows this.",
+     "takes": "{\"rows_changed\": 1}"
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Finds the task in tasksorg.tasks, then updates its importance or its recurrence (and repeatUntil), as tasks.A3 allows."
+    }
+   ]
+  },
+  "15.13#2/4": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT _id, title, parent FROM tasksorg.tasks WHERE title ILIKE '%<words from user>%'. Run it for the task and, if the user names one, for the new parent.",
+     "takes": "The _id and parent of the task, and the _id of the new parent."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT gtl_id, gtl_remote_id, gtl_title FROM tasksorg.google_task_lists, followed by SELECT cdl_uuid, cdl_name FROM tasksorg.caldav_lists (one statement each).",
+     "takes": "The gtl_remote_id or cdl_uuid of the list whose name the user gives."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT gt_task, gt_list_id, gt_parent FROM tasksorg.google_tasks WHERE gt_task IN (<task _id>, <new parent _id>) AND gt_deleted = 0, followed by SELECT cd_task, cd_calendar FROM tasksorg.caldav_tasks WHERE cd_task IN (...) AND cd_deleted = 0. The ids come from the first call.",
+     "takes": "The list each task is in now: Google, CalDAV or none."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "Move to another list. For a Google list: INSERT INTO tasksorg.google_tasks (gt_task, gt_list_id) VALUES (<task _id>, '<gtl_remote_id>'). For a CalDAV list: INSERT INTO tasksorg.caldav_tasks (cd_task, cd_calendar) VALUES (<task _id>, '<cdl_uuid>'). google_tasks.T2 and caldav_tasks.T2 take the task and its subtasks out of the old list. To move it to no list: DELETE FROM tasksorg.google_tasks (or tasksorg.caldav_tasks) WHERE gt_task (cd_task) = <task _id> AND gt_deleted (cd_deleted) = 0.",
+     "takes": "The rows changed, or the inserted row."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "Change the parent, once the task is in the parent's list (moved first by the step above if needed). For a task in no list or a CalDAV list: UPDATE tasksorg.tasks SET parent = <parent _id, or 0> WHERE _id = <task _id>. Following tasks.A4, both tasks must be in the same CalDAV list or both in no list. tasks.T8 sets parent_uuid and cd_remote_parent. For a task in a Google list: UPDATE tasksorg.google_tasks SET gt_parent = <parent _id, or 0> WHERE gt_task = <task _id> AND gt_deleted = 0. Following google_tasks.A3, the parent must be a top-level row in the same list. To do the list move and the parent change together, send BEGIN, the two statements, then COMMIT.",
+     "takes": "{\"rows_changed\": 1}, or a refusal naming the rule (tasks.A4 or google_tasks.A3) if the parent is not allowed."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Reads tasksorg.google_task_lists, tasksorg.caldav_lists and the task's current tasksorg.google_tasks or tasksorg.caldav_tasks row. Moves the task to another list by inserting a google_tasks row (gt_task, gt_list_id) or a caldav_tasks row (cd_task, cd_calendar); the app's triggers move it out of the old list. Takes it out of a list by deleting its row. Changes the parent task through tasksorg.tasks.parent for a task in no list or in a CalDAV list, or through google_tasks.gt_parent for a task in a Google Tasks list."
+    }
+   ]
+  },
+  "15.13#20/1": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT gtl_remote_id, gtl_title FROM tasksorg.google_task_lists, followed by SELECT cdl_uuid, cdl_name FROM tasksorg.caldav_lists (one statement each). The target list's name comes from the user.",
+     "takes": "The target list's gtl_remote_id or cdl_uuid."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT _id, title, parent FROM tasksorg.tasks WHERE <the user's selection> ORDER BY _id. The selection comes from the story.",
+     "takes": "The _ids of the chosen tasks and their parents. The assistant drops a chosen task whose ancestor is also chosen, because moving the ancestor takes its subtasks along."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "BEGIN",
+     "takes": "The transaction is open."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "For each remaining chosen _id, send one statement. For a Google list: INSERT INTO tasksorg.google_tasks (gt_task, gt_list_id) VALUES (<_id>, '<gtl_remote_id>'). For a CalDAV list: INSERT INTO tasksorg.caldav_tasks (cd_task, cd_calendar) VALUES (<_id>, '<cdl_uuid>'). The other option is one INSERT ... SELECT over the _id list. A task already in that list is skipped (google_tasks.T1, caldav_tasks.T1). The triggers take each task out of its old list.",
+     "takes": "The inserted rows."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "COMMIT. If it fails because of a concurrent transaction, the assistant repeats the transaction. If a statement fails, it sends ROLLBACK and starts again.",
+     "takes": "Confirmation that all the tasks are now in the target list."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Reads the target list's id from tasksorg.google_task_lists or tasksorg.caldav_lists. Then, in one transaction, inserts a tasksorg.google_tasks row (gt_task, gt_list_id) or a tasksorg.caldav_tasks row (cd_task, cd_calendar) for each chosen task, which moves each task into that list."
+    }
+   ]
+  },
+  "15.13#20/2": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT _id, title, parent FROM tasksorg.tasks WHERE title ILIKE '%<child words>%' OR title ILIKE '%<parent words>%'. The words come from the user.",
+     "takes": "The _ids of the task and of the intended parent."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT gt_task, gt_list_id, gt_parent FROM tasksorg.google_tasks WHERE gt_task IN (<both _ids>) AND gt_deleted = 0, followed by SELECT cd_task, cd_calendar FROM tasksorg.caldav_tasks WHERE cd_task IN (<both _ids>) AND cd_deleted = 0.",
+     "takes": "Which list each task is in."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "If the two tasks are in different lists, first move the child into the parent's list by INSERT INTO tasksorg.google_tasks (gt_task, gt_list_id) or tasksorg.caldav_tasks (cd_task, cd_calendar), using the parent's list from the previous call. Then make it a subtask. If the task is in no list or a CalDAV list: UPDATE tasksorg.tasks SET parent = <parent _id> WHERE _id = <child _id> (tasks.A4). If it is in a Google list: UPDATE tasksorg.google_tasks SET gt_parent = <parent _id> WHERE gt_task = <child _id> AND gt_deleted = 0 (google_tasks.A3). Wrap the statements in BEGIN and COMMIT when there is more than one.",
+     "takes": "{\"rows_changed\": 1}"
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Reads both tasks and whether they have tasksorg.google_tasks or tasksorg.caldav_tasks rows. Then sets tasksorg.tasks.parent to the parent's _id (task in no list or in a CalDAV list, following tasks.A4), or sets tasksorg.google_tasks.gt_parent (task in a Google Tasks list, following google_tasks.A3)."
+    }
+   ]
+  },
+  "15.13#20/3": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT _id, title, parent FROM tasksorg.tasks WHERE title ILIKE '%<words from user>%'. The words come from the user.",
+     "takes": "The subtask's _id and parent."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT gt_id, gt_parent FROM tasksorg.google_tasks WHERE gt_task = <_id> AND gt_deleted = 0. The _id comes from the previous call.",
+     "takes": "Whether the subtask is in a Google list."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "If it is in a Google list: UPDATE tasksorg.google_tasks SET gt_parent = 0 WHERE gt_task = <_id> AND gt_deleted = 0. Otherwise: UPDATE tasksorg.tasks SET parent = 0 WHERE _id = <_id>. tasks.A4 allows 0, and tasks.T8 clears parent_uuid and cd_remote_parent.",
+     "takes": "{\"rows_changed\": 1}"
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Reads the subtask's rows, then sets tasksorg.tasks.parent to 0 (task in no list or in a CalDAV list), or sets tasksorg.google_tasks.gt_parent to 0 (task in a Google Tasks list)."
+    }
+   ]
+  },
+  "15.13#20/4": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT _id, title, parent, completed, remoteId FROM tasksorg.tasks WHERE title ILIKE '%<parent title the user gives>%' OR title ILIKE ANY (ARRAY['%<each task title the user gives>%', ...]). The patterns come from the titles the user names.",
+     "takes": "The parent task's _id P and the _ids of the tasks to group under it. Deleted tasks are not visible."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT gt_task, gt_list_id, gt_parent, gt_order FROM tasksorg.google_tasks WHERE gt_deleted = 0 AND gt_task IN (P and the chosen _ids from step 1)",
+     "takes": "Which of these tasks are in a Google Tasks list, which list, and their gt_parent. The parent P must have gt_parent 0 if it is in a Google list."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT cd_task, cd_calendar FROM tasksorg.caldav_tasks WHERE cd_deleted = 0 AND cd_task IN (P and the chosen _ids from step 1)",
+     "takes": "Which tasks are in a CalDAV list and which list. A task with neither row is in no list. From this, the assistant decides for each chosen task whether it is already in P's list."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "WITH RECURSIVE d(id) AS (SELECT _id FROM tasksorg.tasks WHERE parent IN (chosen _ids) UNION SELECT t._id FROM tasksorg.tasks t JOIN d ON t.parent = d.id) SELECT id FROM d. Also run SELECT DISTINCT gt_parent FROM tasksorg.google_tasks WHERE gt_deleted = 0 AND gt_parent IN (chosen _ids).",
+     "takes": "The descendants of the chosen tasks. If P is among them, P is one of their own subtasks, so tasks.A4 would refuse that task. The second query shows which chosen tasks have Google subtasks: Google has one level, so such a task cannot go under P (google_tasks.A3). The assistant tells the user about those tasks."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "BEGIN",
+     "takes": "Opens one transaction for the batch."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "Case A, P is in no list or in a CalDAV list L. For each chosen task in a different list, first bring it into P's list. If P is in CalDAV list L: INSERT INTO tasksorg.caldav_tasks (cd_task, cd_calendar) VALUES (<task _id>, '<L from step 3>'); caldav_tasks.T2 moves the task to the top level of L. If P is in no list: DELETE FROM tasksorg.caldav_tasks WHERE cd_task = <id> AND cd_deleted = 0, or DELETE FROM tasksorg.google_tasks WHERE gt_task = <id> AND gt_deleted = 0; the task leaves for no list (caldav_tasks.T3 / google_tasks.T4). Then send UPDATE tasksorg.tasks SET parent = P WHERE _id IN (chosen _ids).",
+     "takes": "The rows changed. tasks.T8 sets parent_uuid, and cd_remote_parent in L. tasks.T3 sets modified."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "Case B, P is in Google Tasks list G with gt_parent 0. A chosen task already in G: UPDATE tasksorg.google_tasks SET gt_parent = P, gt_order = <number of P's current child rows, counted by SELECT count(*) FROM tasksorg.google_tasks WHERE gt_deleted = 0 AND gt_list_id = G AND gt_parent = P> WHERE gt_deleted = 0 AND gt_list_id = G AND gt_task = <id>. Send this one row per statement. A chosen task in no list or another list: first INSERT INTO tasksorg.google_tasks (gt_task, gt_list_id) VALUES (<id>, '<G>'). With gt_parent 0, google_tasks.T2 moves the task into G, sets its parent to 0 and deletes its old rows. Then run the UPDATE above to set its gt_parent to P.",
+     "takes": "The rows changed. google_tasks.T3 keeps gt_order consecutive, sets gt_moved and sets modified."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "COMMIT",
+     "takes": "The batch is saved. If it is refused (tasks.A4, google_tasks.A3, across.S1/S2), send ROLLBACK and tell the user which task and which rule; retry on a concurrency failure."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT t._id, t.title, t.parent, g.gt_parent FROM tasksorg.tasks t LEFT JOIN tasksorg.google_tasks g ON g.gt_task = t._id AND g.gt_deleted = 0 WHERE t._id IN (chosen _ids)",
+     "takes": "Confirms that every chosen task is now under P."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Read tasksorg.tasks (and tasksorg.google_tasks / tasksorg.caldav_tasks) to find the chosen tasks, the parent, and the list each is in. For tasks in no list or a CalDAV list, set tasks.parent to the parent's _id in one UPDATE (tasks.A3/A4); parent_uuid and cd_remote_parent follow by tasks.T8. For tasks in a Google Tasks list, set google_tasks.gt_parent instead (google_tasks.A2/A3)."
+    }
+   ]
+  },
+  "15.13#20/5": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT gtl_id, gtl_remote_id, gtl_title FROM tasksorg.google_task_lists",
+     "takes": "The Google Tasks lists. The assistant matches the user's target list names to gtl_remote_id."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT cdl_uuid, cdl_name, cdl_account FROM tasksorg.caldav_lists",
+     "takes": "The CalDAV/EteSync lists, matched by name to cdl_uuid."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT t._id, t.title, t.parent, g.gt_list_id, g.gt_parent, g.gt_order, c.cd_calendar FROM tasksorg.tasks t LEFT JOIN tasksorg.google_tasks g ON g.gt_task = t._id AND g.gt_deleted = 0 LEFT JOIN tasksorg.caldav_tasks c ON c.cd_task = t._id AND c.cd_deleted = 0 WHERE t.title ILIKE ANY (ARRAY[<patterns from the task titles the user names>])",
+     "takes": "The batch's task _ids, their current list and their parent (tasks.parent, or gt_parent)."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "BEGIN",
+     "takes": "Opens one transaction for the batch."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "Move to a Google list: INSERT INTO tasksorg.google_tasks (gt_task, gt_list_id) VALUES (<task _id from step 3>, '<gtl_remote_id from step 1>'). Move to a CalDAV list: INSERT INTO tasksorg.caldav_tasks (cd_task, cd_calendar) VALUES (<task _id>, '<cdl_uuid from step 2>'). Send one statement per task.",
+     "takes": "google_tasks.T2 / caldav_tasks.T2 move each task with its subtasks and delete its old list rows."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "Take tasks out of their list: DELETE FROM tasksorg.google_tasks WHERE gt_deleted = 0 AND gt_task IN (<ids>), and DELETE FROM tasksorg.caldav_tasks WHERE cd_deleted = 0 AND cd_task IN (<ids>).",
+     "takes": "The rows counted. The tasks go to no list and keep their subtasks (google_tasks.T4, caldav_tasks.T3)."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "Regroup tasks in no list or a CalDAV list: UPDATE tasksorg.tasks SET parent = <new parent _id, or 0 for top level> WHERE _id IN (<ids>). The parent must be in the same list (tasks.A4). Regroup tasks in a Google list: send one statement per row, UPDATE tasksorg.google_tasks SET gt_parent = <parent _id or 0>, gt_order = <position the user wants, or the count of the new parent's rows> WHERE gt_deleted = 0 AND gt_task = <id>.",
+     "takes": "The rows changed. tasks.T8 sets parent_uuid and cd_remote_parent. google_tasks.T3 keeps the order consecutive."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "COMMIT",
+     "takes": "The batch is saved. If it is refused, send ROLLBACK and report the named rule and rows; retry on a concurrency failure."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "Run the step-3 query again for the same _ids.",
+     "takes": "Confirms each task's new list and parent for the user."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Read the tasks and the lists in tasksorg.google_task_lists / tasksorg.caldav_lists. To move tasks to another list, insert rows into tasksorg.google_tasks or tasksorg.caldav_tasks (google_tasks.T2 / caldav_tasks.T2). To take tasks out of a list, delete their rows. To regroup, change tasks.parent, or gt_parent and gt_order. Statements can be wrapped in BEGIN/COMMIT for a batch."
+    }
+   ]
+  },
+  "15.13#21/1": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT place_id, uid, name, address FROM tasksorg.places",
+     "takes": "The saved place the user names, matched by name or address, and its uid."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT _id, title FROM tasksorg.tasks WHERE title ILIKE '%<task title the user gives>%'",
+     "takes": "The task's _id."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "INSERT INTO tasksorg.geofences (task, place) VALUES (<_id from step 2>, '<uid from step 1>') RETURNING geofence_id, radius, arrival, departure. Add radius, arrival or departure only if the user gives them.",
+     "takes": "The new location reminder. geofences.T1 fills the defaults (radius 250, arrival 0, departure 0). geofences.T2 sets the task's modified."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Read tasksorg.places to find the saved place's uid. Insert a tasksorg.geofences row with the task's _id and the place uid (geofences.A2); radius, arrival and departure take their defaults (geofences.T1)."
+    }
+   ]
+  },
+  "15.13#21/2": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT place_id, uid, name, address FROM tasksorg.places",
+     "takes": "The uid of the place the user names."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT _id, title FROM tasksorg.tasks WHERE title ILIKE ANY (ARRAY[<patterns from the titles the user gives>])",
+     "takes": "The _ids of the chosen tasks."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "INSERT INTO tasksorg.geofences (task, place) SELECT t._id, '<uid from step 1>' FROM tasksorg.tasks t WHERE t._id IN (<ids from step 2>) AND NOT EXISTS (SELECT 1 FROM tasksorg.geofences g WHERE g.task = t._id AND g.place = '<uid>') RETURNING geofence_id, task",
+     "takes": "One new geofence per task, in one statement, which is its own transaction. Tasks that already had the place are skipped."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Read the place uid from tasksorg.places and the chosen tasks from tasksorg.tasks. Insert one tasksorg.geofences row per task (INSERT ... SELECT or a batch in one transaction)."
+    }
+   ]
+  },
+  "15.13#21/3": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT t._id, t.title, g.geofence_id, p.name, p.address FROM tasksorg.tasks t JOIN tasksorg.geofences g ON g.task = t._id LEFT JOIN tasksorg.places p ON p.uid = g.place WHERE t.title ILIKE '%<task title the user gives>%'",
+     "takes": "The task and the geofence_id of its place reminder(s)."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "DELETE FROM tasksorg.geofences WHERE geofence_id IN (<ids from step 1>)",
+     "takes": "rows_changed. geofences.T2 sets the task's modified."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Read the task's tasksorg.geofences rows and delete them (geofences.A2); the task's modified is updated by geofences.T2."
+    }
+   ]
+  },
+  "15.13#21/4": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT _id, title FROM tasksorg.tasks WHERE title ILIKE ANY (ARRAY[<patterns from the titles the user gives>]). If the user names a place, also run SELECT uid FROM tasksorg.places WHERE name ILIKE '%<place name>%' OR address ILIKE '%<place name>%'.",
+     "takes": "The chosen task _ids, and the place uid when the user names one."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "DELETE FROM tasksorg.geofences WHERE task IN (<ids from step 1>) [AND place = '<uid>' when the user named a place]",
+     "takes": "rows_changed. Each affected task's modified is set by geofences.T2."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Delete the tasksorg.geofences rows of the chosen tasks (optionally only those at a given place uid) in one DELETE statement."
+    }
+   ]
+  },
+  "15.13#21/5": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT place_id, uid, name, address FROM tasksorg.places",
+     "takes": "The uids of the places the user names."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT t._id, t.title, g.geofence_id, g.place FROM tasksorg.tasks t LEFT JOIN tasksorg.geofences g ON g.task = t._id WHERE t.title ILIKE ANY (ARRAY[<patterns from the user's task titles>])",
+     "takes": "The batch's task _ids and the places they have now."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "BEGIN",
+     "takes": "Opens one transaction."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "To clear places or replace them: DELETE FROM tasksorg.geofences WHERE geofence_id IN (<ids from step 2 to clear or replace>)",
+     "takes": "rows_changed."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "To set a place: INSERT INTO tasksorg.geofences (task, place) VALUES (<task _id>, '<uid>'), ... with one tuple per task, from steps 1 and 2.",
+     "takes": "The new rows, with defaults filled by geofences.T1."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "COMMIT",
+     "takes": "The batch is saved. If it is refused, send ROLLBACK and retry."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Read tasksorg.places and tasksorg.tasks. Insert tasksorg.geofences rows to set places on the batch of tasks, and delete rows to clear them; changing a task to another place is a delete plus an insert, since the place of a row cannot be changed."
+    }
+   ]
+  },
+  "15.13#3/2": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT _id, title, completed FROM tasksorg.tasks WHERE completed <> 0 AND title ILIKE '%<title the user gives>%' ORDER BY completed DESC",
+     "takes": "The _id of the completed task to reopen."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "UPDATE tasksorg.tasks SET completed = 0 WHERE _id = <_id from step 1> RETURNING _id, title, completed",
+     "takes": "The task is reopened (completed 0). tasks.T5 reopens its completed subtasks. tasks.T3 sets modified."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Find the completed task in tasksorg.tasks (completed <> 0) and UPDATE completed to 0 (tasks.A3). Its completed subtasks are reopened by tasks.T5."
+    }
+   ]
+  },
+  "15.13#3/3": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT _id, title, recurrence FROM tasksorg.tasks WHERE completed = 0 AND title ILIKE ANY (ARRAY[<patterns from the titles the user gives>])",
+     "takes": "The _ids of the open tasks to complete."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "UPDATE tasksorg.tasks SET completed = (extract(epoch from now()) * 1000)::bigint WHERE completed = 0 AND _id IN (<ids from step 1>) RETURNING _id, title, completed, dueDate",
+     "takes": "All the tasks are completed in one statement. Subtasks follow (tasks.T5). Repeating ones come back with completed 0 and their next dueDate (tasks.T6). The assistant reports which tasks moved on."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "UPDATE tasksorg.tasks to set completed to the current epoch ms for many tasks in one statement. Repeating tasks move to their next date by tasks.T6."
+    }
+   ]
+  },
+  "15.13#3/4": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT _id, title FROM tasksorg.tasks WHERE completed = 0 AND title ILIKE '%<parent title the user gives>%'",
+     "takes": "The parent task's _id P."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "UPDATE tasksorg.tasks SET completed = (extract(epoch from now()) * 1000)::bigint WHERE _id = P",
+     "takes": "The parent is completed. tasks.T5 gives the same time to its open subtasks at any depth, via tasks.parent and google_tasks.gt_parent."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "WITH RECURSIVE d(id) AS (SELECT _id FROM tasksorg.tasks WHERE parent = P UNION SELECT gt_task FROM tasksorg.google_tasks WHERE gt_parent = P AND gt_deleted = 0 UNION SELECT t._id FROM tasksorg.tasks t JOIN d ON t.parent = d.id) SELECT t._id, t.title, t.completed FROM tasksorg.tasks t JOIN d ON t._id = d.id",
+     "takes": "Confirms that every subtask now has a completed time. A repeating subtask shows completed 0 with its next date (tasks.T6)."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "UPDATE the parent task's completed to the current time. tasks.T5 gives the same completed time to its uncompleted subtasks at any depth, including Google Tasks subtasks via gt_parent. Reading tasksorg.tasks afterwards confirms it."
+    }
+   ]
+  },
+  "15.13#4/2": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT _id, title, parent, dueDate, completed FROM tasksorg.tasks WHERE deleted = 0, optionally narrowed by the title words or other conditions the user gives for the project's tasks (for example title ILIKE '%<word from the user>%').",
+     "takes": "The _id and title of each task. The assistant matches them to the tasks the user names, or shows them so the user can pick the ones to clear out."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "DELETE FROM tasksorg.tasks WHERE _id IN (<the _ids picked from the previous result>), as tasks.A3 allows.",
+     "takes": "{rows_changed: n}, which should equal the number of tasks picked. Each row is kept with deleted set to now. tasks.T4 also deletes their subtasks at any depth (by parent, and by gt_parent in tasksorg.google_tasks) and removes the deleted tasks' geofences, attachments, comments and notification rows."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT _id FROM tasksorg.tasks WHERE _id IN (<the same _ids>).",
+     "takes": "An empty result confirms that the tasks are gone from what the user sees, since deleted tasks are seen by no one."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "SELECT _id, title FROM tasksorg.tasks to find the tasks to remove, then one DELETE FROM tasksorg.tasks WHERE _id IN (...) (tasks.A3). This sets deleted on all of them at once, and tasks.T4 deletes their subtasks too."
+    }
+   ]
+  },
+  "15.13#4/3": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT _id, title, parent FROM tasksorg.tasks WHERE title ILIKE '%<words the user gives>%' to find the parent task. Optionally also SELECT _id, title FROM tasksorg.tasks WHERE parent = <that _id> and SELECT gt_task FROM tasksorg.google_tasks WHERE gt_parent = <that _id> AND gt_deleted = 0 to list its subtasks first.",
+     "takes": "The _id of the task to delete, and the _ids of its subtasks."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "DELETE FROM tasksorg.tasks WHERE _id = <the _id from the previous step> (tasks.A3).",
+     "takes": "{rows_changed: 1}. tasks.T4 also deletes every subtask at any depth (tasks.parent and google_tasks.gt_parent) and sets their deleted and modified to now."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT _id FROM tasksorg.tasks WHERE _id IN (<the task's and subtasks' _ids read earlier>).",
+     "takes": "An empty result confirms that no orphaned subtasks remain visible."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "DELETE FROM tasksorg.tasks WHERE _id = ... (tasks.A3). tasks.T4 also deletes the task's subtasks at any depth (by parent, and by gt_parent in tasksorg.google_tasks) and sets their deleted and modified. A SELECT afterwards can confirm that none are left."
+    }
+   ]
+  },
+  "15.13#4/4": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT _id, title, created, completed FROM tasksorg.tasks WHERE the conditions that identify the automation's tasks: the title or words the automation used, a created range, completed <> 0 for done ones, or the _ids the automation kept from its own INSERT ... RETURNING _id.",
+     "takes": "The _ids of the tasks the automation no longer needs."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "DELETE FROM tasksorg.tasks WHERE _id IN (<those _ids>) (tasks.A3).",
+     "takes": "{rows_changed: n}. The tasks and, through tasks.T4, their subtasks are marked deleted and disappear from the user's lists."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "SELECT from tasksorg.tasks (by title, created and so on) to find the tasks that are no longer needed, then DELETE FROM tasksorg.tasks WHERE _id IN (...) to delete them and their subtasks (tasks.A3, tasks.T4)."
+    }
+   ]
+  },
+  "15.13#4/5": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "The shortcut's own add: INSERT INTO tasksorg.tasks (title, ...) VALUES (<the values the user gave>) RETURNING _id, title, created. Or, if the add was made earlier, SELECT _id, title, created FROM tasksorg.tasks WHERE title = '<the duplicated title from the user>' ORDER BY created DESC.",
+     "takes": "The _id of the duplicate task, which is the newest of the rows with the same title."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "DELETE FROM tasksorg.tasks WHERE _id = <the duplicate's _id from the previous step> (tasks.A3).",
+     "takes": "{rows_changed: 1}. The duplicate is marked deleted and no longer shown, and the original task stays."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Read the _id of the task just added, from INSERT ... RETURNING _id or from a SELECT on title and created in tasksorg.tasks, then DELETE FROM tasksorg.tasks WHERE _id = that id (tasks.A3)."
+    }
+   ]
+  },
+  "15.13#5/1": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT _id, title, dueDate, importance, hideUntil FROM tasksorg.tasks WHERE completed = 0 AND deleted = 0 AND title ILIKE '%<word the user gives>%' (one ILIKE condition per word), ORDER BY importance, dueDate.",
+     "takes": "The open tasks whose title contains the words, with their due dates and priorities, to show the user. Deleted tasks are not visible."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "SELECT _id, title, dueDate, importance FROM tasksorg.tasks WHERE completed = 0 AND title ILIKE '%word%'. This reads the open tasks whose title has the words; deleted tasks are not shown."
+    }
+   ]
+  },
+  "15.13#5/5": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT _id, remoteId, title FROM tasksorg.tasks WHERE completed = 0 AND deleted = 0 AND title ILIKE '%<word the shortcut is given>%'.",
+     "takes": "The matching task's _id and remoteId. When there are several matches, the assistant takes the one whose title fits best, or asks the user."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "The shortcut's next step, done on that task: an UPDATE tasksorg.tasks ... WHERE _id = <the _id read>, a DELETE, or an INSERT into a related table using the _id (alarms, tags, geofences) or the remoteId (userActivity.target_id, task_attachments.task_id).",
+     "takes": "The result of the step: rows_changed, or the RETURNING rows."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "SELECT _id, remoteId, title FROM tasksorg.tasks WHERE completed = 0 AND title ILIKE '%word%' to pick the task, then the next step's UPDATE, DELETE or INSERT works on that _id or remoteId."
+    }
+   ]
+  },
+  "15.13#6/2": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "A list's name cannot be changed. gtl_title in tasksorg.google_task_lists and cdl_name in tasksorg.caldav_lists are set by the app, and the only writes allowed are gtl_color/gtl_icon and cdl_icon.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "15.13#6/4": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "A list cannot be deleted. No write is allowed that deletes rows of tasksorg.google_task_lists or tasksorg.caldav_lists; only whole accounts can be removed.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "15.13#6/5": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT gtl_id, gtl_remote_id, gtl_title, gtl_account FROM tasksorg.google_task_lists",
+     "takes": "The Google Tasks lists the user can add to (google_tasks.A2 allows any of them)."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT cdl_uuid, cdl_name, cdl_account FROM tasksorg.caldav_lists",
+     "takes": "The CalDAV and EteSync lists the user can add to (caldav_tasks.A2 allows any of them)."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT value FROM tasksorg.preferences WHERE key = 'default_remote_list'",
+     "takes": "The default list: '3:<gtl_id>' or '4:<cdl_uuid>', matched against the lists read above. No row means no default list (the task stays in no list). The assistant shows the lists and the default to the user."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "BEGIN",
+     "takes": "Starts the transaction, so the chosen list is set before tasks.T12 runs at COMMIT."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "INSERT INTO tasksorg.tasks (title, ...) VALUES (<the values the user gives>) RETURNING _id",
+     "takes": "The new task's _id."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "Only when the user picked a list other than the default: either INSERT INTO tasksorg.google_tasks (gt_task, gt_list_id) VALUES (<new _id>, <gtl_remote_id of the chosen list>), or INSERT INTO tasksorg.caldav_tasks (cd_task, cd_calendar) VALUES (<new _id>, <cdl_uuid of the chosen list>).",
+     "takes": "The row that puts the task in the chosen list."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "COMMIT",
+     "takes": "The task is saved. If no list row was added, tasks.T12 puts it into the default_remote_list list (or no list when that key is absent). If a list row was added, the task stays in the chosen list."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Read the lists from tasksorg.google_task_lists (gtl_id, gtl_title, gtl_remote_id) and tasksorg.caldav_lists (cdl_uuid, cdl_name), and read default_remote_list from tasksorg.preferences. Then INSERT the task into tasksorg.tasks. A task with no other list goes into the default list by itself (tasks.T12). To use a list chosen from the list, add a row to tasksorg.google_tasks (gt_task, gt_list_id) or tasksorg.caldav_tasks (cd_task, cd_calendar), as google_tasks.A2 and caldav_tasks.A2 allow for any of these lists."
+    }
+   ]
+  },
+  "15.13#7/2": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT gta_id, gta_account FROM tasksorg.google_task_accounts",
+     "takes": "Each Google Tasks account. Being in this table means its type is Google Tasks."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT cda_id, cda_name, cda_username, cda_url, cda_account_type FROM tasksorg.caldav_accounts",
+     "takes": "Each CalDAV-type account and its type: cda_account_type 0 is CalDAV and 1 is EteSync. Shown to the user with its name and server."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "SELECT gta_account FROM tasksorg.google_task_accounts for the Google Tasks accounts, and SELECT cda_name, cda_account_type FROM tasksorg.caldav_accounts for the others, where cda_account_type 0 is CalDAV and 1 is EteSync."
+    }
+   ]
+  },
+  "15.13#8/2": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT _id, name FROM tasksorg.tagdata WHERE lower(name) = lower('<current tag name from the user>'), plus a check that no other tag already has the new name: SELECT _id FROM tasksorg.tagdata WHERE lower(name) = lower('<new name from the user>').",
+     "takes": "The tag's _id, and confirmation that the new name is free (tagdata.S2 refuses names that are equal ignoring case)."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "UPDATE tasksorg.tagdata SET name = '<new name from the user>' WHERE _id = <the tag's _id> (tagdata.A2)",
+     "takes": "{rows_changed: 1}. tagdata.T2 copies the new name into the tag's tasksorg.tags rows."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Read tasksorg.tagdata to find the tag by name. UPDATE tasksorg.tagdata SET name to the new name (tagdata.A2). The app copies the new name into the tag's tasksorg.tags rows (tagdata.T2)."
+    }
+   ]
+  },
+  "15.13#8/3": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT _id, name, color FROM tasksorg.tagdata WHERE lower(name) = lower('<tag name from the user>')",
+     "takes": "The tag's _id and its current color."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "UPDATE tasksorg.tagdata SET color = <the 32-bit ARGB integer of the color the user chooses, 0 for no color> WHERE _id = <the tag's _id> (tagdata.A2)",
+     "takes": "{rows_changed: 1}. The tag now has the new color."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Read tasksorg.tagdata to find the tag. UPDATE tasksorg.tagdata SET color to the new ARGB integer (tagdata.A2)."
+    }
+   ]
+  },
+  "15.13#8/4": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT _id, name, color, td_icon FROM tasksorg.tagdata WHERE lower(name) = lower('<tag name the user gives>'). Tag names are unique ignoring case (tagdata.S2).",
+     "takes": "The tag's _id and its current td_icon. If no row comes back, the assistant tells the user the tag does not exist."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "UPDATE tasksorg.tagdata SET td_icon = <icon index the user gives, or -1 for the default label icon> WHERE _id = <_id from the previous call> RETURNING _id, name, td_icon. Allowed by tagdata.A2.",
+     "takes": "The updated row, which confirms the new td_icon."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Read tasksorg.tagdata to find the tag. UPDATE tasksorg.tagdata SET td_icon to the chosen icon index (tagdata.A2)."
+    }
+   ]
+  },
+  "15.13#8/5": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT _id, remoteId, name FROM tasksorg.tagdata WHERE lower(name) = lower('<tag name the user gives>')",
+     "takes": "The tag's _id and remoteId."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "DELETE FROM tasksorg.tagdata WHERE _id = <_id from the previous call>. Allowed by tagdata.A2. The app also deletes the tag's tasksorg.tags rows (tagdata.T3), which sets each affected task's modified (tags.T1).",
+     "takes": "{\"rows_changed\": 1}, which confirms the tag was deleted."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Read tasksorg.tagdata to find the tag. DELETE the row from tasksorg.tagdata (tagdata.A2). The app also deletes the tag's tasksorg.tags rows (tagdata.T3)."
+    }
+   ]
+  },
+  "15.13#9/2": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT _id, title FROM tasksorg.tasks WHERE title ILIKE '%<words of the task the user names>%' (or WHERE _id = <id the user gives>)",
+     "takes": "The _id of the task the user means. If several tasks match, the assistant asks the user which one."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT remoteId FROM tasksorg.tagdata WHERE lower(name) = lower('<tag name the user gives, e.g. waiting>')",
+     "takes": "The tag's remoteId."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "DELETE FROM tasksorg.tags WHERE task = <task _id from the first call> AND tag_uid = '<remoteId from the second call>'. Allowed by tags.A2. This also removes the duplicate row a title tag may have (tasks.T2). The app sets the task's modified (tags.T1).",
+     "takes": "rows_changed, which confirms the tag is gone from the task (0 means the task did not have it)."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Read tasksorg.tasks and tasksorg.tags (joined with tasksorg.tagdata by name) to find the task's rows of that tag. DELETE those tasksorg.tags rows (tags.A2). The app sets the task's modified (tags.T1)."
+    }
+   ]
+  },
+  "15.13#9/3": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT remoteId, name FROM tasksorg.tagdata WHERE lower(name) = lower('<tag name the user gives>')",
+     "takes": "The tag's remoteId. If no row comes back, the assistant first runs INSERT INTO tasksorg.tagdata (name) VALUES ('<tag name>') RETURNING remoteId (tagdata.A2), with the app filling the other columns (tagdata.T1), and takes the remoteId from that."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT _id, title FROM tasksorg.tasks WHERE <condition built from the batch the user describes, e.g. title ILIKE '%...%', or _id IN (<ids the user gives>)>",
+     "takes": "The _ids of the tasks in the batch, which the assistant can confirm with the user."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "INSERT INTO tasksorg.tags (task, tag_uid) SELECT t._id, '<remoteId from the first call>' FROM tasksorg.tasks t WHERE t._id IN (<_ids from the previous call>). One statement, so one transaction. Allowed by tags.A2. The app fills name and task_uid and sets each task's modified (tags.T1), and skips tasks that already have the tag (tags.T2).",
+     "takes": "rows_changed: the number of tasks that got the tag."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Read tasksorg.tagdata for the tag's remoteId, and read tasksorg.tasks to choose the tasks. INSERT one row per task into tasksorg.tags (task, tag_uid) (tags.A2), either as a single INSERT ... SELECT or inside BEGIN/COMMIT. The app skips duplicates (tags.T2) and fills name and task_uid (tags.T1)."
+    }
+   ]
+  },
+  "15.13#9/4": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT remoteId FROM tasksorg.tagdata WHERE lower(name) = lower('<tag name the user gives>')",
+     "takes": "The tag's remoteId."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "DELETE FROM tasksorg.tags WHERE tag_uid = '<remoteId from the previous call>' (adding AND task IN (<_ids the user chooses>) when the user limits it to some tasks). One statement, allowed by tags.A2. The app sets each affected task's modified (tags.T1).",
+     "takes": "rows_changed: the number of tag rows removed."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Read tasksorg.tagdata for the tag's remoteId. DELETE FROM tasksorg.tags WHERE tag_uid matches it, optionally limited to the chosen tasks, in one statement (tags.A2)."
+    }
+   ]
+  },
+  "4.9.8#2/1": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT _id, remoteId, title, notes, importance, dueDate, completed FROM tasksorg.tasks WHERE title ILIKE '%<words the user remembers>%' OR notes ILIKE '%<words the user remembers>%' ORDER BY modified DESC. Deleted tasks are seen by no one, so they do not appear.",
+     "takes": "The matching tasks with their titles and notes, which the assistant reports to the user."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "SELECT from tasksorg.tasks with ILIKE on title and notes. Deleted tasks are hidden from the table, so they do not appear."
+    }
+   ]
+  },
+  "4.9.8#2/2": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "To find the group the user names, the assistant runs whichever of these applies: SELECT gtl_remote_id, gtl_title FROM tasksorg.google_task_lists; SELECT cdl_uuid, cdl_name FROM tasksorg.caldav_lists; SELECT remoteId, name FROM tasksorg.tagdata; SELECT uid, name, address FROM tasksorg.places; or SELECT _id, title FROM tasksorg.tasks WHERE title ILIKE '%<parent task words>%' for a parent task.",
+     "takes": "The id of the list (gtl_remote_id or cdl_uuid), the tag's remoteId, the place's uid, or the parent task's _id that matches what the user names."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "One of these queries. List: SELECT t.* FROM tasksorg.tasks t JOIN tasksorg.google_tasks g ON g.gt_task = t._id AND g.gt_deleted = 0 WHERE g.gt_list_id = '<gtl_remote_id>' (or JOIN tasksorg.caldav_tasks c ON c.cd_task = t._id AND c.cd_deleted = 0 WHERE c.cd_calendar = '<cdl_uuid>'). Tag: SELECT DISTINCT t.* FROM tasksorg.tasks t JOIN tasksorg.tags x ON x.task = t._id WHERE x.tag_uid = '<tag remoteId>'. Place: SELECT DISTINCT t.* FROM tasksorg.tasks t JOIN tasksorg.geofences f ON f.task = t._id WHERE f.place = '<place uid>'. Parent: SELECT t.* FROM tasksorg.tasks t WHERE t.parent = <parent _id> OR t._id IN (SELECT gt_task FROM tasksorg.google_tasks WHERE gt_parent = <parent _id> AND gt_deleted = 0).",
+     "takes": "Only the tasks in the group the user asked about."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "SELECT from tasksorg.tasks joined with: tasksorg.google_tasks or tasksorg.caldav_tasks rows that are not deleted, with tasksorg.google_task_lists or tasksorg.caldav_lists, for the list; tasksorg.tags and tasksorg.tagdata for the tag; tasksorg.geofences and tasksorg.places for the place. For a parent task, filter on tasks.parent or google_tasks.gt_parent."
+    }
+   ]
+  },
+  "4.9.8#2/3": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT _id, title, importance, dueDate, completed FROM tasksorg.tasks WHERE <filters the user asks for>. Priority: importance IN (<0 high, 1 medium, 2 low, 3 none, as the user asks>). Open: completed = 0. Completed: completed <> 0. Overdue: completed = 0 AND dueDate <> 0 AND ((dueDate % 60000 <> 0 AND dueDate < (extract(epoch from now())*1000)::bigint) OR (dueDate % 60000 = 0 AND (to_timestamp(dueDate/1000.0))::date < now()::date)). A due date with no time counts as overdue only after its day ends, in the session's time zone. ORDER BY importance, dueDate.",
+     "takes": "The tasks that match, for example open high-priority overdue tasks, which the assistant reports."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "SELECT from tasksorg.tasks filtering on importance for priority and on completed (0 or not) for open or completed. For overdue, compare dueDate (not 0) with now() as epoch ms, treating a due date without a time (dueDate % 60000 = 0) as overdue only after its day ends."
+    }
+   ]
+  },
+  "4.9.8#2/4": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT _id, title, dueDate, hideUntil, completed, created, modified FROM tasksorg.tasks WHERE <column the user means: dueDate for due, hideUntil for start, completed for completion, created for creation, modified for change> BETWEEN (extract(epoch from <range start built from now(), e.g. date_trunc('week', now())>)*1000)::bigint AND (extract(epoch from <range end, e.g. date_trunc('week', now()) + interval '7 days'>)*1000)::bigint. For dueDate, hideUntil and completed, also require the column <> 0. ORDER BY that column.",
+     "takes": "The tasks whose chosen date is in the range, for example due this week or completed or modified in the last N days."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Selects from tasksorg.tasks rows with deleted = 0, filtered by date range on dueDate (due), hideUntil (start), completed (completion), created (creation) or modified (change), compared with now(); for example tasks due this week, or tasks completed or modified recently."
+    }
+   ]
+  },
+  "4.9.8#3/1": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT _id, remoteId, title, notes FROM tasksorg.tasks WHERE _id = <id the assistant already knows> (or remoteId = '<uuid>')",
+     "takes": "The task's title and notes, which the assistant tells the user word for word."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Reads title and notes from tasksorg.tasks for the task, selected by _id or remoteId."
+    }
+   ]
+  },
+  "4.9.8#3/2": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"SELECT _id, remoteId, title, importance, dueDate, hideUntil, now() AS now_local FROM tasksorg.tasks WHERE (_id IN (<ids>) OR remoteId IN (<uuids>)) AND deleted = 0\". The task _ids or remoteIds are the ones the user or the other app points to.",
+     "takes": "For each task: importance (0 high, 1 medium, 2 low, 3 none) and dueDate (0 means none). A value whose remainder by 60000 is not 0 has a time; otherwise it is a day at 12:00. hideUntil is the start date (0 means none). In code it compares these with now to tell when each task matters and how urgent it is."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Reads importance (priority), dueDate (due date) and hideUntil (start date) from tasksorg.tasks for the chosen tasks."
+    }
+   ]
+  },
+  "4.9.8#3/3": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"SELECT _id, title, completed, recurrence, repeatUntil, dueDate, CASE WHEN recurrence <> '' THEN tasksorg_next_due_date(dueDate, completed, recurrence, (extract(epoch from now())*1000)::bigint) END AS next_due FROM tasksorg.tasks WHERE (_id = <id> OR remoteId = '<uuid>') AND deleted = 0\". The task id comes from the user or the other app.",
+     "takes": "completed: 0 means not done, otherwise the time it was completed. recurrence: the RRULE, '' means it does not repeat; FROM=COMPLETION means it counts from completion, and COUNT is how many times are left. repeatUntil: the last repeat day, 0 means forever. dueDate is the current due date, and next_due is when the task comes back (-1 means no next date)."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Reads completed, recurrence and repeatUntil (and dueDate, for when the task comes back) from tasksorg.tasks for the task."
+    }
+   ]
+  },
+  "4.9.8#3/4": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"SELECT 'google' AS kind, l.gtl_title AS list, l.gtl_id AS list_id FROM tasksorg.google_tasks g JOIN tasksorg.google_task_lists l ON l.gtl_remote_id = g.gt_list_id WHERE g.gt_task = <id> AND g.gt_deleted = 0 UNION ALL SELECT 'caldav', c.cdl_name, c.cdl_id FROM tasksorg.caldav_tasks t JOIN tasksorg.caldav_lists c ON c.cdl_uuid = t.cd_calendar WHERE t.cd_task = <id> AND t.cd_deleted = 0\". The task _id comes from the user or the other app.",
+     "takes": "The task's list name and kind. No row means the task is in no list."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"SELECT DISTINCT d._id, d.name, d.color, d.td_icon FROM tasksorg.tags t JOIN tasksorg.tagdata d ON d.remoteId = t.tag_uid WHERE t.task = <same id>\"",
+     "takes": "The task's tags. DISTINCT folds the duplicate rows that title tags create."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"SELECT p.place_id, p.name, p.address, p.latitude, p.longitude, f.radius, f.arrival, f.departure FROM tasksorg.geofences f JOIN tasksorg.places p ON p.uid = f.place WHERE f.task = <same id>\"",
+     "takes": "The task's place(s): name, address and coordinates. No row means the task has no place."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Reads the list from the task's non-deleted row in tasksorg.google_tasks (joined to tasksorg.google_task_lists.gtl_title) or tasksorg.caldav_tasks (joined to tasksorg.caldav_lists.cdl_name); reads tags from tasksorg.tags joined to tasksorg.tagdata; reads the place from tasksorg.geofences joined to tasksorg.places."
+    }
+   ]
+  },
+  "4.9.8#3/5": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"WITH RECURSIVE sub(id, depth) AS (SELECT _id, 1 FROM tasksorg.tasks WHERE parent = <id> AND deleted = 0 UNION SELECT g.gt_task, 1 FROM tasksorg.google_tasks g WHERE g.gt_parent = <id> AND g.gt_deleted = 0 UNION SELECT t._id, s.depth+1 FROM tasksorg.tasks t JOIN sub s ON t.parent = s.id WHERE t.deleted = 0) SELECT t._id, t.title, t.completed, t.dueDate, t.parent, s.depth FROM sub s JOIN tasksorg.tasks t ON t._id = s.id WHERE t.deleted = 0 ORDER BY s.depth, t._id\". The task _id comes from the user or the other app.",
+     "takes": "Every subtask at any depth. These come from tasks.parent (no list or CalDAV) and from non-deleted google_tasks rows with gt_parent = the task (Google Tasks). Each has its title, completion and due date."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Reads the subtasks (with deleted = 0) from tasksorg.tasks rows whose parent is the task's _id, recursively, and from tasksorg.google_tasks rows (not deleted) whose gt_parent is the task, joined to tasksorg.tasks."
+    }
+   ]
+  },
+  "4.9.8#4/4": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"SELECT * FROM tasksorg.tasks WHERE deleted = 0 ORDER BY _id\". There is no filter beyond leaving out deleted tasks.",
+     "takes": "Every stored column of each of the user's tasks, for the add-on."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Reads every column of the user's tasks with SELECT * FROM tasksorg.tasks (deleted = 0), with no filter needed."
+    }
+   ]
+  },
+  "4.9.8#5/2": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"SELECT _id, name, color FROM tasksorg.tagdata ORDER BY name\"",
+     "takes": "Each tag's name and color, as a 32-bit ARGB integer (0 means no color)."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Reads name and color of each tag from tasksorg.tagdata."
+    }
+   ]
+  },
+  "4.9.8#5/3": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"SELECT _id, name, td_icon FROM tasksorg.tagdata ORDER BY name\"",
+     "takes": "Each tag's name and icon index (-1 means the default label icon)."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Reads name and td_icon of each tag from tasksorg.tagdata."
+    }
+   ]
+  },
+  "4.9.8#5/4": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"SELECT _id, name, color, td_icon FROM tasksorg.tagdata WHERE _id > <last _id of previous page, 0 for the first> ORDER BY _id LIMIT <page size>\". The page size comes from the other app. The call is repeated with the last _id returned.",
+     "takes": "One page of tags. The largest _id is the cursor for the next page, and a page shorter than the page size is the last one."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Reads tasksorg.tagdata one page at a time using ORDER BY _id with LIMIT/OFFSET, or keyset paging on _id."
+    }
+   ]
+  },
+  "4.9.8#5/5": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"SELECT _id, remoteId, name, color, td_icon FROM tasksorg.tagdata WHERE _id = <id> OR remoteId = '<uuid>' OR lower(name) = lower('<name>')\". The single identifier comes from the requesting app; only that condition is used.",
+     "takes": "The one tag's name, color and icon. Names are unique ignoring case."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Reads the one tag the user asks for with a SELECT on tasksorg.tagdata filtered by its _id, remoteId or name (case-insensitive), returning its name, color and td_icon without listing the other tags."
+    }
+   ]
+  },
+  "6.3.1#2/2": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"INSERT INTO tasksorg.tasks (title, dueDate, hideUntil) VALUES ('<title>', <due>, <start>) RETURNING _id, title, dueDate, hideUntil\". The title, due date/time and start date/time come from the other app. For an all-day due, <due> is (extract(epoch from (DATE '<d>' + TIME '12:00')::timestamptz)*1000)::bigint. For a timed due, it is (extract(epoch from (DATE '<d>' + TIME '<hh:mm>')::timestamptz)*1000)::bigint + 1000. For an all-day start, <start> is the same expression at TIME '00:00'. For a timed start, it is the minute + 1000. The session zone is America/Los_Angeles, so these are local times. Because dueDate and hideUntil are given, the defaults and the parsed title date do not replace them.",
+     "takes": "The new task's _id and the stored dueDate and hideUntil, to confirm that the task is hidden until the start and due when asked. The title may have had tags or priority words parsed out."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "INSERTs a row into tasksorg.tasks with title, dueDate and hideUntil. For a due date with a time, dueDate is that minute plus 1 second; for an all-day date, it is 12:00:00.000 local on that day. hideUntil (the start date) is 00:00 of that day, or that minute plus 1 second for a timed start. Values the insert gives override the defaults and the title parsing. Uses RETURNING to read the new _id."
+    }
+   ]
+  },
+  "6.3.1#2/3": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "One statement: INSERT INTO tasksorg.tasks (title, notes, importance, dueDate, hideUntil, recurrence, repeatUntil) VALUES (...) RETURNING _id, title, dueDate, recurrence, repeatUntil. The title, notes and priority come from the user (importance 0 high, 1 medium, 2 low, 3 none). dueDate comes from the user's date: epoch ms at 12:00:00.000 local time (America/Los_Angeles) for an all-day date, or that minute plus 1 second for a timed one. hideUntil is optional and comes from the user's start date: 00:00 of that day, or that minute plus 1 second. recurrence comes from the user's repeat, written as an iCalendar RRULE such as 'RRULE:FREQ=WEEKLY;INTERVAL=1' or 'RRULE:FREQ=MONTHLY;INTERVAL=1;COUNT=5'. For a task that repeats from its completion, the assistant appends ';FROM=COMPLETION'. For one that repeats from its due date, it leaves that off. repeatUntil is optional and comes from the user's end day, at 00:00 of that day, or 0 to repeat forever. Because the insert gives recurrence, dueDate and importance itself, tasks.T2's parsing of the title does not override them. completed is left out (0), so tasks.T6 does not move the task to its next date.",
+     "takes": "The new task's _id and the stored title, dueDate, recurrence and repeatUntil. This confirms that the repeat rule and its FROM=COMPLETION part are stored as intended."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "INSERTs a row into tasksorg.tasks with title, dueDate and a recurrence such as 'RRULE:FREQ=WEEKLY;INTERVAL=1'. To repeat from completion it appends ';FROM=COMPLETION'; to repeat from the due date it leaves that off. It can also set repeatUntil."
+    }
+   ]
+  },
+  "6.3.1#2/5": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT place_id, uid, name, address, latitude, longitude FROM tasksorg.places. The statement is fixed. Optionally it adds a WHERE that matches the name or address the user gives, e.g. WHERE name ILIKE '%<user's place name>%' OR address ILIKE '%<user's place name>%'.",
+     "takes": "The uid of the saved place the user means."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "BEGIN",
+     "takes": "Nothing. This starts the transaction."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "INSERT INTO tasksorg.tasks (title, notes, importance, dueDate, completed) VALUES (...) RETURNING _id, completed. The title, notes, priority and optional due date come from the user, with dueDate in the epoch-ms day or moment form. For a task that is already done, completed is the completion time the user gives, as epoch ms, or the current time from now(). For a task that is not done, completed is left out. recurrence is not given, so tasks.T6 only records the completion and does not repeat the task.",
+     "takes": "The new task's _id, and its completed value as a check."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "INSERT INTO tasksorg.geofences (task, place, radius, arrival, departure) VALUES (<_id from the previous INSERT>, '<uid from the places SELECT>', <radius in meters from the user, or left out for the 250 default>, <1 or 0 from the user, or left out>, <1 or 0 from the user, or left out>) RETURNING geofence_id, radius, arrival, departure. This step is only for a task at a place.",
+     "takes": "The new location reminder's geofence_id and its stored radius, arrival and departure."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "COMMIT",
+     "takes": "Confirmation that the task and its location reminder were saved together. On a refused COMMIT, the assistant reads the named constraint and reruns the transaction."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Reads tasksorg.places to find the saved place's uid. Then, in one BEGIN … COMMIT transaction, INSERTs the task into tasksorg.tasks with RETURNING _id. It sets completed to the completion time for a task already done. It also INSERTs a tasksorg.geofences row with that task's _id and the place uid, plus optional radius, arrival and departure."
+    }
+   ]
+  }
+ }
+}

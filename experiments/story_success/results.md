@@ -1175,7 +1175,39 @@ Inputs: wger aggregate dd0407ef5e; listenbrainz aggregate f86a4085c8; supported_
 
 `scripts/figure_bound.py` 가 원본·모집단·재검토 기록의 해시와 독립 판정 동의, 미결정 0건을 검사한 뒤 Figure 7의 눈금만 갱신했다. 기존 성공률·구간·분모·성공 수와 Figure 2 참고 메타데이터는 보존했다. 성공한 실험 실행은 가능 trajectory에 포함되므로 모든 막대는 지원 눈금 이하다. Figure 2는 전체 user story에 대한 기존 추정치를 유지하며, Figure 7은 같은 feasibility 원칙을 구체적인 평가 요청과 실제 앱에 적용한다. 두 그림의 모집단위가 달라 백분율이 같아야 하는 것은 아니다. 종전 임시 Figure 2 참고 눈금에 대한 아래의 분석은 당시 결과의 이력으로 남긴다.
 
+## Figure 2 빨간 선과 옮긴 앱의 차이 (결과를 본 뒤의 분석과 고침)
+
+> 2026-12-03, 사용자가 "Immich·ListenBrainz·wger·Joplin 에서 Original 과 Ported 의 실행 차이는 작은데 LLM 상한(눈금)의 차이는 크다"며 이유를 물어 한 분석과, 그 뒤 사용자가 정한 고침(`../../REQUIREMENTS.md` §논문 서술 의 Figure 2 빨간 선 줄). 막대와 채점, Original·Built 눈금은 바꾸지 않았다. 분석 script 는 dataact `.context/gain-split/`(커밋하지 않음), 고침은 `../story_support/scripts/trajectory.py` 의 `setup_feasible`(`red`)과 `feasible.py` 의 `ported`·`release`.
+
+**찾은 것.** 고치기 전 Ported 눈금은 Figure 2 빨간 선의 반절 지점 값이었고, 빨간 선은 그 릴리스가 가진 항목에 더해 API 순서로 그때까지 들어온 story 가 최신 버전 기준으로 표시한 항목까지 그 릴리스의 state 로 쳤다. 최신 버전에서 데이터 구조가 바뀐 앱에서는 이 항목이 그 릴리스에 없던 기능의 story 를 지원된다고 셈하게 했다(Joplin v1.4.10 의 "하위 노트북째 지우기" story 가 최신 버전의 `notes.deleted_time` 을 가져와 휴지통 story 9 개가 셈해짐; wger 2.0 의 `manager_slot.day_id` 등 2.5 이후 routine 구조, Immich `asset.visibility`, ListenBrainz `user_timeline_event.metadata`). 그래서 요청마다 실제 앱으로 판정한 상한(`inputs/feasible_sets.json`)과 실행은 두 조건이 거의 같은데 눈금만 벌어졌다.
+
+| 앱 | 고치기 전 눈금 Original / Ported | 요청 단위 상한 Original / Ported (그 모집단) | 막대 Original / Ported | 빨간 선이 API 밖에서 더 센 story: 그 릴리스 자체로 설명됨 / 물려받은 항목이 있어야 셈해짐 |
+|---|---|---|---|---|
+| Immich | 62 / 77 (118) | 70 / 71 (149) | 52 / 55 (125) | 3 / 47 |
+| ListenBrainz | 106 / 150 (229) | 60 / 60 (132) | 83 / 87 (229) | 16 / 28 |
+| wger | 64 / 111 (204) | 52 / 54 (133) | 45 / 50 (204) | 12 / 35 |
+| Joplin | 41 / 55 (65) | 18 / 19 (63) | 10 / 13 (65) | 0 / 14 |
+| Tasks.org | 3 / 117 (124) | 11 / 82 (124) | 2 / 71 (124) | 95 / 19 |
+| Zotero | 19 / 30 (35) | 25 / 24 (33) | 9 / 17 (35) | 0 / 11 |
+
+(마지막 열은 Figure 2 의 전체 story 위에서 센 것이다. 물려받은 항목이 있어야 셈해진 story 가운데 요청 단위 판정이 가능이라고 본 것은 Immich 2/14, ListenBrainz 1/14, wger 5/23, Joplin 4/13 이었다; 나머지는 평가 표본 밖이거나 판정 없음.)
+
+**고침 (@user 2026-12-03).** 빨간 선은 측정 릴리스마다 그 릴리스의 API 가 지원하는 story, 그 릴리스가 가진 항목만으로 되는 story, 그 릴리스를 옮긴 state spec 으로 판정해 되는 story 를 센다. 새로 판정한 것은 다른 측정 릴리스의 375 개(따로 옮긴 state spec 으로)와 여섯 앱 반절 지점의 280 개(조건 2 agent 가 받은 State catalog, `inputs/ported_catalog/` 로; 대상은 API 가 지원하지 않는 story 가운데 고치기 전 빨간 선이 센 것이고, 그 밖의 story 는 따로 옮긴 state spec 의 판정(지원되지 않음)을 그대로 쓴다)이다. 판정은 Figure 2 의 릴리스 판정과 같은 절차(claude-opus-5-5, effort high; 판정·확인·다시 판정·다시 확인, 지원된다는 판정은 trajectory 로 재확인)이고 Claude 호출은 248 번이었다(dataact 5c478d88). State catalog 로 지원된다고 판정된 것은 Immich 5/50, ListenBrainz 11/44, wger 2/47, Joplin 0/14, Tasks.org 102/114, Zotero 0/11 이다. 지원되지 않는다는 판정의 이유는 그 릴리스에 없는 기능이다(Joplin 의 휴지통, Zotero 3.0.8 의 문서 인식과 리더 링크).
+
+| 앱 | Figure 2 빨간 선 (반절 지점, 전체 story) | Figure 7 Ported 눈금 | Original 눈금 | 막대 Ported |
+|---|---|---|---|---|
+| Immich | 231 → 186 / 379 | 77 → 63 / 118 (53.4%) | 52.5% | 44.0% |
+| ListenBrainz | 150 → 117 / 229 | 150 → 117 / 229 (51.1%) | 46.3% | 38.0% |
+| wger | 111 → 66 / 204 | 111 → 66 / 204 (32.4%) | 31.4% | 24.5% |
+| Tasks.org | 117 → 105 / 124 | 117 → 105 / 124 (84.7%) | 2.4% | 57.3% |
+| Zotero | 30 → 19 / 35 | 30 → 19 / 35 (54.3%) | 54.3% | 48.6% |
+| Joplin | 55 → 41 / 65 | 55 → 41 / 65 (63.1%) | 63.1% | 20.0% |
+
+열여덟 막대는 모두 눈금 아래다. Zotero 의 Ported 는 State catalog 판정이 지원되지 않는다고 본 story 의 요청 가운데 몇을 해냈다: 요청이 story 보다 좁아(예: "자동으로 만든 항목의 제목"을 부모 항목에서 읽음) story 단위 판정보다 쉽다. 빨간 선의 정의가 바뀌어 이 선과 그 릴리스까지 들어온 story 수의 차이도 바뀌었다: 반절 지점에서 Immich +4, ListenBrainz +8, wger −3, Joplin −5, Zotero 0, Tasks.org +45 (`../story_support/apps/<앱>/api_set/trajectory.json` 의 `steps[].exoapp`·`x`).
+
 ## Figure 7 의 현재 Figure 2 눈금 (2026-12-02 사용자 결정)
+
+> 아래 표들의 original stories 눈금은 빨간 선을 고치기 전의 값이다. 지금 값은 §Figure 2 빨간 선과 옮긴 앱의 차이.
 
 ### 뜻의 자리 검사와 2026-12-03 Figure 2 재판정을 반영한 갱신 (2026-12-03 11:20)
 

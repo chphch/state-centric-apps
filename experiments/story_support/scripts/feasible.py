@@ -730,20 +730,27 @@ def release(app: str) -> None:
     result = {"app": app, "stories": tj["stories"], "releases": [], "support": {}}
     tmp_dir = fdir(app) / "release_judged"
     tmp_dir.mkdir(exist_ok=True)
+    half_way = half_way_release(app)
 
     def one(i_v):
         i, v = i_v
         tag = v["tag"]
         if i == 0:
             return tag, {}, 0
-        have = tj["state_at"][i]
-        todo = [s for s in tj["stories"] if s not in tj["direct0"] and not tj["need"][s] <= have]
+        # Every story the red line could count that the release's API does not support and the items it holds do
+        # not serve (trajectory.setup_feasible's red, @user 2026-12-03); before then, only the stories the API's
+        # order had not already credited (state_at), so the stories that credit counted were never judged here.
+        api_s = tj["api"]["support"].get(tag, {})
+        todo = [s for s in tj["stories"] if s not in tj["direct0"] and not tj["need"][s] <= tj["held"][i]
+                and not api_s.get(s, {}).get("supported")]
         prior = dict(old["support"].get(tag, {}) if old else {})
         raw = tmp_dir / "release_support.json"
         if raw.exists():  # what an earlier run of this step judged
             prior.update(json.loads(raw.read_text())["support"].get(tag, {}))
         verdicts = {s: prior[s] for s in todo if s in prior}
         new = [s for s in todo if s not in prior]
+        if tag == half_way:
+            new = []  # judged on condition 2's State catalog instead (ported)
         if new and not (st.INPUTS / app / f"releases/{tag}/exoapp/state_schema/{tag}.md").exists():
             return tag, verdicts, 0  # no ported state schema to judge on (map_ takes it as the release before)
         if new:
@@ -779,16 +786,17 @@ def release(app: str) -> None:
     print(f"{app}: per-release judgments {[(r['tag'], r['judged'], r['judged_new']) for r in result['releases']]}")
 
 
-def judge(app: str, tag: str, docs: str, group_rows: list[dict], feats: dict, spec: dict) -> dict:
+def judge(app: str, tag: str, docs: str, group_rows: list[dict], feats: dict, spec: dict,
+          pre: str = "frelease") -> dict:
     """api_support.py's judge, check, judge again and check again, for some stories of one release's ExoApp
-    documents (its prompts with "API" taken out)."""
+    documents (its prompts with "API" taken out); pre names the calls' steps."""
     jsys = aps.exoapp_prompt(aps.JUDGE_SYSTEM.format(docs=docs, name=spec["name"], about=spec["about"]))
     csys = aps.exoapp_prompt(aps.complete_rule(aps.CHECK_SYSTEM).format(docs=docs, name=spec["name"],
                                                                        about=spec["about"]))
     key = f"{tag}:"
     story = lambda r: story_text(r, feats)
 
-    def j(group, notes=None, step="frelease-judge"):
+    def j(group, notes=None, step=pre + "-judge"):
         sids = [r["sid"] for r in group]
         body = aps.JUDGE_TAIL.format(stories="\n\n".join(story(r) for r in group))
         if notes:
@@ -797,7 +805,7 @@ def judge(app: str, tag: str, docs: str, group_rows: list[dict], feats: dict, sp
         got = {x.get("sid"): x for x in ans.get("stories", [])}
         return {s: got.get(s, {"supported": False, "tools": [], "missing": "the judge gave no answer"}) for s in sids}
 
-    def c(group, judged, step="frelease-check"):
+    def c(group, judged, step=pre + "-check"):
         sids = [r["sid"] for r in group]
         body = aps.CHECK_TAIL.format(stories="\n\n".join(
             f"{story(r)}\nJudgment: {json.dumps(judged[r['sid']], ensure_ascii=False)}" for r in group))
@@ -814,8 +822,8 @@ def judge(app: str, tag: str, docs: str, group_rows: list[dict], feats: dict, sp
         notes = {r["sid"]: f"Story {r['sid']}: earlier judgment {json.dumps(judged[r['sid']], ensure_ascii=False)}"
                            f"\nfailed: {checks[r['sid']].get('reason', '')}" for r in failed}
         regroup = st.chunks(failed, aps.CHUNK)
-        judged2 = {k: v for part in st.parallel(lambda g: j(g, notes, "frelease-rejudge"), regroup) for k, v in part.items()}
-        checks2 = {k: v for part in st.parallel(lambda g: c(g, judged2, "frelease-recheck"), regroup)
+        judged2 = {k: v for part in st.parallel(lambda g: j(g, notes, pre + "-rejudge"), regroup) for k, v in part.items()}
+        checks2 = {k: v for part in st.parallel(lambda g: c(g, judged2, pre + "-recheck"), regroup)
                    for k, v in part.items()}
     out = {}
     for r in group_rows:
@@ -826,6 +834,69 @@ def judge(app: str, tag: str, docs: str, group_rows: list[dict], feats: dict, sp
                   "tools": final.get("tools", []), "missing": final.get("missing", ""),
                   "check": verdict.get("reason", ""), "rejudged": s in judged2}
     return out
+
+
+PORTED_CATALOG = st.HERE.parent / "story_success" / "inputs" / "ported_catalog"
+"""The State catalog condition 2's agent was given, per app (sources.json says which run's spec.json it came from)."""
+
+
+def half_way_release(app: str) -> str | None:
+    """The first experiment's half-way release of an app (../story_success/inputs/median_order.json), or None."""
+    if app not in BOUND_APPS:
+        return None
+    path = st.HERE.parent / "story_success" / "inputs" / "median_order.json"
+    return json.loads(path.read_text())["apps"][app]["half_way_release"]
+
+
+def catalog_docs(app: str) -> tuple[str, set[str]]:
+    """Condition 2's State catalog as the documents a judgment reads: the state-only tools of the other releases'
+    judgments (aps.STATE_ONLY_TOOLS, naming the State catalog where they name the state schema), then the catalog;
+    and the tool names a trajectory may use (apis.sql.execute and the functions the catalog names)."""
+    text = (PORTED_CATALOG / f"{app}.md").read_text()
+    tools = aps.STATE_ONLY_TOOLS.replace("the state schema below", "the State catalog below").replace(
+        "the state schema's App code section names", "the State catalog names")
+    allowed = {"apis.sql.execute"} | {x for f in re.findall(r"`([A-Za-z_][\w.]*)\(", text)
+                                      for x in (f.lower(), f.split(".")[-1].lower())}
+    return tools + "## The State catalog\n\n" + text, allowed
+
+
+def ported(app: str) -> None:
+    """The stories of the half-way release judged on the State catalog condition 2's agent was given (@user
+    2026-12-03, dataact REQUIREMENTS.md, the line on Figure 2's red line and Figure 7's original-stories tick), so that
+    the red line there and Figure 7's original-stories tick come from the app the bars ran on: judge, check, judge
+    again and check again (judge), and every supported verdict again as a trajectory (recheck_release, the prompts'
+    second version), the same steps as the other releases' judgments. Judged: the stories the release's API does not
+    support that the count before 2026-12-03 credited there (the first release's direct support, the release's own
+    verdicts, and the state the API's order had added plus the items the release holds: trajectory.setup's
+    state_at), the scope the user approved; a story outside it was judged unsupported on the release's ported state
+    spec and stays so. Writes feasible/ported_support.json; the answers are cached, so a rerun calls no model."""
+    import hashlib
+    import trajectory as tr
+    tag = half_way_release(app)
+    if not tag:
+        return
+    st.set_app(app)
+    tj = tr.setup(app)
+    i = [v["tag"] for v in tj["rels"]].index(tag)
+    api_s = tj["api"]["support"].get(tag, {})
+    todo = sorted(s for s in tj["stories"]
+                  if (s in tj["direct0"] or s in tj["direct_rel"][i] or tj["need"][s] <= tj["state_at"][i])
+                  and not api_s.get(s, {}).get("supported"))
+    feats = {f["fid"]: f for f in st.read_jsonl(st.FEATURES)}
+    rows = {r["sid"]: r for r in st.read_jsonl(st.STORIES)}
+    docs, allowed = catalog_docs(app)
+    judged = judge(app, tag, docs, [rows[s] for s in todo], feats, st.APPS[app], pre="fported") if todo else {}
+    new = recheck_release(app, tag, docs, allowed, judged, rows, feats, True, "fported", complete=True)
+    support = {s: (new[s] if s in new else {**v, "supported": False, "was_supported": False})
+               for s, v in judged.items()}
+    text = (PORTED_CATALOG / f"{app}.md").read_bytes()
+    out = {"app": app, "release": tag, "catalog": f"story_success/inputs/ported_catalog/{app}.md",
+           "catalog_sha256": hashlib.sha256(text).hexdigest(), "judged": todo,
+           "judged_supported": sum(1 for v in judged.values() if v.get("supported")),
+           "supported": sum(1 for v in support.values() if v.get("supported")), "support": support}
+    (fdir(app) / "ported_support.json").write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n")
+    print(f"{app} {tag}: {out['supported']}/{len(todo)} supported on condition 2's State catalog "
+          f"({out['judged_supported']} judged supported before the trajectory recheck)", flush=True)
 
 
 # ---------------------------------------------------------------- place: the first experiment's points
@@ -1209,8 +1280,8 @@ def bound(check: bool = False, as_commit: str | None = None) -> None:
     for each app of the first experiment, at its half-way release (../story_success/inputs/median_order.json), the
     stories Figure 2's count supports there, in the shape of ../story_success/inputs/supported_sets.json:
       api     the stories the release's API supports (the rechecked judgments, feasible/api_support*.json);
-      same    the stories the API-order line supports at that release, the state the release holds included
-              (trajectory.json steps[].exoapp);
+      same    the stories the red line supports at that release: its API's, and those judged on condition 2's
+              State catalog (trajectory.json steps[].exoapp; ported);
       random  the stories the state of condition 3's median order supports (its first N stories, the order of
               ../story_success/inputs/condition3/<app>/map.json, which median_order.json lists too);
     and count, Figure 2's values at the release's x: the API, the API-order line with the release's state, and the
@@ -1230,7 +1301,7 @@ def bound(check: bool = False, as_commit: str | None = None) -> None:
     rel = lambda p: str(p.relative_to(repo))
     result = {"story_support_commit": None, "median_order_sha256": sha(median_path),
               "rule": "Figure 2's count at each app's half-way release (feasible.py bound): api, the release's API "
-                      "(rechecked); same, the API-order line with the state the release holds; random, the state of "
+                      "(rechecked); same, the red line: the API's stories and those judged on condition 2's State catalog; random, the state of "
                       "condition 3's median order; count, Figure 2's values at the release's x (api, same, and the "
                       "median of the 10,000 random orders after x stories)", "apps": {}}
     import aligned
@@ -1246,8 +1317,7 @@ def bound(check: bool = False, as_commit: str | None = None) -> None:
         step = t["steps"][i]
         stories = tj["stories"]
         sets = {"api": sorted(x for x in stories if tj["api"]["support"][tag].get(x, {}).get("supported")),
-                "same": sorted(x for x in stories if x in tj["direct0"] or x in tj["direct_rel"][i]
-                               or tj["need"][x] <= tj["state_at"][i])}
+                "same": sorted(tj["red"][i])}
         cmap = st.HERE.parent / "story_success" / "inputs" / "condition3" / app / "map.json"
         order = list(json.loads(cmap.read_text())["ids"].values())
         if sorted(order) != sorted(m["stories"]):
@@ -1266,8 +1336,9 @@ def bound(check: bool = False, as_commit: str | None = None) -> None:
         result["apps"][app] = {
             "half_way_release": tag, "N": step["x"], "N_condition3": m["N"], "stories": t["n"],
             "story_ids": sorted(stories),
-            "same_from": "trajectory.json steps[].exoapp: the API order's state plus the latest version's items the "
-                         "release holds (feasible/map.json), and the stories the release supports as it stands",
+            "same_from": "trajectory.json steps[].exoapp (the red line): the stories the release's API supports and "
+                         "those judged on condition 2's State catalog (feasible/ported_support.json, "
+                         "../story_success/inputs/ported_catalog/)",
             "count": {"api": step["api"], "same": step["exoapp"], "random": t["random"]["median"][step["x"] - 1]},
             "sets_size": {k: len(v) for k, v in sets.items()},
             "condition3_stories_in_set": len(got),
@@ -1448,7 +1519,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("step", choices=["mark", "map", "recheck", "release", "place", "numbers", "admin", "cost", "all",
                                      "state", "summary", "api", "never", "steps", "table", "bound", "installed",
-                                     "complete"])
+                                     "complete", "ported"])
     ap.add_argument("app", nargs="?", default="all")
     ap.add_argument("--only", nargs="*", help="recheck: these files only (api_support, start_support, ...)")
     ap.add_argument("--extend-installed", action="store_true", help="installed: check remaining keyword matches after the two passes")
@@ -1481,6 +1552,7 @@ def main() -> None:
             recheck(app, ["api_support", "api_support_x", "api_support_n"])
             never(app)
             release(app)
+            ported(app)
             tr.run(app)
             place(app)
             numbers(app)
@@ -1505,6 +1577,7 @@ def main() -> None:
                 recheck(app, ["api_support", "api_support_x", "api_support_n"])
             never(app)
             release(app)
+            ported(app)
             tr.run(app)
             place(app)
             numbers(app)
@@ -1513,7 +1586,7 @@ def main() -> None:
             recheck(app, a.only)
         else:
             {"mark": mark, "map": map_, "release": release, "place": place, "numbers": numbers, "admin": admin,
-             "cost": cost}[a.step](app)
+             "cost": cost, "ported": ported}[a.step](app)
 
 
 if __name__ == "__main__":

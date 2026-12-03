@@ -713,30 +713,30 @@
    "tag": "4.6.5",
    "date": "2017-09-09",
    "judged": 459,
-   "judged_new": 3
+   "judged_new": 0
   },
   {
    "tag": "4.7.9",
    "date": "2018-12-23",
-   "judged": 91,
-   "judged_new": 3
+   "judged": 137,
+   "judged_new": 24
   },
   {
    "tag": "5.4.0",
    "date": "2020-09-21",
-   "judged": 65,
-   "judged_new": 3
+   "judged": 90,
+   "judged_new": 18
   },
   {
    "tag": "v6.0.26",
    "date": "2023-09-24",
-   "judged": 42,
-   "judged_new": 3
+   "judged": 49,
+   "judged_new": 10
   },
   {
    "tag": "v6.7.9",
    "date": "2026-10-11",
-   "judged": 7,
+   "judged": 0,
    "judged_new": 0
   }
  ],
@@ -7798,6 +7798,354 @@
     "missing": "Rule actions here take only literal values, and the app code offers no function that parses or validates a calculated value (expression). So nothing can check whether an expression someone else wrote is written correctly.",
     "check": "",
     "rejudged": false
+   },
+   "5.4.0#91/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "firefly.categories has no color column; a category holds only its name.",
+    "check": "",
+    "rejudged": false
+   },
+   "5.4.0#110/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "firefly.categories has only a name: there is no color column and no category notes (firefly.notes noteable_type does not include categories), so a category's color cannot be read or changed.",
+    "check": "",
+    "rejudged": false
+   },
+   "v6.7.9#3/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool adds or updates a firefly.currency_exchange_rates row with a user-given rate, because the table is read-only for the user. The upsert of an existing pair and date cannot be done.",
+    "check": "",
+    "rejudged": false
+   },
+   "v6.7.9#3/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "An existing rate in firefly.currency_exchange_rates cannot be changed to a corrected value. The table is read-only and its rate is set only by the app's fixer.io fetch.",
+    "check": "",
+    "rejudged": false
+   },
+   "v6.7.9#3/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No write of user-supplied rates into firefly.currency_exchange_rates exists, because the table is read-only. external.fixer_rate only fetches a rate and does not store a rate the user's program provides.",
+    "check": "",
+    "rejudged": false
+   },
+   "v6.7.9#4/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool writes user-entered rates into firefly.currency_exchange_rates (the table is read-only, app-set only), so a list of rates cannot be recorded.",
+    "check": "",
+    "rejudged": false
+   },
+   "v6.7.9#4/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Rates with their own dates cannot be stored, because firefly.currency_exchange_rates is read-only for the user. Only app fetches from fixer.io add rows.",
+    "check": "",
+    "rejudged": false
+   },
+   "v6.7.9#4/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "A week's rates cannot be added, because firefly.currency_exchange_rates is read-only for the user and has no write path for user-given rates.",
+    "check": "",
+    "rejudged": false
+   },
+   "v6.7.9#4/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No bulk or single write of user-supplied rates into firefly.currency_exchange_rates exists, because the table is read-only and app-set only.",
+    "check": "",
+    "rejudged": false
+   },
+   "v6.7.9#8/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No change removes all firefly.currency_exchange_rates rows for a currency pair, because the table is read-only for the user.",
+    "check": "",
+    "rejudged": false
+   },
+   "v6.7.9#8/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no bulk or single delete of exchange rates. firefly.currency_exchange_rates is read-only for the user.",
+    "check": "",
+    "rejudged": false
+   },
+   "v6.7.9#8/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "A script cannot clear a pair's rates, because firefly.currency_exchange_rates is read-only. It also cannot load fresh rates: rows are added only when the app fetches a rate from fixer.io (C1), not from user-supplied values.",
+    "check": "",
+    "rejudged": false
+   },
+   "5.4.0#6/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Attachments can only belong to a transaction journal or a bill: firefly.attachments.attachable_type is only 'FireflyIII\\Models\\TransactionJournal' or 'FireflyIII\\Models\\Bill'. No attachment can be linked to an account, so there are no account files to list.",
+    "check": "",
+    "rejudged": false
+   },
+   "5.4.0#6/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "firefly.attachments can only point to a journal or a bill. No attachment can be linked to a budget.",
+    "check": "",
+    "rejudged": false
+   },
+   "5.4.0#6/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "firefly.attachments can only point to a journal or a bill. No attachment can be linked to a category.",
+    "check": "",
+    "rejudged": false
+   },
+   "5.4.0#6/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Only bills can have attachments here (through firefly.attachments). There is no attachment link for accounts, budgets or categories, so their files cannot be checked before deleting them.",
+    "check": "",
+    "rejudged": false
+   },
+   "5.4.0#9/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Read the bill in firefly.bills and its live note in firefly.notes (noteable_type 'FireflyIII\\Models\\Bill'). Change the bill with an empty note (bills.C2), which gives the note deleted_at (notes.C1). Then delete the bill, which sets its deleted_at (bills.C3)."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "5.4.0#12/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "firefly.notes.noteable_type has no Budget class. Budgets have no notes that can be stored or read.",
+    "check": "",
+    "rejudged": false
+   },
+   "5.4.0#18/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "firefly.notes.noteable_type has no Category class, so categories have no notes. The last use could be computed from journal dates, but the notes cannot be shown.",
+    "check": "",
+    "rejudged": false
+   },
+   "5.4.0#65/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "firefly.attachments can only point to a journal or a bill. No attachment can be linked to a piggy bank.",
+    "check": "",
+    "rejudged": false
+   },
+   "5.4.0#65/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "firefly.attachments can only point to a journal or a bill. Piggy banks have no attachment link, so it is impossible to check which ones have files.",
+    "check": "",
+    "rejudged": false
+   },
+   "5.4.0#81/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "firefly.attachments can only point to a journal or a bill. No attachment can be linked to a tag.",
+    "check": "",
+    "rejudged": false
+   },
+   "5.4.0#81/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "An attachment can belong only to a transaction journal or a bill (attachments.attachable_type). No attachment can be linked to a tag, so there are no tag documents to read.",
+    "check": "",
+    "rejudged": false
+   },
+   "5.4.0#81/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Tags cannot hold attachments: attachable_type is only TransactionJournal or Bill. Whether a tag has files attached is not stored anywhere.",
+    "check": "",
+    "rejudged": false
+   },
+   "5.4.0#81/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Tags cannot hold attachments (attachable_type is only TransactionJournal or Bill), so a tag's attached files cannot be read by its name or by its id.",
+    "check": "",
+    "rejudged": false
+   },
+   "5.4.0#89/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "firefly.notes stores notes only for accounts, bills, piggy banks, journals, journal links, attachments and recurrences (noteable_type). A note cannot be stored on a budget.",
+    "check": "",
+    "rejudged": false
+   },
+   "5.4.0#91/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "firefly.notes cannot point to a category: Category is not one of the noteable_type classes. A category has no place for notes.",
+    "check": "",
+    "rejudged": false
+   },
+   "5.4.0#99/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "A recurrence split can carry a budget (rt_meta budget_id), a category (rt_meta category_name) and tags (recurrences_meta tags). It has no bill field, and the recurring job sets no bill_id on the journals it makes, so the bill cannot be filled in.",
+    "check": "",
+    "rejudged": false
+   },
+   "5.4.0#101/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads the user's live rule groups (firefly.rule_groups) to choose the group. Checks that the title is not used by another live rule (rules.R1)."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "for": "Adds the rule to firefly.rules (rules.C1) with active = 0. Its trigger rows go into firefly.rule_triggers: the required user_action row plus the user's conditions. Its action rows go into firefly.rule_actions. Store and update rules run only for active rules (transaction_journals.C7/C8), so this rule never fires on its own. Running a rule on existing transactions (rules.C5) has no active condition, so the user can still start it by hand. Later edits keep active = 0 (rules.C2)."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": true
+   },
+   "5.4.0#103/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "firefly.bills stores a first date (date), repeat_freq and skip, but no end date. When a bill ends cannot be stored.",
+    "check": "",
+    "rejudged": false
+   },
+   "5.4.0#107/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "attachments.attachable_type can only be FireflyIII\\Models\\TransactionJournal or FireflyIII\\Models\\Bill (attachments.R1). An attachment cannot be moved to an account, budget, category, piggy bank, tag or recurring transaction.",
+    "check": "",
+    "rejudged": false
+   },
+   "5.4.0#108/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Read the user's live budgets from firefly.budgets (id, name, order, deleted_at IS NULL). Then UPDATE firefly.budgets.order for the chosen budgets (budgets.C4: positions 1, 2, … in the wanted order), so that the most important budgets sort first."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "5.4.0#108/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Budgets have no automatic budgeting in this schema. firefly.budgets holds only name, active and order. No stored value or change gives an auto-budget type, amount, currency or period, so there is nothing to read or change.",
+    "check": "",
+    "rejudged": false
+   },
+   "5.4.0#109/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Budget limits cannot carry notes. firefly.notes.noteable_type lists only Account, Bill, PiggyBank, TransactionJournal, TransactionJournalLink, Attachment and Recurrence, and firefly.budget_limits has no notes column. No change adds or edits a note on a budgeted amount.",
+    "check": "",
+    "rejudged": false
+   },
+   "5.4.0#110/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Categories cannot carry notes. firefly.categories holds only its name, firefly.notes does not accept a Category object, and categories.C2 stores only the name. No change adds or edits a note on a category.",
+    "check": "",
+    "rejudged": false
+   },
+   "v6.7.9#13/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Counts the user's journals, deleted ones included when asked, by not filtering on deleted_at. It reads firefly.journal_meta rows with name 'external_id' or 'internal_reference' whose JSON data matches the identifier (these rows keep deleted_at with their journal). It reads firefly.notes text for noteable_type 'FireflyIII\\Models\\TransactionJournal', which stays when the journal is deleted. It reads firefly.transaction_journals.description, and firefly.transaction_journals.deleted_at to tell live from deleted. The result is COUNT(DISTINCT transaction_journal_id), optionally restricted to transaction_journals.deleted_at IS NULL."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
    }
   },
   "5.4.0": {
@@ -8587,6 +8935,221 @@
     "missing": "No tool or library function checks whether a rule action expression is written correctly. Expressions are not part of the 5.4.0 rule_actions schema at all, so an expression copied from someone else cannot be validated.",
     "check": "",
     "rejudged": false
+   },
+   "5.4.0#91/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "firefly.categories has no color column and no other table stores a color for a category, so a category cannot be given a color (firefly.notes has no Category note type either).",
+    "check": "",
+    "rejudged": false
+   },
+   "5.4.0#110/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "firefly.categories has no color column and no table stores a category color, so it cannot be changed.",
+    "check": "",
+    "rejudged": false
+   },
+   "5.4.0#9/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Find the bill in firefly.bills by name and read its id. Then stamp deleted_at on that bill (a soft delete, as in bills.C4). Then stamp deleted_at on its firefly.notes row (noteable_type FireflyIII\\Models\\Bill, noteable_id = the bill id), as notes.C1 does for removed notes, so the app no longer shows it."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "5.4.0#12/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Budgets have no notes. firefly.notes only holds notes for Account, Bill, PiggyBank, TransactionJournal, TransactionJournalLink, Attachment and Recurrence, so no budget note exists to read.",
+    "check": "",
+    "rejudged": false
+   },
+   "5.4.0#18/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Categories have no notes. firefly.notes has no Category noteable_type, so the category's notes cannot be read or shown.",
+    "check": "",
+    "rejudged": false
+   },
+   "5.4.0#89/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "A budget cannot hold a note. firefly.notes does not allow Budget as noteable_type, so notes cannot be stored on a new budget.",
+    "check": "",
+    "rejudged": false
+   },
+   "5.4.0#91/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "A category cannot hold a note. firefly.notes does not allow Category as noteable_type, so notes cannot be stored on a new category.",
+    "check": "",
+    "rejudged": false
+   },
+   "5.4.0#94/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There are no exchange rates. currency_exchange_rates is out of scope and has no writer, so amounts in other currencies cannot be converted into the default currency for combined totals. Setting currencyPreference only changes the default currency; it does not recalculate anything.",
+    "check": "",
+    "rejudged": false
+   },
+   "5.4.0#98/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "firefly.piggy_banks has no currency field. A savings goal takes its currency only from its account's currency_id meta, so the user cannot choose a currency for the goal itself.",
+    "check": "",
+    "rejudged": false
+   },
+   "5.4.0#99/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "A recurrence transaction cannot carry a bill. rt_meta only has the keys budget_id, category_name, piggy_bank_id and tags, so the bill cannot be pre-filled on scheduled transactions.",
+    "check": "",
+    "rejudged": false
+   },
+   "5.4.0#101/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "A rule cannot be made manual-only. Every rule must have a user_action trigger of store-journal or update-journal (rules.R3), and rules.C5 fires such rules after every store or update whatever their active flag.",
+    "check": "",
+    "rejudged": false
+   },
+   "5.4.0#103/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "A bill cannot have an end date. bills.end_date is listed as never written or read (out of scope), so the bill's end cannot be set or used.",
+    "check": "",
+    "rejudged": false
+   },
+   "5.4.0#107/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads the user's firefly.attachments row. Checks that the target account, bill, budget, category, piggy bank, tag or recurrence exists, is not deleted and belongs to the user (attachments.R2). Then updates attachable_type and attachable_id to point at that object."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "5.4.0#108/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads the user's active firefly.budgets with their order. Then updates the order of each active budget to its new position (budgets.C5)."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "5.4.0#109/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Budget limits cannot have notes. firefly.notes allows noteable_type only for Account, Bill, PiggyBank, TransactionJournal, TransactionJournalLink, Attachment and Recurrence, and firefly.budget_limits has no notes column.",
+    "check": "",
+    "rejudged": false
+   },
+   "5.4.0#110/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Categories cannot have notes. Category is not one of the noteable_type values of firefly.notes, and firefly.categories has no notes column.",
+    "check": "",
+    "rejudged": false
+   },
+   "v6.0.26#20/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads firefly.transaction_currencies to find the chosen currency code. Sets the user's firefly.preferences row currencyPreference (the default currency of the user's books) to that code. Sets enabled = 1 on that currency (transaction_currencies.C1)."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v6.0.26#20/4": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads the current currencyPreference in firefly.preferences and the new currency in firefly.transaction_currencies. Updates currencyPreference to the new code and enables that currency."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v6.0.26#20/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Looks up the business's trading currency in firefly.transaction_currencies. Writes its code to the currencyPreference preference of the books currently in use (the user's own data). Sets that currency enabled = 1."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "v6.7.9#13/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Counts the user's firefly.transaction_journals that match the description, the journal_meta external_id or internal_reference value, or the firefly.notes text (noteable_type TransactionJournal). Rows with a deleted_at stamp are left out by default and included on request, because soft-deleted journals, meta and notes stay stored with their stamp."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
    }
   },
   "v6.0.26": {
@@ -9125,6 +9688,129 @@
     "passed": true,
     "tools": [],
     "missing": "No tool checks a calculated value someone else wrote: rule action values hold no expressions in this release, and no function parses or validates expression syntax. validate_rule_action_value only checks that named budgets, bills, piggy banks and accounts exist, and that values are present.",
+    "check": "",
+    "rejudged": false
+   },
+   "5.4.0#91/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "firefly.categories has only id, user_id, user_group_id, name, encrypted and deleted_at, with no color column. No table or preference stores a category color, so a new category cannot be given one. The category name and notes can be stored, but not a color.",
+    "check": "",
+    "rejudged": false
+   },
+   "5.4.0#110/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "firefly.categories has no color column, and no other table or preference holds a category color, so a category's color cannot be read or changed. Only the name and notes of a category are stored.",
+    "check": "",
+    "rejudged": false
+   },
+   "5.4.0#9/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Find the bill in firefly.bills by name. Then soft-delete it by stamping `deleted_at`, and soft-delete its note in firefly.notes (noteable_type `FireflyIII\\Models\\Bill`, noteable_id = the bill id) by stamping that note's `deleted_at`. Journals keep their `bill_id`."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "5.4.0#98/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "firefly.piggy_banks has no currency column. A piggy bank's amounts follow the currency of its linked account, so the target amount cannot be stored in a currency the user picks for the piggy bank itself.",
+    "check": "",
+    "rejudged": false
+   },
+   "5.4.0#101/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Every rule must have one `user_action` trigger whose value is `store-journal` or `update-journal`, so no rule can be marked to run only when started by hand. Making a rule or its group inactive does not help: inactive rules never fire, and on-demand runs use active groups only. Starting a rule by hand is also not a tool here.",
+    "check": "",
+    "rejudged": false
+   },
+   "5.4.0#108/3": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Read the user's live budgets with their `order` from firefly.budgets, then update `order` on the budgets to put them in the order the user wants."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": false
+   },
+   "5.4.0#109/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "firefly.notes only holds notes for accounts, attachments, bills, budgets, categories, journals, journal links, piggy banks and recurrences. It has no notes for a budget limit (an amount set for a budget), so such a note cannot be added or changed.",
+    "check": "",
+    "rejudged": false
+   },
+   "v6.0.26#19/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Administrations (user_groups, group memberships, user roles) are out of scope. Only the bare `user_group_id` on firefly.users is kept, and the app does not use it to choose an administration. So which administration is in use, and its name, cannot be read.",
+    "check": "",
+    "rejudged": false
+   },
+   "v6.0.26#20/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Administrations and their settings are out of scope (no user_groups rows). The schema has no primary currency per administration, so it cannot be set for the current administration.",
+    "check": "",
+    "rejudged": false
+   },
+   "v6.0.26#20/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Administrations are out of scope (no user_groups rows). No primary-currency value per administration is stored or writable through the tools.",
+    "check": "",
+    "rejudged": false
+   },
+   "v6.0.26#20/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Administrations are out of scope, and the current administration cannot be identified. Its primary currency is not a value the tools can write.",
+    "check": "",
+    "rejudged": false
+   },
+   "v6.7.9#13/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Count the user's firefly.transaction_journals that match the given value, including rows whose `deleted_at` is stamped (or count only those) when the user asks. Match by `description`, by firefly.journal_meta rows with key `external_id` or `internal_reference` (soft-deleted meta rows are kept), or by notes text in firefly.notes (soft-deleted notes kept)."
+     }
+    ],
+    "missing": "",
     "check": "",
     "rejudged": false
    }

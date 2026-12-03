@@ -77,26 +77,26 @@
   {
    "tag": "v1.0.180",
    "date": "2020-02-05",
-   "judged": 17,
-   "judged_new": 0
+   "judged": 24,
+   "judged_new": 5
   },
   {
    "tag": "v1.4.10",
    "date": "2020-11-14",
-   "judged": 10,
+   "judged": 13,
    "judged_new": 0
   },
   {
    "tag": "v2.8.6",
    "date": "2022-05-02",
-   "judged": 10,
-   "judged_new": 0
+   "judged": 22,
+   "judged_new": 10
   },
   {
    "tag": "v3.0.14",
    "date": "2024-07-26",
-   "judged": 7,
-   "judged_new": 0
+   "judged": 10,
+   "judged_new": 3
   },
   {
    "tag": "v3.7.22",
@@ -1264,6 +1264,60 @@
     "missing": "The documents describe no way to edit an attachment outside the app and have the edits saved back. Only notes can be watched in an external editor (joplin.watched_note_files, profile_files.C2, edit-<note id>.md). joplin.resource_files is written only by the app (Access: the user does not write files directly), and there is no watch on a resource's file and no function that rewrites an attachment's bytes, size or updated_time when the file changes.",
     "check": "",
     "rejudged": false
+   },
+   "v1.0.180#1/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "This version has no trash. Deleting a note removes its joplin.notes row. joplin.deleted_items keeps only the item id, type and deletion time for sync, so there are no notes held in a trash to include in a listing or review before they are gone for good.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.0.180#10/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Version 1.0.180 has no trash. joplin.notes has no deleted or trashed column, and deleting a note removes its row for good (notes.C8). The tools therefore cannot send a note to a recoverable trash as an alternative to permanent deletion.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.0.180#11/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "joplin.folders has no trash or deleted state. Deleting a notebook permanently removes the notebook, its notes and its sub-notebooks (folders.C3). The tools offer no change that moves a notebook to a trash it can be recovered from.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.0.14#6/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no trash from which a deleted notebook could be restored. A deleted notebook's row and its notes' rows are gone; joplin.deleted_items keeps only the ids and types still to be sent to sync. Revisions (revisions.C3) can only recreate individual notes, and only in a 'Restored Notes' notebook. Neither the notebook itself nor its title or position can be brought back.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.0.14#6/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no trash and no restore operation for deleted notes or notebooks. Deleted rows are removed from joplin.notes and joplin.folders, so they cannot be read or put back. Deleted notebooks cannot be recovered at all. Restoring a revision only makes a new copy of a note's content in 'Restored Notes', which is not restoring the deleted item.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.0.14#6/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no trash and no restore operation. Deleted notes and notebooks no longer exist as rows, and deleted_items holds only their ids for sync. The tools cannot put back deleted notebooks, nor deleted notes with their original ids and notebooks. Revision restore only creates new copies of notes in 'Restored Notes'.",
+    "check": "",
+    "rejudged": false
    }
   },
   "v1.4.10": {
@@ -1806,6 +1860,15 @@
     "missing": "The documents leave plugins out of scope. There is no plugin runtime or plugin settings API that gives a plugin the values in joplin.settings or tells it when they change. The assistant can read the settings itself through apis.sql.execute, but no tool makes plugins read them or respond to changes.",
     "check": "",
     "rejudged": false
+   },
+   "v1.0.180#1/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no trash in this release. Deleting a note removes its row from joplin.notes (notes.C13). Only joplin.deleted_items rows (type and id, no content) and possibly revisions remain, so no list of notes in the trash can be read.",
+    "check": "",
+    "rejudged": false
    }
   },
   "v2.8.6": {
@@ -2177,6 +2240,136 @@
     "missing": "Plugins are out of scope. No tool gives a plugin access to read the app's settings or to be told when they change. joplin.settings is readable through apis.sql.execute, but only by the assistant, not by a plugin. Only `plugins.states` is kept, and only as an opaque value.",
     "check": "",
     "rejudged": false
+   },
+   "v1.0.180#1/4": {
+    "supported": false,
+    "judged_supported": true,
+    "passed": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads the current notes from joplin.notes, choosing the columns to show, sorting with ORDER BY and paging with LIMIT/OFFSET. Reads deleted notes from joplin.item_changes rows with item_type 1 and type 3: before_change_item holds each deleted note's full JSON (title, body, parent_id, timestamps and other columns), and created_time gives when it was deleted. Also reads joplin.revisions rows whose item_id is no longer in joplin.notes; their title_diff, body_diff and metadata_diff can be merged with joplin_revisions.py merge_diffs/apply_text_patch called inside the statement to rebuild deleted notes' content. Can read joplin.deleted_items for each deleted note's id and deleted_time. Combines these into one listing of existing and deleted notes. Can read the settings revisionService.ttlDays and the 90-day item_changes clean-up rule (item_changes.C2) to tell when each deleted note's stored copy will be removed for good."
+     }
+    ],
+    "missing": "",
+    "check": "This release has no trash: deleting a note removes its row outright (notes.C1, notes.C13), and no table records that a note is in a trash awaiting permanent removal. joplin.item_changes is a device-only change log (one row per note, replaced on each later write, pruned under item_changes.C2) and joplin.revisions is history, so reconstructing deleted notes from them does not list notes in a trash as the story asks.",
+    "rejudged": true
+   },
+   "v1.0.180#10/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "This version has no trash. joplin.notes has no deleted-time or trashed state, and deleting a note removes its row for good (notes.C13), so a note cannot be moved to a trash instead of being deleted permanently.",
+    "check": "",
+    "rejudged": false
+   },
+   "v1.0.180#11/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no trash for notebooks. joplin.folders has no trashed state, and deleting a notebook permanently removes it and its notes (folders.C5), so a notebook cannot be put somewhere it can be recovered from.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#6/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Plugins are out of scope: loading and running third-party plugin code, and plugins reading the editor's text, are not provided by any tool. Only the opaque plugins.states setting is kept.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#6/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Plugins are out of scope: no tool runs a plugin or lets a plugin change the open note's text.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.0.14#6/1": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads joplin.item_changes rows with item_type 1 and type 3 (deleted) to list recently deleted notes and pick the one the user wants. Each such row's before_change_item holds the whole note as JSON from before the delete (notes.C4). It is kept until item_changes.C2 removes it, which needs both created_time older than 90 days and id at or below all three processed-change settings."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads joplin.folders to check that the note's former parent_id still exists. If it does not, the assistant picks an existing notebook, because a new note needs a non-empty parent_id (notes.R4)."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "for": "Inserts a row into joplin.notes from that JSON with the same 32-hex id, which notes.C2 and notes.R1 allow. It gives title, body, parent_id, the to-do columns and the original created_time and user_created_time and the other timestamps, so the same note comes back. Its joplin.note_tags rows were kept on delete (notes.C13), so its tags reappear. The app then records the insert in item_changes and re-checks the reminder (notes.C4, notes.C12)."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": true
+   },
+   "v3.0.14#6/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no trash for notebooks. A deleted notebook and its notes are removed permanently (folders.C5), and nothing stores them for restoring.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.0.14#6/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no trash, so no deleted notes or notebooks are kept to restore. Deletions are permanent (notes.C13, folders.C5).",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.0.14#6/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no trash and no restore of deleted notes or notebooks. Deleted rows are gone, and deleted notebooks keep no history at all.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.0.14#6/5": {
+    "supported": true,
+    "judged_supported": true,
+    "passed": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads every joplin.item_changes row with item_type 1, type 3 and a non-empty before_change_item. This gives the JSON of each deleted note still kept (notes.C4, item_changes.C2), so the user can choose which ones to recover."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads joplin.folders to check that each note's former notebook still exists, and picks an existing notebook for any note whose notebook is gone (notes.R4)."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "for": "Inserts one joplin.notes row per chosen note from its before_change_item JSON, keeping its original id and columns (notes.C2, notes.R1). Their kept joplin.note_tags links make their tags show again (notes.C13)."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "rejudged": true
+   },
+   "v3.7.22#7/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The selected note can be read from joplin.selected_note_ids and its title from joplin.notes. However, the documents give no link format that opens a note, and no tool or interface through which another app asks for and receives the current note (the API HTTP server is out of scope as a transport).",
+    "check": "",
+    "rejudged": false
    }
   },
   "v3.0.14": {
@@ -2456,6 +2649,33 @@
     "passed": true,
     "tools": [],
     "missing": "The schema puts plugins' own code and plugin settings out of scope. No tool lets a plugin read joplin.settings values or be notified when they change; the assistant can only read the settings itself.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#6/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The story needs plugins to receive the text of the open note. The documents put plugins' own code out of scope, and no tool installs, runs or messages a plugin. apis.sql.execute can read the saved body from joplin.notes, but the editor's unsaved text is not a stored value, and nothing passes the text to a plugin.",
+    "check": "",
+    "rejudged": false
+   },
+   "v2.8.6#6/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The story needs a plugin to change the text of the open note. The documents put plugins' own code out of scope, and no tool installs, runs or lets a plugin write the open editor's text. The tools can only write joplin.notes.body directly, which is not a plugin acting on the open note.",
+    "check": "",
+    "rejudged": false
+   },
+   "v3.7.22#7/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool lets another app ask the desktop app for its selected note or receive a reply. The selected note and its title can be read from joplin.ui_state and joplin.notes. However, the documents give no endpoint that returns them to an outside app. They also give no external link that opens the note in the desktop app: `joplin://<id>` is described only as a link form inside note bodies.",
     "check": "",
     "rejudged": false
    }
