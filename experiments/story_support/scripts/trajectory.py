@@ -18,13 +18,21 @@ supports (start_support.json and start_support_x.json, judged as the API is; non
             time (real_single) falls among their areas;
   real      the API's order, counted at the measured releases (stories.measured(): ../inputs/<app>/versions.json and
             the release add_release.py added): a story arrives at the first measured release whose API supports it,
-            all of a release's stories together (steps: each measured release's arrival count, ExoApp count and API
-            count), so ExoApp is never below the API at a measured release. At a measured release ExoApp (the red line)
-            supports what that release ported to ExoApp supports: the stories its API supports, those judged on its
-            ported state spec (release_support*.json; at the first experiment's half-way release, on condition 2's
-            State catalog, feasible/ported_support.json) and those the items it holds serve (setup_feasible's red);
-            each step keeps the count of the state the API's order has added, without the release's own state, as
-            exoapp_api_order (real_api_order per arrival).
+            all of a release's stories together (steps: each measured release's arrival count, ExoApp counts and API
+            count). Two ExoApp counts per measured release:
+            exoapp_grow  Figure 2's red line (../../../REQUIREMENTS.md, the line on Figure 2's red line, @user
+                         2026-12-03 23:31): every story that release's API or an earlier measured release's API
+                         supports has been taken, the ones Figure 2 does not count too, and the items each brings on
+                         the latest version (implemented_brings) are added to a state that starts empty; it counts the
+                         stories taken and those whose items are all in that state (grow per arrival), so it never
+                         goes down and is never below the API;
+            exoapp       Figure 7's original-stories tick (feasible.py bound): what that release ported to ExoApp
+                         supports, the stories its API supports, those judged on its ported state spec
+                         (release_support*.json; at the first experiment's half-way release, on condition 2's State
+                         catalog, feasible/ported_support.json) and those the items it holds serve (setup_feasible's
+                         red; real per arrival).
+            Each step also keeps the count of the state the API's order has added, without the release's own state,
+            as exoapp_api_order (real_api_order per arrival).
 The real API: at each measured release, the number of stories that release's API supports (api_support.json,
 api_support_x.json); it moves at the same arrival counts as the real order. The area of a curve is the mean supported
 count over arrivals 1..n, divided by n. Writes ../apps/<app>/api_set/trajectory.json.
@@ -332,11 +340,16 @@ def run(app: str) -> dict:
     # them.
     rs = support(d, "release_support")
     steps = []
+    taken: set[str] = set()  # exoapp_grow: every story a measured release's API has supported so far
     for i, v in enumerate(rels):
         have = set(s_["api_order"][i])
         if feasible:
             held, direct = s_["held"][i], s_["direct_rel"][i]
+            allb = s_["implemented_brings"]
+            taken |= {s for s in allb if api["support"].get(v["tag"], {}).get(s, {}).get("supported")}
+            grown = frozenset().union(*(allb[s] for s in taken))
             steps.append({"tag": v["tag"], "date": v["date"], "x": len(s_["arrived"][i]),
+                          "exoapp_grow": sum(1 for t in stories if t in taken or need[t] <= grown),
                           "exoapp": len(s_["red"][i]),
                           "exoapp_api_order": sum(1 for t in stories if t in direct0 or need[t] <= have),
                           "release_items": len(held - have), "direct": len(direct - direct0),
@@ -359,13 +372,16 @@ def run(app: str) -> dict:
         return [[z for z in steps if z["x"] <= k][-1][key] for k in range(1, n + 1)]
 
     out["real"] = per_arrival("exoapp")
+    if feasible:
+        out["grow"] = per_arrival("exoapp_grow")
     out["real_api_order"] = per_arrival("exoapp_api_order")
     out["api"] = per_arrival("api")
     out["api_start"] = steps[0]["api"]
     out["api_per_release"] = [{"tag": z["tag"], "date": z["date"], "supported": z["api"]} for z in steps]
     rnd = random_orders(need, stories, base, **kw)
     out["random"] = {k: v for k, v in rnd.items() if k != "areas"}
-    out["area"] = {k: round(sum(out[k]) / n / n, 3) for k in ("earliest", "real", "real_api_order", "latest", "api")}
+    out["area"] = {k: round(sum(out[k]) / n / n, 3)
+                   for k in ("earliest", "grow", "real", "real_api_order", "latest", "api") if k in out}
     areas = rnd["areas"]
     out["area"]["random_median"] = areas[len(areas) // 2]
     out["area"]["random_lo"], out["area"]["random_hi"] = areas[int(.025 * len(areas))], areas[int(.975 * len(areas)) - 1]
@@ -381,8 +397,8 @@ def run(app: str) -> dict:
 
 def summary() -> None:
     print("| 앱 | story (S·X) | 처음부터 지원 | 넓이: 가장 이른 순서 · 무작위 순서 중앙값 (95% 범위) · 가장 늦은 순서 | "
-          "API 순서를 하나씩 받은 넓이 · 무작위 순서 가운데 백분위 | API 순서 (측정 릴리스마다) 넓이: 그 릴리스가 가진 "
-          "state 를 더함 · API 순서의 state 만 | 실제 API 넓이 | "
+          "API 순서를 하나씩 받은 넓이 · 무작위 순서 가운데 백분위 | API 순서 (측정 릴리스마다) 넓이: 빨간 선 (story 를 "
+          "쌓음) · 그 릴리스를 옮긴 앱 · API 순서의 state 만 | 실제 API 넓이 | "
           "실제 API 가 지원하는 story (측정 릴리스마다, 괄호는 더한 릴리스) |")
     print("|---|---|---|---|---|---|---|---|")
     for app in st.APPS:
@@ -396,7 +412,7 @@ def summary() -> None:
         rel = " → ".join(f"({r['supported']})" if r["tag"] == extra else f"{r['supported']}" for r in t["api_per_release"])
         print(f"| {st.APPS[app]['name']} | {t['n']} ({t['n_s']}·{t['n_x']}) | {t['start']} | {a['earliest']:.2f} · "
               f"{a['random_median']:.2f} ({a['random_lo']:.2f}–{a['random_hi']:.2f}) · {a['latest']:.2f} | "
-              f"{a['real_single']:.2f} · {a['real_single_percentile']:.0f} | {a['real']:.2f} · "
+              f"{a['real_single']:.2f} · {a['real_single_percentile']:.0f} | {a.get('grow', a['real']):.2f} · {a['real']:.2f} · "
               f"{a.get('real_api_order', a['real']):.2f} | {a['api']:.2f} | {rel} |")
 
 

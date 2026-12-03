@@ -10,7 +10,7 @@
                                              # (trajectory_grid.png)
 
 ExoApp's earliest and latest orders and the middle 95% of the random orders (with their median) are the main lines;
-ExoApp taken in the API's own order and the real API are drawn with them, a point and a release label at each
+ExoApp that takes, release by release, the stories the APIs have supported so far (Figure 2's red line, steps[].exoapp_grow) and the real API are drawn with them, a point and a release label at each
 measured release, the added one (add_release.py) like the rest. Writes trajectory.png in the same folder.
 --grid draws the same lines and release labels at the size of one cell of that slide, so that its text shows at its
 point size there; the slide gives the title, the legend and the axis names once, so the picture leaves them out.
@@ -119,8 +119,8 @@ ax.plot(xs, pct([s0] + t["earliest"]), color="#1F3F73", lw=1.1, ls=(0, (4, 2)), 
 ax.plot(xs, pct([s0] + t["latest"]), color="#7FA3D6", lw=1.1, ls=(0, (4, 2)), label="ExoApp, latest order")
 steps = t["steps"]
 sx = [100 * z["x"] / n for z in steps]
-ax.plot(sx, [100 * z["exoapp"] / n for z in steps], color="#C0504D", lw=1.2, marker="o", ms=3,
-        label="ExoApp, each release's state in the API's order")
+ax.plot(sx, [100 * z["exoapp_grow"] / n for z in steps], color="#C0504D", lw=1.2, marker="o", ms=3,
+        label="ExoApp, the API's stories taken release by release")
 ax.plot(sx, [100 * z["api"] / n for z in steps], color="#555555", lw=1.6, marker="s", ms=3.5,
         label="API (real releases)")
 tags: dict[tuple, list[str]] = {}
