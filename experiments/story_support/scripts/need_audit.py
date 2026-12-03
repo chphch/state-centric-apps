@@ -20,7 +20,9 @@ statements do it (then the items they need that the need lacks). A check call th
 itself, for each proposed change, whether the item is needed or the story needs code, and may name items the
 statements take that the proposal left out (principle 5); only changes it agrees with are applied, and none that would leave a story
 needing nothing. An X story still needs its own function when it needs code (@user 2026-11-14); only stories that do
-not are moved. Every call is claude-opus-5-5 at effort high through stories.ask (cache and calls.jsonl as there).
+not are moved. Every call is claude-opus-5-5 at effort high through stories.ask (cache and calls.jsonl as there);
+need_audit.json names the commit of the newest call whose answer it used (stories.last_commit), so a rebuild from the
+saved answers writes the same file.
 Standard library only.
 """
 from __future__ import annotations
@@ -223,7 +225,7 @@ def audit(app: str, only: list[str] | None = None) -> dict:
                      "changed": bool(drop or to_s), **({"refused": refused} if refused else {})}
     out = {"app": app, "model": st.llm.MODEL, "effort": st.EFFORT,
            "prompts": {"audit": st.sha(AUDIT_SYSTEM), "check": st.sha(CHECK_SYSTEM)},
-           "commit": st.llm.provenance()["commit"], "only": only or None, "stories": result}
+           "commit": st.last_commit(st.USED), "only": only or None, "stories": result}
     F = fdir(app)
     path = F / ("need_audit.json" if not only else f"need_audit.{len(only)}.json")
     path.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n")

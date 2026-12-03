@@ -93,7 +93,9 @@ def steps(app: str) -> list[tuple[str, list[str]]]:
              py + ["feasible.py", "recheck", app, "--only", "start_support", "start_support_x", "start_support_n"]),
             ("the API judgments as trajectories, the server operator's tools left out",
              py + ["feasible.py", "recheck", app, "--only", "api_support", "api_support_x", "api_support_n"]),
-            ("stories with nowhere in the state to keep what they need", py + ["feasible.py", "never", app]),
+            # with the sorting prompts every sort was made with (feasible.NEVER_PROMPTS)
+            ("stories with nowhere in the state to keep what they need",
+             py + ["feasible.py", "never", app, "--never-prompt", "2026-11-30"]),
             ("the per-release state judgments the count needs", py + ["feasible.py", "release", app]),
             ("trajectory with the state of every release", py + ["trajectory.py", app]),
             ("the first experiment's points", py + ["feasible.py", "place", app]),

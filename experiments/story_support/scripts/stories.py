@@ -120,6 +120,7 @@ def write_jsonl(path: Path, rows: list[dict]) -> None:
 # The CLI's words when the account has reached a usage limit ("You've hit your 5-hour limit · resets 9:20pm ...").
 LIMIT_WORDS = re.compile(r"hit your [\w -]{0,20}limit|usage limit reached", re.I)
 LIMIT_HIT = threading.Event()  # set when a call of this process met the limit; the calls after it stop at once
+USED: set[str] = set()  # the answers (cache keys) this process used, saved or new: a step names its provenance by them
 LIMIT_TEXT = ""  # what the CLI said at that call (it names when the limit resets)
 
 
@@ -128,12 +129,45 @@ class LimitReached(RuntimeError):
     once calls go through (run_api_set.py) calls the model only for the answers still missing."""
 
 
+def _bullet(o: dict) -> str:
+    """One operation as the API documents list it (api_support.api_docs, feasible.agent_api_docs)."""
+    return (f"\n- **{o['name']}**\n  - how to call: {o.get('how', '')}\n  - takes: {o.get('arguments', '')}"
+            f"\n  - returns: {o.get('returns', '')}\n  - reads or writes: {o.get('reaches', '')}"
+            f"\n  - rows: {o.get('rows', '')}")
+
+
+def _superseded() -> list[tuple[str, str]]:
+    """(the text now, the text before) of each operation description ../inputs/superseded.json names."""
+    p = INPUTS / "superseded.json"
+    if not p.exists():
+        return []
+    out = []
+    for d in json.loads(p.read_text())["descriptions"]:
+        now = next(json.loads(l) for l in (INPUTS / d["file"]).read_text().splitlines()
+                   if l.strip() and json.loads(l)["id"] == d["id"])
+        out.append((_bullet(now), _bullet(d["was"])))
+    return out
+
+
+SUPERSEDED = _superseded()
+"""An operation description that changed after answers were made with it (../inputs/superseded.json): ask() looks a
+saved answer up under the earlier text too, when the prompt holds the text now and no answer is saved under it."""
+
+
 def ask(step: str, key: str, system: str, prompt: str, effort: str = EFFORT) -> str:
     """One call, or its saved answer. The cache key covers the system prompt, the prompt and the effort. A call that
     fails is not saved; one that fails on the account's usage limit raises LimitReached, and so does every later
     call of the process that has no saved answer, so a step stops within one call's retries of the limit."""
     h = sha(json.dumps([system, prompt, effort]))
     cached = CACHE / f"{h}.json"
+    if not cached.exists():
+        for now, before in SUPERSEDED:
+            if now in system or now in prompt:
+                h_ = sha(json.dumps([system.replace(now, before), prompt.replace(now, before), effort]))
+                if (CACHE / f"{h_}.json").exists():
+                    h, cached = h_, CACHE / f"{h_}.json"
+                    break
+    USED.add(h)
     if cached.exists():
         return json.loads(cached.read_text())["text"]
     global LIMIT_TEXT
@@ -152,6 +186,17 @@ def ask(step: str, key: str, system: str, prompt: str, effort: str = EFFORT) -> 
     with CALLS.open("a") as f:
         f.write(json.dumps({"step": step, "key": key, "answer": h, **meta}, ensure_ascii=False) + "\n")
     return text
+
+
+def last_commit(answers: set[str]) -> str | None:
+    """The commit recorded on the last calls.jsonl line, in the order of the calls, whose answer is one of these: the
+    code the newest of them was asked with. A rebuild from saved answers names the same commit as the run that made
+    them."""
+    commit = None
+    for c in read_jsonl(CALLS):
+        if c.get("answer") in answers:
+            commit = c.get("commit")
+    return commit
 
 
 def ask_json(step: str, key: str, system: str, prompt: str, valid, lenient: bool = False) -> dict:

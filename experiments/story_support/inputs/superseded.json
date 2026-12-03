@@ -1,0 +1,27 @@
+{
+ "about": "Operation descriptions that changed after saved answers were made with them (stories.SUPERSEDED). A saved answer whose prompt held the earlier text of a description is found under that text; nothing else reads it.",
+ "descriptions": [
+  {
+   "file": "immich/releases/v1.105.1/api/operations.jsonl",
+   "id": "O0072",
+   "changed_by": "fd86d86c",
+   "why": "The first experiment fixed the release's GET /api/memories (it failed with 500 for a caller with memories) in the image its condition 1 runs on, and rewrote this description to the fixed behaviour (../story_success/results.md, 2026-11-30). The judgments of Immich v1.105.1 made before that commit read the earlier text.",
+   "was": {
+    "id": "O0072",
+    "interface": "Immich server REST API",
+    "name": "GET /api/memories",
+    "how": "GET http(s)://<server>/api/memories, authenticated",
+    "arguments": "none",
+    "returns": "[] when the caller has no memories. Otherwise 500 Internal Server Error: the search query does not load the assets relation, so mapMemory fails on entity.assets.map.",
+    "reaches": "memories",
+    "rows": "memories owned by the caller",
+    "code": "server/src/controllers/memory.controller.ts",
+    "written": {
+     "returns": "JSON array of Memory {id, createdAt, updatedAt, deletedAt?, memoryAt, seenAt? (ISO 8601), ownerId, type ('on_this_day'), data {year: int}, isSaved (bool), assets [AssetResponse]}",
+     "reaches": "memories, memories_assets_assets, assets, exif"
+    },
+    "verify_reason": "MemoryRepository.search loads no assets relation and mapMemory calls entity.assets.map, so the call fails for any caller who has at least one memory."
+   }
+  }
+ ]
+}

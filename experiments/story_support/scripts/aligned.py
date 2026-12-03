@@ -4,10 +4,14 @@ the shared story set).
     python3 aligned.py rules <app>        # an app with no request set (Firefly III, Grocy): the stories that the first
                                           # experiment's rules for leaving a story out would leave out, from the story
                                           # alone; writes ../apps/<app>/api_set/feasible/fig7_rules.json
+    python3 aligned.py fetch --src DIR    # on a machine that reaches casablanca: copy there the first experiment's
+                                          # files that build reads (SOURCES: <app>/request_set.jsonl, left_out.jsonl,
+                                          # facts_excluded.jsonl, requests_excluded.jsonl), each checked against
+                                          # SOURCES' sha256
     python3 aligned.py build --src DIR    # ../inputs/aligned_stories.json: per app, the stories Figure 2 leaves out
-                                          # and why. DIR holds, per app of the first experiment, the files fetched from
-                                          # casablanca's story_success/<app>/: request_set.jsonl, left_out.jsonl,
-                                          # facts_excluded.jsonl (facts/excluded.jsonl), requests_excluded.jsonl
+                                          # and why; refuses unless every file it reads is the one SOURCES records
+    python3 aligned.py record --src DIR   # write SOURCES anew from DIR and the repository's files (for a new build
+                                          # on changed inputs; the build that made aligned_stories.json used SOURCES)
     python3 aligned.py shared             # after trajectory.py: ../../story_success/inputs/shared_stories.json, the
                                           # stories of each app of the first experiment that both figures use, with the
                                           # request of each (the list Figure 7 is drawn on)
@@ -33,6 +37,12 @@ from feasible import INSTALL_CANDIDATE, fdir, has_all, story_text
 
 HERE = Path(__file__).resolve().parent
 OUT = st.INPUTS / "aligned_stories.json"
+SOURCES = st.INPUTS / "aligned_sources.json"
+"""What build read that this repository does not keep: per app of the first experiment, the four files of its request
+set on casablanca (their path under the first experiment's folder there, casablanca_root(), and their sha256), and
+the first experiment's files in this repository it read (their path, the commit that has them as read, and their
+sha256). The request sets stay on casablanca with the rest of the first experiment's outputs (dataact REQUIREMENTS.md
+§평가, the line on where outputs live); this record lets a rebuild tell that it reads the same files."""
 E1 = HERE.parents[1] / "story_success"
 SHARED = E1 / "inputs" / "shared_stories.json"
 E1_APPS = ("immich", "listenbrainz", "wger", "tasksorg", "zotero", "joplin")
@@ -83,6 +93,73 @@ CHUNK = 20
 
 def sha_file(p: Path) -> str:
     return hashlib.sha256(p.read_bytes()).hexdigest()
+
+
+SRC_FILES = {"request_set.jsonl": "requests/request_set.jsonl", "left_out.jsonl": "requests/left_out.jsonl",
+             "facts_excluded.jsonl": "facts/excluded.jsonl", "requests_excluded.jsonl": "requests/excluded.jsonl"}
+"""The name build reads each request-set file by, and its path under <app>/ in the first experiment's folder on
+casablanca."""
+
+
+def casablanca_root() -> str:
+    """The first experiment's folder on casablanca: beside the app builder's archive folder (runs.ROOT, as
+    ../../story_success/scripts/casa.py OUT)."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("runs", HERE.parents[1] / "shared" / "app_builder" / "runs.py")
+    runs = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(runs)
+    return str(runs.ROOT.parent / "story_success")
+
+
+def verify(src: Path) -> None:
+    """Refuse unless every file build reads is the one SOURCES records."""
+    rec = json.loads(SOURCES.read_text())
+    bad = []
+    for app in E1_APPS:
+        for name, v in rec["apps"][app].items():
+            p = src / app / name if "casablanca" in v else HERE.parents[2] / v["repo"]
+            if not p.exists() or sha_file(p) != v["sha256"]:
+                bad.append(str(p))
+    p = HERE.parents[2] / rec["analysis.json"]["repo"]
+    if not p.exists() or sha_file(p) != rec["analysis.json"]["sha256"]:
+        bad.append(str(p))
+    if bad:
+        raise SystemExit("these files are not the ones aligned_sources.json records (a repository file can be read at "
+                         "the commit it names):\n" + "\n".join(bad))
+
+
+def fetch(dst: Path) -> None:
+    """Copy the request-set files SOURCES names from casablanca into dst/<app>/, then check them."""
+    import subprocess
+    rec = json.loads(SOURCES.read_text())
+    root = casablanca_root()
+    for app in E1_APPS:
+        (dst / app).mkdir(parents=True, exist_ok=True)
+        for name, v in rec["apps"][app].items():
+            if "casablanca" in v:
+                subprocess.run(["scp", "-q", "-o", "BatchMode=yes", f"casablanca:{root}/{v['casablanca']}",
+                                str(dst / app / name)], check=True)
+    verify(dst)
+    print(f"fetched and checked the request-set files into {dst}")
+
+
+def record(src: Path) -> None:
+    """SOURCES from the files in src and the repository's first-experiment files as HEAD has them."""
+    import subprocess
+    repo = HERE.parents[2]
+    head = lambda rel: subprocess.run(["git", "-C", str(repo), "log", "-1", "--format=%H", "--", rel],
+                                      capture_output=True, text=True, check=True).stdout.strip()
+    apps = {}
+    for app in E1_APPS:
+        apps[app] = {name: {"casablanca": f"{app}/{path}", "sha256": sha_file(src / app / name)}
+                     for name, path in SRC_FILES.items()}
+        rel = f"experiments/story_success/apps/{app}/stories.jsonl"
+        apps[app]["stories.jsonl"] = {"repo": rel, "commit": head(rel), "sha256": sha_file(repo / rel)}
+    rel = "experiments/story_success/analysis.json"
+    out = {"about": "the files aligned.py build read (aligned.SOURCES)", "apps": apps,
+           "analysis.json": {"repo": rel, "commit": head(rel), "sha256": sha_file(repo / rel)}}
+    SOURCES.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n")
+    print(f"-> {SOURCES}")
 
 
 def rules(app: str) -> dict:
@@ -136,6 +213,7 @@ def load_mismatch(app: str) -> set[str]:
 
 
 def build(src: Path) -> dict:
+    verify(src)
     out = {"rule": "dataact REQUIREMENTS.md §평가, the shared story set (@user 2026-12-02)", "apps": {}}
     for app in E1_APPS:
         d = src / app
@@ -331,14 +409,18 @@ def report() -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("step", choices=["rules", "build", "shared", "report"])
+    ap.add_argument("step", choices=["rules", "fetch", "build", "record", "shared", "report"])
     ap.add_argument("app", nargs="?")
     ap.add_argument("--src", type=Path)
     a = ap.parse_args()
     if a.step == "rules":
         rules(a.app)
+    elif a.step == "fetch":
+        fetch(a.src)
     elif a.step == "build":
         build(a.src)
+    elif a.step == "record":
+        record(a.src)
     elif a.step == "shared":
         shared()
     else:

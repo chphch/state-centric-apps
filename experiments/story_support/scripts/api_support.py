@@ -92,13 +92,6 @@ JUDGE_SYSTEM = """You judge, from an app's API documents only, which user storie
 
 For each story, say whether it is supported. If it is, name the tools the assistant calls, and for each what it reads or changes for the story. If it is not, say which value or change the tools do not give. Every tool you name must be in the documents above; do not use an endpoint, argument or value that the documents do not give, even if you know the app."""
 
-COMPLETE_RULE = """
-The records a story needs are the ones its words cover. A trajectory does not fail for leaving out records the story does not ask about: rows a tool hides by a filter or default the story does not mention (for example tasks hidden until a later start date, when the story asks for the open tasks), or rows past a fixed number one call returns, unless the story asks for more rows than that. It fails only when it cannot read or change something the story itself asks for."""
-"""Added 2026-12-03 (dataact REQUIREMENTS.md §평가, that day's line, item 4): the checks had turned API verdicts to
-unsupported for completeness the story does not ask about (Tasks.org's open-tasks story, request U1-077). Only the
-verdicts a check had turned were written again under it (feasible.py complete)."""
-
-
 CHECK_SYSTEM = """You check, strictly against an app's API documents, another reader's judgments of which user stories an assistant can carry out with that API. Answer with one JSON object only.
 
 # The app's documents and tools
@@ -111,8 +104,21 @@ CHECK_SYSTEM = """You check, strictly against an app's API documents, another re
 
 For each story and judgment:
 1. If it says supported: every tool it names is in the documents and does what the judgment says it does; together they read every value and leave every change the story needs, for all the records it needs.
-2. If it says not supported: what it says is missing is really not given by any tool in the documents.
-""" + COMPLETE_RULE
+2. If it says not supported: what it says is missing is really not given by any tool in the documents."""
+
+COMPLETE_RULE = """
+The records a story needs are the ones its words cover. A trajectory does not fail for leaving out records the story does not ask about: rows a tool hides by a filter or default the story does not mention (for example tasks hidden until a later start date, when the story asks for the open tasks), or rows past a fixed number one call returns, unless the story asks for more rows than that. It fails only when it cannot read or change something the story itself asks for."""
+"""Added 2026-12-03 (dataact REQUIREMENTS.md §평가, that day's line, item 4): the checks had turned API verdicts to
+unsupported for completeness the story does not ask about (Tasks.org's open-tasks story, request U1-077). It is a
+second version of the check and trajectory prompts, not a change to the first: every judgment made before 2026-12-03
+keeps the prompt it was made with, so its saved answer is found again (stories.ask keys answers by the prompt).
+complete_rule() appends it; the calls that carry it are feasible.py complete's and those of feasible.py release made
+for the corrected count (2026-12-03)."""
+
+
+def complete_rule(system: str) -> str:
+    """A check or trajectory system prompt in its second version, with COMPLETE_RULE after it."""
+    return system + "\n" + COMPLETE_RULE
 
 JUDGE_TAIL = """Stories:
 

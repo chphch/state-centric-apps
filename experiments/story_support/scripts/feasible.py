@@ -16,9 +16,12 @@
     python3 feasible.py table           # the results.md table of stories per state item
     python3 feasible.py bound [check]   # ../story_success/inputs/figure2_bound.json (check: compare with a fresh one)
     python3 feasible.py api <app>       # the API judgments rechecked without the operator's tools, and the rest after
-    python3 feasible.py never <app>     # stories with nowhere in the state to keep what they need: X, or out (alone)
-    python3 feasible.py installed <app> # the API judgments that rely on code left in the app, written again without it
-    python3 feasible.py complete <app>  # API verdicts a check turned unsupported, again under COMPLETE_RULE
+    python3 feasible.py never <app> [--never-prompt 2026-11-30]   # stories with nowhere in the state to keep
+                                        # what they need: X, or out (alone); the prompts' version (NEVER_PROMPTS)
+    python3 feasible.py installed <app> [--extend-installed]   # the API judgments that rely on code left in the
+                                        # app, written again without it: one pass per run (INSTALL_WORDS)
+    python3 feasible.py complete <app> [--first]   # API verdicts a check turned unsupported, written again with
+                                        # the prompts' second version (api_support.complete_rule)
     python3 feasible.py all <app>       # mark, map, recheck, release, then trajectory.py and place
 
 A story is supported at a point when an assistant can carry it out with the actions it has there: a trajectory of
@@ -199,7 +202,7 @@ def mark(app: str) -> None:
 
 # ---------------------------------------------------------------- never: what a story with nowhere to keep it needs
 
-NEVER_SYSTEM = """You sort out why some user stories of an app cannot be carried out on the app's state at its latest version. The app is {name}, {about}. Below is its state spec at its latest version, written from the app's code: its tables, what changes them, their rules, its Access lines, its App code and its Out of scope section, which names what the port left outside the state. For each story an earlier reader wrote the SQL an assistant would send and found that something the story needs has no place in this state.
+NEVER_SYSTEM_1130 = """You sort out why some user stories of an app cannot be carried out on the app's state at its latest version. The app is {name}, {about}. Below is its state spec at its latest version, written from the app's code: its tables, what changes them, their rules, its Access lines, its App code and its Out of scope section, which names what the port left outside the state. For each story an earlier reader wrote the SQL an assistant would send and found that something the story needs has no place in this state.
 
 For each story, decide which of three it is:
 - out_of_scope: the app has what the story needs, but the port left it outside the state: a part the Out of scope section names or one like it (a machine-learning service, a media pipeline such as thumbnails, transcoding or stored files, reference data from outside the app such as a place gazetteer or a music catalogue, another service the app calls), or a permission the port gives only to the app's administrators.
@@ -208,11 +211,36 @@ For each story, decide which of three it is:
 
 Answer with JSON only: {{"stories": [{{"sid": "<sid>", "class": "out_of_scope" | "not_held" | "in_state", "part": "<the part the port left out, or the information the app does not hold, or what the reader missed>", "items": ["<table.column>"], "why": "<one sentence pointing at the spec>"}}]}}, with every story given; items only for in_state."""
 
-NEVER_CHECK_SYSTEM = """You check another reader's sorting of user stories of an app that cannot be carried out on the app's state at its latest version. The app is {name}, {about}. Below is its state spec at its latest version, written from the app's code, with its Out of scope section.
+NEVER_CHECK_SYSTEM_1130 = """You check another reader's sorting of user stories of an app that cannot be carried out on the app's state at its latest version. The app is {name}, {about}. Below is its state spec at its latest version, written from the app's code, with its Out of scope section.
 
 A story is out_of_scope when the app has what it needs but the port left that outside the state (a part the Out of scope section names or one like it: a machine-learning service, a media pipeline, reference data from outside the app, another service the app calls, or a permission the port gives only to administrators). It is not_held when no part of the app, inside or outside the state, records or produces what the story needs. It is in_state when the state does hold what the story needs and the earlier reader missed it (for example the app's own Triggers already make the change); then the items named must be the state's items that hold it.
 
 For each story, say whether the sorting is right. Answer with JSON only: {{"checks": [{{"sid": "<sid>", "pass": true | false, "reason": "<one sentence; empty if it passes>"}}]}}, with every story given."""
+
+"""The sorting prompts every sort in feasible/never.json was made with (2026-11-30 to 2026-12-02). They name "a
+permission the port gives only to the app's administrators" as a part left out, which made such stories X stories;
+the user decided on 2026-12-03 that both sides judge an administrator-only change with the administrator's account
+(dataact REQUIREMENTS.md, the line that replaces hypothesis 2), and need_audit.py applied that to these sorts (a story
+needing a function of its own only for a permission became an S story, inputs/need_corrections.json)."""
+
+NEVER_SYSTEM = """You sort out why some user stories of an app cannot be carried out on the app's state at its latest version. The app is {name}, {about}. Below is its state spec at its latest version, written from the app's code: its tables, what changes them, their rules, its Access lines, its App code and its Out of scope section, which names what the port left outside the state. For each story an earlier reader wrote the SQL an assistant would send and found that something the story needs has no place in this state.
+
+For each story, decide which of three it is:
+- out_of_scope: the app has what the story needs, but the port left it outside the state: a part the Out of scope section names or one like it (a machine-learning service, a media pipeline such as thumbnails, transcoding or stored files, reference data from outside the app such as a place gazetteer or a music catalogue, another service the app calls). A permission is never what the port left out: the story's user holds whatever account, role or permission the story's change needs, an administrator's included, so a story that only an administrator's account may carry out is judged with that account.
+- not_held: the app itself does not keep or make what the story needs: no part of the app, inside or outside the state, records or produces it.
+- in_state: the earlier reader was wrong and the state does hold what the story needs: for example the app's own Triggers already make the change it thought the user cannot make, or a column it overlooked holds the value. Name the state's items that hold it, as table.column exactly as the spec gives them (none when the statements the reader wrote already read and write them).
+
+Answer with JSON only: {{"stories": [{{"sid": "<sid>", "class": "out_of_scope" | "not_held" | "in_state", "part": "<the part the port left out, or the information the app does not hold, or what the reader missed>", "items": ["<table.column>"], "why": "<one sentence pointing at the spec>"}}]}}, with every story given; items only for in_state."""
+
+NEVER_CHECK_SYSTEM = """You check another reader's sorting of user stories of an app that cannot be carried out on the app's state at its latest version. The app is {name}, {about}. Below is its state spec at its latest version, written from the app's code, with its Out of scope section.
+
+A story is out_of_scope when the app has what it needs but the port left that outside the state (a part the Out of scope section names or one like it: a machine-learning service, a media pipeline, reference data from outside the app, another service the app calls; a permission is not such a part, since the story's user holds whatever account the change needs, an administrator's included). It is not_held when no part of the app, inside or outside the state, records or produces what the story needs. It is in_state when the state does hold what the story needs and the earlier reader missed it (for example the app's own Triggers already make the change); then the items named must be the state's items that hold it.
+
+For each story, say whether the sorting is right. Answer with JSON only: {{"checks": [{{"sid": "<sid>", "pass": true | false, "reason": "<one sentence; empty if it passes>"}}]}}, with every story given."""
+
+"""The sorting prompts of the current design (2026-12-03): a permission is not a part the port left out."""
+NEVER_PROMPTS = {"2026-11-30": (NEVER_SYSTEM_1130, NEVER_CHECK_SYSTEM_1130),
+                 "2026-12-03": (NEVER_SYSTEM, NEVER_CHECK_SYSTEM)}
 
 NEVER_API_TAIL = """Stories, each with what an earlier reader found the app's state does not hold:
 
@@ -223,14 +251,15 @@ For each story, say whether an assistant can still do all of what the story want
 Answer with JSON only: {{"stories": [{{"sid": "<story id>", "feasible": true | false, "steps": [{{"tool": "<tool name exactly as the documents give it>", "arguments": "<what it is passed and where each value comes from>", "takes": "<what the assistant takes from what it returns>"}}], "missing": "<what no tool gives, if feasible is false>"}}]}}"""
 
 
-def never(app: str) -> None:
+def never(app: str, prompt: str = "2026-12-03") -> None:
     """The stories of the trajectory whose marks found something with no place in the latest version's state
     (feasible/marks.json missing), sorted by a call and checked by another (@user 2026-11-30, dataact REQUIREMENTS.md,
     the line that replaces hypothesis 2): out_of_scope, a part the port left outside the state, makes the story an X
     story with a function of its own; not_held, information the app itself does not keep, has the latest measured
     release's API judged again for that part (its agent-callable tools, a trajectory written and checked), and the
     story leaves the set when the API cannot give it either. A sorting that stays disputed after a second answer
-    leaves the story as it was. Adds to feasible/never.json the stories it has not sorted yet."""
+    leaves the story as it was. Adds to feasible/never.json the stories it has not sorted yet, with the sorting
+    prompts NEVER_PROMPTS[prompt]; a sort made with other prompts than 2026-11-30's records which ("prompt")."""
     import trajectory as tr
     path = fdir(app) / "never.json"
     done = json.loads(path.read_text()) if path.exists() else {"app": app, "stories": {}}
@@ -246,8 +275,9 @@ def never(app: str) -> None:
     schema, commit, tag, source = mx.latest_schema(app)
     spec = st.APPS[app]
     context = "\n\n# The state spec\n\n" + schema
-    jsys = NEVER_SYSTEM.format(name=spec["name"], about=spec["about"]) + context
-    csys = NEVER_CHECK_SYSTEM.format(name=spec["name"], about=spec["about"]) + context
+    sort_sys, check_sys = NEVER_PROMPTS[prompt]
+    jsys = sort_sys.format(name=spec["name"], about=spec["about"]) + context
+    csys = check_sys.format(name=spec["name"], about=spec["about"]) + context
     found = lambda s: (f"{story_text(rows[s], feats)}\nStatements: {json.dumps(fm['sql'].get(s, []), ensure_ascii=False)}"
                        f"\nNo place for: {fm['missing'][s]}")
 
@@ -284,7 +314,8 @@ def never(app: str) -> None:
                     for k, v in part.items()})
     # a sorting passes when the checker agrees and names only items the spec has
     out = {s: {**ans[s], "passed": chk[s]["pass"] and ans[s]["class"] in ("out_of_scope", "not_held", "in_state")
-               and not unknown(s), "check": chk[s]["reason"], "answered_again": s in again} for s in todo}
+               and not unknown(s), "check": chk[s]["reason"], "answered_again": s in again,
+               **({"prompt": prompt} if prompt != "2026-11-30" else {})} for s in todo}
     # not_held: the latest measured release's API judged again for the part the app does not keep
     held_not = [s for s in todo if out[s]["passed"] and out[s]["class"] == "not_held"]
     if held_not:
@@ -418,8 +449,6 @@ def map_(app: str) -> None:
 
 # ---------------------------------------------------------------- recheck: a concrete trajectory per "supported"
 
-COMPLETE_RULE = aps.COMPLETE_RULE
-
 TRAJ_SYSTEM = """You write, from an app's documents only, how an assistant carries out user stories with the tools there. Answer with one JSON object only.
 
 # The app's documents and tools
@@ -430,8 +459,7 @@ TRAJ_SYSTEM = """You write, from an app's documents only, how an assistant carri
 
 # What to do
 
-Another reader judged each story below supported, and named tools. For each story, write the trajectory: the tool calls in the order the assistant makes them, each with the arguments it passes and where each argument comes from (the story, a value the user gives, or what an earlier call returned), and what the assistant takes from what the call returns. Together the calls must read every value and leave every change the story wants, for all the records it needs. Name every tool exactly as the documents name it, and use only arguments and values the documents give. If no such trajectory exists with these tools, say so and what is missing; do not stretch a tool beyond what the documents say it does.
-""" + COMPLETE_RULE
+Another reader judged each story below supported, and named tools. For each story, write the trajectory: the tool calls in the order the assistant makes them, each with the arguments it passes and where each argument comes from (the story, a value the user gives, or what an earlier call returned), and what the assistant takes from what the call returns. Together the calls must read every value and leave every change the story wants, for all the records it needs. Name every tool exactly as the documents name it, and use only arguments and values the documents give. If no such trajectory exists with these tools, say so and what is missing; do not stretch a tool beyond what the documents say it does."""
 
 TRAJ_TAIL = """Stories, each with the earlier reader's judgment:
 
@@ -451,8 +479,7 @@ TRAJ_CHECK_SYSTEM = """You check, strictly against an app's documents, another r
 
 For each story and answer:
 1. If it gives a trajectory: every tool is in the documents under that name and takes and returns what the step says; every argument is at hand when its call is made (from the story, the user, or an earlier call); together the calls read every value and leave every change the story needs, for all the records it needs.
-2. If it says there is none: really no trajectory with these tools does what the story wants.
-""" + COMPLETE_RULE
+2. If it says there is none: really no trajectory with these tools does what the story wants."""
 
 TRAJ_CHECK_TAIL = """Stories and answers:
 
@@ -497,11 +524,14 @@ def tool_ok(tool: str, allowed: set[str]) -> bool:
 
 
 def recheck_release(app: str, tag: str, docs: str, allowed: set[str], judged: dict, rows: dict, feats: dict,
-                    exoapp: bool, pre: str) -> dict:
-    """The supported verdicts of one release, each again as a trajectory; returns sid -> new verdict."""
+                    exoapp: bool, pre: str, complete: bool = False) -> dict:
+    """The supported verdicts of one release, each again as a trajectory; returns sid -> new verdict. With complete,
+    the prompts' second version (aps.complete_rule: a trajectory does not fail for completeness the story does not
+    ask about), which the calls from 2026-12-03 on carry."""
     spec = st.APPS[app]
-    tsys = TRAJ_SYSTEM.format(docs=docs, name=spec["name"], about=spec["about"])
-    csys = TRAJ_CHECK_SYSTEM.format(docs=docs, name=spec["name"], about=spec["about"])
+    version = aps.complete_rule if complete else (lambda p: p)
+    tsys = version(TRAJ_SYSTEM).format(docs=docs, name=spec["name"], about=spec["about"])
+    csys = version(TRAJ_CHECK_SYSTEM).format(docs=docs, name=spec["name"], about=spec["about"])
     sids = sorted(s for s, v in judged.items() if v.get("supported"))
     if not sids:
         return {}
@@ -625,7 +655,10 @@ FILES = {"api_support": "api", "api_support_x": "api", "api_support_n": "api", "
          "start_support_x": "state", "start_support_n": "state", "release_support": "state", "release_support_x": "state"}
 
 
-def recheck(app: str, names: list[str] | None = None, src_dir=None, src_name: str | None = None) -> None:
+def recheck(app: str, names: list[str] | None = None, src_dir=None, src_name: str | None = None,
+            complete: bool = False) -> None:
+    """Every supported verdict of the named judgment files, again as a concrete trajectory (recheck_release; complete:
+    the prompts' second version)."""
     st.set_app(app)
     feats = {f["fid"]: f for f in st.read_jsonl(st.FEATURES)}
     rows = {r["sid"]: r for r in st.read_jsonl(st.STORIES)}
@@ -656,7 +689,7 @@ def recheck(app: str, names: list[str] | None = None, src_dir=None, src_name: st
                 docs = aps.exoapp_docs(app, tag, state_only=True)[0]
                 schema = (st.INPUTS / app / f"releases/{tag}/exoapp/state_schema/{tag}.md").read_text()
                 allowed = state_tools(schema)
-            new = recheck_release(app, tag, docs, allowed, judged, rows, feats, kind == "state", pre)
+            new = recheck_release(app, tag, docs, allowed, judged, rows, feats, kind == "state", pre, complete)
             merged = {s: (new[s] if s in new else {**v, "supported": False, "was_supported": False})
                       for s, v in judged.items()}
             return tag, merged
@@ -682,7 +715,9 @@ def release(app: str) -> None:
     first release's direct support, and the state the latest version's items the release holds plus those the API's
     order has added: trajectory.setup with the feasible files) are judged on that release's ported state schema with
     the agent's tools (api_support.py's prompts, state-only tools), keeping the verdicts release_support.json already
-    has, and every supported verdict is then rechecked as a trajectory (feasible/release_support.json)."""
+    has, and every supported verdict is then rechecked as a trajectory (feasible/release_support.json). The check and
+    the trajectory prompts are in their second version (aps.complete_rule), as the judgments of 2026-12-03 were; the
+    verdicts made before then, with the first version, are kept in the two files and not judged again."""
     import trajectory as tr
     path = fdir(app) / "release_support.json"
     st.set_app(app)
@@ -734,13 +769,13 @@ def release(app: str) -> None:
             t: {s: v for s, v in vs.items() if s not in done["support"].get(t, {})} for t, vs in result["support"].items()}}
         part = tmp_dir / "release_support_new.json"
         part.write_text(json.dumps({**result, **fresh}, ensure_ascii=False, indent=1) + "\n")
-        recheck(app, ["release_support"], src_dir=tmp_dir, src_name="release_support_new")
+        recheck(app, ["release_support"], src_dir=tmp_dir, src_name="release_support_new", complete=True)
         new_part = json.loads(path.read_text())
         for t in done["support"]:
             done["support"][t].update(new_part["support"].get(t, {}))
         path.write_text(json.dumps(done, ensure_ascii=False, indent=1) + "\n")
     else:
-        recheck(app, ["release_support"], src_dir=tmp_dir)
+        recheck(app, ["release_support"], src_dir=tmp_dir, complete=True)
     print(f"{app}: per-release judgments {[(r['tag'], r['judged'], r['judged_new']) for r in result['releases']]}")
 
 
@@ -748,7 +783,8 @@ def judge(app: str, tag: str, docs: str, group_rows: list[dict], feats: dict, sp
     """api_support.py's judge, check, judge again and check again, for some stories of one release's ExoApp
     documents (its prompts with "API" taken out)."""
     jsys = aps.exoapp_prompt(aps.JUDGE_SYSTEM.format(docs=docs, name=spec["name"], about=spec["about"]))
-    csys = aps.exoapp_prompt(aps.CHECK_SYSTEM.format(docs=docs, name=spec["name"], about=spec["about"]))
+    csys = aps.exoapp_prompt(aps.complete_rule(aps.CHECK_SYSTEM).format(docs=docs, name=spec["name"],
+                                                                       about=spec["about"]))
     key = f"{tag}:"
     story = lambda r: story_text(r, feats)
 
@@ -873,15 +909,20 @@ def numbers(app: str) -> dict:
 # sample of the others to measure what the words miss); those sorted as relying on it are written again under
 # INSTALL_RULE. The rule only takes actions away, so a trajectory without such code stays valid and is not redone.
 
-INSTALL_CANDIDATE = re.compile(
-    r"plug-?ins?\b|extension|add-?on|\bregister|\.on[A-Z]\w*|observer|listener|addEventListener|callback|"
-    r"\bhook|webhook|\bcron\b|schedul|onStart|install|socket|subscri|\bwatch|poll|long-?(running|lived)|"
-    r"\blive\b|as (it|they) happen|\.on\(|keeps? running|daemon|background|"
-    r"command[-_](?:<|[a-z])|command module|app director|custom command", re.I)
-"""Pass 1 (2026-12-02 18:30) used the words up to "install"; its sample of the other verdicts found socket listeners
-and folder watchers it missed, so pass 2 adds the words after it and sorts the verdicts pass 1 did not. A targeted
-supplement adds command modules after pass 2's Joplin audit found that wording; --extend-installed checks only
-remaining keyword matches, with no further random sample."""
+_WORDS_1 = (r"plug-?ins?\b|extension|add-?on|\bregister|\.on[A-Z]\w*|observer|listener|addEventListener|callback|"
+            r"\bhook|webhook|\bcron\b|schedul|onStart|install")
+_WORDS_2 = _WORDS_1 + (r"|socket|subscri|\bwatch|poll|long-?(running|lived)|\blive\b|as (it|they) happen|\.on\(|"
+                       r"keeps? running|daemon|background")
+_WORDS_3 = _WORDS_2 + r"|command[-_](?:<|[a-z])|command module|app director|custom command"
+INSTALL_WORDS = (_WORDS_1, _WORDS_2, _WORDS_3)
+"""The words that pick the candidates, one set per kind of pass: pass 1 (2026-12-02 18:30) used the words up to
+"install"; its sample of the other verdicts found socket listeners and folder watchers it missed, so pass 2 adds the
+words after it and sorts the verdicts pass 1 did not; a targeted supplement (--extend-installed) adds command modules
+after pass 2's Joplin audit found that wording, and checks only remaining keyword matches, with no random sample. The
+supplement ran twice: on 2026-12-02 after pass 2, and on 2026-12-03 after complete() made verdicts supported again."""
+INSTALL_CANDIDATE = re.compile(_WORDS_3, re.I)
+INSTALL_FIRST_WITH_PASS_2 = {("joplin", "api_support_n")}
+"""The files whose first pass ran with pass 2's words and record (2026-12-02): a rebuild sorts them so."""
 INSTALL_AUDIT = 0.1   # share of the other supported verdicts sorted too, at most INSTALL_AUDIT_MAX per file
 INSTALL_AUDIT_MAX = 60
 INSTALL_CHUNK = 15
@@ -916,7 +957,10 @@ Answer with JSON only: {{"items": [{{"id": "<id>", "installs": true | false, "wh
 
 def installed(app: str, extend: bool = False) -> dict:
     """The supported API verdicts that rely on code left in the app, sorted and then written again under
-    INSTALL_RULE; writes feasible/api_support*.json (the earlier file kept as <name>.before_installed.json)."""
+    INSTALL_RULE; writes feasible/api_support*.json (the earlier file kept as <name>.before_installed.json). Each run
+    is one pass per file, with the words of its kind (INSTALL_WORDS): pass 1, pass 2, then the supplement
+    (extend) as often as it is run. Pass 1 keeps its counts at the top of installed_rule, which pass 2 moves into
+    "passes"."""
     import random
     st.set_app(app)
     feats = {f["fid"]: f for f in st.read_jsonl(st.FEATURES)}
@@ -935,12 +979,14 @@ def installed(app: str, extend: bool = False) -> dict:
         if len(prior.get("passes", [])) >= 2 and not extend:
             print(f"{app}: {name} already completed both installed-code passes", flush=True)
             continue
+        first_pass = not prior and not extend and (app, name) not in INSTALL_FIRST_WITH_PASS_2
+        words = INSTALL_WORDS[2] if extend else INSTALL_WORDS[0] if first_pass else INSTALL_WORDS[1]
         done = set(prior.get("sorted", {}))
         items = [(t, s) for t, vs in data["support"].items() for s, v in vs.items()
                  if v.get("supported") and f"{t}|{s}" not in done]
         text = lambda t, s: json.dumps({"steps": data["support"][t][s].get("steps", []),
                                         "tools": data["support"][t][s].get("tools", [])}, ensure_ascii=False)
-        cand = [i for i in items if INSTALL_CANDIDATE.search(text(*i))]
+        cand = [i for i in items if re.search(words, text(*i), re.I)]
         if extend and not cand:
             print(f"{app}: {name} has no remaining installed-code keyword matches", flush=True)
             continue
@@ -993,14 +1039,19 @@ def installed(app: str, extend: bool = False) -> dict:
                                                              for k in ("supported", "steps")}}
         sorted_ = {iid(i): {"installs": decided[iid(i)].get("installs"), "why": decided[iid(i)].get("why", ""),
                             "candidate": i in cand, "split": i in split} for i in todo}
-        pass_ = {"candidate_words": INSTALL_CANDIDATE.pattern, "unsorted_supported": len(items),
-                 "targeted_supplement": extend,
-                 "candidates": len(cand), "audited": len(audit),
-                 "audit_installs": sum(1 for i in audit if decided[iid(i)].get("installs") is True),
-                 "split": len(split), "installs": len(pos),
-                 "still_supported": sum(1 for t, vs in new.items() for v in vs.values() if v.get("supported"))}
-        res = {"rule": "code left in the app is not an action of the API side (@user 2026-12-02)",
-               "passes": prior.get("passes", []) + [pass_], "sorted": {**prior.get("sorted", {}), **sorted_}}
+        counts = {"candidates": len(cand), "audited": len(audit),
+                  "audit_installs": sum(1 for i in audit if decided[iid(i)].get("installs") is True),
+                  "split": len(split), "installs": len(pos),
+                  "still_supported": sum(1 for t, vs in new.items() for v in vs.values() if v.get("supported"))}
+        rule = "code left in the app is not an action of the API side (@user 2026-12-02)"
+        if first_pass:
+            pass_ = {"supported": len(items), **counts}
+            res = {"rule": rule, **pass_, "sorted": sorted_}
+        else:
+            pass_ = {"candidate_words": words, "unsorted_supported": len(items),
+                     **({"targeted_supplement": True} if extend else {}), **counts}
+            res = {"rule": rule, "passes": prior.get("passes", []) + [pass_],
+                   "sorted": {**prior.get("sorted", {}), **sorted_}}
         out["installed_rule"] = res
         if not (F / f"{name}.before_installed.json").exists():
             p_.rename(F / f"{name}.before_installed.json")
@@ -1012,15 +1063,25 @@ def installed(app: str, extend: bool = False) -> dict:
 
 # ---------------------------------------------------------------- complete: verdicts the recheck turned, again
 
-def complete(app: str) -> dict:
-    """The API verdicts that a check turned to unsupported, written again under COMPLETE_RULE (dataact
-    REQUIREMENTS.md §평가, the line of 2026-12-03, item 4): every unsupported verdict that a judgment had said supported
-    (the trajectory recheck's was_supported, or api_support.py's judged_supported or rejudged, where its check failed
-    it), but for those turned by the installed-code rule (INSTALL_RULE, kept) and those of a release with no
-    interface an agent can call. A verdict the trajectory recheck has not seen is written as a trajectory, as every
-    supported API verdict was. Verdicts already written again (complete_rule.items) are skipped. They are written again with the agent's documents and INSTALL_RULE, so every rule but the corrected one
-    holds as before; the other verdicts are not looked at again (@user 2026-12-03). Writes feasible/api_support*.json,
-    the earlier file kept as <name>.before_complete.json."""
+COMPLETE_FIRST_APPS = ("tasksorg",)
+"""The apps complete() ran on first with the narrower selection (first=True), before the second run on every app: the
+second run skips what the first wrote again, so a rebuild runs both in this order (run.py, stage complete)."""
+
+
+def complete(app: str, first: bool = False) -> dict:
+    """The API verdicts that a check turned to unsupported, written again under the completeness rule (the prompts'
+    second version, aps.complete_rule; dataact REQUIREMENTS.md §평가, the line of 2026-12-03, item 4), but for those
+    turned by the installed-code rule (INSTALL_RULE, kept) and those of a release with no interface an agent can call.
+    They are written again with the agent's documents and INSTALL_RULE, so every rule but the corrected one holds as
+    before; the other verdicts are not looked at again (@user 2026-12-03). Writes feasible/api_support*.json, the
+    earlier file kept as <name>.before_complete.json.
+
+    The selection ran twice. The first run (first=True, COMPLETE_FIRST_APPS) took the verdicts the trajectory recheck
+    had turned (was_supported), and writes its record even when it wrote nothing again. The second run takes every
+    unsupported verdict that a judgment had said supported (the recheck's was_supported, or api_support.py's
+    judged_supported or rejudged, where its check failed it) and skips the verdicts a run wrote again already
+    (complete_rule.items); a verdict the trajectory recheck has not seen is written as a trajectory, as every
+    supported API verdict was."""
     st.set_app(app)
     feats = {f["fid"]: f for f in st.read_jsonl(st.FEATURES)}
     rows = {r["sid"]: r for r in st.read_jsonl(st.STORIES)}
@@ -1032,12 +1093,16 @@ def complete(app: str) -> dict:
             continue
         data = json.loads(p_.read_text())
         prior = data.get("complete_rule") or {}
+        if first and prior:
+            print(f"{app}: {name} already written again under the completeness rule", flush=True)
+            continue
         done = {f"{t}|{s}" for t, ss in prior.get("items", {}).items() for s in ss}
-        # turned by the trajectory recheck (was_supported), or by api_support.py's check, whose judgment said
-        # supported (judged_supported, or rejudged after the check failed it) and ended unsupported
-        turned = lambda v: (not v.get("supported") and not v.get("installed")
-                            and "no interface an agent" not in str(v.get("missing", ""))
-                            and (v.get("was_supported") or v.get("judged_supported") or v.get("rejudged")))
+        rest = lambda v: (not v.get("supported") and not v.get("installed")
+                          and "no interface an agent" not in str(v.get("missing", "")))
+        if first:  # turned by the trajectory recheck
+            turned = lambda v: rest(v) and v.get("was_supported")
+        else:  # or by api_support.py's check, whose judgment said supported and ended unsupported
+            turned = lambda v: rest(v) and (v.get("was_supported") or v.get("judged_supported") or v.get("rejudged"))
         by_tag = {t: [s for s, v in vs.items() if turned(v) and f"{t}|{s}" not in done]
                   for t, vs in data["support"].items()}
         by_tag = {t: ss for t, ss in by_tag.items() if ss}
@@ -1045,28 +1110,34 @@ def complete(app: str) -> dict:
         def one(t):
             docs, allowed, _ = agent_api_docs(app, t)
             judged = {s: {"supported": True, "tools": data["support"][t][s].get("tools", [])} for s in by_tag[t]}
-            return t, recheck_release(app, t, docs + INSTALL_RULE, allowed, judged, rows, feats, False, "fapi4")
+            return t, recheck_release(app, t, docs + INSTALL_RULE, allowed, judged, rows, feats, False, "fapi4",
+                                      complete=True)
 
         new = dict(st.parallel(one, list(by_tag), workers=max(1, len(by_tag))))
         out = json.loads(json.dumps(data))
+        kept = ("supported", "steps", "missing", "check") + (() if first else ("tools", "judged_supported", "rejudged"))
         for t, vs in new.items():
             for s, v in vs.items():
                 old = data["support"][t][s]
-                out["support"][t][s] = {**v, "before_complete": {k: old.get(k) for k in
-                                                                 ("supported", "steps", "missing", "check", "tools",
-                                                                  "judged_supported", "rejudged")}}
-        if not by_tag:
-            print(f"{app}: {name} has no verdict left to write again under the completeness rule", flush=True)
-            continue
-        items = {t: sorted(set(prior.get("items", {}).get(t, [])) | set(by_tag.get(t, [])))
-                 for t in data["support"] if t in by_tag or t in prior.get("items", {})}
-        res = {"rule": "a trajectory does not fail for completeness the story does not ask about (@user 2026-12-03)",
-               "written_again": prior.get("written_again", 0) + sum(len(v) for v in by_tag.values()),
-               "now_supported": prior.get("now_supported", 0)
-               + sum(1 for vs in new.values() for v in vs.values() if v.get("supported")),
-               "items": items,
-               "runs": prior.get("runs", ["verdicts the trajectory recheck turned"] if prior else [])
-               + ["verdicts the trajectory recheck or api_support.py's check turned"]}
+                out["support"][t][s] = {**v, "before_complete": {k: old.get(k) for k in kept}}
+        if first:
+            res = {"rule": "a trajectory does not fail for completeness the story does not ask about (@user 2026-12-03)",
+                   "written_again": sum(len(v) for v in by_tag.values()),
+                   "now_supported": sum(1 for vs in new.values() for v in vs.values() if v.get("supported")),
+                   "items": {t: sorted(ss) for t, ss in by_tag.items()}}
+        else:
+            if not by_tag:
+                print(f"{app}: {name} has no verdict left to write again under the completeness rule", flush=True)
+                continue
+            items = {t: sorted(set(prior.get("items", {}).get(t, [])) | set(by_tag.get(t, [])))
+                     for t in data["support"] if t in by_tag or t in prior.get("items", {})}
+            res = {"rule": "a trajectory does not fail for completeness the story does not ask about (@user 2026-12-03)",
+                   "written_again": prior.get("written_again", 0) + sum(len(v) for v in by_tag.values()),
+                   "now_supported": prior.get("now_supported", 0)
+                   + sum(1 for vs in new.values() for v in vs.values() if v.get("supported")),
+                   "items": items,
+                   "runs": prior.get("runs", ["verdicts the trajectory recheck turned"] if prior else [])
+                   + ["verdicts the trajectory recheck or api_support.py's check turned"]}
         out["complete_rule"] = res
         out["rechecked"] = {t: {**c, "now": sum(1 for v in out["support"].get(t, {}).values() if v.get("supported"))}
                             for t, c in data.get("rechecked", {}).items()}
@@ -1133,7 +1204,7 @@ BOUND = st.HERE.parent / "story_success" / "inputs" / "figure2_bound.json"
 BOUND_APPS = ("immich", "listenbrainz", "wger", "tasksorg", "joplin", "zotero")
 
 
-def bound(check: bool = False) -> None:
+def bound(check: bool = False, as_commit: str | None = None) -> None:
     """Figure 7's bound from Figure 2 (@user 2026-11-30 14:36, ../../REQUIREMENTS.md, the first experiment's line):
     for each app of the first experiment, at its half-way release (../story_success/inputs/median_order.json), the
     stories Figure 2's count supports there, in the shape of ../story_success/inputs/supported_sets.json:
@@ -1145,7 +1216,9 @@ def bound(check: bool = False) -> None:
     and count, Figure 2's values at the release's x: the API, the API-order line with the release's state, and the
     median of the 10,000 random orders after x stories (trajectory.json random.median). Each set is checked against
     trajectory.json, the source files must be as HEAD commits them, and check compares the written file with a fresh
-    computation. Writes ../story_success/inputs/figure2_bound.json. No model."""
+    computation. With as_commit (run.py repro-check, which rebuilds in a copy that is not a git repository), the file
+    names that commit instead of HEAD and the source files are not compared with git. Writes
+    ../story_success/inputs/figure2_bound.json. No model."""
     import hashlib
     from pathlib import Path
     import subprocess
@@ -1203,12 +1276,15 @@ def bound(check: bool = False) -> None:
                                      "from the evaluated population; the frozen Built app is unchanged",
             "sets": sets,
             "source_files": {rel(f): sha(f) for f in files}}
-    dirty = subprocess.run(["git", "-C", str(repo), "status", "--porcelain", "--", *map(rel, used)],
-                           capture_output=True, text=True, check=True).stdout.strip()
-    if dirty:
-        raise SystemExit(f"the source files differ from HEAD; commit them first:\n{dirty}")
-    result["story_support_commit"] = subprocess.run(["git", "-C", str(repo), "rev-parse", "HEAD"], capture_output=True,
-                                                    text=True, check=True).stdout.strip()
+    if as_commit:
+        result["story_support_commit"] = as_commit
+    else:
+        dirty = subprocess.run(["git", "-C", str(repo), "status", "--porcelain", "--", *map(rel, used)],
+                               capture_output=True, text=True, check=True).stdout.strip()
+        if dirty:
+            raise SystemExit(f"the source files differ from HEAD; commit them first:\n{dirty}")
+        result["story_support_commit"] = subprocess.run(["git", "-C", str(repo), "rev-parse", "HEAD"],
+                                                        capture_output=True, text=True, check=True).stdout.strip()
     text = json.dumps(result, ensure_ascii=False, indent=1) + "\n"
     if check:
         old = json.loads(BOUND.read_text())
@@ -1376,6 +1452,10 @@ def main() -> None:
     ap.add_argument("app", nargs="?", default="all")
     ap.add_argument("--only", nargs="*", help="recheck: these files only (api_support, start_support, ...)")
     ap.add_argument("--extend-installed", action="store_true", help="installed: check remaining keyword matches after the two passes")
+    ap.add_argument("--first", action="store_true", help="complete: the first run's narrower selection")
+    ap.add_argument("--as-commit", help="bound: name this commit and skip the git check (a rebuild in a copy)")
+    ap.add_argument("--never-prompt", choices=sorted(NEVER_PROMPTS), default="2026-12-03",
+                    help="never: the sorting prompts (2026-11-30: those every sort in never.json was made with)")
     a = ap.parse_args()
     if a.step == "summary":
         summary(old=a.app == "old")
@@ -1387,7 +1467,7 @@ def main() -> None:
         table()
         return
     if a.step == "bound":
-        bound(check=a.app == "check")
+        bound(check=a.app == "check", as_commit=a.as_commit)
         return
     for app in (list(st.APPS) if a.app == "all" else [a.app]):
         if a.step == "api":
@@ -1406,13 +1486,13 @@ def main() -> None:
             numbers(app)
             continue
         if a.step == "never":
-            never(app)
+            never(app, a.never_prompt)
             continue
         if a.step == "installed":
             installed(app, extend=a.extend_installed)
             continue
         if a.step == "complete":
-            complete(app)
+            complete(app, first=a.first)
             continue
         if a.step in ("all", "state"):
             # "state": every step but the recheck of the API judgments, which waits for a decision on the tools
