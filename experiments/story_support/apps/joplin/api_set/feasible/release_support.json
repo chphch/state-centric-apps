@@ -1693,6 +1693,306 @@
     "check": "",
     "rejudged": false,
     "was_supported": false
+   },
+   "v2.8.6#1/5": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT id, item_type, item_id, type, created_time, source, before_change_item FROM joplin.item_changes WHERE id = <change id>. The change id is the value the user gives, or an id taken from an earlier listing of joplin.item_changes.",
+      "takes": "The single change entry. item_id is the note. type is 1 created, 2 updated or 3 deleted. created_time is when the change was recorded. source is 1 for user/app or 2 for sync or decryption. before_change_item is the JSON of the note as it was before the change, or \"\" when none was kept (notes.C3)."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT id, title, parent_id, updated_time, is_conflict, encryption_applied FROM joplin.notes WHERE id = <item_id taken from the previous call>",
+      "takes": "The note's current state, to compare with before_change_item. No row means the note has since been deleted."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "SELECT one row of joplin.item_changes by id: the note id (item_id), the kind of change (type 1 create, 2 update, 3 delete), when it was recorded (created_time), whether it came from sync (source), and the note as it was before the change (before_change_item)"
+     }
+    ]
+   },
+   "v2.8.6#3/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents describe no way to open an attachment in an outside program. Attachment files are stored only as name and bytes in joplin.resource_files, with no file path on disk. The only external-editor function (open_in_external_editor, profile_files.C2) is for a note's edit-<id>.md file, not for attachments.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.0.14#4/2": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT id, parent_id, item_type, item_id, item_updated_time, title_diff, body_diff, metadata_diff, encryption_applied, created_time, updated_time FROM joplin.revisions WHERE item_id = <note id the user gives> ORDER BY item_updated_time",
+      "takes": "The note's saved versions in order, with their item_updated_time, so the user can choose a version. The assistant records the position (index) of the version the user chooses. Any row with encryption_applied 1 is not yet readable."
+     },
+     {
+      "tool": "revision_note",
+      "arguments": "called inside a statement through apis.sql.execute, e.g. SELECT revision_note((SELECT json_group_array(json_object('id', id, 'parent_id', parent_id, 'item_id', item_id, 'item_updated_time', item_updated_time, 'title_diff', title_diff, 'body_diff', body_diff, 'metadata_diff', metadata_diff, 'encryption_applied', encryption_applied)) FROM (SELECT * FROM joplin.revisions WHERE item_id = <note id> ORDER BY item_updated_time)), <index of the chosen version from the previous call>)",
+      "takes": "The note as it was at that version: the merged title, body and other fields. This is exactly what the note said at that point."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "read the note's rows in joplin.revisions (id, parent_id, item_id, item_updated_time, title_diff, body_diff, metadata_diff), ordered by item_updated_time"
+     },
+     {
+      "tool": "revision_note (joplin_revisions.py, called inside a statement)",
+      "for": "rebuild the full title, body and fields of the chosen revision from the patch chain"
+     }
+    ]
+   },
+   "v3.0.14#4/3": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT id, parent_id, item_updated_time, title_diff, body_diff, metadata_diff, encryption_applied FROM joplin.revisions WHERE item_id = <note id from the user> ORDER BY item_updated_time",
+      "takes": "The note's revisions in order, how many there are, and which ones have a non-empty title_diff (the title changed in that version)."
+     },
+     {
+      "tool": "revision_note",
+      "arguments": "called inside a statement through apis.sql.execute for each index 0..n-1 taken from the previous call. The revisions list is passed as the same json_group_array of the ordered rows, plus the index; json_extract of the result gives the title.",
+      "takes": "The full title at each version. Comparing successive titles shows each rename and the time it took effect (item_updated_time)."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT title FROM joplin.notes WHERE id = <note id>",
+      "takes": "The current title, which ends the sequence of names."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "read title_diff, parent_id and item_updated_time of the note's revisions in joplin.revisions"
+     },
+     {
+      "tool": "merge_diffs / apply_text_patch (joplin_revisions.py, called inside a statement)",
+      "for": "rebuild the title at each version so the titles of successive versions can be compared"
+     }
+    ]
+   },
+   "v3.0.14#4/4": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT id, parent_id, item_updated_time, title_diff, body_diff, metadata_diff, encryption_applied FROM joplin.revisions WHERE item_id = <note id from the user> ORDER BY item_updated_time",
+      "takes": "Each saved version of the note: its body_diff and when it was made (item_updated_time)."
+     },
+     {
+      "tool": "patch_stats",
+      "arguments": "called inside a statement through apis.sql.execute: SELECT id, item_updated_time, patch_stats(body_diff) FROM joplin.revisions WHERE item_id = <note id> ORDER BY item_updated_time",
+      "takes": "For each version, the amount of body text added and removed."
+     },
+     {
+      "tool": "revision_note",
+      "arguments": "called inside a statement through apis.sql.execute for each index of the ordered revisions from the first call, passing the json_group_array of those rows and the index",
+      "takes": "The full body at each version. Comparing consecutive bodies (or reading the body_diff patch text itself) shows exactly what was added or removed, and item_updated_time shows when."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "read body_diff and item_updated_time of each revision of the note in joplin.revisions"
+     },
+     {
+      "tool": "patch_stats / revision_patch_stats_text / apply_text_patch (joplin_revisions.py, called inside a statement)",
+      "for": "show the text added and removed in each version, and rebuild the body at each version"
+     }
+    ]
+   },
+   "v3.0.14#5/2": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT key, value FROM joplin.settings WHERE key IN ('revisionService.enabled', 'revisionService.oldNoteInterval', 'revisionService.intervalBetweenRevisions')",
+      "takes": "The current values (missing rows mean the defaults 1, 604800000 and 600000), so they can be restored afterwards."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statements: INSERT OR REPLACE INTO joplin.settings (key, value) VALUES ('revisionService.enabled', '1'), ('revisionService.oldNoteInterval', '0'), ('revisionService.intervalBetweenRevisions', '0'). These are constant values chosen from the setting definitions; the keys have no listed bounds.",
+      "takes": "The settings are stored. From now on, every user update of a note keeps the note's prior JSON in joplin.item_changes.before_change_item (notes.C3). The revision collector will save that prior content as a revision, and no revision will be skipped for being too recent (revisions.C1)."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: UPDATE joplin.notes SET <the tool's changes to user columns such as title, body> WHERE id = <each note id from the user's selection>. This is one change per note, applied to notes with encryption_applied 0 (notes.R1).",
+      "takes": "The changed rows. Each update is recorded in joplin.item_changes with type 2, source 1 and the note's before_change_item."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT item_id, type, before_change_item FROM joplin.item_changes WHERE item_id IN (<the changed note ids>)",
+      "takes": "Confirmation that each changed note has its pre-change JSON recorded, waiting for the revision collector."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement, run after the collector's next run (desktop every 10 minutes, mobile every 30 s): SELECT item_id, item_updated_time, title_diff, body_diff, metadata_diff FROM joplin.revisions WHERE item_id IN (<the changed note ids>) ORDER BY item_id, item_updated_time",
+      "takes": "For each changed note, a revision holding its content from before the change (followed by one for the new content). This is the older version the user can go back to, for example by rebuilding it with revision_note and restoring it."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statements: write back the three settings values read in the first call (optional, once the revisions exist)",
+      "takes": "The user's earlier history settings are restored."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Writes the joplin.settings rows: revisionService.enabled = 1, revisionService.oldNoteInterval = 0 and revisionService.intervalBetweenRevisions = 0. With these values every user update of a note stores the note's prior content in joplin.item_changes.before_change_item (notes.C3). The revision collector then saves that prior content as a revision before the current one (revisions.C1), and no update is skipped for being too recent."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "for": "Applies the tool's bulk changes as UPDATEs to joplin.notes (title, body and other user columns), one note at a time. Each update is recorded in joplin.item_changes with the note's previous JSON."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads joplin.revisions (item_id, item_updated_time, title_diff, body_diff, metadata_diff) to check that a saved older version exists for each changed note, so the user can go back to it."
+     }
+    ]
+   },
+   "v3.0.14#5/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "joplin.revisions is read-only to the user (only the app writes it), so no tool can change a saved revision.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.0.14#5/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "joplin.revisions is read-only to the user. No tool deletes chosen revisions; the app only prunes them by age (revisions.C2).",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.0.14#5/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No tool deletes chosen revisions in joplin.revisions; only the app writes that table. The only lever is the revisionService.ttlDays setting, which prunes by age alone and also controls when unlinked attachments are deleted.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.0.14#6/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "This release has no trash. Deleting a note removes its row, and joplin.deleted_items keeps only the id, type and time for sync. No tool brings back the deleted note itself; restoring a revision (revisions.C3) only creates a new note in \"Restored Notes\".",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.0.14#6/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema has no trash. Deleting a note or notebook removes its row and only adds joplin.deleted_items rows, which hold the item type, id and time but not the content. No stored column marks a note as trashed, and no change brings a deleted note back with its content. A deleted notebook cannot be restored at all. Joplin.revisions can keep a copy of a deleted note only if the revision collector happened to save one, so it is not a reliable way to recover several deleted notes.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#1/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema's access rule says the user only reads joplin.revisions and only the app writes them. No user change deletes the saved revisions of a note; they are removed only by the app's own pruning of old revisions (revisions.C2).",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#1/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The user cannot delete rows of joplin.revisions; only the app writes them, and it removes them only by its age-based pruning (revisions.C2). So a note's past versions cannot be cleared to save space.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#1/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "No user write deletes the revisions of a note, neither in one step nor one by one. Joplin.revisions can be read but only the app writes it.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#1/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Clearing the revisions of one chosen note means deleting rows of joplin.revisions with that item_id. The user is not allowed to make that change: only the app writes revisions.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#1/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "An outside program cannot clear a note's past versions either. Joplin.revisions is read-only for the user and only the app writes it, so no SQL write through apis.sql.execute may delete a note's revisions.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
    }
   },
   "v1.4.10": {
@@ -2901,6 +3201,228 @@
     "passed": true,
     "tools": [],
     "missing": "The selected note can be read from joplin.selected_note_ids and its title from joplin.notes. However, the documents give no link format that opens a note, and no tool or interface through which another app asks for and receives the current note (the API HTTP server is out of scope as a transport).",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.0.14#4/2": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "Statement: SELECT id, title, updated_time FROM joplin.notes WHERE title LIKE '%<words the user gives>%'. If the note was deleted, the statement is instead SELECT DISTINCT item_id FROM joplin.revisions, because revisions keep `item_id` after the note is gone.",
+      "takes": "The id of the note the user means."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "Statement: SELECT id, parent_id, item_type, item_id, item_updated_time, title_diff, body_diff, metadata_diff, encryption_applied, created_time, updated_time FROM joplin.revisions WHERE item_id = '<note id from the previous call>' ORDER BY item_updated_time.",
+      "takes": "The ordered chain of saved versions with their times. The user picks one version by its `item_updated_time`, and the assistant takes that version's position (index) in the list."
+     },
+     {
+      "tool": "revision_note (../library/joplin_revisions.py), called inside apis.sql.execute",
+      "arguments": "Statement: SELECT revision_note((SELECT json_group_array(json_object('id', id, 'parent_id', parent_id, 'item_type', item_type, 'item_id', item_id, 'item_updated_time', item_updated_time, 'title_diff', title_diff, 'body_diff', body_diff, 'metadata_diff', metadata_diff, 'encryption_applied', encryption_applied)) FROM (SELECT * FROM joplin.revisions WHERE item_id = '<note id>' ORDER BY item_updated_time)), <index of the chosen version from the previous call>).",
+      "takes": "The full note as it was at that version (title, body and metadata properties merged from the diff chain), which the assistant returns to the user exactly as it is. Revisions still encrypted (`encryption_applied` 1) cannot be rebuilt until decrypted, because `encryption_cipher_text` is never shown."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "reads the note's rows of joplin.revisions (id, parent_id, item_id, item_updated_time, title_diff, body_diff, metadata_diff), ordered by item_updated_time"
+     },
+     {
+      "tool": "revision_note (library/joplin_revisions.py), called inside a statement",
+      "for": "merges the diff chain up to the chosen revision, giving that version's full title, body and metadata"
+     }
+    ]
+   },
+   "v3.0.14#4/3": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "Statement: SELECT id, title FROM joplin.notes WHERE id IN (SELECT DISTINCT item_id FROM joplin.revisions). This lists the current titles of all notes that have a history. Notes already deleted have no joplin.notes row and are kept by their `item_id`.",
+      "takes": "Every note id that has saved versions, and its current title."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "Statement, run for each note id from the previous call (or only the note the user names): SELECT id, parent_id, item_type, item_id, item_updated_time, title_diff, body_diff, metadata_diff, encryption_applied FROM joplin.revisions WHERE item_id = '<note id>' ORDER BY item_updated_time.",
+      "takes": "The ordered revisions of the note, their count n and the `item_updated_time` of each."
+     },
+     {
+      "tool": "revision_note (../library/joplin_revisions.py), called inside apis.sql.execute",
+      "arguments": "Statement, run for each index i from 0 to n-1 taken from the previous call: SELECT json_extract(revision_note((SELECT json_group_array(json_object('id', id, 'parent_id', parent_id, 'item_type', item_type, 'item_id', item_id, 'item_updated_time', item_updated_time, 'title_diff', title_diff, 'body_diff', body_diff, 'metadata_diff', metadata_diff, 'encryption_applied', encryption_applied)) FROM (SELECT * FROM joplin.revisions WHERE item_id = '<note id>' ORDER BY item_updated_time)), i), '$.title').",
+      "takes": "The title at each saved version. In code, the assistant compares consecutive titles, and the last saved title with the current one from the first call. It lists each rename with its `item_updated_time` and matches the old name the user gives against these titles to find the note id. Encrypted revisions cannot be rebuilt until decrypted."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "reads the note's revisions and their title_diff values, ordered by item_updated_time"
+     },
+     {
+      "tool": "revision_note / apply_text_patch (library/joplin_revisions.py), called inside a statement",
+      "for": "rebuilds the title at each saved version, so the titles can be compared one version after another"
+     }
+    ]
+   },
+   "v3.0.14#5/2": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "Statement: SELECT key, value FROM joplin.settings WHERE key IN ('revisionService.enabled', 'revisionService.oldNoteInterval', 'revisionService.intervalBetweenRevisions', 'revisionService.ttlDays', 'revisionService.lastProcessedChangeId'). The key names come from the settings Keys table.",
+      "takes": "The current values, kept so the assistant can put them back at the end. A key with no row reads as its default: 1, 604800000, 600000, 90, 0."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "Statement: INSERT OR REPLACE INTO joplin.settings (key, value) VALUES ('revisionService.enabled', '1'), ('revisionService.oldNoteInterval', '0'), ('revisionService.intervalBetweenRevisions', '0'). The values come from the Keys table and from notes.C4 and revisions.C1. With oldNoteInterval 0, every note change keeps the note as it was before the change in `before_change_item`. With intervalBetweenRevisions 0, the service saves both the old version and the new one.",
+      "takes": "Confirmation of the write. The assistant then waits about 0.5 s for the settings to be saved (settings.C1)."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "Statement: SELECT id, title, body, updated_time, user_updated_time, is_conflict, encryption_applied FROM joplin.notes WHERE <the selection the user's tool targets, from the story/user>.",
+      "takes": "The notes to change and their current content, kept for the check at the end. Rows with `encryption_applied` 1 cannot be written (notes.R3). Rows with `is_conflict` 1 never get revisions (revisions.C1). The assistant leaves both kinds out and reports them to the user."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "Statement, run once per note id from step 3: UPDATE joplin.notes SET user_updated_time = user_updated_time WHERE id = '<note id from step 3>'. This is a write that sets `user_updated_time` itself, so the app keeps the given value and sets `updated_time` to now (notes.C3). Title, body and the shown dates stay the same. This step answers revisions.C2: the old version's revision is dated by its `updated_time`, and a note last edited more than `revisionService.ttlDays` days ago would have that revision deleted in the same service run. After this write the old content carries a current `updated_time`, so its revision is not old enough to be deleted.",
+      "takes": "Each note now has unchanged content and a current `updated_time`; that time is kept per note. Each write leaves a joplin.item_changes row (notes.C4)."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "Statement, run once per note id after at least a few ms have passed, so the before-version's `updated_time` is older than now − 0: UPDATE joplin.notes SET <the columns and new values the user's change gives> WHERE id = '<note id from step 3>'. Each note gets this one change. joplin.item_changes keeps one row per note, so this row replaces the one from step 4. Its `before_change_item` is the note as it stood after step 4: the original content with the current `updated_time`.",
+      "takes": "The changed rows. For each note, the joplin.item_changes row has `type` 2 and a `before_change_item` holding the content before the change."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "Statement: SELECT (SELECT value FROM joplin.settings WHERE key = 'revisionService.lastProcessedChangeId') AS processed, (SELECT max(id) FROM joplin.item_changes) AS last_change. The assistant repeats this until processed ≥ last_change; the service runs 4 s after start, then every 10 minutes (revisions.C1).",
+      "takes": "Confirmation that the revision service has processed the changes."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "Statement: SELECT id, item_id, item_updated_time, parent_id, title_diff, body_diff, metadata_diff FROM joplin.revisions WHERE item_id IN (<note ids changed in step 5>) ORDER BY item_id, item_updated_time.",
+      "takes": "For each changed note, a revision whose `item_updated_time` equals the `updated_time` the note got in step 4. Because that time is recent, revisions.C2 does not remove it, and it holds the content read in step 3. Notes without such a revision are reported to the user; for example, revisions.C1 skips a revision when nothing differs from the note's latest revision."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "Statement: INSERT OR REPLACE INTO joplin.settings (key, value) VALUES the original values of 'revisionService.enabled', 'revisionService.oldNoteInterval' and 'revisionService.intervalBetweenRevisions' read in step 1. This runs only after the check in step 7.",
+      "takes": "The user's revision settings are restored."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": true,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Writes joplin.settings rows: `revisionService.enabled` = 1, `revisionService.oldNoteInterval` = 0 and `revisionService.intervalBetweenRevisions` = 0. With these values every change to a note puts the note as it was before the write into joplin.item_changes `before_change_item` (notes.C4). On its next run the revision service saves that older version as a joplin.revisions row (revisions.C1)."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "for": "Applies the bulk change by updating the joplin.notes rows (title, body and other columns), one write per note. Afterwards it can read joplin.revisions (item_id, item_updated_time) and joplin.settings `revisionService.lastProcessedChangeId` to check that each older version was saved."
+     }
+    ],
+    "first": {
+     "feasible": true,
+     "passed": false,
+     "unknown_tools": [],
+     "check": "The pre-change version is saved as a revision whose `item_updated_time` is the note's old `updated_time`. Per revisions.C2, the same service run deletes revisions older than `revisionService.ttlDays` (default 90) and merges them into the newer one. For any changed note not edited within that many days, the older version is lost, and the trajectory never adjusts `ttlDays` (or otherwise handles this), so step 6's confirmation fails for those notes."
+    }
+   },
+   "v3.0.14#5/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Every joplin.revisions column is set by the app; no tool changes the diffs or metadata of a saved revision.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.0.14#5/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Revisions can't be deleted through the tools. The only deletion is the app's own revisionService.ttlDays cleanup, which goes by age across all notes and can't target the revisions that hold the private details.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.0.14#5/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Chosen revisions can't be deleted through the tools. Only the app's age-based ttlDays cleanup deletes them, and it applies to every note, not to the versions the user picks.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#1/1": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no way to delete a single note's joplin.revisions rows; revisions are written and deleted only by the app's revision service.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#1/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no way to delete a single note's joplin.revisions rows; revisions are written and deleted only by the app's revision service.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#1/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no operation that removes all of one note's revisions; the revisions table can't be written by the user.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#1/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Revisions can't be deleted for one chosen note. The only deletion, the ttlDays cleanup, works by age across all notes.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v3.7.22#1/5": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The state schema gives no change that deletes the saved revisions of one note on request. The rows of joplin.revisions are set by the app only. They are removed only by the background TTL clean-up (revisions.C2), which removes revisions older than revisionService.ttlDays for every note. It cannot clear one chosen note's whole history, recent revisions included. deleted_items.C1 also lists no user delete of revisions. So apis.sql.execute can read a note's revisions but cannot clear them as a supported app change.",
     "check": "",
     "rejudged": false,
     "was_supported": false

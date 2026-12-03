@@ -1815,51 +1815,15 @@
     ]
    },
    "v2.8.6#3/3": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "--remote-debugging-port",
-      "arguments": "Start the Joplin desktop executable with --remote-debugging-port=<port> while Joplin is not running. Then GET http://127.0.0.1:<port>/json, connect to the main window's webSocketDebuggerUrl, and send Runtime.evaluate. The expression reads the api.token setting and the profile directory the app has open.",
-      "takes": "api.token and <profile>. The Runtime.evaluate channel stays open for calling the app's functions."
-     },
-     {
-      "tool": "GET /ping",
-      "arguments": "GET http://127.0.0.1:41184/ping, then 41185 and upward. The desktop Web Clipper service must be running.",
-      "takes": "The server port."
-     },
-     {
-      "tool": "GET /search",
-      "arguments": "query = the note's title as the user gives it; token = api.token.",
-      "takes": "The note id."
-     },
-     {
-      "tool": "GET /notes/:id/resources",
-      "arguments": "id = the note id from GET /search; token = api.token.",
-      "takes": "The attachment the user means, picked by title, mime or file_extension: its id, file_extension and size. Its stored file is <profile>/resources/<id>.<file_extension>."
-     },
-     {
-      "tool": "joplin_effects.open_in_external_editor",
-      "arguments": "Called through Runtime.evaluate. path = <profile>/resources/<attachment id>.<file_extension>, from the first step and the previous step. editor_command = '', so the system's default program opens it.",
-      "takes": "Nothing returned. The attachment's stored file itself is open in the other program, so each save in any session writes the note's attachment file."
-     },
-     {
-      "tool": "GET /resources/:id/file",
-      "arguments": "id = the attachment id (no token needed). The assistant polls it repeatedly for as long as the user keeps working on the file, across sessions. For a new session it repeats the open step with the same path.",
-      "takes": "The current bytes of the attachment file. The assistant compares their hash and length with the previous poll. A difference means a new save."
-     },
-     {
-      "tool": "PUT /resources/:id",
-      "arguments": "id = the attachment id; token = api.token; JSON body {\"size\": the byte length just read from GET /resources/:id/file}. Called after each detected save.",
-      "takes": "The updated resource row, with the new size and with updated_time and user_updated_time set to now. The note's attachment row now matches the latest saved version, whose bytes are already in the file the note links to."
-     }
-    ],
-    "missing": "",
+    "feasible": false,
+    "steps": [],
+    "missing": "The story needs the app to keep picking up every save made in the other program across sessions: watching the opened attachment file and copying each change back into <profile>/resources/<id>.<ext> while updating the resources row. This is ongoing behaviour, which needs a watcher the assistant cannot register, and none of the tools stores a setting that makes the app watch attachments by itself. No documented tool opens an attachment in the default program either. The earlier judgment's --remote-debugging-port, Runtime.evaluate and fs.watch route is excluded. PUT /resources/:id changes only metadata columns, not the file bytes. GET /notes/:id/resources can only list the attachments.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
-    "answered_again": true,
+    "answered_again": false,
     "tools": [
      {
       "tool": "--remote-debugging-port",
@@ -1870,11 +1834,45 @@
       "for": "Optionally lists the attachments linked from the note body (id, title, mime, file_extension, size), to pick the attachment to open and watch."
      }
     ],
-    "first": {
-     "feasible": true,
-     "passed": false,
-     "unknown_tools": [],
-     "check": "The step claims the file the user edits, 'opened from the note', is <profile>/resources/<id>.<ext>. No documented tool opens an attachment in another program or ties that program's saves to the resource file, so the saves the trajectory polls for are not established by the documents."
+    "before_inapp": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "--remote-debugging-port",
+       "arguments": "Start the Joplin desktop executable with --remote-debugging-port=<port> while Joplin is not running. Then GET http://127.0.0.1:<port>/json, connect to the main window's webSocketDebuggerUrl, and send Runtime.evaluate. The expression reads the api.token setting and the profile directory the app has open.",
+       "takes": "api.token and <profile>. The Runtime.evaluate channel stays open for calling the app's functions."
+      },
+      {
+       "tool": "GET /ping",
+       "arguments": "GET http://127.0.0.1:41184/ping, then 41185 and upward. The desktop Web Clipper service must be running.",
+       "takes": "The server port."
+      },
+      {
+       "tool": "GET /search",
+       "arguments": "query = the note's title as the user gives it; token = api.token.",
+       "takes": "The note id."
+      },
+      {
+       "tool": "GET /notes/:id/resources",
+       "arguments": "id = the note id from GET /search; token = api.token.",
+       "takes": "The attachment the user means, picked by title, mime or file_extension: its id, file_extension and size. Its stored file is <profile>/resources/<id>.<file_extension>."
+      },
+      {
+       "tool": "joplin_effects.open_in_external_editor",
+       "arguments": "Called through Runtime.evaluate. path = <profile>/resources/<attachment id>.<file_extension>, from the first step and the previous step. editor_command = '', so the system's default program opens it.",
+       "takes": "Nothing returned. The attachment's stored file itself is open in the other program, so each save in any session writes the note's attachment file."
+      },
+      {
+       "tool": "GET /resources/:id/file",
+       "arguments": "id = the attachment id (no token needed). The assistant polls it repeatedly for as long as the user keeps working on the file, across sessions. For a new session it repeats the open step with the same path.",
+       "takes": "The current bytes of the attachment file. The assistant compares their hash and length with the previous poll. A difference means a new save."
+      },
+      {
+       "tool": "PUT /resources/:id",
+       "arguments": "id = the attachment id; token = api.token; JSON body {\"size\": the byte length just read from GET /resources/:id/file}. Called after each detected save.",
+       "takes": "The updated resource row, with the new size and with updated_time and user_updated_time set to now. The note's attachment row now matches the latest saved version, whose bytes are already in the file the note links to."
+      }
+     ]
     }
    },
    "v2.8.6#4/5": {
@@ -2004,56 +2002,15 @@
     "was_supported": false
    },
    "v2.8.6#19/3": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "--remote-debugging-port",
-      "arguments": "Start the Joplin desktop executable with --remote-debugging-port=<port>. Joplin must not already be running, because the single-instance lock would make a second launch quit. Then GET http://127.0.0.1:<port>/json, connect to the main window's webSocketDebuggerUrl, and send Runtime.evaluate. The expression reads the api.token setting and the profile directory the app has open. The main window has nodeIntegration and the open profile.",
-      "takes": "api.token and the profile directory <profile>, both used below. The Runtime.evaluate channel stays open for calling the app's own functions."
-     },
-     {
-      "tool": "GET /ping",
-      "arguments": "GET http://127.0.0.1:41184/ping, then 41185, 41186 and upward until one answers. The desktop Web Clipper service must be running (clipperServer.autoStart).",
-      "takes": "The port whose body is 'JoplinClipperServer'. All Data API calls below use it."
-     },
-     {
-      "tool": "GET /search",
-      "arguments": "query = the related note's title as the user gives it; token = api.token from the first step.",
-      "takes": "The related note's id. If several notes match, the one the user means (by title and parent_id)."
-     },
-     {
-      "tool": "GET /notes/:id/resources",
-      "arguments": "id = the note id from GET /search; token = api.token.",
-      "takes": "The spreadsheet attachment linked from the note: the resource whose mime or file_extension is a spreadsheet type, or whose title the user names. The assistant keeps its id and file_extension. Its stored file is <profile>/resources/<id>.<file_extension>, as documented for GET /resources/:id/file."
-     },
-     {
-      "tool": "joplin_effects.open_in_external_editor",
-      "arguments": "Called through Runtime.evaluate on the remote debugging connection. path = <profile>/resources/<resource id>.<file_extension>, built from the profile directory of the first step and the resource row of the previous step. editor_command = '' (empty), so the file opens with the system's default application.",
-      "takes": "Nothing returned. The attachment's own stored file is now open in the default spreadsheet program, so each save the user makes there writes that file."
-     },
-     {
-      "tool": "GET /resources/:id/file",
-      "arguments": "id = the spreadsheet resource id (no token needed). The assistant calls it repeatedly in a polling loop while the user works on the file.",
-      "takes": "The raw bytes of <profile>/resources/<id>.<ext> as they are on disk. The assistant keeps a hash of them and compares it with the previous poll. A different hash means the file was saved back. The assistant then parses the spreadsheet in code and computes the figures the note should show."
-     },
-     {
-      "tool": "GET /notes/:id",
-      "arguments": "id = the related note id; fields = body; token = api.token. Called after each detected save-back.",
-      "takes": "The note's current body."
-     },
-     {
-      "tool": "PUT /notes/:id",
-      "arguments": "id = the related note id; token = api.token; JSON body {\"body\": the current body with the old figures replaced by the newly computed ones}.",
-      "takes": "The updated note, with updated_time and user_updated_time set to now. The assistant then returns to polling GET /resources/:id/file, so the note keeps reacting to each later save-back."
-     }
-    ],
-    "missing": "",
+    "feasible": false,
+    "steps": [],
+    "missing": "The story needs code that keeps running and reacts each time the attached spreadsheet is saved back: a file watcher or change event that then updates the related note. The assistant's code runs only while it handles a request. It cannot install a plugin or register a watcher, listener or hook, and none of the documented tools stores a value that makes the app perform this reaction by itself. The earlier judgment relies on --remote-debugging-port with Runtime.evaluate and require('fs').watch. That is explicitly excluded, and it is not one of the documented operations. GET /notes/:id/resources, GET /resources/:id/file, GET /notes/:id and PUT /notes/:id could do a single update right now. They cannot trigger on each later save-back.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
-    "answered_again": true,
+    "answered_again": false,
     "tools": [
      {
       "tool": "--remote-debugging-port",
@@ -2076,11 +2033,50 @@
       "for": "Writes the updated body so the note matches the spreadsheet's figures."
      }
     ],
-    "first": {
-     "feasible": true,
-     "passed": false,
-     "unknown_tools": [],
-     "check": "The trajectory assumes the other program saves straight into <profile>/resources/<id>.<ext>, but no documented tool opens an attachment in another program or writes edits back into the resource. Polling GET /resources/:id/file therefore has no documented save-back to detect."
+    "before_inapp": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "--remote-debugging-port",
+       "arguments": "Start the Joplin desktop executable with --remote-debugging-port=<port>. Joplin must not already be running, because the single-instance lock would make a second launch quit. Then GET http://127.0.0.1:<port>/json, connect to the main window's webSocketDebuggerUrl, and send Runtime.evaluate. The expression reads the api.token setting and the profile directory the app has open. The main window has nodeIntegration and the open profile.",
+       "takes": "api.token and the profile directory <profile>, both used below. The Runtime.evaluate channel stays open for calling the app's own functions."
+      },
+      {
+       "tool": "GET /ping",
+       "arguments": "GET http://127.0.0.1:41184/ping, then 41185, 41186 and upward until one answers. The desktop Web Clipper service must be running (clipperServer.autoStart).",
+       "takes": "The port whose body is 'JoplinClipperServer'. All Data API calls below use it."
+      },
+      {
+       "tool": "GET /search",
+       "arguments": "query = the related note's title as the user gives it; token = api.token from the first step.",
+       "takes": "The related note's id. If several notes match, the one the user means (by title and parent_id)."
+      },
+      {
+       "tool": "GET /notes/:id/resources",
+       "arguments": "id = the note id from GET /search; token = api.token.",
+       "takes": "The spreadsheet attachment linked from the note: the resource whose mime or file_extension is a spreadsheet type, or whose title the user names. The assistant keeps its id and file_extension. Its stored file is <profile>/resources/<id>.<file_extension>, as documented for GET /resources/:id/file."
+      },
+      {
+       "tool": "joplin_effects.open_in_external_editor",
+       "arguments": "Called through Runtime.evaluate on the remote debugging connection. path = <profile>/resources/<resource id>.<file_extension>, built from the profile directory of the first step and the resource row of the previous step. editor_command = '' (empty), so the file opens with the system's default application.",
+       "takes": "Nothing returned. The attachment's own stored file is now open in the default spreadsheet program, so each save the user makes there writes that file."
+      },
+      {
+       "tool": "GET /resources/:id/file",
+       "arguments": "id = the spreadsheet resource id (no token needed). The assistant calls it repeatedly in a polling loop while the user works on the file.",
+       "takes": "The raw bytes of <profile>/resources/<id>.<ext> as they are on disk. The assistant keeps a hash of them and compares it with the previous poll. A different hash means the file was saved back. The assistant then parses the spreadsheet in code and computes the figures the note should show."
+      },
+      {
+       "tool": "GET /notes/:id",
+       "arguments": "id = the related note id; fields = body; token = api.token. Called after each detected save-back.",
+       "takes": "The note's current body."
+      },
+      {
+       "tool": "PUT /notes/:id",
+       "arguments": "id = the related note id; token = api.token; JSON body {\"body\": the current body with the old figures replaced by the newly computed ones}.",
+       "takes": "The updated note, with updated_time and user_updated_time set to now. The assistant then returns to polling GET /resources/:id/file, so the note keeps reacting to each later save-back."
+      }
+     ]
     }
    },
    "v2.8.6#21/1": {
@@ -2179,52 +2175,11 @@
     ]
    },
    "v2.8.6#21/4": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "config",
-      "arguments": "joplin --profile <dir> config api.token. The profile is the one the server runs on.",
-      "takes": "api.token."
-     },
-     {
-      "tool": "GET /ping",
-      "arguments": "GET /ping on 41184 and upward.",
-      "takes": "The server port."
-     },
-     {
-      "tool": "GET /folders",
-      "arguments": "fields = id,parent_id,title",
-      "takes": "The notebook tree. The assistant finds the notebook the user named and collects the ids of it and of all its children, recursively."
-     },
-     {
-      "tool": "GET /folders/:id/notes",
-      "arguments": "For each collected notebook id: fields = id,title,body,parent_id,is_todo,todo_completed,user_created_time,user_updated_time,author,source_url,markup_language.",
-      "takes": "Every note with its body and metadata."
-     },
-     {
-      "tool": "GET /notes/:id/tags",
-      "arguments": "id = each note id; token = api.token.",
-      "takes": "The tag titles of each note, used as publishing metadata."
-     },
-     {
-      "tool": "GET /notes/:id/resources",
-      "arguments": "id = each note id; token = api.token.",
-      "takes": "The attachments of each note: id, title, mime, file_extension."
-     },
-     {
-      "tool": "GET /resources/:id/file",
-      "arguments": "id = each attachment id.",
-      "takes": "The attachment bytes. In code, the assistant converts every note into the publishing tool's format and rewrites :/<id> links to the attachment file names."
-     },
-     {
-      "tool": "--remote-debugging-port",
-      "arguments": "After the reads are done, the assistant asks the user to quit Joplin desktop, then starts it with --remote-debugging-port=<port>. It calls GET http://127.0.0.1:<port>/json and sends Runtime.evaluate to the main window's webSocketDebuggerUrl. The expression uses require('fs') to create the destination folder the user chose and write each converted file into it: text content as strings, attachments as Buffer.from(<base64>, 'base64'). Afterwards Joplin is restarted normally, which closes the debugging port.",
-      "takes": "The result of the evaluation, which confirms the files were written."
-     }
-    ],
-    "missing": "",
+    "feasible": false,
+    "steps": [],
+    "missing": "The story asks for a notebook export in a format that a plugin provides for the user's publishing tool. The assistant cannot install a plugin, so no plugin format exists to export to. The only export tool, the CLI 'export', writes the app's own formats (jex, raw, md, ...), not a publishing tool's format. GET /folders, GET /folders/:id/notes (fields=body,...), GET /notes/:id/tags, GET /notes/:id/resources and GET /resources/:id/file can read all the needed content. However, no documented operation writes converted files in an arbitrary format to a chosen folder. The earlier judgment's --remote-debugging-port with require('fs') is excluded and is not a listed operation.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -2254,7 +2209,52 @@
       "tool": "--remote-debugging-port",
       "for": "Runtime.evaluate with require('fs') writes the converted files, in the publishing tool's format, to the chosen folder."
      }
-    ]
+    ],
+    "before_inapp": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "config",
+       "arguments": "joplin --profile <dir> config api.token. The profile is the one the server runs on.",
+       "takes": "api.token."
+      },
+      {
+       "tool": "GET /ping",
+       "arguments": "GET /ping on 41184 and upward.",
+       "takes": "The server port."
+      },
+      {
+       "tool": "GET /folders",
+       "arguments": "fields = id,parent_id,title",
+       "takes": "The notebook tree. The assistant finds the notebook the user named and collects the ids of it and of all its children, recursively."
+      },
+      {
+       "tool": "GET /folders/:id/notes",
+       "arguments": "For each collected notebook id: fields = id,title,body,parent_id,is_todo,todo_completed,user_created_time,user_updated_time,author,source_url,markup_language.",
+       "takes": "Every note with its body and metadata."
+      },
+      {
+       "tool": "GET /notes/:id/tags",
+       "arguments": "id = each note id; token = api.token.",
+       "takes": "The tag titles of each note, used as publishing metadata."
+      },
+      {
+       "tool": "GET /notes/:id/resources",
+       "arguments": "id = each note id; token = api.token.",
+       "takes": "The attachments of each note: id, title, mime, file_extension."
+      },
+      {
+       "tool": "GET /resources/:id/file",
+       "arguments": "id = each attachment id.",
+       "takes": "The attachment bytes. In code, the assistant converts every note into the publishing tool's format and rewrites :/<id> links to the attachment file names."
+      },
+      {
+       "tool": "--remote-debugging-port",
+       "arguments": "After the reads are done, the assistant asks the user to quit Joplin desktop, then starts it with --remote-debugging-port=<port>. It calls GET http://127.0.0.1:<port>/json and sends Runtime.evaluate to the main window's webSocketDebuggerUrl. The expression uses require('fs') to create the destination folder the user chose and write each converted file into it: text content as strings, attachments as Buffer.from(<base64>, 'base64'). Afterwards Joplin is restarted normally, which closes the debugging port.",
+       "takes": "The result of the evaluation, which confirms the files were written."
+      }
+     ]
+    }
    },
    "v2.8.6#21/5": {
     "supported": true,
@@ -4220,34 +4220,34 @@
     "feasible": true,
     "steps": [
      {
-      "tool": "joplin.plugins.register",
-      "arguments": "Plugin in <profileDir>/plugins/ calling joplin.plugins.register({ onStart: async () => {...} }).",
-      "takes": "Nothing."
-     },
-     {
-      "tool": "plug-in BrowserWindow nodeIntegration: true (Node.js require, fs, child_process in the plug-in script)",
-      "arguments": "require('fs'), then fs.readdirSync and fs.readFileSync on the reference file paths the user names.",
-      "takes": "The files' content: text, or a Buffer for binary files."
-     },
-     {
       "tool": "effects.read_text_file",
-      "arguments": "path: each UTF-8 reference file path given by the user (an alternative to fs for text files).",
-      "takes": "The file text, or None if the file does not exist."
+      "arguments": "path: the local reference file path the user gives",
+      "takes": "The UTF-8 text of the file (None if the file does not exist)."
      },
      {
-      "tool": "joplin.data.post",
-      "arguments": "For each new note: path ['notes'], body {title: the file's base name or a title the user gives, body: the text read, parent_id: the notebook id the user names (from joplin.data.get ['folders'])}.\nFor a binary file: path ['resources'], body {title: file name}, files [{path: the reference file path}].",
-      "takes": "The new note id, or the resource id. A resource id is turned into a [title](:/<id>) link for the note body."
+      "tool": "GET /folders",
+      "arguments": "fields=id,title (no token needed)",
+      "takes": "The id of the notebook the user names as the destination, used as parent_id."
      },
      {
-      "tool": "joplin.data.get",
-      "arguments": "To add to an existing note: path ['search'], query {query: the note title the user names, fields: 'id,title'}. Alternatively, joplin.workspace.selectedNote() for the open note. Then path ['notes', <id>], query {fields: 'id,body'}.",
-      "takes": "The note id and its current body."
+      "tool": "POST /notes",
+      "arguments": "JSON body: title (the user's title, or the file name from the path the user gave), body = the text returned by effects.read_text_file, parent_id = the notebook id from GET /folders (no token needed)",
+      "takes": "The saved note's id: the file content is now in a note."
      },
      {
-      "tool": "joplin.data.put",
-      "arguments": "path ['notes', <id from the search>], query null, body {body: current body + the file content read (or the resource link)}.",
-      "takes": "The saved merged note."
+      "tool": "GET /notes/:id",
+      "arguments": "Only when the content should go into an existing note. id = the note id the user names (or found with GET /search?query=<title the user gives>); fields=id,title,body; token = api.token, which the user copies from the Web Clipper options",
+      "takes": "The note's current body."
+     },
+     {
+      "tool": "PUT /notes/:id",
+      "arguments": "id = the same note id; JSON body: body = the current body with the file text appended in code; token = api.token",
+      "takes": "The merged, saved note, which now holds the file content."
+     },
+     {
+      "tool": "attach",
+      "arguments": "For non-text reference files: joplin --profile <desktop profile dir, default ~/.config/joplin-desktop> attach <note id from above> <file path the user gives>",
+      "takes": "Nothing is printed. The file is stored as an attachment and its link is appended to the note body."
      }
     ],
     "missing": "",
@@ -4272,7 +4272,42 @@
       "tool": "joplin.data.put",
       "for": "update existing notes with the content read from the files"
      }
-    ]
+    ],
+    "before_inapp": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "joplin.plugins.register",
+       "arguments": "Plugin in <profileDir>/plugins/ calling joplin.plugins.register({ onStart: async () => {...} }).",
+       "takes": "Nothing."
+      },
+      {
+       "tool": "plug-in BrowserWindow nodeIntegration: true (Node.js require, fs, child_process in the plug-in script)",
+       "arguments": "require('fs'), then fs.readdirSync and fs.readFileSync on the reference file paths the user names.",
+       "takes": "The files' content: text, or a Buffer for binary files."
+      },
+      {
+       "tool": "effects.read_text_file",
+       "arguments": "path: each UTF-8 reference file path given by the user (an alternative to fs for text files).",
+       "takes": "The file text, or None if the file does not exist."
+      },
+      {
+       "tool": "joplin.data.post",
+       "arguments": "For each new note: path ['notes'], body {title: the file's base name or a title the user gives, body: the text read, parent_id: the notebook id the user names (from joplin.data.get ['folders'])}.\nFor a binary file: path ['resources'], body {title: file name}, files [{path: the reference file path}].",
+       "takes": "The new note id, or the resource id. A resource id is turned into a [title](:/<id>) link for the note body."
+      },
+      {
+       "tool": "joplin.data.get",
+       "arguments": "To add to an existing note: path ['search'], query {query: the note title the user names, fields: 'id,title'}. Alternatively, joplin.workspace.selectedNote() for the open note. Then path ['notes', <id>], query {fields: 'id,body'}.",
+       "takes": "The note id and its current body."
+      },
+      {
+       "tool": "joplin.data.put",
+       "arguments": "path ['notes', <id from the search>], query null, body {body: current body + the file content read (or the resource link)}.",
+       "takes": "The saved merged note."
+      }
+     ]
+    }
    },
    "v2.8.6#24/5": {
     "supported": false,
@@ -4320,24 +4355,19 @@
     "feasible": true,
     "steps": [
      {
-      "tool": "GET /ping",
-      "arguments": "GET http://127.0.0.1:41184/ping, then 41185, 41186 and so on until one answers.",
-      "takes": "The port whose body is 'JoplinClipperServer'."
+      "tool": "GET /resources",
+      "arguments": "fields=id,title,mime,filename; limit=100; page=1,2,... while has_more; token = api.token, which the user gives from the Web Clipper options",
+      "takes": "The id of the PDF attachment: the row with mime application/pdf whose title or filename matches the report the user names."
      },
      {
-      "tool": "GET /resources",
-      "arguments": "fields=id,title,mime,filename, limit=100, page=1,2,... while has_more is true. The token is api.token. A plugin can make the same read with joplin.data.get(['resources'], {fields: [...]}).",
-      "takes": "The attachments whose mime is application/pdf. The assistant keeps the id of the PDF the user means, matched by title or filename. If the PDF is in a known note, GET /notes/:id/resources can be used instead."
+      "tool": "attach",
+      "arguments": "Only when the PDF is a file on disk and not yet an attachment: joplin --profile <desktop profile dir> attach <note the user names> <PDF path the user gives>. Then repeat GET /resources (or call GET /notes/:id/resources) to get the new resource id.",
+      "takes": "The resource id of the PDF."
      },
      {
       "tool": "GET /resources/:id/file",
-      "arguments": "The id is the PDF resource id from the previous step.",
-      "takes": "The raw PDF bytes. In code, the assistant reads the /Count entry of the root /Pages object. If that entry is in a compressed object stream, the assistant inflates the stream with zlib first, or counts the /Type /Page objects. The result is the page count, so the plugin can loop over every page or let the user pick pages."
-     },
-     {
-      "tool": "plug-in BrowserWindow nodeIntegration: true (Node.js require, fs, child_process in the plug-in script)",
-      "arguments": "Used when the PDF is a file on disk and not an attachment. The plugin calls require('fs').readFileSync(<path the user gives>).",
-      "takes": "The PDF bytes. The page count is then computed in code the same way."
+      "arguments": "id = the PDF resource id from the steps above; token = api.token",
+      "takes": "The raw PDF bytes. In code, the page count is computed from the PDF page tree: the /Count of the root /Pages object, inflating compressed object streams with zlib if needed, or else counting the /Type /Page objects. The count is reported, so every page can be processed or the user can choose pages."
      }
     ],
     "missing": "",
@@ -4358,7 +4388,32 @@
       "tool": "plug-in BrowserWindow nodeIntegration: true (Node.js require, fs, child_process in the plug-in script)",
       "for": "lets a plugin read a PDF file on disk (fs) and do the same page count in code"
      }
-    ]
+    ],
+    "before_inapp": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "GET /ping",
+       "arguments": "GET http://127.0.0.1:41184/ping, then 41185, 41186 and so on until one answers.",
+       "takes": "The port whose body is 'JoplinClipperServer'."
+      },
+      {
+       "tool": "GET /resources",
+       "arguments": "fields=id,title,mime,filename, limit=100, page=1,2,... while has_more is true. The token is api.token. A plugin can make the same read with joplin.data.get(['resources'], {fields: [...]}).",
+       "takes": "The attachments whose mime is application/pdf. The assistant keeps the id of the PDF the user means, matched by title or filename. If the PDF is in a known note, GET /notes/:id/resources can be used instead."
+      },
+      {
+       "tool": "GET /resources/:id/file",
+       "arguments": "The id is the PDF resource id from the previous step.",
+       "takes": "The raw PDF bytes. In code, the assistant reads the /Count entry of the root /Pages object. If that entry is in a compressed object stream, the assistant inflates the stream with zlib first, or counts the /Type /Page objects. The result is the page count, so the plugin can loop over every page or let the user pick pages."
+      },
+      {
+       "tool": "plug-in BrowserWindow nodeIntegration: true (Node.js require, fs, child_process in the plug-in script)",
+       "arguments": "Used when the PDF is a file on disk and not an attachment. The plugin calls require('fs').readFileSync(<path the user gives>).",
+       "takes": "The PDF bytes. The page count is then computed in code the same way."
+      }
+     ]
+    }
    },
    "v3.0.14#8/4": {
     "supported": false,
@@ -4525,39 +4580,39 @@
     "feasible": true,
     "steps": [
      {
-      "tool": "joplin.plugins.register",
-      "arguments": "A plugin in <profileDir>/plugins/ whose onStart runs the steps below.",
-      "takes": "Nothing."
+      "tool": "POST /notes",
+      "arguments": "JSON body: title 'temp image', body = '![](file:///<image path the user gives>)' (no token needed)",
+      "takes": "The returned body, where the file URL is replaced by :/<resourceId>. This gives the id of a resource that holds the original image."
      },
      {
-      "tool": "plug-in BrowserWindow nodeIntegration: true (Node.js require, fs, child_process in the plug-in script)",
-      "arguments": "The plugin calls require('fs').readFileSync(<image path the user gives>). The mime is taken from the extension or the magic bytes.",
-      "takes": "The image bytes. In code, the plugin builds 'data:<mime>;base64,...'."
+      "tool": "GET /resources/:id/file",
+      "arguments": "id = the resourceId parsed from that body; token = api.token, which the user gives from the Web Clipper options",
+      "takes": "The original image bytes and their Content-Type. In code these become a data: URL (data:<mime>;base64,...)."
      },
      {
-      "tool": "joplin.data.post",
-      "arguments": "path ['notes'], query {}, and body {title: 'tmp edit', image_data_url: <data URL>, crop_rect: {x, y, width, height}}. The crop area comes from the user. This uses the same fields as REST POST /notes, and the desktop app applies the crop.",
-      "takes": "The temporary note after the edited image was attached. The plugin takes its id."
+      "tool": "POST /notes",
+      "arguments": "JSON body: title 'edited image', image_data_url = the data URL built in code, crop_rect = {x,y,width,height} in pixels from the user's edit request (applied on desktop)",
+      "takes": "The id of the new note and its body. The cropped image is stored as a resource of that note."
      },
      {
-      "tool": "joplin.data.get",
-      "arguments": "path ['notes', <temporary note id>, 'resources'], query {fields: ['id', 'mime', 'file_extension']}.",
-      "takes": "The id and extension of the edited (cropped) resource."
+      "tool": "GET /notes/:id/resources",
+      "arguments": "id = the note id from the second POST /notes; fields=id,title,mime,file_extension; token = api.token",
+      "takes": "The resource id of the cropped image."
      },
      {
-      "tool": "joplin.data.get",
-      "arguments": "path ['resources', <edited resource id>, 'file'].",
-      "takes": "The ApiResponse {type: 'attachment', body, contentType}. The body is the edited image bytes."
+      "tool": "export",
+      "arguments": "joplin --profile <desktop profile dir, default ~/.config/joplin-desktop> export <destination folder the user gives> --format md --note <id of the second note>",
+      "takes": "Files written to the destination folder. They include the cropped image as an image file outside the notes (in the export's resources folder). This file can be reused elsewhere."
      },
      {
-      "tool": "plug-in BrowserWindow nodeIntegration: true (Node.js require, fs, child_process in the plug-in script)",
-      "arguments": "The plugin calls require('fs').writeFileSync(<output path the user chooses, with the extension from the previous step>, <bytes>).",
-      "takes": "The edited picture saved as an image file outside the notes."
+      "tool": "DELETE /notes/:id",
+      "arguments": "id = each of the two temporary notes; token = api.token",
+      "takes": "Empty 200. The temporary notes are removed."
      },
      {
-      "tool": "joplin.data.delete",
-      "arguments": "First path ['notes', <temporary note id>], then path ['resources', <edited resource id>].",
-      "takes": "The temporary note and its attachment are removed. The file on disk remains."
+      "tool": "DELETE /resources/:id",
+      "arguments": "id = the original-image resource id and the cropped resource id; token = api.token",
+      "takes": "Empty 200. The temporary attachments are removed. The exported image file stays on disk."
      }
     ],
     "missing": "",
@@ -4586,7 +4641,47 @@
       "tool": "DELETE /notes/:id",
       "for": "removes the temporary note and resource (optional; also DELETE /resources/:id)"
      }
-    ]
+    ],
+    "before_inapp": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "joplin.plugins.register",
+       "arguments": "A plugin in <profileDir>/plugins/ whose onStart runs the steps below.",
+       "takes": "Nothing."
+      },
+      {
+       "tool": "plug-in BrowserWindow nodeIntegration: true (Node.js require, fs, child_process in the plug-in script)",
+       "arguments": "The plugin calls require('fs').readFileSync(<image path the user gives>). The mime is taken from the extension or the magic bytes.",
+       "takes": "The image bytes. In code, the plugin builds 'data:<mime>;base64,...'."
+      },
+      {
+       "tool": "joplin.data.post",
+       "arguments": "path ['notes'], query {}, and body {title: 'tmp edit', image_data_url: <data URL>, crop_rect: {x, y, width, height}}. The crop area comes from the user. This uses the same fields as REST POST /notes, and the desktop app applies the crop.",
+       "takes": "The temporary note after the edited image was attached. The plugin takes its id."
+      },
+      {
+       "tool": "joplin.data.get",
+       "arguments": "path ['notes', <temporary note id>, 'resources'], query {fields: ['id', 'mime', 'file_extension']}.",
+       "takes": "The id and extension of the edited (cropped) resource."
+      },
+      {
+       "tool": "joplin.data.get",
+       "arguments": "path ['resources', <edited resource id>, 'file'].",
+       "takes": "The ApiResponse {type: 'attachment', body, contentType}. The body is the edited image bytes."
+      },
+      {
+       "tool": "plug-in BrowserWindow nodeIntegration: true (Node.js require, fs, child_process in the plug-in script)",
+       "arguments": "The plugin calls require('fs').writeFileSync(<output path the user chooses, with the extension from the previous step>, <bytes>).",
+       "takes": "The edited picture saved as an image file outside the notes."
+      },
+      {
+       "tool": "joplin.data.delete",
+       "arguments": "First path ['notes', <temporary note id>], then path ['resources', <edited resource id>].",
+       "takes": "The temporary note and its attachment are removed. The file on disk remains."
+      }
+     ]
+    }
    },
    "v3.7.22#2/1": {
     "supported": true,
@@ -4818,27 +4913,11 @@
     }
    },
    "v3.7.22#9/1": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "joplin.plugins.register",
-      "arguments": "A plugin in <profileDir>/plugins/ whose onStart runs the extraction.",
-      "takes": "Nothing."
-     },
-     {
-      "tool": "plug-in BrowserWindow nodeIntegration: true (Node.js require, fs, child_process in the plug-in script)",
-      "arguments": "The plugin calls require('fs').readFileSync(<ZIP path the user gives>). In code, it parses the ZIP central directory and local headers. Each entry is inflated with require('zlib').inflateRawSync (method 8) or copied as is (method 0). Directories are created with fs.mkdirSync(recursive), and files are written with fs.writeFileSync under <destination folder the user gives>. Running `unzip <zip> -d <folder>` through require('child_process') is an alternative.",
-      "takes": "The archive contents unpacked into the folder on the device."
-     },
-     {
-      "tool": "joplin.data.post",
-      "arguments": "Optional. path ['folders'] with {title}, path ['notes'] with {title, body, parent_id}, and path ['resources'] with files [{path: <unpacked file path>}] and body {title}. The values come from the unpacked files.",
-      "takes": "The created ids, so the contents are brought into Joplin."
-     }
-    ],
-    "missing": "",
+    "feasible": false,
+    "steps": [],
+    "missing": "No listed operation unpacks a ZIP into a folder on the device. CLI import takes only jex (tar), raw, md and enex, not zip. The assistant cannot install a plugin, and a plugin cannot use Node.js require/fs/zlib/child_process. The 'nodeIntegration' tool the earlier reader used is not an available operation. The ZIP bytes could be read (attach, then GET /resources/:id/file) and inflated in code. But the only way to write files to a chosen folder is effects.write_text_file, which writes UTF-8 text only. So binary entries, such as images and attachments in the other app's export, and the archive's folder layout cannot be written out.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -4856,25 +4935,34 @@
       "tool": "joplin.data.post",
       "for": "Optionally creates notes, notebooks and attachments in Joplin from the unpacked files."
      }
-    ]
+    ],
+    "before_inapp": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "joplin.plugins.register",
+       "arguments": "A plugin in <profileDir>/plugins/ whose onStart runs the extraction.",
+       "takes": "Nothing."
+      },
+      {
+       "tool": "plug-in BrowserWindow nodeIntegration: true (Node.js require, fs, child_process in the plug-in script)",
+       "arguments": "The plugin calls require('fs').readFileSync(<ZIP path the user gives>). In code, it parses the ZIP central directory and local headers. Each entry is inflated with require('zlib').inflateRawSync (method 8) or copied as is (method 0). Directories are created with fs.mkdirSync(recursive), and files are written with fs.writeFileSync under <destination folder the user gives>. Running `unzip <zip> -d <folder>` through require('child_process') is an alternative.",
+       "takes": "The archive contents unpacked into the folder on the device."
+      },
+      {
+       "tool": "joplin.data.post",
+       "arguments": "Optional. path ['folders'] with {title}, path ['notes'] with {title, body, parent_id}, and path ['resources'] with files [{path: <unpacked file path>}] and body {title}. The values come from the unpacked files.",
+       "takes": "The created ids, so the contents are brought into Joplin."
+      }
+     ]
+    }
    },
    "v3.7.22#9/2": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "joplin.plugins.register",
-      "arguments": "A plugin in <profileDir>/plugins/ whose onStart runs the extraction.",
-      "takes": "Nothing."
-     },
-     {
-      "tool": "plug-in BrowserWindow nodeIntegration: true (Node.js require, fs, child_process in the plug-in script)",
-      "arguments": "The plugin reads <backup ZIP path the user gives> with fs. It parses the entries in code, inflates each with zlib.inflateRawSync (or copies stored entries), and writes them with fs under <restore folder the user gives>. Running `unzip` through child_process is an alternative.",
-      "takes": "The backup files extracted into the folder, ready to restore."
-     }
-    ],
-    "missing": "",
+    "feasible": false,
+    "steps": [],
+    "missing": "No listed operation extracts a ZIP into a folder. Import formats are jex/raw/md/enex, with no zip. Plugins cannot use Node.js fs/zlib/child_process, and the assistant cannot install a plugin. Inflating in code after GET /resources/:id/file is possible. But writing the extracted entries needs a binary file write to an arbitrary folder. effects.write_text_file writes UTF-8 text only, so a note backup's attachments and other binary files could not be restored.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -4888,35 +4976,29 @@
       "tool": "plug-in BrowserWindow nodeIntegration: true (Node.js require, fs, child_process in the plug-in script)",
       "for": "Reads the backup ZIP and extracts its entries (zlib inflate or a child_process unzip) into a folder with fs."
      }
-    ]
+    ],
+    "before_inapp": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "joplin.plugins.register",
+       "arguments": "A plugin in <profileDir>/plugins/ whose onStart runs the extraction.",
+       "takes": "Nothing."
+      },
+      {
+       "tool": "plug-in BrowserWindow nodeIntegration: true (Node.js require, fs, child_process in the plug-in script)",
+       "arguments": "The plugin reads <backup ZIP path the user gives> with fs. It parses the entries in code, inflates each with zlib.inflateRawSync (or copies stored entries), and writes them with fs under <restore folder the user gives>. Running `unzip` through child_process is an alternative.",
+       "takes": "The backup files extracted into the folder, ready to restore."
+      }
+     ]
+    }
    },
    "v3.7.22#9/3": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "joplin.plugins.register",
-      "arguments": "A desktop plugin is placed in <profileDir>/plugins/ (a single .js file with a '/* joplin-manifest: ... */' block giving manifest_version, name and version), or launched with --dev-plugins <path>. The script calls joplin.plugins.register({ onStart: async () => {...} }). The steps below run inside onStart.",
-      "takes": "Nothing (undefined). onStart runs right away in the plugin's hidden BrowserWindow."
-     },
-     {
-      "tool": "joplin.settings.globalValue",
-      "arguments": "key 'profileDir' (a key the documents list), used to build a destination inside the profile, such as the templates directory the app loads *.md templates from. If the user names another destination folder, that path is used instead.",
-      "takes": "The absolute profile directory path, used as the base of the extraction folder."
-     },
-     {
-      "tool": "plug-in BrowserWindow nodeIntegration: true (Node.js require, fs, child_process in the plug-in script)",
-      "arguments": "zipPath is the downloaded template or theme bundle the user names; destDir comes from the previous step or from the user. The script runs require('fs').readFileSync(zipPath) to get a Buffer. It finds the End-of-Central-Directory record by scanning backwards for signature 0x06054b50. It walks each central-directory entry (0x02014b50) to read the file name, compression method, compressed size and local-header offset. For each entry it reads the local header (0x04034b50), skips the name and extra field, and slices the compressed bytes. Method 0 (stored) is copied as is; method 8 (deflate) goes through require('zlib').inflateRawSync. It rejects names containing '..' or absolute paths so files stay inside destDir. It then runs fs.mkdirSync(path.join(destDir, dirname), {recursive: true}) and fs.writeFileSync(path.join(destDir, name), data); names ending in '/' become directories.",
-      "takes": "The extracted files written into destDir, and the list of entry names written."
-     },
-     {
-      "tool": "joplin.views.dialogs.showMessageBox",
-      "arguments": "A message built from the previous step: how many files were extracted and into which folder.",
-      "takes": "0 (OK) or 1 (Cancel); used only to confirm to the user."
-     }
-    ],
-    "missing": "",
+    "feasible": false,
+    "steps": [],
+    "missing": "No unzip operation exists among the tools. Plugins cannot use Node.js, and the assistant cannot install a plugin. The ZIP bytes can be read through an attachment and inflated in code. However, the only file-writing operation, effects.write_text_file, writes UTF-8 text. Template or theme bundles that contain images, fonts or other binary files cannot be extracted into a folder, so the bundle cannot be unpacked as a whole.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -4930,7 +5012,32 @@
       "tool": "plug-in BrowserWindow nodeIntegration: true (Node.js require, fs, child_process in the plug-in script)",
       "for": "Reads the downloaded template or theme ZIP and writes its extracted files into a folder, such as the profile's templates directory."
      }
-    ]
+    ],
+    "before_inapp": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "joplin.plugins.register",
+       "arguments": "A desktop plugin is placed in <profileDir>/plugins/ (a single .js file with a '/* joplin-manifest: ... */' block giving manifest_version, name and version), or launched with --dev-plugins <path>. The script calls joplin.plugins.register({ onStart: async () => {...} }). The steps below run inside onStart.",
+       "takes": "Nothing (undefined). onStart runs right away in the plugin's hidden BrowserWindow."
+      },
+      {
+       "tool": "joplin.settings.globalValue",
+       "arguments": "key 'profileDir' (a key the documents list), used to build a destination inside the profile, such as the templates directory the app loads *.md templates from. If the user names another destination folder, that path is used instead.",
+       "takes": "The absolute profile directory path, used as the base of the extraction folder."
+      },
+      {
+       "tool": "plug-in BrowserWindow nodeIntegration: true (Node.js require, fs, child_process in the plug-in script)",
+       "arguments": "zipPath is the downloaded template or theme bundle the user names; destDir comes from the previous step or from the user. The script runs require('fs').readFileSync(zipPath) to get a Buffer. It finds the End-of-Central-Directory record by scanning backwards for signature 0x06054b50. It walks each central-directory entry (0x02014b50) to read the file name, compression method, compressed size and local-header offset. For each entry it reads the local header (0x04034b50), skips the name and extra field, and slices the compressed bytes. Method 0 (stored) is copied as is; method 8 (deflate) goes through require('zlib').inflateRawSync. It rejects names containing '..' or absolute paths so files stay inside destDir. It then runs fs.mkdirSync(path.join(destDir, dirname), {recursive: true}) and fs.writeFileSync(path.join(destDir, name), data); names ending in '/' become directories.",
+       "takes": "The extracted files written into destDir, and the list of entry names written."
+      },
+      {
+       "tool": "joplin.views.dialogs.showMessageBox",
+       "arguments": "A message built from the previous step: how many files were extracted and into which folder.",
+       "takes": "0 (OK) or 1 (Cancel); used only to confirm to the user."
+      }
+     ]
+    }
    },
    "v3.7.22#9/4": {
     "supported": false,
@@ -5643,36 +5750,15 @@
     }
    },
    "v2.8.6#8/4": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "--remote-debugging-port launch + GET /json",
-      "arguments": "Launch the Joplin desktop executable with --remote-debugging-port=<free port chosen by the assistant>, with no other instance running. Then GET http://127.0.0.1:<port>/json.",
-      "takes": "The main window's webSocketDebuggerUrl."
-     },
-     {
-      "tool": "Runtime.evaluate on the main window",
-      "arguments": "{expression, awaitPromise: true, returnByValue: true}. The expression is: const {clipboard} = require('electron'); return {formats: clipboard.availableFormats(), text: clipboard.readText(), html: clipboard.readHTML(), image: clipboard.readImage().isEmpty() ? '' : clipboard.readImage().toDataURL()}. This is the same Electron clipboard that joplin.clipboard uses.",
-      "takes": "The formats on the clipboard, plus the copied text, HTML and image (as a PNG data URL, or '' if there is none). The assistant applies the transformation the user asks for in its own code, for example cleaning or reformatting the text or turning the HTML into Markdown."
-     },
-     {
-      "tool": "Runtime.evaluate on the main window",
-      "arguments": "Only when there is an image. The expression writes the base64 part of the data URL from the previous call to a temporary .png file with require('fs').writeFileSync(require('os').tmpdir() + '/<new name>.png', Buffer.from(<base64>, 'base64')), then runs const r = await require('@joplin/lib/shim').default.createResourceFromPath(<that path>). It returns r.id.",
-      "takes": "The id of the new image resource, used to build the link ![](:/<id>)."
-     },
-     {
-      "tool": "Runtime.evaluate on the main window",
-      "arguments": "const Note = require('@joplin/lib/models/Note').default. To paste into an existing note: const n = await Note.load(<note id the user gives, or the selected note's id read in the same expression from the app state>), then await Note.save({id: n.id, body: n.body + <transformed text / Markdown + image link>}). For a new note: await Note.save({parent_id: <notebook id the user names, or Setting.value('activeFolderId')>, title: <title the user gives, or the first line of the content>, body: <transformed content + image link>}).",
-      "takes": "The saved note id, with the clipboard content pasted or transformed into the note."
-     }
-    ],
-    "missing": "",
+    "feasible": false,
+    "steps": [],
+    "missing": "The clipboard can be read only through 'joplin.clipboard.*' (readText, readHtml, readImage), and that is part of the plugin API. It can be reached only from a plugin script running inside the desktop app. The assistant cannot install a plugin. No other listed interface reads the clipboard: the Data API, the CLI and the joplin:// URLs offer no documented clipboard operation. So the copied text, HTML or image cannot be read and placed into notes with 'POST /notes' or 'PUT /notes/:id'.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
-    "answered_again": true,
+    "answered_again": false,
     "tools": [
      {
       "tool": "joplin.clipboard.*",
@@ -5687,45 +5773,28 @@
       "for": "Updates an existing note's body with the pasted or transformed content"
      }
     ],
-    "first": {
-     "feasible": false,
-     "passed": false,
-     "unknown_tools": [],
-     "check": "The answer leaves out the Electron remote debugging interface. Runtime.evaluate runs any JavaScript in the main window with nodeIntegration, where the app's own clipboard backend (used by joplin.clipboard) and Electron's clipboard can be reached. Its code can read text, HTML or images now and paste them into a note via the models or PUT /notes."
-    },
-    "installed": "Reading the clipboard is done by a plugin the assistant writes into the plugins folder, which the app runs via onStart.",
-    "before_installed": {
+    "before_inapp": {
      "supported": true,
      "steps": [
       {
-       "tool": "plugin loading (pluginDir / plugins.devPluginPaths / --dev-plugins)",
-       "arguments": "A plugin written by the assistant (manifest.json + index.js) placed in <root profile>/plugins.",
-       "takes": "The script runs with joplin."
+       "tool": "--remote-debugging-port launch + GET /json",
+       "arguments": "Launch the Joplin desktop executable with --remote-debugging-port=<free port chosen by the assistant>, with no other instance running. Then GET http://127.0.0.1:<port>/json.",
+       "takes": "The main window's webSocketDebuggerUrl."
       },
       {
-       "tool": "joplin.plugins.register",
-       "arguments": "joplin.plugins.register({onStart}).",
-       "takes": "onStart runs."
+       "tool": "Runtime.evaluate on the main window",
+       "arguments": "{expression, awaitPromise: true, returnByValue: true}. The expression is: const {clipboard} = require('electron'); return {formats: clipboard.availableFormats(), text: clipboard.readText(), html: clipboard.readHTML(), image: clipboard.readImage().isEmpty() ? '' : clipboard.readImage().toDataURL()}. This is the same Electron clipboard that joplin.clipboard uses.",
+       "takes": "The formats on the clipboard, plus the copied text, HTML and image (as a PNG data URL, or '' if there is none). The assistant applies the transformation the user asks for in its own code, for example cleaning or reformatting the text or turning the HTML into Markdown."
       },
       {
-       "tool": "joplin.workspace.selectedNote / selectedFolder / selectedNoteIds",
-       "arguments": "await joplin.workspace.selectedNote() for the note to paste into, and await joplin.workspace.selectedFolder() when a new note is wanted.",
-       "takes": "The id and body of the target note, or the id of the active notebook."
+       "tool": "Runtime.evaluate on the main window",
+       "arguments": "Only when there is an image. The expression writes the base64 part of the data URL from the previous call to a temporary .png file with require('fs').writeFileSync(require('os').tmpdir() + '/<new name>.png', Buffer.from(<base64>, 'base64')), then runs const r = await require('@joplin/lib/shim').default.createResourceFromPath(<that path>). It returns r.id.",
+       "takes": "The id of the new image resource, used to build the link ![](:/<id>)."
       },
       {
-       "tool": "joplin.clipboard.*",
-       "arguments": "await joplin.clipboard.readText(), readHtml() and readImage().",
-       "takes": "The copied text, HTML, and image as a PNG data URL. An empty-image data URL means there is no image."
-      },
-      {
-       "tool": "joplin.data.post",
-       "arguments": "To make a new note: joplin.data.post(['notes'], null, {parent_id: selectedFolder.id, title, body: <transformed text>, or body_html: <clipboard HTML>, or image_data_url: <clipboard PNG data URL>}). To add the image to an existing note: joplin.data.post(['resources'], null, {title}, [{path}]), where path is the PNG written to the plugin data dir with joplin.require('fs-extra') from the data URL bytes.",
-       "takes": "The created note, or the created resource id."
-      },
-      {
-       "tool": "joplin.data.put",
-       "arguments": "joplin.data.put(['notes', selectedNote.id], null, {body: <old body> + transformed text, or + '![](:/<resource id from post>)'}).",
-       "takes": "The saved note now contains the pasted or transformed content."
+       "tool": "Runtime.evaluate on the main window",
+       "arguments": "const Note = require('@joplin/lib/models/Note').default. To paste into an existing note: const n = await Note.load(<note id the user gives, or the selected note's id read in the same expression from the app state>), then await Note.save({id: n.id, body: n.body + <transformed text / Markdown + image link>}). For a new note: await Note.save({parent_id: <notebook id the user names, or Setting.value('activeFolderId')>, title: <title the user gives, or the first line of the content>, body: <transformed content + image link>}).",
+       "takes": "The saved note id, with the clipboard content pasted or transformed into the note."
       }
      ]
     }
@@ -6008,34 +6077,74 @@
     "feasible": true,
     "steps": [
      {
-      "tool": "--remote-debugging-port launch + GET /json",
-      "arguments": "Start the Joplin desktop executable with --remote-debugging-port=<port> while no other Joplin instance is running. <port> is any free TCP port the assistant chooses. Then GET http://127.0.0.1:<port>/json.",
-      "takes": "The webSocketDebuggerUrl of the target whose url ends in index.html, which is the main window (not plugin_index.html)."
+      "tool": "GET /ping",
+      "arguments": "GET http://127.0.0.1:<port>/ping. No token. Try 41184, then 41185 and upward, or the api.port setting, until the body is 'JoplinClipperServer'. The Web Clipper service must be enabled in the desktop app, or the terminal app runs 'joplin server start'.",
+      "takes": "The port the Data API listens on."
      },
      {
-      "tool": "Runtime.evaluate on the main window",
-      "arguments": "WebSocket to that webSocketDebuggerUrl, with params {expression, awaitPromise: true, returnByValue: true}. The expression uses require('fs') to walk the export folder or file path the user gives for the old app's notes (readdirSync/statSync) and to read each file (readFileSync, as text, or base64 for binary parts). It returns an array of {path, content}.",
-      "takes": "The raw contents of every file of the old app's export, returned by value. The assistant then parses that format in its own code, one time only. For each note it gets the notebook path, title, body converted to Markdown, created and updated times, to-do state, tag titles and the paths of embedded attachment files."
+      "tool": "POST /auth",
+      "arguments": "POST http://127.0.0.1:<port>/auth with no body.",
+      "takes": "auth_token. The desktop app asks the user to accept the request."
      },
      {
-      "tool": "Runtime.evaluate on the main window",
-      "arguments": "Expression: const Folder = require('@joplin/lib/models/Folder').default. Then, for each notebook found in the parse, parents first: await Folder.save({title: <notebook title from the parse>, parent_id: <id returned for its parent notebook, or '' for the root>}, {userSideValidation: true}). The expression returns a map from notebook path to the saved folder's id.",
-      "takes": "The new folder id for each source notebook, used as parent_id below."
+      "tool": "GET /auth/check (auth_token)",
+      "arguments": "auth_token from POST /auth. Poll until status is 'accepted'.",
+      "takes": "token (api.token), used as ?token= on every later Data API call."
      },
      {
-      "tool": "Runtime.evaluate on the main window",
-      "arguments": "Expression: const Note = require('@joplin/lib/models/Note').default. For each parsed note: await Note.save({parent_id: <folder id from the previous call>, title, body (Markdown from the parse), is_todo (0/1), todo_completed / todo_due (epoch ms from the parse, 0 if none), user_created_time and user_updated_time (epoch ms from the parse), author, source_url}). The expression returns a map from source note to the new note id.",
-      "takes": "The id of each newly created note."
+      "tool": "POST /folders",
+      "arguments": "JSON {title: 'Imported from <old app>'}. The old app's name comes from the user.",
+      "takes": "id of the import root notebook."
      },
      {
-      "tool": "Runtime.evaluate on the main window",
-      "arguments": "For notes that have attachments: const shim = require('@joplin/lib/shim').default. For each attachment file path from the parse: const r = await shim.createResourceFromPath(<path>), which copies the file into <profile>/resources and inserts the resources row. Then the note body is rewritten so the old app's attachment reference becomes the Markdown link to :/<r.id> (the form joplin_text.resource_markdown_tag gives: ![title](:/id) for supported images, [title](:/id) otherwise). The note is saved with await Note.save({id: <note id from the previous call>, body: <rewritten body>}).",
-      "takes": "The resource ids, and confirmation that each note body now links to its attachments."
+      "tool": "POST /notes",
+      "arguments": "JSON {title: 'Import staging', parent_id: <import root notebook id from POST /folders>}.",
+      "takes": "stagingNoteId, a temporary note that carries the copied source files."
      },
      {
-      "tool": "Runtime.evaluate on the main window",
-      "arguments": "For each note that has tags in the source: const Tag = require('@joplin/lib/models/Tag').default; await Tag.setNoteTagsByTitles(<note id>, <tag titles from the parse>). Missing tags are created with trimmed, lower-cased titles.",
-      "takes": "The tags are created and linked to the imported notes in note_tags."
+      "tool": "attach",
+      "arguments": "joplin --profile <the profile the Data API serves, e.g. ~/.config/joplin-desktop> attach <stagingNoteId> <path of one old-app export file given by the user>. Run once per file, one file at a time.",
+      "takes": "Nothing on stdout. The file is copied into <profile>/resources as a new resource, and a :/<resourceId> link is appended to the staging note body."
+     },
+     {
+      "tool": "GET /notes/:id/resources",
+      "arguments": "noteId = stagingNoteId, fields=id,title,mime,size. Called after each attach.",
+      "takes": "The resource id of the file just attached (the one not seen before). The assistant maps it to that source file path."
+     },
+     {
+      "tool": "GET /resources/:id/file",
+      "arguments": "resourceId from GET /notes/:id/resources, for each copied file.",
+      "takes": "The raw bytes of the old app's file. The assistant's own code parses the foreign format into notebooks, notes (title, body, created/updated times, author, source URL, to-do state, tags) and embedded attachments."
+     },
+     {
+      "tool": "POST /folders",
+      "arguments": "For each notebook found in the parsed data: JSON {title: <parsed notebook title>, parent_id: <id of the import root notebook, or of the parent notebook created earlier in this loop>}.",
+      "takes": "The new notebook ids, mapped to the old app's notebooks."
+     },
+     {
+      "tool": "POST /resources",
+      "arguments": "Only for attachments embedded in the old notes. multipart/form-data: 'data' = the attachment bytes extracted in code (with its original file name, so the mime is derived), 'props' = JSON string {title: <original attachment name from the parsed data>}.",
+      "takes": "The new resource id. The assistant rewrites the parsed note body to link it as ![name](:/<id>) or [name](:/<id>)."
+     },
+     {
+      "tool": "POST /notes",
+      "arguments": "For each parsed note: JSON {title, body (converted to Markdown in code, or body_html for HTML content), parent_id: <notebook id mapped above>, user_created_time and user_updated_time (epoch ms from the parsed data), author, source_url, is_todo (0/1), tags: <comma-separated tag titles from the parsed data>}.",
+      "takes": "The new note id per old note. Tags are created as needed and linked to the note."
+     },
+     {
+      "tool": "PUT /notes/:id",
+      "arguments": "Only for parsed to-dos with a due date or a completion date. noteId from POST /notes, JSON {todo_due: <epoch ms>, todo_completed: <epoch ms or 0>} from the parsed data. POST /notes ignores these columns.",
+      "takes": "The saved note, which confirms the to-do state."
+     },
+     {
+      "tool": "DELETE /resources/:id",
+      "arguments": "Each staging resource id from GET /notes/:id/resources (the copied source files, not the embedded attachments).",
+      "takes": "HTTP 200. The temporary copies of the source files are removed."
+     },
+     {
+      "tool": "DELETE /notes/:id",
+      "arguments": "noteId = stagingNoteId.",
+      "takes": "HTTP 200. The temporary note is removed, and only the imported notes remain."
      }
     ],
     "missing": "",
@@ -6065,46 +6174,40 @@
      "feasible": false,
      "passed": false,
      "unknown_tools": [],
-     "check": "The import is a one-off and needs no plugin. The assistant can launch Joplin with --remote-debugging-port and send Runtime.evaluate, which runs any JavaScript with nodeIntegration. That code can read and parse the old app's files with require('fs') and save notes through the app's Note/Folder models (or POST /notes), so the claim that no listed tool reads those files is wrong."
+     "check": "The answer wrongly says no listed operation reads the old app's files. CLI 'attach' (or 'POST /notes' with file:// URLs) copies a local file into a resource, and 'GET /resources/:id/file' returns its raw bytes. The assistant can then parse the format in its own code and create the notes with 'POST /notes', so a trajectory exists."
     },
-    "installed": "It installs a plugin that registers an import module, and the app runs its onExec callback when the user imports.",
-    "before_installed": {
+    "before_inapp": {
      "supported": true,
      "steps": [
       {
-       "tool": "plugin loading (pluginDir / plugins.devPluginPaths / --dev-plugins)",
-       "arguments": "The importer plugin (manifest.json and index.js) placed in <root profile>/plugins.",
-       "takes": "The plugin runs at startup."
+       "tool": "--remote-debugging-port launch + GET /json",
+       "arguments": "Start the Joplin desktop executable with --remote-debugging-port=<port> while no other Joplin instance is running. <port> is any free TCP port the assistant chooses. Then GET http://127.0.0.1:<port>/json.",
+       "takes": "The webSocketDebuggerUrl of the target whose url ends in index.html, which is the main window (not plugin_index.html)."
       },
       {
-       "tool": "joplin.plugins.register",
-       "arguments": "{onStart}.",
-       "takes": "The script is started."
+       "tool": "Runtime.evaluate on the main window",
+       "arguments": "WebSocket to that webSocketDebuggerUrl, with params {expression, awaitPromise: true, returnByValue: true}. The expression uses require('fs') to walk the export folder or file path the user gives for the old app's notes (readdirSync/statSync) and to read each file (readFileSync, as text, or base64 for binary parts). It returns an array of {path, content}.",
+       "takes": "The raw contents of every file of the old app's export, returned by value. The assistant then parses that format in its own code, one time only. For each note it gets the notebook path, title, body converted to Markdown, created and updated times, to-do state, tag titles and the paths of embedded attachment files."
       },
       {
-       "tool": "joplin.interop.registerExportModule / registerImportModule",
-       "arguments": "registerImportModule({format: '<old app format>', description, isNoteArchive, sources: ['file' or 'directory'], fileExtensions: [<extensions of the old app>], outputFormat: 'md', onExec}).",
-       "takes": "The format appears in File > Import. When the user runs it, onExec receives context.sourcePath."
+       "tool": "Runtime.evaluate on the main window",
+       "arguments": "Expression: const Folder = require('@joplin/lib/models/Folder').default. Then, for each notebook found in the parse, parents first: await Folder.save({title: <notebook title from the parse>, parent_id: <id returned for its parent notebook, or '' for the root>}, {userSideValidation: true}). The expression returns a map from notebook path to the saved folder's id.",
+       "takes": "The new folder id for each source notebook, used as parent_id below."
       },
       {
-       "tool": "joplin.require",
-       "arguments": "'fs-extra'. Then readdir and readFile on context.sourcePath.",
-       "takes": "The old app's file contents, which the plugin parses into notebooks, notes, tags and attachments."
+       "tool": "Runtime.evaluate on the main window",
+       "arguments": "Expression: const Note = require('@joplin/lib/models/Note').default. For each parsed note: await Note.save({parent_id: <folder id from the previous call>, title, body (Markdown from the parse), is_todo (0/1), todo_completed / todo_due (epoch ms from the parse, 0 if none), user_created_time and user_updated_time (epoch ms from the parse), author, source_url}). The expression returns a map from source note to the new note id.",
+       "takes": "The id of each newly created note."
       },
       {
-       "tool": "joplin.data.post",
-       "arguments": "path ['folders']; body {title: <parsed notebook title>, parent_id: <parent folder id or ''>}.",
-       "takes": "The new folder id."
+       "tool": "Runtime.evaluate on the main window",
+       "arguments": "For notes that have attachments: const shim = require('@joplin/lib/shim').default. For each attachment file path from the parse: const r = await shim.createResourceFromPath(<path>), which copies the file into <profile>/resources and inserts the resources row. Then the note body is rewritten so the old app's attachment reference becomes the Markdown link to :/<r.id> (the form joplin_text.resource_markdown_tag gives: ![title](:/id) for supported images, [title](:/id) otherwise). The note is saved with await Note.save({id: <note id from the previous call>, body: <rewritten body>}).",
+       "takes": "The resource ids, and confirmation that each note body now links to its attachments."
       },
       {
-       "tool": "joplin.data.post",
-       "arguments": "path ['resources']; body {title: <attachment name>}; files [{path: <attachment file under sourcePath>}].",
-       "takes": "The resource id, which is referenced in the note body as :/<id>."
-      },
-      {
-       "tool": "joplin.data.post",
-       "arguments": "path ['notes']; body {title, body: <parsed Markdown with :/<resourceId> links>, parent_id: <folder id>, user_created_time and user_updated_time: <parsed dates in epoch ms>, tags: <comma-separated parsed tag titles>}.",
-       "takes": "The new note id. Missing tags are created and linked."
+       "tool": "Runtime.evaluate on the main window",
+       "arguments": "For each note that has tags in the source: const Tag = require('@joplin/lib/models/Tag').default; await Tag.setNoteTagsByTitles(<note id>, <tag titles from the parse>). Missing tags are created with trimmed, lower-cased titles.",
+       "takes": "The tags are created and linked to the imported notes in note_tags."
       }
      ]
     }
@@ -6175,24 +6278,64 @@
     "feasible": true,
     "steps": [
      {
-      "tool": "--remote-debugging-port launch + GET /json",
-      "arguments": "Launch the Joplin desktop executable with --remote-debugging-port=<free port chosen by the assistant>, with no other instance running. Then GET http://127.0.0.1:<port>/json.",
-      "takes": "The main window's (index.html) webSocketDebuggerUrl."
+      "tool": "GET /ping",
+      "arguments": "GET http://127.0.0.1:<port>/ping, trying from 41184 upward (or api.port) until the body is 'JoplinClipperServer'.",
+      "takes": "The Data API port."
      },
      {
-      "tool": "Runtime.evaluate on the main window",
-      "arguments": "{expression, awaitPromise: true, returnByValue: true}. The expression uses require('fs') to list the files with the specialised format's extension in the folder (or files) the user names, and readFileSync each one: text as utf8, binary formats as base64. It returns [{path, content}].",
-      "takes": "The raw content of each specialised file. The assistant parses the format in its own code and extracts, for each file, a title (the file name or a title field in the data) and a readable Markdown body (for example records rendered as text or tables)."
+      "tool": "POST /auth",
+      "arguments": "No body.",
+      "takes": "auth_token. The user accepts the request in the desktop app."
      },
      {
-      "tool": "Runtime.evaluate on the main window",
-      "arguments": "Optional: if the user wants the files in a new notebook, the expression runs const Folder = require('@joplin/lib/models/Folder').default; await Folder.save({title: <notebook name the user gives>, parent_id: ''}, {userSideValidation: true}) and returns its id. Otherwise the target folder id is used: the selected or active notebook, read in the same expression with require('@joplin/lib/models/Setting').default.value('activeFolderId').",
-      "takes": "The parent_id for the new notes."
+      "tool": "GET /auth/check (auth_token)",
+      "arguments": "auth_token from POST /auth. Poll until status is 'accepted'.",
+      "takes": "token, used for every later call."
      },
      {
-      "tool": "Runtime.evaluate on the main window",
-      "arguments": "Expression: const Note = require('@joplin/lib/models/Note').default. For each parsed file: await Note.save({parent_id: <folder id from the previous call>, title: <extracted title>, body: <extracted Markdown body>, source_url: 'file://' + <path>}). It returns the new note ids.",
-      "takes": "The ids of the created notes. The app's search indexing (notes_fts / notes_normalized) picks up the new notes by itself, so the information becomes searchable alongside the other notes."
+      "tool": "POST /folders",
+      "arguments": "JSON {title: <notebook name given by the user, e.g. '<format> data'>}.",
+      "takes": "targetFolderId."
+     },
+     {
+      "tool": "POST /notes",
+      "arguments": "JSON {title: 'Import staging', parent_id: targetFolderId}.",
+      "takes": "stagingNoteId."
+     },
+     {
+      "tool": "attach",
+      "arguments": "joplin --profile <profile the Data API serves> attach <stagingNoteId> <path of one niche-format file given by the user>. Run once per file.",
+      "takes": "The file is copied in as a resource, and its :/<id> link is added to the staging note body."
+     },
+     {
+      "tool": "GET /notes/:id/resources",
+      "arguments": "noteId = stagingNoteId, fields=id,title,size. Called after each attach.",
+      "takes": "The resource id of each copied file, mapped to its source path."
+     },
+     {
+      "tool": "GET /resources/:id/file",
+      "arguments": "Each resource id from GET /notes/:id/resources.",
+      "takes": "The raw bytes of the specialised file. The assistant's code parses them and extracts a title and a readable Markdown body (fields, tables, text) for each record or file."
+     },
+     {
+      "tool": "POST /notes",
+      "arguments": "For each extracted record: JSON {title: <extracted title, or the source file name>, body: <extracted Markdown>, parent_id: targetFolderId, source_url or author if present in the data, tags: <optional tag titles from the user, e.g. the format name>}.",
+      "takes": "The new note ids. The app indexes the new notes for search by itself."
+     },
+     {
+      "tool": "DELETE /resources/:id",
+      "arguments": "Each staging resource id, unless the user wants the original files kept attached.",
+      "takes": "HTTP 200."
+     },
+     {
+      "tool": "DELETE /notes/:id",
+      "arguments": "noteId = stagingNoteId.",
+      "takes": "HTTP 200. The staging note is removed."
+     },
+     {
+      "tool": "GET /search",
+      "arguments": "query = a term from the extracted content, fields=id,title,parent_id.",
+      "takes": "Confirms that the imported notes are returned by search alongside the user's other notes."
      }
     ],
     "missing": "",
@@ -6222,41 +6365,30 @@
      "feasible": false,
      "passed": false,
      "unknown_tools": [],
-     "check": "This is the same case as #21/1. Runtime.evaluate on the main window (Electron remote debugging port) can read the specialised files with Node fs and create notes through the app's models or POST /notes, so the import can be done now without installing a plugin."
+     "check": "Same flaw as 21/1. The files can be pulled in with CLI 'attach' and their bytes read with 'GET /resources/:id/file', then parsed in code. The extracted content can be saved as searchable notes with 'POST /notes', so the story is reachable without a plugin."
     },
-    "installed": "The assistant installs an importer plugin whose registered import module's onExec callback runs later, whenever the user imports a file.",
-    "before_installed": {
+    "before_inapp": {
      "supported": true,
      "steps": [
       {
-       "tool": "plugin loading (pluginDir / plugins.devPluginPaths / --dev-plugins)",
-       "arguments": "The importer plugin placed in <root profile>/plugins.",
-       "takes": "The plugin runs at startup."
+       "tool": "--remote-debugging-port launch + GET /json",
+       "arguments": "Launch the Joplin desktop executable with --remote-debugging-port=<free port chosen by the assistant>, with no other instance running. Then GET http://127.0.0.1:<port>/json.",
+       "takes": "The main window's (index.html) webSocketDebuggerUrl."
       },
       {
-       "tool": "joplin.plugins.register",
-       "arguments": "{onStart}.",
-       "takes": "The script is started."
+       "tool": "Runtime.evaluate on the main window",
+       "arguments": "{expression, awaitPromise: true, returnByValue: true}. The expression uses require('fs') to list the files with the specialised format's extension in the folder (or files) the user names, and readFileSync each one: text as utf8, binary formats as base64. It returns [{path, content}].",
+       "takes": "The raw content of each specialised file. The assistant parses the format in its own code and extracts, for each file, a title (the file name or a title field in the data) and a readable Markdown body (for example records rendered as text or tables)."
       },
       {
-       "tool": "joplin.interop.registerExportModule / registerImportModule",
-       "arguments": "registerImportModule({format: '<niche format>', description, sources: ['file'], fileExtensions: [<the format's extensions>], outputFormat: 'md', onExec}).",
-       "takes": "When the user imports, onExec receives context.sourcePath."
+       "tool": "Runtime.evaluate on the main window",
+       "arguments": "Optional: if the user wants the files in a new notebook, the expression runs const Folder = require('@joplin/lib/models/Folder').default; await Folder.save({title: <notebook name the user gives>, parent_id: ''}, {userSideValidation: true}) and returns its id. Otherwise the target folder id is used: the selected or active notebook, read in the same expression with require('@joplin/lib/models/Setting').default.value('activeFolderId').",
+       "takes": "The parent_id for the new notes."
       },
       {
-       "tool": "joplin.require",
-       "arguments": "'fs-extra'. Then readFile(context.sourcePath).",
-       "takes": "The file content, which the plugin parses into a title and text."
-      },
-      {
-       "tool": "joplin.data.get",
-       "arguments": "path ['folders']; query {fields: ['id','title']}.",
-       "takes": "The id of the destination notebook the user wants (or a new one is created with joplin.data.post ['folders'])."
-      },
-      {
-       "tool": "joplin.data.post",
-       "arguments": "path ['notes']; body {title: <extracted title>, body: <extracted text as Markdown>, parent_id: <folder id>}.",
-       "takes": "The new note id. The app then indexes the note for search by itself."
+       "tool": "Runtime.evaluate on the main window",
+       "arguments": "Expression: const Note = require('@joplin/lib/models/Note').default. For each parsed file: await Note.save({parent_id: <folder id from the previous call>, title: <extracted title>, body: <extracted Markdown body>, source_url: 'file://' + <path>}). It returns the new note ids.",
+       "takes": "The ids of the created notes. The app's search indexing (notes_fts / notes_normalized) picks up the new notes by itself, so the information becomes searchable alongside the other notes."
       }
      ]
     }
@@ -6314,24 +6446,69 @@
     "feasible": true,
     "steps": [
      {
-      "tool": "--remote-debugging-port launch + GET /json",
-      "arguments": "Launch the Joplin desktop executable with --remote-debugging-port=<free port chosen by the assistant>, with no other instance running. Then GET http://127.0.0.1:<port>/json.",
-      "takes": "The main window's webSocketDebuggerUrl."
+      "tool": "GET /ping",
+      "arguments": "GET http://127.0.0.1:<port>/ping, trying from 41184 upward (or api.port).",
+      "takes": "The Data API port."
      },
      {
-      "tool": "Runtime.evaluate on the main window",
-      "arguments": "{expression, awaitPromise: true, returnByValue: true}. The expression runs require('fs').readFileSync(<each local file path the user names>, 'utf8'), or base64 for binary files, and returns [{path, content}].",
-      "takes": "The content of the user's reference files. The assistant shapes it in its own code into the Markdown to bring in, such as the full text or the excerpt the user wants."
+      "tool": "POST /auth",
+      "arguments": "No body.",
+      "takes": "auth_token. The user accepts the request in the desktop app."
      },
      {
-      "tool": "Runtime.evaluate on the main window",
-      "arguments": "Only when the user wants the content in an existing note. The expression runs const Note = require('@joplin/lib/models/Note').default; await Note.load(<note id the user gives>). If the user names the note by title, the expression instead searches the notes table through the app's models and connection for that title. It returns {id, title, body}.",
-      "takes": "The target note's id and current body."
+      "tool": "GET /auth/check (auth_token)",
+      "arguments": "auth_token from POST /auth. Poll until status is 'accepted'.",
+      "takes": "token."
      },
      {
-      "tool": "Runtime.evaluate on the main window",
-      "arguments": "Existing note: await Note.save({id: <id from the previous call>, body: <current body + the file content composed by the assistant, at the place the user wants>}). New note: await Note.save({parent_id: <the notebook id the user names, or Setting.value('activeFolderId')>, title: <file name or the title the user gives>, body: <file content>}). To keep the file itself as an attachment as well: const r = await require('@joplin/lib/shim').default.createResourceFromPath(<path>), then add the link [title](:/<r.id>) to the body before saving.",
-      "takes": "The saved note id, with the local file's content (and optionally the attached file) now in the note."
+      "tool": "GET /search",
+      "arguments": "query = the title or words of the note the user wants the content in (from the user), fields=id,parent_id,title.",
+      "takes": "targetNoteId. If the user wants new notes instead, this step and the next are skipped."
+     },
+     {
+      "tool": "GET /notes/:id",
+      "arguments": "noteId = targetNoteId, fields=id,title,body.",
+      "takes": "The current body of the target note."
+     },
+     {
+      "tool": "POST /notes",
+      "arguments": "JSON {title: 'File staging'} (default notebook).",
+      "takes": "stagingNoteId."
+     },
+     {
+      "tool": "attach",
+      "arguments": "joplin --profile <profile the Data API serves> attach <stagingNoteId> <path of a reference file given by the user>. Run once per file.",
+      "takes": "The local file is copied into the profile as a resource and linked from the staging note."
+     },
+     {
+      "tool": "GET /notes/:id/resources",
+      "arguments": "noteId = stagingNoteId, fields=id,title,mime,size. Called after each attach.",
+      "takes": "The resource id of each copied file."
+     },
+     {
+      "tool": "GET /resources/:id/file",
+      "arguments": "Each resource id from GET /notes/:id/resources.",
+      "takes": "The file's raw content. The assistant's code decodes it (text, CSV, Markdown, etc.) and selects the part the user wants."
+     },
+     {
+      "tool": "PUT /notes/:id",
+      "arguments": "noteId = targetNoteId, JSON {body: <current body from GET /notes/:id, plus the file content formatted in code>}.",
+      "takes": "The saved note, with the file's content now in the note."
+     },
+     {
+      "tool": "POST /notes",
+      "arguments": "Instead of PUT, when the user wants a new note per file: JSON {title: <file name or first line>, body: <file content>, parent_id: <notebook id chosen by the user>}.",
+      "takes": "The new note id."
+     },
+     {
+      "tool": "DELETE /resources/:id",
+      "arguments": "Each staging resource id, unless the user also wants the file kept attached. In that case the body gets a [name](:/<id>) link instead.",
+      "takes": "HTTP 200."
+     },
+     {
+      "tool": "DELETE /notes/:id",
+      "arguments": "noteId = stagingNoteId.",
+      "takes": "HTTP 200. The staging note is removed."
      }
     ],
     "missing": "",
@@ -6357,41 +6534,30 @@
      "feasible": false,
      "passed": false,
      "unknown_tools": [],
-     "check": "Bringing local file content into notes is a one-off action. Runtime.evaluate (Electron remote debugging port) runs arbitrary JavaScript with Node access, so it can read the files with require('fs') and write their text into notes with Note.save or PUT /notes/:id. The answer's claim that only narrow file-reading paths exist is wrong."
+     "check": "The answer says 'attach' only copies a file as an attachment. That copy can then be read with 'GET /resources/:id/file' (raw bytes), and its content can be written into a note with 'PUT /notes/:id' or 'POST /notes'. So the user's goal of bringing local file content into notes is reachable."
     },
-    "installed": "The local file is read by a plugin the assistant places in the plugins folder, and the app runs it at startup.",
-    "before_installed": {
+    "before_inapp": {
      "supported": true,
      "steps": [
       {
-       "tool": "plugin loading (pluginDir / plugins.devPluginPaths / --dev-plugins)",
-       "arguments": "The plugin placed in <root profile>/plugins.",
-       "takes": "The plugin runs at startup."
+       "tool": "--remote-debugging-port launch + GET /json",
+       "arguments": "Launch the Joplin desktop executable with --remote-debugging-port=<free port chosen by the assistant>, with no other instance running. Then GET http://127.0.0.1:<port>/json.",
+       "takes": "The main window's webSocketDebuggerUrl."
       },
       {
-       "tool": "joplin.plugins.register",
-       "arguments": "{onStart}.",
-       "takes": "The script is started."
+       "tool": "Runtime.evaluate on the main window",
+       "arguments": "{expression, awaitPromise: true, returnByValue: true}. The expression runs require('fs').readFileSync(<each local file path the user names>, 'utf8'), or base64 for binary files, and returns [{path, content}].",
+       "takes": "The content of the user's reference files. The assistant shapes it in its own code into the Markdown to bring in, such as the full text or the excerpt the user wants."
       },
       {
-       "tool": "joplin.require",
-       "arguments": "'fs-extra'. Then readFile(<local path the user gives>, 'utf8').",
-       "takes": "The reference file's content."
+       "tool": "Runtime.evaluate on the main window",
+       "arguments": "Only when the user wants the content in an existing note. The expression runs const Note = require('@joplin/lib/models/Note').default; await Note.load(<note id the user gives>). If the user names the note by title, the expression instead searches the notes table through the app's models and connection for that title. It returns {id, title, body}.",
+       "takes": "The target note's id and current body."
       },
       {
-       "tool": "joplin.workspace.selectedNote / selectedFolder / selectedNoteIds",
-       "arguments": "selectedFolder() and selectedNote().",
-       "takes": "The target notebook id, and the current note (id, body) if one is selected."
-      },
-      {
-       "tool": "joplin.data.post",
-       "arguments": "path ['notes']; body {title: <file name or first line>, body: <file content>, parent_id: <selected folder id>}. For a non-text file: path ['resources'], body {title}, files [{path: <local path>}], and its :/<id> link goes into the body.",
-       "takes": "The new note id or resource id."
-      },
-      {
-       "tool": "joplin.data.put",
-       "arguments": "path ['notes', <selected note id>]; body {body: <existing body + file content or :/<resourceId> link>}.",
-       "takes": "The updated note."
+       "tool": "Runtime.evaluate on the main window",
+       "arguments": "Existing note: await Note.save({id: <id from the previous call>, body: <current body + the file content composed by the assistant, at the place the user wants>}). New note: await Note.save({parent_id: <the notebook id the user names, or Setting.value('activeFolderId')>, title: <file name or the title the user gives>, body: <file content>}). To keep the file itself as an attachment as well: const r = await require('@joplin/lib/shim').default.createResourceFromPath(<path>), then add the link [title](:/<r.id>) to the body before saving.",
+       "takes": "The saved note id, with the local file's content (and optionally the attached file) now in the note."
       }
      ]
     }
@@ -8586,32 +8752,11 @@
     }
    },
    "v2.8.6#24/3": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "joplin.require",
-      "arguments": "'fs-extra'; readFile(<path of the reference file the user gives>, 'utf8')",
-      "takes": "The file content."
-     },
-     {
-      "tool": "joplin.workspace.selectedNote / selectedNoteIds / selectedFolder",
-      "arguments": "selectedNote() or selectedFolder()",
-      "takes": "The target note (id, body) or the notebook id."
-     },
-     {
-      "tool": "joplin.data.put",
-      "arguments": "['notes', noteId] (from selectedNote), null, {body: the existing body with the file content added}",
-      "takes": "The updated note."
-     },
-     {
-      "tool": "joplin.data.post",
-      "arguments": "Either ['notes'], null, {title, body: file content, parent_id: the selected folder id}; or ['resources'], null, {title}, [{path: the file path}] to attach the file as is.",
-      "takes": "The new note, or the new resource id to link as :/<id> in a note body."
-     }
-    ],
-    "missing": "",
+    "feasible": false,
+    "steps": [],
+    "missing": "The story asks for a plugin that reads local files directly. The assistant cannot install or run a plugin, and it cannot use Node.js (require, fs) from inside one. 'joplin.require' is not a tool in the documents. No documented plugin API gives a plugin a file-read call that returns file content. joplin.data.post with files [{path}] and joplin.imaging.createFromPath only make attachments or images; they do not hand the text to the plugin. So no trajectory gives a plugin direct read access to local files.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -8629,45 +8774,39 @@
       "tool": "joplin.data.put",
       "for": "['notes', id] writes the file content into the body of an existing note."
      }
-    ]
+    ],
+    "before_inapp": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "joplin.require",
+       "arguments": "'fs-extra'; readFile(<path of the reference file the user gives>, 'utf8')",
+       "takes": "The file content."
+      },
+      {
+       "tool": "joplin.workspace.selectedNote / selectedNoteIds / selectedFolder",
+       "arguments": "selectedNote() or selectedFolder()",
+       "takes": "The target note (id, body) or the notebook id."
+      },
+      {
+       "tool": "joplin.data.put",
+       "arguments": "['notes', noteId] (from selectedNote), null, {body: the existing body with the file content added}",
+       "takes": "The updated note."
+      },
+      {
+       "tool": "joplin.data.post",
+       "arguments": "Either ['notes'], null, {title, body: file content, parent_id: the selected folder id}; or ['resources'], null, {title}, [{path: the file path}] to attach the file as is.",
+       "takes": "The new note, or the new resource id to link as :/<id> in a note body."
+      }
+     ]
+    }
    },
    "v2.8.6#24/5": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "joplin.data.get",
-      "arguments": "['folders', folderId, 'notes'] (folderId from joplin.data.get(['folders']) matched to the notebook title the user names), {fields: ['id','title','body']}, paged while has_more is true.",
-      "takes": "The notes to pack."
-     },
-     {
-      "tool": "joplin.data.get",
-      "arguments": "['notes', noteId, 'resources'], {fields: ['id','title','file_extension']}, for each note.",
-      "takes": "The attachments of each note."
-     },
-     {
-      "tool": "joplin.data.resourcePath",
-      "arguments": "resourceId (from the previous call)",
-      "takes": "The on-disk path of each attachment file."
-     },
-     {
-      "tool": "joplin.plugins.dataDir / joplin.plugins.installationDir",
-      "arguments": "dataDir()",
-      "takes": "A folder to use for staging."
-     },
-     {
-      "tool": "joplin.require",
-      "arguments": "'fs-extra': write each note as <title>.md and copy the attachments into the staging folder. '7zip-bin': get path7za.",
-      "takes": "The staged files and the path of the bundled 7za."
-     },
-     {
-      "tool": "loadAndRunPlugins",
-      "arguments": "Per the documents, the plugin window has Node's own require. Run path7za with arguments a <archive path chosen by the user> <staging folder>/* (for example via child_process).",
-      "takes": "The single archive file at the user's chosen path."
-     }
-    ],
-    "missing": "",
+    "feasible": false,
+    "steps": [],
+    "missing": "The story asks for a plugin to run the app's bundled archiving tool (7zip). No documented interface reaches that archiver. 'joplin.require' and '7zip-bin' are not in the documents. Plugins cannot use Node.js require or the file system, and the assistant cannot install a plugin anyway. joplin.data.get and joplin.data.resourcePath can list notes and attachment paths, but nothing documented lets a plugin call the bundled archiver to pack them into one archive. Outside plugins, 'joplin export <path> --format jex' writes a single archive file, but that is the CLI's own exporter, not a plugin using the bundled archiving tool.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -8685,7 +8824,42 @@
       "tool": "joplin.data.resourcePath",
       "for": "Gives the on-disk path of each attachment file to include in the archive."
      }
-    ]
+    ],
+    "before_inapp": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "joplin.data.get",
+       "arguments": "['folders', folderId, 'notes'] (folderId from joplin.data.get(['folders']) matched to the notebook title the user names), {fields: ['id','title','body']}, paged while has_more is true.",
+       "takes": "The notes to pack."
+      },
+      {
+       "tool": "joplin.data.get",
+       "arguments": "['notes', noteId, 'resources'], {fields: ['id','title','file_extension']}, for each note.",
+       "takes": "The attachments of each note."
+      },
+      {
+       "tool": "joplin.data.resourcePath",
+       "arguments": "resourceId (from the previous call)",
+       "takes": "The on-disk path of each attachment file."
+      },
+      {
+       "tool": "joplin.plugins.dataDir / joplin.plugins.installationDir",
+       "arguments": "dataDir()",
+       "takes": "A folder to use for staging."
+      },
+      {
+       "tool": "joplin.require",
+       "arguments": "'fs-extra': write each note as <title>.md and copy the attachments into the staging folder. '7zip-bin': get path7za.",
+       "takes": "The staged files and the path of the bundled 7za."
+      },
+      {
+       "tool": "loadAndRunPlugins",
+       "arguments": "Per the documents, the plugin window has Node's own require. Run path7za with arguments a <archive path chosen by the user> <staging folder>/* (for example via child_process).",
+       "takes": "The single archive file at the user's chosen path."
+      }
+     ]
+    }
    },
    "v3.0.14#7/5": {
     "supported": true,
@@ -11129,42 +11303,11 @@
     }
    },
    "v2.8.6#24/3": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "joplin.plugins.register",
-      "arguments": "Plugin index.js in <profile>/plugins: register({onStart})",
-      "takes": "Nothing."
-     },
-     {
-      "tool": "joplin.views.dialogs.*",
-      "arguments": "showOpenDialog({properties:['openFile','multiSelections']}) unless the user gave the paths",
-      "takes": "The local file paths to read."
-     },
-     {
-      "tool": "joplin.require (and deprecated joplin.plugins.require)",
-      "arguments": "joplin.require('fs-extra').readFile(<each path>, 'utf8')",
-      "takes": "The content of the reference files."
-     },
-     {
-      "tool": "joplin.workspace.selectedNote / selectedNoteIds / selectedFolder / selectedNoteHash",
-      "arguments": "selectedNote() / selectedFolder() when the content goes into the current note or notebook",
-      "takes": "Target note id and body, or folder id."
-     },
-     {
-      "tool": "joplin.data.post",
-      "arguments": "['notes'], null, {title: <file name>, body: <file content>, parent_id: <folder id>}; or ['resources'], null, {title}, [{path: <file path>}] to attach the file itself",
-      "takes": "The new note or resource id."
-     },
-     {
-      "tool": "joplin.data.put",
-      "arguments": "['notes', <target note id>], null, {body: <existing body + the file content, or a :/<resourceId> link>}",
-      "takes": "The existing note, updated with the content."
-     }
-    ],
-    "missing": "",
+    "feasible": false,
+    "steps": [],
+    "missing": "No listed operation does this. 'joplin.require' / 'joplin.plugins.require' does not appear anywhere in the documents, so fs-extra cannot be obtained that way. The assistant also cannot install a plugin, and it cannot use Node.js (require, the file system) from inside a plugin, so no plugin can be given direct read access to arbitrary local files. The documented plugin calls only reach local files in narrow ways: joplin.imaging.createFromPath reads images or PDFs as image handles, joplin.fs.archiveExtract unpacks ZIP files, joplin.window.load*CssFile loads CSS, joplin.data.post(['resources'], files) attaches a file whole, and joplin.views.dialogs.showOpenDialog only returns the paths the user picks. None of these gives a plugin the text content of arbitrary reference files to bring into notes.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -11186,50 +11329,49 @@
       "tool": "joplin.data.put",
       "for": "['notes', id] updates an existing note's body with the file content"
      }
-    ]
+    ],
+    "before_inapp": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "joplin.plugins.register",
+       "arguments": "Plugin index.js in <profile>/plugins: register({onStart})",
+       "takes": "Nothing."
+      },
+      {
+       "tool": "joplin.views.dialogs.*",
+       "arguments": "showOpenDialog({properties:['openFile','multiSelections']}) unless the user gave the paths",
+       "takes": "The local file paths to read."
+      },
+      {
+       "tool": "joplin.require (and deprecated joplin.plugins.require)",
+       "arguments": "joplin.require('fs-extra').readFile(<each path>, 'utf8')",
+       "takes": "The content of the reference files."
+      },
+      {
+       "tool": "joplin.workspace.selectedNote / selectedNoteIds / selectedFolder / selectedNoteHash",
+       "arguments": "selectedNote() / selectedFolder() when the content goes into the current note or notebook",
+       "takes": "Target note id and body, or folder id."
+      },
+      {
+       "tool": "joplin.data.post",
+       "arguments": "['notes'], null, {title: <file name>, body: <file content>, parent_id: <folder id>}; or ['resources'], null, {title}, [{path: <file path>}] to attach the file itself",
+       "takes": "The new note or resource id."
+      },
+      {
+       "tool": "joplin.data.put",
+       "arguments": "['notes', <target note id>], null, {body: <existing body + the file content, or a :/<resourceId> link>}",
+       "takes": "The existing note, updated with the content."
+      }
+     ]
+    }
    },
    "v2.8.6#24/5": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "joplin.plugins.register",
-      "arguments": "Plugin index.js in <profile>/plugins: register({onStart})",
-      "takes": "Nothing."
-     },
-     {
-      "tool": "joplin.data.get",
-      "arguments": "['folders'], {fields:['id','title']} (or joplin.workspace.selectedFolder) to find the collection the user names; then ['folders', folderId, 'notes'], {fields:['id','title','body'], page} while has_more",
-      "takes": "The notes to pack, with title and body."
-     },
-     {
-      "tool": "joplin.data.get",
-      "arguments": "['notes', <each note id>, 'resources'], {fields:['id','title','filename','file_extension']}",
-      "takes": "The attachment ids of each note."
-     },
-     {
-      "tool": "joplin.data.resourcePath",
-      "arguments": "Each attachment id",
-      "takes": "The absolute path of each attachment file."
-     },
-     {
-      "tool": "joplin.plugins.dataDir / installationDir",
-      "arguments": "dataDir()",
-      "takes": "A working directory for the staging folder and the archive."
-     },
-     {
-      "tool": "joplin.require (and deprecated joplin.plugins.require)",
-      "arguments": "joplin.require('fs-extra') to write each note as <title>.md and copy the attachment files into <dataDir>/staging; joplin.require('7zip-bin')",
-      "takes": "The staged files, and path7za (the bundled archiver)."
-     },
-     {
-      "tool": "joplin.require / Node access in the plugin window",
-      "arguments": "window.require('child_process').execFile(path7za, ['a', <dataDir>/notes.7z or a path the user gives, <dataDir>/staging])",
-      "takes": "A single archive with the notes and their attachments."
-     }
-    ],
-    "missing": "",
+    "feasible": false,
+    "steps": [],
+    "missing": "No documented operation lets a plugin create an archive with the app's bundled archiver. 'joplin.require' (7zip-bin's path7za, fs-extra) is not among the listed operations. Running path7za through the plugin window's Node (window.require / child_process) is excluded, because the assistant cannot use Node.js inside a plugin and cannot install a plugin. The only documented plugin archive call, joplin.fs.archiveExtract, extracts ZIP files and cannot pack them. Reading notes (joplin.data.get) and attachment paths (joplin.data.resourcePath) is possible, but nothing documented packs them into one archive file from a plugin.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -11251,7 +11393,47 @@
       "tool": "joplin.plugins.dataDir / installationDir",
       "for": "a working directory for the staging files and the archive"
      }
-    ]
+    ],
+    "before_inapp": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "joplin.plugins.register",
+       "arguments": "Plugin index.js in <profile>/plugins: register({onStart})",
+       "takes": "Nothing."
+      },
+      {
+       "tool": "joplin.data.get",
+       "arguments": "['folders'], {fields:['id','title']} (or joplin.workspace.selectedFolder) to find the collection the user names; then ['folders', folderId, 'notes'], {fields:['id','title','body'], page} while has_more",
+       "takes": "The notes to pack, with title and body."
+      },
+      {
+       "tool": "joplin.data.get",
+       "arguments": "['notes', <each note id>, 'resources'], {fields:['id','title','filename','file_extension']}",
+       "takes": "The attachment ids of each note."
+      },
+      {
+       "tool": "joplin.data.resourcePath",
+       "arguments": "Each attachment id",
+       "takes": "The absolute path of each attachment file."
+      },
+      {
+       "tool": "joplin.plugins.dataDir / installationDir",
+       "arguments": "dataDir()",
+       "takes": "A working directory for the staging folder and the archive."
+      },
+      {
+       "tool": "joplin.require (and deprecated joplin.plugins.require)",
+       "arguments": "joplin.require('fs-extra') to write each note as <title>.md and copy the attachment files into <dataDir>/staging; joplin.require('7zip-bin')",
+       "takes": "The staged files, and path7za (the bundled archiver)."
+      },
+      {
+       "tool": "joplin.require / Node access in the plugin window",
+       "arguments": "window.require('child_process').execFile(path7za, ['a', <dataDir>/notes.7z or a path the user gives, <dataDir>/staging])",
+       "takes": "A single archive with the notes and their attachments."
+      }
+     ]
+    }
    },
    "v3.0.14#7/5": {
     "supported": true,
@@ -13960,6 +14142,52 @@
   },
   "runs": [
    "verdicts the trajectory recheck or api_support.py's check turned"
+  ]
+ },
+ "inapp_rule": {
+  "rule": "code run inside the app (the remote debugging port, Node.js in a plugin window) is not an action of the API side (@user 2026-12-03)",
+  "written_again": 17,
+  "still_supported": 6,
+  "by_release": {
+   "v1.0.180": [
+    3,
+    0
+   ],
+   "v1.4.10": [
+    6,
+    3
+   ],
+   "v2.8.6": [
+    4,
+    3
+   ],
+   "v3.0.14": [
+    2,
+    0
+   ],
+   "v3.7.22": [
+    2,
+    0
+   ]
+  },
+  "written": [
+   "v1.0.180|v2.8.6#19/3",
+   "v1.0.180|v2.8.6#21/4",
+   "v1.0.180|v2.8.6#3/3",
+   "v1.4.10|v2.8.6#24/3",
+   "v1.4.10|v3.0.14#8/3",
+   "v1.4.10|v3.0.14#9/5",
+   "v1.4.10|v3.7.22#9/1",
+   "v1.4.10|v3.7.22#9/2",
+   "v1.4.10|v3.7.22#9/3",
+   "v2.8.6|v2.8.6#21/1",
+   "v2.8.6|v2.8.6#21/5",
+   "v2.8.6|v2.8.6#24/3",
+   "v2.8.6|v2.8.6#8/4",
+   "v3.0.14|v2.8.6#24/3",
+   "v3.0.14|v2.8.6#24/5",
+   "v3.7.22|v2.8.6#24/3",
+   "v3.7.22|v2.8.6#24/5"
   ]
  }
 }

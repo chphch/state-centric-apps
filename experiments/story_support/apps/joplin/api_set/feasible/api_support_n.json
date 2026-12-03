@@ -887,14 +887,14 @@
     "feasible": true,
     "steps": [
      {
-      "tool": "e2ee",
-      "arguments": "'joplin [--profile <dir>] e2ee target-status <path> -v'. <path> is the sync folder path the user gives, or the value of setting sync.2.path / sync.5.path read with 'joplin config sync.2.path'. -v asks for the list of paths.",
-      "takes": "The counts of encrypted items and encrypted resources in the sync folder, and the listed paths."
+      "tool": "config",
+      "arguments": "'joplin config sync.target' to read which sync target is in use (no value given, so it prints 'name = value'). Then 'joplin config sync.<target>.path', with <target> taken from that output (for example sync.2.path or sync.5.path), to read the sync folder path. If the user names the folder, use their path instead.",
+      "takes": "The path of the sync folder."
      },
      {
-      "tool": "--remote-debugging-port",
-      "arguments": "This step runs only if the listed paths do not already show which items are clear text. The Joplin desktop executable is started with --remote-debugging-port=<port> while Joplin is not running. GET http://127.0.0.1:<port>/json gives the main window's webSocketDebuggerUrl. Runtime.evaluate then runs JavaScript (nodeIntegration) that reads every <id>.md file in the sync folder path from step 1. For each file it calls joplin_items.unserialize_item on the content and joplin_crypto.item_is_encrypted on the result.",
-      "takes": "For every item file in the sync folder: its id, its type_, and whether it is encrypted. This splits the items into an encrypted list and a clear-text list."
+      "tool": "e2ee",
+      "arguments": "'joplin e2ee target-status <path> -v'. <path> is the sync folder path from the config call or from the user. -v asks for the paths to be listed.",
+      "takes": "The counts of encrypted items and resources in the sync folder, and with -v the list of item paths. Together these show which items are encrypted and which are stored in the clear."
      }
     ],
     "missing": "",
@@ -907,7 +907,22 @@
       "tool": "e2ee",
       "for": "'e2ee target-status <sync folder path> -v' scans the sync directory. It reports the counts of encrypted items and resources and lists the paths, which shows what is encrypted and what is stored in the clear."
      }
-    ]
+    ],
+    "before_inapp": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "e2ee",
+       "arguments": "'joplin [--profile <dir>] e2ee target-status <path> -v'. <path> is the sync folder path the user gives, or the value of setting sync.2.path / sync.5.path read with 'joplin config sync.2.path'. -v asks for the list of paths.",
+       "takes": "The counts of encrypted items and encrypted resources in the sync folder, and the listed paths."
+      },
+      {
+       "tool": "--remote-debugging-port",
+       "arguments": "This step runs only if the listed paths do not already show which items are clear text. The Joplin desktop executable is started with --remote-debugging-port=<port> while Joplin is not running. GET http://127.0.0.1:<port>/json gives the main window's webSocketDebuggerUrl. Runtime.evaluate then runs JavaScript (nodeIntegration) that reads every <id>.md file in the sync folder path from step 1. For each file it calls joplin_items.unserialize_item on the content and joplin_crypto.item_is_encrypted on the result.",
+       "takes": "For every item file in the sync folder: its id, its type_, and whether it is encrypted. This splits the items into an encrypted list and a clear-text list."
+      }
+     ]
+    }
    },
    "v2.8.6#3/4": {
     "supported": false,
@@ -1371,22 +1386,11 @@
     "was_supported": false
    },
    "v2.8.6#24/1": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "--remote-debugging-port",
-      "arguments": "The Joplin desktop executable is started with --remote-debugging-port=<port> (any free port the assistant picks) while Joplin is not already running. GET http://127.0.0.1:<port>/json lists the targets, and the assistant takes the main window's webSocketDebuggerUrl.",
-      "takes": "The webSocketDebuggerUrl of the main window."
-     },
-     {
-      "tool": "--remote-debugging-port",
-      "arguments": "Runtime.evaluate on that webSocket with JavaScript that does require('lib/models/Note') (and Folder, Tag, Resource). The code runs SQL queries on the open database (notes, folders, tags, note_tags, resources, and other tables) that compute the statistics the user asks for.",
-      "takes": "The query results returned as JSON. The assistant combines them into the statistics report."
-     }
-    ],
-    "missing": "",
+    "feasible": false,
+    "steps": [],
+    "missing": "The story asks for a plugin that queries database.sqlite directly. The assistant cannot install a plugin or register code that the app runs later. It cannot use Node.js, the file system or the database file from inside a plugin. It cannot start the app with --remote-debugging-port to evaluate code in its window either, so the earlier judgment's tool is not allowed. No listed operation gives raw query access to the database; the CLI and REST API expose only their fixed per-model reads.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -1396,25 +1400,29 @@
       "tool": "--remote-debugging-port",
       "for": "Evaluates JavaScript in the main window, which has nodeIntegration and the open database. It queries every table in database.sqlite directly (notes, folders, tags, note_tags, resources) to compute the statistics report."
      }
-    ]
+    ],
+    "before_inapp": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "--remote-debugging-port",
+       "arguments": "The Joplin desktop executable is started with --remote-debugging-port=<port> (any free port the assistant picks) while Joplin is not already running. GET http://127.0.0.1:<port>/json lists the targets, and the assistant takes the main window's webSocketDebuggerUrl.",
+       "takes": "The webSocketDebuggerUrl of the main window."
+      },
+      {
+       "tool": "--remote-debugging-port",
+       "arguments": "Runtime.evaluate on that webSocket with JavaScript that does require('lib/models/Note') (and Folder, Tag, Resource). The code runs SQL queries on the open database (notes, folders, tags, note_tags, resources, and other tables) that compute the statistics the user asks for.",
+       "takes": "The query results returned as JSON. The assistant combines them into the statistics report."
+      }
+     ]
+    }
    },
    "v2.8.6#24/2": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "--remote-debugging-port",
-      "arguments": "The Joplin desktop executable is started with --remote-debugging-port=<port> while Joplin is not running. GET http://127.0.0.1:<port>/json gives the main window's webSocketDebuggerUrl.",
-      "takes": "The webSocketDebuggerUrl of the main window."
-     },
-     {
-      "tool": "--remote-debugging-port",
-      "arguments": "Runtime.evaluate with JavaScript that does require('lib/models/Note') and uses the open database. It runs the bulk SELECT that picks the notes the user names, then bulk UPDATE/INSERT statements (or Note.save per row) with the changes the user specifies, across all matching notes.",
-      "takes": "The number of rows changed, returned as the evaluation result, which confirms the bulk write."
-     }
-    ],
-    "missing": "",
+    "feasible": false,
+    "steps": [],
+    "missing": "The story asks for a plugin that writes to the notes database directly, so bulk changes run fast. Installing a plugin and touching the database file from plugin Node.js code are both ruled out. Evaluating code through --remote-debugging-port is also forbidden. The only write paths are per-note operations: CLI set/mv, or PUT /notes/:id one note at a time. None of them is direct bulk database writing.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -1424,7 +1432,22 @@
       "tool": "--remote-debugging-port",
       "for": "Evaluates JavaScript with access to the open profile database. It runs bulk UPDATE/INSERT statements, or model saves, across thousands of notes directly."
      }
-    ]
+    ],
+    "before_inapp": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "--remote-debugging-port",
+       "arguments": "The Joplin desktop executable is started with --remote-debugging-port=<port> while Joplin is not running. GET http://127.0.0.1:<port>/json gives the main window's webSocketDebuggerUrl.",
+       "takes": "The webSocketDebuggerUrl of the main window."
+      },
+      {
+       "tool": "--remote-debugging-port",
+       "arguments": "Runtime.evaluate with JavaScript that does require('lib/models/Note') and uses the open database. It runs the bulk SELECT that picks the notes the user names, then bulk UPDATE/INSERT statements (or Note.save per row) with the changes the user specifies, across all matching notes.",
+       "takes": "The number of rows changed, returned as the evaluation result, which confirms the bulk write."
+      }
+     ]
+    }
    },
    "v3.7.22#11/2": {
     "supported": false,
@@ -3507,46 +3530,15 @@
     }
    },
    "v2.8.6#8/1": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "--remote-debugging-port launch + GET /json",
-      "arguments": "Start the Joplin desktop executable with --remote-debugging-port=<port>, while no other instance is running. <port> is a free port the assistant picks. Then GET http://127.0.0.1:<port>/json.",
-      "takes": "The webSocketDebuggerUrl of the main-window target (type 'page' whose url is file://.../index.html)."
-     },
-     {
-      "tool": "Runtime.evaluate on the main window",
-      "arguments": "Sent over the WebSocket from step 1 with awaitPromise: true and returnByValue: true. Expression: require('@joplin/lib/models/Setting').default.value('api.token').",
-      "takes": "The api.token value, used for the Data API calls below."
-     },
-     {
-      "tool": "GET /ping",
-      "arguments": "GET http://127.0.0.1:<api port>/ping. The port is setting api.port, or the first port from 41184 up that answers. No token.",
-      "takes": "Confirms the Data API port from the body 'JoplinClipperServer'."
-     },
-     {
-      "tool": "GET /search",
-      "arguments": "GET http://127.0.0.1:<api port>/search?token=<api.token from step 2>&query=<note title or words the user gives>&type=note&fields=id,title,body",
-      "takes": "The id and body of the note the user means. The body is the text to copy. If the user names only part of the text, the assistant cuts that part out of the body in its own code."
-     },
-     {
-      "tool": "Runtime.evaluate on the main window",
-      "arguments": "Same webSocketDebuggerUrl, awaitPromise: true, returnByValue: true. Expression: require('electron').clipboard.writeText(<text from step 4, embedded as a JSON string literal>). This is the main-window Electron clipboard that joplin.clipboard.writeText is carried out on.",
-      "takes": "Nothing is needed back (undefined). The text is now on the system clipboard."
-     },
-     {
-      "tool": "Runtime.evaluate on the main window",
-      "arguments": "Expression: require('electron').clipboard.readText()",
-      "takes": "The current clipboard text. The assistant compares it with the text it wrote to confirm the copy."
-     }
-    ],
-    "missing": "",
+    "feasible": false,
+    "steps": [],
+    "missing": "The only documented way to write text to the system clipboard is joplin.clipboard.writeText, which is reachable only from a plugin script. The assistant cannot install a plugin (plugin loading, joplin.plugins.register) or register code the app runs later. No REST route, CLI command, x-callback-url command or app function in the documents writes to the clipboard. The note text could be read with GET /notes/:id (fields=body), but it cannot be placed on the clipboard.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
-    "answered_again": true,
+    "answered_again": false,
     "tools": [
      {
       "tool": "plugin loading (pluginDir / plugins.devPluginPaths / --dev-plugins)",
@@ -3565,85 +3557,52 @@
       "for": "writeText(text) puts the text on the system clipboard"
      }
     ],
-    "first": {
-     "feasible": false,
-     "passed": false,
-     "unknown_tools": [],
-     "check": "The 'Runtime.evaluate on the main window' tool (Electron remote debugging port) runs any JavaScript in the main window, with nodeIntegration and the app's live modules. Plugin joplin.clipboard calls are themselves carried out in that main window, so a call made now (e.g. the Electron clipboard writeText) can put the text on the system clipboard without installing a plugin."
-    },
-    "installed": "It installs a plugin script in the plugins directory, and that script runs at startup to copy the note text to the clipboard.",
-    "before_installed": {
+    "before_inapp": {
      "supported": true,
      "steps": [
       {
-       "tool": "plugin loading (pluginDir / plugins.devPluginPaths / --dev-plugins)",
-       "arguments": "Place the plugin (manifest.json + index.js) in <root profile>/plugins.",
-       "takes": "The plugin loads at startup."
+       "tool": "--remote-debugging-port launch + GET /json",
+       "arguments": "Start the Joplin desktop executable with --remote-debugging-port=<port>, while no other instance is running. <port> is a free port the assistant picks. Then GET http://127.0.0.1:<port>/json.",
+       "takes": "The webSocketDebuggerUrl of the main-window target (type 'page' whose url is file://.../index.html)."
       },
       {
-       "tool": "joplin.plugins.register",
-       "arguments": "joplin.plugins.register({ onStart }).",
-       "takes": "onStart runs."
+       "tool": "Runtime.evaluate on the main window",
+       "arguments": "Sent over the WebSocket from step 1 with awaitPromise: true and returnByValue: true. Expression: require('@joplin/lib/models/Setting').default.value('api.token').",
+       "takes": "The api.token value, used for the Data API calls below."
       },
       {
-       "tool": "joplin.workspace.selectedNote / selectedFolder / selectedNoteIds",
-       "arguments": "await joplin.workspace.selectedNote(), called when the copy is triggered.",
-       "takes": "The full selected note, or null. Its id is used in the next step, and its body can be used directly."
+       "tool": "GET /ping",
+       "arguments": "GET http://127.0.0.1:<api port>/ping. The port is setting api.port, or the first port from 41184 up that answers. No token.",
+       "takes": "Confirms the Data API port from the body 'JoplinClipperServer'."
       },
       {
-       "tool": "joplin.data.get",
-       "arguments": "await joplin.data.get(['notes', <id from selectedNote, or a note id the user names>], {fields: ['title', 'body']}).",
-       "takes": "The note's title and body: the text to copy."
+       "tool": "GET /search",
+       "arguments": "GET http://127.0.0.1:<api port>/search?token=<api.token from step 2>&query=<note title or words the user gives>&type=note&fields=id,title,body",
+       "takes": "The id and body of the note the user means. The body is the text to copy. If the user names only part of the text, the assistant cuts that part out of the body in its own code."
       },
       {
-       "tool": "joplin.clipboard.*",
-       "arguments": "await joplin.clipboard.writeText(<body, or title + body, from the previous call>).",
-       "takes": "The text is now on the system clipboard, ready to paste anywhere."
+       "tool": "Runtime.evaluate on the main window",
+       "arguments": "Same webSocketDebuggerUrl, awaitPromise: true, returnByValue: true. Expression: require('electron').clipboard.writeText(<text from step 4, embedded as a JSON string literal>). This is the main-window Electron clipboard that joplin.clipboard.writeText is carried out on.",
+       "takes": "Nothing is needed back (undefined). The text is now on the system clipboard."
+      },
+      {
+       "tool": "Runtime.evaluate on the main window",
+       "arguments": "Expression: require('electron').clipboard.readText()",
+       "takes": "The current clipboard text. The assistant compares it with the text it wrote to confirm the copy."
       }
      ]
     }
    },
    "v2.8.6#8/2": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "--remote-debugging-port launch + GET /json",
-      "arguments": "Launch the Joplin desktop executable with --remote-debugging-port=<port chosen by the assistant>, with no other instance running. Then GET http://127.0.0.1:<port>/json.",
-      "takes": "The main window's webSocketDebuggerUrl (the target whose url is .../index.html)."
-     },
-     {
-      "tool": "Runtime.evaluate on the main window",
-      "arguments": "Expression: require('@joplin/lib/models/Setting').default.value('api.token'), with returnByValue: true.",
-      "takes": "The api.token value."
-     },
-     {
-      "tool": "GET /ping",
-      "arguments": "GET http://127.0.0.1:<api.port or first answering port from 41184>/ping",
-      "takes": "The Data API port, confirmed by the body 'JoplinClipperServer'."
-     },
-     {
-      "tool": "GET /search",
-      "arguments": "GET http://127.0.0.1:<api port>/search?token=<token from step 2>&query=<note title or words from the user>&type=note&fields=id,title,body,markup_language",
-      "takes": "The note's id, title, body and markup_language. markup_language 1 means Markdown and 2 means HTML."
-     },
-     {
-      "tool": "Runtime.evaluate on the main window",
-      "arguments": "Expression: require('electron').clipboard.write({html: <HTML>, text: <body>}). <HTML> is the body unchanged when markup_language is 2. When it is 1, <HTML> is the Markdown body converted to HTML (headings, links, emphasis, lists) in the assistant's own code. Both values are embedded as JSON string literals. This is the same main-window clipboard that joplin.clipboard.writeHtml uses.",
-      "takes": "Nothing needed (undefined). Formatted HTML is on the system clipboard, with plain text as a fallback."
-     },
-     {
-      "tool": "Runtime.evaluate on the main window",
-      "arguments": "Expression: [require('electron').clipboard.availableFormats(), require('electron').clipboard.readHTML()]",
-      "takes": "The format list should include text/html, and the HTML read back should match what was written. This confirms the copy."
-     }
-    ],
-    "missing": "",
+    "feasible": false,
+    "steps": [],
+    "missing": "Writing HTML to the clipboard is documented only as joplin.clipboard.writeHtml, which is plugin-only. The assistant cannot install or run a plugin, and no other listed interface writes to the system clipboard.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
-    "answered_again": true,
+    "answered_again": false,
     "tools": [
      {
       "tool": "plugin loading (pluginDir / plugins.devPluginPaths / --dev-plugins)",
@@ -3662,95 +3621,52 @@
       "for": "writeHtml(html) puts formatted HTML on the clipboard"
      }
     ],
-    "first": {
-     "feasible": false,
-     "passed": false,
-     "unknown_tools": [],
-     "check": "The answer says no other documented tool writes the clipboard. But 'Runtime.evaluate on the main window' runs any JavaScript in the main window, where the joplin.clipboard calls are executed. After reading the note body with GET /notes/:id, it can write that HTML to the clipboard now, without installing a plugin."
-    },
-    "installed": "It installs a plugin whose onStart code reads the note, converts it to HTML and writes it to the clipboard, so the code stays in the app.",
-    "before_installed": {
+    "before_inapp": {
      "supported": true,
      "steps": [
       {
-       "tool": "plugin loading (pluginDir / plugins.devPluginPaths / --dev-plugins)",
-       "arguments": "Place the plugin (manifest.json + index.js) in <root profile>/plugins.",
-       "takes": "The plugin loads at startup."
+       "tool": "--remote-debugging-port launch + GET /json",
+       "arguments": "Launch the Joplin desktop executable with --remote-debugging-port=<port chosen by the assistant>, with no other instance running. Then GET http://127.0.0.1:<port>/json.",
+       "takes": "The main window's webSocketDebuggerUrl (the target whose url is .../index.html)."
       },
       {
-       "tool": "joplin.plugins.register",
-       "arguments": "joplin.plugins.register({ onStart }).",
-       "takes": "onStart runs."
+       "tool": "Runtime.evaluate on the main window",
+       "arguments": "Expression: require('@joplin/lib/models/Setting').default.value('api.token'), with returnByValue: true.",
+       "takes": "The api.token value."
       },
       {
-       "tool": "joplin.workspace.selectedNote / selectedFolder / selectedNoteIds",
-       "arguments": "await joplin.workspace.selectedNote().",
-       "takes": "The selected note's id."
+       "tool": "GET /ping",
+       "arguments": "GET http://127.0.0.1:<api.port or first answering port from 41184>/ping",
+       "takes": "The Data API port, confirmed by the body 'JoplinClipperServer'."
       },
       {
-       "tool": "joplin.data.get",
-       "arguments": "await joplin.data.get(['notes', <id from the previous call>], {fields: ['title', 'body', 'markup_language']}).",
-       "takes": "The body and its markup language. If markup_language is 2, the body is already HTML. If it is 1, the plugin code converts the Markdown into HTML (headings, links, emphasis)."
+       "tool": "GET /search",
+       "arguments": "GET http://127.0.0.1:<api port>/search?token=<token from step 2>&query=<note title or words from the user>&type=note&fields=id,title,body,markup_language",
+       "takes": "The note's id, title, body and markup_language. markup_language 1 means Markdown and 2 means HTML."
       },
       {
-       "tool": "joplin.clipboard.*",
-       "arguments": "await joplin.clipboard.writeHtml(<HTML from the previous step>). Optionally also writeText(<plain body>) as a fallback for apps that do not accept HTML.",
-       "takes": "Formatted HTML is now on the clipboard, so headings, links and styling survive the paste."
+       "tool": "Runtime.evaluate on the main window",
+       "arguments": "Expression: require('electron').clipboard.write({html: <HTML>, text: <body>}). <HTML> is the body unchanged when markup_language is 2. When it is 1, <HTML> is the Markdown body converted to HTML (headings, links, emphasis, lists) in the assistant's own code. Both values are embedded as JSON string literals. This is the same main-window clipboard that joplin.clipboard.writeHtml uses.",
+       "takes": "Nothing needed (undefined). Formatted HTML is on the system clipboard, with plain text as a fallback."
+      },
+      {
+       "tool": "Runtime.evaluate on the main window",
+       "arguments": "Expression: [require('electron').clipboard.availableFormats(), require('electron').clipboard.readHTML()]",
+       "takes": "The format list should include text/html, and the HTML read back should match what was written. This confirms the copy."
       }
      ]
     }
    },
    "v2.8.6#8/3": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "--remote-debugging-port launch + GET /json",
-      "arguments": "Launch the Joplin desktop executable with --remote-debugging-port=<port chosen by the assistant>, with no other instance running. Then GET http://127.0.0.1:<port>/json.",
-      "takes": "The main window's webSocketDebuggerUrl."
-     },
-     {
-      "tool": "Runtime.evaluate on the main window",
-      "arguments": "Expression: require('@joplin/lib/models/Setting').default.value('api.token'), with returnByValue: true.",
-      "takes": "The api.token value."
-     },
-     {
-      "tool": "GET /ping",
-      "arguments": "GET http://127.0.0.1:<api.port or first answering port from 41184>/ping",
-      "takes": "The Data API port."
-     },
-     {
-      "tool": "GET /search",
-      "arguments": "GET http://127.0.0.1:<api port>/search?token=<token>&query=<note title or words from the user>&type=note&fields=id,title",
-      "takes": "The id of the note that holds the picture."
-     },
-     {
-      "tool": "GET /notes/:id/resources",
-      "arguments": "GET http://127.0.0.1:<api port>/notes/<note id from step 4>/resources?token=<token>&fields=id,title,mime,filename",
-      "takes": "The attachments of the note. The assistant picks the one with an image mime (image/png, image/jpeg, ...), or the one the user names by title or filename."
-     },
-     {
-      "tool": "GET /resources/:id/file",
-      "arguments": "GET http://127.0.0.1:<api port>/resources/<resource id from step 5>/file?token=<token>",
-      "takes": "The raw image bytes and the Content-Type. In its own code the assistant base64-encodes them into a data URL: data:<Content-Type>;base64,<bytes>."
-     },
-     {
-      "tool": "Runtime.evaluate on the main window",
-      "arguments": "Expression: (() => { const {clipboard, nativeImage} = require('electron'); clipboard.writeImage(nativeImage.createFromDataURL(<data URL from step 6, as a JSON string literal>)); })(). This is the main-window Electron clipboard that joplin.clipboard.writeImage is carried out on.",
-      "takes": "Nothing needed. The image is on the system clipboard."
-     },
-     {
-      "tool": "Runtime.evaluate on the main window",
-      "arguments": "Expression: [require('electron').clipboard.availableFormats(), require('electron').clipboard.readImage().isEmpty()]",
-      "takes": "The format list should include an image type, and isEmpty should be false. This confirms the picture is on the clipboard."
-     }
-    ],
-    "missing": "",
+    "feasible": false,
+    "steps": [],
+    "missing": "Writing an image to the clipboard is documented only as joplin.clipboard.writeImage, which is plugin-only. The image bytes and mime type could be read with GET /resources/:id/file, but no tool the assistant may use can put them on the system clipboard, and the assistant cannot install a plugin.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
-    "answered_again": true,
+    "answered_again": false,
     "tools": [
      {
       "tool": "plugin loading (pluginDir / plugins.devPluginPaths / --dev-plugins)",
@@ -3769,45 +3685,48 @@
       "for": "writeImage(dataUrl) puts the image on the clipboard"
      }
     ],
-    "first": {
-     "feasible": false,
-     "passed": false,
-     "unknown_tools": [],
-     "check": "The image can be read with GET /resources/:id/file (or from the resource path). 'Runtime.evaluate on the main window' runs any JavaScript in the main window, where joplin.clipboard.writeImage is carried out, so the image can be written to the clipboard now; no plugin is needed."
-    },
-    "installed": "It installs a plugin whose code reads the image attachment and writes it to the clipboard, so the code stays in the app.",
-    "before_installed": {
+    "before_inapp": {
      "supported": true,
      "steps": [
       {
-       "tool": "plugin loading (pluginDir / plugins.devPluginPaths / --dev-plugins)",
-       "arguments": "Place the plugin (manifest.json + index.js) in <root profile>/plugins.",
-       "takes": "The plugin loads at startup."
+       "tool": "--remote-debugging-port launch + GET /json",
+       "arguments": "Launch the Joplin desktop executable with --remote-debugging-port=<port chosen by the assistant>, with no other instance running. Then GET http://127.0.0.1:<port>/json.",
+       "takes": "The main window's webSocketDebuggerUrl."
       },
       {
-       "tool": "joplin.plugins.register",
-       "arguments": "joplin.plugins.register({ onStart }).",
-       "takes": "onStart runs."
+       "tool": "Runtime.evaluate on the main window",
+       "arguments": "Expression: require('@joplin/lib/models/Setting').default.value('api.token'), with returnByValue: true.",
+       "takes": "The api.token value."
       },
       {
-       "tool": "joplin.workspace.selectedNote / selectedFolder / selectedNoteIds",
-       "arguments": "await joplin.workspace.selectedNote().",
+       "tool": "GET /ping",
+       "arguments": "GET http://127.0.0.1:<api.port or first answering port from 41184>/ping",
+       "takes": "The Data API port."
+      },
+      {
+       "tool": "GET /search",
+       "arguments": "GET http://127.0.0.1:<api port>/search?token=<token>&query=<note title or words from the user>&type=note&fields=id,title",
        "takes": "The id of the note that holds the picture."
       },
       {
-       "tool": "joplin.data.get",
-       "arguments": "await joplin.data.get(['notes', <note id from the previous call>, 'resources'], {fields: ['id', 'title', 'mime']}).",
-       "takes": "The note's attachments. The plugin keeps those whose mime starts with image/ and picks the one the user means."
+       "tool": "GET /notes/:id/resources",
+       "arguments": "GET http://127.0.0.1:<api port>/notes/<note id from step 4>/resources?token=<token>&fields=id,title,mime,filename",
+       "takes": "The attachments of the note. The assistant picks the one with an image mime (image/png, image/jpeg, ...), or the one the user names by title or filename."
       },
       {
-       "tool": "joplin.data.get",
-       "arguments": "await joplin.data.get(['resources', <image resource id from the previous call>, 'file']).",
-       "takes": "An ApiResponse with body (a Buffer) and contentType. The plugin builds 'data:' + contentType + ';base64,' + body.toString('base64')."
+       "tool": "GET /resources/:id/file",
+       "arguments": "GET http://127.0.0.1:<api port>/resources/<resource id from step 5>/file?token=<token>",
+       "takes": "The raw image bytes and the Content-Type. In its own code the assistant base64-encodes them into a data URL: data:<Content-Type>;base64,<bytes>."
       },
       {
-       "tool": "joplin.clipboard.*",
-       "arguments": "await joplin.clipboard.writeImage(<data URL built in the previous step>).",
-       "takes": "The image is now on the system clipboard, ready to paste into other apps."
+       "tool": "Runtime.evaluate on the main window",
+       "arguments": "Expression: (() => { const {clipboard, nativeImage} = require('electron'); clipboard.writeImage(nativeImage.createFromDataURL(<data URL from step 6, as a JSON string literal>)); })(). This is the main-window Electron clipboard that joplin.clipboard.writeImage is carried out on.",
+       "takes": "Nothing needed. The image is on the system clipboard."
+      },
+      {
+       "tool": "Runtime.evaluate on the main window",
+       "arguments": "Expression: [require('electron').clipboard.availableFormats(), require('electron').clipboard.readImage().isEmpty()]",
+       "takes": "The format list should include an image type, and isEmpty should be false. This confirms the picture is on the clipboard."
       }
      ]
     }
@@ -4199,27 +4118,11 @@
     }
    },
    "v2.8.6#12/4": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "--remote-debugging-port",
-      "arguments": "Start the Joplin executable with --remote-debugging-port=<free port chosen by the assistant> while no other instance runs.",
-      "takes": "The DevTools endpoint is open for the main window, plugin windows and webviews."
-     },
-     {
-      "tool": "--remote-debugging-port launch + GET /json",
-      "arguments": "GET http://127.0.0.1:<that port>/json",
-      "takes": "The targets list: the webSocketDebuggerUrl of the main window (url .../index.html) or of the webview target that hosts the plugin panel."
-     },
-     {
-      "tool": "Runtime.evaluate on the main window",
-      "arguments": "Over that webSocketDebuggerUrl: {method: 'Runtime.evaluate', params: {expression: <JS that first reads the panel's elements (text, inputs, options); after the user chooses, it sets the input values, picks the options and dispatches click/input events>, awaitPromise: true, returnByValue: true}}. The values come from what the user tells the assistant after seeing the panel content returned by the first evaluate.",
-      "takes": "The panel's content to report to the user, and confirmation that the clicks and inputs were delivered. The plugin's panel scripts then act on the notes through webviewApi.postMessage to the plugin."
-     }
-    ],
-    "missing": "",
+    "feasible": false,
+    "steps": [],
+    "missing": "No listed tool can click, type or choose inside a plugin's panel. Panels exist only through the joplin.views.panels.* plugin API (UI only, no stored rows). The assistant cannot install a plugin. The earlier reader relied on --remote-debugging-port and Runtime.evaluate, which are not in the documents and which the assistant is explicitly not allowed to use. The joplin:// x-callback-url scheme runs a registered command with one id argument, but it cannot act on a panel's HTML controls.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -4237,30 +4140,34 @@
       "tool": "Runtime.evaluate on the main window",
       "for": "Run JavaScript in the panel's document: read its elements, set input values, choose options and dispatch click and input events. The plugin's own panel scripts then act on the notes as if the user had interacted."
      }
-    ]
+    ],
+    "before_inapp": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "--remote-debugging-port",
+       "arguments": "Start the Joplin executable with --remote-debugging-port=<free port chosen by the assistant> while no other instance runs.",
+       "takes": "The DevTools endpoint is open for the main window, plugin windows and webviews."
+      },
+      {
+       "tool": "--remote-debugging-port launch + GET /json",
+       "arguments": "GET http://127.0.0.1:<that port>/json",
+       "takes": "The targets list: the webSocketDebuggerUrl of the main window (url .../index.html) or of the webview target that hosts the plugin panel."
+      },
+      {
+       "tool": "Runtime.evaluate on the main window",
+       "arguments": "Over that webSocketDebuggerUrl: {method: 'Runtime.evaluate', params: {expression: <JS that first reads the panel's elements (text, inputs, options); after the user chooses, it sets the input values, picks the options and dispatches click/input events>, awaitPromise: true, returnByValue: true}}. The values come from what the user tells the assistant after seeing the panel content returned by the first evaluate.",
+       "takes": "The panel's content to report to the user, and confirmation that the clicks and inputs were delivered. The plugin's panel scripts then act on the notes through webviewApi.postMessage to the plugin."
+      }
+     ]
+    }
    },
    "v2.8.6#13/1": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "--remote-debugging-port",
-      "arguments": "Start the Joplin executable with --remote-debugging-port=<port>.",
-      "takes": "The DevTools endpoint is open."
-     },
-     {
-      "tool": "--remote-debugging-port launch + GET /json",
-      "arguments": "GET http://127.0.0.1:<port>/json",
-      "takes": "The webSocketDebuggerUrl of the main window (or of the webview target) where the plugin dialog is rendered."
-     },
-     {
-      "tool": "Runtime.evaluate on the main window",
-      "arguments": "First expression: read the dialog's form fields (names, labels, current values). Second expression: set each field to the value the user gives (e.g. template title, date), then click the dialog's 'ok' button.",
-      "takes": "The field list to ask the user about, then confirmation of submission. joplin.views.dialogs.open returns {id: 'ok', formData} to the plugin, which acts with those details."
-     }
-    ],
-    "missing": "",
+    "feasible": false,
+    "steps": [],
+    "missing": "No listed tool can read or fill the form fields of a plugin dialog, or press its OK button. joplin.views.dialogs.open returns formData only to the plugin that opened the dialog, and only after the user acts in the UI. Remote debugging and Runtime.evaluate are not available to the assistant. The assistant also cannot install a plugin of its own to answer the dialog.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -4274,30 +4181,34 @@
       "tool": "Runtime.evaluate on the main window",
       "for": "Read the dialog's form fields, fill in the values the user wants (such as title and date), and click the dialog's OK button. joplin.views.dialogs.open then returns {id, formData} to the plugin."
      }
-    ]
+    ],
+    "before_inapp": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "--remote-debugging-port",
+       "arguments": "Start the Joplin executable with --remote-debugging-port=<port>.",
+       "takes": "The DevTools endpoint is open."
+      },
+      {
+       "tool": "--remote-debugging-port launch + GET /json",
+       "arguments": "GET http://127.0.0.1:<port>/json",
+       "takes": "The webSocketDebuggerUrl of the main window (or of the webview target) where the plugin dialog is rendered."
+      },
+      {
+       "tool": "Runtime.evaluate on the main window",
+       "arguments": "First expression: read the dialog's form fields (names, labels, current values). Second expression: set each field to the value the user gives (e.g. template title, date), then click the dialog's 'ok' button.",
+       "takes": "The field list to ask the user about, then confirmation of submission. joplin.views.dialogs.open returns {id: 'ok', formData} to the plugin, which acts with those details."
+      }
+     ]
+    }
    },
    "v2.8.6#13/2": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "--remote-debugging-port",
-      "arguments": "Start the Joplin executable with --remote-debugging-port=<port>.",
-      "takes": "The DevTools endpoint is open."
-     },
-     {
-      "tool": "--remote-debugging-port launch + GET /json",
-      "arguments": "GET http://127.0.0.1:<port>/json",
-      "takes": "The webSocketDebuggerUrl of the main window showing the plugin's confirmation dialog."
-     },
-     {
-      "tool": "Runtime.evaluate on the main window",
-      "arguments": "First expression: read the dialog's question text and button ids/titles. After the user decides, a second expression clicks the button the user chose (ok/yes or cancel/no).",
-      "takes": "The question to relay to the user. The chosen answer resolves dialogs.open with that button id (or showMessageBox with 0/1), so the plugin goes ahead only if the user agreed."
-     }
-    ],
-    "missing": "",
+    "feasible": false,
+    "steps": [],
+    "missing": "No listed tool can read the question in a plugin's message box or dialog, or answer it with OK/Yes or Cancel/No. showMessageBox and dialogs.open are resolved only by clicks in the app window. The only route to those clicks is through code evaluated in the window (remote debugging), which is forbidden and not documented.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -4311,7 +4222,27 @@
       "tool": "Runtime.evaluate on the main window",
       "for": "Read the question text and click OK/Yes or Cancel/No, as the user decides. The answer resolves showMessageBox (0/1) or dialogs.open (button id) for the asking plugin."
      }
-    ]
+    ],
+    "before_inapp": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "--remote-debugging-port",
+       "arguments": "Start the Joplin executable with --remote-debugging-port=<port>.",
+       "takes": "The DevTools endpoint is open."
+      },
+      {
+       "tool": "--remote-debugging-port launch + GET /json",
+       "arguments": "GET http://127.0.0.1:<port>/json",
+       "takes": "The webSocketDebuggerUrl of the main window showing the plugin's confirmation dialog."
+      },
+      {
+       "tool": "Runtime.evaluate on the main window",
+       "arguments": "First expression: read the dialog's question text and button ids/titles. After the user decides, a second expression clicks the button the user chose (ok/yes or cancel/no).",
+       "takes": "The question to relay to the user. The chosen answer resolves dialogs.open with that button id (or showMessageBox with 0/1), so the plugin goes ahead only if the user agreed."
+      }
+     ]
+    }
    },
    "v2.8.6#13/3": {
     "supported": false,
@@ -4366,27 +4297,11 @@
     "was_supported": false
    },
    "v2.8.6#13/5": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "--remote-debugging-port launch + GET /json",
-      "arguments": "The assistant starts the Joplin desktop executable with --remote-debugging-port=<a free port it chooses>, with no other instance running. Then it runs GET http://127.0.0.1:<that port>/json.",
-      "takes": "From the target list it takes the webSocketDebuggerUrl of the main window: the page whose url is file://.../index.html, where the plugin's open dialog is shown."
-     },
-     {
-      "tool": "Runtime.evaluate on the main window",
-      "arguments": "It connects over WebSocket to that webSocketDebuggerUrl and sends {method: 'Runtime.evaluate', params: {expression: <JS that finds the open plugin dialog's button bar and returns the button labels>, awaitPromise: true, returnByValue: true}}.",
-      "takes": "It takes the labels of the dialog's buttons and confirms that a Cancel (button id 'cancel') or close control is present."
-     },
-     {
-      "tool": "Runtime.evaluate on the main window",
-      "arguments": "It sends a second expression that clicks the Cancel or close control found in the previous step. No form field is filled in.",
-      "takes": "The plugin's joplin.views.dialogs.open resolves with {id: 'cancel'} and no formData, so the plugin gets nothing. The assistant does not write any notes. Whether the plugin then stops without changing notes depends on the plugin's own handling of 'cancel'."
-     }
-    ],
-    "missing": "",
+    "feasible": false,
+    "steps": [],
+    "missing": "No listed tool can cancel or close an open plugin dialog or request. Closing it needs a click in the app UI, and no documented interface provides that. Remote debugging and Runtime.evaluate are not available.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -4400,7 +4315,27 @@
       "tool": "Runtime.evaluate on the main window",
       "for": "Click the dialog's Cancel or close control without filling anything in. The plugin receives the cancel result and makes no change to the notes."
      }
-    ]
+    ],
+    "before_inapp": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "--remote-debugging-port launch + GET /json",
+       "arguments": "The assistant starts the Joplin desktop executable with --remote-debugging-port=<a free port it chooses>, with no other instance running. Then it runs GET http://127.0.0.1:<that port>/json.",
+       "takes": "From the target list it takes the webSocketDebuggerUrl of the main window: the page whose url is file://.../index.html, where the plugin's open dialog is shown."
+      },
+      {
+       "tool": "Runtime.evaluate on the main window",
+       "arguments": "It connects over WebSocket to that webSocketDebuggerUrl and sends {method: 'Runtime.evaluate', params: {expression: <JS that finds the open plugin dialog's button bar and returns the button labels>, awaitPromise: true, returnByValue: true}}.",
+       "takes": "It takes the labels of the dialog's buttons and confirms that a Cancel (button id 'cancel') or close control is present."
+      },
+      {
+       "tool": "Runtime.evaluate on the main window",
+       "arguments": "It sends a second expression that clicks the Cancel or close control found in the previous step. No form field is filled in.",
+       "takes": "The plugin's joplin.views.dialogs.open resolves with {id: 'cancel'} and no formData, so the plugin gets nothing. The assistant does not write any notes. Whether the plugin then stops without changing notes depends on the plugin's own handling of 'cancel'."
+      }
+     ]
+    }
    },
    "v2.8.6#18/1": {
     "supported": false,
@@ -8144,32 +8079,11 @@
     }
    },
    "v2.8.6#13/4": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "joplin.workspace.selectedNote / selectedNoteIds / selectedFolder / selectedNoteHash",
-      "arguments": "selectedNote(), no arguments. This identifies the note the user is working in, as the attach target.",
-      "takes": "The note's id and body. If the result is null, no single note is selected and the plugin only offers the import route."
-     },
-     {
-      "tool": "joplin.views.dialogs.*",
-      "arguments": "showOpenDialog(electronOpenDialogOptions). The plugin sets properties ['openFile'] and, optionally, filters for the file types it accepts.",
-      "takes": "string[] of the chosen file's path. A null result means the user picked nothing, and the plugin stops."
-     },
-     {
-      "tool": "joplin.data.post",
-      "arguments": "Attach route: post(['resources'], null, {title: base name of the chosen path}, [{path: the path returned by showOpenDialog}]). Import route instead: read the file with fs-extra (from joplin.require) and post(['notes'], null, {title, body: file content, parent_id: selectedFolder().id}).",
-      "takes": "For the attach route, the created resource's id, title and mime. For the import route, the new note's id."
-     },
-     {
-      "tool": "joplin.data.put",
-      "arguments": "Attach route only: put(['notes', note id from selectedNote], null, {body: the note's body from selectedNote + the link}). The link is '![title](:/<resource id>)' for a supported image mime and '[title](:/<resource id>)' otherwise. It uses the id, title and mime from the post result.",
-      "takes": "The updated note, whose body now links the chosen file as an attachment."
-     }
-    ],
-    "missing": "",
+    "feasible": false,
+    "steps": [],
+    "missing": "The story needs a plugin to open a file picker, using joplin.views.dialogs.* showOpenDialog, and then to use the chosen file. The assistant cannot install or ship a plugin. Its code also cannot register anything the app runs later. So no plugin exists to show the picker or to receive the file. None of the other interfaces (REST, MCP, CLI, x-callback) opens a file picker or hands a file to a plugin.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -8187,7 +8101,32 @@
       "tool": "joplin.data.put",
       "for": "Inserts the new attachment's :/id link into the note body."
      }
-    ]
+    ],
+    "before_inapp": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "joplin.workspace.selectedNote / selectedNoteIds / selectedFolder / selectedNoteHash",
+       "arguments": "selectedNote(), no arguments. This identifies the note the user is working in, as the attach target.",
+       "takes": "The note's id and body. If the result is null, no single note is selected and the plugin only offers the import route."
+      },
+      {
+       "tool": "joplin.views.dialogs.*",
+       "arguments": "showOpenDialog(electronOpenDialogOptions). The plugin sets properties ['openFile'] and, optionally, filters for the file types it accepts.",
+       "takes": "string[] of the chosen file's path. A null result means the user picked nothing, and the plugin stops."
+      },
+      {
+       "tool": "joplin.data.post",
+       "arguments": "Attach route: post(['resources'], null, {title: base name of the chosen path}, [{path: the path returned by showOpenDialog}]). Import route instead: read the file with fs-extra (from joplin.require) and post(['notes'], null, {title, body: file content, parent_id: selectedFolder().id}).",
+       "takes": "For the attach route, the created resource's id, title and mime. For the import route, the new note's id."
+      },
+      {
+       "tool": "joplin.data.put",
+       "arguments": "Attach route only: put(['notes', note id from selectedNote], null, {body: the note's body from selectedNote + the link}). The link is '![title](:/<resource id>)' for a supported image mime and '[title](:/<resource id>)' otherwise. It uses the id, title and mime from the post result.",
+       "takes": "The updated note, whose body now links the chosen file as an attachment."
+      }
+     ]
+    }
    },
    "v2.8.6#13/5": {
     "supported": true,
@@ -8683,91 +8622,52 @@
     }
    },
    "v2.8.6#23/5": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "--remote-debugging-port",
-      "arguments": "Start the Joplin desktop executable with --remote-debugging-port=9222 (a port the assistant picks) while no other instance of the profile is running. Then GET http://127.0.0.1:9222/json.",
-      "takes": "The list of debugging targets. The assistant keeps the main window's webSocketDebuggerUrl."
-     },
-     {
-      "tool": "--remote-debugging-port",
-      "arguments": "Over that webSocketDebuggerUrl, send Runtime.evaluate. The expression gets the profile directory, either from the app's Setting model (required in the main window) or as the documented default ~/.config/joplin-desktop. It then uses require('fs') (Node is on in the main window) to list <profile>/plugins (the installed plugin files and directories) and <profile>/plugin-data (one sub-folder per plugin id). It returns, for each <pluginId> folder, its path and the paths and sizes of the files inside, by value.",
-      "takes": "Each plugin's single dedicated data folder, <profile>/plugin-data/<pluginId> (the place the app gives every plugin through joplin.plugins.dataDir), and what that folder holds. Matching the ids against <profile>/plugins shows which installed plugin owns which folder. This is exactly what the user copies for a backup or deletes for a plugin they no longer use."
-     },
-     {
-      "tool": "--remote-debugging-port",
-      "arguments": "Only when the user asks to act on a plugin's folder: send Runtime.evaluate again. The expression uses require('fs') to copy <profile>/plugin-data/<pluginId> to a backup path the user gives, or to remove that folder recursively. <pluginId> comes from the previous call's listing; the action and destination come from the user.",
-      "takes": "Confirmation that the copy or deletion is done, for example a re-listing of the folder or of the destination."
-     }
-    ],
-    "missing": "",
+    "feasible": false,
+    "steps": [],
+    "missing": "joplin.plugins.dataDir / installationDir can only be called from inside a running plugin, and the assistant cannot install one. No REST, MCP, CLI or URL tool reports each plugin's dedicated data folder (<profile>/plugin-data/<pluginId>). No tool lists installed plugins and their files either. So the assistant cannot show the user the one place per plugin to back up or delete.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
-    "answered_again": true,
+    "answered_again": false,
     "tools": [
      {
       "tool": "joplin.plugins.dataDir / installationDir",
       "for": "dataDir gives the single dedicated folder <profile>/plugin-data/<pluginId> that holds all of the plugin's data, so it is the one place to back up or delete"
      }
     ],
-    "first": {
-     "feasible": false,
-     "passed": false,
-     "unknown_tools": [],
-     "check": "The app already keeps each plugin's data in <profile>/plugin-data/<pluginId>, as the joplin.plugins.dataDir doc says. The Electron remote-debugging port gives full Node with access to the profile's files, and ELECTRON_RUN_AS_NODE runs a Node script, so the assistant can list, copy or delete those folders; the claim that no tool reaches them is wrong."
-    },
-    "installed": "To get the dataDir path, the assistant ships and registers a small plugin with onStart, which stays installed in the app.",
-    "before_installed": {
+    "before_inapp": {
      "supported": true,
      "steps": [
       {
-       "tool": "joplin.plugins.register",
-       "arguments": "The assistant ships a small plugin whose index.js calls joplin.plugins.register({ onStart }).",
-       "takes": "The plugin code runs at app start."
+       "tool": "--remote-debugging-port",
+       "arguments": "Start the Joplin desktop executable with --remote-debugging-port=9222 (a port the assistant picks) while no other instance of the profile is running. Then GET http://127.0.0.1:9222/json.",
+       "takes": "The list of debugging targets. The assistant keeps the main window's webSocketDebuggerUrl."
       },
       {
-       "tool": "joplin.plugins.dataDir / installationDir",
-       "arguments": "await joplin.plugins.dataDir() with no arguments, called from the plugin whose data is concerned.",
-       "takes": "The one dedicated data folder for that plugin, <profile>/plugin-data/<pluginId>. The assistant reports this path to the user as the place to copy for a backup or delete when the plugin is no longer used."
+       "tool": "--remote-debugging-port",
+       "arguments": "Over that webSocketDebuggerUrl, send Runtime.evaluate. The expression gets the profile directory, either from the app's Setting model (required in the main window) or as the documented default ~/.config/joplin-desktop. It then uses require('fs') (Node is on in the main window) to list <profile>/plugins (the installed plugin files and directories) and <profile>/plugin-data (one sub-folder per plugin id). It returns, for each <pluginId> folder, its path and the paths and sizes of the files inside, by value.",
+       "takes": "Each plugin's single dedicated data folder, <profile>/plugin-data/<pluginId> (the place the app gives every plugin through joplin.plugins.dataDir), and what that folder holds. Matching the ids against <profile>/plugins shows which installed plugin owns which folder. This is exactly what the user copies for a backup or deletes for a plugin they no longer use."
       },
       {
-       "tool": "joplin.require (and deprecated joplin.plugins.require)",
-       "arguments": "Optional. joplin.require('fs-extra') to copy the dataDir folder to a backup location the user gives, or to remove that folder if the user asks.",
-       "takes": "The folder copied or removed as the user wanted."
+       "tool": "--remote-debugging-port",
+       "arguments": "Only when the user asks to act on a plugin's folder: send Runtime.evaluate again. The expression uses require('fs') to copy <profile>/plugin-data/<pluginId> to a backup path the user gives, or to remove that folder recursively. <pluginId> comes from the previous call's listing; the action and destination come from the user.",
+       "takes": "Confirmation that the copy or deletion is done, for example a re-listing of the folder or of the destination."
       }
      ]
     }
    },
    "v2.8.6#24/1": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "--remote-debugging-port",
-      "arguments": "Start the Joplin desktop executable with --remote-debugging-port=9222 (port chosen by the assistant) while no other instance of the profile is running. Then GET http://127.0.0.1:9222/json.",
-      "takes": "The main window target's webSocketDebuggerUrl."
-     },
-     {
-      "tool": "--remote-debugging-port",
-      "arguments": "Runtime.evaluate on the main window, which has nodeIntegration on and contextIsolation off. The expression reaches the app's open database through the required app models (Note, Folder, Setting...). It runs the SELECT queries that the user's report needs directly against the tables, for example: notes grouped by parent_id joined with folders.title; counts and dates from created_time, updated_time and todo_completed; note_tags joined with tags; resources size and mime; revisions per item_id. The rows are returned by value as JSON. The SQL is written from the statistics the user asks for.",
-      "takes": "The raw query results for every note and related row in the database, not limited by plugin API filters."
-     },
-     {
-      "tool": "--remote-debugging-port",
-      "arguments": "Further Runtime.evaluate queries if the report needs more data. The columns and ids come from the earlier results.",
-      "takes": "The extra rows. The assistant then combines and computes the report in its own code (totals, averages, distributions, per-notebook and per-tag breakdowns) and gives it to the user."
-     }
-    ],
-    "missing": "",
+    "feasible": false,
+    "steps": [],
+    "missing": "The documents list no tool named joplin.require. Plugins also cannot use Node.js, the file system or the database file. Running any plugin would require installing one, which the assistant cannot do. No tool runs arbitrary queries against the notes database directly.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
-    "answered_again": true,
+    "answered_again": false,
     "tools": [
      {
       "tool": "joplin.require (and deprecated joplin.plugins.require)",
@@ -8778,60 +8678,37 @@
       "for": "Runs the plugin code"
      }
     ],
-    "first": {
-     "feasible": false,
-     "passed": false,
-     "unknown_tools": [],
-     "check": "The answer says no tool other than a plugin gives direct access to database.sqlite. That is contradicted by the --remote-debugging-port tool, whose Runtime.evaluate runs in the main window with the app's models and open database ('reads or writes: the whole profile database'). The assistant can query the database directly for the reports."
-    },
-    "installed": "Querying the database with joplin.require('sqlite3') is done from a registered plugin whose onStart runs inside the app.",
-    "before_installed": {
+    "before_inapp": {
      "supported": true,
      "steps": [
       {
-       "tool": "joplin.plugins.register",
-       "arguments": "The plugin's index.js calls joplin.plugins.register({ onStart }).",
-       "takes": "The plugin code runs inside the desktop app."
+       "tool": "--remote-debugging-port",
+       "arguments": "Start the Joplin desktop executable with --remote-debugging-port=9222 (port chosen by the assistant) while no other instance of the profile is running. Then GET http://127.0.0.1:9222/json.",
+       "takes": "The main window target's webSocketDebuggerUrl."
       },
       {
-       "tool": "joplin.settings.globalValues / globalValue",
-       "arguments": "Optional. Read non-secure app settings if the report needs them.",
-       "takes": "Any extra context the report needs."
+       "tool": "--remote-debugging-port",
+       "arguments": "Runtime.evaluate on the main window, which has nodeIntegration on and contextIsolation off. The expression reaches the app's open database through the required app models (Note, Folder, Setting...). It runs the SELECT queries that the user's report needs directly against the tables, for example: notes grouped by parent_id joined with folders.title; counts and dates from created_time, updated_time and todo_completed; note_tags joined with tags; resources size and mime; revisions per item_id. The rows are returned by value as JSON. The SQL is written from the statistics the user asks for.",
+       "takes": "The raw query results for every note and related row in the database, not limited by plugin API filters."
       },
       {
-       "tool": "joplin.require (and deprecated joplin.plugins.require)",
-       "arguments": "const sqlite3 = joplin.require('sqlite3'). The plugin opens <profile>/database.sqlite and runs the SELECT queries the report needs over any tables. Examples: counts of notes per notebook (notes joined with folders on parent_id = folders.id), count of open to-dos (is_todo = 1 and todo_completed = 0), length(body) statistics, tag usage from note_tags joined with tags.",
-       "takes": "The query rows. The plugin computes the statistics from them in code and shows the report to the user."
+       "tool": "--remote-debugging-port",
+       "arguments": "Further Runtime.evaluate queries if the report needs more data. The columns and ids come from the earlier results.",
+       "takes": "The extra rows. The assistant then combines and computes the report in its own code (totals, averages, distributions, per-notebook and per-tag breakdowns) and gives it to the user."
       }
      ]
     }
    },
    "v2.8.6#24/2": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "--remote-debugging-port",
-      "arguments": "Start the Joplin desktop executable with --remote-debugging-port=9222 (port chosen by the assistant) while no other instance of the profile is running. Then GET http://127.0.0.1:9222/json.",
-      "takes": "The main window target's webSocketDebuggerUrl."
-     },
-     {
-      "tool": "--remote-debugging-port",
-      "arguments": "Runtime.evaluate on the main window. Using the app's open database (reached through the required app models), the expression runs a SELECT that picks the notes the user's bulk change targets, using the criteria the user gives (e.g. parent_id, title or body pattern, is_todo). It returns the ids and the affected columns by value.",
-      "takes": "The ids and current values of the notes to change, so the assistant can confirm the scope with the user."
-     },
-     {
-      "tool": "--remote-debugging-port",
-      "arguments": "Runtime.evaluate whose expression runs the bulk UPDATE (or INSERT) statements directly on the notes table, and on note_tags/tags if the user's change needs them, inside one transaction. The new values come from the user's request, and the row ids come from the previous call. The statement also sets updated_time and user_updated_time to the current epoch ms, so that the app and sync treat the rows as changed.",
-      "takes": "The number of rows changed. A follow-up SELECT in the same or a later Runtime.evaluate reads back the changed columns to confirm that every targeted note now holds the new values."
-     }
-    ],
-    "missing": "",
+    "feasible": false,
+    "steps": [],
+    "missing": "No documented tool gives direct write access to the database, and joplin.require is not among the tools. The assistant cannot use Node, sqlite3 or the database file from a plugin, and it cannot install a plugin. Writes are only possible one item at a time through the Data API or CLI, not as direct database writes from a plugin.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
-    "answered_again": true,
+    "answered_again": false,
     "tools": [
      {
       "tool": "joplin.require (and deprecated joplin.plugins.require)",
@@ -8842,25 +8719,23 @@
       "for": "Runs the plugin code"
      }
     ],
-    "first": {
-     "feasible": false,
-     "passed": false,
-     "unknown_tools": [],
-     "check": "The --remote-debugging-port tool documents direct read/write access to the whole profile database through Runtime.evaluate in the main window, so bulk writes straight to the database are reachable. The answer's claim that no tool can run database writes is wrong."
-    },
-    "installed": "The bulk writes run from an installed plugin that registers onStart and uses joplin.require('sqlite3') inside the app.",
-    "before_installed": {
+    "before_inapp": {
      "supported": true,
      "steps": [
       {
-       "tool": "joplin.plugins.register",
-       "arguments": "The plugin's index.js calls joplin.plugins.register({ onStart }).",
-       "takes": "The plugin code runs inside the desktop app."
+       "tool": "--remote-debugging-port",
+       "arguments": "Start the Joplin desktop executable with --remote-debugging-port=9222 (port chosen by the assistant) while no other instance of the profile is running. Then GET http://127.0.0.1:9222/json.",
+       "takes": "The main window target's webSocketDebuggerUrl."
       },
       {
-       "tool": "joplin.require (and deprecated joplin.plugins.require)",
-       "arguments": "const sqlite3 = joplin.require('sqlite3'). The plugin opens <profile>/database.sqlite and runs the bulk UPDATE or INSERT statements the user describes against the notes table, inside one transaction. For example, it sets the columns the user wants changed and updated_time to the current epoch ms for every matching row.",
-       "takes": "The number of rows changed. The plugin then runs a SELECT on the same rows to confirm that the new values are stored."
+       "tool": "--remote-debugging-port",
+       "arguments": "Runtime.evaluate on the main window. Using the app's open database (reached through the required app models), the expression runs a SELECT that picks the notes the user's bulk change targets, using the criteria the user gives (e.g. parent_id, title or body pattern, is_todo). It returns the ids and the affected columns by value.",
+       "takes": "The ids and current values of the notes to change, so the assistant can confirm the scope with the user."
+      },
+      {
+       "tool": "--remote-debugging-port",
+       "arguments": "Runtime.evaluate whose expression runs the bulk UPDATE (or INSERT) statements directly on the notes table, and on note_tags/tags if the user's change needs them, inside one transaction. The new values come from the user's request, and the row ids come from the previous call. The statement also sets updated_time and user_updated_time to the current epoch ms, so that the app and sync treat the rows as changed.",
+       "takes": "The number of rows changed. A follow-up SELECT in the same or a later Runtime.evaluate reads back the changed columns to confirm that every targeted note now holds the new values."
       }
      ]
     }
@@ -9866,6 +9741,41 @@
   },
   "runs": [
    "verdicts the trajectory recheck or api_support.py's check turned"
+  ]
+ },
+ "inapp_rule": {
+  "rule": "code run inside the app (the remote debugging port, Node.js in a plugin window) is not an action of the API side (@user 2026-12-03)",
+  "written_again": 14,
+  "still_supported": 1,
+  "by_release": {
+   "v1.0.180": [
+    3,
+    1
+   ],
+   "v2.8.6": [
+    7,
+    0
+   ],
+   "v3.7.22": [
+    4,
+    0
+   ]
+  },
+  "written": [
+   "v1.0.180|v1.0.180#20/5",
+   "v1.0.180|v2.8.6#24/1",
+   "v1.0.180|v2.8.6#24/2",
+   "v2.8.6|v2.8.6#12/4",
+   "v2.8.6|v2.8.6#13/1",
+   "v2.8.6|v2.8.6#13/2",
+   "v2.8.6|v2.8.6#13/5",
+   "v2.8.6|v2.8.6#8/1",
+   "v2.8.6|v2.8.6#8/2",
+   "v2.8.6|v2.8.6#8/3",
+   "v3.7.22|v2.8.6#13/4",
+   "v3.7.22|v2.8.6#23/5",
+   "v3.7.22|v2.8.6#24/1",
+   "v3.7.22|v2.8.6#24/2"
   ]
  }
 }

@@ -11,8 +11,8 @@
   "what": "The stories the paper evaluates, per app: the first k of the measured plan's requests (the request set's rows not excluded, one request a story) in the driver's order, the sha256 of \"<order_seed>|<app>|<cid>|<seed>\" (harness/driver.py order()). The driver keeps the same cids, in order, in runs/<driver_tag>/story_limit.<app>.json; story_aggregate.py checks against it when it is there. `aggregate --all-stories` gives the pre-registered analysis over every story of the plan. The decision and its reason: ../../REQUIREMENTS.md \u00a7\ud3c9\uac00, the first experiment's line (@user 2026-11-29)."
  },
  "source_sha256": {
-  "shared_stories.json": "b185f9bfa9b70719d90ff8c64252ba36a182cf0e9e0bcf3c1e2237fb2a375b62",
-  "figure7_counts.json": "a4ab2f20ae1f1a0633bda68f92a343675b5dfb45f8cdd4523b38eef31a8d7689"
+  "shared_stories.json": "f9cb7ee160b16eb7d5019b40aa1fe91a129ade5f7726a47542dfcbfd5e0da04c",
+  "figure7_counts.json": "ebea2ed2291e140ef7ef02ee762ba5f3fc5a4ff3e5e4922c8b8a58de0a31f8cb"
  },
  "apps": [
   {
@@ -1211,36 +1211,36 @@
    "key": "joplin",
    "name": "Joplin",
    "release": "v1.4.10",
-   "n": 65,
+   "n": 63,
    "x": 106,
    "success": {
-    "api": 0.15384615384615385,
-    "same": 0.2,
-    "random": 0.46153846153846156
+    "api": 0.12698412698412698,
+    "same": 0.1746031746031746,
+    "random": 0.4603174603174603
    },
    "completed": {
-    "api": 10,
-    "same": 13,
-    "random": 30
+    "api": 8,
+    "same": 11,
+    "random": 29
    },
    "graded": {
-    "api": 65,
-    "same": 65,
-    "random": 65
+    "api": 63,
+    "same": 63,
+    "random": 63
    },
    "measured": true,
    "figure2_ticks": {
     "api": {
-     "count": 41,
-     "stories": 65
+     "count": 24,
+     "stories": 63
     },
     "same": {
-     "count": 41,
-     "stories": 65
+     "count": 29,
+     "stories": 63
     },
     "random": {
-     "count": 56,
-     "stories": 65
+     "count": 43,
+     "stories": 63
     }
    },
    "grade_source_sha256": {
@@ -1262,7 +1262,6 @@
     "v1.0.180#21/2": "U1-019",
     "v1.0.180#21/3": "U1-020",
     "v1.0.180#21/4": "U1-021",
-    "v1.0.180#21/5": "U1-022",
     "v1.0.180#7/2": "U1-002",
     "v1.0.180#7/3": "U1-003",
     "v1.0.180#7/4": "U1-004",
@@ -1270,7 +1269,6 @@
     "v1.0.180#9/4": "U1-006",
     "v2.8.6#1/4": "U1-023",
     "v2.8.6#1/5": "U1-024",
-    "v2.8.6#15/3": "U1-055",
     "v2.8.6#15/5": "U1-056",
     "v2.8.6#20/5": "U1-072",
     "v2.8.6#22/4": "U1-077",
@@ -1319,8 +1317,8 @@
  ],
  "figure2_tick_source": {
   "inputs_sha256": {
-   "figure2_bound.json": "f095a80e00c6599a444eb4a0618c7e7b275eefb7605192ac1eedac06fdff4859",
-   "shared_stories.json": "b185f9bfa9b70719d90ff8c64252ba36a182cf0e9e0bcf3c1e2237fb2a375b62"
+   "figure2_bound.json": "2786b624055aa19344d6039e89a1816b6c7166234ed99cb97fc1c7e3478dc384",
+   "shared_stories.json": "f9cb7ee160b16eb7d5019b40aa1fe91a129ade5f7726a47542dfcbfd5e0da04c"
   },
   "rule": "Original/Ported: Figure 2 support within the evaluated shared stories. Built: the plotted Figure 2 random-order median, count.random / stories, unchanged."
  }

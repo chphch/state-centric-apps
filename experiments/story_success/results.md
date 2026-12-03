@@ -1150,6 +1150,8 @@ Inputs: wger aggregate dd0407ef5e; listenbrainz aggregate f86a4085c8; supported_
 
 ## Joplin 의 막대와 눈금의 간극 (결과를 본 뒤의 분석)
 
+> 이 절의 수는 아래 고침 전의 것이다. 사용자가 분석을 보고 원격 디버깅 포트와 플러그인 창의 Node.js 접근을 Joplin 의 API 쪽에서 빼기로 정해 Figure 2 를 다시 판정했다(`../story_support/results.md` §Joplin 의 API 판정을 앱 안에서 코드를 실행하는 길 없이 다시 함). 그 뒤 63 개 공통 story 에서 눈금은 Original 24, Ported 29, Built 43(실제 앱의 지원 집합 53)이고, 실행 전에 자리가 없다고 정한 요청은 그 가운데 14 / 16 / 14 개다(셈은 같은 script). 남은 것은 아래 (2) 돌고 있는 데스크톱·휴대폰 앱의 상태와 (3) 처음 상태에 없는 데이터다.
+>
 > 2026-12-03, 사용자가 Joplin 은 왜 agent 의 성공률과 이론적 상한(Figure 7 의 눈금)의 차이가 이렇게 큰지 물어 한 분석이다. 채점과 눈금은 바꾸지 않는다. 셈은 dataact `.context/joplin-gap/joplin_gap.py` 가 casablanca 의 `runs/joplin-c{1,2,3}-20261201/grades.jsonl` 과 `joplin/checks.c{12,3}/rows.jsonl` 의 사본으로 낸다. 확인 SELECT 파일에 행이 없는 요청은 실행 전에 자리가 없다고 정한 요청이다.
 
 간극은 agent 보다 눈금에서 온다. 눈금이 지원된다고 센 story 가운데 실행 전에 자리가 없다고 정한 요청, 곧 어떤 실행도 성공할 수 없는 요청이 Original·Ported 41 개 중 26 개, Built 의 실제 지원 집합 55 개 중 15 개다. 요청별 판정(`inputs/feasible_sets.json`)으로 보아도, 눈금이 센 story 가운데 불가능한 몫이 Joplin 은 Original·Ported 68%, Built 35% 이고 다른 다섯 앱은 0–26% 다. 해낼 수 있는 요청에서 agent 가 해낸 몫(같은 파일의 `run` ÷ `feasible`, 뜻의 자리 검사 전 채점)은 Joplin 이 83 / 80 / 92% 로, 다른 앱(Zotero Original 52% 를 빼면 83–97%)과 같다.
@@ -1227,6 +1229,18 @@ Inputs: wger aggregate dd0407ef5e; listenbrainz aggregate f86a4085c8; supported_
 ## Figure 7 의 현재 Figure 2 눈금 (2026-12-02 사용자 결정)
 
 > 아래 표들의 original stories 눈금은 빨간 선을 고치기 전의 값이다. 지금 값은 §Figure 2 빨간 선과 옮긴 앱의 차이.
+
+### Joplin 의 Figure 2 를 앱 안에서 코드를 실행하는 길 없이 다시 판정한 뒤 (2026-12-03 21:00)
+
+Joplin 의 API 판정을 원격 디버깅 포트와 플러그인 창의 Node.js 접근 없이 다시 해(`../story_support/results.md` 같은 날 절), Joplin 의 공통 story 가 65 개에서 63 개가 됐다. 빠진 U1-022·U1-055 는 Original·Ported 가 해냈고 Built 는 U1-055 만 해냈다. 채점은 바꾸지 않았다. `scripts/shared_counts.py` 와 `token_use.py --figure7` 을 casablanca 에서 다시 돌렸고(사본 `runs/figure7_counts-20261203c.json`, sha256 은 `outputs_sha256.json`), 다른 다섯 앱의 수는 그대로다.
+
+| 앱 | 막대 분모 | 성공 수 (Original / Ported / Built) | 눈금 (Original / Ported / Built) | 지원 집합 밖 성공 (Original / Ported / Built 실제 앱) |
+|---|---:|---:|---:|---:|
+| Joplin | 63 | 8 / 11 / 29 | 24/63 · 29/63 · 43/63 | 4 / 5 / 0 |
+
+- 여섯 앱 합계는 1,034 개 중 299 / 395 / 696 개(28.9 / 38.2 / 67.3%)이고, 초록의 배수는 696 ÷ 299 = 2.33 이다. §6 의 짝 지은 수 가운데 Ported 가 놓친 20, 더 해낸 116(그 가운데 Figure 2 의 API 지원 집합 밖 79), Built 가 더 해낸 434 와 그 가운데 Original 의 원인이 `no_place` 인 356, 앱을 넓힐 때 받지 않은 176 은 그대로다. Built 의 실패는 338 개, 그 가운데 `no_place` 와 `disputed` 가 아닌 원인은 147 개다.
+- 토큰(두 조건이 다 해낸 story): 281 → 279 개, Ported 가 더 싼 story 183 개, 요청당 비용 중앙값 $0.0054 대 $0.0074 는 그대로다. Joplin 은 9 → 7 개, 비용 비 중앙값 0.74 → 0.61 이다.
+- 측정 릴리스의 Figure 2 가로축 자리는 Joplin 이 46/65 에서 27/63 으로 당겨져, 여섯 앱에서 34%(wger)–54%(Zotero)다.
 
 ### Immich 를 모든 story 로 (2026-12-03 19:00)
 
