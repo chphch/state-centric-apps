@@ -13,8 +13,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "scripts" / "figures" / "data" / "story_success.json"
 OUT = ROOT / "paper" / "figures" / "fig_eval_stories.tex"
-CONDITIONS = [("api", "sideApi", "Original"), ("same", "sideSame", "Ported"),
-              ("random", "sideRandom", "Built")]
+CONDITIONS = [("api", "sideApi", "API"),
+              ("same", "sideSame", "State-centric (original stories)"),
+              ("random", "sideRandom", "State-centric (random stories)")]
+# Legend swatch positions from the axis, wide enough for each label.
+LEGEND_X = (0.1, 1.45, 5.85)
 AXIS_LEFT, HEIGHT = 0.75, 2.5
 GROUP_STEP, FIRST_CENTER = 2.6, AXIS_LEFT + 1.28
 BAR_WIDTH, BAR_GAP, CAP, LABEL_H = 0.6, 0.1, 0.07, 0.3
@@ -55,11 +58,11 @@ def render(data):
 
     for j, (_, colour, label) in enumerate(CONDITIONS):
         h = HEIGHT + 0.5
-        x = AXIS_LEFT + 0.1 + j * 2.2
+        x = AXIS_LEFT + LEGEND_X[j]
         lines += [f"  \\fill[{colour}] ({x:.3f}, {h - 0.09:.3f}) rectangle ({x + 0.18:.3f}, {h + 0.09:.3f});",
                   f"  \\node[anchor=west, inner sep=0pt] at ({x + 0.26:.3f}, {h:.3f}) {{{label}}};"]
     known = [tick(a, k) is not None for a in apps for k, _, _ in CONDITIONS]
-    tx, h = AXIS_LEFT + 7.1, HEIGHT + 0.5
+    tx, h = AXIS_LEFT + 10.3, HEIGHT + 0.5
     if any(known):
         lines += [f"  \\draw[black!80, line width=0.7pt] ({tx:.3f}, {h:.3f}) -- ({tx + 0.3:.3f}, {h:.3f});",
                   f"  \\node[anchor=west, inner sep=0pt] at ({tx + 0.38:.3f}, {h:.3f}) {{Fig. 2 support estimate}};"]
