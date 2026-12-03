@@ -58,7 +58,7 @@
     "state_spec": {
       "name": "State spec",
       "short": "자연어 Markdown 파일 하나",
-      "format": "`<버전>.md` 하나: 표 항목들(표마다 state schema 와 상태 규칙), 표 사이 상태 제약, App code(minimal code library 의 interface), Skills, Out of scope. 표마다 offline conflict policy(기기에 복사할지와 다시 연결됐을 때 남길 값), lock wait policy, concurrency policy 를 담는 `**Sync**`(Sync policies)는 설계로만 두어 실험에서 쓰지 않는다(state_schema/README.md §Sync policies). 모두 자연어로 쓴다. 형식은 shared/state_schema/README.md §파일 모양.",
+      "format": "`<버전>.md` 하나: 표 항목들(표마다 state schema 와 상태 규칙), 표 사이 상태 제약, App code(minimal code library 의 interface), Skills, Out of scope. 표마다 runtime sync policy(기기의 반영을 기다리는 시간), lock wait policy, concurrency policy, offline conflict policy(기기에 복사할지와 다시 연결됐을 때 남길 값)를 담는 `**Sync**`(Sync policies)는 설계로만 두어 실험에서 쓰지 않는다(state_schema/README.md §Sync policies). 모두 자연어로 쓴다. 형식은 shared/state_schema/README.md §파일 모양.",
       "consists_of": [
         "state_schema",
         "state_rules",
