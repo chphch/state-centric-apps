@@ -88,6 +88,7 @@ MODEL = "claude-opus-5-5"
 EFFORT = "high"
 SEED = 100
 DATE = "20261201"  # the experiment's grading of the runs the targets come from (runs/<app>-<cond>-DATE/)
+BASE_DATE = DATE
 APPS = ("listenbrainz", "wger", "immich", "tasksorg", "zotero", "joplin")
 CONDS = ("c1", "c2", "c3")
 # condition 1's own instances: pools.py instance(FIRST..FIRST+3), apart from the driver's (Tasks.org's pool has 28
@@ -172,7 +173,8 @@ sentences>"}"""
 
 # ── where things are ──────────────────────────────────────────────────────────────────────────────────────────────
 def root() -> Path:
-    return env.out_root() / "runs" / "feasibility"
+    name = "feasibility" if DATE == BASE_DATE else f"feasibility-{DATE}"
+    return env.out_root() / "runs" / name
 
 
 def cdir(app: str, cond: str) -> Path:
@@ -183,11 +185,11 @@ def phase_dir(app: str, cond: str, phase: int) -> Path:
     return cdir(app, cond) / f"a{phase}"
 
 
-def graded_dir(app: str, cond: str, date: str = DATE) -> Path:
-    return env.out_root() / "runs" / f"{app}-{cond}-{date}"
+def graded_dir(app: str, cond: str, date: str | None = None) -> Path:
+    return env.out_root() / "runs" / f"{app}-{cond}-{date or DATE}"
 
 
-def tag_of(app: str, cond: str, date: str = DATE) -> str:
+def tag_of(app: str, cond: str, date: str | None = None) -> str:
     """The driver's tag of a condition's runs, as the experiment's grading of `date` recorded it (grading.json):
     e2wger for the first three apps (ListenBrainz's condition 1: e2wger-c1env, its runs made again after the
     environment's fixes), the new apps' own tags."""
@@ -202,7 +204,7 @@ def run_of(app: str, cond: str, cid: str) -> Path:
     """The experiment's run of a request as the grading of DATE read it: its input/ link (ListenBrainz c1's grading
     merges the runs of e2wger and e2wger-c1env), else the driver's folder."""
     link = graded_dir(app, cond) / "input" / cid / f"seed{SEED}"
-    return link if link.exists() else driver_dir(app, cond) / cid / f"seed{SEED}"
+    return link if link.exists() or DATE != BASE_DATE else driver_dir(app, cond) / cid / f"seed{SEED}"
 
 
 def first_index(app: str) -> int:
@@ -210,7 +212,8 @@ def first_index(app: str) -> int:
 
 
 def mine(app: str, cond: str, what: str) -> str:
-    return f"ssfz_{app}_{cond}_{what}"
+    suffix = "" if DATE == BASE_DATE else f"_{DATE}"
+    return f"ssfz_{app}_{cond}_{what}{suffix}"
 
 
 def jl(path: Path) -> list[dict[str, Any]]:
@@ -294,16 +297,28 @@ def sha256_file(path: Path) -> str | None:
 
 
 # ── 1. targets ────────────────────────────────────────────────────────────────────────────────────────────────────
-def targets(apps: list[str], date: str = DATE) -> dict[str, Any]:
+def targets(apps: list[str], date: str | None = None, conds: tuple[str, ...] = CONDS,
+            shared: dict[str, Any] | None = None) -> dict[str, Any]:
     """The failed runs of the evaluated stories, by the experiment's grading of `date` (runs/<app>-<cond>-<date>/),
     for `apps`; the other apps' entries in targets.json are kept as they are (a batch of other apps may be reading
     them), under a lock."""
+    date = date or DATE
+    if date != DATE:
+        raise ValueError("configure the grading date before generating targets")
     fresh: dict[str, Any] = {}
     for app in apps:
-        limit = story_limit(app)
         reqs = request_rows(app)
+        if shared is None:
+            limit = story_limit(app)
+        else:
+            mapping = shared["apps"][app]["stories"]
+            limit = list(mapping.values())
+            if not limit or len(limit) != len(set(limit)) or any(
+                    reqs.get(cid, {}).get("sid") != sid or reqs[cid].get("excluded")
+                    for sid, cid in mapping.items()):
+                raise ValueError(f"{app}: invalid shared story-to-request mapping")
         fresh[app] = {}
-        for cond in CONDS:
+        for cond in conds:
             gfile = graded_dir(app, cond, date) / "grades.jsonl"
             graded_at = gfile.stat().st_mtime if gfile.exists() else 0.0
             grades = {g["cid"]: g for g in jl(gfile) if int(g.get("seed", SEED)) == SEED}
@@ -314,7 +329,7 @@ def targets(apps: list[str], date: str = DATE) -> dict[str, Any]:
                 run = run_of(app, cond, cid)
                 g = grades.get(cid)
                 record = run / "record.json"
-                if not record.exists() or g is None or record.stat().st_mtime > graded_at \
+                if not record.exists() or g is None or g.get("decided_by") == "pending" or record.stat().st_mtime > graded_at \
                         or cid in REDO.get((app, cond), set()):
                     pending.append(cid)  # under way, made again by the driver after the grading, or not graded yet
                     continue
@@ -336,11 +351,11 @@ def targets(apps: list[str], date: str = DATE) -> dict[str, Any]:
         out = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {"apps": {}}
         out.setdefault("dates", {app: out.get("date") for app in out.get("apps", {})})
         for app in apps:
-            out["apps"][app] = fresh[app]
+            out["apps"].setdefault(app, {}).update(fresh[app])
             out["dates"][app] = date
         out.setdefault("tags", {})
         for app in apps:
-            out["tags"][app] = {c: tag_of(app, c, date) for c in CONDS}
+            out["tags"].setdefault(app, {}).update({c: tag_of(app, c, date) for c in conds})
         out.pop("tag", None)
         out.update(made=dt.datetime.now().isoformat(timespec="seconds"), date=date)
         write_json(path, out)
@@ -862,10 +877,14 @@ def valid_runs(app: str, cond: str, phase: int) -> set[str]:
     return ok
 
 
+def judgment_spec(app: str, cond: str, cid: str) -> Path:
+    return next((p for p in (phase_dir(app, cond, ph) / cid / f"seed{SEED}" / "spec.json" for ph in (2, 1))
+                 if p.exists()), run_of(app, cond, cid) / "spec.json")
+
+
 def task_context(app: str, cond: str, cid: str) -> str:
     """Use the actual task's temporal context in secondary judgments as well as the replay itself."""
-    spec_path = next((p for p in (phase_dir(app, cond, ph) / cid / f"seed{SEED}" / "spec.json" for ph in (2, 1))
-                      if p.exists()), run_of(app, cond, cid) / "spec.json")
+    spec_path = judgment_spec(app, cond, cid)
     if spec_path.exists():
         return json.loads(spec_path.read_text(encoding="utf-8"))["prompt"].rsplit("\nUSER:\n", 1)[-1]
     row = request_rows(app)[cid]
@@ -897,6 +916,7 @@ def computed(app: str, cond: str) -> None:
 def interface_text(app: str, cond: str, cid: str) -> str:
     """What the agent had to act with: the state documentation (c2, c3) or the API's functions (c1), from the run's
     spec (its token taken out)."""
+    spec_path = judgment_spec(app, cond, cid)
     if not spec_path.exists():
         return "(no spec)"
     spec = json.loads(spec_path.read_text(encoding="utf-8"))
@@ -914,8 +934,6 @@ def explain_one(app: str, cond: str, cid: str, v2: dict[str, str]) -> dict[str, 
     reqs = request_rows(app)
     v1 = verdicts(app, cond, 1)
     label, earlier, why = earlier_attempt(app, cond, cid)
-    spec_path = next((p for p in (phase_dir(app, cond, ph) / cid / f"seed{SEED}" / "spec.json" for ph in (2, 1))
-                      if p.exists()), run_of(app, cond, cid) / "spec.json")
     # The last USER section carries the person's time and timezone. Omitting it made the reviewers
     # invent an Eastern-time interpretation of a task explicitly set in US Pacific time.
     context = task_context(app, cond, cid)
@@ -1046,6 +1064,8 @@ def phase_units(app: str, cond: str, phase: int, limit: int | None, only: list[s
 
 def run_all(apps: list[str], conds: list[str], limit: int | None, workers: int, only: list[str] | None) -> None:
     if not (root() / "targets.json").exists():
+        if DATE != BASE_DATE:
+            raise SystemExit("generate dated targets before starting replays")
         targets(list(APPS))
     for app in apps:
         for cond in conds:
@@ -1072,11 +1092,15 @@ def run_all(apps: list[str], conds: list[str], limit: int | None, workers: int, 
 
 
 def main(argv: list[str] | None = None) -> int:
+    global DATE
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("--grading-date", default=None, help="grading date and isolated replay output namespace")
     sub = ap.add_subparsers(dest="cmd", required=True)
     t = sub.add_parser("targets")
     t.add_argument("--apps", nargs="+", default=list(APPS))
-    t.add_argument("--date", default=DATE, help="the experiment's grading the targets come from (runs/<app>-<cond>-DATE/)")
+    t.add_argument("--date", help="alias for --grading-date")
+    t.add_argument("--conds", nargs="+", default=list(CONDS), choices=CONDS)
+    t.add_argument("--shared", type=Path, help="use exactly the SID-to-CID mapping in shared_stories.json")
     for name in ("prepare", "down", "grade", "computed", "explain", "attempt"):
         s = sub.add_parser(name)
         s.add_argument("--app", required=True, choices=APPS)
@@ -1096,8 +1120,13 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--only", nargs="+")
     r.add_argument("--workers", type=int, default=WORKERS)
     a = ap.parse_args(argv)
+    date = a.grading_date or getattr(a, "date", None) or BASE_DATE
+    if not (len(date) == 8 and date.isascii() and date.isdecimal()):
+        ap.error("grading date must be YYYYMMDD")
+    DATE = date
     if a.cmd == "targets":
-        targets(a.apps, a.date)
+        shared = json.loads(a.shared.read_text()) if a.shared else None
+        targets(a.apps, conds=tuple(a.conds), shared=shared)
     elif a.cmd == "prepare":
         prepare(a.app, a.cond)
     elif a.cmd == "down":

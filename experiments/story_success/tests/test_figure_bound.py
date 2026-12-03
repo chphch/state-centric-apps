@@ -44,8 +44,8 @@ class Bounds(unittest.TestCase):
         self.assertEqual(own["bound_undecided"]["api"], 1)
         result["bound_source"] = {"kind": "request_trajectory"}
         text = plot.render(result)
-        self.assertIn("Estimated support range", text)
-        self.assertIn("densely dotted", text)
+        self.assertNotIn("Estimated support range", text)
+        self.assertNotIn("densely dotted", text)
         self.assertNotIn("Fig. 2 support estimate", text)
 
     def test_refuses_pending_overlapping_populations_and_stale_bars(self):
@@ -65,6 +65,18 @@ class Bounds(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     figure_bound.build(figure, judgments, population)
 
+    def test_shared_population_requires_the_exact_reviewed_story_to_request_mapping(self):
+        figure, judgments, population = self.fixture()
+        figure["shared_population"] = {}
+        with self.assertRaisesRegex(ValueError, "shared story-to-request mapping"):
+            figure_bound.build(figure, judgments, population)
+        population["apps"]["example"]["selected"] = {"ra": "a", "rb": "b", "rc": "c", "rx": "excluded"}
+        figure["apps"][0]["shared_stories"] = {"a": "ra", "b": "rb", "c": "rc"}
+        figure_bound.build(figure, judgments, population)
+        figure["apps"][0]["shared_stories"].update(a="rb", b="ra")
+        with self.assertRaisesRegex(ValueError, "shared story-to-request mapping"):
+            figure_bound.build(figure, judgments, population)
+
     def resolution(self):
         result = {"cases": [{"app": "example", "cond": cond, "cid": "c", "sid": "c",
             "verdict": "feasible", "reason": "A grounded witness was independently verified.",
@@ -82,7 +94,7 @@ class Bounds(unittest.TestCase):
                 row[source]["source_sha256"] = digest
         return result
 
-    def test_agreed_resolution_draws_one_tick_without_changing_bars(self):
+    def test_agreed_resolution_remains_archived_without_changing_bars(self):
         figure, judgments, population = self.fixture()
         resolved = figure_bound.resolve(judgments, population, self.resolution())
         result = figure_bound.build(figure, resolved, population)
@@ -91,7 +103,7 @@ class Bounds(unittest.TestCase):
         self.assertTrue(judgments["apps"]["example"]["c1"]["undecided"])
         result["bound_source"] = {"kind": "request_trajectory"}
         text = plot.render(result)
-        self.assertIn("Estimated support}", text)
+        self.assertNotIn("Estimated support}", text)
         self.assertNotIn("densely dotted", text)
 
     def test_rejects_disagreement_duplicate_missing_and_unsuccessful_replay(self):

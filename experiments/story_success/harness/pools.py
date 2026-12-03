@@ -86,6 +86,7 @@ import datetime as dt
 import hashlib
 import importlib.util
 import json
+import re
 import shlex
 import sys
 import time
@@ -159,6 +160,13 @@ class Pool:
     # ── template copies: a reset copies its instance's own one, so resets wait on as many copy locks ─────────────
     def template_copy(self, template: str, j: int) -> str:
         return f"{template}_t{j}"
+
+    @staticmethod
+    def source(template: str) -> str:
+        """The template a template copy (template_copy) was made from, or `template` itself: a copy has its rows, so
+        it shares the files kept beside them (wger's media volume, Immich's library volume)."""
+        m = re.fullmatch(r"(.+)_t\d+", template)
+        return m.group(1) if m else template
 
     def make_template_copy(self, template: str, j: int, lock: Any) -> str:
         """Copy j of `template` (made under the condition's copy lock, as every copy of the template is), taking no
@@ -320,7 +328,7 @@ class WgerPool(Pool):
 
     def media(self, template: str) -> str:
         """The volume holding `template`'s media files (make_media makes it; every instance copies it)."""
-        return f"{self.KEY}-media-{template}"
+        return f"{self.KEY}-media-{self.source(template)}"
 
     def make_media(self, template: str, sizes: dict[str, tuple[int, int]]) -> dict[str, str]:
         """The media volume of `template`: for each exercise image row's path (exercises_exerciseimage.image), a real
@@ -505,7 +513,7 @@ class ImmichPool(Pool):
         return inst
 
     def library(self, template: str) -> str:
-        return f"{self.KEY}-lib-{template}"
+        return f"{self.KEY}-lib-{self.source(template)}"
 
     # ── the stack ──────────────────────────────────────────────────────────────────────────────────────────────
     def stack_up(self) -> None:

@@ -360,27 +360,27 @@
     ]
    },
    "v1.108.0#37/1": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
+    "feasible": false,
     "steps": [
      {
       "tool": "POST /auth/login",
-      "arguments": "JSON body {email, password} with the credentials the user gives. Skipped if the assistant already holds the accessToken.",
-      "takes": "accessToken for the Bearer header."
+      "arguments": "email and password the user gives",
+      "takes": "accessToken for the Bearer header on later calls"
      },
      {
       "tool": "GET /asset/:deviceId",
-      "arguments": "Path deviceId is the fixed identifier the assistant uses for this computer or watched folder. Bearer accessToken.",
-      "takes": "The deviceAssetIds already on the server. The assistant runs a long-lived watcher (or a frequent poll) on the folder the user names. Whenever files appear, it derives each one's deviceAssetId in a fixed way and keeps only those not yet in this list. It can call this again on each check to pick up uploads made elsewhere."
+      "arguments": "deviceId: the id the assistant chooses for this folder; Authorization: Bearer accessToken from POST /auth/login",
+      "takes": "the deviceAssetIds already uploaded from this folder, so files present right now that are not yet uploaded can be found"
      },
      {
       "tool": "POST /asset/upload",
-      "arguments": "Called for each new file as soon as the watcher sees it fully written. Bearer accessToken. multipart/form-data with the text fields first. deviceAssetId: the derived id. deviceId: the same device id. assetType: 'IMAGE' or 'VIDEO' from the file's mimetype. createdAt and modifiedAt: the file's local timestamps as ISO 8601 strings. isFavorite: 'false'. fileExtension: the file's extension with the dot. duration: optional, for videos. Then the assetData part holding the file bytes from the folder.",
-      "takes": "'ok', meaning the new shot's asset row was created in the user's library while they keep working. The assistant adds the deviceAssetId to its local list of uploaded files so the file is not sent again."
+      "arguments": "One call per file not yet uploaded. Multipart, with text fields sent before the file parts: deviceAssetId (the file's name chosen as its id); deviceId (same as above); assetType 'IMAGE' or 'VIDEO' from the file type; createdAt and modifiedAt (the file's timestamps as ISO 8601); isFavorite 'false'; fileExtension (the file's extension including the dot). File part assetData is the file itself. Authorization: Bearer accessToken",
+      "takes": "'ok'. Only files already in the folder at the time of the request are uploaded."
      }
     ],
-    "missing": "",
+    "missing": "The story wants new shots uploaded automatically as they land in the folder, which must keep happening after the request ends. The assistant's code stops when it finishes, and it cannot register a folder watcher, listener or scheduled job. No document says the Immich server watches local folders, and no device_info or other stored value tells the app to upload new files by itself. isAutoBackup is only a stored flag; nothing in the documents says the server acts on it for a computer folder. A one-time upload of files already in the folder is possible, but continuous watching and uploading is not.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -398,7 +398,28 @@
       "tool": "POST /asset/upload",
       "for": "Uploads each new file as soon as the client-side watch code sees it in the folder, creating its asset row."
      }
-    ]
+    ],
+    "installed": "Uploading new shots as they appear needs a long-lived watcher or poller that keeps running after the request and reacts to new files.",
+    "before_installed": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "POST /auth/login",
+       "arguments": "JSON body {email, password} with the credentials the user gives. Skipped if the assistant already holds the accessToken.",
+       "takes": "accessToken for the Bearer header."
+      },
+      {
+       "tool": "GET /asset/:deviceId",
+       "arguments": "Path deviceId is the fixed identifier the assistant uses for this computer or watched folder. Bearer accessToken.",
+       "takes": "The deviceAssetIds already on the server. The assistant runs a long-lived watcher (or a frequent poll) on the folder the user names. Whenever files appear, it derives each one's deviceAssetId in a fixed way and keeps only those not yet in this list. It can call this again on each check to pick up uploads made elsewhere."
+      },
+      {
+       "tool": "POST /asset/upload",
+       "arguments": "Called for each new file as soon as the watcher sees it fully written. Bearer accessToken. multipart/form-data with the text fields first. deviceAssetId: the derived id. deviceId: the same device id. assetType: 'IMAGE' or 'VIDEO' from the file's mimetype. createdAt and modifiedAt: the file's local timestamps as ISO 8601 strings. isFavorite: 'false'. fileExtension: the file's extension with the dot. duration: optional, for videos. Then the assetData part holding the file bytes from the folder.",
+       "takes": "'ok', meaning the new shot's asset row was created in the user's library while they keep working. The assistant adds the deviceAssetId to its local list of uploaded files so the file is not sent again."
+      }
+     ]
+    }
    },
    "v1.108.0#37/2": {
     "supported": false,
@@ -1005,22 +1026,11 @@
     ]
    },
    "v1.108.0#37/1": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "POST /api/asset/bulk-upload-check",
-      "arguments": "The user names the folder to watch. The assistant's long-running script on the device watches it, using filesystem notifications or frequent polling of the directory listing. When a new file appears and its size has stopped changing, the script computes its SHA-1 in code. Body: assets = [{id: the file path, checksum: SHA-1 hex}].",
-      "takes": "action 'accept' or 'reject' (reason 'duplicate') for each new file. Rejected files are already in the library and are skipped."
-     },
-     {
-      "tool": "POST /api/asset/upload",
-      "arguments": "For each accepted new file, sent immediately, as multipart/form-data. assetData is the file. deviceAssetId is built from the file name and size. deviceId is a fixed string for this computer. assetType is IMAGE or VIDEO, from the MIME type. fileCreatedAt and fileModifiedAt come from the file's own timestamps on disk. isFavorite is 'false'. fileExtension is the file's extension including the dot.",
-      "takes": "id of the new asset (and duplicate flag). The script marks the file as done and keeps watching the folder."
-     }
-    ],
-    "missing": "",
+    "feasible": false,
+    "steps": [],
+    "missing": "The story needs files uploaded automatically as they appear in a local folder, at times after the assistant's request has finished. The assistant's code runs only while it handles the request. It cannot leave a long-running watcher, listener or scheduled job behind. None of the documented interfaces gives the app a stored setting that makes it watch a folder and import new files by itself: the REST API, WebSocket, admin CLI, ML service and web endpoints have no folder-watch or external-library setting. POST /api/asset/bulk-upload-check and POST /api/asset/upload can only upload files that already exist when the assistant runs. They cannot pick up shots that land in the folder later.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -1034,7 +1044,23 @@
       "tool": "POST /api/asset/upload",
       "for": "Uploads each newly appeared, non-duplicate file into the user's library as soon as the assistant's long-running script detects it in the folder."
      }
-    ]
+    ],
+    "installed": "It needs a long-running script that watches the folder through filesystem notifications or polling and uploads new files after the request ends.",
+    "before_installed": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "POST /api/asset/bulk-upload-check",
+       "arguments": "The user names the folder to watch. The assistant's long-running script on the device watches it, using filesystem notifications or frequent polling of the directory listing. When a new file appears and its size has stopped changing, the script computes its SHA-1 in code. Body: assets = [{id: the file path, checksum: SHA-1 hex}].",
+       "takes": "action 'accept' or 'reject' (reason 'duplicate') for each new file. Rejected files are already in the library and are skipped."
+      },
+      {
+       "tool": "POST /api/asset/upload",
+       "arguments": "For each accepted new file, sent immediately, as multipart/form-data. assetData is the file. deviceAssetId is built from the file name and size. deviceId is a fixed string for this computer. assetType is IMAGE or VIDEO, from the MIME type. fileCreatedAt and fileModifiedAt come from the file's own timestamps on disk. isFavorite is 'false'. fileExtension is the file's extension including the dot.",
+       "takes": "id of the new asset (and duplicate flag). The script marks the file as done and keeps watching the folder."
+      }
+     ]
+    }
    },
    "v1.108.0#37/2": {
     "supported": false,
@@ -3956,27 +3982,11 @@
     ]
    },
    "v1.108.0#37/1": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "POST /api/api-keys",
-      "arguments": "JSON {name: 'CLI watch', permissions: ['all']}. Skip if the user already has a key.",
-      "takes": "secret, the plaintext API key."
-     },
-     {
-      "tool": "login",
-      "arguments": "immich login <url> <key>. url is the user's server; key is the secret from the previous step or one the user gives.",
-      "takes": "auth.yml written."
-     },
-     {
-      "tool": "upload",
-      "arguments": "immich upload <import folder> --watch, plus -r if the folder has subfolders. The import folder path comes from the user.",
-      "takes": "The process keeps running and uploads each new file as it appears, creating assets in the user's library while they work."
-     }
-    ],
-    "missing": "",
+    "feasible": false,
+    "steps": [],
+    "missing": "Uploading new shots as they land means a process has to keep running after the assistant finishes. The immich CLI upload --watch (IMMICH_WATCH_CHANGES) only watches while that CLI process runs. The assistant's code stops when it is done, and it may not leave a background watcher or scheduled job behind. No stored value that the tools can set makes the Immich server or apps watch a folder on the user's computer and upload from it. A one-time immich CLI upload covers only the files present at that moment, not later shots.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -3986,25 +3996,35 @@
       "tool": "upload (immich CLI)",
       "for": "Run with --watch (and -r if needed) on the import folder, it keeps running and uploads new files as they appear, so they become assets in the user's library."
      }
-    ]
+    ],
+    "installed": "It leaves `immich upload --watch` running as a folder watcher that uploads each new shot later, when the file appears.",
+    "before_installed": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "POST /api/api-keys",
+       "arguments": "JSON {name: 'CLI watch', permissions: ['all']}. Skip if the user already has a key.",
+       "takes": "secret, the plaintext API key."
+      },
+      {
+       "tool": "login",
+       "arguments": "immich login <url> <key>. url is the user's server; key is the secret from the previous step or one the user gives.",
+       "takes": "auth.yml written."
+      },
+      {
+       "tool": "upload",
+       "arguments": "immich upload <import folder> --watch, plus -r if the folder has subfolders. The import folder path comes from the user.",
+       "takes": "The process keeps running and uploads each new file as it appears, creating assets in the user's library while they work."
+      }
+     ]
+    }
    },
    "v1.108.0#37/2": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "login",
-      "arguments": "immich login <url> <key>. The server URL (for example http://host:2283/api) and the API key are values the user gives. Skip this step if auth.yml already exists or if IMMICH_INSTANCE_URL and IMMICH_API_KEY are set.",
-      "takes": "The 'Logged in as <email>' confirmation and the written auth.yml, so later commands are authenticated."
-     },
-     {
-      "tool": "upload",
-      "arguments": "immich upload -r --watch <synced desktop folder>. The folder path is a value the user gives. -r includes subfolders. --watch is the story's 'keep running and pick up new files'. The process is left running.",
-      "takes": "Progress output. The uploader stays running, checks each new file through POST /api/assets/bulk-upload-check and uploads it with POST /api/assets, so new files become assets owned by the user as they appear."
-     }
-    ],
-    "missing": "",
+    "feasible": false,
+    "steps": [],
+    "missing": "Picking up synced files as they appear needs a watcher that keeps running. immich CLI upload --watch works only while the assistant's own process runs, and that process ends with the request; the assistant may not leave it running or schedule it. Nothing in the documents is a setting the app follows to watch a desktop folder by itself. A single upload run does not cover files synced later.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -4014,25 +4034,30 @@
       "tool": "immich CLI upload",
       "for": "Run with the synced desktop folder as the path, plus -r and --watch. The uploader keeps running and uploads new files as they appear (POST /api/assets after a bulk-upload-check)."
      }
-    ]
+    ],
+    "installed": "The story depends on a long-running watcher process that reacts to new files after the request is handled.",
+    "before_installed": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "login",
+       "arguments": "immich login <url> <key>. The server URL (for example http://host:2283/api) and the API key are values the user gives. Skip this step if auth.yml already exists or if IMMICH_INSTANCE_URL and IMMICH_API_KEY are set.",
+       "takes": "The 'Logged in as <email>' confirmation and the written auth.yml, so later commands are authenticated."
+      },
+      {
+       "tool": "upload",
+       "arguments": "immich upload -r --watch <synced desktop folder>. The folder path is a value the user gives. -r includes subfolders. --watch is the story's 'keep running and pick up new files'. The process is left running.",
+       "takes": "Progress output. The uploader stays running, checks each new file through POST /api/assets/bulk-upload-check and uploads it with POST /api/assets, so new files become assets owned by the user as they appear."
+      }
+     ]
+    }
    },
    "v1.108.0#37/3": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "login",
-      "arguments": "immich login <url> <key>, with the server URL and API key the user gives. Skip if auth.yml or the env vars already provide credentials.",
-      "takes": "The written auth.yml with url and key."
-     },
-     {
-      "tool": "upload",
-      "arguments": "immich upload --watch <scanner output folder>. The folder path is a value the user gives. The process is kept running while the user scans.",
-      "takes": "Progress output. Each new scan saved into the folder is checked by SHA-1 through bulk-upload-check and uploaded with POST /api/assets as soon as the watcher sees it, so the scans accumulate in the library."
-     }
-    ],
-    "missing": "",
+    "feasible": false,
+    "steps": [],
+    "missing": "Uploading each new scan as it is saved needs folder watching that outlasts the request. immich CLI upload --watch stops when the assistant's code stops, and the assistant cannot leave it running in the background. No documented setting the tools can set makes the app watch the scanner's output folder itself. A single upload misses scans saved afterwards.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -4042,25 +4067,30 @@
       "tool": "immich CLI upload",
       "for": "Run with --watch on the scanner's output folder, so each new scan is uploaded as an asset as soon as it is saved."
      }
-    ]
+    ],
+    "installed": "A watcher is left running so each scan is uploaded later, when it is saved.",
+    "before_installed": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "login",
+       "arguments": "immich login <url> <key>, with the server URL and API key the user gives. Skip if auth.yml or the env vars already provide credentials.",
+       "takes": "The written auth.yml with url and key."
+      },
+      {
+       "tool": "upload",
+       "arguments": "immich upload --watch <scanner output folder>. The folder path is a value the user gives. The process is kept running while the user scans.",
+       "takes": "Progress output. Each new scan saved into the folder is checked by SHA-1 through bulk-upload-check and uploaded with POST /api/assets as soon as the watcher sees it, so the scans accumulate in the library."
+      }
+     ]
+    }
    },
    "v1.108.0#37/4": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "login",
-      "arguments": "immich login <url> <key>, with the server URL and API key the user gives. Skip if credentials are already configured.",
-      "takes": "The written auth.yml."
-     },
-     {
-      "tool": "upload",
-      "arguments": "immich upload --watch [-r] <export folder>. The export folder path is a value the user gives. Add -r if the editor exports into subfolders.",
-      "takes": "Progress output. Finished exports written to the folder are uploaded automatically through POST /api/assets, and duplicates are skipped by the bulk-upload-check."
-     }
-    ],
-    "missing": "",
+    "feasible": false,
+    "steps": [],
+    "missing": "Automatic upload of future exports needs a persistent watcher. immich CLI upload --watch runs only for as long as the assistant's process does, and the assistant cannot register or leave behind code that runs later. No stored value the tools can set makes the app watch the export folder by itself.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -4070,25 +4100,30 @@
       "tool": "immich CLI upload",
       "for": "Run with --watch, and -r if needed, on the export folder, so finished exports are uploaded automatically when they are written."
      }
-    ]
+    ],
+    "installed": "A persistent `--watch` process uploads exports later, as they are written.",
+    "before_installed": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "login",
+       "arguments": "immich login <url> <key>, with the server URL and API key the user gives. Skip if credentials are already configured.",
+       "takes": "The written auth.yml."
+      },
+      {
+       "tool": "upload",
+       "arguments": "immich upload --watch [-r] <export folder>. The export folder path is a value the user gives. Add -r if the editor exports into subfolders.",
+       "takes": "Progress output. Finished exports written to the folder are uploaded automatically through POST /api/assets, and duplicates are skipped by the bulk-upload-check."
+      }
+     ]
+    }
    },
    "v1.108.0#37/5": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "login",
-      "arguments": "immich login <url> <key>, with the server URL and API key the user gives. Alternatively, set the env vars IMMICH_INSTANCE_URL and IMMICH_API_KEY for the background process.",
-      "takes": "Stored credentials (auth.yml) that the background process uses."
-     },
-     {
-      "tool": "upload",
-      "arguments": "immich upload -r --watch <folders...>, started as a background process. The folder paths are values the user gives. The same settings can be given as the env vars IMMICH_WATCH_CHANGES and IMMICH_RECURSIVE.",
-      "takes": "The uploader keeps running in the background and uploads new or changed files in those folders continuously (bulk-upload-check, then POST /api/assets), so backups do not depend on the user starting them."
-     }
-    ],
-    "missing": "",
+    "feasible": false,
+    "steps": [],
+    "missing": "The story asks for the uploader to be left running in the background, which is exactly what the assistant cannot do: its code ends with the request, and it may not leave a daemon, service or scheduled job behind. immich CLI upload --watch keeps uploading only while that process lives. External libraries (POST /api/libraries, POST /api/libraries/{id}/scan) need an admin key and only scan when asked. The documents name no library watch or auto-scan setting that the tools can set, and library assets are imported in place rather than uploaded as backups. So nothing keeps backups going by itself.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -4098,7 +4133,23 @@
       "tool": "immich CLI upload",
       "for": "Left running in the background with --watch (IMMICH_WATCH_CHANGES) and -r on the server's folders, using credentials from auth.yml or the IMMICH_INSTANCE_URL and IMMICH_API_KEY env vars. It uploads new or changed files continuously."
      }
-    ]
+    ],
+    "installed": "A background watcher process is left running to upload new files continuously.",
+    "before_installed": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "login",
+       "arguments": "immich login <url> <key>, with the server URL and API key the user gives. Alternatively, set the env vars IMMICH_INSTANCE_URL and IMMICH_API_KEY for the background process.",
+       "takes": "Stored credentials (auth.yml) that the background process uses."
+      },
+      {
+       "tool": "upload",
+       "arguments": "immich upload -r --watch <folders...>, started as a background process. The folder paths are values the user gives. The same settings can be given as the env vars IMMICH_WATCH_CHANGES and IMMICH_RECURSIVE.",
+       "takes": "The uploader keeps running in the background and uploads new or changed files in those folders continuously (bulk-upload-check, then POST /api/assets), so backups do not depend on the user starting them."
+      }
+     ]
+    }
    },
    "v1.108.0#38/5": {
     "supported": false,
@@ -5152,22 +5203,11 @@
     ]
    },
    "v1.108.0#37/1": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "immich login <url> <key> (alias login-key)",
-      "arguments": "url = the server API URL the user gives; key = an API key the user gives that has 'all', or 'user.read' plus 'asset.upload'.",
-      "takes": "The login confirmation; auth.yml is stored."
-     },
-     {
-      "tool": "upload",
-      "arguments": "`immich upload --watch -r <folder>`, where folder is the import/tether folder the user names. The command is left running.",
-      "takes": "Each new file is uploaded as it appears in the folder; the output reports every uploaded batch."
-     }
-    ],
-    "missing": "",
+    "feasible": false,
+    "steps": [],
+    "missing": "The story needs uploads to keep happening as new shots land in the folder, after the request is over. The only tool that does this is `upload` with --watch. That is a long-running CLI process the assistant would have to leave running, and the assistant's code stops when it finishes handling the request; it cannot leave a watcher or scheduled job behind. The app itself has no stored setting that makes the server watch a folder on the user's own computer and upload from it. The server-side library.watch setting in admin config only covers external-library import paths on the server, and only admins can set it.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -5181,25 +5221,30 @@
       "tool": "upload",
       "for": "`immich upload --watch [-r] <folder>` keeps watching the folder and uploads each new file as it appears."
      }
-    ]
+    ],
+    "installed": "It leaves an `immich upload --watch` process running as a folder listener that uploads new shots as they land, long after the request is handled.",
+    "before_installed": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "immich login <url> <key> (alias login-key)",
+       "arguments": "url = the server API URL the user gives; key = an API key the user gives that has 'all', or 'user.read' plus 'asset.upload'.",
+       "takes": "The login confirmation; auth.yml is stored."
+      },
+      {
+       "tool": "upload",
+       "arguments": "`immich upload --watch -r <folder>`, where folder is the import/tether folder the user names. The command is left running.",
+       "takes": "Each new file is uploaded as it appears in the folder; the output reports every uploaded batch."
+      }
+     ]
+    }
    },
    "v1.108.0#37/2": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "immich login <url> <key> (alias login-key)",
-      "arguments": "url = the user's server API URL, e.g. https://<server>/api (given by the user); key = an API key the user gives, holding 'asset.upload' and 'user.read', or 'all'",
-      "takes": "stdout 'Logged in as <email>' confirms the login; auth.yml now holds the url and key for later commands"
-     },
-     {
-      "tool": "upload",
-      "arguments": "`immich upload --watch -r <sync folder>`; the folder path is the desktop folder the phone or camera syncs to (given by the user); -r includes subfolders",
-      "takes": "The command keeps running and watches the folder. Each new file is checked with POST /api/assets/bulk-upload-check and uploaded with POST /api/assets. The assistant reads the per-batch progress and summary on stdout (or the per-batch JSON with -j) to confirm new files were uploaded"
-     }
-    ],
-    "missing": "",
+    "feasible": false,
+    "steps": [],
+    "missing": "Uploading new files as they appear in a desktop folder needs a process that keeps running after the request. `immich upload --watch` is that process, but it is a client process the assistant would have to start. It watches only while it runs, and the assistant cannot leave it running as a background job after it finishes. The Immich server cannot pull files from the user's desktop folder, so there is no stored setting the tools could change to make the app do this by itself. Without the watch, a single `upload` run only uploads the files already in the folder at that moment.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -5209,25 +5254,30 @@
       "tool": "upload",
       "for": "Run `immich upload --watch` (with -r for subfolders) on the desktop sync folder. It keeps watching the folder and uploads new files as they appear, using POST /api/assets after bulk-upload-check."
      }
-    ]
+    ],
+    "installed": "It relies on `immich upload --watch` staying alive as a watcher that uploads new files as they appear.",
+    "before_installed": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "immich login <url> <key> (alias login-key)",
+       "arguments": "url = the user's server API URL, e.g. https://<server>/api (given by the user); key = an API key the user gives, holding 'asset.upload' and 'user.read', or 'all'",
+       "takes": "stdout 'Logged in as <email>' confirms the login; auth.yml now holds the url and key for later commands"
+      },
+      {
+       "tool": "upload",
+       "arguments": "`immich upload --watch -r <sync folder>`; the folder path is the desktop folder the phone or camera syncs to (given by the user); -r includes subfolders",
+       "takes": "The command keeps running and watches the folder. Each new file is checked with POST /api/assets/bulk-upload-check and uploaded with POST /api/assets. The assistant reads the per-batch progress and summary on stdout (or the per-batch JSON with -j) to confirm new files were uploaded"
+      }
+     ]
+    }
    },
    "v1.108.0#37/3": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "immich login <url> <key> (alias login-key)",
-      "arguments": "url = the server API URL (from the user); key = the user's API key with 'asset.upload' and 'user.read' (or 'all')",
-      "takes": "confirmation 'Logged in as <email>'; auth.yml stored"
-     },
-     {
-      "tool": "upload",
-      "arguments": "`immich upload --watch <scanner output folder>`; the folder path is where the scanner saves scans (from the user); add -r if the scanner writes into subfolders",
-      "takes": "The watcher uploads each new scan once it appears in the folder. The assistant reads the stdout summary (or the -j JSON newAssets list) for each batch to confirm the scans were added"
-     }
-    ],
-    "missing": "",
+    "feasible": false,
+    "steps": [],
+    "missing": "Each new scan should be uploaded once it is saved, which means watching the scanner's output folder after the request ends. Running `immich upload --watch` needs a process that keeps running past the assistant's turn, and the assistant cannot leave one behind. None of the tools sets a stored value that would make the app watch and upload from a folder on the user's computer by itself.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -5237,25 +5287,30 @@
       "tool": "upload",
       "for": "Run `immich upload --watch` on the scanner's output folder. Each new scan is uploaded to the library once it is saved."
      }
-    ]
+    ],
+    "installed": "It relies on a long-running `immich upload --watch` process that stays active after the request and uploads each new scan when a file appears.",
+    "before_installed": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "immich login <url> <key> (alias login-key)",
+       "arguments": "url = the server API URL (from the user); key = the user's API key with 'asset.upload' and 'user.read' (or 'all')",
+       "takes": "confirmation 'Logged in as <email>'; auth.yml stored"
+      },
+      {
+       "tool": "upload",
+       "arguments": "`immich upload --watch <scanner output folder>`; the folder path is where the scanner saves scans (from the user); add -r if the scanner writes into subfolders",
+       "takes": "The watcher uploads each new scan once it appears in the folder. The assistant reads the stdout summary (or the -j JSON newAssets list) for each batch to confirm the scans were added"
+      }
+     ]
+    }
    },
    "v1.108.0#37/4": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "immich login <url> <key> (alias login-key)",
-      "arguments": "url = the server API URL (from the user); key = the user's API key with 'asset.upload' and 'user.read' (or 'all')",
-      "takes": "login confirmation; auth.yml stored"
-     },
-     {
-      "tool": "upload",
-      "arguments": "`immich upload --watch -r <export folder>`; the path is the editing software's export folder (from the user)",
-      "takes": "The watcher uploads finished exports as they appear in the folder. The assistant reads the per-batch stdout or -j JSON (newFiles, newAssets, duplicates) to confirm them"
-     }
-    ],
-    "missing": "",
+    "feasible": false,
+    "steps": [],
+    "missing": "Exports must keep reaching the library after the request ends. Only a long-running `immich upload --watch` process does this. The assistant would have to leave that process behind as background code, which it cannot do. The server has no feature, settable by stored values, that watches an editing program's export folder on the user's machine. A one-off `upload` covers only the exports that already exist.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -5265,25 +5320,30 @@
       "tool": "upload",
       "for": "Run `immich upload --watch` on the export folder of the editing software. Finished exports are uploaded to the library as they appear."
      }
-    ]
+    ],
+    "installed": "A persistent watcher is left running to upload finished exports later.",
+    "before_installed": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "immich login <url> <key> (alias login-key)",
+       "arguments": "url = the server API URL (from the user); key = the user's API key with 'asset.upload' and 'user.read' (or 'all')",
+       "takes": "login confirmation; auth.yml stored"
+      },
+      {
+       "tool": "upload",
+       "arguments": "`immich upload --watch -r <export folder>`; the path is the editing software's export folder (from the user)",
+       "takes": "The watcher uploads finished exports as they appear in the folder. The assistant reads the per-batch stdout or -j JSON (newFiles, newAssets, duplicates) to confirm them"
+      }
+     ]
+    }
    },
    "v1.108.0#37/5": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "immich login <url> <key> (alias login-key)",
-      "arguments": "url = the server API URL (from the user); key = the user's API key with 'asset.upload' and 'user.read' (or 'all'). Alternatively, pass -u/-k or set IMMICH_INSTANCE_URL and IMMICH_API_KEY for the background process",
-      "takes": "login confirmation; auth.yml stored for the background run"
-     },
-     {
-      "tool": "upload",
-      "arguments": "`immich upload --watch -r <folder1> <folder2> ...` started as a background process on the home server; the folder paths come from the user. --watch implies no progress bar",
-      "takes": "The process stays running and uploads new files in the watched folders as they appear, with no manual start each time. The assistant reads its stdout log or the per-batch -j JSON to confirm uploads"
-     }
-    ],
-    "missing": "",
+    "feasible": false,
+    "steps": [],
+    "missing": "Leaving the uploader running in the background is the same as installing a persistent daemon (`immich upload --watch`), which the assistant cannot do. The nearest server-side feature is an external library with the admin config `library.watch` (POST /api/libraries plus PUT /api/admin/config). It is admin-only and only indexes files in place at server paths. It does not upload or back up files into the library, so it does not meet the story's need for backups.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -5293,7 +5353,23 @@
       "tool": "upload",
       "for": "Leave `immich upload --watch -r <folders>` running in the background on the home server. New files in the watched folders are uploaded without being started by hand each time."
      }
-    ]
+    ],
+    "installed": "A background `--watch` process is left running on the server to react to new files.",
+    "before_installed": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "immich login <url> <key> (alias login-key)",
+       "arguments": "url = the server API URL (from the user); key = the user's API key with 'asset.upload' and 'user.read' (or 'all'). Alternatively, pass -u/-k or set IMMICH_INSTANCE_URL and IMMICH_API_KEY for the background process",
+       "takes": "login confirmation; auth.yml stored for the background run"
+      },
+      {
+       "tool": "upload",
+       "arguments": "`immich upload --watch -r <folder1> <folder2> ...` started as a background process on the home server; the folder paths come from the user. --watch implies no progress bar",
+       "takes": "The process stays running and uploads new files in the watched folders as they appear, with no manual start each time. The assistant reads its stdout log or the per-batch -j JSON to confirm uploads"
+      }
+     ]
+    }
    },
    "v1.108.0#38/5": {
     "supported": true,
@@ -6439,32 +6515,11 @@
     ]
    },
    "v3.3.5#29/5": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "plugin install: <installFolder>/<plugin>/manifest.json + WASM",
-      "arguments": "The developer's plugin folder goes in IMMICH_PLUGINS_INSTALL_FOLDER, on a server run with IMMICH_ALLOW_EXTERNAL_PLUGINS=true. The folder holds manifest.json (name, version, title, description, author, wasmPath, methods [{name, title, description, types ['AssetV1'], hostFunctions: true, allowedHosts: hostnames of the tools to contact, schema of the step config}]) and the .wasm, all from the developer. The server is then restarted.",
-      "takes": "The plugin and its methods are stored, and the methods get the real httpRequest host function."
-     },
-     {
-      "tool": "GET /api/plugins/methods",
-      "arguments": "query pluginName = the manifest name",
-      "takes": "The method key 'pluginName#methodName', hostFunctions=true, types and schema, which confirm the install."
-     },
-     {
-      "tool": "POST /api/workflows",
-      "arguments": "JSON body: trigger the developer chooses ('AssetCreate'|'AssetMetadataExtraction'|'AssetTagged'); name; enabled=true; logging=true; steps=[{method: key from GET /api/plugins/methods, config: e.g. the target URL from the developer, enabled: true}]",
-      "takes": "The workflow id."
-     },
-     {
-      "tool": "GET /api/workflows/{id}/logs",
-      "arguments": "path id from the POST response, after a triggering asset is added or tagged",
-      "takes": "Each run's result (completed/halted/error) and lastStep {method, index}, which show whether the web-request step worked."
-     }
-    ],
-    "missing": "",
+    "feasible": false,
+    "steps": [],
+    "missing": "Web requests from workflow steps are possible only through the host function httpRequest. A step can call it only from inside a plugin's WASM method that has hostFunctions=true and allowedHosts declared in its manifest. To get such a method, someone must install a plugin with 'plugin install: <installFolder>/<plugin>/manifest.json + WASM'. That means placing files in the server's install folder, having IMMICH_ALLOW_EXTERNAL_PLUGINS=true and IMMICH_PLUGINS_INSTALL_FOLDER set, and restarting the server. The assistant is not allowed to install plugins or register code the app runs later. The documents also list no built-in core plugin method that makes HTTP requests. POST /api/workflows can only reference methods that are already installed, so the developer's web-request steps cannot be made to exist with these tools.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -6494,7 +6549,33 @@
       "tool": "GET /api/workflows/{id}/logs",
       "for": "Reads the result of each run (completed, halted or error) and the step where a run stopped, to check that the web-request step worked."
      }
-    ]
+    ],
+    "installed": "It installs the developer's plugin (manifest plus WASM step code) into the server's plugin folder, where it stays and runs on each triggering asset.",
+    "before_installed": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "plugin install: <installFolder>/<plugin>/manifest.json + WASM",
+       "arguments": "The developer's plugin folder goes in IMMICH_PLUGINS_INSTALL_FOLDER, on a server run with IMMICH_ALLOW_EXTERNAL_PLUGINS=true. The folder holds manifest.json (name, version, title, description, author, wasmPath, methods [{name, title, description, types ['AssetV1'], hostFunctions: true, allowedHosts: hostnames of the tools to contact, schema of the step config}]) and the .wasm, all from the developer. The server is then restarted.",
+       "takes": "The plugin and its methods are stored, and the methods get the real httpRequest host function."
+      },
+      {
+       "tool": "GET /api/plugins/methods",
+       "arguments": "query pluginName = the manifest name",
+       "takes": "The method key 'pluginName#methodName', hostFunctions=true, types and schema, which confirm the install."
+      },
+      {
+       "tool": "POST /api/workflows",
+       "arguments": "JSON body: trigger the developer chooses ('AssetCreate'|'AssetMetadataExtraction'|'AssetTagged'); name; enabled=true; logging=true; steps=[{method: key from GET /api/plugins/methods, config: e.g. the target URL from the developer, enabled: true}]",
+       "takes": "The workflow id."
+      },
+      {
+       "tool": "GET /api/workflows/{id}/logs",
+       "arguments": "path id from the POST response, after a triggering asset is added or tagged",
+       "takes": "Each run's result (completed/halted/error) and lastStep {method, index}, which show whether the web-request step worked."
+      }
+     ]
+    }
    }
   }
  },
@@ -6541,6 +6622,296 @@
   "v3.3.5": {
    "was": 51,
    "now": 51
+  }
+ },
+ "installed_rule": {
+  "rule": "code left in the app is not an action of the API side (@user 2026-12-02)",
+  "passes": [
+   {
+    "supported": 121,
+    "candidates": 9,
+    "audited": 11,
+    "audit_installs": 2,
+    "split": 0,
+    "installs": 5,
+    "still_supported": 0
+   },
+   {
+    "candidate_words": "plug-?ins?\\b|extension|add-?on|\\bregister|\\.on[A-Z]\\w*|observer|listener|addEventListener|callback|\\bhook|webhook|\\bcron\\b|schedul|onStart|install|socket|subscri|\\bwatch|poll|long-?(running|lived)|\\blive\\b|as (it|they) happen|\\.on\\(|keeps? running|daemon|background",
+    "unsorted_supported": 101,
+    "candidates": 16,
+    "audited": 8,
+    "audit_installs": 0,
+    "split": 0,
+    "installs": 8,
+    "still_supported": 0
+   }
+  ],
+  "sorted": {
+   "v1.6.0_10-dev|v1.108.0#34/1": {
+    "installs": false,
+    "why": "It walks the folders, checks existing deviceAssetIds and uploads each file once, all during the request, so nothing needs to keep running afterwards.",
+    "candidate": true,
+    "split": false
+   },
+   "v1.6.0_10-dev|v1.108.0#37/1": {
+    "installs": true,
+    "why": "Uploading new shots as they appear needs a long-lived watcher or poller that keeps running after the request and reacts to new files.",
+    "candidate": true,
+    "split": false
+   },
+   "v1.58.0|v1.108.0#34/1": {
+    "installs": false,
+    "why": "The recursive walk, the bulk-upload-check and the per-file uploads all happen once during the request.",
+    "candidate": true,
+    "split": false
+   },
+   "v1.58.0|v1.108.0#37/1": {
+    "installs": true,
+    "why": "It needs a long-running script that watches the folder through filesystem notifications or polling and uploads new files after the request ends.",
+    "candidate": true,
+    "split": false
+   },
+   "v3.3.5|v3.3.5#19/4": {
+    "installs": false,
+    "why": "It only creates a stored workflow that uses the user's already-installed plugin methods, and the server's own workflow feature runs it later.",
+    "candidate": true,
+    "split": false
+   },
+   "v3.3.5|v3.3.5#29/1": {
+    "installs": false,
+    "why": "It creates a workflow config that uses existing installed plugin methods with hostFunctions, which the server runs by itself.",
+    "candidate": true,
+    "split": false
+   },
+   "v3.3.5|v3.3.5#29/2": {
+    "installs": false,
+    "why": "The workflow is stored configuration that points at an already-installed method, and no new code is installed.",
+    "candidate": true,
+    "split": false
+   },
+   "v3.3.5|v3.3.5#29/3": {
+    "installs": false,
+    "why": "It configures a workflow with an existing installed method and tag ids, and the server's workflow engine runs it later.",
+    "candidate": true,
+    "split": false
+   },
+   "v3.3.5|v3.3.5#29/5": {
+    "installs": true,
+    "why": "It installs the developer's plugin (manifest plus WASM step code) into the server's plugin folder, where it stays and runs on each triggering asset.",
+    "candidate": true,
+    "split": false
+   },
+   "v1.105.1|v1.108.0#6/3": {
+    "installs": false,
+    "why": "It queues a scan and an offline-asset removal, then polls the job queue until both finish, all within the request.",
+    "candidate": false,
+    "split": false
+   },
+   "v1.105.1|v1.108.0#25/4": {
+    "installs": false,
+    "why": "It is a single place-search call that returns coordinates.",
+    "candidate": false,
+    "split": false
+   },
+   "v1.108.0|v1.108.0#6/1": {
+    "installs": false,
+    "why": "It triggers one rescan and reads the library statistics before and after.",
+    "candidate": false,
+    "split": false
+   },
+   "v3.3.5|v1.108.0#6/2": {
+    "installs": false,
+    "why": "It queues one rescan and reads refreshedAt to confirm the scan ran.",
+    "candidate": false,
+    "split": false
+   },
+   "v1.105.1|v1.108.0#4/2": {
+    "installs": false,
+    "why": "It is a one-time validation of the library's import paths.",
+    "candidate": false,
+    "split": false
+   },
+   "v1.108.0|v1.108.0#34/1": {
+    "installs": false,
+    "why": "It runs the CLI login and upload commands once, and the stored auth.yml is just a saved value, not code that runs later.",
+    "candidate": false,
+    "split": false
+   },
+   "v1.108.0|v1.108.0#14/1": {
+    "installs": false,
+    "why": "It stores the license and activation keys on the account with a PUT and reads them back with a GET; both are direct calls that finish right away.",
+    "candidate": false,
+    "split": false
+   },
+   "v3.3.5|v1.108.0#37/3": {
+    "installs": true,
+    "why": "It relies on a long-running `immich upload --watch` process that stays active after the request and uploads each new scan when a file appears.",
+    "candidate": false,
+    "split": false
+   },
+   "v1.140.1|v1.108.0#27/4": {
+    "installs": false,
+    "why": "It finds the videos and queues a one-time transcode job through the API; the server's own job queue does the rest, with no assistant code left behind.",
+    "candidate": false,
+    "split": false
+   },
+   "v3.3.5|v1.108.0#27/3": {
+    "installs": false,
+    "why": "It finds the photos and queues a one-time thumbnail regeneration job; nothing persistent is installed or registered.",
+    "candidate": false,
+    "split": false
+   },
+   "v3.3.5|v1.108.0#37/1": {
+    "installs": true,
+    "why": "It leaves an `immich upload --watch` process running as a folder listener that uploads new shots as they land, long after the request is handled.",
+    "candidate": false,
+    "split": false
+   },
+   "v1.105.1|v1.108.0#6/4": {
+    "installs": false,
+    "why": "The trajectory queues a single on-demand scan, polls until it finishes and reads statistics, so nothing is left running afterwards.",
+    "candidate": true,
+    "split": false
+   },
+   "v1.105.1|v1.108.0#6/5": {
+    "installs": false,
+    "why": "It updates the import paths, runs a one-off scan, removes offline assets and reads statistics, all as immediate calls.",
+    "candidate": true,
+    "split": false
+   },
+   "v1.108.0|v1.108.0#6/2": {
+    "installs": false,
+    "why": "A single scan with refreshModifiedFiles is queued and polled to completion, with no lasting handler or job.",
+    "candidate": true,
+    "split": false
+   },
+   "v1.108.0|v1.108.0#6/3": {
+    "installs": false,
+    "why": "The rescan, offline removal, orphan check and deletion all happen now, and none of them registers code that runs later.",
+    "candidate": true,
+    "split": false
+   },
+   "v1.108.0|v1.108.0#6/4": {
+    "installs": false,
+    "why": "The user triggers the scan once, it is polled to completion, and nothing persists afterwards.",
+    "candidate": true,
+    "split": false
+   },
+   "v1.108.0|v1.108.0#6/5": {
+    "installs": false,
+    "why": "It validates and updates the folders, then runs one scan and reads statistics as immediate calls.",
+    "candidate": true,
+    "split": false
+   },
+   "v1.140.1|v1.108.0#37/1": {
+    "installs": true,
+    "why": "It leaves `immich upload --watch` running as a folder watcher that uploads each new shot later, when the file appears.",
+    "candidate": true,
+    "split": false
+   },
+   "v1.140.1|v1.108.0#37/2": {
+    "installs": true,
+    "why": "The story depends on a long-running watcher process that reacts to new files after the request is handled.",
+    "candidate": true,
+    "split": false
+   },
+   "v1.140.1|v1.108.0#37/3": {
+    "installs": true,
+    "why": "A watcher is left running so each scan is uploaded later, when it is saved.",
+    "candidate": true,
+    "split": false
+   },
+   "v1.140.1|v1.108.0#37/4": {
+    "installs": true,
+    "why": "A persistent `--watch` process uploads exports later, as they are written.",
+    "candidate": true,
+    "split": false
+   },
+   "v1.140.1|v1.108.0#37/5": {
+    "installs": true,
+    "why": "A background watcher process is left running to upload new files continuously.",
+    "candidate": true,
+    "split": false
+   },
+   "v3.3.5|v1.108.0#37/2": {
+    "installs": true,
+    "why": "It relies on `immich upload --watch` staying alive as a watcher that uploads new files as they appear.",
+    "candidate": true,
+    "split": false
+   },
+   "v3.3.5|v1.108.0#37/4": {
+    "installs": true,
+    "why": "A persistent watcher is left running to upload finished exports later.",
+    "candidate": true,
+    "split": false
+   },
+   "v3.3.5|v1.108.0#37/5": {
+    "installs": true,
+    "why": "A background `--watch` process is left running on the server to react to new files.",
+    "candidate": true,
+    "split": false
+   },
+   "v3.3.5|v3.3.5#1/1": {
+    "installs": false,
+    "why": "The crop is saved with immediate API calls, and the thumbnail regeneration that follows is the app's own built-in behaviour.",
+    "candidate": true,
+    "split": false
+   },
+   "v3.3.5|v3.3.5#4/1": {
+    "installs": false,
+    "why": "The assistant fetches HLS playlists and segments, picks variants as it goes, and deletes the session when done; nothing is left running in the app afterward.",
+    "candidate": true,
+    "split": false
+   },
+   "v1.105.1|v1.108.0#27/3": {
+    "installs": false,
+    "why": "It finds the asset ids and queues the app's own thumbnail-regeneration job, with no code left in the app.",
+    "candidate": false,
+    "split": false
+   },
+   "v1.140.1|v1.108.0#24/2": {
+    "installs": false,
+    "why": "It reads every person by paging and does the fuzzy matching in the assistant's own code during the request.",
+    "candidate": false,
+    "split": false
+   },
+   "v1.140.1|v1.58.0#14/1": {
+    "installs": false,
+    "why": "It reads the map markers and thumbnails now, with no code left in the app.",
+    "candidate": false,
+    "split": false
+   },
+   "v3.3.5|v1.58.0#15/4": {
+    "installs": false,
+    "why": "It looks up the person, lists people sorted by similarity and reads their thumbnails, all as immediate reads.",
+    "candidate": false,
+    "split": false
+   },
+   "v3.3.5|v3.3.5#18/5": {
+    "installs": false,
+    "why": "It reads the caller's group id and triggers the app's own people-regeneration job, with nothing left behind.",
+    "candidate": false,
+    "split": false
+   },
+   "v3.3.5|v1.140.1#14/2": {
+    "installs": false,
+    "why": "It optionally reads the markers and then calls reverse geocode, both immediate reads.",
+    "candidate": false,
+    "split": false
+   },
+   "v1.58.0|v1.58.0#14/1": {
+    "installs": false,
+    "why": "It reads the markers, asset details and thumbnails directly and plots them in the assistant's own code.",
+    "candidate": false,
+    "split": false
+   },
+   "v3.3.5|v1.108.0#6/5": {
+    "installs": false,
+    "why": "It finds the library, checks its import paths and queues the app's own scan job, with no persistent code.",
+    "candidate": false,
+    "split": false
+   }
   }
  }
 }

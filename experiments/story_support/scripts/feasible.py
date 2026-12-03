@@ -17,6 +17,8 @@
     python3 feasible.py bound [check]   # ../story_success/inputs/figure2_bound.json (check: compare with a fresh one)
     python3 feasible.py api <app>       # the API judgments rechecked without the operator's tools, and the rest after
     python3 feasible.py never <app>     # stories with nowhere in the state to keep what they need: X, or out (alone)
+    python3 feasible.py installed <app> # the API judgments that rely on code left in the app, written again without it
+    python3 feasible.py complete <app>  # the API verdicts the recheck turned, written again under COMPLETE_RULE
     python3 feasible.py all <app>       # mark, map, recheck, release, then trajectory.py and place
 
 A story is supported at a point when an assistant can carry it out with the actions it has there: a trajectory of
@@ -416,6 +418,12 @@ def map_(app: str) -> None:
 
 # ---------------------------------------------------------------- recheck: a concrete trajectory per "supported"
 
+COMPLETE_RULE = """
+The records a story needs are the ones its words cover. A trajectory does not fail for leaving out records the story does not ask about: rows a tool hides by a filter or default the story does not mention (for example tasks hidden until a later start date, when the story asks for the open tasks), or rows past a fixed number one call returns, unless the story asks for more rows than that. It fails only when it cannot read or change something the story itself asks for."""
+"""Added 2026-12-03 (dataact REQUIREMENTS.md §평가, that day's line, item 4): the recheck had turned API verdicts to
+unsupported for completeness the story does not ask about (Tasks.org's open-tasks story, request U1-077). Only the
+verdicts the recheck had turned were written again under it (complete())."""
+
 TRAJ_SYSTEM = """You write, from an app's documents only, how an assistant carries out user stories with the tools there. Answer with one JSON object only.
 
 # The app's documents and tools
@@ -426,7 +434,8 @@ TRAJ_SYSTEM = """You write, from an app's documents only, how an assistant carri
 
 # What to do
 
-Another reader judged each story below supported, and named tools. For each story, write the trajectory: the tool calls in the order the assistant makes them, each with the arguments it passes and where each argument comes from (the story, a value the user gives, or what an earlier call returned), and what the assistant takes from what the call returns. Together the calls must read every value and leave every change the story wants, for all the records it needs. Name every tool exactly as the documents name it, and use only arguments and values the documents give. If no such trajectory exists with these tools, say so and what is missing; do not stretch a tool beyond what the documents say it does."""
+Another reader judged each story below supported, and named tools. For each story, write the trajectory: the tool calls in the order the assistant makes them, each with the arguments it passes and where each argument comes from (the story, a value the user gives, or what an earlier call returned), and what the assistant takes from what the call returns. Together the calls must read every value and leave every change the story wants, for all the records it needs. Name every tool exactly as the documents name it, and use only arguments and values the documents give. If no such trajectory exists with these tools, say so and what is missing; do not stretch a tool beyond what the documents say it does.
+""" + COMPLETE_RULE
 
 TRAJ_TAIL = """Stories, each with the earlier reader's judgment:
 
@@ -446,7 +455,8 @@ TRAJ_CHECK_SYSTEM = """You check, strictly against an app's documents, another r
 
 For each story and answer:
 1. If it gives a trajectory: every tool is in the documents under that name and takes and returns what the step says; every argument is at hand when its call is made (from the story, the user, or an earlier call); together the calls read every value and leave every change the story needs, for all the records it needs.
-2. If it says there is none: really no trajectory with these tools does what the story wants."""
+2. If it says there is none: really no trajectory with these tools does what the story wants.
+""" + COMPLETE_RULE
 
 TRAJ_CHECK_TAIL = """Stories and answers:
 
@@ -808,8 +818,8 @@ def place(app: str) -> dict | None:
     median = json.loads((st.HERE.parent / "story_success" / "inputs" / "median_order.json").read_text())["apps"][app]
     got = [s for s in median["stories"] if s in tj["need"]]
     have = set(tj["base"])
-    for s in got:
-        have |= tj["brings"][s]
+    for s in median["stories"]:
+        have |= tj["implemented_brings"].get(s, frozenset())
     count = sum(1 for s in tj["stories"] if s in tj["direct0"] or tj["need"][s] <= have)
     # the random orders' counts after N arrivals, by trajectory.random_orders' seed and rule
     # the same orders as trajectory.random_orders: one list of story indices shuffled again and again
@@ -857,6 +867,205 @@ def numbers(app: str) -> dict:
            "never": len(t.get("never", [])), "direct_first": t.get("direct_first")}
     print(json.dumps(out, ensure_ascii=False))
     return out
+
+
+# ---------------------------------------------------------------- installed: code left in the app
+# The API side's actions leave out code the assistant would leave in the app (@user 2026-12-02, dataact
+# REQUIREMENTS.md, the line that replaces hypothesis 2): the first experiment's agent only makes calls while it
+# handles a request, so a trajectory that installs a plugin or registers a handler the app runs later is not one it
+# has. Only the supported API verdicts whose trajectory might rely on such code are sorted (INSTALL_CANDIDATE, and a
+# sample of the others to measure what the words miss); those sorted as relying on it are written again under
+# INSTALL_RULE. The rule only takes actions away, so a trajectory without such code stays valid and is not redone.
+
+INSTALL_CANDIDATE = re.compile(
+    r"plug-?ins?\b|extension|add-?on|\bregister|\.on[A-Z]\w*|observer|listener|addEventListener|callback|"
+    r"\bhook|webhook|\bcron\b|schedul|onStart|install|socket|subscri|\bwatch|poll|long-?(running|lived)|"
+    r"\blive\b|as (it|they) happen|\.on\(|keeps? running|daemon|background|"
+    r"command[-_](?:<|[a-z])|command module|app director|custom command", re.I)
+"""Pass 1 (2026-12-02 18:30) used the words up to "install"; its sample of the other verdicts found socket listeners
+and folder watchers it missed, so pass 2 adds the words after it and sorts the verdicts pass 1 did not. A targeted
+supplement adds command modules after pass 2's Joplin audit found that wording; --extend-installed checks only
+remaining keyword matches, with no further random sample."""
+INSTALL_AUDIT = 0.1   # share of the other supported verdicts sorted too, at most INSTALL_AUDIT_MAX per file
+INSTALL_AUDIT_MAX = 60
+INSTALL_CHUNK = 15
+
+INSTALL_RULE = """
+
+# What the assistant cannot do
+
+The assistant's code runs only while it handles the request, and stops when it is done. It cannot install a plugin, extension, add-on or script in the app, and it cannot register code that the app runs later (an event handler, observer, listener, callback, hook or scheduled job). Calling the app's operations now, through any interface above, is allowed. When a story wants something to keep happening later, it is supported only if the app already does it by itself from stored values that the tools can set.
+"""
+
+INSTALL_SYSTEM = "You read trajectories: how an assistant would carry out user stories with an app's tools. Answer with one JSON object only."
+INSTALL_BODY = """An assistant carries out a request by writing code that calls an app's tools while the request is handled; its code stops when it is done. For each trajectory below, decide whether it relies on code that must stay in the app after the request is handled: a plugin, extension, add-on or script that the assistant installs or registers in the app, or a handler, observer, listener, callback, hook or scheduled job that the app runs later when something happens.
+
+Calls that read or change the app now do not count, even when they go through a plugin or extension interface; neither does a setting or stored value that the app's own features follow later (a reminder time, a rule the app applies by itself).
+
+Answer "installs": true only when the trajectory needs such code to do what the story wants.
+
+{items}
+
+Answer with JSON only: {{"items": [{{"id": "<id>", "installs": true | false, "why": "<one sentence>"}}]}}"""
+
+INSTALL_CHECK_SYSTEM = "You check another reader's decisions about trajectories: how an assistant would carry out user stories with an app's tools. Answer with one JSON object only."
+INSTALL_CHECK_BODY = """An assistant carries out a request by writing code that calls an app's tools while the request is handled; its code stops when it is done. Another reader decided, for each trajectory below, whether it relies on code that must stay in the app after the request is handled: a plugin, extension, add-on or script that the assistant installs or registers in the app, or a handler, observer, listener, callback, hook or scheduled job that the app runs later when something happens. Calls that read or change the app now do not count, even through a plugin or extension interface; neither does a setting or stored value that the app's own features follow later.
+
+Give your own decision for each.
+
+{items}
+
+Answer with JSON only: {{"items": [{{"id": "<id>", "installs": true | false, "why": "<one sentence>"}}]}}"""
+
+
+def installed(app: str, extend: bool = False) -> dict:
+    """The supported API verdicts that rely on code left in the app, sorted and then written again under
+    INSTALL_RULE; writes feasible/api_support*.json (the earlier file kept as <name>.before_installed.json)."""
+    import random
+    st.set_app(app)
+    feats = {f["fid"]: f for f in st.read_jsonl(st.FEATURES)}
+    rows = {r["sid"]: r for r in st.read_jsonl(st.STORIES)}
+    F = fdir(app)
+    summary = {}
+    for name in ("api_support", "api_support_x", "api_support_n"):
+        p_ = F / f"{name}.json"
+        if not p_.exists():
+            continue
+        data = json.loads(p_.read_text())
+        prior = data.get("installed_rule") or {}
+        if prior and "passes" not in prior:  # pass 1's file kept its counts at the top
+            prior = {"rule": prior["rule"], "sorted": prior["sorted"],
+                     "passes": [{k: v for k, v in prior.items() if k not in ("rule", "sorted")}]}
+        if len(prior.get("passes", [])) >= 2 and not extend:
+            print(f"{app}: {name} already completed both installed-code passes", flush=True)
+            continue
+        done = set(prior.get("sorted", {}))
+        items = [(t, s) for t, vs in data["support"].items() for s, v in vs.items()
+                 if v.get("supported") and f"{t}|{s}" not in done]
+        text = lambda t, s: json.dumps({"steps": data["support"][t][s].get("steps", []),
+                                        "tools": data["support"][t][s].get("tools", [])}, ensure_ascii=False)
+        cand = [i for i in items if INSTALL_CANDIDATE.search(text(*i))]
+        if extend and not cand:
+            print(f"{app}: {name} has no remaining installed-code keyword matches", flush=True)
+            continue
+        cset = set(cand)
+        rest = [i for i in items if i not in cset]
+        audit = [] if extend else random.Random(f"2026-12-02|{app}|{name}" + (f"|{len(prior['passes']) + 1}" if prior else "")).sample(rest, min(len(rest), INSTALL_AUDIT_MAX,
+                                                                         round(len(rest) * INSTALL_AUDIT)))
+        todo = cand + audit
+        iid = lambda i: f"{i[0]}|{i[1]}"
+        block = lambda group, ans=None: "\n\n".join(
+            f"Item {iid(i)} (release {i[0]})\n{story_text(rows[i[1]], feats)}\nTrajectory: {text(*i)}"
+            + (f"\nThe other reader: {json.dumps(ans[iid(i)], ensure_ascii=False)}" if ans else "")
+            for i in group)
+
+        def ask(group, step, system, body, ans=None, key=""):
+            got = st.ask_json(step, f"{name}:" + ",".join(iid(i) for i in group) + key, system,
+                              body.format(items=block(group, ans)), has_all("items", [iid(i) for i in group]),
+                              lenient=True)
+            by = {x.get("id"): x for x in got.get("items", [])}
+            return {iid(i): by.get(iid(i), {"installs": None, "why": "no answer"}) for i in group}
+
+        groups = st.chunks(todo, INSTALL_CHUNK)
+        first = {k: v for g in st.parallel(lambda g: ask(g, "finst", INSTALL_SYSTEM, INSTALL_BODY), groups)
+                 for k, v in g.items()}
+        second = {k: v for g in st.parallel(lambda g: ask(g, "finst-check", INSTALL_CHECK_SYSTEM,
+                                                          INSTALL_CHECK_BODY, first), groups)
+                  for k, v in g.items()}
+        split = [i for i in todo if first[iid(i)].get("installs") is not second[iid(i)].get("installs")]
+        third = {k: v for g in st.parallel(lambda g: ask(g, "finst-third", INSTALL_SYSTEM, INSTALL_BODY,
+                                                         key="#third"), st.chunks(split, INSTALL_CHUNK))
+                 for k, v in g.items()} if split else {}
+        decided = {iid(i): (third[iid(i)] if iid(i) in third else first[iid(i)]) for i in todo}
+        pos = [i for i in todo if decided[iid(i)].get("installs") is True]
+        # written again under the rule, per release
+        by_tag: dict[str, list[str]] = {}
+        for t, s in pos:
+            by_tag.setdefault(t, []).append(s)
+
+        def one(t):
+            docs, allowed, _ = agent_api_docs(app, t)
+            judged = {s: data["support"][t][s] for s in by_tag[t]}
+            return t, recheck_release(app, t, docs + INSTALL_RULE, allowed, judged, rows, feats, False, "fapi3")
+
+        new = dict(st.parallel(one, list(by_tag), workers=max(1, len(by_tag))))
+        out = json.loads(json.dumps(data))
+        for t, vs in new.items():
+            for s, v in vs.items():
+                out["support"][t][s] = {**v, "installed": decided[iid((t, s))].get("why", ""),
+                                        "before_installed": {k: data["support"][t][s].get(k)
+                                                             for k in ("supported", "steps")}}
+        sorted_ = {iid(i): {"installs": decided[iid(i)].get("installs"), "why": decided[iid(i)].get("why", ""),
+                            "candidate": i in cand, "split": i in split} for i in todo}
+        pass_ = {"candidate_words": INSTALL_CANDIDATE.pattern, "unsorted_supported": len(items),
+                 "targeted_supplement": extend,
+                 "candidates": len(cand), "audited": len(audit),
+                 "audit_installs": sum(1 for i in audit if decided[iid(i)].get("installs") is True),
+                 "split": len(split), "installs": len(pos),
+                 "still_supported": sum(1 for t, vs in new.items() for v in vs.values() if v.get("supported"))}
+        res = {"rule": "code left in the app is not an action of the API side (@user 2026-12-02)",
+               "passes": prior.get("passes", []) + [pass_], "sorted": {**prior.get("sorted", {}), **sorted_}}
+        out["installed_rule"] = res
+        if not (F / f"{name}.before_installed.json").exists():
+            p_.rename(F / f"{name}.before_installed.json")
+        p_.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n")
+        summary[name] = pass_
+        print(f"{app}: {name} {summary[name]}", flush=True)
+    return summary
+
+
+# ---------------------------------------------------------------- complete: verdicts the recheck turned, again
+
+def complete(app: str) -> dict:
+    """The API verdicts that the recheck turned to unsupported, written again under COMPLETE_RULE (dataact
+    REQUIREMENTS.md §평가, the line of 2026-12-03, item 4): every verdict with was_supported and not supported, but for
+    those turned by the installed-code rule (INSTALL_RULE, kept) and those of a release with no interface an agent
+    can call. They are written again with the agent's documents and INSTALL_RULE, so every rule but the corrected one
+    holds as before; the other verdicts are not looked at again (@user 2026-12-03). Writes feasible/api_support*.json,
+    the earlier file kept as <name>.before_complete.json."""
+    st.set_app(app)
+    feats = {f["fid"]: f for f in st.read_jsonl(st.FEATURES)}
+    rows = {r["sid"]: r for r in st.read_jsonl(st.STORIES)}
+    F = fdir(app)
+    summary = {}
+    for name in ("api_support", "api_support_x", "api_support_n"):
+        p_ = F / f"{name}.json"
+        if not p_.exists():
+            continue
+        data = json.loads(p_.read_text())
+        if "complete_rule" in data:
+            print(f"{app}: {name} already written again under the completeness rule", flush=True)
+            continue
+        turned = lambda v: (v.get("was_supported") and not v.get("supported") and not v.get("installed")
+                            and "no interface an agent" not in str(v.get("missing", "")))
+        by_tag = {t: [s for s, v in vs.items() if turned(v)] for t, vs in data["support"].items()}
+        by_tag = {t: ss for t, ss in by_tag.items() if ss}
+
+        def one(t):
+            docs, allowed, _ = agent_api_docs(app, t)
+            judged = {s: {"supported": True, "tools": data["support"][t][s].get("tools", [])} for s in by_tag[t]}
+            return t, recheck_release(app, t, docs + INSTALL_RULE, allowed, judged, rows, feats, False, "fapi4")
+
+        new = dict(st.parallel(one, list(by_tag), workers=max(1, len(by_tag))))
+        out = json.loads(json.dumps(data))
+        for t, vs in new.items():
+            for s, v in vs.items():
+                old = data["support"][t][s]
+                out["support"][t][s] = {**v, "before_complete": {k: old.get(k) for k in
+                                                                 ("supported", "steps", "missing", "check")}}
+        res = {"rule": "a trajectory does not fail for completeness the story does not ask about (@user 2026-12-03)",
+               "written_again": sum(len(v) for v in by_tag.values()),
+               "now_supported": sum(1 for vs in new.values() for v in vs.values() if v.get("supported")),
+               "items": {t: sorted(ss) for t, ss in by_tag.items()}}
+        out["complete_rule"] = res
+        out["rechecked"] = {t: {**c, "now": sum(1 for v in out["support"].get(t, {}).values() if v.get("supported"))}
+                            for t, c in data.get("rechecked", {}).items()}
+        if not (F / f"{name}.before_complete.json").exists():
+            p_.rename(F / f"{name}.before_complete.json")
+        p_.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n")
+        summary[name] = {k: res[k] for k in ("written_again", "now_supported")}
+        print(f"{app}: {name} {summary[name]}", flush=True)
+    return summary
 
 
 # ---------------------------------------------------------------- admin tools in the API descriptions
@@ -928,6 +1137,7 @@ def bound(check: bool = False) -> None:
     trajectory.json, the source files must be as HEAD commits them, and check compares the written file with a fresh
     computation. Writes ../story_success/inputs/figure2_bound.json. No model."""
     import hashlib
+    from pathlib import Path
     import subprocess
     import trajectory as tr
     repo = st.HERE.parents[1]
@@ -940,7 +1150,8 @@ def bound(check: bool = False) -> None:
                       "(rechecked); same, the API-order line with the state the release holds; random, the state of "
                       "condition 3's median order; count, Figure 2's values at the release's x (api, same, and the "
                       "median of the 10,000 random orders after x stories)", "apps": {}}
-    used = [median_path]
+    import aligned
+    used = [median_path, aligned.OUT, Path(tr.__file__), Path(aligned.__file__), Path(__file__)]
     for app in BOUND_APPS:
         m = median["apps"][app]
         tag = m["half_way_release"]
@@ -960,8 +1171,8 @@ def bound(check: bool = False) -> None:
             raise SystemExit(f"{app}: condition3/{app}/map.json and median_order.json name different stories")
         got = [x for x in order if x in tj["need"]]
         have = set(tj["base"])
-        for x in got:
-            have |= tj["brings"][x]
+        for x in order:
+            have |= tj["implemented_brings"].get(x, frozenset())
         sets["random"] = sorted(x for x in stories if x in tj["direct0"] or tj["need"][x] <= have)
         if (len(sets["api"]), len(sets["same"])) != (step["api"], step["exoapp"]):
             raise SystemExit(f"{app}: the sets ({len(sets['api'])}, {len(sets['same'])}) differ from trajectory.json "
@@ -971,11 +1182,16 @@ def bound(check: bool = False) -> None:
         used += files
         result["apps"][app] = {
             "half_way_release": tag, "N": step["x"], "N_condition3": m["N"], "stories": t["n"],
+            "story_ids": sorted(stories),
             "same_from": "trajectory.json steps[].exoapp: the API order's state plus the latest version's items the "
                          "release holds (feasible/map.json), and the stories the release supports as it stands",
             "count": {"api": step["api"], "same": step["exoapp"], "random": t["random"]["median"][step["x"] - 1]},
             "sets_size": {k: len(v) for k, v in sets.items()},
-            "condition3_stories_in_set": len(got), "sets": sets,
+            "condition3_stories_in_set": len(got),
+            "condition3_stories_with_marks": sum(x in tj["implemented_brings"] for x in order),
+            "condition3_state_from": "Every registered implemented story with marks, including stories excluded "
+                                     "from the evaluated population; the frozen Built app is unchanged",
+            "sets": sets,
             "source_files": {rel(f): sha(f) for f in files}}
     dirty = subprocess.run(["git", "-C", str(repo), "status", "--porcelain", "--", *map(rel, used)],
                            capture_output=True, text=True, check=True).stdout.strip()
@@ -1083,18 +1299,23 @@ def summary(old: bool = False) -> None:
 
 def per_item(app: str) -> float:
     """How many stories one state item serves on average, over every S and X story the trajectory marks give and
-    the items they mark, with the items the never step named for the stories it sorted in_state (as matrix.py
-    summary counts it over the old marks, which the paper's §2.2 quotes)."""
+    the items they mark, with the items the never step named for the stories it sorted in_state, after the
+    corrections of need_audit.py (as matrix.py summary counts it over the old marks, which the paper's §2.2 quotes)."""
     F = st.app_dir(app) / "feasible"
     fm = json.loads((F / "marks.json").read_text())
     nv = json.loads((F / "never.json").read_text())["stories"] if (F / "never.json").exists() else {}
     known = {i["id"] for i in json.loads((st.app_dir(app) / "columns.json").read_text())["items"]}
+    import trajectory as tr
+    fixes = tr.corrections(app)
     use: dict[str, int] = {}
     for s in fm["stories"]:
         items = set(fm["marks"].get(s, []))
         v = nv.get(s, {})
         if v.get("passed") and v.get("class") == "in_state":
             items |= {i for i in v.get("items", []) if i in known}
+        c = fixes.get(s)
+        if c:  # the corrections of 2026-12-03 (need_audit.py)
+            items = (items - set(c["drop"])) | set(c["add"])
         for i in items:
             use[i] = use.get(i, 0) + 1
     return sum(use.values()) / max(1, len(use))
@@ -1140,9 +1361,11 @@ def cost(app: str) -> dict:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("step", choices=["mark", "map", "recheck", "release", "place", "numbers", "admin", "cost", "all",
-                                     "state", "summary", "api", "never", "steps", "table", "bound"])
+                                     "state", "summary", "api", "never", "steps", "table", "bound", "installed",
+                                     "complete"])
     ap.add_argument("app", nargs="?", default="all")
     ap.add_argument("--only", nargs="*", help="recheck: these files only (api_support, start_support, ...)")
+    ap.add_argument("--extend-installed", action="store_true", help="installed: check remaining keyword matches after the two passes")
     a = ap.parse_args()
     if a.step == "summary":
         summary(old=a.app == "old")
@@ -1174,6 +1397,12 @@ def main() -> None:
             continue
         if a.step == "never":
             never(app)
+            continue
+        if a.step == "installed":
+            installed(app, extend=a.extend_installed)
+            continue
+        if a.step == "complete":
+            complete(app)
             continue
         if a.step in ("all", "state"):
             # "state": every step but the recheck of the API judgments, which waits for a decision on the tools

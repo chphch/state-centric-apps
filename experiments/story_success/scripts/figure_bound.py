@@ -83,6 +83,10 @@ def build(previous: dict, judgments: dict, population: dict) -> dict:
         selected, kept = set(pop["selected"].values()), set(pop["kept"])
         if len(selected) != len(pop["selected"]) or not kept <= selected or len(kept) != app["n"]:
             raise ValueError(f"{name}: invalid story population")
+        if "shared_population" in previous or "shared_stories" in app:
+            reviewed = {sid: cid for cid, sid in pop["selected"].items() if sid in kept}
+            if app.get("shared_stories") != reviewed:
+                raise ValueError(f"{name}: reviewed requests differ from the shared story-to-request mapping")
         app["bound"], app["bound_confirmed"], app["bound_undecided"] = {}, {}, {}
         for cond, key in KEY.items():
             own = judgments["apps"][name][cond]

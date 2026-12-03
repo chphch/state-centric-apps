@@ -667,7 +667,13 @@ class Condition:
         state_runner.start_hashes(app, start, self.folder)  # before any run copies it
         return {"start": start, "tables_sha256": self.check_tables(start)}
 
-    def prepare_api(self, now: str, size: int) -> dict[str, Any]:
+    def prepare_api(self, now: str, size: int, first: int = 0) -> dict[str, Any]:
+        """The condition's API pool. first > 0 (--pool-first): instances first..first+size-1 over the template's own
+        copy _t<first>, so a second driver beside one whose pool holds instances 0.. of the same release shares no
+        container, database or template with it (the template may be closed by then: the copy's hashes, checked
+        against the manifest, stand for it)."""
+        if first:
+            return self.prepare_api_beside(now, size, first)
         pool = pools.pool_for(self.app, self.m["release"])
         template = self.m["template"]
         try:
@@ -704,6 +710,45 @@ class Condition:
         self.functions = api_functions.functions(api_functions.load(at(self.m["operations"])))
         write_json(self.folder / "functions.json", self.functions)
         return {"template": template, "instances": self.cap, "tables_sha256": self.check_tables(template),
+                "functions_sha256": common.sha256(json.dumps(self.functions["functions"], sort_keys=True))}
+
+    def prepare_api_beside(self, now: str, size: int, first: int) -> dict[str, Any]:
+        pool = pools.pool_for(self.app, self.m["release"])
+        template = self.m["template"]
+        meta_path = self.folder / "pool.json"
+        if meta_path.exists():
+            meta = json.loads(meta_path.read_text(encoding="utf-8"))
+            if (meta["template"], meta["release"], meta["now"]) != (template, self.m["release"], now):
+                raise SystemExit(f"{meta_path} is a pool of {meta['template']} at {meta['now']}; take it down first")
+            if meta["instances"][0]["i"] != first:
+                raise SystemExit(f"{meta_path}: its instances start at {meta['instances'][0]['i']}, not {first}")
+            self.log(f"{self.app}/c1: the pool of {len(meta['instances'])} instances is up already")
+        else:
+            copy = pool.make_template_copy(template, first, common.copy_lock(self.folder))
+            pool.psql(f"ALTER DATABASE {copy} ALLOW_CONNECTIONS true")  # a copy an earlier pool made and closed
+            hashes = api_runner.template_hashes(pool, copy, self.folder)
+            self.check_tables(copy)  # the copy's rows are the manifest's
+            own = self.folder / f"start.{template}.tables.json"  # what run_unit compares end states with
+            if not own.exists():
+                write_json(own, hashes)
+            pool.close_template_copy(copy)
+            extra = {}
+            if getattr(pool, "STATE_ROWS", None):
+                extra["state_rows"] = self.state_rows(pool.STATE_ROWS)
+            with pool.copy_lock_of({"template": copy}, common.copy_lock(self.folder)):
+                made = pool.up(first + size, copy, dt.datetime.fromisoformat(now), first=first, **extra)
+            meta = {"app": self.app, "release": self.m["release"], "template": template, "now": now,
+                    "title": self.title, "what": self.what, "instances": [{**x, "template": copy} for x in made]}
+            write_json(meta_path, meta)
+            self.log(f"{self.app}/c1: a pool of {len(made)} instances ({first}..{first + size - 1}) over the "
+                     f"template copy {copy}")
+        if hasattr(pool, "media_sha256") and pool.media_sha256(template) != self.m.get("media_sha256"):
+            raise SystemExit(f"{self.app}/c1: the media files of {template} do not hash to the manifest's")
+        self.cap = len(meta["instances"])
+        self.functions = api_functions.functions(api_functions.load(at(self.m["operations"])))
+        write_json(self.folder / "functions.json", self.functions)
+        return {"template": template, "instances": self.cap, "first": first,
+                "tables_sha256": self.check_tables(template),
                 "functions_sha256": common.sha256(json.dumps(self.functions["functions"], sort_keys=True))}
 
     def state_rows(self, table: str) -> list[dict[str, Any]]:
@@ -1141,7 +1186,7 @@ class Driver:
                 now = p.now(app)
                 for c in p.conditions:
                     cond = conds[(app, c)] = Condition(p, app, c, self.folder / app / c, self.log)
-                    made[f"{app}/{c}"] = (cond.prepare_api(now, pool_size(left, app, a.serves, a.pool_size))
+                    made[f"{app}/{c}"] = (cond.prepare_api(now, pool_size(left, app, a.serves, a.pool_size), a.pool_first)
                                           if cond.kind == "api" else cond.prepare_state(now, built))
                     write_json(built_path, {"databases": built})
                 if f"{app}/c1" in made and f"{app}/c2" in made:  # README §초기 상태: the two start from the same rows
@@ -1857,6 +1902,9 @@ def main(argv: list[str] | None = None) -> int:
         s.add_argument("--order-seed", type=int, default=ORDER_SEED)
         s.add_argument("--serves", type=int, default=4, help="serve jobs (one GPU each)")
         s.add_argument("--pool-size", type=int, help="an API pool's instances (default: pool_size())")
+        s.add_argument("--pool-first", type=int, default=0,
+                       help="an API pool's first instance (> 0: beside another driver's pool of the same release, "
+                            "over the template's own copy; Condition.prepare_api)")
         s.add_argument("--limit", type=int, help="only the first N units of the order (a test)")
         s.add_argument("--runs-per-gpu", type=int, help=f"runs at a time per healthy endpoint (default "
                                                         f"{common.RUNS_PER_GPU})")

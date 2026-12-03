@@ -1286,5 +1286,115 @@
    "was": 8,
    "now": 8
   }
+ },
+ "installed_rule": {
+  "rule": "code left in the app is not an action of the API side (@user 2026-12-02)",
+  "passes": [
+   {
+    "supported": 29,
+    "candidates": 10,
+    "audited": 2,
+    "audit_installs": 0,
+    "split": 0,
+    "installs": 0,
+    "still_supported": 0
+   },
+   {
+    "candidate_words": "plug-?ins?\\b|extension|add-?on|\\bregister|\\.on[A-Z]\\w*|observer|listener|addEventListener|callback|\\bhook|webhook|\\bcron\\b|schedul|onStart|install|socket|subscri|\\bwatch|poll|long-?(running|lived)|\\blive\\b|as (it|they) happen|\\.on\\(|keeps? running|daemon|background",
+    "unsorted_supported": 17,
+    "candidates": 0,
+    "audited": 2,
+    "audit_installs": 0,
+    "split": 0,
+    "installs": 0,
+    "still_supported": 0
+   }
+  ],
+  "sorted": {
+   "v0.1.0|v2.5.0#2/1": {
+    "installs": false,
+    "why": "It reads the products, inserts a stock row, and optionally reads statistics, all as direct calls during the request.",
+    "candidate": true,
+    "split": false
+   },
+   "v2.1.0|v2.5.0#11/5": {
+    "installs": false,
+    "why": "One direct API call adds the missing products to the shopping list and an optional read confirms the result; nothing is left running in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v3.1.3|v2.5.0#10/1": {
+    "installs": false,
+    "why": "It calls the lookup endpoint, which runs the lookup plug-in the app already has configured; the assistant installs nothing and only reports an error if no plug-in is configured.",
+    "candidate": true,
+    "split": false
+   },
+   "v3.1.3|v2.5.0#10/3": {
+    "installs": false,
+    "why": "The units come from the app's already-configured lookup plug-in through a direct add=true call followed by reads; the assistant does not install or register any plug-in.",
+    "candidate": true,
+    "split": false
+   },
+   "v4.2.0|v2.5.0#10/1": {
+    "installs": false,
+    "why": "A single lookup call uses the existing configured plugin and returns the product data now.",
+    "candidate": true,
+    "split": false
+   },
+   "v4.2.0|v2.5.0#10/2": {
+    "installs": false,
+    "why": "The add=true lookup creates the product and its barcode row immediately, and a read confirms the barcode now resolves to it; no code stays behind.",
+    "candidate": true,
+    "split": false
+   },
+   "v4.2.0|v2.5.0#10/3": {
+    "installs": false,
+    "why": "The add=true lookup stores the units and the conversion row immediately, and a product read confirms them.",
+    "candidate": true,
+    "split": false
+   },
+   "v4.2.0|v2.5.0#10/5": {
+    "installs": false,
+    "why": "It does a lookup without creating anything and reads existing products, all as direct calls now.",
+    "candidate": true,
+    "split": false
+   },
+   "v4.7.1|v2.5.0#10/1": {
+    "installs": false,
+    "why": "A direct lookup call returns the data from the already-configured plugin.",
+    "candidate": true,
+    "split": false
+   },
+   "v4.7.1|v2.5.0#10/2": {
+    "installs": false,
+    "why": "The add=true lookup creates the product and its barcode now, and a by-barcode read confirms it; nothing persistent is installed.",
+    "candidate": true,
+    "split": false
+   },
+   "v4.7.1|v2.5.0#10/5": {
+    "installs": false,
+    "why": "It does a lookup, reads products, then either attaches the barcode or creates the product, all as immediate API calls.",
+    "candidate": false,
+    "split": false
+   },
+   "v4.7.1|v2.5.0#10/3": {
+    "installs": false,
+    "why": "The add=true lookup writes the units and conversion rows immediately, and reads confirm them.",
+    "candidate": false,
+    "split": false
+   },
+   "v4.7.1|v2.5.0#11/5": {
+    "installs": false,
+    "why": "The trajectory only makes immediate API calls: it looks up the list, adds the missing products, and reads the volatile stock to report back, with nothing left in the app afterward.",
+    "candidate": false,
+    "split": false
+   },
+   "v2.1.0|v2.5.0#4/2": {
+    "installs": false,
+    "why": "The assistant matches the scanned barcode and calls the open endpoint now, without registering any scanner listener or other persistent code in the app.",
+    "candidate": false,
+    "split": false
+   }
+  }
  }
 }

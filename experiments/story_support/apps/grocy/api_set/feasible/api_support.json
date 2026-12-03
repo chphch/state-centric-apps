@@ -14464,35 +14464,35 @@
     "steps": [
      {
       "tool": "GET /api/objects/{entity}/search/{searchString}",
-      "arguments": "entity = 'products' (fixed); searchString = the product name the user gives, URL-encoded",
-      "takes": "The id of the product the opened package belongs to. If several rows match, the assistant asks the user which one."
+      "arguments": "entity = 'products'; searchString = the product name the user gives, URL-encoded. Skip this step if the user names the product by id. If the user gives a barcode, call GET /api/stock/products/by-barcode/{barcode} instead and read product.id.",
+      "takes": "The matching products rows. If several match, ask the user which one. Keep its id as productId and its default_best_before_days_after_open, which shows how opening will change the due date."
      },
      {
       "tool": "GET /api/stock/products/{productId}/entries",
-      "arguments": "productId = the id from the search call",
-      "takes": "The product's stock rows with id, amount, best_before_date, purchased_date, location_id, open, opened_date and stock_id. The assistant picks the row the user means by its dates, location or amount. It checks that open is 0 and keeps that row's stock_id and amount."
+      "arguments": "productId = the id from the previous step",
+      "takes": "All stock rows of the product, each with id, amount, best_before_date, purchased_date, stock_id, price, open, opened_date and location_id. Pick the specific item the user means by its purchase date, due date, location or price, and confirm it has open = 0. Keep its stock_id and its amount."
      },
      {
       "tool": "POST /api/stock/products/{productId}/open",
-      "arguments": "productId = the same product id; JSON body {\"amount\": the chosen row's amount from the entries call (or a smaller amount the user gives if only part was opened), \"stock_entry_id\": the chosen row's stock_id from the entries call}",
-      "takes": "The product-opened stock_log row and its id (booking id). The entry now has open=1 and opened_date = today. Its best_before_date becomes today + the product's default_best_before_days_after_open when that value is > 0, so its shelf life is tracked as opened."
+      "arguments": "productId = the same id. JSON body: amount = the amount of the chosen entry, or the smaller amount the user says was opened (for example 1); stock_entry_id = the stock_id of the chosen entry from the entries call.",
+      "takes": "The stock_log row with transaction_type 'product-opened' and opened_date today. Keep its id as the booking id. The app has set open = 1 and opened_date on that stock row. If default_best_before_days_after_open > 0, it has also moved best_before_date to today + that many days. If amount is less than the entry, the app splits the row so only the opened part is marked. If the call returns 400 'Amount to be opened cannot be > current unopened stock amount', ask the user for a valid amount."
      },
      {
       "tool": "GET /api/stock/products/{productId}/entries",
-      "arguments": "productId = the same product id",
-      "takes": "Confirmation that the chosen entry now shows open = 1, its opened_date and its new best_before_date."
+      "arguments": "productId = the same id",
+      "takes": "Confirms that the chosen item now has open = 1, an opened_date and the new best_before_date, and reports these to the user."
      },
      {
       "tool": "POST /api/stock/bookings/{bookingId}/undo",
-      "arguments": "Only if the user wants this marking reversed. bookingId = the booking id returned by the open call; no body",
-      "takes": "204. The entry is back to open=0 and opened_date=NULL."
+      "arguments": "Use only if the user wants an item marked opened by mistake to be unopened again. bookingId = the id of the 'product-opened' booking for that item, either from the open call above or as given by the user. GET /api/stock/bookings/{bookingId} can check that a known id is the item's 'product-opened' booking: matching stock_id, undone = 0.",
+      "takes": "204 means the app has set open = 0 and opened_date = NULL on the stock rows with that stock_id. A 400 'Booking has subsequent dependent bookings, undo not possible' or 'already undone' is reported to the user."
      }
     ],
-    "missing": "",
+    "missing": "Marking a specific unopened item as opened, the case in this story, is fully covered by the open endpoint with stock_entry_id. The earlier judgment's ExecuteLookup / GET /api/stock/barcodes/external-lookup route cannot be used. ExecuteLookup is not a tool in the documents. The assistant cannot install or change a plug-in. The route always passes barcode = null, and it only inserts products; it does not write stock rows. The stock table is also not exposed through /api/objects. So un-marking works only by undoing an existing 'product-opened' booking. That needs a known booking id, because there is no call that lists bookings. It also fails when later dependent bookings exist. There is no way to directly set open = 0 on an arbitrary stock row.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
-    "answered_again": true,
+    "answered_again": false,
     "tools": [
      {
       "tool": "GET /api/stock/products/{productId}/entries",
@@ -14511,13 +14511,36 @@
       "for": "alternatively marks an unopened item as opened, using stock_entry_id = its stock_id"
      }
     ],
-    "first": {
-     "feasible": true,
-     "passed": true,
-     "unknown_tools": [
-      "GET /api/objects/products/search/{searchString}"
-     ],
-     "check": ""
+    "installed": "The tool list relies on a barcode-lookup plug-in (ExecuteLookup), installed in the app and triggered by external-lookup, to change the stock row's opened state.",
+    "before_installed": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "GET /api/objects/{entity}/search/{searchString}",
+       "arguments": "entity = 'products' (fixed); searchString = the product name the user gives, URL-encoded",
+       "takes": "The id of the product the opened package belongs to. If several rows match, the assistant asks the user which one."
+      },
+      {
+       "tool": "GET /api/stock/products/{productId}/entries",
+       "arguments": "productId = the id from the search call",
+       "takes": "The product's stock rows with id, amount, best_before_date, purchased_date, location_id, open, opened_date and stock_id. The assistant picks the row the user means by its dates, location or amount. It checks that open is 0 and keeps that row's stock_id and amount."
+      },
+      {
+       "tool": "POST /api/stock/products/{productId}/open",
+       "arguments": "productId = the same product id; JSON body {\"amount\": the chosen row's amount from the entries call (or a smaller amount the user gives if only part was opened), \"stock_entry_id\": the chosen row's stock_id from the entries call}",
+       "takes": "The product-opened stock_log row and its id (booking id). The entry now has open=1 and opened_date = today. Its best_before_date becomes today + the product's default_best_before_days_after_open when that value is > 0, so its shelf life is tracked as opened."
+      },
+      {
+       "tool": "GET /api/stock/products/{productId}/entries",
+       "arguments": "productId = the same product id",
+       "takes": "Confirmation that the chosen entry now shows open = 1, its opened_date and its new best_before_date."
+      },
+      {
+       "tool": "POST /api/stock/bookings/{bookingId}/undo",
+       "arguments": "Only if the user wants this marking reversed. bookingId = the booking id returned by the open call; no body",
+       "takes": "204. The entry is back to open=0 and opened_date=NULL."
+      }
+     ]
     }
    },
    "v3.1.3#9/5": {
@@ -40813,6 +40836,1550 @@
   "v4.7.1": {
    "was": 225,
    "now": 225
+  }
+ },
+ "installed_rule": {
+  "rule": "code left in the app is not an action of the API side (@user 2026-12-02)",
+  "passes": [
+   {
+    "supported": 941,
+    "candidates": 106,
+    "audited": 60,
+    "audit_installs": 0,
+    "split": 0,
+    "installs": 1,
+    "still_supported": 1
+   },
+   {
+    "candidate_words": "plug-?ins?\\b|extension|add-?on|\\bregister|\\.on[A-Z]\\w*|observer|listener|addEventListener|callback|\\bhook|webhook|\\bcron\\b|schedul|onStart|install|socket|subscri|\\bwatch|poll|long-?(running|lived)|\\blive\\b|as (it|they) happen|\\.on\\(|keeps? running|daemon|background",
+    "unsorted_supported": 775,
+    "candidates": 27,
+    "audited": 60,
+    "audit_installs": 0,
+    "split": 0,
+    "installs": 0,
+    "still_supported": 0
+   }
+  ],
+  "sorted": {
+   "v0.1.0|v2.5.0#1/1": {
+    "installs": false,
+    "why": "A single read of the products table, filtered in code, returns the matching product right away.",
+    "candidate": true,
+    "split": false
+   },
+   "v0.1.0|v2.5.0#5/1": {
+    "installs": false,
+    "why": "Reads of the products, stock and quantity_units tables are enough to list each package now.",
+    "candidate": true,
+    "split": false
+   },
+   "v0.1.0|v4.7.1#1/5": {
+    "installs": false,
+    "why": "The user's own script makes ordinary read and insert API calls; nothing is installed or registered in Grocy.",
+    "candidate": true,
+    "split": false
+   },
+   "v2.1.0|v2.5.0#11/1": {
+    "installs": false,
+    "why": "One API call adds the missing products to the shopping list immediately.",
+    "candidate": true,
+    "split": false
+   },
+   "v2.1.0|v2.5.0#11/4": {
+    "installs": false,
+    "why": "The nightly schedule is the user's own cron script on their device, which simply calls the API; nothing is installed or scheduled inside Grocy.",
+    "candidate": true,
+    "split": false
+   },
+   "v2.1.0|v2.5.0#12/5": {
+    "installs": false,
+    "why": "Read and delete calls remove the product's shopping-list rows right away.",
+    "candidate": true,
+    "split": false
+   },
+   "v2.1.0|v2.5.0#13/5": {
+    "installs": false,
+    "why": "One clear call empties the shopping list immediately.",
+    "candidate": true,
+    "split": false
+   },
+   "v2.1.0|v2.5.0#15/5": {
+    "installs": false,
+    "why": "A recipe lookup and one POST add the missing ingredients now.",
+    "candidate": true,
+    "split": false
+   },
+   "v2.1.0|v2.5.0#19/1": {
+    "installs": false,
+    "why": "Two reads return the chores and their next due times.",
+    "candidate": true,
+    "split": false
+   },
+   "v2.1.0|v2.5.0#19/4": {
+    "installs": false,
+    "why": "Reads of the chore's details give its tracked count and schedule.",
+    "candidate": true,
+    "split": false
+   },
+   "v2.1.0|v2.5.0#20/1": {
+    "installs": false,
+    "why": "One execute call records the chore as done now.",
+    "candidate": true,
+    "split": false
+   },
+   "v2.1.0|v2.5.0#25/1": {
+    "installs": false,
+    "why": "A file upload and a product update link the picture immediately.",
+    "candidate": true,
+    "split": false
+   },
+   "v2.1.0|v2.5.0#25/4": {
+    "installs": false,
+    "why": "Upload, update and download calls handle the manuals right away.",
+    "candidate": true,
+    "split": false
+   },
+   "v2.1.0|v2.5.0#27/4": {
+    "installs": false,
+    "why": "The script writes setting values once, and Grocy's own features use those stored preferences later.",
+    "candidate": true,
+    "split": false
+   },
+   "v2.1.0|v3.1.3#15/4": {
+    "installs": false,
+    "why": "Reads and inserts or updates put the expired products on the shared list now.",
+    "candidate": true,
+    "split": false
+   },
+   "v2.1.0|v3.1.3#15/5": {
+    "installs": false,
+    "why": "The user's own external script reads stock and inserts shopping_list rows through the REST API, so nothing is installed or registered inside the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v2.1.0|v3.1.3#16/1": {
+    "installs": false,
+    "why": "It is a one-time read of stock and the list followed by inserting the missing shopping_list rows.",
+    "candidate": true,
+    "split": false
+   },
+   "v2.1.0|v3.1.3#16/5": {
+    "installs": false,
+    "why": "The user's own script makes plain API reads and inserts, and no code is placed in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v2.5.0|v2.5.0#11/4": {
+    "installs": false,
+    "why": "The nightly schedule runs on the user's own device and only calls the add-missing-products endpoint, so the app runs no job of its own.",
+    "candidate": true,
+    "split": false
+   },
+   "v2.5.0|v2.5.0#19/1": {
+    "installs": false,
+    "why": "It only reads chores and their due times.",
+    "candidate": true,
+    "split": false
+   },
+   "v2.5.0|v2.5.0#19/4": {
+    "installs": false,
+    "why": "It only reads one chore's details and tracked count.",
+    "candidate": true,
+    "split": false
+   },
+   "v2.5.0|v2.5.0#21/4": {
+    "installs": false,
+    "why": "It creates an API key, which is a stored value, and an external program calls the recalculate endpoint, so no code lives in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v2.5.0|v2.5.0#25/2": {
+    "installs": false,
+    "why": "It downloads resized pictures with query parameters.",
+    "candidate": true,
+    "split": false
+   },
+   "v2.5.0|v2.5.0#27/4": {
+    "installs": false,
+    "why": "The script writes setting values once, and the app's own features apply them.",
+    "candidate": true,
+    "split": false
+   },
+   "v2.5.0|v3.1.3#9/4": {
+    "installs": true,
+    "why": "The tool list relies on a barcode-lookup plug-in (ExecuteLookup), installed in the app and triggered by external-lookup, to change the stock row's opened state.",
+    "candidate": true,
+    "split": false
+   },
+   "v2.5.0|v3.1.3#15/5": {
+    "installs": false,
+    "why": "The user's external scheduled script reads volatile stock and inserts shopping_list rows through the API.",
+    "candidate": true,
+    "split": false
+   },
+   "v2.5.0|v3.1.3#16/5": {
+    "installs": false,
+    "why": "The user's own script makes direct API reads and inserts, and nothing is registered in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v3.1.3|v2.5.0#2/5": {
+    "installs": false,
+    "why": "It adds stock and requests labels directly, and the label webhook is an existing app setting rather than installed code.",
+    "candidate": true,
+    "split": false
+   },
+   "v3.1.3|v2.5.0#11/4": {
+    "installs": false,
+    "why": "The schedule lives outside Grocy and the script makes one API call per run.",
+    "candidate": true,
+    "split": false
+   },
+   "v3.1.3|v2.5.0#19/1": {
+    "installs": false,
+    "why": "It only reads the chores list with their due times.",
+    "candidate": true,
+    "split": false
+   },
+   "v3.1.3|v2.5.0#19/4": {
+    "installs": false,
+    "why": "It only reads the chore, its stats and its log rows now and computes the execution intervals in the assistant's own code.",
+    "candidate": true,
+    "split": false
+   },
+   "v3.1.3|v2.5.0#21/4": {
+    "installs": false,
+    "why": "The recurring recalculation is triggered by an outside program's own timer calling an existing endpoint, so nothing is installed or scheduled inside the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v3.1.3|v2.5.0#25/1": {
+    "installs": false,
+    "why": "It uploads the picture and updates the product row with direct calls now.",
+    "candidate": true,
+    "split": false
+   },
+   "v3.1.3|v2.5.0#25/4": {
+    "installs": false,
+    "why": "It uploads, links and downloads the manual with direct calls now.",
+    "candidate": true,
+    "split": false
+   },
+   "v3.1.3|v2.5.0#25/5": {
+    "installs": false,
+    "why": "It reads, uploads, links, downloads and deletes the attached files with direct calls now.",
+    "candidate": true,
+    "split": false
+   },
+   "v3.1.3|v3.1.3#4/1": {
+    "installs": false,
+    "why": "It calls the print-label endpoint now, and the server's built-in webhook setting sends the label, so no added code is needed.",
+    "candidate": true,
+    "split": false
+   },
+   "v3.1.3|v3.1.3#4/2": {
+    "installs": false,
+    "why": "It picks the stock entry and calls that entry's print-label endpoint now.",
+    "candidate": true,
+    "split": false
+   },
+   "v3.1.3|v3.1.3#4/3": {
+    "installs": false,
+    "why": "It prints the labels now, and later scans use the app's existing by-barcode endpoints without any installed code.",
+    "candidate": true,
+    "split": false
+   },
+   "v3.1.3|v3.1.3#4/4": {
+    "installs": false,
+    "why": "It prints one label per stock entry with direct calls and relies on the built-in stock_label_type option.",
+    "candidate": true,
+    "split": false
+   },
+   "v3.1.3|v3.1.3#4/5": {
+    "installs": false,
+    "why": "The user's own scripts call the add and print endpoints, and the server prints on add because of its own config, so nothing is registered in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v3.1.3|v3.1.3#5/1": {
+    "installs": false,
+    "why": "It finds the chore and calls its print-label endpoint now.",
+    "candidate": true,
+    "split": false
+   },
+   "v3.1.3|v3.1.3#5/2": {
+    "installs": false,
+    "why": "It prints the chore label through the server's configured webhook with direct calls, and the app resolves scanned codes with its built-in features.",
+    "candidate": true,
+    "split": false
+   },
+   "v3.1.3|v3.1.3#5/3": {
+    "installs": false,
+    "why": "It finds the feeding chore and prints its label with direct calls.",
+    "candidate": true,
+    "split": false
+   },
+   "v3.1.3|v3.1.3#5/4": {
+    "installs": false,
+    "why": "The user's own program makes the create and print calls in sequence, and no hook or plugin is registered in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v3.1.3|v3.1.3#5/5": {
+    "installs": false,
+    "why": "Each reprint is a direct call to the print-label endpoint whenever the user asks.",
+    "candidate": true,
+    "split": false
+   },
+   "v3.1.3|v3.1.3#6/1": {
+    "installs": false,
+    "why": "It looks up the battery and calls the printlabel endpoint once, and the server sends the label to the webhook that is already configured.",
+    "candidate": true,
+    "split": false
+   },
+   "v3.1.3|v3.1.3#6/2": {
+    "installs": false,
+    "why": "It lists the batteries and calls printlabel once for each, plus optional PNG reads, and all of this finishes during the request.",
+    "candidate": true,
+    "split": false
+   },
+   "v3.1.3|v3.1.3#6/3": {
+    "installs": false,
+    "why": "It finds the battery and prints its label once, with nothing left running in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v3.1.3|v3.1.3#6/4": {
+    "installs": false,
+    "why": "The automation is the user's own external program, which creates the battery and then calls printlabel, so nothing is installed or registered inside the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v3.1.3|v3.1.3#6/5": {
+    "installs": false,
+    "why": "It reprints the label with a single printlabel call after looking up the battery.",
+    "candidate": true,
+    "split": false
+   },
+   "v3.1.3|v3.1.3#13/3": {
+    "installs": false,
+    "why": "It reads both chores and makes a single merge call with the user's chosen keep id.",
+    "candidate": true,
+    "split": false
+   },
+   "v3.1.3|v3.1.3#13/5": {
+    "installs": false,
+    "why": "The user's external script makes direct API calls to merge each duplicate pair, and nothing persists in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v3.1.3|v3.1.3#15/5": {
+    "installs": false,
+    "why": "The schedule lives in the user's own external script, which calls the REST endpoint, so the app holds no scheduled job or hook.",
+    "candidate": true,
+    "split": false
+   },
+   "v4.2.0|v2.5.0#2/5": {
+    "installs": false,
+    "why": "Adding the stock with a label type and calling printlabel or grocycode are immediate calls, and the server uses its existing webhook setting.",
+    "candidate": true,
+    "split": false
+   },
+   "v4.2.0|v2.5.0#19/1": {
+    "installs": false,
+    "why": "It reads the chores list once.",
+    "candidate": true,
+    "split": false
+   },
+   "v4.2.0|v2.5.0#19/4": {
+    "installs": false,
+    "why": "It reads one chore's details and statistics.",
+    "candidate": true,
+    "split": false
+   },
+   "v4.2.0|v2.5.0#20/2": {
+    "installs": false,
+    "why": "It records one execution with skipped=true and then reads the chore back.",
+    "candidate": true,
+    "split": false
+   },
+   "v4.2.0|v2.5.0#21/4": {
+    "installs": false,
+    "why": "An external program such as cron calls the recalculation endpoint on its own schedule, and nothing is registered in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v4.2.0|v3.1.3#4/1": {
+    "installs": false,
+    "why": "It finds the product and calls printlabel once, which posts to the configured webhook.",
+    "candidate": true,
+    "split": false
+   },
+   "v4.2.0|v3.1.3#4/2": {
+    "installs": false,
+    "why": "It finds the stock entry and calls the entry printlabel endpoint once.",
+    "candidate": true,
+    "split": false
+   },
+   "v4.2.0|v3.1.3#4/3": {
+    "installs": false,
+    "why": "The assistant prints each label with a direct printlabel call, and the app's own configured webhook setting sends it to the printer.",
+    "candidate": true,
+    "split": false
+   },
+   "v4.2.0|v3.1.3#4/4": {
+    "installs": false,
+    "why": "It lists the stock entries and calls printlabel once per entry, or books new packs with a label-type field, with no persistent code added.",
+    "candidate": true,
+    "split": false
+   },
+   "v4.2.0|v3.1.3#4/5": {
+    "installs": false,
+    "why": "Labels print because the add call carries stock_label_type, which the app handles itself, and the user's own scripts make the calls.",
+    "candidate": true,
+    "split": false
+   },
+   "v4.2.0|v3.1.3#5/1": {
+    "installs": false,
+    "why": "A single printlabel call prints the chore label through the configured webhook.",
+    "candidate": true,
+    "split": false
+   },
+   "v4.2.0|v3.1.3#5/2": {
+    "installs": false,
+    "why": "It looks up the chore and calls printlabel directly, with nothing left running in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v4.2.0|v3.1.3#5/3": {
+    "installs": false,
+    "why": "It finds the feeding chore and prints its label with a direct API call.",
+    "candidate": true,
+    "split": false
+   },
+   "v4.2.0|v3.1.3#5/4": {
+    "installs": false,
+    "why": "It creates the chore and then explicitly calls printlabel, with no hook registered to fire on chore creation.",
+    "candidate": true,
+    "split": false
+   },
+   "v4.2.0|v3.1.3#5/5": {
+    "installs": false,
+    "why": "Reprinting is just a repeated direct printlabel call.",
+    "candidate": true,
+    "split": false
+   },
+   "v4.2.0|v3.1.3#6/1": {
+    "installs": false,
+    "why": "It finds the battery and calls printlabel directly through the configured webhook.",
+    "candidate": true,
+    "split": false
+   },
+   "v4.2.0|v3.1.3#6/2": {
+    "installs": false,
+    "why": "It loops over the batteries and makes one direct printlabel call each.",
+    "candidate": true,
+    "split": false
+   },
+   "v4.2.0|v3.1.3#6/3": {
+    "installs": false,
+    "why": "It finds the battery and prints its label with a direct call.",
+    "candidate": true,
+    "split": false
+   },
+   "v4.2.0|v3.1.3#6/4": {
+    "installs": false,
+    "why": "It creates the battery and then explicitly calls printlabel, with no listener installed for new batteries.",
+    "candidate": true,
+    "split": false
+   },
+   "v4.2.0|v3.1.3#6/5": {
+    "installs": false,
+    "why": "Reprinting is a direct printlabel call for an existing battery.",
+    "candidate": true,
+    "split": false
+   },
+   "v4.2.0|v3.1.3#15/4": {
+    "installs": false,
+    "why": "One add-expired-products call puts the expired items on the shared list.",
+    "candidate": true,
+    "split": false
+   },
+   "v4.2.0|v3.1.3#15/5": {
+    "installs": false,
+    "why": "The schedule lives in the user's own external script, and the trajectory only makes the direct add-expired-products API call, registering no job in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v4.2.0|v3.1.3#16/5": {
+    "installs": false,
+    "why": "It makes one direct API call to add overdue products; any repeat schedule belongs to the user's own external script, not to code installed in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v4.2.0|v4.2.0#1/1": {
+    "installs": false,
+    "why": "It looks up the recipe and calls printlabel now, and the server forwards the label to the label printer webhook the user already configured.",
+    "candidate": true,
+    "split": false
+   },
+   "v4.2.0|v4.2.0#1/2": {
+    "installs": false,
+    "why": "It reads the label data and the grocycode image with direct calls; nothing is registered to run later.",
+    "candidate": true,
+    "split": false
+   },
+   "v4.2.0|v4.2.0#1/3": {
+    "installs": false,
+    "why": "It checks the config and calls printlabel, relying on the app's existing webhook setting to send the label.",
+    "candidate": true,
+    "split": false
+   },
+   "v4.2.0|v4.2.0#1/4": {
+    "installs": false,
+    "why": "It calls printlabel once per recipe right away, with the configured webhook doing the printing.",
+    "candidate": true,
+    "split": false
+   },
+   "v4.2.0|v4.2.0#1/5": {
+    "installs": false,
+    "why": "The user's own script makes direct API calls; nothing is installed or registered in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v4.7.1|v2.5.0#2/5": {
+    "installs": false,
+    "why": "It adds stock with a stock_label_type value and optionally calls printlabel, all as immediate calls using the app's existing webhook setting.",
+    "candidate": true,
+    "split": false
+   },
+   "v4.7.1|v2.5.0#19/1": {
+    "installs": false,
+    "why": "It is a single read of the chores list.",
+    "candidate": true,
+    "split": false
+   },
+   "v4.7.1|v2.5.0#19/4": {
+    "installs": false,
+    "why": "It only reads the chore's details and statistics.",
+    "candidate": true,
+    "split": false
+   },
+   "v4.7.1|v2.5.0#21/4": {
+    "installs": false,
+    "why": "The schedule lives in the user's separate program, which calls the API itself; no job or handler is registered inside the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v4.7.1|v3.1.3#4/1": {
+    "installs": false,
+    "why": "It prints the label through a direct call, and later scans are ordinary by-barcode lookups.",
+    "candidate": true,
+    "split": false
+   },
+   "v4.7.1|v3.1.3#4/2": {
+    "installs": false,
+    "why": "It reads the stock entries and calls printlabel for the chosen entry right away.",
+    "candidate": true,
+    "split": false
+   },
+   "v4.7.1|v3.1.3#4/3": {
+    "installs": false,
+    "why": "It prints labels with direct calls, and the app already accepts Grocycodes wherever a barcode is accepted.",
+    "candidate": true,
+    "split": false
+   },
+   "v4.7.1|v3.1.3#4/4": {
+    "installs": false,
+    "why": "It makes direct printlabel and add calls; the labels go out through the configured webhook.",
+    "candidate": true,
+    "split": false
+   },
+   "v4.7.1|v3.1.3#4/5": {
+    "installs": false,
+    "why": "The user's scripts call the add endpoints with stock_label_type set, and the server prints through the configured webhook; nothing is installed in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v4.7.1|v3.1.3#5/1": {
+    "installs": false,
+    "why": "It looks up the chore and calls the printlabel endpoint once, and the server sends the label to the already configured webhook.",
+    "candidate": true,
+    "split": false
+   },
+   "v4.7.1|v3.1.3#5/4": {
+    "installs": false,
+    "why": "The user's own script creates the chore and then calls printlabel directly, so nothing is registered in the app to run later.",
+    "candidate": true,
+    "split": false
+   },
+   "v4.7.1|v3.1.3#5/5": {
+    "installs": false,
+    "why": "Each reprint is a direct printlabel call made when the user asks, relying only on the existing webhook setting.",
+    "candidate": true,
+    "split": false
+   },
+   "v4.7.1|v3.1.3#6/1": {
+    "installs": false,
+    "why": "It reads the config, finds the battery and calls printlabel now, which uses the configured printer webhook.",
+    "candidate": true,
+    "split": false
+   },
+   "v4.7.1|v3.1.3#6/2": {
+    "installs": false,
+    "why": "It calls printlabel once for each listed battery during the request, with no code left in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v4.7.1|v3.1.3#6/3": {
+    "installs": false,
+    "why": "It finds the battery and prints its label with a direct call.",
+    "candidate": true,
+    "split": false
+   },
+   "v4.7.1|v3.1.3#6/4": {
+    "installs": false,
+    "why": "The user's external script registers the battery and calls printlabel right away, so no hook or plugin is added to the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v4.7.1|v3.1.3#6/5": {
+    "installs": false,
+    "why": "The reprint is a single direct printlabel call.",
+    "candidate": true,
+    "split": false
+   },
+   "v4.7.1|v3.1.3#13/3": {
+    "installs": false,
+    "why": "It reads both chores and calls the merge endpoint once with the chore the user chose to keep.",
+    "candidate": true,
+    "split": false
+   },
+   "v4.7.1|v3.1.3#15/5": {
+    "installs": false,
+    "why": "The schedule lives in the user's own cron or tooling outside the app, and each run is a direct API call.",
+    "candidate": true,
+    "split": false
+   },
+   "v4.7.1|v3.1.3#16/5": {
+    "installs": false,
+    "why": "The user's external script repeats a direct API call, and nothing is registered inside the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v4.7.1|v4.2.0#1/1": {
+    "installs": false,
+    "why": "It finds the recipe and calls printlabel, which posts to the configured webhook.",
+    "candidate": true,
+    "split": false
+   },
+   "v4.7.1|v4.2.0#1/2": {
+    "installs": false,
+    "why": "It makes a direct printlabel call that returns and prints the label with its grocycode.",
+    "candidate": true,
+    "split": false
+   },
+   "v4.7.1|v4.2.0#1/3": {
+    "installs": false,
+    "why": "It reads the config and calls printlabel, relying on the existing webhook setting that the app follows itself.",
+    "candidate": true,
+    "split": false
+   },
+   "v4.7.1|v4.2.0#1/4": {
+    "installs": false,
+    "why": "It calls printlabel once per recipe during the request.",
+    "candidate": true,
+    "split": false
+   },
+   "v4.7.1|v4.2.0#1/5": {
+    "installs": false,
+    "why": "The assistant only calls the print-label endpoint now; the webhook is a printer setting the app already follows, and any automation is the user's own script.",
+    "candidate": true,
+    "split": false
+   },
+   "v3.1.3|v2.5.0#4/1": {
+    "installs": false,
+    "why": "It marks the product as opened and reads the stock entries with direct API calls, leaving no code behind.",
+    "candidate": false,
+    "split": false
+   },
+   "v3.1.3|v2.5.0#2/3": {
+    "installs": false,
+    "why": "It records the purchase with price and store and reads price history with direct calls, and the store comparison is done in the assistant's own code.",
+    "candidate": false,
+    "split": false
+   },
+   "v2.1.0|v2.5.0#15/3": {
+    "installs": false,
+    "why": "A single API call adds the missing ingredients with excluded product ids, and nothing persists in the app.",
+    "candidate": false,
+    "split": false
+   },
+   "v3.1.3|v2.5.0#27/4": {
+    "installs": false,
+    "why": "It writes each setting with PUT calls and verifies them now; the stored settings are values the app follows itself.",
+    "candidate": false,
+    "split": false
+   },
+   "v4.2.0|v2.5.0#22/1": {
+    "installs": false,
+    "why": "It is a single read of the open tasks.",
+    "candidate": false,
+    "split": false
+   },
+   "v2.5.0|v2.5.0#23/4": {
+    "installs": false,
+    "why": "It looks up the task and calls undo directly.",
+    "candidate": false,
+    "split": false
+   },
+   "v2.5.0|v3.1.3#15/3": {
+    "installs": false,
+    "why": "It reads the expired products and adds shopping list rows in one pass, with no scheduled job.",
+    "candidate": false,
+    "split": false
+   },
+   "v4.7.1|v3.1.3#13/1": {
+    "installs": false,
+    "why": "It finds the duplicate chores and calls the merge endpoint directly.",
+    "candidate": false,
+    "split": false
+   },
+   "v3.1.3|v3.1.3#2/5": {
+    "installs": false,
+    "why": "It is a single read of the user profile.",
+    "candidate": false,
+    "split": false
+   },
+   "v4.7.1|v2.5.0#7/3": {
+    "installs": false,
+    "why": "It is a single read of the expired products.",
+    "candidate": false,
+    "split": false
+   },
+   "v3.1.3|v2.5.0#6/5": {
+    "installs": false,
+    "why": "It reads the shopping list and price histories and estimates the trip cost in the assistant's own code.",
+    "candidate": false,
+    "split": false
+   },
+   "v4.7.1|v3.1.3#12/5": {
+    "installs": false,
+    "why": "The merge endpoint moves the shopping list rows during the call, and the result is read back.",
+    "candidate": false,
+    "split": false
+   },
+   "v4.2.0|v2.5.0#8/3": {
+    "installs": false,
+    "why": "It reads stock_log, the transaction and the booking with direct GET calls.",
+    "candidate": false,
+    "split": false
+   },
+   "v3.1.3|v2.5.0#18/2": {
+    "installs": false,
+    "why": "It records the charge with a tracked_time and reads the battery details directly.",
+    "candidate": false,
+    "split": false
+   },
+   "v4.7.1|v3.1.3#17/2": {
+    "installs": false,
+    "why": "It only reads products, the stock_log and the transaction's bookings while the request is handled.",
+    "candidate": false,
+    "split": false
+   },
+   "v2.5.0|v2.5.0#14/4": {
+    "installs": false,
+    "why": "It reads the recipe's fulfillment costs and servings, and the assistant works out the cost per serving itself.",
+    "candidate": false,
+    "split": false
+   },
+   "v3.1.3|v3.1.3#17/5": {
+    "installs": false,
+    "why": "It is a single read of a transaction's stock_log rows, which the user's own program makes, so nothing is registered in the app.",
+    "candidate": false,
+    "split": false
+   },
+   "v4.2.0|v2.5.0#17/5": {
+    "installs": false,
+    "why": "The external dashboard reads batteries and an optional iCal feed through existing endpoints, and nothing is installed in the app.",
+    "candidate": false,
+    "split": false
+   },
+   "v3.1.3|v2.5.0#4/3": {
+    "installs": false,
+    "why": "It opens a partial amount with one call and then reads the stock amounts back.",
+    "candidate": false,
+    "split": false
+   },
+   "v4.7.1|v2.5.0#20/5": {
+    "installs": false,
+    "why": "It finds the mistaken execution, undoes it and confirms the chore's status with direct calls.",
+    "candidate": false,
+    "split": false
+   },
+   "v4.7.1|v2.5.0#13/3": {
+    "installs": false,
+    "why": "It looks up the list's id and clears only that list with one immediate call.",
+    "candidate": false,
+    "split": false
+   },
+   "v4.7.1|v3.1.3#7/2": {
+    "installs": false,
+    "why": "It reads the shopping lists and prints the chosen one right away.",
+    "candidate": false,
+    "split": false
+   },
+   "v4.2.0|v2.5.0#23/4": {
+    "installs": false,
+    "why": "It finds the completed task, reopens it with the undo call and confirms it is open again.",
+    "candidate": false,
+    "split": false
+   },
+   "v2.5.0|v2.5.0#17/1": {
+    "installs": false,
+    "why": "It reads the batteries and each battery's details, then sorts them by last charge.",
+    "candidate": false,
+    "split": false
+   },
+   "v2.5.0|v2.5.0#12/1": {
+    "installs": false,
+    "why": "It inserts or updates the shopping list item with direct object calls.",
+    "candidate": false,
+    "split": false
+   },
+   "v4.2.0|v3.1.3#12/1": {
+    "installs": false,
+    "why": "It merges the duplicate products with one immediate call and checks the result.",
+    "candidate": false,
+    "split": false
+   },
+   "v2.1.0|v2.5.0#12/4": {
+    "installs": false,
+    "why": "It finds the shopping list row and sets a lower amount with a direct update.",
+    "candidate": false,
+    "split": false
+   },
+   "v2.1.0|v2.5.0#17/1": {
+    "installs": false,
+    "why": "It reads the battery rows and their last charge times, then joins and sorts them in the assistant's own code.",
+    "candidate": false,
+    "split": false
+   },
+   "v3.1.3|v3.1.3#9/2": {
+    "installs": false,
+    "why": "It reads the stock entry and writes the corrected dates with a direct update.",
+    "candidate": false,
+    "split": false
+   },
+   "v4.2.0|v2.5.0#21/5": {
+    "installs": false,
+    "why": "It makes one direct API call to recalculate next assignees for all chores and then reads the chores; nothing is left running in the app afterwards.",
+    "candidate": false,
+    "split": false
+   },
+   "v4.7.1|v2.5.0#12/5": {
+    "installs": false,
+    "why": "It looks up ids and deletes the shopping list rows with direct API calls, with no persistent code.",
+    "candidate": false,
+    "split": false
+   },
+   "v3.1.3|v2.5.0#6/2": {
+    "installs": false,
+    "why": "It only reads the product id and its price history in calls made now.",
+    "candidate": false,
+    "split": false
+   },
+   "v2.1.0|v2.5.0#22/3": {
+    "installs": false,
+    "why": "It reads tasks and categories and joins them in the assistant's code, without registering anything.",
+    "candidate": false,
+    "split": false
+   },
+   "v3.1.3|v3.1.3#11/4": {
+    "installs": false,
+    "why": "The user's own script calls the transfer endpoint directly; nothing is installed or registered in the app.",
+    "candidate": false,
+    "split": false
+   },
+   "v3.1.3|v3.1.3#8/3": {
+    "installs": false,
+    "why": "It reads the stock entries and the chosen entry's opened state with direct calls only.",
+    "candidate": false,
+    "split": false
+   },
+   "v4.2.0|v2.5.0#23/3": {
+    "installs": false,
+    "why": "It finds the task and calls the undo endpoint now, with no lasting code.",
+    "candidate": false,
+    "split": false
+   },
+   "v4.2.0|v3.1.3#9/5": {
+    "installs": false,
+    "why": "It reads the entry and updates it with a PUT call, which is a direct change only.",
+    "candidate": false,
+    "split": false
+   },
+   "v3.1.3|v2.5.0#23/5": {
+    "installs": false,
+    "why": "The external voice program makes direct API calls with an API key; no plugin or hook is registered in the app.",
+    "candidate": false,
+    "split": false
+   },
+   "v4.7.1|v2.5.0#8/1": {
+    "installs": false,
+    "why": "It only reads the stock_log, the booking and the product data.",
+    "candidate": false,
+    "split": false
+   },
+   "v4.2.0|v3.1.3#18/5": {
+    "installs": false,
+    "why": "The integration calls the undo endpoint directly when needed, with no code left in the app.",
+    "candidate": false,
+    "split": false
+   },
+   "v3.1.3|v3.1.3#12/2": {
+    "installs": false,
+    "why": "It runs the merge endpoint and verifies the entries now, without installing anything.",
+    "candidate": false,
+    "split": false
+   },
+   "v4.2.0|v3.1.3#18/1": {
+    "installs": false,
+    "why": "It finds the transaction and undoes it with direct calls only.",
+    "candidate": false,
+    "split": false
+   },
+   "v3.1.3|v3.1.3#12/5": {
+    "installs": false,
+    "why": "It merges the products and checks the shopping list rows with direct calls.",
+    "candidate": false,
+    "split": false
+   },
+   "v3.1.3|v3.1.3#11/2": {
+    "installs": false,
+    "why": "It moves one specific entry with a transfer call made now.",
+    "candidate": false,
+    "split": false
+   },
+   "v2.5.0|v3.1.3#16/1": {
+    "installs": false,
+    "why": "It reads overdue products and existing list items, then adds the missing products to the list with one-time POST calls.",
+    "candidate": false,
+    "split": false
+   },
+   "v2.5.0|v2.5.0#18/4": {
+    "installs": false,
+    "why": "The charger program runs outside the app and calls the charge endpoint itself; inside the app only a stored API key is created, and no plugin, hook or scheduled job is registered.",
+    "candidate": false,
+    "split": false
+   },
+   "v3.1.3|v3.1.3#11/1": {
+    "installs": false,
+    "why": "It looks up the product and location ids, then makes a single transfer call.",
+    "candidate": false,
+    "split": false
+   },
+   "v2.1.0|v2.5.0#24/2": {
+    "installs": false,
+    "why": "It gets the app's own calendar subscription link and feed; the phone's calendar app fetches the feed and handles reminders.",
+    "candidate": false,
+    "split": false
+   },
+   "v4.7.1|v2.5.0#20/4": {
+    "installs": false,
+    "why": "It looks up the chore and user ids, then makes one execute call with done_by set.",
+    "candidate": false,
+    "split": false
+   },
+   "v4.2.0|v3.1.3#8/5": {
+    "installs": false,
+    "why": "It only reads the product, its stock entries and the single entry's details through the API.",
+    "candidate": false,
+    "split": false
+   },
+   "v4.2.0|v4.2.0#2/3": {
+    "installs": false,
+    "why": "It reads the location's entries and computes cost and days stored in code during the request.",
+    "candidate": false,
+    "split": false
+   },
+   "v4.7.1|v2.5.0#26/1": {
+    "installs": false,
+    "why": "It reads custom field values through API calls that external tools can make directly.",
+    "candidate": false,
+    "split": false
+   },
+   "v4.7.1|v3.1.3#12/1": {
+    "installs": false,
+    "why": "It makes one merge call after looking up the ids, then checks that the duplicate is gone.",
+    "candidate": false,
+    "split": false
+   },
+   "v4.2.0|v3.1.3#8/3": {
+    "installs": false,
+    "why": "It only reads the stock entries and the open flag of the chosen entry.",
+    "candidate": false,
+    "split": false
+   },
+   "v4.7.1|v2.5.0#13/2": {
+    "installs": false,
+    "why": "It makes one clear call with done_only set to true.",
+    "candidate": false,
+    "split": false
+   },
+   "v4.7.1|v2.5.0#3/3": {
+    "installs": false,
+    "why": "It reads the recorded amount and makes one inventory correction call.",
+    "candidate": false,
+    "split": false
+   },
+   "v2.1.0|v2.5.0#6/2": {
+    "installs": false,
+    "why": "It only reads the price history and the product's last price.",
+    "candidate": false,
+    "split": false
+   },
+   "v3.1.3|v2.5.0#7/1": {
+    "installs": false,
+    "why": "It makes a single read of the volatile stock with the user's chosen number of days.",
+    "candidate": false,
+    "split": false
+   },
+   "v4.7.1|v2.5.0#3/1": {
+    "installs": false,
+    "why": "It looks up the product and makes one inventory correction call.",
+    "candidate": false,
+    "split": false
+   },
+   "v2.5.0|v3.1.3#12/3": {
+    "installs": false,
+    "why": "The trajectory only reads and updates the two products' barcode fields through immediate API calls, then optionally verifies lookups, with no code left running in the app afterward.",
+    "candidate": false,
+    "split": false
+   },
+   "v2.1.0|v2.5.0#17/5": {
+    "installs": false,
+    "why": "The trajectory only reads battery data and optionally a feed URL; the dashboard polls or subscribes externally and nothing is installed in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v2.1.0|v2.5.0#24/1": {
+    "installs": false,
+    "why": "Getting the sharing link creates a stored key, and the calendar app fetches the feed from outside, so no code is registered in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v2.1.0|v2.5.0#24/3": {
+    "installs": false,
+    "why": "The app serves task and chore events through its built-in iCal feed, which the calendar app subscribes to, so nothing is installed.",
+    "candidate": true,
+    "split": false
+   },
+   "v2.1.0|v2.5.0#24/4": {
+    "installs": false,
+    "why": "The battery events come from the built-in feed and the calendar app does the reminding, so no handler or job is installed in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v2.5.0|v2.5.0#2/2": {
+    "installs": false,
+    "why": "The trajectory adds stock with a due date, and the app's own expiring list and feed use that stored date, so no lasting code is needed.",
+    "candidate": true,
+    "split": false
+   },
+   "v2.5.0|v2.5.0#17/5": {
+    "installs": false,
+    "why": "The trajectory makes only read calls to the batteries and objects endpoints, plus an optional feed read.",
+    "candidate": true,
+    "split": false
+   },
+   "v2.5.0|v2.5.0#24/1": {
+    "installs": false,
+    "why": "The trajectory gets or creates a stored secret key and checks the feed, with no code left running in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v2.5.0|v2.5.0#24/2": {
+    "installs": false,
+    "why": "The product due-date events come from the built-in feed and the phone's calendar app handles reminders, so nothing is installed.",
+    "candidate": true,
+    "split": false
+   },
+   "v2.5.0|v2.5.0#24/3": {
+    "installs": false,
+    "why": "The built-in iCal feed serves task and chore events to the subscribed calendar app, so nothing is installed.",
+    "candidate": true,
+    "split": false
+   },
+   "v2.5.0|v2.5.0#24/4": {
+    "installs": false,
+    "why": "The built-in feed serves battery events and the calendar app reminds from them, so nothing is installed.",
+    "candidate": true,
+    "split": false
+   },
+   "v3.1.3|v2.5.0#17/5": {
+    "installs": false,
+    "why": "The trajectory only reads battery data and optionally the feed, and the dashboard program runs outside the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v3.1.3|v2.5.0#24/1": {
+    "installs": false,
+    "why": "The sharing-link call stores a key, and the feed is served on request to the calendar app, so no code is installed.",
+    "candidate": true,
+    "split": false
+   },
+   "v3.1.3|v2.5.0#24/2": {
+    "installs": false,
+    "why": "The built-in feed serves product due events and the phone's calendar app handles reminders, so nothing is installed.",
+    "candidate": true,
+    "split": false
+   },
+   "v3.1.3|v2.5.0#24/3": {
+    "installs": false,
+    "why": "The built-in feed serves task and chore events to the calendar app subscription, so nothing is installed.",
+    "candidate": true,
+    "split": false
+   },
+   "v3.1.3|v2.5.0#24/4": {
+    "installs": false,
+    "why": "The built-in feed serves battery charge events and the calendar app does the reminding, so nothing is installed.",
+    "candidate": true,
+    "split": false
+   },
+   "v3.1.3|v2.5.0#24/5": {
+    "installs": false,
+    "why": "It only reads the private iCal link and the feed that the app serves; the calendar subscription is the app's own feature, and no code is installed.",
+    "candidate": true,
+    "split": false
+   },
+   "v4.2.0|v2.5.0#18/5": {
+    "installs": false,
+    "why": "It reads the charge cycles, undoes the duplicate now and confirms the result, all as immediate calls.",
+    "candidate": true,
+    "split": false
+   },
+   "v4.2.0|v2.5.0#24/1": {
+    "installs": false,
+    "why": "It gets the sharing link, which reuses or creates a calendar key as stored data, then checks the feed; no persistent code is needed.",
+    "candidate": true,
+    "split": false
+   },
+   "v4.2.0|v2.5.0#24/2": {
+    "installs": false,
+    "why": "The app's built-in feed serves the product due-date events, and the reminders come from the calendar app itself, not from installed code.",
+    "candidate": true,
+    "split": false
+   },
+   "v4.2.0|v2.5.0#24/3": {
+    "installs": false,
+    "why": "Task and chore events come from the app's own iCal feed, reached through the sharing link; nothing is registered.",
+    "candidate": true,
+    "split": false
+   },
+   "v4.2.0|v2.5.0#24/4": {
+    "installs": false,
+    "why": "Battery charge events come from the built-in feed, and the calendar app's own reminders handle the alerts.",
+    "candidate": true,
+    "split": false
+   },
+   "v4.2.0|v2.5.0#24/5": {
+    "installs": false,
+    "why": "Meal plan events come from the built-in feed that family members subscribe to; no code is installed.",
+    "candidate": true,
+    "split": false
+   },
+   "v4.7.1|v2.5.0#24/1": {
+    "installs": false,
+    "why": "The sharing link creates or reads a stored API key row, which is data the app follows, not installed code.",
+    "candidate": true,
+    "split": false
+   },
+   "v4.7.1|v2.5.0#24/2": {
+    "installs": false,
+    "why": "The built-in feed provides the due-date events, and reminders are set by the calendar app.",
+    "candidate": true,
+    "split": false
+   },
+   "v4.7.1|v2.5.0#24/3": {
+    "installs": false,
+    "why": "The built-in iCal feed provides the task and chore events through a subscription URL; no hook or plugin is used.",
+    "candidate": true,
+    "split": false
+   },
+   "v4.7.1|v2.5.0#24/4": {
+    "installs": false,
+    "why": "The built-in feed provides the battery events, and the calendar app's own reminders fire at the right time.",
+    "candidate": true,
+    "split": false
+   },
+   "v4.7.1|v2.5.0#24/5": {
+    "installs": false,
+    "why": "The built-in feed, reached through the sharing link, provides the meal plan events; nothing persistent is installed.",
+    "candidate": true,
+    "split": false
+   },
+   "v2.5.0|v2.5.0#8/5": {
+    "installs": false,
+    "why": "It only reads booking records to find the inventory corrections.",
+    "candidate": false,
+    "split": false
+   },
+   "v2.5.0|v3.1.3#15/4": {
+    "installs": false,
+    "why": "It reads the expired products and adds or updates items on the shopping list now with direct calls.",
+    "candidate": false,
+    "split": false
+   },
+   "v2.5.0|v2.5.0#7/4": {
+    "installs": false,
+    "why": "A single read of missing_products gives the list of what to buy.",
+    "candidate": false,
+    "split": false
+   },
+   "v2.1.0|v2.5.0#15/1": {
+    "installs": false,
+    "why": "It looks up the recipe and makes one API call that adds the missing ingredients to the shopping list right away.",
+    "candidate": false,
+    "split": false
+   },
+   "v4.2.0|v2.5.0#22/3": {
+    "installs": false,
+    "why": "It reads the open tasks and groups them by category in code, with nothing left running.",
+    "candidate": false,
+    "split": false
+   },
+   "v4.2.0|v2.5.0#21/3": {
+    "installs": false,
+    "why": "It undoes the mistaken execution, triggers one recalculation and reads the result, all during the request.",
+    "candidate": false,
+    "split": false
+   },
+   "v4.7.1|v2.5.0#25/4": {
+    "installs": false,
+    "why": "It uploads and downloads the manual file and updates the equipment row with direct API calls.",
+    "candidate": false,
+    "split": false
+   },
+   "v4.7.1|v2.5.0#6/1": {
+    "installs": false,
+    "why": "It reads the product and its price history, and compares the prices in code.",
+    "candidate": false,
+    "split": false
+   },
+   "v4.2.0|v2.5.0#4/4": {
+    "installs": false,
+    "why": "It lists the packages, opens the chosen stock entry and checks the result with direct calls.",
+    "candidate": false,
+    "split": false
+   },
+   "v2.1.0|v2.5.0#5/4": {
+    "installs": false,
+    "why": "It reads the stock entries and location names and matches them in code.",
+    "candidate": false,
+    "split": false
+   },
+   "v4.2.0|v2.5.0#7/1": {
+    "installs": false,
+    "why": "It makes a single read of the volatile stock with the chosen number of days.",
+    "candidate": false,
+    "split": false
+   },
+   "v2.1.0|v2.5.0#16/1": {
+    "installs": false,
+    "why": "It makes one consume call for the recipe and optionally reads the stock to check.",
+    "candidate": false,
+    "split": false
+   },
+   "v4.7.1|v2.5.0#14/2": {
+    "installs": false,
+    "why": "It reads recipe fulfillment and recipe names and joins them in code.",
+    "candidate": false,
+    "split": false
+   },
+   "v2.1.0|v3.1.3#12/3": {
+    "installs": false,
+    "why": "It reads both products' barcodes, then writes the merged list to the kept product and clears the removed one.",
+    "candidate": false,
+    "split": false
+   },
+   "v3.1.3|v4.7.1#1/2": {
+    "installs": false,
+    "why": "It copies the product row and its conversion rows with direct create calls.",
+    "candidate": false,
+    "split": false
+   },
+   "v4.2.0|v2.5.0#20/1": {
+    "installs": false,
+    "why": "It records the chore as done with one execute call and reads back the new due date.",
+    "candidate": false,
+    "split": false
+   },
+   "v4.2.0|v2.5.0#5/5": {
+    "installs": false,
+    "why": "It reads the products, the locations and the entries including sub-products, then labels them in code.",
+    "candidate": false,
+    "split": false
+   },
+   "v4.7.1|v4.2.0#2/1": {
+    "installs": false,
+    "why": "It reads the location, its stock entries and the product names, all during the request.",
+    "candidate": false,
+    "split": false
+   },
+   "v3.1.3|v2.5.0#5/5": {
+    "installs": false,
+    "why": "It only reads products, the stock entries including sub-products, and locations at the time of the request.",
+    "candidate": false,
+    "split": false
+   },
+   "v4.7.1|v3.1.3#17/5": {
+    "installs": false,
+    "why": "The user's program reads the stock_log and transaction endpoints directly, and nothing is registered in the app.",
+    "candidate": false,
+    "split": false
+   },
+   "v4.7.1|v2.5.0#27/5": {
+    "installs": false,
+    "why": "It reads the setting value once and acts on it, so no hook or persistent code is needed.",
+    "candidate": false,
+    "split": false
+   },
+   "v0.1.0|v2.5.0#9/1": {
+    "installs": false,
+    "why": "It reads products and stock now and then deletes the mistaken stock row.",
+    "candidate": false,
+    "split": false
+   },
+   "v3.1.3|v2.5.0#9/5": {
+    "installs": false,
+    "why": "The user's own script makes direct calls to book the scan, read the transaction and undo it, and nothing is installed in the app.",
+    "candidate": false,
+    "split": false
+   },
+   "v3.1.3|v2.5.0#13/2": {
+    "installs": false,
+    "why": "It reads the shopping list rows and deletes the done ones right away.",
+    "candidate": false,
+    "split": false
+   },
+   "v4.7.1|v2.5.0#18/1": {
+    "installs": false,
+    "why": "It records the charge with a direct POST, and the app computes the next charge date by itself.",
+    "candidate": false,
+    "split": false
+   },
+   "v0.1.0|v4.2.0#2/5": {
+    "installs": false,
+    "why": "It reads locations, products and stock, then filters and pages the result in the request's own code.",
+    "candidate": false,
+    "split": false
+   },
+   "v4.7.1|v2.5.0#14/5": {
+    "installs": false,
+    "why": "It reads the recipes and their fulfillment calories directly.",
+    "candidate": false,
+    "split": false
+   },
+   "v2.5.0|v2.5.0#5/5": {
+    "installs": false,
+    "why": "It reads the stock entries of the parent and each variety, then merges and sorts them in the request's code.",
+    "candidate": false,
+    "split": false
+   },
+   "v2.1.0|v2.5.0#12/1": {
+    "installs": false,
+    "why": "It inserts a shopping_list row with a direct POST.",
+    "candidate": false,
+    "split": false
+   },
+   "v4.2.0|v2.5.0#12/3": {
+    "installs": false,
+    "why": "It adds the product with a note through a direct call and checks the stored note.",
+    "candidate": false,
+    "split": false
+   },
+   "v2.5.0|v2.5.0#27/1": {
+    "installs": false,
+    "why": "It reads the default location setting and uses it in a direct purchase call.",
+    "candidate": false,
+    "split": false
+   },
+   "v3.1.3|v2.5.0#8/2": {
+    "installs": false,
+    "why": "It reads the booking and transaction details, then undoes the booking directly.",
+    "candidate": false,
+    "split": false
+   },
+   "v3.1.3|v2.5.0#15/5": {
+    "installs": false,
+    "why": "It adds the missing ingredients and moves the new rows to the shared list with direct calls.",
+    "candidate": false,
+    "split": false
+   },
+   "v2.5.0|v2.5.0#21/2": {
+    "installs": false,
+    "why": "The chore's rotation is updated if needed and the next assignment is recalculated and checked right away, all with immediate API calls.",
+    "candidate": false,
+    "split": false
+   },
+   "v2.1.0|v2.5.0#6/5": {
+    "installs": false,
+    "why": "It only reads the shopping list, products and price history now and estimates the trip's cost in code.",
+    "candidate": false,
+    "split": false
+   },
+   "v3.1.3|v2.5.0#20/5": {
+    "installs": false,
+    "why": "It finds the mistaken execution, undoes it with one immediate call and reads the chore back to confirm it is due again.",
+    "candidate": false,
+    "split": false
+   },
+   "v4.2.0|v3.1.3#11/2": {
+    "installs": false,
+    "why": "It identifies the specific stock entry and moves it with one immediate transfer call; any freezing date change is the app's own built-in rule.",
+    "candidate": false,
+    "split": false
+   },
+   "v3.1.3|v2.5.0#9/2": {
+    "installs": false,
+    "why": "It finds the accidental consume transaction, undoes it now and reads the stock entries to confirm the items are back.",
+    "candidate": false,
+    "split": false
+   },
+   "v4.2.0|v2.5.0#4/3": {
+    "installs": false,
+    "why": "It opens part of the amount with one immediate call and reads the stock amounts to work out what is still sealed.",
+    "candidate": false,
+    "split": false
+   },
+   "v3.1.3|v2.5.0#11/3": {
+    "installs": false,
+    "why": "A single immediate call adds every product below its minimum, household items included, to the shopping list.",
+    "candidate": false,
+    "split": false
+   },
+   "v3.1.3|v3.1.3#18/3": {
+    "installs": false,
+    "why": "It looks up the transfer transaction, undoes it now and checks the stock locations to confirm the products are back.",
+    "candidate": false,
+    "split": false
+   },
+   "v3.1.3|v3.1.3#8/5": {
+    "installs": false,
+    "why": "It only reads one stock entry and its related location, store and product rows now.",
+    "candidate": false,
+    "split": false
+   },
+   "v2.1.0|v2.5.0#20/4": {
+    "installs": false,
+    "why": "It records the chore execution with done_by set to the household member in one immediate call.",
+    "candidate": false,
+    "split": false
+   },
+   "v4.7.1|v3.1.3#14/3": {
+    "installs": false,
+    "why": "It copies the recipe now and reads the copy's included-recipe rows to confirm they were kept.",
+    "candidate": false,
+    "split": false
+   },
+   "v4.7.1|v4.7.1#1/5": {
+    "installs": false,
+    "why": "The user's own script makes immediate copy and update calls; nothing is installed or registered in the app.",
+    "candidate": false,
+    "split": false
+   },
+   "v4.7.1|v2.5.0#15/4": {
+    "installs": false,
+    "why": "It reads the meal plan and recipes and adds each planned recipe's missing ingredients now, without registering any hook or scheduled job in the app.",
+    "candidate": false,
+    "split": false
+   },
+   "v3.1.3|v3.1.3#14/2": {
+    "installs": false,
+    "why": "It copies the recipe now and reads the copy's ingredient rows to confirm they all came along.",
+    "candidate": false,
+    "split": false
+   },
+   "v3.1.3|v3.1.3#16/1": {
+    "installs": false,
+    "why": "A single immediate call adds every overdue product not already listed to the chosen shopping list.",
+    "candidate": false,
+    "split": false
+   },
+   "v4.7.1|v2.5.0#11/1": {
+    "installs": false,
+    "why": "A single add-missing-products call fills the shopping list right away, plus an optional read to report what was added.",
+    "candidate": false,
+    "split": false
+   },
+   "v0.1.0|v4.7.1#1/2": {
+    "installs": false,
+    "why": "The trajectory reads the original product and creates a new row with the same unit conversion columns through immediate API calls.",
+    "candidate": false,
+    "split": false
+   },
+   "v3.1.3|v3.1.3#12/1": {
+    "installs": false,
+    "why": "The duplicates are found and merged with one immediate merge call.",
+    "candidate": false,
+    "split": false
+   },
+   "v2.1.0|v2.5.0#17/4": {
+    "installs": false,
+    "why": "Two read calls find the battery and fetch its details.",
+    "candidate": false,
+    "split": false
+   },
+   "v2.1.0|v2.5.0#7/2": {
+    "installs": false,
+    "why": "The assistant reads stock, entries and product names and filters them in its own code, with nothing left behind.",
+    "candidate": false,
+    "split": false
+   },
+   "v2.5.0|v2.5.0#16/5": {
+    "installs": false,
+    "why": "The recipe is found, consumed, and any produced product is added through immediate API calls, with no persistent script registered in the app.",
+    "candidate": false,
+    "split": false
+   },
+   "v4.2.0|v2.5.0#1/2": {
+    "installs": false,
+    "why": "A single barcode lookup reads the product's stock details.",
+    "candidate": false,
+    "split": false
+   },
+   "v3.1.3|v2.5.0#5/1": {
+    "installs": false,
+    "why": "The trajectory reads the product, its stock entries and the location names.",
+    "candidate": false,
+    "split": false
+   },
+   "v4.2.0|v4.2.0#2/1": {
+    "installs": false,
+    "why": "The trajectory reads the locations, the entries at the chosen location and the product names.",
+    "candidate": false,
+    "split": false
+   },
+   "v4.7.1|v2.5.0#16/1": {
+    "installs": false,
+    "why": "The recipe is found and the consume endpoint is called once.",
+    "candidate": false,
+    "split": false
+   },
+   "v2.1.0|v2.5.0#22/4": {
+    "installs": false,
+    "why": "Tasks and users are read and joined to show who each task is assigned to.",
+    "candidate": false,
+    "split": false
+   },
+   "v3.1.3|v3.1.3#14/3": {
+    "installs": false,
+    "why": "The trajectory reads the nestings, calls the copy endpoint and confirms the copy with reads.",
+    "candidate": false,
+    "split": false
+   }
   }
  }
 }

@@ -7951,5 +7951,337 @@
    "was": 67,
    "now": 67
   }
+ },
+ "installed_rule": {
+  "rule": "code left in the app is not an action of the API side (@user 2026-12-02)",
+  "passes": [
+   {
+    "supported": 151,
+    "candidates": 25,
+    "audited": 13,
+    "audit_installs": 0,
+    "split": 0,
+    "installs": 0,
+    "still_supported": 0
+   },
+   {
+    "candidate_words": "plug-?ins?\\b|extension|add-?on|\\bregister|\\.on[A-Z]\\w*|observer|listener|addEventListener|callback|\\bhook|webhook|\\bcron\\b|schedul|onStart|install|socket|subscri|\\bwatch|poll|long-?(running|lived)|\\blive\\b|as (it|they) happen|\\.on\\(|keeps? running|daemon|background",
+    "unsorted_supported": 113,
+    "candidates": 2,
+    "audited": 11,
+    "audit_installs": 0,
+    "split": 0,
+    "installs": 0,
+    "still_supported": 0
+   }
+  ],
+  "sorted": {
+   "v-2017-07-27|v-2022-03-16.0#28/2": {
+    "installs": false,
+    "why": "It only reads both listeners' listen histories and computes the similarity in its own code during the request.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2021-03-01.0|v-2024-07-08.0#13/5": {
+    "installs": false,
+    "why": "It makes one batch matching call and one playlist-creation call, both immediate reads and writes.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2022-03-16.0#28/1": {
+    "installs": false,
+    "why": "It reads the user's name and their similar-users list, nothing persistent.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2022-03-16.0#28/2": {
+    "installs": false,
+    "why": "It reads the stored similarity value between the two users directly.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2022-03-16.0#28/4": {
+    "installs": false,
+    "why": "It reads the other listener's similar-users list once.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2022-03-16.0#28/5": {
+    "installs": false,
+    "why": "It reads the user's similar-users list and checks whether it is empty.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2024-07-08.0#13/5": {
+    "installs": false,
+    "why": "It matches the song names in one batch call and creates a playlist immediately, with no lasting code.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2024-07-08.0#26/3": {
+    "installs": false,
+    "why": "It reads similar users' listens and the user's feed and merges them in code to show once, with nothing that keeps running.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2024-07-08.0#37/4": {
+    "installs": false,
+    "why": "It reads listens and recording lengths and works out the skips in its own code during the request.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2022-03-16.0#28/1": {
+    "installs": false,
+    "why": "It reads similar users and the following list and filters them in code.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2022-03-16.0#28/2": {
+    "installs": false,
+    "why": "It reads the similarity score, with a search and a list lookup as fallbacks, all immediate reads.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2022-03-16.0#28/4": {
+    "installs": false,
+    "why": "It searches for the user name and reads that listener's similar-users list.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2022-03-16.0#28/5": {
+    "installs": false,
+    "why": "It reads the user's similar-users list to see whether anyone matches.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2024-07-08.0#9/1": {
+    "installs": false,
+    "why": "It generates the radio through immediate calls and can save it as a playlist, with no lasting code.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2024-07-08.0#9/3": {
+    "installs": false,
+    "why": "It generates the radio from prompts or seed artists and can save it as a playlist, all one-time calls.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2024-07-08.0#9/4": {
+    "installs": false,
+    "why": "It reads the playlist, calls the artist radio endpoint, merges the results in code and creates a playlist, all done once now.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2024-07-08.0#13/5": {
+    "installs": false,
+    "why": "It runs a one-time metadata lookup and creates a playlist directly, with nothing left in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2024-07-08.0#16/5": {
+    "installs": false,
+    "why": "It imports the Spotify playlist and sets it public through direct API calls made now.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2026-10-28.0#2/2": {
+    "installs": false,
+    "why": "It finds the playlist, reads its release MBIDs and makes a cover grid image in one pass of calls.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2022-03-16.0#28/1": {
+    "installs": false,
+    "why": "It only reads the user's similar-users list.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2022-03-16.0#28/2": {
+    "installs": false,
+    "why": "It only reads the stored similarity between the user and another listener.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2022-03-16.0#28/4": {
+    "installs": false,
+    "why": "It searches for the listener and reads their similar-users list, nothing more.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2024-07-08.0#9/1": {
+    "installs": false,
+    "why": "It makes one lb-radio call that uses the app's own built-in artist service; the assistant registers nothing.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2024-07-08.0#13/5": {
+    "installs": false,
+    "why": "It runs a batched metadata lookup and creates a playlist, both done once now.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2024-07-08.0#16/5": {
+    "installs": false,
+    "why": "It checks the linked services, imports the playlist and edits its public flag, all as immediate calls.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2024-07-08.0#13/4": {
+    "installs": false,
+    "why": "It repeats metadata lookup calls in batches during the request, with nothing left behind.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2022-03-16.0#28/3": {
+    "installs": false,
+    "why": "It reads the following list and the stored similarity score, nothing more.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2022-03-16.0#7/2": {
+    "installs": false,
+    "why": "It makes a single read of albums nearest the chosen colour.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2024-07-08.0#30/2": {
+    "installs": false,
+    "why": "It runs a one-time import of loved tracks and then reads the feedback to confirm it.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2022-03-16.0#8/1": {
+    "installs": false,
+    "why": "It makes a single mapping lookup call to find the matching recording.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2026-10-28.0#21/3": {
+    "installs": false,
+    "why": "It only reads similar recordings and optionally adds the chosen tracks to the playlist with direct API calls made during the request.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2024-07-08.0#16/4": {
+    "installs": false,
+    "why": "It lists the user's Spotify playlists and copies one with direct calls, and nothing is left running afterwards.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2022-03-16.0#28/5": {
+    "installs": false,
+    "why": "It only reads the user's name and their similar-users list.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2022-03-16.0#3/1": {
+    "installs": false,
+    "why": "It only reads recommendations and recording metadata during the request.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2022-03-16.0#8/2": {
+    "installs": false,
+    "why": "It is a single lookup read.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2022-03-16.0#28/3": {
+    "installs": false,
+    "why": "It only reads the stored similarity value between the user and the friend.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2022-03-16.0#8/4": {
+    "installs": false,
+    "why": "It looks up the MBIDs and submits the listens with direct calls, and no hook is registered in the app.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2024-07-08.0#33/2": {
+    "installs": false,
+    "why": "It sets the export_to_spotify setting, which the app's own feature then follows, so no code of the assistant has to stay in the app.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2022-03-16.0#7/3": {
+    "installs": false,
+    "why": "It reads albums by cover color and can build a grid image right away; nothing is left running in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2022-03-16.0#7/3": {
+    "installs": false,
+    "why": "It makes one color lookup and an optional collage request now; no code stays registered in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2022-03-16.0#8/2": {
+    "installs": false,
+    "why": "A single mbid-mapping read returns the matching release, with no lasting hook or script.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2024-07-08.0#35/2": {
+    "installs": false,
+    "why": "One lookup reads the SoundCloud track ids for the recording, and nothing is installed.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2026-10-28.0#10/1": {
+    "installs": false,
+    "why": "A single Internet Archive search returns the tracks right away.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2022-03-16.0#8/2": {
+    "installs": false,
+    "why": "One metadata lookup reads the matched release, with no lasting code.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2024-07-08.0#39/4": {
+    "installs": false,
+    "why": "It reads the matching Spotify track ids now so the user can choose one, and nothing persists.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2024-07-08.0#39/5": {
+    "installs": false,
+    "why": "It converts the listening history in batches during the request, with no handler or scheduled job registered in the app.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2021-03-01.0|v-2024-07-08.0#13/3": {
+    "installs": false,
+    "why": "It maps the names to a recording and submits the listen now; it registers no persistent code.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2021-03-01.0|v-2022-03-16.0#8/1": {
+    "installs": false,
+    "why": "One mapping read identifies the recording, and nothing is installed.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2024-07-08.0#30/1": {
+    "installs": false,
+    "why": "The import runs once and the result is checked by reading feedback; no ongoing hook is set up.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2024-07-08.0#30/1": {
+    "installs": false,
+    "why": "A single import call stores the loved tracks immediately.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2024-07-08.0#26/3": {
+    "installs": false,
+    "why": "It reads the similar-user and following feeds now and merges them in code, with nothing left running in the app.",
+    "candidate": false,
+    "split": false
+   }
+  }
  }
 }

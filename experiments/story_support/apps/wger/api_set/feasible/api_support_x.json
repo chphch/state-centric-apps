@@ -955,5 +955,55 @@
    "was": 7,
    "now": 7
   }
+ },
+ "installed_rule": {
+  "rule": "code left in the app is not an action of the API side (@user 2026-12-02)",
+  "passes": [
+   {
+    "supported": 11,
+    "candidates": 2,
+    "audited": 1,
+    "audit_installs": 0,
+    "split": 0,
+    "installs": 0,
+    "still_supported": 0
+   },
+   {
+    "candidate_words": "plug-?ins?\\b|extension|add-?on|\\bregister|\\.on[A-Z]\\w*|observer|listener|addEventListener|callback|\\bhook|webhook|\\bcron\\b|schedul|onStart|install|socket|subscri|\\bwatch|poll|long-?(running|lived)|\\blive\\b|as (it|they) happen|\\.on\\(|keeps? running|daemon|background",
+    "unsorted_supported": 8,
+    "candidates": 0,
+    "audited": 1,
+    "audit_installs": 0,
+    "split": 0,
+    "installs": 0,
+    "still_supported": 0
+   }
+  ],
+  "sorted": {
+   "2.0|1.7#5/3": {
+    "installs": false,
+    "why": "The trajectory only reads workouts, schedules, days and profile data, then downloads an .ics file for the user to import, so no code stays in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "2.1|1.7#5/3": {
+    "installs": false,
+    "why": "It finds the routine or schedule id and downloads the .ics file with the user's session, so nothing is installed or registered to run later.",
+    "candidate": true,
+    "split": false
+   },
+   "1.9|1.7#5/3": {
+    "installs": false,
+    "why": "It reads the workout and its training days, then downloads the iCalendar file once, with no plugin, hook or scheduled job left behind.",
+    "candidate": false,
+    "split": false
+   },
+   "2.7|2.7#19/5": {
+    "installs": false,
+    "why": "The trajectory only makes immediate API calls (listing languages and calling check-language), and nothing has to be installed or registered in wger to run later.",
+    "candidate": false,
+    "split": false
+   }
+  }
  }
 }

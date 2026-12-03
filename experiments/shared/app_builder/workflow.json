@@ -1,5 +1,5 @@
 {
-  "about": "app builder 의 전체 workflow. 이 파일이 원본이고, webapp(research-radar webapp/app_builder, /app-builder/)이 이것을 그림으로 그리며, 논문 Figure 5(paper/figures/fig_process.tex)는 이 가운데 paper 이름표가 있는 부분만 보인다. 이름이 맞는지는 scripts/check_paper.py 가 본다. 설계의 이유는 README.md. 부분 사이의 화살표는 in·out 에서 계산한다: 같은 단계에서 B 가 A 의 out 을 읽으면 A→B 이고, 다른 화살표로 이미 이어지는 것은 그리지 않는다. consists_of 는 여러 산출물을 합친 산출물이다(state spec 을 읽는 부분은 그 셋을 내는 부분 뒤에 온다). lane 은 한 단계 안에서 부분을 나눠 위아래로 쌓는 줄이다(3단계의 서버, client app, state documentation). artifacts 는 부분 사이에 오가는 산출물과 그 형식이고, 부분의 in·out 과 단계의 outputs 는 그 key 다. artifacts 의 example 은 감을 잡게 하려는 설명용 예시(Heart of yours 를 본뜸)이고, 긴 것은 … 로 줄였다.",
+  "about": "app builder 의 전체 workflow. 이 파일이 원본이고, webapp(research-radar webapp/app_builder, /app-builder/)이 이것을 그림으로 그리며, 논문 Figure 5(paper/figures/fig_process.tex)는 이 가운데 paper 이름표가 있는 부분만 보인다. 이름이 맞는지는 scripts/check_paper.py 가 본다. 설계의 이유는 README.md. 부분 사이의 화살표는 in·out 에서 계산한다: 같은 단계에서 B 가 A 의 out 을 읽으면 A→B 이고, 다른 화살표로 이미 이어지는 것은 그리지 않는다. consists_of 는 여러 산출물을 합친 산출물이다(state spec 을 읽는 부분은 그 셋을 내는 부분 뒤에 온다). lane 은 한 단계 안에서 부분을 나눠 위아래로 쌓는 줄이다(3단계의 서버, client app, state catalog). artifacts 는 부분 사이에 오가는 산출물과 그 형식이고, 부분의 in·out 과 단계의 outputs 는 그 key 다. artifacts 의 example 은 감을 잡게 하려는 설명용 예시(Heart of yours 를 본뜸)이고, 긴 것은 … 로 줄였다.",
   "figure": "paper/figures/fig_process.tex",
   "who": {
     "llm": "LLM 호출",
@@ -119,7 +119,7 @@
       "example": "App state: sns_app.users(id, name, password_hash)\nAgent table view: sns.users(id, name)\n\nApp state: sns_app.posts — all users' posts\nAgent table view: sns.posts — rows visible to the signed-in user\n  SELECT * works; password_hash is absent from sns.users\n  UPDATE a visible post owned by bob as alice → refused by posts.A3\n  writes update the same base rows; no separate copy"
     },
     "agent_desc": {
-      "name": "State documentation",
+      "name": "State catalog",
       "short": "JSON",
       "format": "{app, title, version, tables}: 표마다 한 줄 설명, column(뜻, agent 가 쓰는 type, primary key, references), 트리거·상태 제약 문장과 id, 그 사용자가 할 수 있는 쓰기. statement 안에서 쓸 수 있는 SQL 함수와 skill. 코드가 따르는 표는 그 행에 코드가 하는 일까지 적는다(예: heart.outbox 의 새 행은 보내진다).",
       "example": "{\"app\": \"heart\", \"title\": \"Heart of yours\", \"version\": \"1.0\",\n \"tables\": [{\"name\": \"heart.sets\",\n   \"about\": \"One set of an exercise in a workout: its weight, its reps, and whether it is ticked.\",\n   \"columns\": {\"id\": \"integer (primary key)\", \"weight\": \"real, kilograms\",\n               \"exercise_id\": {\"type\": \"integer\", \"references\": \"heart.exercises.id\"}, …},\n   \"writes\": \"adds, changes and deletes the sets\",\n   \"triggers\": [\"heart.sets.T1 Ticking a set starts a rest …\"],\n   \"constraints\": [\"heart.sets.S1 reps is at least 1.\", \"across.S1 …\"]}, …],\n \"sql_functions\": [\"estimate_1rm(weight, reps)\"]}"
@@ -155,10 +155,10 @@
       "example": "Heart of yours 1.0 (Android, iOS) on the app stores\n  the library's device part only; no screens — the user's agent draws the GUI\n  all state lives on the server"
     },
     "registered": {
-      "name": "등록한 state documentation",
+      "name": "등록한 state catalog",
       "short": "사용자의 agent 에 등록",
-      "format": "사용자의 agent 에 등록한 state documentation 과, agent 가 statement 를 보낼 서버 주소.",
-      "example": "user's agent ← Heart of yours state documentation 1.0, statements to https://heart.example.app\n  (tables, columns, writes, triggers, state constraints, SQL functions, skills) —\n  no other user's rows, no hidden columns, no code that follows rows"
+      "format": "사용자의 agent 에 등록한 state catalog 와, agent 가 statement 를 보낼 서버 주소.",
+      "example": "user's agent ← Heart of yours state catalog 1.0, statements to https://heart.example.app\n  (tables, columns, writes, triggers, state constraints, SQL functions, skills) —\n  no other user's rows, no hidden columns, no code that follows rows"
     },
     "test_code": {
       "name": "test code",
@@ -187,7 +187,7 @@
     "test_verdicts": {
       "name": "고칠 곳 (test)",
       "short": "원인과 돌아갈 단계",
-      "format": "실패한 criteria 마다 원인 하나와 돌아갈 단계: agent 가 statement 를 잘못 짬 → 3c(state documentation) 또는 4a(모호한 criteria), 규칙이 story 와 맞지 않음 → 1단계, 서버 쪽·기기 쪽 코드의 버그 → 3e·3h, 2단계가 놓친 SQL 번역 실수 → 2단계(그 쓰기를 예시로 더함).",
+      "format": "실패한 criteria 마다 원인 하나와 돌아갈 단계: agent 가 statement 를 잘못 짬 → 3c(state catalog) 또는 4a(모호한 criteria), 규칙이 story 와 맞지 않음 → 1단계, 서버 쪽·기기 쪽 코드의 버그 → 3e·3h, 2단계가 놓친 SQL 번역 실수 → 2단계(그 쓰기를 예시로 더함).",
       "example": "FAIL longer rest after a heavier set\n  replay without the agent: the agent's UPDATE leaves rest 120 s; the criterion expects 180 s\n  → the statement is right and the app is wrong: heart.sets.T1's SQL compares with today's sets, not last week's\n  → step 2: add this write as an example of heart.sets.T1 and translate it again"
     },
     "twin_diff": {
@@ -418,7 +418,7 @@
       "lanes": {
         "server": "Server — deployed on cloud resources",
         "client": "Client app — uploaded to app stores",
-        "agent": "State documentation — registered with the user's agent"
+        "agent": "State catalog — registered with the user's agent"
       },
       "parts": [
         {
@@ -462,8 +462,8 @@
         },
         {
           "id": "3c",
-          "title": "Generate the state documentation",
-          "paper": "State documentation",
+          "title": "Generate the State catalog",
+          "paper": "State catalog",
           "who": "framework",
           "status": "built",
           "lane": "agent",
@@ -493,7 +493,7 @@
           "in": [
             "agent_views"
           ],
-          "does": "agent 가 앱에 들어오는 유일한 길. SQL statement(apis.sql.execute)를 로그인한 사용자의 연결에서 Agent table views 에 실행한다. 원본 표의 직접 접근을 막는다. statement 안에서 SQL 함수를 쓸 수 있고, 앱 밖의 일도 queue 표의 view 에 행을 쓰는 statement 로 들어온다. BEGIN·COMMIT·ROLLBACK 도 statement 로 받아 agent 가 transaction 을 정하고, BEGIN 없이 온 statement 는 그 하나로 transaction 이 된다(agent 기본값, 사용자 확인 전). COMMIT 때 상태 제약을 검사하고, 지나면 그 transaction 의 runtime 변경을 기기에 보내 기기가 반영했다고 답한 뒤에 COMMIT 하며, 거절되면 되돌리고 이유를 돌려준다. 기기의 답을 기다리는 시간은 정하지 않아 기본값이 없다(SP.108.8). 기기는 callback 으로 받고, 실제 기기로 가는 길과 local-only 앱의 입구는 아직 없다. state documentation 은 내주지 않으므로(3j 가 등록한다) 만드는 데 그것이 필요 없다.",
+          "does": "agent 가 앱에 들어오는 유일한 길. SQL statement(apis.sql.execute)를 로그인한 사용자의 연결에서 Agent table views 에 실행한다. 원본 표의 직접 접근을 막는다. statement 안에서 SQL 함수를 쓸 수 있고, 앱 밖의 일도 queue 표의 view 에 행을 쓰는 statement 로 들어온다. BEGIN·COMMIT·ROLLBACK 도 statement 로 받아 agent 가 transaction 을 정하고, BEGIN 없이 온 statement 는 그 하나로 transaction 이 된다(agent 기본값, 사용자 확인 전). COMMIT 때 상태 제약을 검사하고, 지나면 그 transaction 의 runtime 변경을 기기에 보내 기기가 반영했다고 답한 뒤에 COMMIT 하며, 거절되면 되돌리고 이유를 돌려준다. 기기의 답을 기다리는 시간은 정하지 않아 기본값이 없다(SP.108.8). 기기는 callback 으로 받고, 실제 기기로 가는 길과 local-only 앱의 입구는 아직 없다. state catalog 는 내주지 않으므로(3j 가 등록한다) 만드는 데 그것이 필요 없다.",
           "out": [
             "agent_interface"
           ]
@@ -569,7 +569,7 @@
         },
         {
           "id": "3j",
-          "title": "Register the state documentation",
+          "title": "Register the State catalog",
           "paper": "registered",
           "who": "framework",
           "status": "design",
@@ -577,7 +577,7 @@
           "in": [
             "agent_desc"
           ],
-          "does": "state documentation 을, agent 가 statement 를 보낼 서버 주소와 함께 사용자의 agent 에 등록한다. 주소는 개발자가 빌린 cloud resources 의 도메인으로 미리 정해져 있어 배포(3f)를 기다리지 않는다. agent 는 state spec 을 그대로 받지 않는다.",
+          "does": "state catalog 를, agent 가 statement 를 보낼 서버 주소와 함께 사용자의 agent 에 등록한다. 주소는 개발자가 빌린 cloud resources 의 도메인으로 미리 정해져 있어 배포(3f)를 기다리지 않는다. agent 는 state spec 을 그대로 받지 않는다.",
           "out": [
             "registered"
           ]
@@ -692,7 +692,7 @@
             "initial_state",
             "test_code"
           ],
-          "does": "실패한 criteria 마다 원인을 가려 그 원인을 맡은 단계로 돌려보낸다 (@user 2026-11-24). 먼저 framework 가 agent 가 보낸 statement 를 agent 없이 같은 처음 state 에 다시 돌린다: 그 statement 로도 기대 결과가 나오지 않으면 앱 쪽(규칙이나 코드)의 문제이고, 맞는 statement 가 아니면 agent 쪽의 문제다. 그다음 앱도 test 도 쓰지 않은 호출이 원인을 정한다: agent 가 statement 를 잘못 짬(state documentation 이 부족하거나 criteria 가 모호함), 규칙이 story 와 맞지 않음, 서버 쪽·기기 쪽 코드의 버그, 2단계가 놓친 SQL 번역 실수. 마지막 것은 그 쓰기를 2단계의 예시로 더해, 번역이 맞는지는 끝까지 2단계가 맡게 한다. 옮기기에서는 쌍둥이 사본의 차이(4p)도 같은 방식으로 가린다. 지금 코드는 옮기기의 쌍둥이 사본에서만 돈다(새 앱의 criteria 는 아직 없다).",
+          "does": "실패한 criteria 마다 원인을 가려 그 원인을 맡은 단계로 돌려보낸다 (@user 2026-11-24). 먼저 framework 가 agent 가 보낸 statement 를 agent 없이 같은 처음 state 에 다시 돌린다: 그 statement 로도 기대 결과가 나오지 않으면 앱 쪽(규칙이나 코드)의 문제이고, 맞는 statement 가 아니면 agent 쪽의 문제다. 그다음 앱도 test 도 쓰지 않은 호출이 원인을 정한다: agent 가 statement 를 잘못 짬(state catalog 가 부족하거나 criteria 가 모호함), 규칙이 story 와 맞지 않음, 서버 쪽·기기 쪽 코드의 버그, 2단계가 놓친 SQL 번역 실수. 마지막 것은 그 쓰기를 2단계의 예시로 더해, 번역이 맞는지는 끝까지 2단계가 맡게 한다. 옮기기에서는 쌍둥이 사본의 차이(4p)도 같은 방식으로 가린다. 지금 코드는 옮기기의 쌍둥이 사본에서만 돈다(새 앱의 criteria 는 아직 없다).",
           "out": [
             "test_verdicts"
           ]
@@ -740,7 +740,7 @@
       "from": 4,
       "to": 3,
       "paper": null,
-      "label": "코드 버그 또는 state documentation 부족"
+      "label": "코드 버그 또는 state catalog 부족"
     }
   ]
 }

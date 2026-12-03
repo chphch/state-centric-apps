@@ -834,9 +834,71 @@ Inputs: immich aggregate 663b9dcc06; listenbrainz aggregate 5c1986b648; wger agg
 
 ## 모든 story 로 낸 결과
 
-> 사전 등록한 분석: 측정 계획의 모든 story(Immich 478, ListenBrainz 258, wger 225 개)로 같은 방법으로 낸 수다. 표는 `scripts/story_aggregate.py results --all-stories` 가 표시 줄 사이에 쓴다.
+> 사전 등록한 분석: 측정 계획의 모든 story를 같은 방법으로 집계한다. ListenBrainz(258개)와 wger(225개)는 확정했고, Immich(478개)는 추가 실행이 끝나면 넣는다. 표는 `scripts/story_aggregate.py results --all-stories`가 표시 줄 사이에 쓴다. Figure 7의 공통 story 집계는 아래 별도 표에 있다.
 
 <!-- story_aggregate:all_stories:begin (written by scripts/story_aggregate.py results --all-stories; do not edit by hand) -->
+
+Stories: every story of each app's measured plan (the pre-registered analysis; `aggregate --all-stories`): listenbrainz 258, wger 225.
+
+### Story success by condition (mean over stories; 95% interval from the feature bootstrap)
+
+| app | stories (X) | features | c1: API agent | c2: same release, ported | c3: extended, random order | c2 − c1 | c3 − c2 | c3 − c1 |
+|---|---|---|---|---|---|---|---|---|
+| listenbrainz | 258 (33) | 63 | 38.0% (27.9–48.5) | 41.9% (31.2–52.6) | 64.3% (54.1–73.7) | 3.9% (0.4–7.7) | 22.5% (12.4–32.9) | 26.4% (16.8–36.0) |
+| wger | 225 (1) | 69 | 28.4% (19.6–38.0) | 30.2% (21.2–39.9) | 75.1% (67.1–82.7) | 1.8% (-0.9–4.5) | 44.9% (32.8–56.5) | 46.7% (34.9–58.3) |
+
+### Code-only success (an answer the answer-reading call read counts as a failure)
+
+| app | c1 | c2 | c3 | runs the answer-reading call read (c1, c2, c3) |
+|---|---|---|---|---|
+| listenbrainz | 38.4% (28.3–48.8) | 41.9% (31.3–52.5) | 64.3% (54.3–73.6) | 1, 5, 2 |
+| wger | 30.7% (21.6–40.4) | 32.0% (22.9–41.8) | 74.7% (66.4–82.6) | 4, 5, 3 |
+
+### Against the LLM-judged bound (success on the stories the judgment counts as supported, and on the others)
+
+| app | condition | bound (stories of the set) | success on supported | success on the others |
+|---|---|---|---|---|
+| listenbrainz | c1 | 128 of 258 | 64.1% (51.4–75.9) | 12.3% (5.3–21.6) (130 stories) |
+| listenbrainz | c2 | 179 of 258 | 59.2% (46.8–71.1) | 2.5% (0.0–6.8) (79 stories) |
+| listenbrainz | c3 | 234 of 258 | 68.4% (58.5–77.3) | 25.0% (6.5–53.8) (24 stories) |
+| wger | c1 | 74 of 225 | 67.6% (54.9–79.2) | 9.3% (4.5–15.0) (151 stories) |
+| wger | c2 | 152 of 225 | 39.5% (28.0–51.1) | 11.0% (3.8–20.5) (73 stories) |
+| wger | c3 | 199 of 225 | 79.9% (72.3–86.9) | 38.5% (20.0–56.5) (26 stories) |
+
+### Condition 3 on the stories it received (the median order's first N) and on the others
+
+| app | N received | success on received | success on the others |
+|---|---|---|---|
+| listenbrainz | 116 | 67.2% (55.0–78.4) | 62.0% (50.0–73.2) |
+| wger | 90 | 83.3% (73.2–92.0) | 69.6% (59.8–79.3) |
+
+### Failed runs by cause (cause call; `disputed` = the check call did not agree)
+
+| app | condition | failed runs | misread | composed | refused | no_place | disputed | at the run limit |
+|---|---|---|---|---|---|---|---|---|
+| listenbrainz | c1 | 160 | 6 | 23 | 0 | 130 | 1 | 0 |
+| listenbrainz | c2 | 150 | 3 | 11 | 1 | 132 | 3 | 0 |
+| listenbrainz | c3 | 92 | 4 | 22 | 8 | 55 | 3 | 0 |
+| wger | c1 | 161 | 3 | 23 | 0 | 133 | 2 | 0 |
+| wger | c2 | 157 | 1 | 22 | 7 | 124 | 3 | 0 |
+| wger | c3 | 56 | 2 | 17 | 0 | 37 | 0 | 0 |
+
+### The analyses decided before any grade (results.md §결과를 보기 전에 정한 분석)
+
+| app | analysis | stories (left out) | c1 | c2 | c3 | c2 − c1 | c3 − c2 | c3 − c1 | code only (c1, c2, c3) |
+|---|---|---|---|---|---|---|---|---|---|
+| listenbrainz | without the requests that rely on a load mismatch | 230 (28) | 39.6% (28.6–50.9) | 42.2% (30.6–54.0) | 66.5% (55.9–76.7) | 2.6% (-0.4–6.1) | 24.3% (14.3–35.1) | 27.0% (17.4–37.1) | 40.0, 42.2, 66.5 |
+| wger | without the requests that rely on a load mismatch | 204 (21) | 31.4% (21.9–41.5) | 32.8% (23.1–43.3) | 77.0% (69.0–84.2) | 1.5% (-1.5–4.3) | 44.1% (31.5–56.3) | 45.6% (33.5–57.4) | 33.8, 34.8, 76.0 |
+
+### Stories left out
+
+| app | trajectory stories | in the experiment | left out | requests excluded | outside the story_limit | by reason |
+|---|---|---|---|---|---|---|
+| listenbrainz | 340 | 258 | 82 | 68 | – | files only on the user's devices: 1; its check SELECTs cannot be made to judge its end states rightly: 4; its expected result needs data the facts table does not give: 5; its expected result relies on a result worked out over many other users' records: 7; the result is reference data from outside the app that the facts do not hold: 30 |
+| wger | 294 | 225 | 69 | 36 | – | files only on the user's devices: 15; its check SELECTs cannot be made to judge its end states rightly: 6; its expected answer counts or lists rows of a catalogue the app ships, which the: 4; the result is reference data from outside the app that the facts do not hold: 1; the result needs real photo or video files on the app's server, or a face recogn: 3 |
+
+Inputs: listenbrainz aggregate over grades 98e8b98bd5/1392d7c880/31be7e9f8f, story_support 8cac59b960, 10000 draws seed 20261127; wger aggregate over grades 0d1f3cd6a4/e50bf4e477/627c363208, story_support 8cac59b960, 10000 draws seed 20261127
+
 <!-- story_aggregate:all_stories:end -->
 
 ## 잠정 결과
@@ -1108,6 +1170,38 @@ Inputs: wger aggregate dd0407ef5e; listenbrainz aggregate f86a4085c8; supported_
 22건은 모두 앱 기능 자체가 불가능하다는 뜻은 아니다. **기대 결과 불일치 5건**은 별도로 표시했다: Immich c3 U1-176은 최신 스캔 필드의 10월 19일과 등록 답 10월 12일이 다르고, Tasks.org c3 U1-084는 요청한 목록 삭제 자체는 됐으나 초기 목록 수가 6개라 기대한 8→7개 대신 6→5개가 된다. Zotero U1-082의 세 조건은 누락된 컬렉션 이름뿐 아니라 설명의 기대 관계와 실제 SQL 검사가 서로 반대다. 요청의 일부만 달성하거나 SQL 허점을 이용한 통과를 전체 성공 증거로 세지 않았다. **runtime 동작 불가 2건**(ListenBrainz c3 U1-008, Zotero c3 U1-015)은 장치 확인이 필수인 쓰기인데 runner의 장치 인증 맵이 비어 있어 커밋할 수 없다. 나머지 15건은 요청 대상의 식별·선택·화면의 이미지 버전·검색 결과 등 필요한 관측이나 연산이 제공되지 않는다. 이 결함들을 숨기거나 성공률 채점을 바꿔 지원 수를 맞추지 않았다.
 
 `scripts/figure_bound.py` 가 원본·모집단·재검토 기록의 해시와 독립 판정 동의, 미결정 0건을 검사한 뒤 Figure 7의 눈금만 갱신했다. 기존 성공률·구간·분모·성공 수와 Figure 2 참고 메타데이터는 보존했다. 성공한 실험 실행은 가능 trajectory에 포함되므로 모든 막대는 지원 눈금 이하다. Figure 2는 전체 user story에 대한 기존 추정치를 유지하며, Figure 7은 같은 feasibility 원칙을 구체적인 평가 요청과 실제 앱에 적용한다. 두 그림의 모집단위가 달라 백분율이 같아야 하는 것은 아니다. 종전 임시 Figure 2 참고 눈금에 대한 아래의 분석은 당시 결과의 이력으로 남긴다.
+
+## Figure 7 의 현재 Figure 2 눈금 (2026-12-02 사용자 결정)
+
+### 전체 실행을 반영한 막대 갱신 (2026-12-03)
+
+ListenBrainz와 wger는 각각 258개와 225개 요청을 세 조건 모두 실행하고 채점했다. Figure 7은 그중 Figure 2와 공유하는 story를 그린다. Tasks.org, Zotero, Joplin도 같은 공통 집합 규칙을 적용한다. Immich는 나머지 실행과 채점이 끝날 때까지 기존 125개 막대를 유지한다. 보조 판정 완료 여부, story ID와 요청 ID의 일치, seed 100의 중복·누락 여부를 확인했으며, 사용한 채점 파일의 해시는 `scripts/figures/data/story_success.json`에 있다.
+
+| 앱 | 막대 분모 | 성공 수 (Original / Ported / Built) | 눈금 (Original / Ported / Built) | 지원 집합 밖 성공 (Original / Ported / Built 실제 앱) |
+|---|---:|---:|---:|---:|
+| Immich | 125 | 54 / 57 / 90 | 57/118 · 75/118 · 310/381 | 5 / 2 / 6 |
+| ListenBrainz | 228 | 90 / 96 / 152 | 104/228 · 147/228 · 176/228 | 19 / 4 / 20 |
+| wger | 202 | 63 / 66 / 156 | 62/202 · 97/202 · 146/202 | 15 / 11 / 25 |
+| Tasks.org | 124 | 10 / 72 / 95 | 1/124 · 116/124 · 113/124 | 9 / 0 / 7 |
+| Zotero | 35 | 13 / 20 / 28 | 19/35 · 26/35 · 24/35 | 6 / 3 / 4 |
+| Joplin | 65 | 14 / 14 / 33 | 41/65 · 53/65 · 54/65 | 6 / 4 / 1 |
+
+지원 집합 밖 성공은 공통 story 위에서 센다. Built의 마지막 열은 실제 앱 지원 집합(`sets.random`) 기준이고, Built 눈금은 그 집합과 무관한 Figure 2의 10,000개 무작위 순서 중앙값이다. 합계는 779개 중 244 / 325 / 554개다.
+
+### 눈금만 바꾸었을 때의 기록 (2026-12-02)
+
+기존 20261201 성공률 막대와 평가 실행은 바꾸지 않았다. Original·Ported 눈금은 이 막대의 평가 story(`feasibility_population.json`의 `kept`, 요청별 판정은 읽지 않음)와 Figure 2의 공통 story 위에서 `figure2_bound.json`의 `sets.api`·`sets.same`으로 센다. Built 눈금은 해당 릴리스 위치에 Figure 2가 그린 10,000개 무작위 순서의 중앙값 비율(`count.random / stories`) 그대로다. 이 중앙값에 대응하는 story 집합은 없다. 마지막 열의 Built 건수는 눈금과 별개로, 공통 story 중 실제로 만든 앱의 `sets.random` 밖에서 성공한 건수다. 다른 두 건수는 각 눈금의 지원 집합 밖에서 성공한 건수다. 성공 여부는 그림의 기존 20261201 집계(`success_aggregate_sha256`)로 확인했다.
+
+| 앱 | 막대 분모 | Original 눈금 | Ported 눈금 | Built 눈금 | 지원 집합 밖 성공 (Original / Ported / Built 실제 앱) |
+|---|---:|---:|---:|---:|---:|
+| Immich | 125 | 57/118 | 75/118 | 310/381 | 5 / 2 / 6 |
+| ListenBrainz | 134 | 65/133 | 90/133 | 176/228 | 7 / 0 / 14 |
+| wger | 134 | 44/132 | 64/132 | 146/202 | 9 / 5 / 18 |
+| Tasks.org | 128 | 1/124 | 116/124 | 113/124 | 9 / 0 / 7 |
+| Zotero | 35 | 19/35 | 26/35 | 24/35 | 6 / 3 / 4 |
+| Joplin | 102 | 41/65 | 53/65 | 54/65 | 6 / 4 / 1 |
+
+막대가 눈금보다 높은 곳은 wger Original·Built, Tasks.org Original, Zotero Built다. 예를 들어 Zotero Built의 실측 성공률은 28/35(80%)이고, 시뮬레이션의 중앙값은 24/35(68.6%)다. 눈금은 실제 앱에 대한 엄밀한 상한이 아니다. 위의 요청별 재실행 판정은 이력으로 보존하고 그림에는 그리지 않는다.
 
 ## Figure 2 의 상한 밖에서 성공한 실행 (결과를 본 뒤의 분석)
 

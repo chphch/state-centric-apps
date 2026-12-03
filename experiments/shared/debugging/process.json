@@ -28,7 +28,7 @@
       "fig": "Trace",
       "name": "서버의 trace",
       "short": "구간마다 남긴 기록",
-      "format": "서버가 운영 중에 구간마다 남긴다.\n짜기: 요청 때 등록돼 있던 state documentation 의 버전.\n적용: statement 마다 누가 언제 보냈는지, 원문과 인자, 결과, 오류의 종류, 규칙의 이름과 그 규칙이 몇 row 를 살펴봤고 몇 row 에서 일했는지(일하지 않은 것도 남긴다). transaction 마다 바뀐 row 의 전·후 값과 그 출처(그 값을 쓴 statement 나 트리거), 그때의 규칙 버전, 같은 때 열려 있던 다른 transaction. 거절돼 되돌려진 transaction 은 하려던 변화와 규칙을 어긴 row.\n전달: 어느 변경을 어느 코드에 보냈는지와 코드의 답.\n코드 실행: 코드가 답에 적은 한 일과 결과.\n실험의 trace 조건은 이 trace 를 추리지 않은 그대로 받는다.",
+      "format": "서버가 운영 중에 구간마다 남긴다.\n짜기: 요청 때 등록돼 있던 state catalog 의 버전.\n적용: statement 마다 누가 언제 보냈는지, 원문과 인자, 결과, 오류의 종류, 규칙의 이름과 그 규칙이 몇 row 를 살펴봤고 몇 row 에서 일했는지(일하지 않은 것도 남긴다). transaction 마다 바뀐 row 의 전·후 값과 그 출처(그 값을 쓴 statement 나 트리거), 그때의 규칙 버전, 같은 때 열려 있던 다른 transaction. 거절돼 되돌려진 transaction 은 하려던 변화와 규칙을 어긴 row.\n전달: 어느 변경을 어느 코드에 보냈는지와 코드의 답.\n코드 실행: 코드가 답에 적은 한 일과 결과.\n실험의 trace 조건은 이 trace 를 추리지 않은 그대로 받는다.",
       "file": "배포 폴더의 server/trace.jsonl (../exoapp/README.md §trace)",
       "made_by": "서버 (운영 중에 남긴다)",
       "example": "문서 버전: v7 (지금 state spec 과 같다)\nstatement 1: UPDATE heart.sets SET completed = 1 WHERE id = 's1'  → 받아들임, row 1개\n  접근 범위 sets.A2: 허용\n  트리거 sets.T1 (버전 3): 1 row 를 살펴봤고 1 row 에서 일함\n  COMMIT: 상태 제약 across.S1 검사, 통과\n  바뀐 row\n    heart.sets s1: completed 0 → 1 (출처: statement 1), completed_at 없음 → 18:42:10 (출처: sets.T1)\n    heart.ticked: s1 추가 (출처: sets.T1)\n    heart.rest: row 추가, exercise_id = e9, ends_at = 18:43:40 (출처: sets.T1)\n  전달: heart.rest 의 새 row → 기기 쪽 코드, 답: 반영함 (알림을 18:43:40 에 걺)"
@@ -36,7 +36,7 @@
     "app": {
       "name": "앱을 이루는 것",
       "short": "state spec, 옮긴 SQL, 문서, 코드",
-      "format": "개발자가 쓴 state spec(state schema, 상태 규칙의 문장, library 의 interface), app builder 가 규칙마다 옮긴 SQL 과 그 예시, agent 에 등록한 state documentation, minimal code library 의 코드",
+      "format": "개발자가 쓴 state spec(state schema, 상태 규칙의 문장, library 의 interface), app builder 가 규칙마다 옮긴 SQL 과 그 예시, agent 에 등록한 state catalog, minimal code library 의 코드",
       "made_by": "개발자와 app builder (앱을 만들 때)"
     },
     "difference": {
@@ -117,7 +117,7 @@
           "status": "built",
           "in": ["difference", "trace", "app"],
           "out": ["candidates"],
-          "does": "차이마다 trace 를 거꾸로 따라가, 실제와 기대가 처음 달라진 자리를 후보로 낸다. 실행 차례가 가장 이른 차이부터 본다. 한 차이에 후보가 둘 이상일 수 있고, 2단계가 가린다.\n취소나 무응답: 동시 실행으로 인한 취소이면 → 동시 실행과 시간 초과. 기기의 무응답이면 → 그것과, 그 변경을 받을 코드(state 와 코드의 연결).\n거절: 규칙이 거절했으면 → 그 규칙과 statement. 거절을 만든 값의 출처가 앞선 transaction 이면 → 그 row 와 그 규칙. 규칙이 아니라 DB 가 거절했으면 → state schema 와 statement. 기기 쪽 코드가 거절했으면 → 그 코드와 statement.\n거절돼야 하는데 받아들임: → 그 statement 를 통과시킨 접근 범위와 상태 제약.\n있으면 안 되는 변화나 틀린 값: 그 값의 출처가 이 요청의 트리거이면 → 그 규칙, 그 규칙이 부르는 SQL 함수(code library). 그 규칙이 읽는 표에 고쳐지기 전의 규칙이 쓴 row 가 있으면 → 그 row 도. statement 자체이면 → statement(state documentation, agent 의 planning). 이 요청이 확인이 읽는 column 에 아무것도 쓰지 않았는데 그 column 을 SQL 에 쓰는 트리거가 일했으면 → 그 트리거, 그 규칙이 부르는 SQL 함수(code library). statement 가 준 값과 저장된 값이 다르면 → state schema. 앞선 transaction 이면 → 그 row. 코드가 state 에 돌려 쓴 결과이면 → 그 코드.\n없는 변화: 그 column 을 채우는 트리거가 row 를 살펴봤는데 일하지 않았으면 → 그 트리거와 statement. 그 column 을 SQL 에 쓰는 트리거가 일했는데 확인이 읽는 row 가 바뀌지 않았으면(이미 있던 값이나 다른 값을 썼다) → 그 트리거, 그 규칙이 부르는 SQL 함수(code library). 트리거가 살펴본 row 가 없거나 그런 트리거가 없으면 → statement. statement 가 있었는데 바뀐 row 가 0개이면 → row 를 가린 접근 범위와 statement. 코드가 결과를 써야 하는 column 이면 → 그 코드(state 와 코드의 연결, code library).\n묻는 요청의 틀린 답: 돌려준 값은 맞는데 답이 다르면 → agent 의 planning(statement). 읽기 statement 가 돌려준 row 에 기대한 row 가 빠졌으면(그 표의 접근 범위만 끄고 다시 읽으면 돌려주는 것이 달라지면) → row 를 가린 접근 범위와 statement. 읽기가 SQL 함수를 부르면 → 그 함수(code library). 읽기가 이름을 댄 표에 고쳐지기 전의 규칙이 쓴 row 가 있으면(확인의 SELECT 가 기대한 값을 원본 column 에서 셀 수 있어도) → 그 row.\nstate 는 기대대로인데 앱 밖의 결과가 다르면: 전달 기록이 없거나 코드의 답이 없으면 → state 와 코드의 연결. 전달됐고 코드가 반영했다고 답했으면 → 그 코드(code library).",
+          "does": "차이마다 trace 를 거꾸로 따라가, 실제와 기대가 처음 달라진 자리를 후보로 낸다. 실행 차례가 가장 이른 차이부터 본다. 한 차이에 후보가 둘 이상일 수 있고, 2단계가 가린다.\n취소나 무응답: 동시 실행으로 인한 취소이면 → 동시 실행과 시간 초과. 기기의 무응답이면 → 그것과, 그 변경을 받을 코드(state 와 코드의 연결).\n거절: 규칙이 거절했으면 → 그 규칙과 statement. 거절을 만든 값의 출처가 앞선 transaction 이면 → 그 row 와 그 규칙. 규칙이 아니라 DB 가 거절했으면 → state schema 와 statement. 기기 쪽 코드가 거절했으면 → 그 코드와 statement.\n거절돼야 하는데 받아들임: → 그 statement 를 통과시킨 접근 범위와 상태 제약.\n있으면 안 되는 변화나 틀린 값: 그 값의 출처가 이 요청의 트리거이면 → 그 규칙, 그 규칙이 부르는 SQL 함수(code library). 그 규칙이 읽는 표에 고쳐지기 전의 규칙이 쓴 row 가 있으면 → 그 row 도. statement 자체이면 → statement(state catalog, agent 의 planning). 이 요청이 확인이 읽는 column 에 아무것도 쓰지 않았는데 그 column 을 SQL 에 쓰는 트리거가 일했으면 → 그 트리거, 그 규칙이 부르는 SQL 함수(code library). statement 가 준 값과 저장된 값이 다르면 → state schema. 앞선 transaction 이면 → 그 row. 코드가 state 에 돌려 쓴 결과이면 → 그 코드.\n없는 변화: 그 column 을 채우는 트리거가 row 를 살펴봤는데 일하지 않았으면 → 그 트리거와 statement. 그 column 을 SQL 에 쓰는 트리거가 일했는데 확인이 읽는 row 가 바뀌지 않았으면(이미 있던 값이나 다른 값을 썼다) → 그 트리거, 그 규칙이 부르는 SQL 함수(code library). 트리거가 살펴본 row 가 없거나 그런 트리거가 없으면 → statement. statement 가 있었는데 바뀐 row 가 0개이면 → row 를 가린 접근 범위와 statement. 코드가 결과를 써야 하는 column 이면 → 그 코드(state 와 코드의 연결, code library).\n묻는 요청의 틀린 답: 돌려준 값은 맞는데 답이 다르면 → agent 의 planning(statement). 읽기 statement 가 돌려준 row 에 기대한 row 가 빠졌으면(그 표의 접근 범위만 끄고 다시 읽으면 돌려주는 것이 달라지면) → row 를 가린 접근 범위와 statement. 읽기가 SQL 함수를 부르면 → 그 함수(code library). 읽기가 이름을 댄 표에 고쳐지기 전의 규칙이 쓴 row 가 있으면(확인의 SELECT 가 기대한 값을 원본 column 에서 셀 수 있어도) → 그 row.\nstate 는 기대대로인데 앱 밖의 결과가 다르면: 전달 기록이 없거나 코드의 답이 없으면 → state 와 코드의 연결. 전달됐고 코드가 반영했다고 답했으면 → 그 코드(code library).",
           "then": "접근 범위가 가린 row 의 수는 trace 에 없다. 묻는 요청이면 요청 전 state 의 사본에서, 읽기가 이름을 댄 표의 접근 범위를 하나씩 끄고 다시 읽어 돌려주는 것이 달라지는 표만 그 사용자가 볼 수 없는 row 의 수를 센다.",
           "code": ["../debugging/trace_back.py 의 candidates"]
         }
@@ -127,19 +127,19 @@
       "n": 2,
       "fig": "Candidate tester",
       "name": "후보 확인하기",
-      "review": "시험으로 가를 수 없는 것만 개발자에게 간다 (agent 제안). 시험을 마친 뒤 후보로 남은 것이 상태 규칙의 문장이면, 그 문장이 뜻한 것인지 답한다: 다르면 상태 규칙의 문장이고, 뜻한 대로면 기대가 앱이 약속하지 않은 것이다. 거절돼야 할 쓰기를 받았는데 어느 문장도 거절을 요구하지 않으면, 어느 문장을 고칠지나 새 규칙을 쓸지 정한다. 시험을 마친 뒤 후보로 남은 것이 state schema 이면, 그 표나 column 이 뜻한 것인지 답한다 (@user 2026-11-29). 다시 짜 보기의 결과가 갈린 경우(다섯 번 가운데 두세 번 성공)는 보내지 않고, 진단서가 횟수와 두 유형을 함께 적는다. state documentation, agent 의 planning, 동시 실행과 시간 초과도 보내지 않는다: 문서는 state spec 과 대조하면, planning 은 다시 짜 보기가 가리고, 동시 실행과 시간 초과는 혼자 다시 실행이 확인하고 진단서가 빈도를 적는다 (@user 2026-11-29). 이유: 시험은 앱을 이루는 것끼리 대조할 수 있지만, 그것을 개발자의 뜻과 대조할 수는 없다. 둘째 실험에서는 개발자 역할 LLM 이 답한다 (@user 2026-11-28; ../debugging/developer.py).",
+      "review": "시험으로 가를 수 없는 것만 개발자에게 간다 (agent 제안). 시험을 마친 뒤 후보로 남은 것이 상태 규칙의 문장이면, 그 문장이 뜻한 것인지 답한다: 다르면 상태 규칙의 문장이고, 뜻한 대로면 기대가 앱이 약속하지 않은 것이다. 거절돼야 할 쓰기를 받았는데 어느 문장도 거절을 요구하지 않으면, 어느 문장을 고칠지나 새 규칙을 쓸지 정한다. 시험을 마친 뒤 후보로 남은 것이 state schema 이면, 그 표나 column 이 뜻한 것인지 답한다 (@user 2026-11-29). 다시 짜 보기의 결과가 갈린 경우(다섯 번 가운데 두세 번 성공)는 보내지 않고, 진단서가 횟수와 두 유형을 함께 적는다. state catalog, agent 의 planning, 동시 실행과 시간 초과도 보내지 않는다: 문서는 state spec 과 대조하면, planning 은 다시 짜 보기가 가리고, 동시 실행과 시간 초과는 혼자 다시 실행이 확인하고 진단서가 빈도를 적는다 (@user 2026-11-29). 이유: 시험은 앱을 이루는 것끼리 대조할 수 있지만, 그것을 개발자의 뜻과 대조할 수는 없다. 둘째 실험에서는 개발자 역할 LLM 이 답한다 (@user 2026-11-28; ../debugging/developer.py).",
       "hide_part_outputs": true,
       "fig_group": "Test each candidate by its kind",
       "fig_lanes": {
         "rule": "Rule's sentence or translation",
-        "stmt": "Documentation, planning or schema",
+        "stmt": "Catalog, planning or schema",
         "rows": "Rows left by an earlier bug",
         "code": "Delivery or library code",
         "env": "Concurrency or timeout"
       },
       "lanes": {
         "rule": "상태 규칙의 문장 · 옮긴 SQL",
-        "stmt": "state documentation · agent 의 planning · state schema",
+        "stmt": "state catalog · agent 의 planning · state schema",
         "rows": "앞선 버그가 남긴 row",
         "code": "state 와 코드의 연결 · code library",
         "env": "동시 실행과 시간 초과"
@@ -186,7 +186,7 @@
           "mark": true,
           "in": ["candidates", "report", "trace", "app"],
           "out": ["evidence"],
-          "does": "코드가 요청 때 등록돼 있던 문서의 버전을 지금 state spec 과 대조한다. 별도 호출이 기대 결과의 사실과 statement 가 쓴 표를 state schema 와 문서에 대조해, 빠지거나 틀린 column 이나 문서의 항목을 적는다. 문서가 옛 것이거나 필요한 설명이 없으면 state documentation 이고, 그 사실을 담을 column 이 없거나 틀리면 state schema 다.",
+          "does": "코드가 요청 때 등록돼 있던 문서의 버전을 지금 state spec 과 대조한다. 별도 호출이 기대 결과의 사실과 statement 가 쓴 표를 state schema 와 문서에 대조해, 빠지거나 틀린 column 이나 문서의 항목을 적는다. 문서가 옛 것이거나 필요한 설명이 없으면 state catalog 고, 그 사실을 담을 column 이 없거나 틀리면 state schema 다.",
           "example": "62.5 를 넣었는데 62 가 저장됐고 그 값을 바꾼 트리거가 없다. heart.sets 의 weight 가 정수다 → state schema.",
           "code": [
             "../debugging/confirm.py 의 compare_documentation (../debugging/prompts/compare_documentation.md)"
@@ -201,8 +201,8 @@
           "mark": true,
           "in": ["candidates", "report", "trace", "app"],
           "out": ["evidence"],
-          "does": "요청을 푸는 agent 가 문서만 받고 같은 요청을 요청 전 state 의 사본에서 여러 번 다시 푼다. 대부분 같은 실패가 나면 state documentation 이고, 대부분 성공하면 그 실행의 agent 가 잘못 짠 것(agent 의 planning)이다.",
-          "example": "휴식을 늘려 달라는 요청에, 다섯 번 가운데 다섯 번 사용자가 쓸 수 없는 length 를 바꾸려다 거절된다. 문서에 휴식을 늘리는 법(ends_at 을 바꾼다)이 없다 → state documentation.",
+          "does": "요청을 푸는 agent 가 문서만 받고 같은 요청을 요청 전 state 의 사본에서 여러 번 다시 푼다. 대부분 같은 실패가 나면 state catalog 고, 대부분 성공하면 그 실행의 agent 가 잘못 짠 것(agent 의 planning)이다.",
+          "example": "휴식을 늘려 달라는 요청에, 다섯 번 가운데 다섯 번 사용자가 쓸 수 없는 length 를 바꾸려다 거절된다. 문서에 휴식을 늘리는 법(ends_at 을 바꾼다)이 없다 → state catalog.",
           "open": "몇 번 다시 풀지, 어느 agent 로 풀지. 사용자의 agent 를 개발자가 다시 돌릴 수 없으면 기준 agent 로 한다.",
           "code": [
             "../debugging/confirm.py 의 recompose (요청을 푸는 agent 는 함수로 받는다)"

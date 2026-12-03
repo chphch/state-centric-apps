@@ -177,22 +177,11 @@
     "was_supported": false
    },
    "15.13#16/1": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "IExtension.onInitialize / IExtension.onUpdate (DashClock API v2)",
-      "arguments": "bindService(new Intent(\"com.google.android.apps.dashclock.Extension\").setComponent(new ComponentName(\"org.tasks\", \"org.tasks.dashclock.DashClockExtension\")), conn, BIND_AUTO_CREATE), with the caller holding com.google.android.apps.dashclock.permission.READ_EXTENSION_DATA. On the returned IExtension binder, call onInitialize(host, false). host is the caller's own IExtensionHost binder, which receives publishUpdate calls. Then call onUpdate(1) (initial; the reason value is ignored). The binding is kept open so the extension stays bound.",
-      "takes": "The first host.publishUpdate(ExtensionData) call: either null, meaning the filter has no tasks, or the task count as status, expandedTitle, expandedBody (the filter title) and clickIntent. After that, while the binding stays open, the app republishes through host.publishUpdate by itself whenever its tasks change. Each such callback is the signal that the tasks changed. No manual refresh is needed."
-     },
-     {
-      "tool": "query content://org.tasks/todoagenda",
-      "arguments": "Called once after the first publishUpdate and again inside the host's publishUpdate callback each time the extension pushes an update. ContentResolver.query(Uri.parse(\"content://org.tasks/todoagenda\"), null, \"completed = 0 AND deleted = 0\", null, null), with the user-granted org.tasks.permission.READ_TASKS. The selection is chosen by the assistant to get the current active tasks.",
-      "takes": "The current task rows: _id, title, importance (0 = high to 3 = none), dueDate (epoch ms; value % 60000 > 0 means it has a due time), hideUntil, notes, recurrence and parent. It also takes the list columns gtl_title and cdl_name, which are NULL when the task is not in such a list. The widget or dashboard app redraws its list from these rows, so it always shows the current tasks."
-     }
-    ],
-    "missing": "",
+    "feasible": false,
+    "steps": [],
+    "missing": "No tool can store a setting that makes Tasks.org notify another app of task changes after the assistant has finished. The DashClock extension's change pushes go only to an IExtensionHost binder that the caller supplies to IExtension.onInitialize while it stays bound. Passing the assistant's own host is registering a callback that the app runs later, which is not allowed, and the binding ends when the assistant's code stops. Even while bound, the push carries only a task count and at most one title for the p_dashclock_filter filter, not the full current list, and no tool can set p_dashclock_filter. Querying content://org.tasks/todoagenda gives a one-time snapshot when the assistant calls it; it does not notify the widget app later. No tool registers a content observer for the widget app or sets any stored value that makes the app push changes to another program by itself.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -206,7 +195,23 @@
       "tool": "TasksContentProvider: query content://org.tasks/todoagenda",
       "for": "After each update, re-read the current tasks (title, dueDate, importance, completed, deleted and list columns), using a selection such as completed = 0 AND deleted = 0, so the widget shows the current list."
      }
-    ]
+    ],
+    "installed": "The trajectory registers the caller's IExtensionHost binder and keeps the binding open, so the app calls publishUpdate later whenever tasks change; that callback is what tells the widget about each change.",
+    "before_installed": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "IExtension.onInitialize / IExtension.onUpdate (DashClock API v2)",
+       "arguments": "bindService(new Intent(\"com.google.android.apps.dashclock.Extension\").setComponent(new ComponentName(\"org.tasks\", \"org.tasks.dashclock.DashClockExtension\")), conn, BIND_AUTO_CREATE), with the caller holding com.google.android.apps.dashclock.permission.READ_EXTENSION_DATA. On the returned IExtension binder, call onInitialize(host, false). host is the caller's own IExtensionHost binder, which receives publishUpdate calls. Then call onUpdate(1) (initial; the reason value is ignored). The binding is kept open so the extension stays bound.",
+       "takes": "The first host.publishUpdate(ExtensionData) call: either null, meaning the filter has no tasks, or the task count as status, expandedTitle, expandedBody (the filter title) and clickIntent. After that, while the binding stays open, the app republishes through host.publishUpdate by itself whenever its tasks change. Each such callback is the signal that the tasks changed. No manual refresh is needed."
+      },
+      {
+       "tool": "query content://org.tasks/todoagenda",
+       "arguments": "Called once after the first publishUpdate and again inside the host's publishUpdate callback each time the extension pushes an update. ContentResolver.query(Uri.parse(\"content://org.tasks/todoagenda\"), null, \"completed = 0 AND deleted = 0\", null, null), with the user-granted org.tasks.permission.READ_TASKS. The selection is chosen by the assistant to get the current active tasks.",
+       "takes": "The current task rows: _id, title, importance (0 = high to 3 = none), dueDate (epoch ms; value % 60000 > 0 means it has a due time), hideUntil, notes, recurrence and parent. It also takes the list columns gtl_title and cdl_name, which are NULL when the task is not in such a list. The widget or dashboard app redraws its list from these rows, so it always shows the current tasks."
+      }
+     ]
+    }
    }
   },
   "13.4": {
@@ -271,27 +276,11 @@
     ]
    },
    "15.13#16/1": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "query content://org.tasks.api/v0/tasks",
-      "arguments": "Uri content://org.tasks.api/v0/tasks with the filters the widget shows, for example completed=0 and sort=due (taken from the user's widget choice), and projection null or the displayed columns. Requires READ_TASKS. This first use also starts the provider watching Room.",
-      "takes": "The current task rows (_id, title, due_date, priority, completed_at, and so on) to display. The cursor's notification URI is content://org.tasks.api/v0/tasks."
-     },
-     {
-      "tool": "notifyChange (content://org.tasks.api/v0/<collection> change notifications for registerContentObserver)",
-      "arguments": "ContentResolver.registerContentObserver(Uri.parse('content://org.tasks.api/v0/tasks'), true, observer), registered after the first provider use above. To also follow reminders, tags, lists or places, register on the base URI content://org.tasks.api/v0 with notifyForDescendants=true.",
-      "takes": "onChange(selfChange=false, uri=collection URI) whenever tasks or caldav_tasks are invalidated, whether the change came from sync, the app's UI or another program. This is only a signal with no data. The single initial emission fired when watching starts is also received."
-     },
-     {
-      "tool": "query content://org.tasks.api/v0/tasks",
-      "arguments": "On each onChange, the same URI parameters and projection as the first query.",
-      "takes": "The fresh task rows, which replace the widget's display so it always shows the current list without manual refreshes."
-     }
-    ],
-    "missing": "",
+    "feasible": false,
+    "steps": [],
+    "missing": "The story needs another app to be told every time tasks change, now and later. The only push mechanism in the documents is 'notifyChange (content://org.tasks.api/v0/<collection> change notifications for registerContentObserver)'. It only reaches a ContentObserver that a caller registers through ContentResolver.registerContentObserver. That observer must stay alive to receive onChange, and it must re-run 'query content://org.tasks.api/v0/tasks' each time. The assistant's code stops when the request ends, and it cannot register an observer, listener or callback that runs later. The DashClock extension also refreshes on task changes, but only while the caller stays bound to it, which has the same problem. Its filter (p_dashclock_filter) cannot be set by any tool either. No stored value that a tool can set makes Tasks.org itself push change notices to a widget or dashboard app. A single read of the current tasks is possible, but keeping the other app updated is not.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -305,7 +294,28 @@
       "tool": "query content://org.tasks.api/v0/tasks",
       "for": "Starts the provider's watching on first use and re-reads the current task rows after each onChange, so the display stays current."
      }
-    ]
+    ],
+    "installed": "The trajectory registers a ContentObserver on content://org.tasks.api/v0/tasks, which the app triggers with onChange whenever tasks change; that observer is what tells the widget to refresh.",
+    "before_installed": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "query content://org.tasks.api/v0/tasks",
+       "arguments": "Uri content://org.tasks.api/v0/tasks with the filters the widget shows, for example completed=0 and sort=due (taken from the user's widget choice), and projection null or the displayed columns. Requires READ_TASKS. This first use also starts the provider watching Room.",
+       "takes": "The current task rows (_id, title, due_date, priority, completed_at, and so on) to display. The cursor's notification URI is content://org.tasks.api/v0/tasks."
+      },
+      {
+       "tool": "notifyChange (content://org.tasks.api/v0/<collection> change notifications for registerContentObserver)",
+       "arguments": "ContentResolver.registerContentObserver(Uri.parse('content://org.tasks.api/v0/tasks'), true, observer), registered after the first provider use above. To also follow reminders, tags, lists or places, register on the base URI content://org.tasks.api/v0 with notifyForDescendants=true.",
+       "takes": "onChange(selfChange=false, uri=collection URI) whenever tasks or caldav_tasks are invalidated, whether the change came from sync, the app's UI or another program. This is only a signal with no data. The single initial emission fired when watching starts is also received."
+      },
+      {
+       "tool": "query content://org.tasks.api/v0/tasks",
+       "arguments": "On each onChange, the same URI parameters and projection as the first query.",
+       "takes": "The fresh task rows, which replace the widget's display so it always shows the current list without manual refreshes."
+      }
+     ]
+    }
    }
   }
  },
@@ -352,6 +362,44 @@
   "15.13": {
    "was": 2,
    "now": 2
+  }
+ },
+ "installed_rule": {
+  "rule": "code left in the app is not an action of the API side (@user 2026-12-02)",
+  "passes": [
+   {
+    "supported": 3,
+    "candidates": 2,
+    "audited": 0,
+    "audit_installs": 0,
+    "split": 0,
+    "installs": 2,
+    "still_supported": 0
+   },
+   {
+    "candidate_words": "plug-?ins?\\b|extension|add-?on|\\bregister|\\.on[A-Z]\\w*|observer|listener|addEventListener|callback|\\bhook|webhook|\\bcron\\b|schedul|onStart|install|socket|subscri|\\bwatch|poll|long-?(running|lived)|\\blive\\b|as (it|they) happen|\\.on\\(|keeps? running|daemon|background",
+    "unsorted_supported": 1,
+    "candidates": 0,
+    "audited": 0,
+    "audit_installs": 0,
+    "split": 0,
+    "installs": 0,
+    "still_supported": 0
+   }
+  ],
+  "sorted": {
+   "11.2|15.13#16/1": {
+    "installs": true,
+    "why": "The trajectory registers the caller's IExtensionHost binder and keeps the binding open, so the app calls publishUpdate later whenever tasks change; that callback is what tells the widget about each change.",
+    "candidate": true,
+    "split": false
+   },
+   "15.13|15.13#16/1": {
+    "installs": true,
+    "why": "The trajectory registers a ContentObserver on content://org.tasks.api/v0/tasks, which the app triggers with onChange whenever tasks change; that observer is what tells the widget to refresh.",
+    "candidate": true,
+    "split": false
+   }
   }
  }
 }

@@ -64374,5 +64374,1051 @@
    "was": 398,
    "now": 395
   }
+ },
+ "installed_rule": {
+  "rule": "code left in the app is not an action of the API side (@user 2026-12-02)",
+  "passes": [
+   {
+    "supported": 1222,
+    "candidates": 49,
+    "audited": 60,
+    "audit_installs": 0,
+    "split": 0,
+    "installs": 0,
+    "still_supported": 0
+   },
+   {
+    "candidate_words": "plug-?ins?\\b|extension|add-?on|\\bregister|\\.on[A-Z]\\w*|observer|listener|addEventListener|callback|\\bhook|webhook|\\bcron\\b|schedul|onStart|install|socket|subscri|\\bwatch|poll|long-?(running|lived)|\\blive\\b|as (it|they) happen|\\.on\\(|keeps? running|daemon|background",
+    "unsorted_supported": 1113,
+    "candidates": 1,
+    "audited": 60,
+    "audit_installs": 0,
+    "split": 0,
+    "installs": 0,
+    "still_supported": 0
+   }
+  ],
+  "sorted": {
+   "1.7|1.7#1/5": {
+    "installs": false,
+    "why": "The routine is found and deleted with direct API calls, and the cascade is done by the app itself.",
+    "candidate": true,
+    "split": false
+   },
+   "1.7|1.7#5/1": {
+    "installs": false,
+    "why": "The .ics file is downloaded once and saved for the user, with no code left running in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "1.7|1.7#5/2": {
+    "installs": false,
+    "why": "The .ics file is fetched once for import, and the phone calendar's own alert settings give the notifications.",
+    "candidate": true,
+    "split": false
+   },
+   "1.7|1.7#5/4": {
+    "installs": false,
+    "why": "A standard calendar file is simply downloaded through existing endpoints.",
+    "candidate": true,
+    "split": false
+   },
+   "1.7|1.7#5/5": {
+    "installs": false,
+    "why": "The .ics file is downloaded once and saved to the device.",
+    "candidate": true,
+    "split": false
+   },
+   "1.7|1.7#29/5": {
+    "installs": false,
+    "why": "A single DELETE call removes the routine, and the app cascades the deletion itself.",
+    "candidate": true,
+    "split": false
+   },
+   "1.7|2.7#6/1": {
+    "installs": false,
+    "why": "Schedule and day data are read now and the per-date layout is computed in code during the request.",
+    "candidate": true,
+    "split": false
+   },
+   "1.7|2.7#6/2": {
+    "installs": false,
+    "why": "Week and cycle numbers are computed during the request from schedule data that is read now.",
+    "candidate": true,
+    "split": false
+   },
+   "1.7|2.7#6/5": {
+    "installs": false,
+    "why": "The full date span is computed from current reads, with no lasting code.",
+    "candidate": true,
+    "split": false
+   },
+   "1.7|2.7#7/1": {
+    "installs": false,
+    "why": "The canonical representation is read and flattened into single sets in code during the request.",
+    "candidate": true,
+    "split": false
+   },
+   "1.7|2.7#7/3": {
+    "installs": false,
+    "why": "Existing endpoints and an existing function are called to build the workout for a date now, with nothing registered in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "1.7|2.7#7/5": {
+    "installs": false,
+    "why": "Target reps and weights are read and attached to the sets during the request.",
+    "candidate": true,
+    "split": false
+   },
+   "1.7|2.7#8/4": {
+    "installs": false,
+    "why": "Logs are read and the figures are aggregated per day, week and cycle in code now.",
+    "candidate": true,
+    "split": false
+   },
+   "1.7|2.7#20/5": {
+    "installs": false,
+    "why": "The offline changes are uploaded through direct create, update and delete calls during the request, with no persistent sync handler installed.",
+    "candidate": true,
+    "split": false
+   },
+   "1.9|1.7#1/5": {
+    "installs": false,
+    "why": "The routine is found and deleted directly, and the app cascades the deletion itself.",
+    "candidate": true,
+    "split": false
+   },
+   "1.9|1.7#29/5": {
+    "installs": false,
+    "why": "The routine is deleted with one DELETE call whose cascade runs right away, and the follow-up GETs only check the result.",
+    "candidate": true,
+    "split": false
+   },
+   "1.9|2.7#6/1": {
+    "installs": false,
+    "why": "It only reads the schedule, steps, workouts, profile and days, then works out training and rest dates in code during the request.",
+    "candidate": true,
+    "split": false
+   },
+   "1.9|2.7#6/2": {
+    "installs": false,
+    "why": "Week and cycle numbers are calculated in code from data read during the request, so nothing is left running in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "1.9|2.7#6/5": {
+    "installs": false,
+    "why": "Every covered date is listed by reading schedule, step and workout data now and computing the dates in code.",
+    "candidate": true,
+    "split": false
+   },
+   "1.9|2.7#7/1": {
+    "installs": false,
+    "why": "The set-by-set list comes from reading the schedule and canonical_representation and expanding them in code during the request.",
+    "candidate": true,
+    "split": false
+   },
+   "1.9|2.7#7/3": {
+    "installs": false,
+    "why": "It reads the data needed for the chosen date and expands the sets in code, with no handler or plugin left behind.",
+    "candidate": true,
+    "split": false
+   },
+   "1.9|2.7#7/5": {
+    "installs": false,
+    "why": "The target for each set is read from the workout for that date and attached in code during the request.",
+    "candidate": true,
+    "split": false
+   },
+   "1.9|2.7#8/4": {
+    "installs": false,
+    "why": "The figures for each day, week and cycle are calculated in code from logs and schedule data read now.",
+    "candidate": true,
+    "split": false
+   },
+   "1.9|2.7#20/5": {
+    "installs": false,
+    "why": "The offline changes are uploaded with direct PATCH, POST and DELETE calls made during the request, not by a sync listener or scheduled job.",
+    "candidate": true,
+    "split": false
+   },
+   "2.0|1.7#1/5": {
+    "installs": false,
+    "why": "It finds the routine and deletes it with a DELETE call whose cascade happens immediately.",
+    "candidate": true,
+    "split": false
+   },
+   "2.0|1.7#29/5": {
+    "installs": false,
+    "why": "One GET finds the routine and one DELETE removes it, so nothing stays in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "2.0|2.7#6/1": {
+    "installs": false,
+    "why": "It reads the workout, profile, days and schedule and labels training and rest dates in code during the request.",
+    "candidate": true,
+    "split": false
+   },
+   "2.0|2.7#6/2": {
+    "installs": false,
+    "why": "Week and cycle numbers are computed in code from data read during the request.",
+    "candidate": true,
+    "split": false
+   },
+   "2.0|2.7#6/5": {
+    "installs": false,
+    "why": "The full date span is computed in code from data read now, with nothing registered in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "2.0|2.7#7/3": {
+    "installs": false,
+    "why": "It reads the schedule, days, sets and computed_settings for the chosen date during the request, with no lasting code.",
+    "candidate": true,
+    "split": false
+   },
+   "2.1|1.7#1/2": {
+    "installs": false,
+    "why": "It only reads routines, sessions, logs and schedules and filters by date in code during the request.",
+    "candidate": true,
+    "split": false
+   },
+   "2.1|1.7#1/5": {
+    "installs": false,
+    "why": "A single DELETE call removes the routine, and the server cascades the deletion right away.",
+    "candidate": true,
+    "split": false
+   },
+   "2.1|1.7#5/1": {
+    "installs": false,
+    "why": "It finds the routine id and downloads the .ics file once, saving it on the device.",
+    "candidate": true,
+    "split": false
+   },
+   "2.1|1.7#5/2": {
+    "installs": false,
+    "why": "It downloads the .ics file for import, and the phone's own calendar app provides the reminders, so no code stays behind.",
+    "candidate": true,
+    "split": false
+   },
+   "2.1|1.7#5/4": {
+    "installs": false,
+    "why": "It only downloads a standard .ics file for the user to import anywhere.",
+    "candidate": true,
+    "split": false
+   },
+   "2.1|1.7#5/5": {
+    "installs": false,
+    "why": "It downloads the .ics file once and saves it locally.",
+    "candidate": true,
+    "split": false
+   },
+   "2.1|1.7#29/5": {
+    "installs": false,
+    "why": "It looks up the routine id and makes one DELETE call that cascades on the server.",
+    "candidate": true,
+    "split": false
+   },
+   "2.1|2.1#4/4": {
+    "installs": false,
+    "why": "It reads the video's size and codec fields with GET calls.",
+    "candidate": true,
+    "split": false
+   },
+   "2.1|2.7#4/4": {
+    "installs": false,
+    "why": "It reads the schedule and workout settings and maps the RIR targets to weeks in code during the request.",
+    "candidate": true,
+    "split": false
+   },
+   "2.1|2.7#6/1": {
+    "installs": false,
+    "why": "It reads the schedule, steps and days and computes the calendar layout during the request.",
+    "candidate": true,
+    "split": false
+   },
+   "2.1|2.7#6/2": {
+    "installs": false,
+    "why": "It computes week and cycle numbers from the schedule data it reads, with no code left behind.",
+    "candidate": true,
+    "split": false
+   },
+   "2.1|2.7#6/5": {
+    "installs": false,
+    "why": "It reads durations and days and lists every covered date in code.",
+    "candidate": true,
+    "split": false
+   },
+   "2.1|2.7#7/1": {
+    "installs": false,
+    "why": "It reads the day's sets and computed settings and flattens them into an ordered list during the request.",
+    "candidate": true,
+    "split": false
+   },
+   "2.1|2.7#7/3": {
+    "installs": false,
+    "why": "It works out the workout for the chosen date and reads its computed sets, all within the request.",
+    "candidate": true,
+    "split": false
+   },
+   "2.7|1.7#5/5": {
+    "installs": false,
+    "why": "It finds the routine id and downloads the .ics file to keep locally.",
+    "candidate": true,
+    "split": false
+   },
+   "2.7|2.1#4/4": {
+    "installs": false,
+    "why": "It only reads video metadata (size, codec, URL) with GET calls and reports it, so no code stays in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "2.7|2.1#22/4": {
+    "installs": false,
+    "why": "It reads each template's structure and schedule with GET calls and compares them in its own code, with nothing left behind in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "2.7|2.1#23/2": {
+    "installs": false,
+    "why": "It opens one public template and reads its contents and exercise details with GET calls, with no code left in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "2.7|2.1#23/5": {
+    "installs": false,
+    "why": "It reviews public templates by reading them with GET calls and judging them in its own code, which ends when the request is done.",
+    "candidate": true,
+    "split": false
+   },
+   "2.1|1.7#31/2": {
+    "installs": false,
+    "why": "It creates the sets and settings with POST calls now and then confirms them, so no lasting code is registered.",
+    "candidate": false,
+    "split": false
+   },
+   "1.7|1.7#15/5": {
+    "installs": false,
+    "why": "It reads nutrient values for the given amount with GET calls, so nothing persistent is needed.",
+    "candidate": false,
+    "split": false
+   },
+   "2.7|1.7#32/2": {
+    "installs": false,
+    "why": "It sets each entry's type with PATCH calls now, and the stored type is just data the app shows.",
+    "candidate": false,
+    "split": false
+   },
+   "2.7|2.7#20/3": {
+    "installs": false,
+    "why": "It uploads the corrections with PATCH calls and reads them back to check, with no listener or sync job installed.",
+    "candidate": false,
+    "split": false
+   },
+   "2.7|1.7#11/3": {
+    "installs": false,
+    "why": "It reads meal names with one paged GET call.",
+    "candidate": false,
+    "split": false
+   },
+   "2.1|1.7#15/2": {
+    "installs": false,
+    "why": "It looks up serving units and nutrition values with GET calls only.",
+    "candidate": false,
+    "split": false
+   },
+   "1.9|1.7#1/4": {
+    "installs": false,
+    "why": "It reads one routine's details with GET calls.",
+    "candidate": false,
+    "split": false
+   },
+   "1.9|2.1#2/1": {
+    "installs": false,
+    "why": "It reads exercises in the user's language with GET calls.",
+    "candidate": false,
+    "split": false
+   },
+   "2.7|2.1#14/3": {
+    "installs": false,
+    "why": "It lists measurements by source with GET calls and groups them in its own code.",
+    "candidate": false,
+    "split": false
+   },
+   "2.7|2.1#19/5": {
+    "installs": false,
+    "why": "It reads the thumbnail URLs that come back in the ingredient search results.",
+    "candidate": false,
+    "split": false
+   },
+   "1.7|2.1#1/2": {
+    "installs": false,
+    "why": "It reads equipment and exercises with GET calls and filters them in its own code.",
+    "candidate": false,
+    "split": false
+   },
+   "2.1|1.7#1/3": {
+    "installs": false,
+    "why": "It only reads templates and workouts and filters on is_public in code during the request.",
+    "candidate": false,
+    "split": false
+   },
+   "2.0|1.7#33/4": {
+    "installs": false,
+    "why": "It reads the weigh-in entry and patches its weight right away.",
+    "candidate": false,
+    "split": false
+   },
+   "2.7|2.7#1/4": {
+    "installs": false,
+    "why": "It stores a set-count config with requirement rules that the app's own progression logic applies later, which is a stored setting rather than installed code.",
+    "candidate": false,
+    "split": false
+   },
+   "2.1|2.7#22/4": {
+    "installs": false,
+    "why": "It finds the measurement and deletes it with direct API calls.",
+    "candidate": false,
+    "split": false
+   },
+   "2.7|2.7#14/4": {
+    "installs": false,
+    "why": "It reads categories, the profile time zone and value counts in one-off GET calls.",
+    "candidate": false,
+    "split": false
+   },
+   "2.1|2.1#1/4": {
+    "installs": false,
+    "why": "It searches and pages through exercises, and filtering happens in the assistant's own code during the request.",
+    "candidate": false,
+    "split": false
+   },
+   "2.0|2.7#3/5": {
+    "installs": false,
+    "why": "It reads the routine structure and patches or deletes settings directly.",
+    "candidate": false,
+    "split": false
+   },
+   "1.7|1.7#1/1": {
+    "installs": false,
+    "why": "It lists workouts and matches names in code, then opens the matched routine.",
+    "candidate": false,
+    "split": false
+   },
+   "2.7|2.7#23/3": {
+    "installs": false,
+    "why": "It deletes the photo row through a direct API call and checks the result.",
+    "candidate": false,
+    "split": false
+   },
+   "2.7|1.7#28/3": {
+    "installs": false,
+    "why": "It looks up the meal item and the replacement ingredient, then patches the item.",
+    "candidate": false,
+    "split": false
+   },
+   "2.0|2.7#21/5": {
+    "installs": false,
+    "why": "It deletes the plans, meals, items and diary entries with direct DELETE calls.",
+    "candidate": false,
+    "split": false
+   },
+   "2.7|2.7#13/2": {
+    "installs": false,
+    "why": "It reads hourly aggregates with one-off GET calls.",
+    "candidate": false,
+    "split": false
+   },
+   "2.1|2.7#24/3": {
+    "installs": false,
+    "why": "It saves profile values that the app's own energy estimates use later, which is stored data rather than code.",
+    "candidate": false,
+    "split": false
+   },
+   "2.7|1.7#2/1": {
+    "installs": false,
+    "why": "It reads the routine's full structure in a single GET call.",
+    "candidate": false,
+    "split": false
+   },
+   "2.1|1.7#26/5": {
+    "installs": false,
+    "why": "It deletes the plan directly, the app's cascade removes the related rows, and the optional checks are GET calls.",
+    "candidate": false,
+    "split": false
+   },
+   "2.7|1.7#28/5": {
+    "installs": false,
+    "why": "It reads the plan, meal, items and ingredients, then deletes the meal item right away, so nothing stays in the app afterwards.",
+    "candidate": false,
+    "split": false
+   },
+   "2.7|2.1#11/5": {
+    "installs": false,
+    "why": "It lists the gallery to find the photo and deletes it with one DELETE call, all done now.",
+    "candidate": false,
+    "split": false
+   },
+   "2.0|1.7#12/5": {
+    "installs": false,
+    "why": "It reads meal items, units and ingredients and adds up the amounts in the assistant's own code, which ends with the request.",
+    "candidate": false,
+    "split": false
+   },
+   "1.9|2.7#12/3": {
+    "installs": false,
+    "why": "It reads session and log dates and works out the streaks in the assistant's own code during the request.",
+    "candidate": false,
+    "split": false
+   },
+   "2.7|2.7#16/1": {
+    "installs": false,
+    "why": "It looks up the ingredient and reads its picture record; these are only reads made now.",
+    "candidate": false,
+    "split": false
+   },
+   "2.0|1.7#22/4": {
+    "installs": false,
+    "why": "It pages through all comments and reads the exercise names, then groups them in the assistant's own code.",
+    "candidate": false,
+    "split": false
+   },
+   "1.7|2.7#18/2": {
+    "installs": false,
+    "why": "It looks up the category, muscle, equipment and language ids and creates the exercise with one POST, all done now.",
+    "candidate": false,
+    "split": false
+   },
+   "2.7|2.7#13/3": {
+    "installs": false,
+    "why": "It reads the profile time zone and categories, then calls the aggregate endpoint with that zone; these are only reads.",
+    "candidate": false,
+    "split": false
+   },
+   "2.7|1.7#12/5": {
+    "installs": false,
+    "why": "It reads items, units and ingredients and sums the amounts in the assistant's own code during the request.",
+    "candidate": false,
+    "split": false
+   },
+   "2.1|2.7#18/4": {
+    "installs": false,
+    "why": "It searches for the existing exercise, may create a variation group, and patches or creates the bases; each is a direct change made now.",
+    "candidate": false,
+    "split": false
+   },
+   "2.7|2.1#19/1": {
+    "installs": false,
+    "why": "It searches and opens ingredients through the ingredientinfo endpoint; these are only reads.",
+    "candidate": false,
+    "split": false
+   },
+   "1.9|1.7#22/2": {
+    "installs": false,
+    "why": "It reads the language, the exercises in it and the comments, then filters the comments in the assistant's own code.",
+    "candidate": false,
+    "split": false
+   },
+   "2.0|1.9#2/1": {
+    "installs": false,
+    "why": "It makes a single read of the repetition units.",
+    "candidate": false,
+    "split": false
+   },
+   "2.1|1.7#2/1": {
+    "installs": false,
+    "why": "It finds the routine and reads its canonical representation; both are reads made now.",
+    "candidate": false,
+    "split": false
+   },
+   "1.9|1.7#7/2": {
+    "installs": false,
+    "why": "It searches for the exercise and reads the logged sets and weight units, all reads made during the request.",
+    "candidate": false,
+    "split": false
+   },
+   "1.7|1.7#16/3": {
+    "installs": false,
+    "why": "The BMR calculation call itself logs the weight entry right away, and a read then confirms it, so no code stays in the app.",
+    "candidate": false,
+    "split": false
+   },
+   "2.7|1.7#22/1": {
+    "installs": false,
+    "why": "It only reads exercise info and comments through GET calls.",
+    "candidate": false,
+    "split": false
+   },
+   "2.7|1.7#12/3": {
+    "installs": false,
+    "why": "It only reads meal items, weight units and ingredients to show each amount with its unit.",
+    "candidate": false,
+    "split": false
+   },
+   "1.9|2.1#21/3": {
+    "installs": false,
+    "why": "It reads sessions and logs and matches them by date in the assistant's own code, with nothing left in the app.",
+    "candidate": false,
+    "split": false
+   },
+   "2.7|2.1#23/3": {
+    "installs": false,
+    "why": "It only reads public templates, their structures and exercise info to summarize them.",
+    "candidate": false,
+    "split": false
+   },
+   "2.1|2.1#2/4": {
+    "installs": false,
+    "why": "It searches for the exercise and reads one translation by id.",
+    "candidate": false,
+    "split": false
+   },
+   "2.7|1.7#28/4": {
+    "installs": false,
+    "why": "It finds the meal item and changes its amount with a single PATCH call now.",
+    "candidate": false,
+    "split": false
+   },
+   "1.7|1.7#13/4": {
+    "installs": false,
+    "why": "It reads the nutritional values of plans, meals and items and ranks them in the assistant's code.",
+    "candidate": false,
+    "split": false
+   },
+   "1.9|2.1#19/2": {
+    "installs": false,
+    "why": "It reads ingredients and languages and labels the matches in the assistant's code.",
+    "candidate": false,
+    "split": false
+   },
+   "2.1|2.1#7/4": {
+    "installs": false,
+    "why": "It checks the permission, finds the alias and deletes it with a single DELETE call.",
+    "candidate": false,
+    "split": false
+   },
+   "2.1|2.1#3/3": {
+    "installs": false,
+    "why": "It pages through all alias rows with GET calls, and the indexing happens in the user's own app, not inside wger.",
+    "candidate": false,
+    "split": false
+   },
+   "2.0|1.7#5/5": {
+    "installs": false,
+    "why": "It downloads the routine's .ics file once and saves it on the user's device.",
+    "candidate": false,
+    "split": false
+   },
+   "2.1|2.1#23/4": {
+    "installs": false,
+    "why": "It reads the user's templates and the public templates and compares their ids in the assistant's code.",
+    "candidate": false,
+    "split": false
+   },
+   "1.7|1.7#10/5": {
+    "installs": false,
+    "why": "It reads the plan, meals, items and nutritional values and writes a CSV file on the user's device.",
+    "candidate": false,
+    "split": false
+   },
+   "2.7|2.1#2/1": {
+    "installs": false,
+    "why": "It reads the profile, language and exercise translations to show them in the user's language.",
+    "candidate": false,
+    "split": false
+   },
+   "2.7|1.7#11/2": {
+    "installs": false,
+    "why": "The trajectory only reads the caller's meals and their times through a GET call while the request is handled; nothing stays in the app afterward.",
+    "candidate": false,
+    "split": false
+   },
+   "2.0|1.9#1/2": {
+    "installs": false,
+    "why": "It searches exercises, reads their equipment and filters them in the assistant's own code during the request; nothing is installed or registered in the app.",
+    "candidate": false,
+    "split": false
+   },
+   "2.7|2.1#4/5": {
+    "installs": false,
+    "why": "It reads the video's license and author fields and resolves the license terms with GET calls at request time; no lasting code is needed.",
+    "candidate": false,
+    "split": false
+   },
+   "1.7|1.7#2/1": {
+    "installs": false,
+    "why": "It lists the workouts and reads the routine's canonical representation in a single read; nothing persists in the app.",
+    "candidate": false,
+    "split": false
+   },
+   "1.7|2.7#3/5": {
+    "installs": false,
+    "why": "It reads the routine's settings, then patches or deletes them directly; nothing stays behind in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "2.7|2.1#2/4": {
+    "installs": false,
+    "why": "Two reads find and open the single translation; no lasting code is involved.",
+    "candidate": false,
+    "split": false
+   },
+   "2.7|2.7#23/5": {
+    "installs": false,
+    "why": "The assistant uploads the offline edits and deletions with direct PATCH and DELETE calls now, then checks the gallery; it registers no sync handler.",
+    "candidate": false,
+    "split": false
+   },
+   "1.9|1.7#16/1": {
+    "installs": false,
+    "why": "One form POST returns the BMR and saves the profile details at once; no code persists.",
+    "candidate": false,
+    "split": false
+   },
+   "1.9|1.7#3/1": {
+    "installs": false,
+    "why": "It creates the training days with direct POST calls after reading the workout and weekday ids.",
+    "candidate": false,
+    "split": false
+   },
+   "1.9|1.7#27/5": {
+    "installs": false,
+    "why": "It finds the meal, then deletes it with a direct call; the app's own cascade removes its items.",
+    "candidate": false,
+    "split": false
+   },
+   "2.1|1.7#9/5": {
+    "installs": false,
+    "why": "A single DELETE relies on the app's built-in cascade, and follow-up reads confirm it; nothing is installed.",
+    "candidate": false,
+    "split": false
+   },
+   "1.9|2.1#21/1": {
+    "installs": false,
+    "why": "It only reads the workouts, logs and lookup tables and combines them in transient code.",
+    "candidate": false,
+    "split": false
+   },
+   "2.1|2.1#15/4": {
+    "installs": false,
+    "why": "A lookup and a direct DELETE remove the entry; nothing stays behind.",
+    "candidate": false,
+    "split": false
+   },
+   "2.7|2.7#2/3": {
+    "installs": false,
+    "why": "It stores weight configs with operation 'r' through direct POST or PATCH calls, which the app's progression logic applies itself, so these are stored values rather than installed code.",
+    "candidate": false,
+    "split": false
+   },
+   "2.7|2.7#14/3": {
+    "installs": false,
+    "why": "It reads the categories, then calls the value-counts endpoint without summed_per_day; these are read-only calls.",
+    "candidate": false,
+    "split": false
+   },
+   "2.7|2.7#12/4": {
+    "installs": false,
+    "why": "One read of the user statistics returns the weekend streak.",
+    "candidate": false,
+    "split": false
+   },
+   "1.7|1.7#11/1": {
+    "installs": false,
+    "why": "Paged reads of plans and meals are grouped in transient code; nothing persists.",
+    "candidate": false,
+    "split": false
+   },
+   "2.7|2.1#21/4": {
+    "installs": false,
+    "why": "It reads the routine's logs with each session's impression and analyzes them in transient code.",
+    "candidate": false,
+    "split": false
+   },
+   "1.7|1.7#6/5": {
+    "installs": false,
+    "why": "It finds the session's logged sets, then deletes them and the session with direct calls; it registers no hooks.",
+    "candidate": false,
+    "split": false
+   },
+   "2.1|2.1#12/2": {
+    "installs": false,
+    "why": "It only reads one measurement category through GET calls made during the request.",
+    "candidate": false,
+    "split": false
+   },
+   "1.9|1.7#22/3": {
+    "installs": false,
+    "why": "It only reads one exercise comment through GET calls made during the request.",
+    "candidate": false,
+    "split": false
+   },
+   "2.1|1.7#22/1": {
+    "installs": false,
+    "why": "It searches for the exercise and lists its comments with GET calls made during the request.",
+    "candidate": false,
+    "split": false
+   },
+   "2.1|1.7#6/4": {
+    "installs": false,
+    "why": "It reads the session and that day's logs with GET calls made during the request.",
+    "candidate": false,
+    "split": false
+   },
+   "2.7|2.1#15/4": {
+    "installs": false,
+    "why": "It finds the entry and deletes it right away with plain API calls.",
+    "candidate": false,
+    "split": false
+   },
+   "1.9|1.7#13/2": {
+    "installs": false,
+    "why": "It reads each meal's nutritional values and compares them in code during the request.",
+    "candidate": false,
+    "split": false
+   },
+   "1.9|2.7#24/4": {
+    "installs": false,
+    "why": "It patches a stored reminder setting, and the app's own existing reminder job follows that value, so no code of the assistant's stays behind.",
+    "candidate": false,
+    "split": false
+   },
+   "2.7|2.1#3/1": {
+    "installs": false,
+    "why": "It searches exercises by alias with GET calls made during the request.",
+    "candidate": false,
+    "split": false
+   },
+   "2.7|1.7#19/4": {
+    "installs": false,
+    "why": "It patches the translation right away with a direct API call.",
+    "candidate": false,
+    "split": false
+   },
+   "2.1|1.7#13/2": {
+    "installs": false,
+    "why": "It reads each meal's totals and compares them in code during the request.",
+    "candidate": false,
+    "split": false
+   },
+   "1.7|1.7#8/3": {
+    "installs": false,
+    "why": "It finds the weight entry and deletes it right away.",
+    "candidate": false,
+    "split": false
+   },
+   "1.9|1.7#17/4": {
+    "installs": false,
+    "why": "It reads the equipment and exercises with GET calls made during the request.",
+    "candidate": false,
+    "split": false
+   },
+   "2.1|2.1#9/4": {
+    "installs": false,
+    "why": "It reads the video and license, then patches the video right away.",
+    "candidate": false,
+    "split": false
+   },
+   "2.7|2.7#8/4": {
+    "installs": false,
+    "why": "It reads the routine's stats breakdowns with GET calls made during the request.",
+    "candidate": false,
+    "split": false
+   },
+   "1.7|2.1#21/3": {
+    "installs": false,
+    "why": "It reads sessions and logs and matches them by date in code during the request.",
+    "candidate": false,
+    "split": false
+   },
+   "2.7|2.1#3/5": {
+    "installs": false,
+    "why": "It only reads the alias, its translation and the exercise through GET calls while the request is handled.",
+    "candidate": false,
+    "split": false
+   },
+   "2.7|2.7#21/1": {
+    "installs": false,
+    "why": "It uploads the plan through one PUT call and confirms it with a GET; nothing stays behind in the app.",
+    "candidate": false,
+    "split": false
+   },
+   "1.7|1.7#27/2": {
+    "installs": false,
+    "why": "It reads the meals and sets their times through PATCH or POST calls; the plan then shows the stored times by itself.",
+    "candidate": false,
+    "split": false
+   },
+   "2.0|1.7#16/5": {
+    "installs": false,
+    "why": "It calculates the calorie need and writes it into the profile with a PATCH, which is a stored value.",
+    "candidate": false,
+    "split": false
+   },
+   "1.9|1.9#1/5": {
+    "installs": false,
+    "why": "It only reads exercise, image and license details through GET calls.",
+    "candidate": false,
+    "split": false
+   },
+   "1.9|2.7#24/1": {
+    "installs": false,
+    "why": "It sets weight_unit with a PATCH, and the app shows that stored preference on every device by itself.",
+    "candidate": false,
+    "split": false
+   },
+   "2.1|2.7#22/3": {
+    "installs": false,
+    "why": "It finds the measurement and patches the corrected values directly.",
+    "candidate": false,
+    "split": false
+   },
+   "2.7|2.7#11/2": {
+    "installs": false,
+    "why": "It reads trophy progress with a single GET call.",
+    "candidate": false,
+    "split": false
+   },
+   "2.1|2.7#24/4": {
+    "installs": false,
+    "why": "It stores num_days_weight_reminder, and the app's own reminder feature follows that stored value.",
+    "candidate": false,
+    "split": false
+   },
+   "2.7|2.7#18/3": {
+    "installs": false,
+    "why": "It looks up the license id and submits the exercise with it in one POST.",
+    "candidate": false,
+    "split": false
+   },
+   "2.7|2.7#21/3": {
+    "installs": false,
+    "why": "It uploads the diary entries and reads them back to check the totals, all while the request is handled.",
+    "candidate": false,
+    "split": false
+   },
+   "2.1|2.1#13/1": {
+    "installs": false,
+    "why": "It creates the category with a single POST call.",
+    "candidate": false,
+    "split": false
+   },
+   "2.1|2.1#5/4": {
+    "installs": false,
+    "why": "It checks the permission, finds the exercise and deletes it directly.",
+    "candidate": false,
+    "split": false
+   },
+   "2.1|2.1#16/2": {
+    "installs": false,
+    "why": "It reads the diary entries, meals and ingredients and groups them in code during the request.",
+    "candidate": false,
+    "split": false
+   },
+   "2.1|2.7#23/1": {
+    "installs": false,
+    "why": "It finds the photo and patches its date directly.",
+    "candidate": false,
+    "split": false
+   },
+   "2.0|1.7#13/2": {
+    "installs": false,
+    "why": "It only reads each meal's nutritional values now and compares them in code.",
+    "candidate": false,
+    "split": false
+   },
+   "2.7|2.1#18/3": {
+    "installs": false,
+    "why": "It only reads the diary entry and its nutritional values now.",
+    "candidate": false,
+    "split": false
+   },
+   "1.9|1.9#2/1": {
+    "installs": false,
+    "why": "A single read of the repetition units answers the question.",
+    "candidate": false,
+    "split": false
+   },
+   "1.9|1.7#25/4": {
+    "installs": false,
+    "why": "A single read of one license's details is all it needs.",
+    "candidate": false,
+    "split": false
+   },
+   "2.1|2.1#3/2": {
+    "installs": false,
+    "why": "It reads the exercise's aliases now and compares them in code.",
+    "candidate": false,
+    "split": false
+   },
+   "2.1|1.7#9/1": {
+    "installs": false,
+    "why": "It lists the user's plans with paginated reads.",
+    "candidate": false,
+    "split": false
+   },
+   "2.1|1.7#28/2": {
+    "installs": false,
+    "why": "It looks up ids and creates one meal item now.",
+    "candidate": false,
+    "split": false
+   },
+   "2.0|2.7#20/3": {
+    "installs": false,
+    "why": "It patches the corrected logs and sessions directly now, with no background sync handler registered.",
+    "candidate": false,
+    "split": false
+   },
+   "2.7|1.7#9/4": {
+    "installs": false,
+    "why": "It finds the plan, deletes it now and confirms with a read.",
+    "candidate": false,
+    "split": false
+   },
+   "2.7|2.1#7/1": {
+    "installs": false,
+    "why": "It checks permissions and posts one alias now.",
+    "candidate": false,
+    "split": false
+   },
+   "1.9|1.7#28/4": {
+    "installs": false,
+    "why": "It finds the meal item and patches its amount now.",
+    "candidate": false,
+    "split": false
+   },
+   "2.1|1.7#10/5": {
+    "installs": false,
+    "why": "It reads the full plan in one call and writes it out as rows in code.",
+    "candidate": false,
+    "split": false
+   },
+   "2.7|2.1#12/3": {
+    "installs": false,
+    "why": "It reads the measurement categories' units now.",
+    "candidate": false,
+    "split": false
+   },
+   "2.1|2.1#8/3": {
+    "installs": false,
+    "why": "It looks up ids and patches the image details now.",
+    "candidate": false,
+    "split": false
+   },
+   "2.7|1.9#1/2": {
+    "installs": false,
+    "why": "It reads the equipment and exercise info now.",
+    "candidate": false,
+    "split": false
+   },
+   "2.7|1.7#15/2": {
+    "installs": false,
+    "why": "The trajectory only reads data now, searching for the ingredient and then asking for its nutrient values for the given number of serving units, and leaves nothing behind in the app to run later.",
+    "candidate": false,
+    "split": false
+   }
+  }
  }
 }

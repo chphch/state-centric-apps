@@ -1,0 +1,1651 @@
+{
+ "app": "grocy",
+ "rules": {
+  "files only on the user's devices": "framework",
+  "the result happens in a program outside the app": "framework",
+  "the result needs real photo or video files on the app's server, or a face recognition rerun that leaves nothing in the app": "grading",
+  "the result is reference data from outside the app that the facts do not hold": "grading",
+  "its expected result relies on a result worked out over many other users' records, which cannot be put into every condition in the same shape": "grading"
+ },
+ "stories": {
+  "v2.5.0#1/1": {
+   "rule": null,
+   "why": "Matching a barcode to a product uses the barcodes the user saved in the app, not an outside barcode database, so the result can be checked in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#1/2": {
+   "rule": null,
+   "why": "Finding a product by barcode and showing its stock amount uses only the user's own app data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#1/3": {
+   "rule": null,
+   "why": "Looking up a product by its Grocy product code is a lookup inside the app's own data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#1/4": {
+   "rule": null,
+   "why": "Typing a barcode to find the product it is linked to in the app needs only stored app data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#1/5": {
+   "rule": null,
+   "why": "The next due date and storage location are stock details the app holds, so the assistant can report them.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#2/1": {
+   "rule": null,
+   "why": "Adding stock by a stored barcode creates stock entries that can be checked in the app afterwards.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#2/2": {
+   "rule": null,
+   "why": "The amount and due date of a purchase are saved on the stock entry in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#2/3": {
+   "rule": null,
+   "why": "The price and store are saved on the stock entry and in the stock log in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#2/4": {
+   "rule": null,
+   "why": "The location and note are saved on the stock entry in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#2/5": {
+   "rule": "the result happens in a program outside the app",
+   "why": "A label request goes to an outside label printer through a webhook, and the printed label is not stored in the app.",
+   "split": false,
+   "first": "the result happens in a program outside the app",
+   "check": "the result happens in a program outside the app"
+  },
+  "v2.5.0#3/1": {
+   "rule": null,
+   "why": "An inventory correction changes the stock amount stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#3/2": {
+   "rule": null,
+   "why": "Lowering stock to the stated amount removes stock in the app, and the change can be checked there.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#3/3": {
+   "rule": null,
+   "why": "Raising stock to the stated amount adds stock entries in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#3/4": {
+   "rule": null,
+   "why": "An inventory correction by stored barcode changes stock in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#3/5": {
+   "rule": null,
+   "why": "Setting the starting amounts by inventory creates stock that is held in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#4/1": {
+   "rule": null,
+   "why": "Marking a product as opened updates the stock entries stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#4/2": {
+   "rule": null,
+   "why": "Marking a product as opened by its stored barcode changes the open state in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#4/3": {
+   "rule": null,
+   "why": "Marking part of the stock as opened is recorded on the stock entries in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#4/4": {
+   "rule": null,
+   "why": "Choosing which stock entry was opened changes that entry in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#4/5": {
+   "rule": null,
+   "why": "The outside trigger only calls the app's API, and the result, a product marked as opened, is stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#5/1": {
+   "rule": null,
+   "why": "Listing a product's stock entries with their amounts and due dates reads only data the app stores.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#5/2": {
+   "rule": null,
+   "why": "Ordering a product's stock entries by the order they will be used works on the app's own stock data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#5/3": {
+   "rule": null,
+   "why": "The price of each stock entry is recorded in the app and can be shown from there.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#5/4": {
+   "rule": null,
+   "why": "The storage location of each stock entry is stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#5/5": {
+   "rule": null,
+   "why": "Including the stock entries of sub-products uses the app's own product hierarchy and stock data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#6/1": {
+   "rule": null,
+   "why": "Past purchase prices are the user's own stock records in the app, not reference prices from an outside service.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#6/2": {
+   "rule": null,
+   "why": "Sorting the user's recorded purchase prices newest first uses only app data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#6/3": {
+   "rule": null,
+   "why": "The store for each past purchase is recorded in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#6/4": {
+   "rule": null,
+   "why": "Purchase dates are part of the app's stored stock history.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#6/5": {
+   "rule": null,
+   "why": "Checking the user's own recorded purchase prices reads app data only.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#7/1": {
+   "rule": null,
+   "why": "Products due within a chosen number of days are worked out from due dates stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#7/2": {
+   "rule": null,
+   "why": "Overdue products are found from best-before dates stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#7/3": {
+   "rule": null,
+   "why": "Expired products are found from due dates stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#7/4": {
+   "rule": null,
+   "why": "Products below minimum stock are found by comparing stored amounts with stored minimums in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#7/5": {
+   "rule": null,
+   "why": "The combined overview comes from the app's own stock data, and the wall display is only how the user views it.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#8/1": {
+   "rule": null,
+   "why": "A past stock transaction's details are stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#8/2": {
+   "rule": null,
+   "why": "Looking up a stored transaction before undoing it uses only app data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#8/3": {
+   "rule": null,
+   "why": "The transaction is recorded in the app, so it can be looked up there regardless of which script or scanner created it.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#8/4": {
+   "rule": null,
+   "why": "The price, due date and location of a booking are stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#8/5": {
+   "rule": null,
+   "why": "An inventory correction booking and its amount are stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#9/1": {
+   "rule": null,
+   "why": "Undoing a mistaken purchase booking changes the stock records the app holds, and the result can be checked there.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#9/2": {
+   "rule": null,
+   "why": "Reversing a consumption booking puts the stock entries back in the app with their original details.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#9/3": {
+   "rule": null,
+   "why": "Undoing an 'opened' booking restores the opened status and due date the app stores.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#9/4": {
+   "rule": null,
+   "why": "Reversing an inventory correction restores the earlier amounts and dates inside the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#9/5": {
+   "rule": null,
+   "why": "The script is only how the request arrives; the undone stock change happens in the app and can be checked there.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#10/1": {
+   "rule": "the result is reference data from outside the app that the facts do not hold",
+   "why": "Finding out what an unknown barcode is needs an external product database, which the facts do not hold.",
+   "split": false,
+   "first": "the result is reference data from outside the app that the facts do not hold",
+   "check": "the result is reference data from outside the app that the facts do not hold"
+  },
+  "v2.5.0#10/2": {
+   "rule": "the result is reference data from outside the app that the facts do not hold",
+   "why": "Creating the product from the lookup needs product details from an external barcode database.",
+   "split": false,
+   "first": "the result is reference data from outside the app that the facts do not hold",
+   "check": "the result is reference data from outside the app that the facts do not hold"
+  },
+  "v2.5.0#10/3": {
+   "rule": "the result is reference data from outside the app that the facts do not hold",
+   "why": "The automatically filled units come from the external barcode database's data, which the facts do not hold.",
+   "split": false,
+   "first": "the result is reference data from outside the app that the facts do not hold",
+   "check": "the result is reference data from outside the app that the facts do not hold"
+  },
+  "v2.5.0#10/4": {
+   "rule": "the result needs real photo or video files on the app's server, or a face recognition rerun that leaves nothing in the app",
+   "why": "Bringing in the product's picture needs real image bytes downloaded and stored as a file.",
+   "split": false,
+   "first": "the result needs real photo or video files on the app's server, or a face recognition rerun that leaves nothing in the app",
+   "check": "the result needs real photo or video files on the app's server, or a face recognition rerun that leaves nothing in the app"
+  },
+  "v2.5.0#10/5": {
+   "rule": "the result is reference data from outside the app that the facts do not hold",
+   "why": "The story only looks up and shows external product data for a barcode.",
+   "split": false,
+   "first": "the result is reference data from outside the app that the facts do not hold",
+   "check": "the result is reference data from outside the app that the facts do not hold"
+  },
+  "v2.5.0#11/1": {
+   "rule": null,
+   "why": "Adding all below-minimum products to a shopping list changes list items the app holds.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#11/2": {
+   "rule": null,
+   "why": "Putting missing products on a chosen shopping list is an in-app change that can be checked on that list.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#11/3": {
+   "rule": null,
+   "why": "Household products below their minimum are app products like any other, so adding them is an in-app list change.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#11/4": {
+   "rule": null,
+   "why": "The scheduler is only the trigger; the result is the shopping list contents in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#11/5": {
+   "rule": null,
+   "why": "The voice assistant is only the trigger; the result is the shopping list contents in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#12/1": {
+   "rule": null,
+   "why": "Adding a product with an amount to a shopping list is stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#12/2": {
+   "rule": null,
+   "why": "The unit of a shopping list item is a field the app stores.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#12/3": {
+   "rule": null,
+   "why": "A note on a shopping list item is stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#12/4": {
+   "rule": null,
+   "why": "Reducing a shopping list item's amount changes app data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#12/5": {
+   "rule": null,
+   "why": "Removing the item from the shopping list is an in-app change, whatever client sends the request.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#13/1": {
+   "rule": null,
+   "why": "Emptying a shopping list changes data stored in the app and can be checked there.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#13/2": {
+   "rule": null,
+   "why": "Removing only the done items from a shopping list is a change to app data that can be checked afterwards.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#13/3": {
+   "rule": null,
+   "why": "Clearing one list while leaving the others alone can be checked in the app's shopping list data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#13/4": {
+   "rule": null,
+   "why": "The script clears done items through the app, so the result is the app's shopping list, not anything outside it.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#13/5": {
+   "rule": null,
+   "why": "Clearing a whole shopping list at once is a change to app data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#14/1": {
+   "rule": null,
+   "why": "Whether a recipe's ingredients are in stock is worked out from the app's own stock and recipe data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#14/2": {
+   "rule": null,
+   "why": "Which recipes can be made from stock is worked out from the user's own data in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#14/3": {
+   "rule": null,
+   "why": "The count of missing ingredients and whether they are on the shopping list come from app data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#14/4": {
+   "rule": null,
+   "why": "Recipe cost and cost per serving are calculated from prices and servings stored in the app, not from an outside price service.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#14/5": {
+   "rule": null,
+   "why": "Recipe calories are calculated from product data stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#15/1": {
+   "rule": null,
+   "why": "Adding missing ingredients to the shopping list changes app data that can be checked.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#15/2": {
+   "rule": null,
+   "why": "Skipping chosen products when adding missing ingredients is a check on the app's shopping list contents.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#15/3": {
+   "rule": null,
+   "why": "Leaving out garden products when adding missing ingredients is checked on the app's shopping list.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#15/4": {
+   "rule": null,
+   "why": "The outside tool only triggers the action; the result is the shopping list inside the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#15/5": {
+   "rule": null,
+   "why": "The shared shopping list is a list inside the app, so adding to it can be checked there.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#16/1": {
+   "rule": null,
+   "why": "Marking a recipe as cooked takes its ingredients out of stock in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#16/2": {
+   "rule": null,
+   "why": "The lower stock and resulting low-stock status can be checked in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#16/3": {
+   "rule": null,
+   "why": "Adding the cooked dish to stock is a change to app data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#16/4": {
+   "rule": null,
+   "why": "The homemade product added to stock, and its availability for other recipes, can be checked in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#16/5": {
+   "rule": null,
+   "why": "The display or script only triggers the action; the stock change happens in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#17/1": {
+   "rule": null,
+   "why": "Listing batteries with their last charge date reads data the app stores.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#17/2": {
+   "rule": null,
+   "why": "Each battery's next planned charge date is worked out and shown by the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#17/3": {
+   "rule": null,
+   "why": "A battery's charge cycle count is part of its details in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#17/4": {
+   "rule": null,
+   "why": "Looking up one battery's details is a read of app data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#17/5": {
+   "rule": "the result happens in a program outside the app",
+   "why": "The wanted result is a reminder on the user's own wall dashboard, which is outside the app and cannot be seen in it.",
+   "split": false,
+   "first": "the result happens in a program outside the app",
+   "check": "the result happens in a program outside the app"
+  },
+  "v2.5.0#18/1": {
+   "rule": null,
+   "why": "Recording a battery charge changes app data, and the app recalculates the next charge date.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#18/2": {
+   "rule": null,
+   "why": "Recording a charge with a chosen time is stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#18/3": {
+   "rule": null,
+   "why": "Undoing a mistaken charge changes the charge history the app stores.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#18/4": {
+   "rule": null,
+   "why": "The wanted result is a charge record in the app, which can be made through the app and checked there.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#18/5": {
+   "rule": null,
+   "why": "Undoing a duplicate charge record is a change in the app's data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#19/1": {
+   "rule": null,
+   "why": "Listing chores with their next due dates reads app data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#19/2": {
+   "rule": null,
+   "why": "The last execution of each chore is stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#19/3": {
+   "rule": null,
+   "why": "Chore assignees are stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#19/4": {
+   "rule": null,
+   "why": "A chore's execution count is part of its details in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#19/5": {
+   "rule": null,
+   "why": "Who did a chore comes from the app's records for this household.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#20/1": {
+   "rule": null,
+   "why": "Recording a chore as done changes app data and moves its due date forward.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#20/2": {
+   "rule": null,
+   "why": "Recording a chore as skipped is stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#20/3": {
+   "rule": null,
+   "why": "Recording a chore execution with a past time is stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#20/4": {
+   "rule": null,
+   "why": "Recording which household member did a chore is stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#20/5": {
+   "rule": null,
+   "why": "Undoing a mistaken chore execution changes the app's data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#21/1": {
+   "rule": null,
+   "why": "Recalculating the next assignee for all chores changes chore data that can be checked in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#21/2": {
+   "rule": null,
+   "why": "Recalculating the next assignee for one chore is an in-app change that can be checked afterwards.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#21/3": {
+   "rule": null,
+   "why": "Recalculating the next assignee after a corrected entry updates chore data held in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#21/4": {
+   "rule": null,
+   "why": "The scheduling program only triggers the recalculation, and the new assignments end up in the app where they can be checked.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#21/5": {
+   "rule": null,
+   "why": "Recalculating the next assignees for all rotating chores at once is an in-app change that can be checked.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#22/1": {
+   "rule": null,
+   "why": "Listing open tasks reads the user's own task data, which can be graded on the answer.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#22/2": {
+   "rule": null,
+   "why": "Showing each open task's due date reads task data stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#22/3": {
+   "rule": null,
+   "why": "Showing each open task's category reads task data stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#22/4": {
+   "rule": null,
+   "why": "Showing who each open task is assigned to reads task data stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#22/5": {
+   "rule": null,
+   "why": "The core need is reading the open tasks from the app, which can be graded on the answer; the wall display is only the motivation.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#23/1": {
+   "rule": null,
+   "why": "Marking a task done changes task state in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#23/2": {
+   "rule": null,
+   "why": "Marking a task done at a chosen time stores the completion time in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#23/3": {
+   "rule": null,
+   "why": "Undoing a completion reopens the task in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#23/4": {
+   "rule": null,
+   "why": "Reopening a task changes its state in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#23/5": {
+   "rule": null,
+   "why": "The voice assistant only triggers the completion, and the result is a task marked done in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#24/1": {
+   "rule": null,
+   "why": "The app produces the private calendar link, so obtaining it can be checked in the assistant's answer.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#24/2": {
+   "rule": "the result happens in a program outside the app",
+   "why": "The wanted result is due dates appearing in the phone's calendar app, which cannot be seen in the app.",
+   "split": false,
+   "first": "the result happens in a program outside the app",
+   "check": "the result happens in a program outside the app"
+  },
+  "v2.5.0#24/3": {
+   "rule": "the result happens in a program outside the app",
+   "why": "The wanted result is tasks and chores appearing in an outside calendar app.",
+   "split": false,
+   "first": "the result happens in a program outside the app",
+   "check": "the result happens in a program outside the app"
+  },
+  "v2.5.0#24/4": {
+   "rule": "the result happens in a program outside the app",
+   "why": "The wanted result is battery charges appearing in an outside calendar app.",
+   "split": false,
+   "first": "the result happens in a program outside the app",
+   "check": "the result happens in a program outside the app"
+  },
+  "v2.5.0#24/5": {
+   "rule": "the result happens in a program outside the app",
+   "why": "The wanted result is meal plan entries appearing in an outside calendar app.",
+   "split": false,
+   "first": "the result happens in a program outside the app",
+   "check": "the result happens in a program outside the app"
+  },
+  "v2.5.0#25/1": {
+   "rule": "the result needs real photo or video files on the app's server, or a face recognition rerun that leaves nothing in the app",
+   "why": "Uploading a product picture needs the bytes of a real image file, and the experiment has none.",
+   "split": false,
+   "first": "the result needs real photo or video files on the app's server, or a face recognition rerun that leaves nothing in the app",
+   "check": "the result needs real photo or video files on the app's server, or a face recognition rerun that leaves nothing in the app"
+  },
+  "v2.5.0#25/2": {
+   "rule": "the result needs real photo or video files on the app's server, or a face recognition rerun that leaves nothing in the app",
+   "why": "Downloading resized recipe pictures needs real image bytes to resize.",
+   "split": false,
+   "first": "the result needs real photo or video files on the app's server, or a face recognition rerun that leaves nothing in the app",
+   "check": "the result needs real photo or video files on the app's server, or a face recognition rerun that leaves nothing in the app"
+  },
+  "v2.5.0#25/3": {
+   "rule": "the result needs real photo or video files on the app's server, or a face recognition rerun that leaves nothing in the app",
+   "why": "Uploading a user picture needs the bytes of a real image file.",
+   "split": false,
+   "first": "the result needs real photo or video files on the app's server, or a face recognition rerun that leaves nothing in the app",
+   "check": "the result needs real photo or video files on the app's server, or a face recognition rerun that leaves nothing in the app"
+  },
+  "v2.5.0#25/4": {
+   "rule": "the result needs real photo or video files on the app's server, or a face recognition rerun that leaves nothing in the app",
+   "why": "Uploading and downloading equipment manuals needs real attachment file bytes.",
+   "split": false,
+   "first": "the result needs real photo or video files on the app's server, or a face recognition rerun that leaves nothing in the app",
+   "check": "the result needs real photo or video files on the app's server, or a face recognition rerun that leaves nothing in the app"
+  },
+  "v2.5.0#25/5": {
+   "rule": "the result needs real photo or video files on the app's server, or a face recognition rerun that leaves nothing in the app",
+   "why": "Uploading and downloading attached files for custom fields needs real attachment file bytes.",
+   "split": false,
+   "first": "the result needs real photo or video files on the app's server, or a face recognition rerun that leaves nothing in the app",
+   "check": "the result needs real photo or video files on the app's server, or a face recognition rerun that leaves nothing in the app"
+  },
+  "v2.5.0#26/1": {
+   "rule": null,
+   "why": "Reading custom field values on products uses data the app stores.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#26/2": {
+   "rule": null,
+   "why": "Setting a custom value on a chore changes data stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#26/3": {
+   "rule": null,
+   "why": "Reading and changing custom values on users uses data stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#26/4": {
+   "rule": null,
+   "why": "Reading custom values on recipes or batteries uses data stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#26/5": {
+   "rule": null,
+   "why": "Changing custom values on many items gives a result that can be seen in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#27/1": {
+   "rule": null,
+   "why": "Reading the default location preference uses a setting stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#27/2": {
+   "rule": null,
+   "why": "Changing the default unit preference changes a setting stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#27/4": {
+   "rule": null,
+   "why": "Applying preferences with a script changes settings stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v2.5.0#27/5": {
+   "rule": null,
+   "why": "Checking a stored preference is a read of data the app holds.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v3.1.3#1/1": {
+   "rule": null,
+   "why": "Listing all preferences reads settings the app holds.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v3.1.3#1/2": {
+   "rule": null,
+   "why": "The default and changed preference values are provided by the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v3.1.3#1/3": {
+   "rule": null,
+   "why": "Resetting a preference to its default changes app state that can be seen in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v3.1.3#1/4": {
+   "rule": null,
+   "why": "Resetting a single preference changes app state that can be seen in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v3.1.3#1/5": {
+   "rule": null,
+   "why": "Reading the full set of preferences reads data the app holds.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v3.1.3#2/5": {
+   "rule": null,
+   "why": "The first and last name are stored in the user's profile in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v3.1.3#3/1": {
+   "rule": null,
+   "why": "Reading a user's permissions uses data the app stores and can be checked in the assistant's answer.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v3.1.3#3/2": {
+   "rule": null,
+   "why": "Granting one permission changes data the app stores, which can be checked afterwards.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v3.1.3#3/3": {
+   "rule": null,
+   "why": "Replacing a user's permissions with a smaller set is a change stored in the app and can be checked.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v3.1.3#3/4": {
+   "rule": null,
+   "why": "Reviewing every member's permissions reads the user's own app data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v3.1.3#3/5": {
+   "rule": null,
+   "why": "Copying one member's permission set to another is done through the app's permission data and can be checked.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v3.1.3#4/1": {
+   "rule": "the result happens in a program outside the app",
+   "why": "The printed product label is made by the label printer service the app hands off to, so it cannot be seen in the app.",
+   "split": false,
+   "first": "the result happens in a program outside the app",
+   "check": "the result happens in a program outside the app"
+  },
+  "v3.1.3#4/2": {
+   "rule": "the result happens in a program outside the app",
+   "why": "Printing a stock item's label with its due date happens on the external label printer, not in the app.",
+   "split": false,
+   "first": "the result happens in a program outside the app",
+   "check": "the result happens in a program outside the app"
+  },
+  "v3.1.3#4/3": {
+   "rule": "the result happens in a program outside the app",
+   "why": "The scannable label for bulk products comes out of the external label printer and leaves nothing to check in the app.",
+   "split": false,
+   "first": "the result happens in a program outside the app",
+   "check": "the result happens in a program outside the app"
+  },
+  "v3.1.3#4/4": {
+   "rule": "the result happens in a program outside the app",
+   "why": "One printed label per pack is produced by the external label printer, not stored in the app.",
+   "split": false,
+   "first": "the result happens in a program outside the app",
+   "check": "the result happens in a program outside the app"
+  },
+  "v3.1.3#4/5": {
+   "rule": "the result happens in a program outside the app",
+   "why": "The user's own scripts and the label printer act outside the app, so the printed labels cannot be seen in it.",
+   "split": false,
+   "first": "the result happens in a program outside the app",
+   "check": "the result happens in a program outside the app"
+  },
+  "v3.1.3#5/1": {
+   "rule": "the result happens in a program outside the app",
+   "why": "The printed chore label comes from the external label printer and is not visible in the app.",
+   "split": false,
+   "first": "the result happens in a program outside the app",
+   "check": "the result happens in a program outside the app"
+  },
+  "v3.1.3#5/2": {
+   "rule": "the result happens in a program outside the app",
+   "why": "The physical chore label with a scannable code is produced by the external printer, outside the app.",
+   "split": false,
+   "first": "the result happens in a program outside the app",
+   "check": "the result happens in a program outside the app"
+  },
+  "v3.1.3#5/3": {
+   "rule": "the result happens in a program outside the app",
+   "why": "Printing the feeding chore's label happens on the external label printer and cannot be checked in the app.",
+   "split": false,
+   "first": "the result happens in a program outside the app",
+   "check": "the result happens in a program outside the app"
+  },
+  "v3.1.3#5/4": {
+   "rule": "the result happens in a program outside the app",
+   "why": "The user's own automation scripts and the printer act outside the app.",
+   "split": false,
+   "first": "the result happens in a program outside the app",
+   "check": "the result happens in a program outside the app"
+  },
+  "v3.1.3#5/5": {
+   "rule": "the result happens in a program outside the app",
+   "why": "Reprinting a chore label produces output only on the external label printer.",
+   "split": false,
+   "first": "the result happens in a program outside the app",
+   "check": "the result happens in a program outside the app"
+  },
+  "v3.1.3#6/1": {
+   "rule": "the result happens in a program outside the app",
+   "why": "The printed battery label comes from the external label printer and is not visible in the app.",
+   "split": false,
+   "first": "the result happens in a program outside the app",
+   "check": "the result happens in a program outside the app"
+  },
+  "v3.1.3#6/2": {
+   "rule": "the result happens in a program outside the app",
+   "why": "Physical battery labels with codes are produced by the external printer, outside the app.",
+   "split": false,
+   "first": "the result happens in a program outside the app",
+   "check": "the result happens in a program outside the app"
+  },
+  "v3.1.3#6/3": {
+   "rule": "the result happens in a program outside the app",
+   "why": "Printing a battery's label for a device happens on the external label printer, not in the app.",
+   "split": false,
+   "first": "the result happens in a program outside the app",
+   "check": "the result happens in a program outside the app"
+  },
+  "v3.1.3#6/4": {
+   "rule": "the result happens in a program outside the app",
+   "why": "The user's own scripts and the label printer act outside the app, so the result cannot be seen in it.",
+   "split": false,
+   "first": "the result happens in a program outside the app",
+   "check": "the result happens in a program outside the app"
+  },
+  "v3.1.3#6/5": {
+   "rule": "the result happens in a program outside the app",
+   "why": "Reprinting a battery label produces output only on the external label printer.",
+   "split": false,
+   "first": "the result happens in a program outside the app",
+   "check": "the result happens in a program outside the app"
+  },
+  "v3.1.3#7/1": {
+   "rule": "the result happens in a program outside the app",
+   "why": "The wanted result is a paper slip from a physical receipt printer, which cannot be seen in the app's stored data.",
+   "split": false,
+   "first": "the result happens in a program outside the app",
+   "check": "the result happens in a program outside the app"
+  },
+  "v3.1.3#7/2": {
+   "rule": "the result happens in a program outside the app",
+   "why": "Choosing which list gets printed only matters through the printer's output, which happens outside the app.",
+   "split": false,
+   "first": "the result happens in a program outside the app",
+   "check": "the result happens in a program outside the app"
+  },
+  "v3.1.3#7/3": {
+   "rule": "the result happens in a program outside the app",
+   "why": "The header appears only on the printed slip, which is produced outside the app and leaves nothing in it.",
+   "split": false,
+   "first": "the result happens in a program outside the app",
+   "check": "the result happens in a program outside the app"
+  },
+  "v3.1.3#7/5": {
+   "rule": "the result happens in a program outside the app",
+   "why": "The outcome is still a paper printout made by the receipt printer, not anything the app keeps.",
+   "split": false,
+   "first": "the result happens in a program outside the app",
+   "check": "the result happens in a program outside the app"
+  },
+  "v3.1.3#8/1": {
+   "rule": null,
+   "why": "The amount and due date of a stock entry are stored in the app and can be read and reported.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v3.1.3#8/2": {
+   "rule": null,
+   "why": "The purchase date, price and store of a stock entry are app data the assistant can report.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v3.1.3#8/3": {
+   "rule": null,
+   "why": "The opened state of a stock entry is stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v3.1.3#8/4": {
+   "rule": null,
+   "why": "The location and note of a stock entry are app data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v3.1.3#8/5": {
+   "rule": null,
+   "why": "Fetching a stock entry's full details is a read of app data that can be graded on the answer.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v3.1.3#9/1": {
+   "rule": null,
+   "why": "Changing a stock entry's amount changes app state that can be checked afterwards.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v3.1.3#9/2": {
+   "rule": null,
+   "why": "Editing a stock entry's due or purchase date changes app data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v3.1.3#9/3": {
+   "rule": null,
+   "why": "Editing the price or store of a stock entry changes app data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v3.1.3#9/4": {
+   "rule": null,
+   "why": "The opened flag of a stock entry is app state that can be changed and checked.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v3.1.3#9/5": {
+   "rule": null,
+   "why": "Changing a stock entry's location or note changes app data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v3.1.3#10/1": {
+   "rule": null,
+   "why": "Stock per location is worked out from the user's app data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v3.1.3#10/2": {
+   "rule": null,
+   "why": "Whether a location is a freezer is stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v3.1.3#10/3": {
+   "rule": null,
+   "why": "Counting sub-products in stock per location uses the product hierarchy stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v3.1.3#10/4": {
+   "rule": null,
+   "why": "Stock per location for one exact product comes from app data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v3.1.3#10/5": {
+   "rule": null,
+   "why": "Retrieving stock per location is a read of app data that can be graded on the answer.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v3.1.3#11/1": {
+   "rule": null,
+   "why": "Moving stock between locations changes app state that can be checked afterwards.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v3.1.3#11/2": {
+   "rule": null,
+   "why": "Moving one specific stock item with its own dates changes stock records the app stores, so the grader can check them in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v3.1.3#11/3": {
+   "rule": null,
+   "why": "The barcode is matched against product barcodes the app stores, and the move is recorded in the app's stock data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v3.1.3#11/4": {
+   "rule": null,
+   "why": "The transfer is a change to stock in the app, even when the request comes from the user's own scripts.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v3.1.3#11/5": {
+   "rule": null,
+   "why": "Grocy's own codes refer to records the app holds, and the move shows up in the app's stock.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v3.1.3#12/1": {
+   "rule": null,
+   "why": "Merging two products changes product records the app stores.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v3.1.3#12/2": {
+   "rule": null,
+   "why": "Stock and history moved onto the kept product are visible in the app's data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v3.1.3#12/3": {
+   "rule": null,
+   "why": "The barcodes are product records in the app, so their move onto the kept product can be checked there.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v3.1.3#12/4": {
+   "rule": null,
+   "why": "Recipe ingredient uses and meal plan entries are app records that get reassigned to the kept product.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v3.1.3#12/5": {
+   "rule": null,
+   "why": "Shopping list entries are app records that get reassigned to the kept product.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v3.1.3#13/1": {
+   "rule": null,
+   "why": "Merging two chores changes chore records in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v3.1.3#13/2": {
+   "rule": null,
+   "why": "Moving chore completion records onto the kept chore changes data the app stores.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v3.1.3#13/3": {
+   "rule": null,
+   "why": "Which chore survives the merge, with its name and schedule, is visible in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v3.1.3#13/4": {
+   "rule": null,
+   "why": "The combined completion history, including who did each one, is held in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v3.1.3#13/5": {
+   "rule": null,
+   "why": "The merged chores show up in the app regardless of which tool asked for the merge.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v3.1.3#14/1": {
+   "rule": null,
+   "why": "Copying a recipe creates a new recipe record in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v3.1.3#14/2": {
+   "rule": null,
+   "why": "The copied ingredients are recipe records the app stores.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v3.1.3#14/3": {
+   "rule": null,
+   "why": "The included recipes on the copy are links the app stores between recipes.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v3.1.3#14/4": {
+   "rule": null,
+   "why": "Editing the copy while the original stays unchanged can be checked in the app's recipes.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v3.1.3#14/5": {
+   "rule": null,
+   "why": "The copied recipes show up in the app even when the user's own scripts request them.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v3.1.3#15/1": {
+   "rule": null,
+   "why": "Expired products are found from the app's stock data, and the added entries appear on the app's shopping list.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v3.1.3#15/2": {
+   "rule": null,
+   "why": "Choosing a target shopping list and adding the expired products to it changes shopping list items stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v3.1.3#15/3": {
+   "rule": null,
+   "why": "Adding all expired products at once is done with stock data in the app, and the result shows up on the app's shopping list.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v3.1.3#15/4": {
+   "rule": null,
+   "why": "Putting expired products on a shared shopping list changes that list's items, which the app stores.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v3.1.3#15/5": {
+   "rule": null,
+   "why": "Though it is triggered from the user's own tools, the result is new shopping list items stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v3.1.3#16/1": {
+   "rule": null,
+   "why": "Adding all overdue products to a shopping list in one step changes shopping list items in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v3.1.3#16/2": {
+   "rule": null,
+   "why": "Choosing which list receives the overdue products is checked on that list's items in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v3.1.3#16/3": {
+   "rule": null,
+   "why": "Skipping products already on the list can be checked from the shopping list contents in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v3.1.3#16/4": {
+   "rule": null,
+   "why": "Overdue but not spoiled items are found from due dates stored in the app and added to its shopping list.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v3.1.3#16/5": {
+   "rule": null,
+   "why": "Though it is called from the user's own scripts, the result is shopping list items stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v3.1.3#17/1": {
+   "rule": null,
+   "why": "The bookings of one purchase transaction are stock log records the app holds, so the assistant can report them.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v3.1.3#17/2": {
+   "rule": null,
+   "why": "The bookings a consumption was split into are stock log records held in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v3.1.3#17/3": {
+   "rule": null,
+   "why": "The outgoing and incoming bookings of a transfer are stock log records in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v3.1.3#17/4": {
+   "rule": null,
+   "why": "Looking up one transaction's bookings reads stock history stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v3.1.3#17/5": {
+   "rule": null,
+   "why": "Reading a transaction's bookings uses data the app holds, and the assistant's answer can be graded on it.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v3.1.3#18/1": {
+   "rule": null,
+   "why": "Undoing a purchase transaction reverts stock bookings and amounts in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v3.1.3#18/2": {
+   "rule": null,
+   "why": "Undoing a consumption spread over several stock entries restores stock amounts held in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v3.1.3#18/3": {
+   "rule": null,
+   "why": "Undoing a transfer puts the stock entries back in their original locations in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v3.1.3#18/4": {
+   "rule": null,
+   "why": "Reverting every booking of a transaction is a change to stock data in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v3.1.3#18/5": {
+   "rule": null,
+   "why": "Though it is triggered from the user's own tools, the undo changes stock data stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v4.2.0#1/1": {
+   "rule": "the result happens in a program outside the app",
+   "why": "The wanted result is a label printed on the user's own label printer, which cannot be seen in the app.",
+   "split": false,
+   "first": "the result happens in a program outside the app",
+   "check": "the result happens in a program outside the app"
+  },
+  "v4.2.0#1/2": {
+   "rule": "the result happens in a program outside the app",
+   "why": "The scannable code appears only on a label produced by the external label printer, and nothing about it stays in the app to check.",
+   "split": false,
+   "first": "the result happens in a program outside the app",
+   "check": "the result happens in a program outside the app"
+  },
+  "v4.2.0#1/3": {
+   "rule": "the result happens in a program outside the app",
+   "why": "Sending the label to the configured label printer takes effect in the external printer, not in the app's stored data.",
+   "split": false,
+   "first": "the result happens in a program outside the app",
+   "check": "the result happens in a program outside the app"
+  },
+  "v4.2.0#1/4": {
+   "rule": "the result happens in a program outside the app",
+   "why": "The printed labels for each dish come out of an external label printer, so the result cannot be seen in the app.",
+   "split": false,
+   "first": "the result happens in a program outside the app",
+   "check": "the result happens in a program outside the app"
+  },
+  "v4.2.0#1/5": {
+   "rule": "the result happens in a program outside the app",
+   "why": "Even when started from the user's own scripts, the result is a printed label on an external printer that leaves nothing in the app.",
+   "split": false,
+   "first": "the result happens in a program outside the app",
+   "check": "the result happens in a program outside the app"
+  },
+  "v4.2.0#2/1": {
+   "rule": null,
+   "why": "Listing the stock entries and amounts at a location reads data the app stores.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v4.2.0#2/2": {
+   "rule": null,
+   "why": "Due dates of entries at a location are stored in the app and can be sorted there.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v4.2.0#2/3": {
+   "rule": null,
+   "why": "Purchase dates and prices of stock entries are the user's own data held in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v4.2.0#2/4": {
+   "rule": null,
+   "why": "Opened state and notes on stock entries are stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v4.2.0#2/5": {
+   "rule": null,
+   "why": "Filtering and paging stock entries at a location works over data in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v4.7.1#1/1": {
+   "rule": null,
+   "why": "Duplicating a product creates a new product in the app, which can be checked afterwards.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v4.7.1#1/2": {
+   "rule": null,
+   "why": "The copied unit conversions are stored in the app and can be verified.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v4.7.1#1/3": {
+   "rule": null,
+   "why": "The copy's 'Copy of' name is stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v4.7.1#1/4": {
+   "rule": null,
+   "why": "Both the new copy and the unchanged original are app records that can be checked.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v4.7.1#1/5": {
+   "rule": null,
+   "why": "Duplicating through the API still creates a product in the app, so the result can be seen there.",
+   "split": false,
+   "first": null,
+   "check": null
+  }
+ },
+ "left_out": 40
+}

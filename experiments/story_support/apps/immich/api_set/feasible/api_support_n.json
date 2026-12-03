@@ -829,5 +829,115 @@
    "was": 6,
    "now": 6
   }
+ },
+ "installed_rule": {
+  "rule": "code left in the app is not an action of the API side (@user 2026-12-02)",
+  "passes": [
+   {
+    "supported": 24,
+    "candidates": 12,
+    "audited": 1,
+    "audit_installs": 0,
+    "split": 0,
+    "installs": 0,
+    "still_supported": 0
+   },
+   {
+    "candidate_words": "plug-?ins?\\b|extension|add-?on|\\bregister|\\.on[A-Z]\\w*|observer|listener|addEventListener|callback|\\bhook|webhook|\\bcron\\b|schedul|onStart|install|socket|subscri|\\bwatch|poll|long-?(running|lived)|\\blive\\b|as (it|they) happen|\\.on\\(|keeps? running|daemon|background",
+    "unsorted_supported": 11,
+    "candidates": 0,
+    "audited": 1,
+    "audit_installs": 0,
+    "split": 0,
+    "installs": 0,
+    "still_supported": 0
+   }
+  ],
+  "sorted": {
+   "v1.105.1|v1.58.0#19/3": {
+    "installs": false,
+    "why": "The trajectory reads the accepted media types once and compares file extensions in code, leaving nothing in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v1.105.1|v1.108.0#39/2": {
+    "installs": false,
+    "why": "It only reads the accepted image extensions now, either through the API or the CLI.",
+    "candidate": true,
+    "split": false
+   },
+   "v1.105.1|v1.108.0#39/3": {
+    "installs": false,
+    "why": "It only reads the accepted video extensions now, either through the API or the CLI.",
+    "candidate": true,
+    "split": false
+   },
+   "v1.108.0|v1.58.0#19/3": {
+    "installs": false,
+    "why": "It makes a single read of the media types and compares extensions in code, with nothing left running in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v1.108.0|v1.108.0#39/2": {
+    "installs": false,
+    "why": "It is a one-time read of the accepted image extensions.",
+    "candidate": true,
+    "split": false
+   },
+   "v1.108.0|v1.108.0#39/3": {
+    "installs": false,
+    "why": "It is a one-time read of the accepted video extensions.",
+    "candidate": true,
+    "split": false
+   },
+   "v1.140.1|v1.58.0#19/3": {
+    "installs": false,
+    "why": "It reads the extension lists once and compares local files in code, with no lasting code in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v1.140.1|v1.108.0#39/2": {
+    "installs": false,
+    "why": "It only reads the accepted image extensions through the API or the CLI.",
+    "candidate": true,
+    "split": false
+   },
+   "v1.140.1|v1.108.0#39/3": {
+    "installs": false,
+    "why": "It only reads the accepted video extensions through the API or the CLI.",
+    "candidate": true,
+    "split": false
+   },
+   "v3.3.5|v1.58.0#19/3": {
+    "installs": false,
+    "why": "It reads the media types and makes a bulk upload check call, both of which happen immediately and leave nothing behind.",
+    "candidate": true,
+    "split": false
+   },
+   "v3.3.5|v1.108.0#39/2": {
+    "installs": false,
+    "why": "It is a single read of the accepted image extensions.",
+    "candidate": true,
+    "split": false
+   },
+   "v3.3.5|v1.108.0#39/3": {
+    "installs": false,
+    "why": "It is a single read of the accepted video extensions.",
+    "candidate": true,
+    "split": false
+   },
+   "v1.108.0|v1.108.0#25/3": {
+    "installs": false,
+    "why": "It is a single place search that returns matches for the user to pick from.",
+    "candidate": false,
+    "split": false
+   },
+   "v1.105.1|v1.108.0#25/2": {
+    "installs": false,
+    "why": "The trajectory makes one read call to the place search endpoint and lists each match with its region, so nothing stays in the app after the request.",
+    "candidate": false,
+    "split": false
+   }
+  }
  }
 }

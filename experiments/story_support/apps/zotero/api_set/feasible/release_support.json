@@ -998,6 +998,26 @@
     "check": "",
     "rejudged": false,
     "was_supported": false
+   },
+   "10.0.7#11/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "There is no trash, since deleted items are erased at once, so there are no trashed items whose tags could be listed.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "10.0.7#21/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The app never creates an item from a saved document's content, so there is no recognized item type to read. Saved PDFs stay attachments of type 14, and nothing records a recognized kind.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
    }
   },
   "3.0.8": {

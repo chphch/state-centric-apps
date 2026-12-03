@@ -960,37 +960,11 @@
     ]
    },
    "3.0.8#5/5": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "Zotero.Translate.Web",
-      "arguments": "Write the user's custom translator as <Zotero data directory>/translators/<label>.js. It starts with a JSON header {translatorID, label, creator, target: <regex for the institution's internal site URLs>, minVersion, maxVersion, priority, inRepository, translatorType: 4, browserSupport, lastUpdated}, followed by detectWeb/doWeb code. The content comes from the user.",
-      "takes": "Zotero.Translators.init scans the folder and caches the translator's metadata in translatorCache."
-     },
-     {
-      "tool": "getService('@zotero.org/Zotero;1').wrappedJSObject",
-      "arguments": "Call Zotero.Prefs.set to make extensions.zotero.httpServer.enabled true. It is false by default. Zotero must be in full mode.",
-      "takes": "The connector HTTP server is allowed to run on 127.0.0.1:23119."
-     },
-     {
-      "tool": "POST /connector/getTranslators",
-      "arguments": "Body {\"url\": <URL of an internal site page, from the user>}.",
-      "takes": "The matching web translators. Finding the custom translator's translatorID and label here confirms it is installed and matches the URL."
-     },
-     {
-      "tool": "POST /connector/getTranslatorCode",
-      "arguments": "Body {\"translatorID\": <the custom translator's ID from getTranslators>}.",
-      "takes": "The custom translator's full code, which the browser connector can run."
-     },
-     {
-      "tool": "POST /connector/detect",
-      "arguments": "Body {\"uri\": <internal page URL>, \"html\": <its document.innerHTML>, \"cookie\": <its document.cookie>}. The values come from the internal page the user has open.",
-      "takes": "An entry {itemType, translatorID, label, priority} for the custom translator when its detectWeb matches, so the page is recognized as saveable."
-     }
-    ],
-    "missing": "",
+    "feasible": false,
+    "steps": [],
+    "missing": "There are two ways the connector could recognize these pages. (1) The translator script files themselves: putting a translator .js into <data dir>/translators/ installs a script that the app runs later, which the assistant cannot do. If the user already put them there, the browser uses them by itself and no tool action is involved. (2) The connector route: POST /connector/getTranslators and POST /connector/detect only work when the pref extensions.zotero.httpServer.enabled is true, and it is false by default. The only documented way to set it is Zotero.Prefs.set on the object from getService('@zotero.org/Zotero;1').wrappedJSObject. That object is reachable only from installed extension or chrome code, which the assistant cannot run. So the assistant can neither make the change nor reach the detection endpoints.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -1012,7 +986,38 @@
       "tool": "POST /connector/detect",
       "for": "Runs the custom translators' detectWeb on the internal pages so those pages are recognized as saveable."
      }
-    ]
+    ],
+    "installed": "The assistant writes a custom translator .js file into the translators folder, and Zotero keeps that code and runs it later on matching pages.",
+    "before_installed": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "Zotero.Translate.Web",
+       "arguments": "Write the user's custom translator as <Zotero data directory>/translators/<label>.js. It starts with a JSON header {translatorID, label, creator, target: <regex for the institution's internal site URLs>, minVersion, maxVersion, priority, inRepository, translatorType: 4, browserSupport, lastUpdated}, followed by detectWeb/doWeb code. The content comes from the user.",
+       "takes": "Zotero.Translators.init scans the folder and caches the translator's metadata in translatorCache."
+      },
+      {
+       "tool": "getService('@zotero.org/Zotero;1').wrappedJSObject",
+       "arguments": "Call Zotero.Prefs.set to make extensions.zotero.httpServer.enabled true. It is false by default. Zotero must be in full mode.",
+       "takes": "The connector HTTP server is allowed to run on 127.0.0.1:23119."
+      },
+      {
+       "tool": "POST /connector/getTranslators",
+       "arguments": "Body {\"url\": <URL of an internal site page, from the user>}.",
+       "takes": "The matching web translators. Finding the custom translator's translatorID and label here confirms it is installed and matches the URL."
+      },
+      {
+       "tool": "POST /connector/getTranslatorCode",
+       "arguments": "Body {\"translatorID\": <the custom translator's ID from getTranslators>}.",
+       "takes": "The custom translator's full code, which the browser connector can run."
+      },
+      {
+       "tool": "POST /connector/detect",
+       "arguments": "Body {\"uri\": <internal page URL>, \"html\": <its document.innerHTML>, \"cookie\": <its document.cookie>}. The values come from the internal page the user has open.",
+       "takes": "An entry {itemType, translatorID, label, priority} for the custom translator when its detectWeb matches, so the page is recognized as saveable."
+      }
+     ]
+    }
    },
    "3.0.8#9/1": {
     "supported": true,
@@ -1055,52 +1060,11 @@
     ]
    },
    "6.0.0#2/5": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "getService('@zotero.org/Zotero;1').wrappedJSObject",
-      "arguments": "Components.classes['@zotero.org/Zotero;1'].getService(Components.interfaces.nsISupports).wrappedJSObject, called from chrome code. No values are passed.",
-      "takes": "The live Zotero object. Zotero.getZoteroDirectory() gives the data directory path, used to build <data dir>/translators/."
-     },
-     {
-      "tool": "Zotero.Translate.Web",
-      "arguments": "Write '<label>.js' into <data dir>/translators/, using the data dir path from the previous step. The content is the user's translator: a JSON header {translatorID, label, creator, target, minVersion, maxVersion, priority, inRepository, translatorType, browserSupport, lastUpdated, [configOptions], [displayOptions]} followed by the code. All of these values come from the user's own file. translatorType sets which entry points are used: detectWeb/doWeb for web (4), detectImport/doImport for import (1), doExport for export (2).",
-      "takes": "Nothing is returned. Zotero.Translators.init scans the folder and caches the metadata in translatorCache, keyed by file name and lastModifiedTime."
-     },
-     {
-      "tool": "POST /connector/getTranslators",
-      "arguments": "Body '{}' (the call needs a JSON object body). This only works when the pref extensions.zotero.httpServer.enabled is true and Zotero is in full mode. That pref is false by default; it can be turned on through Zotero.Prefs on the service object.",
-      "takes": "An array of installed translators. The assistant checks that an entry with the user's translatorID is present, with the expected label, translatorType and target, which confirms Zotero picked up the file."
-     },
-     {
-      "tool": "POST /connector/detect",
-      "arguments": "For a web translator. uri is the URL of a page matching the translator's target, given by the user. html is that page's innerHTML and cookie is its document.cookie, both obtained by the user or fetched from the page.",
-      "takes": "An array of {itemType, translatorID, label, priority}. If the user's translatorID appears, detectWeb matched, and the itemType it returned is shown."
-     },
-     {
-      "tool": "POST /connector/savePage",
-      "arguments": "The same uri, html and cookie as for detect, plus translatorID set to the user's translator ID as returned by /connector/detect.",
-      "takes": "Either 201 with {items:[...]}, the items doWeb built, saved into the currently selected library and collection; or 300 with {selectItems, instanceID, uri} when the translator calls Zotero.selectItems."
-     },
-     {
-      "tool": "POST /connector/selectItems",
-      "arguments": "Only needed if savePage returned 300. instanceID comes from that 300 response. selectedItems is the subset of its selectItems object that the user wants to save.",
-      "takes": "201 with {items:[...]}: the items the translator saved, which the assistant inspects to check its output."
-     },
-     {
-      "tool": "Zotero.Translate.Export",
-      "arguments": "For an export translator, through the Zotero object from the first step. The assistant gets the user's own items with Zotero.Items.getAll (or a collection with Zotero.Collections), then runs an export translation with the user's translatorID set as the translator and those items or that collection as the scope (ItemGetter setItems/setCollection/setAll).",
-      "takes": "The translator's doExport walks the user's items through Zotero.nextItem(). The text it emits with Zotero.write() is the export output (an export file or the clipboard), which the assistant reads to check the format."
-     },
-     {
-      "tool": "Zotero.Translate.Import",
-      "arguments": "For an import translator, through the Zotero object. The assistant sets the user's translatorID as the translator and passes the user's sample input as a string (setString), or uses File > Import on a sample file the user supplies, then runs translate().",
-      "takes": "detectImport's true/false result, and the items and collections that doImport saved in the library. The assistant reads these back with Zotero.Items.get to check fields, creators, tags and notes."
-     }
-    ],
-    "missing": "",
+    "feasible": false,
+    "steps": [],
+    "missing": "Testing a new web, import or export translator means writing the user's translator script into <data dir>/translators/. Zotero.Translate.Web, Zotero.Translate.Import and Zotero.Translate.Export then run it on page loads, imports and exports. That is installing a script that the app runs later, which the assistant cannot do. Running it directly through Zotero.Translate on the Zotero object (getService('@zotero.org/Zotero;1').wrappedJSObject) needs chrome code inside an installed extension. None of the documents gives a file-write tool into the data directory.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -1122,7 +1086,53 @@
       "tool": "getService('@zotero.org/Zotero;1').wrappedJSObject",
       "for": "Zotero.Translate can be used to run the dropped translator directly against the user's own library data as a test."
      }
-    ]
+    ],
+    "installed": "The assistant places the user's translator code file in the translators folder, where the app loads it and runs it later for web saving, import and export.",
+    "before_installed": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "getService('@zotero.org/Zotero;1').wrappedJSObject",
+       "arguments": "Components.classes['@zotero.org/Zotero;1'].getService(Components.interfaces.nsISupports).wrappedJSObject, called from chrome code. No values are passed.",
+       "takes": "The live Zotero object. Zotero.getZoteroDirectory() gives the data directory path, used to build <data dir>/translators/."
+      },
+      {
+       "tool": "Zotero.Translate.Web",
+       "arguments": "Write '<label>.js' into <data dir>/translators/, using the data dir path from the previous step. The content is the user's translator: a JSON header {translatorID, label, creator, target, minVersion, maxVersion, priority, inRepository, translatorType, browserSupport, lastUpdated, [configOptions], [displayOptions]} followed by the code. All of these values come from the user's own file. translatorType sets which entry points are used: detectWeb/doWeb for web (4), detectImport/doImport for import (1), doExport for export (2).",
+       "takes": "Nothing is returned. Zotero.Translators.init scans the folder and caches the metadata in translatorCache, keyed by file name and lastModifiedTime."
+      },
+      {
+       "tool": "POST /connector/getTranslators",
+       "arguments": "Body '{}' (the call needs a JSON object body). This only works when the pref extensions.zotero.httpServer.enabled is true and Zotero is in full mode. That pref is false by default; it can be turned on through Zotero.Prefs on the service object.",
+       "takes": "An array of installed translators. The assistant checks that an entry with the user's translatorID is present, with the expected label, translatorType and target, which confirms Zotero picked up the file."
+      },
+      {
+       "tool": "POST /connector/detect",
+       "arguments": "For a web translator. uri is the URL of a page matching the translator's target, given by the user. html is that page's innerHTML and cookie is its document.cookie, both obtained by the user or fetched from the page.",
+       "takes": "An array of {itemType, translatorID, label, priority}. If the user's translatorID appears, detectWeb matched, and the itemType it returned is shown."
+      },
+      {
+       "tool": "POST /connector/savePage",
+       "arguments": "The same uri, html and cookie as for detect, plus translatorID set to the user's translator ID as returned by /connector/detect.",
+       "takes": "Either 201 with {items:[...]}, the items doWeb built, saved into the currently selected library and collection; or 300 with {selectItems, instanceID, uri} when the translator calls Zotero.selectItems."
+      },
+      {
+       "tool": "POST /connector/selectItems",
+       "arguments": "Only needed if savePage returned 300. instanceID comes from that 300 response. selectedItems is the subset of its selectItems object that the user wants to save.",
+       "takes": "201 with {items:[...]}: the items the translator saved, which the assistant inspects to check its output."
+      },
+      {
+       "tool": "Zotero.Translate.Export",
+       "arguments": "For an export translator, through the Zotero object from the first step. The assistant gets the user's own items with Zotero.Items.getAll (or a collection with Zotero.Collections), then runs an export translation with the user's translatorID set as the translator and those items or that collection as the scope (ItemGetter setItems/setCollection/setAll).",
+       "takes": "The translator's doExport walks the user's items through Zotero.nextItem(). The text it emits with Zotero.write() is the export output (an export file or the clipboard), which the assistant reads to check the format."
+      },
+      {
+       "tool": "Zotero.Translate.Import",
+       "arguments": "For an import translator, through the Zotero object. The assistant sets the user's translatorID as the translator and passes the user's sample input as a string (setString), or uses File > Import on a sample file the user supplies, then runs translate().",
+       "takes": "detectImport's true/false result, and the items and collections that doImport saved in the library. The assistant reads these back with Zotero.Items.get to check fields, creators, tags and notes."
+      }
+     ]
+    }
    },
    "6.0.0#3/2": {
     "supported": false,
@@ -1241,22 +1251,11 @@
     ]
    },
    "10.0.7#26/1": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "zotero-loaded",
-      "arguments": "The plugin, installed as a Gecko add-on (.xpi with chrome.manifest overlays or bootstrap.js), registers an observer for the 'zotero-loaded' topic (and 'zotero-reloaded') through nsIObserverService. Zotero.init sends this notification on its own at every startup.",
-      "takes": "At startup the observer's observe() receives the Zotero object as its subject, so the plugin starts with no step from the user."
-     },
-     {
-      "tool": "@zotero.org/Zotero;1",
-      "arguments": "Inside the plugin: Components.classes['@zotero.org/Zotero;1'].getService(Components.interfaces.nsISupports).wrappedJSObject, or the subject received from 'zotero-loaded'.",
-      "takes": "The live Zotero object (Zotero.Items, Zotero.Collections, Zotero.DB and the rest). The plugin uses it to read and change the library as soon as Zotero has started."
-     }
-    ],
-    "missing": "",
+    "feasible": false,
+    "steps": [],
+    "missing": "A plugin starts with the app only when an installed add-on observes 'zotero-loaded' (or overlays a window). That requires installing an .xpi add-on and registering an observer that Zotero calls later, and the assistant can do neither. No pref or other stored value that the tools can set makes the app start a plugin by itself. 'zotero-loaded' and '@zotero.org/Zotero;1' are reachable only from code running inside an installed add-on, not from calls the assistant makes now.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -1270,7 +1269,23 @@
       "tool": "@zotero.org/Zotero;1",
       "for": "The plugin gets the Zotero object to read and change the library once it has started."
      }
-    ]
+    ],
+    "installed": "It needs an installed add-on whose observer for 'zotero-loaded' stays registered and runs at every startup.",
+    "before_installed": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "zotero-loaded",
+       "arguments": "The plugin, installed as a Gecko add-on (.xpi with chrome.manifest overlays or bootstrap.js), registers an observer for the 'zotero-loaded' topic (and 'zotero-reloaded') through nsIObserverService. Zotero.init sends this notification on its own at every startup.",
+       "takes": "At startup the observer's observe() receives the Zotero object as its subject, so the plugin starts with no step from the user."
+      },
+      {
+       "tool": "@zotero.org/Zotero;1",
+       "arguments": "Inside the plugin: Components.classes['@zotero.org/Zotero;1'].getService(Components.interfaces.nsISupports).wrappedJSObject, or the subject received from 'zotero-loaded'.",
+       "takes": "The live Zotero object (Zotero.Items, Zotero.Collections, Zotero.DB and the rest). The plugin uses it to read and change the library as soon as Zotero has started."
+      }
+     ]
+    }
    },
    "10.0.7#26/2": {
     "supported": false,
@@ -1303,17 +1318,11 @@
     "was_supported": false
    },
    "10.0.7#27/1": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "zotero-loaded",
-      "arguments": "The plugin add-on's chrome.manifest overlays chrome://zotero/content/standalone/standalone.xul or zoteroPane.xul (or chrome://browser/content/browser.xul in Zotero for Firefox) with its own XUL controls. The overlay is applied whenever that main window opens.",
-      "takes": "The plugin's controls appear in the main window when it opens. The controls' code calls the window globals Zotero and ZoteroPane (for example getSelectedItems, getSelectedCollection, selectItem) to act on the user's library."
-     }
-    ],
-    "missing": "",
+    "feasible": false,
+    "steps": [],
+    "missing": "Adding controls to the main window when it opens needs an add-on whose chrome.manifest overlays standalone.xul, zoteroPane.xul or browser.xul. The app then runs that overlay code each time the window opens. The assistant cannot install an add-on or register code for the app to run later. No tool adds window controls from stored values.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -1323,25 +1332,25 @@
       "tool": "zotero-loaded",
       "for": "The add-on overlays chrome://zotero/content/standalone/standalone.xul or zoteroPane.xul (or browser.xul) through chrome.manifest. Its controls are added when the main window opens, and it uses the window globals Zotero and ZoteroPane."
      }
-    ]
+    ],
+    "installed": "It needs an installed add-on whose chrome.manifest overlay the app applies each time the main window opens to add the plugin's controls.",
+    "before_installed": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "zotero-loaded",
+       "arguments": "The plugin add-on's chrome.manifest overlays chrome://zotero/content/standalone/standalone.xul or zoteroPane.xul (or chrome://browser/content/browser.xul in Zotero for Firefox) with its own XUL controls. The overlay is applied whenever that main window opens.",
+       "takes": "The plugin's controls appear in the main window when it opens. The controls' code calls the window globals Zotero and ZoteroPane (for example getSelectedItems, getSelectedCollection, selectItem) to act on the user's library."
+      }
+     ]
+    }
    },
    "10.0.7#27/2": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "zotero-loaded",
-      "arguments": "The plugin's chrome.manifest overlays chrome://zotero/content/standalone/standalone.xul or zoteroPane.xul with its own panel elements. In the panel code, the window global ZoteroPane gives getSelectedItems(), getSelectedCollection() and getSelectedLibraryID().",
-      "takes": "The panels appear in the main window next to the library. From ZoteroPane the plugin gets the items, collection and library the user has selected, so it knows what to show."
-     },
-     {
-      "tool": "@zotero.org/Zotero;1",
-      "arguments": "The window global Zotero, or getService('@zotero.org/Zotero;1').wrappedJSObject. Call Zotero.Items.get with the IDs of the selected items from ZoteroPane, or Zotero.DB.query for other library data.",
-      "takes": "The item fields, creators, tags, notes and attachments the panel shows next to the library."
-     }
-    ],
-    "missing": "",
+    "feasible": false,
+    "steps": [],
+    "missing": "A panel shown next to the library needs an installed add-on that overlays the main window and reads library data, through ZoteroPane or the Zotero object, while the window is open. Installing that overlay add-on is outside what the assistant can do. The 'zotero-loaded' and '@zotero.org/Zotero;1' routes are reachable only from such add-on code. No tool sets a stored value that makes Zotero show a plugin panel by itself.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -1355,7 +1364,23 @@
       "tool": "@zotero.org/Zotero;1",
       "for": "Reads the library data the panels show."
      }
-    ]
+    ],
+    "installed": "It needs an installed add-on overlay whose panel code runs in the main window each time it opens.",
+    "before_installed": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "zotero-loaded",
+       "arguments": "The plugin's chrome.manifest overlays chrome://zotero/content/standalone/standalone.xul or zoteroPane.xul with its own panel elements. In the panel code, the window global ZoteroPane gives getSelectedItems(), getSelectedCollection() and getSelectedLibraryID().",
+       "takes": "The panels appear in the main window next to the library. From ZoteroPane the plugin gets the items, collection and library the user has selected, so it knows what to show."
+      },
+      {
+       "tool": "@zotero.org/Zotero;1",
+       "arguments": "The window global Zotero, or getService('@zotero.org/Zotero;1').wrappedJSObject. Call Zotero.Items.get with the IDs of the selected items from ZoteroPane, or Zotero.DB.query for other library data.",
+       "takes": "The item fields, creators, tags, notes and attachments the panel shows next to the library."
+      }
+     ]
+    }
    },
    "10.0.7#27/3": {
     "supported": false,
@@ -1490,23 +1515,18 @@
     "steps": [
      {
       "tool": "POST /connector/ping",
-      "arguments": "POST http://127.0.0.1:23119/connector/ping with Content-Type: application/json, a Content-Length header and body {}. The port is the default from pref extensions.zotero.httpServer.port.",
-      "takes": "A 200 response with the X-Zotero-Version and X-Zotero-Connector-API-Version: 2 headers confirms the connector server is listening (httpServer.enabled is true, as in Zotero Standalone). If there is no answer, the browser connector cannot reach Zotero's translators at all."
-     },
-     {
-      "tool": "detectWeb(doc, url) / doWeb(doc, url)",
-      "arguments": "The user's custom translator .js file(s) are already in <Zotero data dir>/translators (file name not starting with '.'). Each has a JSON header with translatorID, translatorType including bit 4 (web), and a 'target' regexp matching the institution's internal site URLs given by the user. Each defines detectWeb(doc, url) and doWeb(doc, url).",
-      "takes": "Nothing is returned. Zotero loads these files into its translator set and the translatorCache table, and calls detectWeb for pages whose URL matches 'target'."
+      "arguments": "POST http://127.0.0.1:23119/connector/ping. The port is the default unless the user gives another. Content-Type: application/json, Content-Length: 0, empty body.",
+      "takes": "A 200 response confirms the connector server the browser connector talks to is listening (pref extensions.zotero.httpServer.enabled is true, as Zotero Standalone sets it). X-Zotero-Connector-API-Version: 2 confirms the protocol version. If there is no answer, the server is off and the connector cannot detect anything. The documents give no call to change that pref."
      },
      {
       "tool": "POST /connector/getTranslators",
-      "arguments": "JSON body {\"url\": \"<an internal-site page URL given by the user>\"}, Content-Type: application/json.",
-      "takes": "The array of web translators whose target matches that URL, plus translators with an empty target. The assistant checks that the user's translator appears, by its translatorID and label from the file header, with translatorType including 4 and the expected target and priority. This is the list the connector uses to choose translators for the page."
+      "arguments": "Body {\"url\": \"<URL of a page on the institution's internal site, given by the user>\"}, Content-Type: application/json.",
+      "takes": "The array of web translators whose target regexp matches that URL. The assistant finds the user's custom translator by its label or translatorID, which confirms that Zotero loaded it from <data dir>/translators and that it is offered for those pages."
      },
      {
       "tool": "POST /connector/detect",
-      "arguments": "JSON body {\"uri\": \"<the same internal page URL>\", \"html\": \"<that page's document.documentElement innerHTML, as the browser connector sends it, supplied by the user/browser>\", \"cookie\": \"<the page's document.cookie string, if the site needs a session>\"}.",
-      "takes": "The array of {itemType, translatorID, label, priority}. An entry with the custom translator's translatorID and an itemType (e.g. 'journalArticle' or 'multiple') confirms that the installed translator's detectWeb recognizes the page as saveable. That is what makes the connector show the save button for it. An empty array means detectWeb rejected the page; a 500 means detection failed."
+      "arguments": "Body {\"uri\": <the same page URL from the user>, \"html\": <that page's HTML as given by the user>, \"cookie\": <the page's document.cookie string from the user, or \"\">}, Content-Type: application/json.",
+      "takes": "The array of {itemType, translatorID, label, priority}. An entry carrying the custom translator's translatorID with an itemType such as 'journalArticle' or 'multiple' shows the page is recognised as saveable. From then on, the connector's detection uses the installed translators by itself, so nothing further needs to be changed."
      }
     ],
     "missing": "",
@@ -1527,7 +1547,33 @@
       "tool": "POST /connector/detect",
       "for": "Runs the installed translators on the institutional page and reports that the page is saveable."
      }
-    ]
+    ],
+    "installed": "It relies on custom translator scripts with detectWeb/doWeb that stay in the translators folder, where Zotero runs them whenever matching pages are checked.",
+    "before_installed": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "POST /connector/ping",
+       "arguments": "POST http://127.0.0.1:23119/connector/ping with Content-Type: application/json, a Content-Length header and body {}. The port is the default from pref extensions.zotero.httpServer.port.",
+       "takes": "A 200 response with the X-Zotero-Version and X-Zotero-Connector-API-Version: 2 headers confirms the connector server is listening (httpServer.enabled is true, as in Zotero Standalone). If there is no answer, the browser connector cannot reach Zotero's translators at all."
+      },
+      {
+       "tool": "detectWeb(doc, url) / doWeb(doc, url)",
+       "arguments": "The user's custom translator .js file(s) are already in <Zotero data dir>/translators (file name not starting with '.'). Each has a JSON header with translatorID, translatorType including bit 4 (web), and a 'target' regexp matching the institution's internal site URLs given by the user. Each defines detectWeb(doc, url) and doWeb(doc, url).",
+       "takes": "Nothing is returned. Zotero loads these files into its translator set and the translatorCache table, and calls detectWeb for pages whose URL matches 'target'."
+      },
+      {
+       "tool": "POST /connector/getTranslators",
+       "arguments": "JSON body {\"url\": \"<an internal-site page URL given by the user>\"}, Content-Type: application/json.",
+       "takes": "The array of web translators whose target matches that URL, plus translators with an empty target. The assistant checks that the user's translator appears, by its translatorID and label from the file header, with translatorType including 4 and the expected target and priority. This is the list the connector uses to choose translators for the page."
+      },
+      {
+       "tool": "POST /connector/detect",
+       "arguments": "JSON body {\"uri\": \"<the same internal page URL>\", \"html\": \"<that page's document.documentElement innerHTML, as the browser connector sends it, supplied by the user/browser>\", \"cookie\": \"<the page's document.cookie string, if the site needs a session>\"}.",
+       "takes": "The array of {itemType, translatorID, label, priority}. An entry with the custom translator's translatorID and an itemType (e.g. 'journalArticle' or 'multiple') confirms that the installed translator's detectWeb recognizes the page as saveable. That is what makes the connector show the save button for it. An empty array means detectWeb rejected the page; a 500 means detection failed."
+      }
+     ]
+    }
    },
    "3.0.8#9/1": {
     "supported": false,
@@ -1550,42 +1596,11 @@
     "was_supported": false
    },
    "6.0.0#2/5": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "Zotero.Translate.Import.prototype._entryFunctionSuffix = \"Import\"",
-      "arguments": "The user's translator file (contents given by the user) is placed as '<label>.js' in <Zotero data dir>/translators. It starts with a JSON header {translatorID, label, creator, target, minVersion, maxVersion, priority, inRepository, translatorType, lastUpdated}. translatorType has bit 1 for import code (detectImport/doImport), bit 2 for export code (doExport), bit 4 for web code (detectWeb/doWeb) and bit 8 for search code (detectSearch/doSearch).",
-      "takes": "Nothing is returned. Zotero picks the file up as an installed translator. From then on File > Import, clipboard import, RIS/BibTeX MIME downloads and -file call its detectImport/doImport. Export Library/Collection/Items and Quick Copy call its doExport, which reads the user's items with Zotero.nextItem(). Add Item by Identifier calls its detectSearch/doSearch. The user can then run these on their own library."
-     },
-     {
-      "tool": "POST /connector/getTranslators",
-      "arguments": "POST http://127.0.0.1:23119/connector/getTranslators, Content-Type: application/json, body {} (no url, so every installed translator is listed).",
-      "takes": "The array of all installed translators. The assistant finds the entry whose translatorID matches the new file's header and checks its label, translatorType bit mask (import/export/web/search), target, priority, minVersion and lastUpdated. This confirms Zotero loaded the file and will offer it."
-     },
-     {
-      "tool": "POST /connector/getTranslatorCode",
-      "arguments": "JSON body {\"translatorID\": \"<the GUID from the file header / the getTranslators entry>\"}.",
-      "takes": "The full source text Zotero holds for that translator. The assistant compares it with the user's file to confirm the version under test is the one loaded. An empty body means the ID is unknown."
-     },
-     {
-      "tool": "POST /connector/detect",
-      "arguments": "Only if the file is a web translator. JSON body {\"uri\": \"<a test page URL matching the target, given by the user>\", \"html\": \"<that page's innerHTML, given by the user>\", \"cookie\": \"<page cookies or ''>\"}.",
-      "takes": "Whether an entry with the new translatorID and its itemType comes back, which shows that detectWeb works on the page."
-     },
-     {
-      "tool": "POST /connector/savePage",
-      "arguments": "Only for a web translator. JSON body {\"uri\": <same uri>, \"html\": <same html>, \"cookie\": <same cookie>, \"translatorID\": \"<the new translator's GUID>\"}.",
-      "takes": "201 {items:[...]}: the items doWeb created in the user's currently selected library/collection, for the user to inspect, with attachments[].id values usable in /connector/attachmentProgress. 300 {selectItems, instanceID}: the translator offered several items. 500: nothing was saved."
-     },
-     {
-      "tool": "POST /connector/selectItems",
-      "arguments": "Only if savePage returned 300. JSON body {\"instanceID\": \"<instanceID from the 300 response>\", \"selectedItems\": {<a subset of the keys/titles from selectItems in that response, chosen by the user>}}.",
-      "takes": "201 {items:[...]} with the items saved by doWeb, which confirms the multiple-item path of the translator works."
-     }
-    ],
-    "missing": "",
+    "feasible": false,
+    "steps": [],
+    "missing": "Placing the translator file in <data dir>/translators installs a script that the app runs later, which the assistant may not do. Even if the user places the file, there is no documented call to run an import or export translator on the user's own data. Import runs only from File > Import, the clipboard, a browser MIME navigation, or the -file flag, which has no documented behaviour as a tool. Export runs only from the Export menus or Quick Copy in the UI. The service object exposes Zotero.Translate but documents no methods or arguments for starting a translation. Only web translators could be tested, through /connector/detect and /connector/savePage, which does not cover the import and export code the story includes.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -1619,7 +1634,43 @@
       "tool": "getService('@zotero.org/Zotero;1').wrappedJSObject",
       "for": "Gives access to Zotero.Translate, to run import/export on the user's own data."
      }
-    ]
+    ],
+    "installed": "It places a translator script in the translators folder that Zotero later calls during import, export, web saving and identifier lookups.",
+    "before_installed": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "Zotero.Translate.Import.prototype._entryFunctionSuffix = \"Import\"",
+       "arguments": "The user's translator file (contents given by the user) is placed as '<label>.js' in <Zotero data dir>/translators. It starts with a JSON header {translatorID, label, creator, target, minVersion, maxVersion, priority, inRepository, translatorType, lastUpdated}. translatorType has bit 1 for import code (detectImport/doImport), bit 2 for export code (doExport), bit 4 for web code (detectWeb/doWeb) and bit 8 for search code (detectSearch/doSearch).",
+       "takes": "Nothing is returned. Zotero picks the file up as an installed translator. From then on File > Import, clipboard import, RIS/BibTeX MIME downloads and -file call its detectImport/doImport. Export Library/Collection/Items and Quick Copy call its doExport, which reads the user's items with Zotero.nextItem(). Add Item by Identifier calls its detectSearch/doSearch. The user can then run these on their own library."
+      },
+      {
+       "tool": "POST /connector/getTranslators",
+       "arguments": "POST http://127.0.0.1:23119/connector/getTranslators, Content-Type: application/json, body {} (no url, so every installed translator is listed).",
+       "takes": "The array of all installed translators. The assistant finds the entry whose translatorID matches the new file's header and checks its label, translatorType bit mask (import/export/web/search), target, priority, minVersion and lastUpdated. This confirms Zotero loaded the file and will offer it."
+      },
+      {
+       "tool": "POST /connector/getTranslatorCode",
+       "arguments": "JSON body {\"translatorID\": \"<the GUID from the file header / the getTranslators entry>\"}.",
+       "takes": "The full source text Zotero holds for that translator. The assistant compares it with the user's file to confirm the version under test is the one loaded. An empty body means the ID is unknown."
+      },
+      {
+       "tool": "POST /connector/detect",
+       "arguments": "Only if the file is a web translator. JSON body {\"uri\": \"<a test page URL matching the target, given by the user>\", \"html\": \"<that page's innerHTML, given by the user>\", \"cookie\": \"<page cookies or ''>\"}.",
+       "takes": "Whether an entry with the new translatorID and its itemType comes back, which shows that detectWeb works on the page."
+      },
+      {
+       "tool": "POST /connector/savePage",
+       "arguments": "Only for a web translator. JSON body {\"uri\": <same uri>, \"html\": <same html>, \"cookie\": <same cookie>, \"translatorID\": \"<the new translator's GUID>\"}.",
+       "takes": "201 {items:[...]}: the items doWeb created in the user's currently selected library/collection, for the user to inspect, with attachments[].id values usable in /connector/attachmentProgress. 300 {selectItems, instanceID}: the translator offered several items. 500: nothing was saved."
+      },
+      {
+       "tool": "POST /connector/selectItems",
+       "arguments": "Only if savePage returned 300. JSON body {\"instanceID\": \"<instanceID from the 300 response>\", \"selectedItems\": {<a subset of the keys/titles from selectItems in that response, chosen by the user>}}.",
+       "takes": "201 {items:[...]} with the items saved by doWeb, which confirms the multiple-item path of the translator works."
+      }
+     ]
+    }
    },
    "6.0.0#3/2": {
     "supported": false,
@@ -1682,22 +1733,11 @@
     "was_supported": false
    },
    "10.0.7#26/1": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "zotero-loaded",
-      "arguments": "The plugin is an installed add-on (install.rdf/bootstrap.js or chrome.manifest overlays). It runs every time the app launches and calls Services.obs.addObserver(observer, 'zotero-loaded', false). The observer is an nsIObserver whose observe(subject, topic, data) starts the plugin's features. Zotero fires the topic from Zotero.initComplete each time it finishes initialising, which includes first start, reloads and connector mode.",
-      "takes": "observe(subject, 'zotero-loaded', null), where subject is the live Zotero namespace object. This is the moment to start the plugin's work without any user action."
-     },
-     {
-      "tool": "Components.classes['@zotero.org/Zotero;1'].getService().wrappedJSObject",
-      "arguments": "No arguments. The add-on calls Components.classes['@zotero.org/Zotero;1'].getService(Components.interfaces.nsISupports).wrappedJSObject, or uses the subject from the observer.",
-      "takes": "The live Zotero object (Zotero.DB, Zotero.Items, Zotero.Collections, Zotero.Notifier, ...). The plugin uses it to read and change the whole library, so its features are ready as soon as the app has started."
-     }
-    ],
-    "missing": "",
+    "feasible": false,
+    "steps": [],
+    "missing": "Starting a plugin when the app starts needs code the app runs later. That means an installed add-on (install.rdf/bootstrap.js or chrome.manifest) and an observer registered on 'zotero-loaded' through Services.obs.addObserver. The assistant cannot install an add-on or register an observer or callback, because its code stops when the request ends. Neither the services nor the service object documents any stored value that makes the app start plugin code at startup by itself.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -1711,7 +1751,23 @@
       "tool": "zotero-loaded",
       "for": "The add-on observes this topic, which Zotero fires each time it finishes initialising, so the plugin's features start when the app starts."
      }
-    ]
+    ],
+    "installed": "It needs an installed add-on that registers an observer for 'zotero-loaded', which fires each time the app starts.",
+    "before_installed": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "zotero-loaded",
+       "arguments": "The plugin is an installed add-on (install.rdf/bootstrap.js or chrome.manifest overlays). It runs every time the app launches and calls Services.obs.addObserver(observer, 'zotero-loaded', false). The observer is an nsIObserver whose observe(subject, topic, data) starts the plugin's features. Zotero fires the topic from Zotero.initComplete each time it finishes initialising, which includes first start, reloads and connector mode.",
+       "takes": "observe(subject, 'zotero-loaded', null), where subject is the live Zotero namespace object. This is the moment to start the plugin's work without any user action."
+      },
+      {
+       "tool": "Components.classes['@zotero.org/Zotero;1'].getService().wrappedJSObject",
+       "arguments": "No arguments. The add-on calls Components.classes['@zotero.org/Zotero;1'].getService(Components.interfaces.nsISupports).wrappedJSObject, or uses the subject from the observer.",
+       "takes": "The live Zotero object (Zotero.DB, Zotero.Items, Zotero.Collections, Zotero.Notifier, ...). The plugin uses it to read and change the whole library, so its features are ready as soon as the app has started."
+      }
+     ]
+    }
    },
    "10.0.7#26/2": {
     "supported": false,
@@ -1744,22 +1800,11 @@
     "was_supported": false
    },
    "10.0.7#27/1": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "Components.classes['@zotero.org/Zotero;1'].getService().wrappedJSObject",
-      "arguments": "The plugin is an add-on whose chrome.manifest overlays chrome://zotero/content/standalone/standalone.xul or zoteroPane.xul with its own controls. That is the add-on route the gecko-add-ons interface names. The overlay is applied whenever the main window opens. The overlay's script calls getService(Components.interfaces.nsISupports).wrappedJSObject, or uses the window global Zotero.",
-      "takes": "The live Zotero object, used by the controls' handlers to read and write the library."
-     },
-     {
-      "tool": "ZoteroPane",
-      "arguments": "Called from the overlay's controls in the main window through window.ZoteroPane. Examples: getSelectedItems(true) gives the selected itemIDs, getSelectedCollection(true) gives the selected collectionID, and getSelectedLibraryID() gives the current library. The outputs of these calls are passed to the plugin's own tools, which can then call, for example, selectItem(itemID, false, true) using an itemID from those results.",
-      "takes": "The current selection in the main window: Zotero.Item objects or ids, plus the collection and library. The plugin's controls act on what the user is working with."
-     }
-    ],
-    "missing": "",
+    "feasible": false,
+    "steps": [],
+    "missing": "Adding controls to the main window each time it opens needs a chrome.manifest overlay of zoteroPane.xul or standalone.xul inside an installed add-on. The app applies that overlay later, on every window open. The assistant cannot install add-ons or overlays. ZoteroPane and the Zotero service object only act on the current selection and library now. They have no documented call that adds persistent UI controls to the window.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -1773,25 +1818,30 @@
       "tool": "ZoteroPane",
       "for": "The plugin's controls act on the library and on the current selection, for example with getSelectedItems and getSelectedCollection."
      }
-    ]
+    ],
+    "installed": "It needs an add-on overlay of the main window XUL that is applied, with its handlers, every time the window opens.",
+    "before_installed": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "Components.classes['@zotero.org/Zotero;1'].getService().wrappedJSObject",
+       "arguments": "The plugin is an add-on whose chrome.manifest overlays chrome://zotero/content/standalone/standalone.xul or zoteroPane.xul with its own controls. That is the add-on route the gecko-add-ons interface names. The overlay is applied whenever the main window opens. The overlay's script calls getService(Components.interfaces.nsISupports).wrappedJSObject, or uses the window global Zotero.",
+       "takes": "The live Zotero object, used by the controls' handlers to read and write the library."
+      },
+      {
+       "tool": "ZoteroPane",
+       "arguments": "Called from the overlay's controls in the main window through window.ZoteroPane. Examples: getSelectedItems(true) gives the selected itemIDs, getSelectedCollection(true) gives the selected collectionID, and getSelectedLibraryID() gives the current library. The outputs of these calls are passed to the plugin's own tools, which can then call, for example, selectItem(itemID, false, true) using an itemID from those results.",
+       "takes": "The current selection in the main window: Zotero.Item objects or ids, plus the collection and library. The plugin's controls act on what the user is working with."
+      }
+     ]
+    }
    },
    "10.0.7#27/2": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "Components.classes['@zotero.org/Zotero;1'].getService().wrappedJSObject",
-      "arguments": "The plugin's chrome.manifest overlay of zoteroPane.xul or standalone.xul adds its panel to the main window each time the window opens. The panel script gets the Zotero object with getService(Components.interfaces.nsISupports).wrappedJSObject.",
-      "takes": "The live Zotero object. The panel reads the item data it shows from it, for example with Zotero.Items or Zotero.DB.query."
-     },
-     {
-      "tool": "ZoteroPane",
-      "arguments": "The panel script calls window.ZoteroPane.getSelectedItems() with no asIDs argument, so it gets objects. It refreshes when the selection changes.",
-      "takes": "The selected Zotero.Item objects. The panel shows its extra information for them beside the library."
-     }
-    ],
-    "missing": "",
+    "feasible": false,
+    "steps": [],
+    "missing": "A plugin panel shown in the main window needs an installed add-on whose overlay the app loads whenever the window opens. The panel would also need code that runs later to show the information and follow the selection. The assistant cannot install add-ons, overlays or listeners. getSelectedItems only reads the selection at the moment it is called, and no documented call creates a lasting panel.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -1805,7 +1855,23 @@
       "tool": "ZoteroPane",
       "for": "The panel reads the current selection in the main window, using getSelectedItems."
      }
-    ]
+    ],
+    "installed": "It needs an add-on overlay panel that is added whenever the main window opens and refreshes when the selection changes.",
+    "before_installed": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "Components.classes['@zotero.org/Zotero;1'].getService().wrappedJSObject",
+       "arguments": "The plugin's chrome.manifest overlay of zoteroPane.xul or standalone.xul adds its panel to the main window each time the window opens. The panel script gets the Zotero object with getService(Components.interfaces.nsISupports).wrappedJSObject.",
+       "takes": "The live Zotero object. The panel reads the item data it shows from it, for example with Zotero.Items or Zotero.DB.query."
+      },
+      {
+       "tool": "ZoteroPane",
+       "arguments": "The panel script calls window.ZoteroPane.getSelectedItems() with no asIDs argument, so it gets objects. It refreshes when the selection changes.",
+       "takes": "The selected Zotero.Item objects. The panel shows its extra information for them beside the library."
+      }
+     ]
+    }
    },
    "10.0.7#27/3": {
     "supported": false,
@@ -1946,22 +2012,11 @@
     ]
    },
    "10.0.7#28/5": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "startSearch",
-      "arguments": "Plugin code creates Components.classes['@mozilla.org/autocomplete/search;1?name=zotero'].createInstance(Components.interfaces.nsIAutoCompleteSearch). It calls startSearch(text in the plugin's entry field, JSON.stringify({fieldName:<tag/creator/field the plugin's field maps to>, libraryID:<library>}), null, listener), where listener is the plugin's own nsIAutoCompleteObserver.",
-      "takes": "Suggestions delivered through onSearchResult while the lookup is ONGOING. The plugin keeps the instance."
-     },
-     {
-      "tool": "stopSearch",
-      "arguments": "search.stopSearch() on that instance, called from the plugin's blur or close handler for its entry field.",
-      "takes": "Nothing is returned. The pending statement is cancelled, so no suggestions appear after the field is left or closed."
-     }
-    ],
-    "missing": "",
+    "feasible": false,
+    "steps": [],
+    "missing": "The cancellation must happen later, when a user closes or leaves the plugin's entry field. That needs plugin code: an event handler on the field that calls search.stopSearch(), and the plugin itself installed. The assistant cannot install a plugin or register an event handler. It could call startSearch and stopSearch only during its own request, which does not cancel lookups that a plugin starts in response to the user's later actions.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -1975,7 +2030,23 @@
       "tool": "stopSearch",
       "for": "The plugin calls search.stopSearch() when the user closes or leaves its entry field, cancelling the still-running lookup"
      }
-    ]
+    ],
+    "installed": "The plugin's own blur and close handlers must stay in the app to call stopSearch later, when the user leaves the entry field.",
+    "before_installed": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "startSearch",
+       "arguments": "Plugin code creates Components.classes['@mozilla.org/autocomplete/search;1?name=zotero'].createInstance(Components.interfaces.nsIAutoCompleteSearch). It calls startSearch(text in the plugin's entry field, JSON.stringify({fieldName:<tag/creator/field the plugin's field maps to>, libraryID:<library>}), null, listener), where listener is the plugin's own nsIAutoCompleteObserver.",
+       "takes": "Suggestions delivered through onSearchResult while the lookup is ONGOING. The plugin keeps the instance."
+      },
+      {
+       "tool": "stopSearch",
+       "arguments": "search.stopSearch() on that instance, called from the plugin's blur or close handler for its entry field.",
+       "takes": "Nothing is returned. The pending statement is cancelled, so no suggestions appear after the field is left or closed."
+      }
+     ]
+    }
    }
   },
   "6.0.0": {
@@ -2070,29 +2141,14 @@
     "feasible": true,
     "steps": [
      {
-      "tool": "load translator from <dataDir>/translators/<Label>.js",
-      "arguments": "Write <dataDir>/translators/<Label>.js containing the user's custom translator. The JSON header is {translatorID GUID, label, creator, target: a regex matching the institution's internal site URLs, minVersion, maxVersion, priority, inRepository:false, translatorType:4, browserSupport, lastUpdated 'YYYY-MM-DD HH:MM:SS'}, followed by the user's detectWeb/doWeb code.",
-      "takes": "The file is in place."
-     },
-     {
-      "tool": "-debugger",
-      "arguments": "Start Zotero as 'zotero -debugger'.",
-      "takes": "The debugger port, from stdout."
-     },
-     {
-      "tool": "DevTools Remote Debugging Protocol session",
-      "arguments": "Connect to localhost:<port>, attach to the chrome process, and send evaluateJSAsync 'Zotero.Translators.reinit()'. Restarting Zotero has the same effect.",
-      "takes": "The translator is loaded into the translator cache."
-     },
-     {
       "tool": "POST /connector/getTranslators",
-      "arguments": "Body {url: an internal-site page URL from the user}.",
-      "takes": "The array is checked for an entry whose translatorID equals the custom GUID. Its presence confirms that the target matches."
+      "arguments": "POST http://127.0.0.1:23119/connector/getTranslators with Content-Type: application/json, Content-Length, and body {\"url\": <URL of a page on the institution's internal site, given by the user>}.",
+      "takes": "The array of translator metadata (translatorID, label, translatorType, target, priority, ...) for web translators whose target matches that URL. The assistant looks for the user's custom translator, matching the label or translatorID the user gives. If it is listed with translatorType bit 4 set, Zotero has loaded it from <dataDir>/translators and offers it to the browser connector for that site. If it is not listed, there are two likely causes. Zotero may not have loaded the file yet, because it loads translators at startup or on Translators.init()/reinit(). Or the target regex may not match the URL. The assistant cannot install or modify the translator file itself. It tells the user to restart Zotero or to fix the target, then repeats this call."
      },
      {
       "tool": "POST /connector/detect",
-      "arguments": "Body {uri: that internal page URL, html: that page's HTML from the user's browser, cookie: optional}.",
-      "takes": "The detecting translators. If the custom translator is among them, the page is recognized as saveable."
+      "arguments": "POST http://127.0.0.1:23119/connector/detect with Content-Type: application/json and body {\"uri\": <the same internal page URL from the user>, \"html\": <that page's HTML, supplied by the user>, \"cookie\": <optional document.cookie string from the user>}.",
+      "takes": "The array of translators whose detectWeb accepts the page. Each entry has translator properties plus proxy. If the custom translator's translatorID from the previous step appears here, the page is recognized as saveable. This is the same detection the browser connector requests, so the connector will show the page as saveable. If the translator is absent, its detectWeb returned false for this HTML, and the assistant reports that to the user."
      }
     ],
     "missing": "",
@@ -2118,13 +2174,41 @@
      "feasible": true,
      "passed": true,
      "unknown_tools": [
-      "translators",
-      "command-line",
-      "remote-debugger",
       "connector-http-server",
       "connector-http-server"
      ],
      "check": ""
+    },
+    "installed": "The assistant writes a custom translator script into Zotero's translators folder, and the app runs that code later to recognize the institution's pages.",
+    "before_installed": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "load translator from <dataDir>/translators/<Label>.js",
+       "arguments": "Write <dataDir>/translators/<Label>.js containing the user's custom translator. The JSON header is {translatorID GUID, label, creator, target: a regex matching the institution's internal site URLs, minVersion, maxVersion, priority, inRepository:false, translatorType:4, browserSupport, lastUpdated 'YYYY-MM-DD HH:MM:SS'}, followed by the user's detectWeb/doWeb code.",
+       "takes": "The file is in place."
+      },
+      {
+       "tool": "-debugger",
+       "arguments": "Start Zotero as 'zotero -debugger'.",
+       "takes": "The debugger port, from stdout."
+      },
+      {
+       "tool": "DevTools Remote Debugging Protocol session",
+       "arguments": "Connect to localhost:<port>, attach to the chrome process, and send evaluateJSAsync 'Zotero.Translators.reinit()'. Restarting Zotero has the same effect.",
+       "takes": "The translator is loaded into the translator cache."
+      },
+      {
+       "tool": "POST /connector/getTranslators",
+       "arguments": "Body {url: an internal-site page URL from the user}.",
+       "takes": "The array is checked for an entry whose translatorID equals the custom GUID. Its presence confirms that the target matches."
+      },
+      {
+       "tool": "POST /connector/detect",
+       "arguments": "Body {uri: that internal page URL, html: that page's HTML from the user's browser, cookie: optional}.",
+       "takes": "The detecting translators. If the custom translator is among them, the page is recognized as saveable."
+      }
+     ]
     }
    },
    "3.0.8#9/1": {
@@ -2492,26 +2576,15 @@
     }
    },
    "10.0.7#26/1": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "observer topics zotero-loaded / zotero-reloaded",
-      "arguments": "The plugin is installed as an add-on (the plugin package comes from the user). Its startup code calls Services.obs.addObserver(observer, 'zotero-loaded', false) and Services.obs.addObserver(observer, 'zotero-reloaded', false). observer is the plugin's own object with observe(subject, topic, data).",
-      "takes": "When Zotero finishes initializing, observe() is called with subject set to the Zotero object. The plugin starts its features from there, with no step from the user."
-     },
-     {
-      "tool": "@zotero.org/Zotero;1 service (get the Zotero object)",
-      "arguments": "Components.classes['@zotero.org/Zotero;1'].getService(Components.interfaces.nsISupports).wrappedJSObject, called in the plugin code. No arguments.",
-      "takes": "The live Zotero object (Zotero.Items, Zotero.DB, Zotero.Notifier, ...), which the plugin uses to work on the library."
-     }
-    ],
-    "missing": "",
+    "feasible": false,
+    "steps": [],
+    "missing": "For a plugin to start on its own when the app starts, a gecko add-on has to be installed and must register a 'zotero-loaded' observer, or similar startup code, that Zotero runs later. The assistant cannot install an add-on or register an observer, listener or hook. No stored value that a tool can set makes the app start a plugin by itself. The XPCOM service only hands the Zotero object to code that is already running inside the app; it cannot make code run at startup.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
-    "answered_again": true,
+    "answered_again": false,
     "tools": [
      {
       "tool": "gecko-add-ons",
@@ -2522,14 +2595,21 @@
       "for": "getService @zotero.org/Zotero;1 gives the running plugin the live Zotero object to work on the library."
      }
     ],
-    "first": {
-     "feasible": true,
-     "passed": true,
-     "unknown_tools": [
-      "gecko-add-ons",
-      "Zotero XPCOM service and window globals (extension access)"
-     ],
-     "check": ""
+    "installed": "The plugin is installed as an add-on and registers a zotero-loaded observer that the app calls later, at startup.",
+    "before_installed": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "observer topics zotero-loaded / zotero-reloaded",
+       "arguments": "The plugin is installed as an add-on (the plugin package comes from the user). Its startup code calls Services.obs.addObserver(observer, 'zotero-loaded', false) and Services.obs.addObserver(observer, 'zotero-reloaded', false). observer is the plugin's own object with observe(subject, topic, data).",
+       "takes": "When Zotero finishes initializing, observe() is called with subject set to the Zotero object. The plugin starts its features from there, with no step from the user."
+      },
+      {
+       "tool": "@zotero.org/Zotero;1 service (get the Zotero object)",
+       "arguments": "Components.classes['@zotero.org/Zotero;1'].getService(Components.interfaces.nsISupports).wrappedJSObject, called in the plugin code. No arguments.",
+       "takes": "The live Zotero object (Zotero.Items, Zotero.DB, Zotero.Notifier, ...), which the plugin uses to work on the library."
+      }
+     ]
     }
    },
    "10.0.7#26/2": {
@@ -2563,58 +2643,43 @@
     "was_supported": false
    },
    "10.0.7#27/1": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "window.Zotero / window.ZoteroPane / window.Zotero_Tabs in the main window",
-      "arguments": "The plugin's chrome.manifest overlays the main window with its overlay XUL, which holds its toolbar buttons and menu items (plugin content from the user). When a control is clicked, the overlay script calls window.ZoteroPane.getSelectedItems().",
-      "takes": "Each time the main window opens, the overlay adds the plugin's controls to it. getSelectedItems() returns the selected Zotero.Item objects, which the plugin's tools act on where the user works."
-     }
-    ],
-    "missing": "",
+    "feasible": false,
+    "steps": [],
+    "missing": "Adding controls when the main window opens needs a chrome.manifest overlay on standalone.xul or zoteroPane.xul. That overlay belongs to an installed add-on, and the app runs it on every window open. The assistant cannot install add-ons or overlays or register window-open code. No tool stores a setting that makes the app add plugin controls by itself.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
-    "answered_again": true,
+    "answered_again": false,
     "tools": [
      {
       "tool": "gecko-add-ons",
       "for": "A chrome.manifest overlay on chrome://zotero/content/standalone/standalone.xul or zoteroPane.xul adds the plugin's controls when the main window opens. The plugin can use the window globals Zotero and ZoteroPane."
      }
     ],
-    "first": {
-     "feasible": true,
-     "passed": true,
-     "unknown_tools": [
-      "gecko-add-ons",
-      "Zotero XPCOM service and window globals (extension access)"
-     ],
-     "check": ""
+    "installed": "The plugin is installed with a chrome.manifest overlay that the app applies each time the main window opens.",
+    "before_installed": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "window.Zotero / window.ZoteroPane / window.Zotero_Tabs in the main window",
+       "arguments": "The plugin's chrome.manifest overlays the main window with its overlay XUL, which holds its toolbar buttons and menu items (plugin content from the user). When a control is clicked, the overlay script calls window.ZoteroPane.getSelectedItems().",
+       "takes": "Each time the main window opens, the overlay adds the plugin's controls to it. getSelectedItems() returns the selected Zotero.Item objects, which the plugin's tools act on where the user works."
+      }
+     ]
     }
    },
    "10.0.7#27/2": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "window.Zotero / window.ZoteroPane / window.Zotero_Tabs in the main window",
-      "arguments": "A chrome.manifest overlay on the main window adds the plugin's panel elements (plugin content from the user). The panel script calls window.ZoteroPane.getSelectedItems() and uses Zotero data objects such as Zotero.Items for any further data it needs.",
-      "takes": "The panel appears in the main window beside the library and shows the selected items and their data."
-     },
-     {
-      "tool": "Zotero.Notifier.registerObserver",
-      "arguments": "Zotero.Notifier.registerObserver({notify}, ['item'], '<plugin name>'), called from the panel script.",
-      "takes": "Change events (event, type, ids). On each event the panel re-reads the items and refreshes what it shows."
-     }
-    ],
-    "missing": "",
+    "feasible": false,
+    "steps": [],
+    "missing": "Plugin panels in the main window need an installed add-on overlay. Keeping them filled from window.ZoteroPane needs plugin code that keeps running and reacting to selection changes. The assistant can neither install add-ons nor register handlers that run later. No stored value makes the app show such panels by itself.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
-    "answered_again": true,
+    "answered_again": false,
     "tools": [
      {
       "tool": "gecko-add-ons",
@@ -2625,15 +2690,21 @@
       "for": "window.ZoteroPane.getSelectedItems() and the Zotero objects supply the library data the panel shows beside the library."
      }
     ],
-    "first": {
-     "feasible": true,
-     "passed": true,
-     "unknown_tools": [
-      "gecko-add-ons",
-      "Zotero XPCOM service and window globals (extension access)",
-      "gecko-add-ons"
-     ],
-     "check": ""
+    "installed": "The panels come from a chrome.manifest overlay plugin that stays in the main window, and its script registers a Zotero.Notifier observer that refreshes the panel on later item changes.",
+    "before_installed": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "window.Zotero / window.ZoteroPane / window.Zotero_Tabs in the main window",
+       "arguments": "A chrome.manifest overlay on the main window adds the plugin's panel elements (plugin content from the user). The panel script calls window.ZoteroPane.getSelectedItems() and uses Zotero data objects such as Zotero.Items for any further data it needs.",
+       "takes": "The panel appears in the main window beside the library and shows the selected items and their data."
+      },
+      {
+       "tool": "Zotero.Notifier.registerObserver",
+       "arguments": "Zotero.Notifier.registerObserver({notify}, ['item'], '<plugin name>'), called from the panel script.",
+       "takes": "Change events (event, type, ids). On each event the panel re-reads the items and refreshes what it shows."
+      }
+     ]
     }
    },
    "10.0.7#27/3": {
@@ -2837,31 +2908,15 @@
     }
    },
    "10.0.7#28/5": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "@zotero.org/Zotero;1 service (get the Zotero object)",
-      "arguments": "The developer's add-on (.xpi) is installed. Its chrome code runs Components.classes['@zotero.org/Zotero;1'].getService(Components.interfaces.nsISupports).wrappedJSObject, which starts Zotero if needed and gives chrome access. When the plugin's entry field gets input, the code creates Components.classes['@mozilla.org/autocomplete/search;1?name=zotero'].createInstance(Components.interfaces.nsIAutoCompleteSearch) and keeps it for that field.",
-      "takes": "The Zotero object and the plugin's own autocomplete instance."
-     },
-     {
-      "tool": "startSearch",
-      "arguments": "startSearch(searchString, params, null, listener). searchString is the text in the plugin's field. params is JSON.stringify({fieldName: the field the plugin's entry suggests, e.g. 'tag' or 'creator--lastName' with fieldMode 0 or 1, plus optional libraryID and itemID}). The listener shows matches in the plugin's field.",
-      "takes": "Matches through listener.onSearchResult while the field is active: value, label and searchResult."
-     },
-     {
-      "tool": "startSearch",
-      "arguments": "stopSearch() on the same instance, called from the plugin's close or blur handler for the entry field.",
-      "takes": "The running lookup ends, and no more suggestions reach the closed or left field."
-     }
-    ],
-    "missing": "",
+    "feasible": false,
+    "steps": [],
+    "missing": "The story is about the plugin's own entry fields: when the user closes or leaves a field, plugin code must call stopSearch() on that field's running lookup. That needs an installed plugin with event handlers (blur or close listeners) that run later. The assistant cannot install a plugin or register listeners. It also has no access to the plugin's field or to its nsIAutoCompleteSearch instance. Calling stopSearch once now on an instance the assistant made itself does not meet the story.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
-    "answered_again": true,
+    "answered_again": false,
     "tools": [
      {
       "tool": "gecko-add-ons",
@@ -2872,15 +2927,26 @@
       "for": "The plugin calls startSearch for its own entry fields and stopSearch() when the user closes or leaves the field, so no more suggestions are delivered."
      }
     ],
-    "first": {
-     "feasible": true,
-     "passed": true,
-     "unknown_tools": [
-      "gecko-add-ons",
-      "Zotero autocomplete search component",
-      "Zotero autocomplete search component"
-     ],
-     "check": ""
+    "installed": "The behaviour depends on an installed .xpi add-on whose close or blur handler calls stopSearch whenever the user later leaves the plugin's field.",
+    "before_installed": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "@zotero.org/Zotero;1 service (get the Zotero object)",
+       "arguments": "The developer's add-on (.xpi) is installed. Its chrome code runs Components.classes['@zotero.org/Zotero;1'].getService(Components.interfaces.nsISupports).wrappedJSObject, which starts Zotero if needed and gives chrome access. When the plugin's entry field gets input, the code creates Components.classes['@mozilla.org/autocomplete/search;1?name=zotero'].createInstance(Components.interfaces.nsIAutoCompleteSearch) and keeps it for that field.",
+       "takes": "The Zotero object and the plugin's own autocomplete instance."
+      },
+      {
+       "tool": "startSearch",
+       "arguments": "startSearch(searchString, params, null, listener). searchString is the text in the plugin's field. params is JSON.stringify({fieldName: the field the plugin's entry suggests, e.g. 'tag' or 'creator--lastName' with fieldMode 0 or 1, plus optional libraryID and itemID}). The listener shows matches in the plugin's field.",
+       "takes": "Matches through listener.onSearchResult while the field is active: value, label and searchResult."
+      },
+      {
+       "tool": "startSearch",
+       "arguments": "stopSearch() on the same instance, called from the plugin's close or blur handler for the entry field.",
+       "takes": "The running lookup ends, and no more suggestions reach the closed or left field."
+      }
+     ]
     }
    }
   },
@@ -3083,47 +3149,11 @@
     ]
    },
    "6.0.0#2/5": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "Load translator file from <data dir>/translators",
-      "arguments": "The assistant writes '<label>.js' into <Zotero data directory>/translators. The file content is the user's translator: the JSON header {translatorID, label, creator, target, minVersion, maxVersion, priority, inRepository, translatorType, browserSupport, lastUpdated} followed by the code. It defines detectWeb/doWeb, detectImport/doImport, doExport and/or detectSearch/doSearch.",
-      "takes": "Nothing is returned. The file is now in the translators folder."
-     },
-     {
-      "tool": "bootstrap.js startup(params, reason)",
-      "arguments": "This step uses a small plugin .xpi with bootstrap.js, installed by the user. Its startup({id, version, rootURI}, reason) calls Zotero.Translators.reinit() through the sandbox global Zotero. (A Zotero restart would also load the file.)",
-      "takes": "The returned Promise resolves once the translator cache has been reloaded, so the new translator is available."
-     },
-     {
-      "tool": "POST /connector/getTranslators",
-      "arguments": "POST http://127.0.0.1:23119/connector/getTranslators with Content-Type: application/json and body {}.",
-      "takes": "The assistant takes the array of translator metadata and checks that the user's translatorID and lastUpdated value appear, which confirms the file loaded."
-     },
-     {
-      "tool": "POST /connector/detect",
-      "arguments": "This step is for a web translator. Content-Type is application/json. The body is {uri: a page URL the user gives that matches the translator's target, html: that page's HTML as the user provides it}.",
-      "takes": "The assistant takes the array of translators whose detectWeb matched, and checks that the user's translatorID is in it."
-     },
-     {
-      "tool": "POST /connector/import",
-      "arguments": "This step is for an import translator. POST http://127.0.0.1:23119/connector/import?session=<a new unique ID chosen by the assistant> with Content-Type: text/plain and Content-Length. The body is sample data the user gives in the translator's format. The first import translator whose detectImport matches is used, so the user's translator must detect it (or have the highest priority).",
-      "takes": "On 201, the assistant takes the array of created items (key, itemType, fields, creators, tags) to check the translator's output. On 400, no import translator detected the data."
-     },
-     {
-      "tool": "Zotero.Translate.Search",
-      "arguments": "This step is for a search translator. In the plugin's code, the assistant creates new Zotero.Translate.Search() and calls setIdentifier with an identifier the user gives, such as {DOI: ...}. It then calls getTranslators(), which runs detectSearch, and translate({libraryID: the user's library, collections, saveAttachments}), which runs doSearch.",
-      "takes": "getTranslators returns the matching translators, and the assistant checks the user's one is among them. The item saved by doSearch is the test result."
-     },
-     {
-      "tool": "GET items",
-      "arguments": "This step is for an export translator whose translatorID equals a bundled one, e.g. 32d59d2d-b65a-4da4-b0a3-bdd3cfb979e7 for RIS, with a newer lastUpdated. GET http://127.0.0.1:23119/api/users/0/items/top?format=ris. The format name matches the replaced translator; itemKey=, collection scope or limit= are added as the user wants for their own items. This needs the local API to be enabled.",
-      "takes": "The assistant takes the text/plain export output that the user's doExport produced from their own items."
-     }
-    ],
-    "missing": "",
+    "feasible": false,
+    "steps": [],
+    "missing": "The story needs the user's own translator file placed in <dataDir>/translators, loaded, and then run on the user's data. The assistant cannot do this for four reasons.\n\n1. Placing the file is not allowed. 'Load translator file from <data dir>/translators' works by dropping a JavaScript translator into the app's translators folder. That file is code the app then runs whenever it detects, imports, exports or looks up items. This is exactly installing a script in the app, or registering code the app runs later, which the assistant may not do.\n\n2. The earlier plugin route is excluded. 'bootstrap.js startup(params, reason)' calls Zotero.Translators.reinit() and Zotero.Translate.Export/Search, but it requires installing a plugin.\n\n3. Even with the file in place, nothing can load it. The documents say only Zotero.Translators.reinit() or a restart loads a new translator. No HTTP, URL or command-line tool triggers a reinit, and no tool quits or restarts a running Zotero.\n\n4. The available tools cannot run every kind of translator.\n   - Web: 'POST /connector/detect' runs only detectWeb. Nothing runs doWeb on a page; '/connector/saveItems' saves items the caller already built.\n   - Import: 'POST /connector/import' uses whichever import translator is detected first, not necessarily the user's.\n   - Export: 'GET items' format=… runs only the fixed bundled export IDs. A new export format with its own translatorID cannot be run.\n   - Search: no tool runs a search translator (Add Item by Identifier is UI only).",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -3149,7 +3179,48 @@
       "tool": "GET items",
       "for": "Tests an export translator that replaces a bundled format ID (e.g. format=ris) on the user's own items."
      }
-    ]
+    ],
+    "installed": "The assistant places a custom translator .js into the translators folder for Zotero to run later, and also relies on a bootstrap.js plugin to reload translators and run searches.",
+    "before_installed": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "Load translator file from <data dir>/translators",
+       "arguments": "The assistant writes '<label>.js' into <Zotero data directory>/translators. The file content is the user's translator: the JSON header {translatorID, label, creator, target, minVersion, maxVersion, priority, inRepository, translatorType, browserSupport, lastUpdated} followed by the code. It defines detectWeb/doWeb, detectImport/doImport, doExport and/or detectSearch/doSearch.",
+       "takes": "Nothing is returned. The file is now in the translators folder."
+      },
+      {
+       "tool": "bootstrap.js startup(params, reason)",
+       "arguments": "This step uses a small plugin .xpi with bootstrap.js, installed by the user. Its startup({id, version, rootURI}, reason) calls Zotero.Translators.reinit() through the sandbox global Zotero. (A Zotero restart would also load the file.)",
+       "takes": "The returned Promise resolves once the translator cache has been reloaded, so the new translator is available."
+      },
+      {
+       "tool": "POST /connector/getTranslators",
+       "arguments": "POST http://127.0.0.1:23119/connector/getTranslators with Content-Type: application/json and body {}.",
+       "takes": "The assistant takes the array of translator metadata and checks that the user's translatorID and lastUpdated value appear, which confirms the file loaded."
+      },
+      {
+       "tool": "POST /connector/detect",
+       "arguments": "This step is for a web translator. Content-Type is application/json. The body is {uri: a page URL the user gives that matches the translator's target, html: that page's HTML as the user provides it}.",
+       "takes": "The assistant takes the array of translators whose detectWeb matched, and checks that the user's translatorID is in it."
+      },
+      {
+       "tool": "POST /connector/import",
+       "arguments": "This step is for an import translator. POST http://127.0.0.1:23119/connector/import?session=<a new unique ID chosen by the assistant> with Content-Type: text/plain and Content-Length. The body is sample data the user gives in the translator's format. The first import translator whose detectImport matches is used, so the user's translator must detect it (or have the highest priority).",
+       "takes": "On 201, the assistant takes the array of created items (key, itemType, fields, creators, tags) to check the translator's output. On 400, no import translator detected the data."
+      },
+      {
+       "tool": "Zotero.Translate.Search",
+       "arguments": "This step is for a search translator. In the plugin's code, the assistant creates new Zotero.Translate.Search() and calls setIdentifier with an identifier the user gives, such as {DOI: ...}. It then calls getTranslators(), which runs detectSearch, and translate({libraryID: the user's library, collections, saveAttachments}), which runs doSearch.",
+       "takes": "getTranslators returns the matching translators, and the assistant checks the user's one is among them. The item saved by doSearch is the test result."
+      },
+      {
+       "tool": "GET items",
+       "arguments": "This step is for an export translator whose translatorID equals a bundled one, e.g. 32d59d2d-b65a-4da4-b0a3-bdd3cfb979e7 for RIS, with a newer lastUpdated. GET http://127.0.0.1:23119/api/users/0/items/top?format=ris. The format name matches the replaced translator; itemKey=, collection scope or limit= are added as the user wants for their own items. This needs the local API to be enabled.",
+       "takes": "The assistant takes the text/plain export output that the user's doExport produced from their own items."
+      }
+     ]
+    }
    },
    "6.0.0#3/2": {
     "supported": true,
@@ -3325,22 +3396,11 @@
     ]
    },
    "10.0.7#26/1": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "setDefaultPrefs",
-      "arguments": "Optional. A prefs.js file at the plugin root holds pref(name, value) lines with the plugin's default settings.",
-      "takes": "Zotero loads these default prefs before startup is called."
-     },
-     {
-      "tool": "bootstrap.js startup(params, reason)",
-      "arguments": "bootstrap.js defines startup({id, version, rootURI}, reason) and the plugin initializes its features there. Zotero supplies params and reason.",
-      "takes": "Zotero calls the function with reason APP_STARTUP (1) on every app start and awaits any Promise it returns, so the plugin's features are ready with no user action."
-     }
-    ],
-    "missing": "",
+    "feasible": false,
+    "steps": [],
+    "missing": "The story needs plugin code that Zotero itself calls at every app start, through bootstrap.js startup with APP_STARTUP (1), and whose defaults come from prefs.js. That code must first be installed as a plugin .xpi and registered for the app to run later. The assistant cannot install a plugin or register code the app runs later, and no stored value the tools can set makes Zotero start a plugin's features on its own.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -3354,25 +3414,30 @@
       "tool": "setDefaultPrefs",
       "for": "The plugin's default prefs from prefs.js are loaded before startup."
      }
-    ]
+    ],
+    "installed": "It relies on a bootstrap plugin whose startup hook Zotero calls on every later app start.",
+    "before_installed": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "setDefaultPrefs",
+       "arguments": "Optional. A prefs.js file at the plugin root holds pref(name, value) lines with the plugin's default settings.",
+       "takes": "Zotero loads these default prefs before startup is called."
+      },
+      {
+       "tool": "bootstrap.js startup(params, reason)",
+       "arguments": "bootstrap.js defines startup({id, version, rootURI}, reason) and the plugin initializes its features there. Zotero supplies params and reason.",
+       "takes": "Zotero calls the function with reason APP_STARTUP (1) on every app start and awaits any Promise it returns, so the plugin's features are ready with no user action."
+      }
+     ]
+    }
    },
    "10.0.7#26/2": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "bootstrap.js install(params, reason)",
-      "arguments": "bootstrap.js defines install({id, version, rootURI}, reason) for one-time setup. Zotero passes reason ADDON_INSTALL (5).",
-      "takes": "The returned Promise, if any, is awaited."
-     },
-     {
-      "tool": "bootstrap.js startup(params, reason)",
-      "arguments": "bootstrap.js defines startup({id, version, rootURI}, reason), which starts the plugin's features.",
-      "takes": "Zotero calls it with ADDON_INSTALL (5) when the plugin is installed and with ADDON_ENABLE (3) when it is enabled, with no restart, so the plugin is usable at once."
-     }
-    ],
-    "missing": "",
+    "feasible": false,
+    "steps": [],
+    "missing": "The story needs an installed plugin whose bootstrap.js startup and install functions Zotero calls with ADDON_ENABLE (3) or ADDON_INSTALL (5) when the user enables or installs it. Installing a plugin, or supplying code that Zotero calls on a later enable event, is outside what the assistant can do. No tool lets the assistant enable a plugin's features from outside.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -3386,30 +3451,30 @@
       "tool": "bootstrap.js install(params, reason)",
       "for": "Runs one-time setup on installation (ADDON_INSTALL 5)."
      }
-    ]
+    ],
+    "installed": "It relies on an installed plugin whose install and startup hooks Zotero calls when the plugin is installed or enabled.",
+    "before_installed": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "bootstrap.js install(params, reason)",
+       "arguments": "bootstrap.js defines install({id, version, rootURI}, reason) for one-time setup. Zotero passes reason ADDON_INSTALL (5).",
+       "takes": "The returned Promise, if any, is awaited."
+      },
+      {
+       "tool": "bootstrap.js startup(params, reason)",
+       "arguments": "bootstrap.js defines startup({id, version, rootURI}, reason), which starts the plugin's features.",
+       "takes": "Zotero calls it with ADDON_INSTALL (5) when the plugin is installed and with ADDON_ENABLE (3) when it is enabled, with no restart, so the plugin is usable at once."
+      }
+     ]
+    }
    },
    "10.0.7#26/3": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "Plugin registration APIs (Zotero.ItemTreeManager.registerColumn(s), Zotero.ItemPaneManager.registerSection / registerInfoRow, Zotero.MenuManager.registerMenu, Zotero.PreferencePanes.register, Zotero.Reader.registerEventListener, Zotero.Notifier.registerObserver, Zotero.Server.Endpoints[path] = ...)",
-      "arguments": "Called at startup with the plugin's option objects, each including pluginID (the id from startup params).",
-      "takes": "The registration keys and observer IDs, which the plugin keeps so it can clean up later. Reader listeners are tied to the pluginID."
-     },
-     {
-      "tool": "bootstrap.js shutdown(params, reason)",
-      "arguments": "Zotero calls it with reason ADDON_DISABLE (4) or ADDON_UNINSTALL (6). The plugin's code: clearTimeout and clearInterval for its timers; Zotero.Reader.unregisterEventListener(type, handler) for reader listeners (these are also removed automatically by pluginID); removal of the DOM elements it added; unregistering with the keys kept above.",
-      "takes": "The returned Promise is awaited. The plugin stops without a restart."
-     },
-     {
-      "tool": "bootstrap.js uninstall(params, reason)",
-      "arguments": "Zotero calls it with ADDON_UNINSTALL (6). The plugin deletes its leftover files using IOUtils and PathUtils.",
-      "takes": "The returned Promise, if any, is awaited. Note: default prefs from prefs.js stay set until the session ends, because clearDefaultPrefs does not clear them."
-     }
-    ],
-    "missing": "",
+    "feasible": false,
+    "steps": [],
+    "missing": "Stopping cleanly needs a plugin's bootstrap.js shutdown and uninstall functions, which Zotero calls with ADDON_DISABLE (4) or ADDON_UNINSTALL (6). Those functions would unregister the keys and observer IDs that the registration APIs returned. All of this is code installed in the app and run by Zotero on a later event, which the assistant cannot install or register. Also, clearDefaultPrefs leaves the plugin's default prefs in place for the rest of the session.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -3427,25 +3492,35 @@
       "tool": "Plugin registration APIs (Zotero.ItemTreeManager.registerColumn(s), Zotero.ItemPaneManager.registerSection / registerInfoRow, Zotero.MenuManager.registerMenu, Zotero.PreferencePanes.register, Zotero.Reader.registerEventListener, Zotero.Notifier.registerObserver, Zotero.Server.Endpoints[path] = ...)",
       "for": "Gives back the registration keys and observer IDs that the plugin unregisters at shutdown; reader listeners are removed automatically by pluginID."
      }
-    ]
+    ],
+    "installed": "It relies on plugin shutdown and uninstall hooks, plus registered observers and listeners, that Zotero calls later on disable or removal.",
+    "before_installed": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "Plugin registration APIs (Zotero.ItemTreeManager.registerColumn(s), Zotero.ItemPaneManager.registerSection / registerInfoRow, Zotero.MenuManager.registerMenu, Zotero.PreferencePanes.register, Zotero.Reader.registerEventListener, Zotero.Notifier.registerObserver, Zotero.Server.Endpoints[path] = ...)",
+       "arguments": "Called at startup with the plugin's option objects, each including pluginID (the id from startup params).",
+       "takes": "The registration keys and observer IDs, which the plugin keeps so it can clean up later. Reader listeners are tied to the pluginID."
+      },
+      {
+       "tool": "bootstrap.js shutdown(params, reason)",
+       "arguments": "Zotero calls it with reason ADDON_DISABLE (4) or ADDON_UNINSTALL (6). The plugin's code: clearTimeout and clearInterval for its timers; Zotero.Reader.unregisterEventListener(type, handler) for reader listeners (these are also removed automatically by pluginID); removal of the DOM elements it added; unregistering with the keys kept above.",
+       "takes": "The returned Promise is awaited. The plugin stops without a restart."
+      },
+      {
+       "tool": "bootstrap.js uninstall(params, reason)",
+       "arguments": "Zotero calls it with ADDON_UNINSTALL (6). The plugin deletes its leftover files using IOUtils and PathUtils.",
+       "takes": "The returned Promise, if any, is awaited. Note: default prefs from prefs.js stay set until the session ends, because clearDefaultPrefs does not clear them."
+      }
+     ]
+    }
    },
    "10.0.7#26/4": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "export const Zotero",
-      "arguments": "While running, the plugin makes its library writes through the Zotero object: Zotero.DB and the data objects such as Zotero.Items. It keeps each pending write as a Promise.",
-      "takes": "The live Zotero namespace, used for the reads and writes."
-     },
-     {
-      "tool": "bootstrap.js shutdown(params, reason)",
-      "arguments": "Zotero calls it with reason APP_SHUTDOWN (2). The plugin returns a Promise that waits for, or finishes, its pending writes.",
-      "takes": "Zotero awaits the Promise, so the plugin's work completes before the app closes and the library is not left half-changed."
-     }
-    ],
-    "missing": "",
+    "feasible": false,
+    "steps": [],
+    "missing": "The story needs a plugin's bootstrap.js shutdown, called by Zotero with APP_SHUTDOWN (2) when the app closes. Its awaited Promise would finish or roll back pending writes through Zotero.DB. This is a hook in an installed plugin that the app runs later. The assistant cannot install a plugin or register such a hook, and its own code stops when the request ends, so it cannot wrap up work at app close.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -3459,25 +3534,30 @@
       "tool": "export const Zotero",
       "for": "Zotero.DB and the data objects let the plugin wrap its work in transactions so the library is not left half-changed."
      }
-    ]
+    ],
+    "installed": "It relies on a plugin shutdown hook that Zotero calls and awaits when the app later closes.",
+    "before_installed": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "export const Zotero",
+       "arguments": "While running, the plugin makes its library writes through the Zotero object: Zotero.DB and the data objects such as Zotero.Items. It keeps each pending write as a Promise.",
+       "takes": "The live Zotero namespace, used for the reads and writes."
+      },
+      {
+       "tool": "bootstrap.js shutdown(params, reason)",
+       "arguments": "Zotero calls it with reason APP_SHUTDOWN (2). The plugin returns a Promise that waits for, or finishes, its pending writes.",
+       "takes": "Zotero awaits the Promise, so the plugin's work completes before the app closes and the library is not left half-changed."
+      }
+     ]
+    }
    },
    "10.0.7#27/1": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "bootstrap.js onMainWindowLoad(params, reason)",
-      "arguments": "Zotero passes {id, version, rootURI, window} and reason MAIN_WINDOW_LOAD (9) when zoteroPane.xhtml finishes loading.",
-      "takes": "The main window object (with document, ZoteroPane and Zotero_Tabs). The plugin inserts its controls into window.document."
-     },
-     {
-      "tool": "Plugin registration APIs (Zotero.ItemTreeManager.registerColumn(s), Zotero.ItemPaneManager.registerSection / registerInfoRow, Zotero.MenuManager.registerMenu, Zotero.PreferencePanes.register, Zotero.Reader.registerEventListener, Zotero.Notifier.registerObserver, Zotero.Server.Endpoints[path] = ...)",
-      "arguments": "Option objects with the plugin's pluginID (from params.id), labels and callbacks: for example Zotero.MenuManager.registerMenu, Zotero.ItemPaneManager.registerSection({paneID, pluginID, header, sidenav, onRender}) and Zotero.ItemTreeManager.registerColumn({dataKey, label, pluginID, dataProvider}).",
-      "takes": "Registration keys (or false if the options are invalid). The plugin's menus, sections and columns appear in the main window."
-     }
-    ],
-    "missing": "",
+    "feasible": false,
+    "steps": [],
+    "missing": "Adding controls whenever the main window opens needs a plugin's bootstrap.js onMainWindowLoad hook, or registrations made through Zotero.MenuManager.registerMenu and the other managers by installed plugin code. These are installed code and callbacks that the app runs later. The assistant cannot install a plugin or register hooks or callbacks.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -3491,30 +3571,30 @@
       "tool": "Plugin registration APIs (Zotero.ItemTreeManager.registerColumn(s), Zotero.ItemPaneManager.registerSection / registerInfoRow, Zotero.MenuManager.registerMenu, Zotero.PreferencePanes.register, Zotero.Reader.registerEventListener, Zotero.Notifier.registerObserver, Zotero.Server.Endpoints[path] = ...)",
       "for": "Zotero.MenuManager.registerMenu and the other managers add the plugin's menus, columns and preference panes to the main window."
      }
-    ]
+    ],
+    "installed": "It relies on a plugin onMainWindowLoad hook and registered menus or sections that Zotero runs when the window opens.",
+    "before_installed": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "bootstrap.js onMainWindowLoad(params, reason)",
+       "arguments": "Zotero passes {id, version, rootURI, window} and reason MAIN_WINDOW_LOAD (9) when zoteroPane.xhtml finishes loading.",
+       "takes": "The main window object (with document, ZoteroPane and Zotero_Tabs). The plugin inserts its controls into window.document."
+      },
+      {
+       "tool": "Plugin registration APIs (Zotero.ItemTreeManager.registerColumn(s), Zotero.ItemPaneManager.registerSection / registerInfoRow, Zotero.MenuManager.registerMenu, Zotero.PreferencePanes.register, Zotero.Reader.registerEventListener, Zotero.Notifier.registerObserver, Zotero.Server.Endpoints[path] = ...)",
+       "arguments": "Option objects with the plugin's pluginID (from params.id), labels and callbacks: for example Zotero.MenuManager.registerMenu, Zotero.ItemPaneManager.registerSection({paneID, pluginID, header, sidenav, onRender}) and Zotero.ItemTreeManager.registerColumn({dataKey, label, pluginID, dataProvider}).",
+       "takes": "Registration keys (or false if the options are invalid). The plugin's menus, sections and columns appear in the main window."
+      }
+     ]
+    }
    },
    "10.0.7#27/2": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "bootstrap.js startup(params, reason)",
-      "arguments": "Defined in the plugin's bootstrap.js at the root of the .xpi. Zotero calls it with {id, version, rootURI} and a reason such as APP_STARTUP 1 or ADDON_INSTALL 5. The code uses the sandbox global Zotero.",
-      "takes": "The live Zotero namespace, which gives access to the registration managers."
-     },
-     {
-      "tool": "Plugin registration APIs (Zotero.ItemTreeManager.registerColumn(s), Zotero.ItemPaneManager.registerSection / registerInfoRow, Zotero.MenuManager.registerMenu, Zotero.PreferencePanes.register, Zotero.Reader.registerEventListener, Zotero.Notifier.registerObserver, Zotero.Server.Endpoints[path] = ...)",
-      "arguments": "Called from startup. Zotero.ItemPaneManager.registerSection({paneID, pluginID: params.id from startup, header, sidenav, onRender}) and, if wanted, registerInfoRow or Zotero.ItemTreeManager.registerColumn({dataKey, label, pluginID, dataProvider(item, dataKey)}). The plugin's own information is what goes into the panel.",
-      "takes": "The registration key for each section, row or column, kept so it can be unregistered later. Zotero then calls onRender or dataProvider with the displayed Zotero.Item, and the plugin fills its panel next to the library."
-     },
-     {
-      "tool": "bootstrap.js onMainWindowLoad(params, reason)",
-      "arguments": "Zotero calls it with {id, version, rootURI, window} and reason MAIN_WINDOW_LOAD 9 when zoteroPane.xhtml finishes loading.",
-      "takes": "The main window object (document, ZoteroPane). The plugin adds any other panels or controls of its own to the main window's DOM."
-     }
-    ],
-    "missing": "",
+    "feasible": false,
+    "steps": [],
+    "missing": "Plugin panels come from Zotero.ItemPaneManager.registerSection or registerInfoRow. Their onRender and dataProvider callbacks are called later by Zotero for each displayed item, and the registration is made by installed plugin code. The assistant cannot register callbacks that the app runs later or install a plugin. No stored value makes Zotero show such panels by itself.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -3528,25 +3608,35 @@
       "tool": "bootstrap.js onMainWindowLoad(params, reason)",
       "for": "Gives access to the main window DOM for any other panels the plugin adds."
      }
-    ]
+    ],
+    "installed": "It registers item-pane sections and columns with onRender and dataProvider callbacks that Zotero calls later, from an installed plugin.",
+    "before_installed": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "bootstrap.js startup(params, reason)",
+       "arguments": "Defined in the plugin's bootstrap.js at the root of the .xpi. Zotero calls it with {id, version, rootURI} and a reason such as APP_STARTUP 1 or ADDON_INSTALL 5. The code uses the sandbox global Zotero.",
+       "takes": "The live Zotero namespace, which gives access to the registration managers."
+      },
+      {
+       "tool": "Plugin registration APIs (Zotero.ItemTreeManager.registerColumn(s), Zotero.ItemPaneManager.registerSection / registerInfoRow, Zotero.MenuManager.registerMenu, Zotero.PreferencePanes.register, Zotero.Reader.registerEventListener, Zotero.Notifier.registerObserver, Zotero.Server.Endpoints[path] = ...)",
+       "arguments": "Called from startup. Zotero.ItemPaneManager.registerSection({paneID, pluginID: params.id from startup, header, sidenav, onRender}) and, if wanted, registerInfoRow or Zotero.ItemTreeManager.registerColumn({dataKey, label, pluginID, dataProvider(item, dataKey)}). The plugin's own information is what goes into the panel.",
+       "takes": "The registration key for each section, row or column, kept so it can be unregistered later. Zotero then calls onRender or dataProvider with the displayed Zotero.Item, and the plugin fills its panel next to the library."
+      },
+      {
+       "tool": "bootstrap.js onMainWindowLoad(params, reason)",
+       "arguments": "Zotero calls it with {id, version, rootURI, window} and reason MAIN_WINDOW_LOAD 9 when zoteroPane.xhtml finishes loading.",
+       "takes": "The main window object (document, ZoteroPane). The plugin adds any other panels or controls of its own to the main window's DOM."
+      }
+     ]
+    }
    },
    "10.0.7#27/3": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "bootstrap.js onMainWindowLoad(params, reason)",
-      "arguments": "Zotero calls it with {id, version, rootURI, window} and reason 9 each time the main window opens.",
-      "takes": "The window. The plugin inserts its elements into window.document, gives each one a plugin-specific id, and first checks for an existing element with that id so nothing is added twice."
-     },
-     {
-      "tool": "bootstrap.js onMainWindowUnload(params, reason)",
-      "arguments": "Zotero calls it with {id, version, rootURI, window} when the main window closes. The reason passed is 9, not 10, so the code does not depend on the reason value.",
-      "takes": "The closing window. The plugin removes the elements with its ids from window.document, so nothing is left behind and the next onMainWindowLoad adds them once again."
-     }
-    ],
-    "missing": "",
+    "feasible": false,
+    "steps": [],
+    "missing": "Removing added elements when the window closes, and adding them once when it reopens, needs a plugin's bootstrap.js onMainWindowUnload and onMainWindowLoad hooks. These run on later window events and must be installed as a plugin. The assistant cannot install a plugin or register code the app runs later.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -3560,30 +3650,30 @@
       "tool": "bootstrap.js onMainWindowLoad(params, reason)",
       "for": "Called again when the window reopens, so the plugin adds its controls once without doubling them."
      }
-    ]
+    ],
+    "installed": "It relies on plugin onMainWindowLoad and onMainWindowUnload hooks that Zotero calls each time the window opens or closes.",
+    "before_installed": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "bootstrap.js onMainWindowLoad(params, reason)",
+       "arguments": "Zotero calls it with {id, version, rootURI, window} and reason 9 each time the main window opens.",
+       "takes": "The window. The plugin inserts its elements into window.document, gives each one a plugin-specific id, and first checks for an existing element with that id so nothing is added twice."
+      },
+      {
+       "tool": "bootstrap.js onMainWindowUnload(params, reason)",
+       "arguments": "Zotero calls it with {id, version, rootURI, window} when the main window closes. The reason passed is 9, not 10, so the code does not depend on the reason value.",
+       "takes": "The closing window. The plugin removes the elements with its ids from window.document, so nothing is left behind and the next onMainWindowLoad adds them once again."
+      }
+     ]
+    }
    },
    "10.0.7#28/1": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "bootstrap.js startup(params, reason)",
-      "arguments": "Plugin bootstrap.js, called by Zotero at startup or install. The code runs in-process with access to Components.",
-      "takes": "In-process access to Components.classes['@mozilla.org/autocomplete/search;1?name=zotero']."
-     },
-     {
-      "tool": "startSearch",
-      "arguments": "Called on the shared instance from createInstance(Ci.nsIAutoCompleteSearch). searchString is the user's typed prefix. params is JSON.stringify({fieldName: 'creator-0-lastName', fieldMode: 0}). The third argument is null, and the listener is the plugin's own object.",
-      "takes": "Intermediate RESULT_SUCCESS_ONGOING results every 10 rows through listener.onSearchResult."
-     },
-     {
-      "tool": "stopSearch",
-      "arguments": "Called on the same instance as soon as the user types further, before the next startSearch with the longer prefix.",
-      "takes": "Nothing is returned. Row delivery for the outdated prefix is cancelled, so its suggestions no longer arrive."
-     }
-    ],
-    "missing": "",
+    "feasible": false,
+    "steps": [],
+    "missing": "Something would have to call stopSearch on the running lookup each time the user keeps typing, at the moment of the keystroke. That is ongoing behavior triggered by later user input. The assistant only runs while it handles a request and cannot register a listener or handler on the user's entry field. stopSearch is reachable only from in-process code. No stored value the tools can set makes the app cancel outdated lookups by itself.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -3597,7 +3687,28 @@
       "tool": "stopSearch",
       "for": "Called on the same instance to cancel row delivery of the running query, so outdated suggestions stop appearing."
      }
-    ]
+    ],
+    "installed": "An installed plugin with a result listener has to react to the user's later typing by calling stopSearch.",
+    "before_installed": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "bootstrap.js startup(params, reason)",
+       "arguments": "Plugin bootstrap.js, called by Zotero at startup or install. The code runs in-process with access to Components.",
+       "takes": "In-process access to Components.classes['@mozilla.org/autocomplete/search;1?name=zotero']."
+      },
+      {
+       "tool": "startSearch",
+       "arguments": "Called on the shared instance from createInstance(Ci.nsIAutoCompleteSearch). searchString is the user's typed prefix. params is JSON.stringify({fieldName: 'creator-0-lastName', fieldMode: 0}). The third argument is null, and the listener is the plugin's own object.",
+       "takes": "Intermediate RESULT_SUCCESS_ONGOING results every 10 rows through listener.onSearchResult."
+      },
+      {
+       "tool": "stopSearch",
+       "arguments": "Called on the same instance as soon as the user types further, before the next startSearch with the longer prefix.",
+       "takes": "Nothing is returned. Row delivery for the outdated prefix is cancelled, so its suggestions no longer arrive."
+      }
+     ]
+    }
    },
    "10.0.7#28/2": {
     "supported": true,
@@ -3632,22 +3743,11 @@
     ]
    },
    "10.0.7#28/3": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "bootstrap.js startup(params, reason)",
-      "arguments": "Plugin bootstrap.js, called by Zotero. The code runs in-process.",
-      "takes": "Access to the shared Zotero autocomplete search instance."
-     },
-     {
-      "tool": "stopSearch",
-      "arguments": "Called on the shared instance when the user moves to another field, before any new startSearch for the new field.",
-      "takes": "Nothing is returned. The remaining matches for the earlier field are not delivered."
-     }
-    ],
-    "missing": "",
+    "feasible": false,
+    "steps": [],
+    "missing": "Stopping the earlier field's lookup when the user moves to another field needs code that reacts to that later UI event and calls stopSearch at that moment. The earlier judgment relied on bootstrap.js startup, which means installing a plugin, and the assistant cannot do that. It also cannot register a focus or input handler, and its code is not running when the user moves fields.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -3661,7 +3761,23 @@
       "tool": "stopSearch",
       "for": "Stops the unfinished lookup for the earlier field, so its remaining matches are not delivered where the user is now typing."
      }
-    ]
+    ],
+    "installed": "Stopping the lookup when the user moves to another field needs plugin code that watches for that event later.",
+    "before_installed": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "bootstrap.js startup(params, reason)",
+       "arguments": "Plugin bootstrap.js, called by Zotero. The code runs in-process.",
+       "takes": "Access to the shared Zotero autocomplete search instance."
+      },
+      {
+       "tool": "stopSearch",
+       "arguments": "Called on the shared instance when the user moves to another field, before any new startSearch for the new field.",
+       "takes": "Nothing is returned. The remaining matches for the earlier field are not delivered."
+      }
+     ]
+    }
    },
    "10.0.7#28/4": {
     "supported": true,
@@ -3696,27 +3812,11 @@
     ]
    },
    "10.0.7#28/5": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "bootstrap.js startup(params, reason)",
-      "arguments": "The plugin's bootstrap.js, called by Zotero with {id, version, rootURI} and a reason.",
-      "takes": "In-process access to Components for creating the autocomplete component."
-     },
-     {
-      "tool": "startSearch",
-      "arguments": "Called on the instance from Components.classes['@mozilla.org/autocomplete/search;1?name=zotero'].createInstance(Ci.nsIAutoCompleteSearch). searchString is the text in the plugin's entry field. params is JSON.stringify({fieldName: 'tag'} or {fieldName: 'creator-0-lastName', fieldMode: 0}). The third argument is null, and the listener is the plugin's own.",
-      "takes": "Suggestions through listener.onSearchResult: RESULT_SUCCESS_ONGOING every 10 rows, then RESULT_SUCCESS or RESULT_NOMATCH."
-     },
-     {
-      "tool": "stopSearch",
-      "arguments": "Called on the same instance from the plugin's blur or close handler for its entry field.",
-      "takes": "Nothing is returned. Row delivery of the still-running lookup is cancelled, so no suggestions show after the field is left."
-     }
-    ],
-    "missing": "",
+    "feasible": false,
+    "steps": [],
+    "missing": "The story is about the developer's plugin calling startSearch and stopSearch from its own entry fields when its users leave or close them. That requires installed plugin code, started through bootstrap.js startup, with field event handlers that run later. The assistant cannot install a plugin, write code into one, or register handlers that the app runs later.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -3734,7 +3834,28 @@
       "tool": "stopSearch",
       "for": "When the user closes or leaves the plugin's field, the plugin stops row delivery of the still-running lookup on the same instance."
      }
-    ]
+    ],
+    "installed": "The plugin's blur and close handlers and its search listener run later, when the user leaves the field.",
+    "before_installed": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "bootstrap.js startup(params, reason)",
+       "arguments": "The plugin's bootstrap.js, called by Zotero with {id, version, rootURI} and a reason.",
+       "takes": "In-process access to Components for creating the autocomplete component."
+      },
+      {
+       "tool": "startSearch",
+       "arguments": "Called on the instance from Components.classes['@mozilla.org/autocomplete/search;1?name=zotero'].createInstance(Ci.nsIAutoCompleteSearch). searchString is the text in the plugin's entry field. params is JSON.stringify({fieldName: 'tag'} or {fieldName: 'creator-0-lastName', fieldMode: 0}). The third argument is null, and the listener is the plugin's own.",
+       "takes": "Suggestions through listener.onSearchResult: RESULT_SUCCESS_ONGOING every 10 rows, then RESULT_SUCCESS or RESULT_NOMATCH."
+      },
+      {
+       "tool": "stopSearch",
+       "arguments": "Called on the same instance from the plugin's blur or close handler for its entry field.",
+       "takes": "Nothing is returned. Row delivery of the still-running lookup is cancelled, so no suggestions show after the field is left."
+      }
+     ]
+    }
    }
   }
  },
@@ -3771,6 +3892,470 @@
   "10.0.7": {
    "was": 24,
    "now": 24
+  }
+ },
+ "installed_rule": {
+  "rule": "code left in the app is not an action of the API side (@user 2026-12-02)",
+  "passes": [
+   {
+    "supported": 76,
+    "candidates": 73,
+    "audited": 0,
+    "audit_installs": 0,
+    "split": 0,
+    "installs": 27,
+    "still_supported": 2
+   },
+   {
+    "candidate_words": "plug-?ins?\\b|extension|add-?on|\\bregister|\\.on[A-Z]\\w*|observer|listener|addEventListener|callback|\\bhook|webhook|\\bcron\\b|schedul|onStart|install|socket|subscri|\\bwatch|poll|long-?(running|lived)|\\blive\\b|as (it|they) happen|\\.on\\(|keeps? running|daemon|background",
+    "unsorted_supported": 3,
+    "candidates": 0,
+    "audited": 0,
+    "audit_installs": 0,
+    "split": 0,
+    "installs": 0,
+    "still_supported": 0
+   }
+  ],
+  "sorted": {
+   "1.0.0|3.0.8#9/1": {
+    "installs": false,
+    "why": "The style is inserted as a data row in the csl table and then used to format the bibliography, so no lasting code is registered.",
+    "candidate": true,
+    "split": false
+   },
+   "1.0.0|10.0.7#1/1": {
+    "installs": false,
+    "why": "The trajectory only reads the file, inserts the style XML as stored data and checks it with getStyles and getStyle.",
+    "candidate": true,
+    "split": false
+   },
+   "1.0.0|10.0.7#1/4": {
+    "installs": false,
+    "why": "Installing the house style means writing a CSL data row, which is a stored value rather than code the app runs later.",
+    "candidate": true,
+    "split": false
+   },
+   "1.0.0|10.0.7#1/5": {
+    "installs": false,
+    "why": "The edited style is saved with REPLACE as data and used straight away to format items.",
+    "candidate": true,
+    "split": false
+   },
+   "1.0.1|3.0.8#5/2": {
+    "installs": false,
+    "why": "The trajectory only queries the existing translators table and matches target patterns in code.",
+    "candidate": true,
+    "split": false
+   },
+   "1.0.1|3.0.8#5/5": {
+    "installs": false,
+    "why": "The steps only read the custom translators the user already installed and test their targets against URLs, adding no code of their own.",
+    "candidate": true,
+    "split": false
+   },
+   "1.0.1|6.0.0#3/2": {
+    "installs": false,
+    "why": "The styles are fetched and written as CSL data rows inside a transaction, so no persistent code or handler is involved.",
+    "candidate": true,
+    "split": false
+   },
+   "1.0.1|10.0.7#1/5": {
+    "installs": false,
+    "why": "It replaces a style data row, sets a pref and formats a bibliography immediately, none of which leaves code behind.",
+    "candidate": true,
+    "split": false
+   },
+   "3.0.8|3.0.8#4/3": {
+    "installs": false,
+    "why": "It sends one removeCodes command through the word processor plug-in that is already installed.",
+    "candidate": true,
+    "split": false
+   },
+   "3.0.8|3.0.8#5/2": {
+    "installs": false,
+    "why": "Enabling the HTTP server is a pref the app follows by itself, and the connector calls only read and run translators now.",
+    "candidate": true,
+    "split": false
+   },
+   "3.0.8|3.0.8#5/5": {
+    "installs": true,
+    "why": "The assistant writes a custom translator .js file into the translators folder, and Zotero keeps that code and runs it later on matching pages.",
+    "candidate": true,
+    "split": false
+   },
+   "3.0.8|3.0.8#9/1": {
+    "installs": false,
+    "why": "Running 'zotero -file' hands the style to Zotero.Styles.install, so a style data file is stored but no code is registered.",
+    "candidate": true,
+    "split": false
+   },
+   "3.0.8|6.0.0#2/5": {
+    "installs": true,
+    "why": "The assistant places the user's translator code file in the translators folder, where the app loads it and runs it later for web saving, import and export.",
+    "candidate": true,
+    "split": false
+   },
+   "3.0.8|10.0.7#1/1": {
+    "installs": false,
+    "why": "It runs the command line once to install a style data file, without registering any code.",
+    "candidate": true,
+    "split": false
+   },
+   "3.0.8|10.0.7#1/2": {
+    "installs": false,
+    "why": "The command is run once after the download finishes to install style data, and no download listener is registered.",
+    "candidate": true,
+    "split": false
+   },
+   "3.0.8|10.0.7#1/4": {
+    "installs": false,
+    "why": "A one-time 'zotero -file' call installs the style file, which is data that the app's own formatting feature then uses, not code that runs later.",
+    "candidate": true,
+    "split": false
+   },
+   "3.0.8|10.0.7#1/5": {
+    "installs": false,
+    "why": "Each edit is installed by a one-time 'zotero -file' call that writes style data, and no plugin, hook or listener is left behind.",
+    "candidate": true,
+    "split": false
+   },
+   "3.0.8|10.0.7#26/1": {
+    "installs": true,
+    "why": "It needs an installed add-on whose observer for 'zotero-loaded' stays registered and runs at every startup.",
+    "candidate": true,
+    "split": false
+   },
+   "3.0.8|10.0.7#27/1": {
+    "installs": true,
+    "why": "It needs an installed add-on whose chrome.manifest overlay the app applies each time the main window opens to add the plugin's controls.",
+    "candidate": true,
+    "split": false
+   },
+   "3.0.8|10.0.7#27/2": {
+    "installs": true,
+    "why": "It needs an installed add-on overlay whose panel code runs in the main window each time it opens.",
+    "candidate": true,
+    "split": false
+   },
+   "4.0.29.19|3.0.8#4/3": {
+    "installs": false,
+    "why": "A single removeCodes command asks for confirmation and removes the field codes at that moment, with nothing left running.",
+    "candidate": true,
+    "split": false
+   },
+   "4.0.29.19|3.0.8#5/2": {
+    "installs": false,
+    "why": "It only queries the connector endpoints now to list, fetch and run translators that are already installed.",
+    "candidate": true,
+    "split": false
+   },
+   "4.0.29.19|3.0.8#5/5": {
+    "installs": true,
+    "why": "It relies on custom translator scripts with detectWeb/doWeb that stay in the translators folder, where Zotero runs them whenever matching pages are checked.",
+    "candidate": true,
+    "split": false
+   },
+   "4.0.29.19|6.0.0#2/5": {
+    "installs": true,
+    "why": "It places a translator script in the translators folder that Zotero later calls during import, export, web saving and identifier lookups.",
+    "candidate": true,
+    "split": false
+   },
+   "4.0.29.19|10.0.7#26/1": {
+    "installs": true,
+    "why": "It needs an installed add-on that registers an observer for 'zotero-loaded', which fires each time the app starts.",
+    "candidate": true,
+    "split": false
+   },
+   "4.0.29.19|10.0.7#27/1": {
+    "installs": true,
+    "why": "It needs an add-on overlay of the main window XUL that is applied, with its handlers, every time the window opens.",
+    "candidate": true,
+    "split": false
+   },
+   "4.0.29.19|10.0.7#27/2": {
+    "installs": true,
+    "why": "It needs an add-on overlay panel that is added whenever the main window opens and refreshes when the selection changes.",
+    "candidate": true,
+    "split": false
+   },
+   "4.0.29.19|10.0.7#28/1": {
+    "installs": false,
+    "why": "The listener only lasts for this lookup, which is started and then stopped with stopSearch, and nothing stays registered afterwards.",
+    "candidate": true,
+    "split": false
+   },
+   "4.0.29.19|10.0.7#28/2": {
+    "installs": false,
+    "why": "It starts a lookup and cancels it with stopSearch, using a listener only for the duration of that call.",
+    "candidate": true,
+    "split": false
+   },
+   "4.0.29.19|10.0.7#28/3": {
+    "installs": false,
+    "why": "The unfinished lookup is cancelled with stopSearch, and no lasting hook or add-on is installed.",
+    "candidate": true,
+    "split": false
+   },
+   "4.0.29.19|10.0.7#28/4": {
+    "installs": false,
+    "why": "The assistant starts a lookup and then cancels it directly with stopSearch, and the listener only lasts for that one lookup.",
+    "candidate": true,
+    "split": false
+   },
+   "4.0.29.19|10.0.7#28/5": {
+    "installs": true,
+    "why": "The plugin's own blur and close handlers must stay in the app to call stopSearch later, when the user leaves the entry field.",
+    "candidate": true,
+    "split": false
+   },
+   "6.0.0|3.0.8#4/3": {
+    "installs": false,
+    "why": "A single removeCodes command runs now, and the confirmation prompt is the app's own built-in behaviour.",
+    "candidate": true,
+    "split": false
+   },
+   "6.0.0|3.0.8#5/2": {
+    "installs": false,
+    "why": "The steps only call the connector HTTP endpoints to read the installed translators and run detection now.",
+    "candidate": true,
+    "split": false
+   },
+   "6.0.0|3.0.8#5/5": {
+    "installs": true,
+    "why": "The assistant writes a custom translator script into Zotero's translators folder, and the app runs that code later to recognize the institution's pages.",
+    "candidate": true,
+    "split": false
+   },
+   "6.0.0|3.0.8#9/1": {
+    "installs": false,
+    "why": "Opening the .csl file with -url installs a citation style, which is data the app reads, not code that runs later.",
+    "candidate": true,
+    "split": false
+   },
+   "6.0.0|3.0.8#9/5": {
+    "installs": false,
+    "why": "Opening the .csl file with -url installs a style data file, not code that stays in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "6.0.0|6.0.0#3/2": {
+    "installs": false,
+    "why": "The installStyle calls happen now and add CSL style data, not executable code.",
+    "candidate": true,
+    "split": false
+   },
+   "6.0.0|10.0.7#1/1": {
+    "installs": false,
+    "why": "A single -url call installs the style file, which is data, not code.",
+    "candidate": true,
+    "split": false
+   },
+   "6.0.0|10.0.7#1/2": {
+    "installs": false,
+    "why": "The -url call or the installStyle call installs CSL style data immediately, with nothing left to run later.",
+    "candidate": true,
+    "split": false
+   },
+   "6.0.0|10.0.7#1/3": {
+    "installs": false,
+    "why": "The setup script runs once outside the app and installs style data files, leaving no code in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "6.0.0|10.0.7#1/4": {
+    "installs": false,
+    "why": "Opening the house style with -url installs CSL data, not code that runs later.",
+    "candidate": true,
+    "split": false
+   },
+   "6.0.0|10.0.7#1/5": {
+    "installs": false,
+    "why": "The installStyle call or the -url call replaces the style data now.",
+    "candidate": true,
+    "split": false
+   },
+   "6.0.0|10.0.7#26/1": {
+    "installs": true,
+    "why": "The plugin is installed as an add-on and registers a zotero-loaded observer that the app calls later, at startup.",
+    "candidate": true,
+    "split": false
+   },
+   "6.0.0|10.0.7#27/1": {
+    "installs": true,
+    "why": "The plugin is installed with a chrome.manifest overlay that the app applies each time the main window opens.",
+    "candidate": true,
+    "split": false
+   },
+   "6.0.0|10.0.7#27/2": {
+    "installs": true,
+    "why": "The panels come from a chrome.manifest overlay plugin that stays in the main window, and its script registers a Zotero.Notifier observer that refreshes the panel on later item changes.",
+    "candidate": true,
+    "split": false
+   },
+   "6.0.0|10.0.7#28/1": {
+    "installs": false,
+    "why": "The assistant runs startSearch and stopSearch now through the debugger, and the listener only receives results of the lookups it starts during the request.",
+    "candidate": true,
+    "split": false
+   },
+   "6.0.0|10.0.7#28/2": {
+    "installs": false,
+    "why": "The lookup, its result listener and the timeout-driven stopSearch all belong to the assistant's own script during the request, and nothing is left registered afterwards.",
+    "candidate": true,
+    "split": false
+   },
+   "6.0.0|10.0.7#28/3": {
+    "installs": false,
+    "why": "The assistant itself calls startSearch and stopSearch through evaluateJSAsync as the user moves between fields, and the listener only relays results of those calls.",
+    "candidate": true,
+    "split": false
+   },
+   "6.0.0|10.0.7#28/4": {
+    "installs": false,
+    "why": "Cancelling is a direct stopSearch call the assistant makes on its own instance when the user asks, so no lasting code is installed.",
+    "candidate": true,
+    "split": false
+   },
+   "6.0.0|10.0.7#28/5": {
+    "installs": true,
+    "why": "The behaviour depends on an installed .xpi add-on whose close or blur handler calls stopSearch whenever the user later leaves the plugin's field.",
+    "candidate": true,
+    "split": false
+   },
+   "10.0.7|3.0.8#5/2": {
+    "installs": false,
+    "why": "The trajectory only reads translator metadata and code and runs detection through connector HTTP calls.",
+    "candidate": true,
+    "split": false
+   },
+   "10.0.7|3.0.8#9/1": {
+    "installs": false,
+    "why": "Running zotero -file or -url installs a style file, which is data the app uses, not code it runs later.",
+    "candidate": true,
+    "split": false
+   },
+   "10.0.7|3.0.8#9/5": {
+    "installs": false,
+    "why": "The style is installed directly through -file or the installStyle endpoint, and a style is data rather than code.",
+    "candidate": true,
+    "split": false
+   },
+   "10.0.7|6.0.0#2/5": {
+    "installs": true,
+    "why": "The assistant places a custom translator .js into the translators folder for Zotero to run later, and also relies on a bootstrap.js plugin to reload translators and run searches.",
+    "candidate": true,
+    "split": false
+   },
+   "10.0.7|6.0.0#3/2": {
+    "installs": false,
+    "why": "Each style is installed by a direct POST to installStyle, with no code left in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "10.0.7|10.0.7#1/1": {
+    "installs": false,
+    "why": "Opening the .csl file with -file or -url installs a style, which is data and not code.",
+    "candidate": true,
+    "split": false
+   },
+   "10.0.7|10.0.7#1/2": {
+    "installs": false,
+    "why": "The downloaded style is installed by a direct installStyle POST or a -file run, with nothing persistent added.",
+    "candidate": true,
+    "split": false
+   },
+   "10.0.7|10.0.7#1/3": {
+    "installs": false,
+    "why": "The user's own setup script runs zotero -file for each style, and nothing is installed inside the app beyond the style files.",
+    "candidate": true,
+    "split": false
+   },
+   "10.0.7|10.0.7#1/4": {
+    "installs": false,
+    "why": "The house style is installed through -file, -url or installStyle, which are immediate actions that add data and not code.",
+    "candidate": true,
+    "split": false
+   },
+   "10.0.7|10.0.7#1/5": {
+    "installs": false,
+    "why": "A single POST to the connector endpoint installs the edited style right away, and nothing has to stay in the app afterward.",
+    "candidate": true,
+    "split": false
+   },
+   "10.0.7|10.0.7#26/1": {
+    "installs": true,
+    "why": "It relies on a bootstrap plugin whose startup hook Zotero calls on every later app start.",
+    "candidate": true,
+    "split": false
+   },
+   "10.0.7|10.0.7#26/2": {
+    "installs": true,
+    "why": "It relies on an installed plugin whose install and startup hooks Zotero calls when the plugin is installed or enabled.",
+    "candidate": true,
+    "split": false
+   },
+   "10.0.7|10.0.7#26/3": {
+    "installs": true,
+    "why": "It relies on plugin shutdown and uninstall hooks, plus registered observers and listeners, that Zotero calls later on disable or removal.",
+    "candidate": true,
+    "split": false
+   },
+   "10.0.7|10.0.7#26/4": {
+    "installs": true,
+    "why": "It relies on a plugin shutdown hook that Zotero calls and awaits when the app later closes.",
+    "candidate": true,
+    "split": false
+   },
+   "10.0.7|10.0.7#27/1": {
+    "installs": true,
+    "why": "It relies on a plugin onMainWindowLoad hook and registered menus or sections that Zotero runs when the window opens.",
+    "candidate": true,
+    "split": false
+   },
+   "10.0.7|10.0.7#27/2": {
+    "installs": true,
+    "why": "It registers item-pane sections and columns with onRender and dataProvider callbacks that Zotero calls later, from an installed plugin.",
+    "candidate": true,
+    "split": false
+   },
+   "10.0.7|10.0.7#27/3": {
+    "installs": true,
+    "why": "It relies on plugin onMainWindowLoad and onMainWindowUnload hooks that Zotero calls each time the window opens or closes.",
+    "candidate": true,
+    "split": false
+   },
+   "10.0.7|10.0.7#28/1": {
+    "installs": true,
+    "why": "An installed plugin with a result listener has to react to the user's later typing by calling stopSearch.",
+    "candidate": true,
+    "split": false
+   },
+   "10.0.7|10.0.7#28/2": {
+    "installs": false,
+    "why": "stopSearch is a one-time call made when the user asks, and the plugin is only a way to reach the component in-process, so nothing has to keep running afterward.",
+    "candidate": true,
+    "split": false
+   },
+   "10.0.7|10.0.7#28/3": {
+    "installs": true,
+    "why": "Stopping the lookup when the user moves to another field needs plugin code that watches for that event later.",
+    "candidate": true,
+    "split": false
+   },
+   "10.0.7|10.0.7#28/4": {
+    "installs": false,
+    "why": "stopSearch is a one-time call made when the user says the entry is new, with no lasting handler needed.",
+    "candidate": true,
+    "split": false
+   },
+   "10.0.7|10.0.7#28/5": {
+    "installs": true,
+    "why": "The plugin's blur and close handlers and its search listener run later, when the user leaves the field.",
+    "candidate": true,
+    "split": false
+   }
   }
  }
 }

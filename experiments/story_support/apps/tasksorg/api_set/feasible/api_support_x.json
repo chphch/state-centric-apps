@@ -2564,5 +2564,127 @@
    "was": 16,
    "now": 16
   }
+ },
+ "installed_rule": {
+  "rule": "code left in the app is not an action of the API side (@user 2026-12-02)",
+  "passes": [
+   {
+    "supported": 39,
+    "candidates": 7,
+    "audited": 3,
+    "audit_installs": 0,
+    "split": 0,
+    "installs": 0,
+    "still_supported": 0
+   },
+   {
+    "candidate_words": "plug-?ins?\\b|extension|add-?on|\\bregister|\\.on[A-Z]\\w*|observer|listener|addEventListener|callback|\\bhook|webhook|\\bcron\\b|schedul|onStart|install|socket|subscri|\\bwatch|poll|long-?(running|lived)|\\blive\\b|as (it|they) happen|\\.on\\(|keeps? running|daemon|background",
+    "unsorted_supported": 29,
+    "candidates": 3,
+    "audited": 3,
+    "audit_installs": 0,
+    "split": 0,
+    "installs": 0,
+    "still_supported": 0
+   }
+  ],
+  "sorted": {
+   "4.9.8|15.13#3/1": {
+    "installs": false,
+    "why": "It queries the content provider, sends one COMPLETE_TASK broadcast to the existing widget receiver, and queries again to confirm, so nothing stays behind after the request.",
+    "candidate": true,
+    "split": false
+   },
+   "6.3.1|6.3.1#1/2": {
+    "installs": false,
+    "why": "A single FIRE_SETTING broadcast to the app's own FireReceiver creates the task right away, and the app's built-in quick-add parsing reads the title, so no code is installed.",
+    "candidate": true,
+    "split": false
+   },
+   "6.3.1|15.13#1/1": {
+    "installs": false,
+    "why": "One FIRE_SETTING broadcast creates the task with its title and notes now, and nothing is registered to run later.",
+    "candidate": true,
+    "split": false
+   },
+   "11.2|6.3.1#1/2": {
+    "installs": false,
+    "why": "It sends one task-creation broadcast and then queries the providers to check the parsed fields, which are all immediate calls.",
+    "candidate": true,
+    "split": false
+   },
+   "13.4|11.2#1/5": {
+    "installs": false,
+    "why": "It only queries providers to find and confirm removed lists, and the OpenTaskContentObserver that runs the sync is the app's own built-in code, not something the assistant registers.",
+    "candidate": true,
+    "split": false
+   },
+   "15.13|11.2#1/1": {
+    "installs": false,
+    "why": "It reads and updates provider rows now and then confirms the mirrored lists, while the sync observer it relies on is part of the app itself.",
+    "candidate": true,
+    "split": false
+   },
+   "15.13|11.2#1/2": {
+    "installs": false,
+    "why": "A single update to the provider row plus confirming queries is enough, and the sync that copies the name runs through the app's existing observer.",
+    "candidate": true,
+    "split": false
+   },
+   "15.13|15.13#9/5": {
+    "installs": false,
+    "why": "It makes direct App Intent calls to create or update the task and find it, without registering any shortcut or automation.",
+    "candidate": false,
+    "split": false
+   },
+   "15.13|15.13#3/1": {
+    "installs": false,
+    "why": "It makes one TaskEntityQuery and one UpdateTaskIntent call to mark the task done right away.",
+    "candidate": false,
+    "split": false
+   },
+   "13.4|6.3.1#1/2": {
+    "installs": false,
+    "why": "It reads the existing tags, sends one creation broadcast, and verifies the result with queries, which are all immediate calls.",
+    "candidate": false,
+    "split": false
+   },
+   "4.9.8|15.13#9/5": {
+    "installs": false,
+    "why": "Every step acts once on the current request: a quick-add intent, provider queries, metadata inserts and updates, and a refresh broadcast; nothing is left behind to run later.",
+    "candidate": true,
+    "split": false
+   },
+   "11.2|11.2#2/5": {
+    "installs": false,
+    "why": "The assistant only reads changed tasks and checks what the app has already pushed to the OpenTasks provider, deleting a row if needed; the push-back is the app's own behavior, not code the assistant installs.",
+    "candidate": true,
+    "split": false
+   },
+   "15.13|6.3.1#1/2": {
+    "installs": false,
+    "why": "A single FIRE_SETTING broadcast creates the task now, and the app's own quick-add parser handles the title; no automation or receiver is registered.",
+    "candidate": true,
+    "split": false
+   },
+   "4.6.9|6.3.1#1/2": {
+    "installs": false,
+    "why": "A single share intent creates the task now, and the app parses the quick-add markup itself; nothing persists.",
+    "candidate": false,
+    "split": false
+   },
+   "15.13|15.13#5/4": {
+    "installs": false,
+    "why": "The Spotlight reindex is a one-time request, and the app indexes newly created tasks on its own; no hook or job is installed.",
+    "candidate": false,
+    "split": false
+   },
+   "8.7.1|15.13#1/1": {
+    "installs": false,
+    "why": "A one-time fire-and-forget broadcast creates the task with its title and notes; no persistent code is registered.",
+    "candidate": false,
+    "split": false
+   }
+  }
  }
 }

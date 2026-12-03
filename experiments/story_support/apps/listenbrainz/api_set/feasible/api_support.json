@@ -4390,22 +4390,11 @@
     ]
    },
    "v-2019-09-10.0#2/2": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "event 'json' (subscribe to users)",
-      "arguments": "Socket.IO connect to WEBSOCKETS_SERVER_URL, then emit('json', {\"user\": the streamer's user name, \"follow\": [the streamer's own user name, given by the user]}).",
-      "takes": "No reply. The socket is now in the streamer's room."
-     },
-     {
-      "tool": "server event 'playing_now'",
-      "arguments": "socket.on('playing_now', handler). Server push.",
-      "takes": "Each pushed JSON string, parsed: track_metadata.artist_name, track_name, release_name. Each push is a new playing-now track that differs from the current one, and the overlay is updated right away."
-     }
-    ],
-    "missing": "",
+    "feasible": false,
+    "steps": [],
+    "missing": "The story needs the streamer's overlay to keep receiving the playing-now track every time it changes, for as long as they stream. The follow server only sends 'playing_now' events to a Socket.IO client that is connected right now and has joined the user's room with the 'json' event. That room membership lives in memory, belongs to that one socket, and is never stored. The assistant could connect, emit 'json' with follow: ['<streamer name>'], and pick up 'playing_now' events, but only while its code is running. It stops when the request is done. Keeping the socket open with a socket.on('playing_now', ...) callback that updates the overlay would mean registering a listener for the app to call later, which the assistant cannot do. It also cannot install a script in the overlay. No stored value exists that makes the app push playing-now changes to an overlay by itself. GET /1/user/<user_name>/playing-now only reads the current entry once and does not push anything. A lasting subscription or push target that the tools can set is missing.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -4419,7 +4408,23 @@
       "tool": "server event 'playing_now'",
       "for": "Receives each new playing-now submission (artist, track, release) when the track changes."
      }
-    ]
+    ],
+    "installed": "It registers a socket.on('playing_now') handler that runs each time the server pushes a track change, so the overlay updates right away.",
+    "before_installed": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "event 'json' (subscribe to users)",
+       "arguments": "Socket.IO connect to WEBSOCKETS_SERVER_URL, then emit('json', {\"user\": the streamer's user name, \"follow\": [the streamer's own user name, given by the user]}).",
+       "takes": "No reply. The socket is now in the streamer's room."
+      },
+      {
+       "tool": "server event 'playing_now'",
+       "arguments": "socket.on('playing_now', handler). Server push.",
+       "takes": "Each pushed JSON string, parsed: track_metadata.artist_name, track_name, release_name. Each push is a new playing-now track that differs from the current one, and the overlay is updated right away."
+      }
+     ]
+    }
    },
    "v-2019-09-10.0#2/3": {
     "supported": true,
@@ -17550,27 +17555,22 @@
     ]
    },
    "v-2022-03-16.0#17/1": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
+    "feasible": false,
     "steps": [
      {
       "tool": "GET /1/playlist/<playlist_mbid>",
-      "arguments": "playlist_mbid = the shared playlist's MBID given by the user (or the last segment of its identifier). fetch_metadata=true. Header 'Authorization: Token <user token>' so the playlist is visible even if it is private.",
-      "takes": "The current track list. Each track gives its identifier (recording MBID), title, creator, and the extension's added_by and added_at. The code keeps this as the baseline set of recording MBIDs."
+      "arguments": "playlist_mbid: the shared playlist's MBID, given by the user. fetch_metadata=true. Header 'Authorization: Token <user token>', the signed-in user's token, so a private playlist the user collaborates on is visible.",
+      "takes": "A one-time snapshot of track[]: each track's identifier (recording MBID), title, creator, and the added_by and added_at values in extension 'https://musicbrainz.org/doc/jspf#track'. Code can list tracks added by other users and check whether a recording is already in the playlist at this moment."
      },
      {
-      "tool": "client event 'joined' (join a playlist's live edit room)",
-      "arguments": "{playlist_id: <same playlist MBID>}, sent on a Socket.IO connection whose handshake carries the user's ListenBrainz login session cookie. The user must be the creator or a collaborator.",
-      "takes": "'joined' {status: 'success'}. The connection then receives 'playlist_changed' events for that playlist room."
-     },
-     {
-      "tool": "GET /1/playlist/<playlist_mbid>",
-      "arguments": "Same playlist_mbid, fetch_metadata and token. Called again each time a 'playlist_changed' event arrives, and also polled at short intervals.",
-      "takes": "The updated track list. The code compares it with the previous set and surfaces tracks whose added_by is another user, with their added_at. Before the user adds a song, it checks whether that recording MBID is already in the list, so the song is not added twice."
+      "tool": "emit 'joined'",
+      "arguments": "{playlist_id: the same playlist MBID from the user}. The handshake must carry the user's ListenBrainz Flask-Login session cookie. If it does not, the socket is disconnected.",
+      "takes": "{status: 'success'} and membership in the playlist's room. The assistant receives 'playlist_changed' events only while its code is still running, and only for edits that some client relays with 'change_playlist'."
      }
     ],
-    "missing": "",
+    "missing": "The story wants other collaborators' additions to appear for the user as soon as they are made, on an ongoing basis. That needs a subscription that keeps listening and refreshing after the request ends. The assistant's code stops when it finishes the request, and it cannot register a listener or callback that runs later. Polling GET /1/playlist/<playlist_mbid> gives only snapshots taken while the request runs. The 'playlist_changed' relay also carries only data that a client emits with 'change_playlist'. The documents do not say that POST /1/playlist/<playlist_mbid>/item/add publishes anything to the room. No stored value the tools can set makes the app push live updates to this user by itself.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -17584,7 +17584,28 @@
       "tool": "emit 'joined'",
       "for": "If the user's ListenBrainz login session cookie is present, joins the playlist's live room to receive 'playlist_changed' events. Each event prompts an immediate re-read of the playlist."
      }
-    ]
+    ],
+    "installed": "Showing others' additions as they happen needs a registered live-room subscription whose 'playlist_changed' handler keeps running after the request, re-reading the playlist on each event.",
+    "before_installed": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "GET /1/playlist/<playlist_mbid>",
+       "arguments": "playlist_mbid = the shared playlist's MBID given by the user (or the last segment of its identifier). fetch_metadata=true. Header 'Authorization: Token <user token>' so the playlist is visible even if it is private.",
+       "takes": "The current track list. Each track gives its identifier (recording MBID), title, creator, and the extension's added_by and added_at. The code keeps this as the baseline set of recording MBIDs."
+      },
+      {
+       "tool": "client event 'joined' (join a playlist's live edit room)",
+       "arguments": "{playlist_id: <same playlist MBID>}, sent on a Socket.IO connection whose handshake carries the user's ListenBrainz login session cookie. The user must be the creator or a collaborator.",
+       "takes": "'joined' {status: 'success'}. The connection then receives 'playlist_changed' events for that playlist room."
+      },
+      {
+       "tool": "GET /1/playlist/<playlist_mbid>",
+       "arguments": "Same playlist_mbid, fetch_metadata and token. Called again each time a 'playlist_changed' event arrives, and also polled at short intervals.",
+       "takes": "The updated track list. The code compares it with the previous set and surfaces tracks whose added_by is another user, with their added_at. Before the user adds a song, it checks whether that recording MBID is already in the list, so the song is not added twice."
+      }
+     ]
+    }
    },
    "v-2022-03-16.0#17/2": {
     "supported": true,
@@ -19589,27 +19610,22 @@
     ]
    },
    "v-2022-03-16.0#31/5": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
+    "feasible": false,
     "steps": [
      {
-      "tool": "GET /1/playlist/<playlist_mbid>",
-      "arguments": "playlist_mbid: the playlist the user owns (from the user); header 'Authorization: Token <user token>'",
-      "takes": "The current state of the playlist: the track list, with each track's extension added_by and added_at, the collaborators and last_modified_at. This is the baseline the edits are compared against."
-     },
-     {
       "tool": "client event 'joined' (join a playlist's live edit room)",
-      "arguments": "Socket.IO emit 'joined' with {playlist_id: the same playlist MBID}, sent over a connection whose handshake carries the user's ListenBrainz Flask-Login session cookie (the assistant is signed in as the user on the user's device)",
-      "takes": "'joined' {status: 'success'} back on the room. From then on the connection receives every 'playlist_changed' event sent to room <playlist_mbid>, that is, the data the collaborators' clients send through emit 'change_playlist' when they edit."
+      "arguments": "{playlist_id: the owner's playlist MBID, given by the user}. The Socket.IO handshake must carry the owner's ListenBrainz Flask-Login session cookie.",
+      "takes": "{status: 'success'} emitted to room <mbid>. While the connection lasts, the assistant receives 'playlist_changed' events with whatever data the collaborators' clients sent."
      },
      {
       "tool": "GET /1/playlist/<playlist_mbid>",
-      "arguments": "The same playlist and token, called again each time a 'playlist_changed' event arrives",
-      "takes": "The stored playlist after the edit: the track order and each track's added_by and added_at. Comparing this with the previous state shows the user which collaborator changed what, as it happens."
+      "arguments": "playlist_mbid: the same MBID from the user. Header 'Authorization: Token <owner token>'. fetch_metadata=true.",
+      "takes": "The current track[] with each track's identifier, title, creator, added_by and added_at, plus the playlist's title, annotation, public flag and collaborators. This is a snapshot of the state at the time of the call."
      }
     ],
-    "missing": "",
+    "missing": "Watching collaborators' edits arrive as they happen, for as long as the owner has the playlist open, requires a persistent listener on the playlist room. The assistant's code runs only during the request, and it cannot register a handler or callback that keeps running afterwards. Emitting 'change_playlist' only sends the caller's own data to the room. It cannot receive or produce the collaborators' edits. The relay carries only what other clients choose to emit, and the documents do not show the REST edit endpoints publishing to it. The app does not deliver such updates by itself from any stored value the tools can set. Only one-time snapshots through GET /1/playlist/<playlist_mbid> are possible.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -19627,7 +19643,28 @@
       "tool": "GET /1/playlist/<playlist_mbid>",
       "for": "reads the playlist's tracks, including each track's added_by and added_at"
      }
-    ]
+    ],
+    "installed": "Watching edits as they happen needs a live 'playlist_changed' listener on the joined room, which re-fetches the playlist each time a collaborator edits, long after the initial calls.",
+    "before_installed": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "GET /1/playlist/<playlist_mbid>",
+       "arguments": "playlist_mbid: the playlist the user owns (from the user); header 'Authorization: Token <user token>'",
+       "takes": "The current state of the playlist: the track list, with each track's extension added_by and added_at, the collaborators and last_modified_at. This is the baseline the edits are compared against."
+      },
+      {
+       "tool": "client event 'joined' (join a playlist's live edit room)",
+       "arguments": "Socket.IO emit 'joined' with {playlist_id: the same playlist MBID}, sent over a connection whose handshake carries the user's ListenBrainz Flask-Login session cookie (the assistant is signed in as the user on the user's device)",
+       "takes": "'joined' {status: 'success'} back on the room. From then on the connection receives every 'playlist_changed' event sent to room <playlist_mbid>, that is, the data the collaborators' clients send through emit 'change_playlist' when they edit."
+      },
+      {
+       "tool": "GET /1/playlist/<playlist_mbid>",
+       "arguments": "The same playlist and token, called again each time a 'playlist_changed' event arrives",
+       "takes": "The stored playlist after the edit: the track order and each track's added_by and added_at. Comparing this with the previous state shows the user which collaborator changed what, as it happens."
+      }
+     ]
+    }
    },
    "v-2022-03-16.0#32/2": {
     "supported": true,
@@ -23128,17 +23165,17 @@
     ]
    },
    "v-2019-09-10.0#2/5": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
+    "feasible": false,
     "steps": [
      {
       "tool": "emit 'json' (subscribe to a user's listens)",
-      "arguments": "After a Socket.IO connection to WEBSOCKETS_SERVER_URL with path /socket.io/, emit 'json' once with {user: '<chosen listener's user name>'}, the name given by the user. No other rooms are joined.",
-      "takes": "Only the chosen listener's 'listen' and 'playing_now' events, because the socket is in that one user's room."
+      "arguments": "Connect a Socket.IO client to WEBSOCKETS_SERVER_URL with path /socket.io/, then emit('json', {user: <the listener's user name, given by the user and typed with the exact case used in their listens, since room names are case-sensitive>}). No auth is needed.",
+      "takes": "Only while this socket stays open, the 'listen' events (track_metadata, listened_at, recording_msid, user_name) and 'playing_now' events (track_metadata, playing_now: true) for that one user. The socket closes when the assistant's code stops at the end of the request, and no further events arrive."
      }
     ],
-    "missing": "",
+    "missing": "The story wants the user to keep receiving the chosen listener's new listens and now-playing track live, as they happen. No tool provides this. The room the 'json' emit joins belongs to the assistant's own socket connection and lasts only while that connection is open. The assistant's code stops when it finishes the request, and it cannot leave a listener running. The app does not store a 'live follow' choice that would make it push one user's listens to this user later on its own. POST /1/user/<user_name>/follow stores a follow relationship, but the documents show that relationship feeding only pulled endpoints such as feed/events and pins/following, not live pushes. The documents also give no way to filter the pushed events down to only the chosen user. A chosen live subscription that keeps delivering only that listener's updates after the request ends cannot be set up with these tools.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -23148,7 +23185,18 @@
       "tool": "emit 'json' (subscribe to a user's listens)",
       "for": "Joins only the chosen listener's room (one user name per emit), so only that user's 'listen' and 'playing_now' events are received."
      }
-    ]
+    ],
+    "installed": "Following a listener live means subscribing to their room and keeping a listener for the 'listen' and 'playing_now' events pushed later.",
+    "before_installed": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "emit 'json' (subscribe to a user's listens)",
+       "arguments": "After a Socket.IO connection to WEBSOCKETS_SERVER_URL with path /socket.io/, emit 'json' once with {user: '<chosen listener's user name>'}, the name given by the user. No other rooms are joined.",
+       "takes": "Only the chosen listener's 'listen' and 'playing_now' events, because the socket is in that one user's room."
+      }
+     ]
+    }
    },
    "v-2022-03-16.0#1/1": {
     "supported": true,
@@ -33014,17 +33062,17 @@
     ]
    },
    "v-2019-09-10.0#2/5": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
+    "feasible": false,
     "steps": [
      {
       "tool": "client event 'json' (subscribe to a user)",
-      "arguments": "emit('json', {\"user\": <the one listener's user name chosen by the user>}) on the Socket.IO connection to https://listenbrainz.org, path '/socket.io/'",
-      "takes": "The socket joins only the room of that user name. Only that listener's 'listen' and 'playing_now' events arrive."
+      "arguments": "Connect a Socket.IO client to https://listenbrainz.org with path '/socket.io/'. Emit 'json' with {\"user\": <the listener's user name, given by the user>}.",
+      "takes": "Nothing comes back right away. The socket joins only that user's room. While this connection stays open, the server pushes 'listen' and 'playing_now' events for that one user only. This holds only while the assistant's code is running."
      }
     ],
-    "missing": "",
+    "missing": "The story asks for that listener's new listens and now-playing to keep arriving as they happen. The 'json' subscription is not stored anywhere. It exists only as room membership on the open socket. The pushes reach only a client that keeps the connection open and handles the 'listen' and 'playing_now' events. The assistant's code stops when the request ends, and it cannot leave behind an event listener or callback that keeps receiving pushes. No tool stores a live-follow choice that the app would later use to push updates to the user by itself. Following through POST /1/user/<user_name>/follow stores a relationship, but nothing is pushed live from it; it only feeds pull endpoints such as feed/events/listens/following. So ongoing live receipt of only that listener's updates cannot be set up with these tools.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -33034,7 +33082,18 @@
       "tool": "client event 'json' (subscribe to a user)",
       "for": "Takes the chosen user name and joins only that user's room, so only that listener's 'listen' and 'playing_now' events arrive."
      }
-    ]
+    ],
+    "installed": "Following a listener live means keeping a Socket.IO subscription open with handlers that run when 'listen' and 'playing_now' events are pushed later.",
+    "before_installed": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "client event 'json' (subscribe to a user)",
+       "arguments": "emit('json', {\"user\": <the one listener's user name chosen by the user>}) on the Socket.IO connection to https://listenbrainz.org, path '/socket.io/'",
+       "takes": "The socket joins only the room of that user name. Only that listener's 'listen' and 'playing_now' events arrive."
+      }
+     ]
+    }
    },
    "v-2022-03-16.0#1/1": {
     "supported": true,
@@ -44041,6 +44100,2036 @@
   "v-2026-10-28.0": {
    "was": 314,
    "now": 313
+  }
+ },
+ "installed_rule": {
+  "rule": "code left in the app is not an action of the API side (@user 2026-12-02)",
+  "passes": [
+   {
+    "supported": 948,
+    "candidates": 146,
+    "audited": 60,
+    "audit_installs": 1,
+    "split": 0,
+    "installs": 5,
+    "still_supported": 0
+   },
+   {
+    "candidate_words": "plug-?ins?\\b|extension|add-?on|\\bregister|\\.on[A-Z]\\w*|observer|listener|addEventListener|callback|\\bhook|webhook|\\bcron\\b|schedul|onStart|install|socket|subscri|\\bwatch|poll|long-?(running|lived)|\\blive\\b|as (it|they) happen|\\.on\\(|keeps? running|daemon|background",
+    "unsorted_supported": 742,
+    "candidates": 68,
+    "audited": 60,
+    "audit_installs": 0,
+    "split": 0,
+    "installs": 0,
+    "still_supported": 0
+   }
+  ],
+  "sorted": {
+   "v-2017-07-27|v-2022-03-16.0#29/5": {
+    "installs": false,
+    "why": "It only pages through both listeners' listen histories now and counts them in code to compare the totals.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2019-09-10.0|v-2019-09-10.0#1/1": {
+    "installs": false,
+    "why": "A single read of the friend's playing-now entry right now.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2019-09-10.0|v-2019-09-10.0#1/4": {
+    "installs": false,
+    "why": "A single read of the listener's playing-now count to see whether anything is playing.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2019-09-10.0|v-2019-09-10.0#1/5": {
+    "installs": false,
+    "why": "A single unauthenticated read of any listener's current track.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2019-09-10.0|v-2019-09-10.0#2/5": {
+    "installs": false,
+    "why": "It emits a subscription naming one listener; the socket.on handlers live in the assistant's own client, not in the app, and the room membership is app state rather than installed code.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2019-09-10.0|v-2022-03-16.0#29/5": {
+    "installs": false,
+    "why": "It pages through both users' listens now and sums the counts to compare the totals.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2021-03-01.0|v-2019-09-10.0#1/4": {
+    "installs": false,
+    "why": "A single read of the friend's playing-now count and listens.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2021-03-01.0|v-2019-09-10.0#1/5": {
+    "installs": false,
+    "why": "A single read of a listener's current track by user name.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2021-03-01.0|v-2019-09-10.0#2/5": {
+    "installs": false,
+    "why": "The subscribe emit sets which room the socket is in; the event handlers are client-side code, so nothing is installed in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2021-03-01.0|v-2022-03-16.0#3/5": {
+    "installs": false,
+    "why": "It reads the recommendations now, then creates a playlist and appends the tracks in batches.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2021-03-01.0|v-2022-03-16.0#6/1": {
+    "installs": false,
+    "why": "It pages through the track's feedback with score=1 to list the listeners who loved it.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2021-03-01.0|v-2022-03-16.0#6/2": {
+    "installs": false,
+    "why": "It reads the hate feedback and all feedback now to judge how divisive the track is.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2021-03-01.0|v-2022-03-16.0#6/3": {
+    "installs": false,
+    "why": "It reads each feedback row's score and created timestamp now.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2021-03-01.0|v-2022-03-16.0#12/1": {
+    "installs": false,
+    "why": "It searches for the recordings, creates the playlist in one call and reads it back to confirm.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2021-03-01.0|v-2022-03-16.0#12/2": {
+    "installs": false,
+    "why": "It creates the playlist with the chosen public flag and reads it back to confirm.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2021-03-01.0|v-2022-03-16.0#12/3": {
+    "installs": false,
+    "why": "The collaborators are set or overwritten directly through the create and edit playlist calls.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2021-03-01.0|v-2022-03-16.0#12/4": {
+    "installs": false,
+    "why": "It reads the playlist, then edits its details with a single edit call, all done now.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2021-03-01.0|v-2022-03-16.0#15/1": {
+    "installs": false,
+    "why": "A single read of the playlist returns its title, description and creator.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2021-03-01.0|v-2022-03-16.0#15/3": {
+    "installs": false,
+    "why": "The playlist read returns each track's added_by value directly.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2021-03-01.0|v-2022-03-16.0#15/4": {
+    "installs": false,
+    "why": "It reads the added_at timestamps and filters them in the assistant's own code during the request.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2021-03-01.0|v-2022-03-16.0#15/5": {
+    "installs": false,
+    "why": "It only lists and fetches playlists with read calls; nothing is registered in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2021-03-01.0|v-2022-03-16.0#16/1": {
+    "installs": false,
+    "why": "It validates the token and lists the user's playlists with read calls.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2021-03-01.0|v-2022-03-16.0#16/2": {
+    "installs": false,
+    "why": "It lists the user's playlists with their own token, which includes the private ones, using a read call.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2021-03-01.0|v-2022-03-16.0#17/1": {
+    "installs": false,
+    "why": "The assistant's own client joins the Socket.IO room and re-reads the playlist while it runs; nothing stays registered in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2021-03-01.0|v-2022-03-16.0#29/5": {
+    "installs": false,
+    "why": "Two listen-count reads are compared in the assistant's code.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2021-03-01.0|v-2022-03-16.0#31/5": {
+    "installs": false,
+    "why": "The live edits arrive through the assistant's own Socket.IO subscription during its session, not through code left in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2021-03-01.0|v-2024-07-08.0#15/2": {
+    "installs": false,
+    "why": "It reads the playlist and track metadata, then builds the XSPF file in the assistant's own code.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2021-03-01.0|v-2024-07-08.0#15/4": {
+    "installs": false,
+    "why": "It reads the playlists and converts them to XSPF files locally.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2021-03-01.0|v-2024-07-08.0#18/4": {
+    "installs": false,
+    "why": "It lists the user's playlists and filters them by the search words in the assistant's code.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2019-09-10.0#1/4": {
+    "installs": false,
+    "why": "A single playing-now read shows whether the listener is playing anything.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2019-09-10.0#1/5": {
+    "installs": false,
+    "why": "It makes one read of the listener's playing-now track and stops, so nothing is left in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2019-09-10.0#2/5": {
+    "installs": false,
+    "why": "The assistant's own client connection subscribes to one listener's room and receives pushed events; nothing is installed or registered in the app to run after the request.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2022-03-16.0#1/5": {
+    "installs": false,
+    "why": "It only pages through the pin-history endpoint, which is a plain read.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2022-03-16.0#2/4": {
+    "installs": false,
+    "why": "It only pages through the followed users' pins endpoint, which is a plain read.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2022-03-16.0#6/1": {
+    "installs": false,
+    "why": "It searches for the recording and then reads its loved feedback, both of which are reads.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2022-03-16.0#6/2": {
+    "installs": false,
+    "why": "It reads the recording's feedback and counts hate against love in code, with no lasting code in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2022-03-16.0#6/4": {
+    "installs": false,
+    "why": "It searches for the recording and reads all feedback on it, which are only reads.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2022-03-16.0#6/5": {
+    "installs": false,
+    "why": "It reads the listens to find the MSID and then reads that MSID's feedback, which are only reads.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2022-03-16.0#12/1": {
+    "installs": false,
+    "why": "It looks up the recordings and makes a single create-playlist call.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2022-03-16.0#12/2": {
+    "installs": false,
+    "why": "It makes a single create call that sets the public flag, which is a stored value.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2022-03-16.0#12/3": {
+    "installs": false,
+    "why": "It sets collaborators through the create or edit calls, which only change data now.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2022-03-16.0#12/4": {
+    "installs": false,
+    "why": "It reads the playlist and edits its details through direct calls.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2022-03-16.0#15/1": {
+    "installs": false,
+    "why": "It makes a single read of the playlist's details.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2022-03-16.0#15/3": {
+    "installs": false,
+    "why": "It makes a single read of the playlist with each track's added_by field.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2022-03-16.0#15/4": {
+    "installs": false,
+    "why": "It reads each track's added_at time and filters the tracks in code while handling the request.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2022-03-16.0#15/5": {
+    "installs": false,
+    "why": "Only reads playlists and their details and tracks through GET calls while the request is handled.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2022-03-16.0#16/2": {
+    "installs": false,
+    "why": "Lists the user's playlists, private ones included, with a single authenticated read.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2022-03-16.0#16/3": {
+    "installs": false,
+    "why": "Reads the playlists the user collaborates on with a single GET call.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2022-03-16.0#16/5": {
+    "installs": false,
+    "why": "Reads the created-for playlists and sorts them by date within the request.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2022-03-16.0#17/1": {
+    "installs": true,
+    "why": "Showing others' additions as they happen needs a registered live-room subscription whose 'playlist_changed' handler keeps running after the request, re-reading the playlist on each event.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2022-03-16.0#24/4": {
+    "installs": false,
+    "why": "Reads the friend's stored Year in Music data with one GET call.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2022-03-16.0#27/1": {
+    "installs": false,
+    "why": "Stores a follow relationship that the app's own feed then uses.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2022-03-16.0#27/2": {
+    "installs": false,
+    "why": "Deletes the follow relationship with a direct call.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2022-03-16.0#27/5": {
+    "installs": false,
+    "why": "Reads the other listener's following and followers lists.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2022-03-16.0#29/5": {
+    "installs": false,
+    "why": "Reads two listen counts and compares them.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2022-03-16.0#30/1": {
+    "installs": false,
+    "why": "Marks a listen for deletion; the later removal is done by the app's own cron job, not by code the assistant installs.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2022-03-16.0#30/2": {
+    "installs": false,
+    "why": "Finds duplicates in code during the request and marks them for deletion, which the app's built-in cron job then carries out.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2022-03-16.0#30/3": {
+    "installs": false,
+    "why": "Finds the wrong listen and marks it for deletion with direct calls.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2022-03-16.0#30/4": {
+    "installs": false,
+    "why": "Marks the listen for deletion, which the app's own cron job then removes.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2022-03-16.0#30/5": {
+    "installs": false,
+    "why": "Finds the mis-timed listen and marks it for deletion during the request.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2022-03-16.0#31/5": {
+    "installs": true,
+    "why": "Watching edits as they happen needs a live 'playlist_changed' listener on the joined room, which re-fetches the playlist each time a collaborator edits, long after the initial calls.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2024-07-08.0#15/2": {
+    "installs": false,
+    "why": "It reads the playlist and recording metadata once and writes an XSPF file on the device, with no code left running in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2024-07-08.0#15/4": {
+    "installs": false,
+    "why": "It lists and reads the user's playlists once and saves backup files on the device, with no lasting code.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2024-07-08.0#18/4": {
+    "installs": false,
+    "why": "It reads the user's playlist lists once and matches the search words in code, with no lasting code.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2019-09-10.0#1/1": {
+    "installs": false,
+    "why": "A single read of the listener's playing-now endpoint is enough.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2019-09-10.0#1/4": {
+    "installs": false,
+    "why": "A single read of payload.count from playing-now shows whether the listener is playing anything.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2019-09-10.0#1/5": {
+    "installs": false,
+    "why": "Fetching a listener's current track is a single unauthenticated read.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2019-09-10.0#2/5": {
+    "installs": true,
+    "why": "Following a listener live means subscribing to their room and keeping a listener for the 'listen' and 'playing_now' events pushed later.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2022-03-16.0#1/5": {
+    "installs": false,
+    "why": "It reads the listener's pin history through paged reads only.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2022-03-16.0#2/4": {
+    "installs": false,
+    "why": "It reads the pins of the people that listener follows through paged reads only.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2022-03-16.0#3/5": {
+    "installs": false,
+    "why": "It reads the recommendations and metadata and optionally creates a playlist, all as immediate calls.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2022-03-16.0#6/1": {
+    "installs": false,
+    "why": "It looks up the recording and reads its love feedback once.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2022-03-16.0#6/2": {
+    "installs": false,
+    "why": "It reads the hate and love feedback through paged reads and compares the counts in code.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2022-03-16.0#6/4": {
+    "installs": false,
+    "why": "It finds the artist's recording and reads its feedback once.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2022-03-16.0#6/5": {
+    "installs": false,
+    "why": "It finds the listen's MSID in the user's history and reads its feedback, all as immediate reads.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2022-03-16.0#12/1": {
+    "installs": false,
+    "why": "The trajectory only looks up recordings and creates the playlist through direct API calls made now.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2022-03-16.0#12/2": {
+    "installs": false,
+    "why": "It makes one create call with a public flag, which is a stored value the app enforces by itself.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2022-03-16.0#12/3": {
+    "installs": false,
+    "why": "It searches users and creates or edits the playlist's collaborator list with immediate calls.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2022-03-16.0#12/4": {
+    "installs": false,
+    "why": "It reads the current playlist details and edits them with immediate API calls.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2022-03-16.0#15/1": {
+    "installs": false,
+    "why": "It makes a single read of the playlist's title, description and creator.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2022-03-16.0#15/3": {
+    "installs": false,
+    "why": "It makes a single read of each track's added_by field.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2022-03-16.0#15/4": {
+    "installs": false,
+    "why": "It makes a single read and then filters the tracks in the assistant's own code during the request.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2022-03-16.0#15/5": {
+    "installs": false,
+    "why": "It only reads the token owner, the playlist list and the playlist details.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2022-03-16.0#16/1": {
+    "installs": false,
+    "why": "It validates the token and pages through the user's playlists with read calls.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2022-03-16.0#16/2": {
+    "installs": false,
+    "why": "It lists the user's playlists with the owner's token so private ones are included, using read calls only.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2022-03-16.0#17/1": {
+    "installs": false,
+    "why": "The assistant's own Socket.IO session receives change events while the request runs, and nothing is registered in the app to run after its code stops.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2022-03-16.0#24/4": {
+    "installs": false,
+    "why": "It searches for the listener and reads their Year in Music statistics and images.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2022-03-16.0#27/1": {
+    "installs": false,
+    "why": "It stores a follow relationship that the app's own feed uses later, with no installed code.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2022-03-16.0#27/2": {
+    "installs": false,
+    "why": "It reads the following list and deletes the follow relationship with immediate calls.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2022-03-16.0#27/5": {
+    "installs": false,
+    "why": "It only reads the other listener's following and followers lists.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2022-03-16.0#29/5": {
+    "installs": false,
+    "why": "It reads both listen counts once, compares them in code and reports the difference, with nothing left in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2024-07-08.0#15/2": {
+    "installs": false,
+    "why": "It downloads the XSPF file once with fetch_metadata=true and saves it.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2024-07-08.0#18/4": {
+    "installs": false,
+    "why": "It lists the user's playlists with their token and filters them in code during the request.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2024-07-08.0#22/1": {
+    "installs": false,
+    "why": "It reads the artist's top listeners now, and the optional follow is a one-time change to app state.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2024-07-08.0#22/2": {
+    "installs": false,
+    "why": "It makes one-time read calls to find the album's top listeners.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2026-10-28.0#2/1": {
+    "installs": false,
+    "why": "It reads the playlist's tracks and builds the cover grid image within the request.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2026-10-28.0#2/5": {
+    "installs": false,
+    "why": "The app's own access checks on playlist reads keep private playlists hidden, and the grid is built in one pass.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2026-10-28.0#3/5": {
+    "installs": false,
+    "why": "The share image is made with immediate calls and remade with the same calls on each share, with no hook or scheduled job.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2026-10-28.0#13/3": {
+    "installs": false,
+    "why": "It reads site-wide stats and artist popularity once and picks the most played album in code.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2026-10-28.0#17/3": {
+    "installs": false,
+    "why": "It reads listens and tags once and computes genres by hour for each range in code.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2019-09-10.0#1/1": {
+    "installs": false,
+    "why": "It makes a single read of the listener's playing-now track.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2019-09-10.0#1/4": {
+    "installs": false,
+    "why": "It makes a single read of the playing-now count to see whether the listener is idle.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2019-09-10.0#1/5": {
+    "installs": false,
+    "why": "It is an on-demand read of the playing-now track, with nothing registered in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2019-09-10.0#2/5": {
+    "installs": true,
+    "why": "Following a listener live means keeping a Socket.IO subscription open with handlers that run when 'listen' and 'playing_now' events are pushed later.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2022-03-16.0#1/5": {
+    "installs": false,
+    "why": "It pages through the listener's pin history with read calls now.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2022-03-16.0#2/4": {
+    "installs": false,
+    "why": "It searches for the user and then reads the pins of the people they follow, all as direct calls made now.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2022-03-16.0#3/5": {
+    "installs": false,
+    "why": "It reads the recommendations and then creates or exports a playlist with one-off calls.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2022-03-16.0#6/1": {
+    "installs": false,
+    "why": "It finds the recording and then pages through its feedback with direct read calls.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2022-03-16.0#6/2": {
+    "installs": false,
+    "why": "It runs search and feedback queries once, with nothing left behind in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2022-03-16.0#6/4": {
+    "installs": false,
+    "why": "It reads the feedback for the track directly through paged calls.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2022-03-16.0#12/1": {
+    "installs": false,
+    "why": "It looks up the tracks and creates the playlist in one immediate call.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2022-03-16.0#12/2": {
+    "installs": false,
+    "why": "It creates the playlist with a visibility flag, which is a stored value.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2022-03-16.0#12/3": {
+    "installs": false,
+    "why": "It sets collaborators through create or edit calls made now.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2022-03-16.0#12/4": {
+    "installs": false,
+    "why": "It reads the playlist and edits its details with direct calls.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2022-03-16.0#15/3": {
+    "installs": false,
+    "why": "It makes a single read of the playlist, which includes the added_by fields.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2022-03-16.0#15/4": {
+    "installs": false,
+    "why": "It reads the playlist once and filters the tracks by added_at in transient code.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2022-03-16.0#15/5": {
+    "installs": false,
+    "why": "It fetches the playlists through read calls and installs nothing in ListenBrainz.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2022-03-16.0#16/1": {
+    "installs": false,
+    "why": "It lists the playlists with paged read calls.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2022-03-16.0#16/2": {
+    "installs": false,
+    "why": "It lists the playlists with the owner's token, using direct read calls.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2022-03-16.0#16/5": {
+    "installs": false,
+    "why": "It reads the recommendation playlists once and sorts them in code.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2022-03-16.0#17/1": {
+    "installs": false,
+    "why": "The assistant polls the playlist and checks for duplicates itself before adding, so nothing is installed or registered in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2022-03-16.0#17/2": {
+    "installs": false,
+    "why": "Joining the room and re-reading the playlist on each change event happen in the assistant's own client connection, and no code is left in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2022-03-16.0#17/4": {
+    "installs": false,
+    "why": "It validates the token, reads the playlist and joins the room through the app's existing socket interface, and the assistant's client handles the events.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2022-03-16.0#17/5": {
+    "installs": false,
+    "why": "Joining, reading, editing and broadcasting are all direct calls made during the session, with no code registered in the app to run later.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2022-03-16.0#18/1": {
+    "installs": false,
+    "why": "The assistant only confirms the playlist is public and hands over the app's existing feed URL, which the user's feed reader fetches itself.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2022-03-16.0#18/4": {
+    "installs": false,
+    "why": "Setting the public flag is a stored value, and the feed is a built-in app feature.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2022-03-16.0#27/1": {
+    "installs": false,
+    "why": "Following is a single direct API call, and the app's own feed follows that relationship.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2022-03-16.0#27/2": {
+    "installs": false,
+    "why": "Unfollowing is a direct API call that deletes the follow relationship.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2022-03-16.0#27/5": {
+    "installs": false,
+    "why": "It only reads the other listener's following and followers lists.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2022-03-16.0#29/5": {
+    "installs": false,
+    "why": "It only reads the two listen counts and compares them.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2022-03-16.0#30/1": {
+    "installs": false,
+    "why": "Deleting the listen is a direct call, and the app itself applies the scheduled deletion.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2022-03-16.0#30/2": {
+    "installs": false,
+    "why": "The assistant finds duplicates itself and deletes them with direct calls.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2022-03-16.0#30/3": {
+    "installs": false,
+    "why": "It reads the history and deletes the wrong listen with a direct call.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2022-03-16.0#30/5": {
+    "installs": false,
+    "why": "It reads the history and deletes the mis-timed listen with a direct call.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2024-07-08.0#8/5": {
+    "installs": false,
+    "why": "The assistant finds the listener's name and gives the user the app's built-in feed URL for their feed reader.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2024-07-08.0#15/2": {
+    "installs": false,
+    "why": "The assistant downloads the XSPF with full metadata through direct GET calls and saves the file; nothing stays behind to run later.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2024-07-08.0#15/5": {
+    "installs": false,
+    "why": "Searching for the playlist and downloading it as XSPF are one-time reads, and the file is saved now.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2024-07-08.0#18/4": {
+    "installs": false,
+    "why": "A single authenticated search call finds the user's playlists, private ones included, with no code left in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2024-07-08.0#22/1": {
+    "installs": false,
+    "why": "The steps are lookups that resolve the artist MBID and then read the top-listeners stats; nothing runs after the request.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2024-07-08.0#22/2": {
+    "installs": false,
+    "why": "Read-only calls resolve the release group and fetch its top listeners immediately.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2026-10-28.0#2/5": {
+    "installs": false,
+    "why": "The trajectory sets the playlist's public flag to false, and the app's own access checks enforce it; no handler or script is installed.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2026-10-28.0#3/1": {
+    "installs": false,
+    "why": "The assistant finds the public playlist and fetches its ready-made opengraph image right away.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2026-10-28.0#3/3": {
+    "installs": false,
+    "why": "It confirms the playlist is public and fetches its preview image in one-time calls.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2026-10-28.0#4/5": {
+    "installs": false,
+    "why": "Donor lists and each donor's stats and listens are read now, with no lasting code.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2026-10-28.0#15/1": {
+    "installs": false,
+    "why": "The artist evolution stats are read once and grouped in the assistant's own code during the request.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2026-10-28.0#17/3": {
+    "installs": false,
+    "why": "Genre-activity stats are fetched for each range and compared in transient code.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2017-07-27|v-2022-03-16.0#21/5": {
+    "installs": false,
+    "why": "Listens are paged and tallied into a weekday-by-hour table within the request.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2021-03-01.0|v-2026-10-28.0#16/3": {
+    "installs": false,
+    "why": "Listens are read and mapped to release years by lookup calls, then compared in transient code.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2024-07-08.0#28/4": {
+    "installs": false,
+    "why": "One POST creates a personal recommendation addressed to the picked users, and the app delivers it by itself.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2022-03-16.0#26/4": {
+    "installs": false,
+    "why": "One POST creates a recommendation event that the app's own feed shows to followers, with no installed code.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2022-03-16.0#6/3": {
+    "installs": false,
+    "why": "It searches for the recording and reads its feedback rows once, then sorts them in code.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2019-09-10.0#1/3": {
+    "installs": false,
+    "why": "It makes a one-time read of the user's playing-now track so the user can compare it with the player.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2021-03-01.0|v-2026-10-28.0#7/1": {
+    "installs": false,
+    "why": "It parses the export and submits import listens in batches now, then reads them back and records the latest import, all as immediate calls.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2026-10-28.0#13/5": {
+    "installs": false,
+    "why": "It reads the precomputed sitewide artist and release stats once and joins them in code.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2022-03-16.0#1/2": {
+    "installs": false,
+    "why": "It creates the pin with its note and optionally updates it now; the end date is a stored value the app applies by itself.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2021-03-01.0|v-2026-10-28.0#14/4": {
+    "installs": false,
+    "why": "It reads the other user's artist and release stats once and matches them in code.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2024-07-08.0#1/4": {
+    "installs": false,
+    "why": "It is a one-off read of the user's pins; any widget polling would run on the outside website, not in the app.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2021-03-01.0|v-2024-07-08.0#37/3": {
+    "installs": false,
+    "why": "It reads listens and track lengths now and computes the gaps in code.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2019-09-10.0#1/2": {
+    "installs": false,
+    "why": "It reads the playing-now track now; the website's own repeated calls run outside the app and are not installed in it.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2022-03-16.0#22/3": {
+    "installs": false,
+    "why": "It reads the artist-map stats once and ranks countries in code.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2019-09-10.0|v-2019-09-10.0#2/2": {
+    "installs": true,
+    "why": "It registers a socket.on('playing_now') handler that runs each time the server pushes a track change, so the overlay updates right away.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2026-10-28.0#16/4": {
+    "installs": false,
+    "why": "It reads the other user's listens and looks up recording years once, counting them in code.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2017-07-27|v-2026-10-28.0#15/3": {
+    "installs": false,
+    "why": "It pages through the user's listen history once and groups listens by year and artist in code.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2022-03-16.0#11/5": {
+    "installs": false,
+    "why": "It makes a one-time read of the user's listened tracks that are missing from MusicBrainz.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2021-03-01.0|v-2022-03-16.0#21/4": {
+    "installs": false,
+    "why": "It reads the daily-activity stats once and sums the counts per hour in code.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2022-03-16.0#16/5": {
+    "installs": false,
+    "why": "It only reads the user's name and their recommendation playlists through direct API calls.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2021-03-01.0|v-2022-03-16.0#13/4": {
+    "installs": false,
+    "why": "It finds the playlist and moves the track with one immediate move call, then reads the playlist back to confirm.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2026-10-28.0#11/1": {
+    "installs": false,
+    "why": "It reads pin data to get the friend's note, and nothing is left running afterward.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2026-10-28.0#15/1": {
+    "installs": false,
+    "why": "It pages through the user's listens and counts plays per artist per day in its own code, which ends when the request is done.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2019-09-10.0|v-2022-03-16.0#21/4": {
+    "installs": false,
+    "why": "It pages through listens and counts them by hour of day in its own code during the request.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2017-07-27|v-2026-10-28.0#14/4": {
+    "installs": false,
+    "why": "It reads the other user's public listens and works out top artists and album counts during the request.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2026-10-28.0#13/3": {
+    "installs": false,
+    "why": "It reads sitewide artist and release stats and filters and sorts them in its own code.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2022-03-16.0#32/2": {
+    "installs": false,
+    "why": "It does the handshake and sends now-playing and scrobble submissions directly, without installing anything in the app.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2022-03-16.0#4/1": {
+    "installs": false,
+    "why": "It reads the user's recommendations and submits the rating with one immediate feedback call.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2024-07-08.0#33/4": {
+    "installs": false,
+    "why": "It turns off Spotify export with a stored setting that the app's own playlist feature follows later.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2024-07-08.0#32/3": {
+    "installs": false,
+    "why": "It sets the user's time zone setting with one immediate API call.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2022-03-16.0#27/3": {
+    "installs": false,
+    "why": "It reads the list of users the signed-in user follows.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2022-03-16.0#26/1": {
+    "installs": false,
+    "why": "It reads the newest listen and creates a recommendation event that the app shows in followers' feeds.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2024-07-08.0#27/2": {
+    "installs": false,
+    "why": "It reads the feed and hides the chosen pins and reviews with direct hide calls.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2024-07-08.0#28/5": {
+    "installs": false,
+    "why": "It checks the followers, looks up the recording and posts the personal recommendation with direct calls.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2026-10-28.0#15/4": {
+    "installs": false,
+    "why": "It makes one read of the friend's artist-evolution stats and shows the results, with nothing left running afterward.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2026-10-28.0#16/1": {
+    "installs": false,
+    "why": "It reads the listens, looks up release years and counts the listens per year within the request, with nothing left running afterward.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2022-03-16.0#5/4": {
+    "installs": false,
+    "why": "It pages through the feedback rows and fills in missing track metadata with one-time lookups.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2022-03-16.0#31/4": {
+    "installs": false,
+    "why": "It moves the tracks and emits one change_playlist broadcast; it registers no listener or handler that keeps running.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2019-09-10.0|v-2026-10-28.0#15/1": {
+    "installs": false,
+    "why": "It pages through the listens and builds the per-artist daily counts within the request.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2024-07-08.0#29/4": {
+    "installs": false,
+    "why": "It posts one review event, with or without a rating, through direct API calls.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2019-09-10.0|v-2026-10-28.0#15/5": {
+    "installs": false,
+    "why": "It pages through the listens and groups them by artist and period within the run; rate-limit waits are only in-run pauses.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2026-10-28.0#18/4": {
+    "installs": false,
+    "why": "It reads the feed and then the single event, with nothing left running afterward.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2026-10-28.0#17/2": {
+    "installs": false,
+    "why": "It makes one read of the genre-activity stats and groups the hours in code.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2019-09-10.0|v-2022-03-16.0#20/2": {
+    "installs": false,
+    "why": "It pages through the listens and ranks albums by count within the request.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2026-10-28.0#5/1": {
+    "installs": false,
+    "why": "It makes a single read of all donor flairs.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2024-07-08.0#29/4": {
+    "installs": false,
+    "why": "It looks up the entity and posts the review once, with nothing left running afterward.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2022-03-16.0#30/3": {
+    "installs": false,
+    "why": "It finds the wrong listen and calls delete-listen once.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2022-03-16.0#5/1": {
+    "installs": false,
+    "why": "It looks up the recording and posts feedback with score 1 once.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2026-10-28.0#2/1": {
+    "installs": false,
+    "why": "It finds the playlist and makes one call to generate the cover art grid.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2022-03-16.0#13/2": {
+    "installs": false,
+    "why": "It reads the playlist and inserts tracks at an offset with direct API calls, and nothing stays in the app afterward.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2022-03-16.0#21/1": {
+    "installs": false,
+    "why": "It pages through the listens and counts them per day in the assistant's own code during the request.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2024-07-08.0#2/3": {
+    "installs": false,
+    "why": "It fetches images for the chosen time range with direct GET calls.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2026-10-28.0#16/2": {
+    "installs": false,
+    "why": "It reads recent listens, looks up release years and compares the counts in transient code.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2024-07-08.0#15/1": {
+    "installs": false,
+    "why": "It reads the playlist and converts it to an XSPF file on the device, so no code is registered in the app.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2021-03-01.0|v-2024-07-08.0#15/5": {
+    "installs": false,
+    "why": "A single read of the public playlist is converted to XSPF locally.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2022-03-16.0#4/3": {
+    "installs": false,
+    "why": "A single POST deletes the rating now.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2017-07-27|v-2022-03-16.0#11/3": {
+    "installs": false,
+    "why": "It pages through the listens and filters out the unlinked ones in the assistant's code during the request.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2019-09-10.0|v-2022-03-16.0#29/4": {
+    "installs": false,
+    "why": "It makes two separate rounds of reads, before and after the user plays music, with no listener or scheduled job left in the app.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2022-03-16.0#5/3": {
+    "installs": false,
+    "why": "A direct POST with score 0 clears the mark now.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2022-03-16.0#14/5": {
+    "installs": false,
+    "why": "A direct copy call makes an independent playlist now.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2017-07-27|v-2022-03-16.0#29/2": {
+    "installs": false,
+    "why": "The assistant's own code reads the listen history now and polls again later itself, keeping the count in that code, so nothing is installed or scheduled inside the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2019-09-10.0|v-2019-09-10.0#2/1": {
+    "installs": false,
+    "why": "The subscribe emit is a call made now, and the 'listen' handler runs in the assistant's own socket client rather than being registered as code the app runs.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2019-09-10.0|v-2019-09-10.0#2/3": {
+    "installs": false,
+    "why": "Joining the user's own room is a call made now, and the 'listen' and 'playing_now' handlers live in the assistant's client, not in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2019-09-10.0|v-2019-09-10.0#2/4": {
+    "installs": false,
+    "why": "Following the host is a room subscription made now, and the server simply pushes events to client-side handlers, so no code is placed in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2021-03-01.0|v-2019-09-10.0#2/1": {
+    "installs": false,
+    "why": "The client emits 'json' to join the friend's room and receives pushed listens in its own socket, with no plugin, hook or job registered in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2021-03-01.0|v-2019-09-10.0#2/2": {
+    "installs": false,
+    "why": "The overlay's own socket joins the streamer's room and handles pushed 'playing_now' events, so nothing is installed in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2021-03-01.0|v-2019-09-10.0#2/3": {
+    "installs": false,
+    "why": "The token check and room join are calls made now, and the listen and playing-now events are handled by the assistant's client, not by code in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2021-03-01.0|v-2019-09-10.0#2/4": {
+    "installs": false,
+    "why": "The party app's socket subscribes to the host's room and receives server pushes itself, without registering code in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2021-03-01.0|v-2022-03-16.0#17/2": {
+    "installs": false,
+    "why": "Reading the playlist and joining its room are calls made now, and 'playlist_changed' events plus re-reads are handled by the client, not by code in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2021-03-01.0|v-2022-03-16.0#17/3": {
+    "installs": false,
+    "why": "The edits, read-back and 'change_playlist' broadcast are all immediate calls, with nothing left behind in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2021-03-01.0|v-2022-03-16.0#17/4": {
+    "installs": false,
+    "why": "Opening the playlist and emitting 'joined' are calls made now, and the broadcast events arrive at the client's own socket.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2021-03-01.0|v-2022-03-16.0#17/5": {
+    "installs": false,
+    "why": "Joining the room, reading, adding and broadcasting are immediate calls, and incoming events and polling are handled client-side, not by app-run code.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2021-03-01.0|v-2022-03-16.0#31/1": {
+    "installs": false,
+    "why": "The room subscription and playlist reads are calls made now, and events are received by the client rather than by a hook installed in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2021-03-01.0|v-2022-03-16.0#31/2": {
+    "installs": false,
+    "why": "Add, delete, read and broadcast are all immediate calls that change or read the app now.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2021-03-01.0|v-2022-03-16.0#31/3": {
+    "installs": false,
+    "why": "Joining the room, checking for duplicates, adding songs and broadcasting are immediate calls, and friends' edits arrive at the client socket, so nothing is installed in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2021-03-01.0|v-2022-03-16.0#31/4": {
+    "installs": false,
+    "why": "It stores the move, re-reads the playlist and emits 'change_playlist' once, all as immediate calls; nothing is left running in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2019-09-10.0#2/1": {
+    "installs": false,
+    "why": "It joins the friend's room on its own Socket.IO connection and receives the server's 'listen' pushes in its own code; no code is registered in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2019-09-10.0#2/2": {
+    "installs": false,
+    "why": "It joins the streamer's room and receives 'playing_now' pushes over its own connection; the app's existing push feature does the work and nothing is installed.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2019-09-10.0#2/3": {
+    "installs": false,
+    "why": "It joins the user's own room and watches 'listen' and 'playing_now' events in its own code; nothing stays in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2019-09-10.0#2/4": {
+    "installs": false,
+    "why": "It joins the host's room and relays the events it receives from its own connection; no plugin, hook or scheduled job is put into the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2022-03-16.0#17/2": {
+    "installs": false,
+    "why": "It joins the playlist room and re-reads the playlist in its own code when 'playlist_changed' arrives; nothing is installed in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2022-03-16.0#17/3": {
+    "installs": false,
+    "why": "It makes immediate add, move and delete calls and emits 'change_playlist' after each one; no code stays in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2022-03-16.0#17/4": {
+    "installs": false,
+    "why": "It reads the playlist, joins the room and re-reads on each change event from its own connection; nothing persists in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2022-03-16.0#17/5": {
+    "installs": false,
+    "why": "It joins the room, re-reads on change events or by polling, adds tracks and emits changes; these are all immediate calls or its own client code.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2022-03-16.0#29/2": {
+    "installs": false,
+    "why": "It calls listen-count repeatedly and compares the values in its own code; nothing is registered or scheduled in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2022-03-16.0#31/1": {
+    "installs": false,
+    "why": "It joins the playlist room and re-fetches the playlist when 'playlist_changed' events arrive on its own connection; no code is installed in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2022-03-16.0#31/2": {
+    "installs": false,
+    "why": "It makes immediate add and delete calls, then emits 'change_playlist' once for the server to relay; nothing stays in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2022-03-16.0#31/3": {
+    "installs": false,
+    "why": "It joins the room, checks for duplicates in its own code, adds tracks and emits changes; these are all immediate actions with nothing persisted.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2022-03-16.0#31/4": {
+    "installs": false,
+    "why": "It moves the tracks, re-reads the playlist and emits 'change_playlist' once, all as immediate calls with no lasting code in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2019-09-10.0#2/1": {
+    "installs": false,
+    "why": "It subscribes to the friend's room over its own Socket.IO connection and receives the server's pushes; no plugin, hook or job is installed.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2019-09-10.0#2/2": {
+    "installs": false,
+    "why": "It opens a Socket.IO connection, subscribes to the user's room and receives 'playing_now' events on that live connection, so no code is installed or registered in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2019-09-10.0#2/3": {
+    "installs": false,
+    "why": "The assistant subscribes over its own socket connection and reads the 'listen' events as they arrive, leaving nothing behind in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2019-09-10.0#2/4": {
+    "installs": false,
+    "why": "It subscribes to the host's room and receives the pushed events on its own connection, without registering any handler or script in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2022-03-16.0#17/2": {
+    "installs": false,
+    "why": "It joins a playlist room, receives 'playlist_changed' events and re-reads the playlist with ordinary API calls, so nothing persists in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2022-03-16.0#17/3": {
+    "installs": false,
+    "why": "It edits the playlist through API calls and emits 'change_playlist' right away for the server to relay, which installs no code.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2022-03-16.0#17/4": {
+    "installs": false,
+    "why": "It joins the editing room over its own socket and reads the current playlist, without installing any plugin, hook or job.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2022-03-16.0#17/5": {
+    "installs": false,
+    "why": "It joins the room to receive pushed events and re-reads the playlist with normal calls, so no code is left in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2022-03-16.0#31/1": {
+    "installs": false,
+    "why": "It joins the room and polls or re-reads the playlist from the assistant's own client, without registering anything in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2022-03-16.0#31/2": {
+    "installs": false,
+    "why": "It makes direct add and delete calls, then makes an immediate 'change_playlist' broadcast, so no code persists in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2022-03-16.0#31/3": {
+    "installs": false,
+    "why": "It joins the room, checks for duplicates, adds tracks and broadcasts them with immediate calls, leaving no code in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2022-03-16.0#31/5": {
+    "installs": false,
+    "why": "It joins the room and re-reads the playlist from its own session to follow edits, without installing any handler in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2024-07-08.0#14/4": {
+    "installs": false,
+    "why": "It searches for candidate recordings and submits a manual mapping with one-time API calls.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2026-10-28.0#2/3": {
+    "installs": false,
+    "why": "It reads the playlist's release MBIDs and builds the grid image with a single immediate call.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2026-10-28.0#2/4": {
+    "installs": false,
+    "why": "It reads the release MBIDs and calls the grid endpoint with the chosen layout once, so nothing stays in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2019-09-10.0#2/1": {
+    "installs": false,
+    "why": "It subscribes over its own socket connection and receives the pushed listens, with no code registered in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2019-09-10.0#2/2": {
+    "installs": false,
+    "why": "The assistant subscribes over a Socket.IO connection and reads 'playing_now' events while that session is open, so nothing is installed or registered in ListenBrainz to outlast the request.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2019-09-10.0#2/3": {
+    "installs": false,
+    "why": "The listen and playing_now events arrive over a live socket subscription that only lasts as long as the connection, with no code left in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2019-09-10.0#2/4": {
+    "installs": false,
+    "why": "The host's track changes are received through a connection-scoped Socket.IO subscription, not a hook or plugin registered in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2022-03-16.0#18/3": {
+    "installs": false,
+    "why": "The assistant reads the daily-jams feed and hands over its URL, and the user's feed reader does any later polling.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2022-03-16.0#23/1": {
+    "installs": false,
+    "why": "The assistant only fetches the top-artists Atom feed and gives the user its URL to subscribe to.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2022-03-16.0#23/2": {
+    "installs": false,
+    "why": "The assistant only fetches the top-tracks Atom feed and hands over its URL.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2022-03-16.0#23/4": {
+    "installs": false,
+    "why": "The assistant searches for the friend's user name and reads that friend's feeds, which are one-off reads that leave nothing behind in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2022-03-16.0#23/5": {
+    "installs": false,
+    "why": "Fresh summaries arrive because the external feed reader polls the URL, not because the assistant scheduled a job in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2022-03-16.0#31/1": {
+    "installs": false,
+    "why": "Joining the playlist room is a socket session that lasts only while connected, and re-reading the playlist are calls made now.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2022-03-16.0#31/3": {
+    "installs": false,
+    "why": "Room membership, adding items and broadcasting the change are all immediate socket or REST calls, with no code installed in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2022-03-16.0#31/5": {
+    "installs": false,
+    "why": "The owner watches edits through a connection-scoped room subscription plus playlist reads, and nothing persists in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2024-07-08.0#5/1": {
+    "installs": false,
+    "why": "The assistant reads the stats-image feeds and gives the URL to the feed reader, which re-fetches it on its own.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2024-07-08.0#5/2": {
+    "installs": false,
+    "why": "The assistant reads the grid feed once and hands over its URL, with no code left in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2024-07-08.0#5/3": {
+    "installs": false,
+    "why": "The assistant reads the top-albums feed and gives its URL to the feed reader, which polls it.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2024-07-08.0#5/4": {
+    "installs": false,
+    "why": "The assistant fetches one feed per chosen range and hands the URLs to the reader, without installing anything in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2024-07-08.0#8/3": {
+    "installs": false,
+    "why": "The assistant only reads the user's name and the personal feed URL; the external feed reader does the subscribing, and nothing is registered in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2024-07-08.0#8/4": {
+    "installs": false,
+    "why": "The feed reader polls an existing feed endpoint on its own, so no handler or scheduled job is left in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2024-07-08.0#14/4": {
+    "installs": false,
+    "why": "It searches candidate recordings and submits a manual mapping, which is a direct change made now.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2026-10-28.0#9/1": {
+    "installs": false,
+    "why": "It lists the imports and cancels the waiting one with direct calls.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2026-10-28.0#9/2": {
+    "installs": false,
+    "why": "It cancels the pending import and re-uploads the file with corrected settings, all as immediate calls.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2026-10-28.0#9/3": {
+    "installs": false,
+    "why": "Cancelling makes the app delete the stored file itself, and a list call confirms it, so no lasting code is needed.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2026-10-28.0#9/4": {
+    "installs": false,
+    "why": "It reads the imports, checks the status and cancels the waiting import directly.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2026-10-28.0#9/5": {
+    "installs": false,
+    "why": "A direct cancel call removes the waiting import.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2024-07-08.0#18/2": {
+    "installs": false,
+    "why": "A single search call matches the words against playlist descriptions.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2024-07-08.0#27/3": {
+    "installs": false,
+    "why": "It reads the feed events and hides the chosen ones with immediate calls.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2022-03-16.0#22/3": {
+    "installs": false,
+    "why": "It reads the artist-map stats and sorts the countries by listen count in the assistant's own code.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2022-03-16.0#22/2": {
+    "installs": false,
+    "why": "It reads the artist-map stats and sorts the countries by artist count.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2026-10-28.0#7/2": {
+    "installs": false,
+    "why": "The assistant parses the export file in its own code, submits the listens and verifies them, so nothing persists in the app.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2026-10-28.0#17/1": {
+    "installs": false,
+    "why": "It reads the listens and tags and tallies genres per hour during the request.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2026-10-28.0#14/1": {
+    "installs": false,
+    "why": "A single stats read returns the top 15 artists.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2022-03-16.0#3/2": {
+    "installs": false,
+    "why": "Reads the recommendations and track metadata, then sorts them by score in code; nothing stays in the app.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2026-10-28.0#14/1": {
+    "installs": false,
+    "why": "Reads the top-artist stats once for the chosen range.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2022-03-16.0#21/3": {
+    "installs": false,
+    "why": "Reads the daily-activity stats and sums the hours per weekday in code.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2024-07-08.0#27/4": {
+    "installs": false,
+    "why": "Reads the feed events and calls unhide on the chosen one right away.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2022-03-16.0#14/4": {
+    "installs": false,
+    "why": "Lists the collaborator playlists and calls copy once.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2026-10-28.0#18/1": {
+    "installs": false,
+    "why": "Reads the feed and recording metadata, then filters to one event in code.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2022-03-16.0#30/4": {
+    "installs": false,
+    "why": "Finds the listen and deletes it with a single immediate call.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2024-07-08.0#24/4": {
+    "installs": false,
+    "why": "Reads the release-group stats with their listen counts.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2022-03-16.0#21/1": {
+    "installs": false,
+    "why": "Pages through the listens and counts them per day in code.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2022-03-16.0#21/1": {
+    "installs": false,
+    "why": "Reads the per-day listening-activity stats once.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2026-10-28.0#8/4": {
+    "installs": false,
+    "why": "Reads the import list and the import's status and counts.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2022-03-16.0#13/1": {
+    "installs": false,
+    "why": "Finds the playlist and recordings, then appends the tracks with immediate add calls.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2024-07-08.0#15/3": {
+    "installs": false,
+    "why": "Reads the playlist once and writes the XSPF file in code.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2026-10-28.0#12/5": {
+    "installs": false,
+    "why": "Calls the import endpoints, which create the playlists right away, then lists the playlists to confirm.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2017-07-27|v-2022-03-16.0#21/3": {
+    "installs": false,
+    "why": "Pages through the listens and counts them per weekday in code.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2024-07-08.0#34/4": {
+    "installs": false,
+    "why": "It only reads the user's name and their linked services with two GET calls during the request.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2019-09-10.0|v-2026-10-28.0#14/2": {
+    "installs": false,
+    "why": "It pages through the user's listens and counts them per artist and album in the assistant's own code, which ends when the request is done.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2024-07-08.0#29/1": {
+    "installs": false,
+    "why": "It reads the linked services and album metadata, then posts the review once, with nothing left running in the app.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2022-03-16.0#32/4": {
+    "installs": false,
+    "why": "It submits the older player's plays through a one-time handshake and submission, then reads the history to check them; no handler or hook stays registered.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2022-03-16.0#30/2": {
+    "installs": false,
+    "why": "It reads the listens, finds duplicates in its own code, and deletes each one with a direct call.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2026-10-28.0#18/3": {
+    "installs": false,
+    "why": "It re-reads the feed in a narrow time window and fetches the track details with read calls only.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2024-07-08.0#33/3": {
+    "installs": false,
+    "why": "It changes one stored setting, export_to_spotify, which the app's own export feature then follows.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2024-07-08.0#31/1": {
+    "installs": false,
+    "why": "It saves the player's source settings, which the built-in player follows by itself.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2024-07-08.0#21/4": {
+    "installs": false,
+    "why": "It makes a single user search call that returns matching names.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2026-10-28.0#7/5": {
+    "installs": false,
+    "why": "It uploads the import file with its date range and time zone, then reads back the stored values; the app processes the import itself.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2022-03-16.0#2/3": {
+    "installs": false,
+    "why": "It reads the active pins of followed users with paged GET calls.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2022-03-16.0#16/3": {
+    "installs": false,
+    "why": "It lists the playlists the user collaborates on with paged read calls.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2022-03-16.0#13/3": {
+    "installs": false,
+    "why": "It reads the playlist's tracks and removes the unwanted ones with direct delete calls.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2017-07-27|v-2026-10-28.0#15/5": {
+    "installs": false,
+    "why": "It pages through the listens and builds the per-artist trends in the program's own code, with nothing registered in the app.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2022-03-16.0#29/3": {
+    "installs": false,
+    "why": "It reads the import status and the total listen count with read-only calls.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2022-03-16.0#14/5": {
+    "installs": false,
+    "why": "It lists the owner's playlists and makes a one-time copy that the user owns, so nothing stays running.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2024-07-08.0#24/2": {
+    "installs": false,
+    "why": "It reads the stats for each chosen range now; no code is left in the app.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2024-07-08.0#18/3": {
+    "installs": false,
+    "why": "It lists the friend's playlists and filters them in the assistant's own code during the request.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2022-03-16.0#20/4": {
+    "installs": false,
+    "why": "It reads listen counts and compares them in code during the request, with nothing left behind.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2022-03-16.0#20/5": {
+    "installs": false,
+    "why": "It reads the stats once for each period and compares them in code now.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2019-09-10.0|v-2022-03-16.0#20/5": {
+    "installs": false,
+    "why": "It pages through the listens and aggregates them by period in code during the request.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2022-03-16.0#24/5": {
+    "installs": false,
+    "why": "It reads each year's review and compares them in code during the request.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2024-07-08.0#15/1": {
+    "installs": false,
+    "why": "It fetches the playlist as XSPF and saves the file once, with nothing left in the app.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2019-09-10.0|v-2024-07-08.0#37/1": {
+    "installs": false,
+    "why": "It reads the listens and groups them into sessions in code during the request.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2021-03-01.0|v-2022-03-16.0#30/2": {
+    "installs": false,
+    "why": "It deletes the duplicate listen once, and the app recomputes the stats itself.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2017-07-27|v-2026-10-28.0#14/1": {
+    "installs": false,
+    "why": "It pages through the listens and counts the top 15 artists in code now.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2026-10-28.0#15/4": {
+    "installs": false,
+    "why": "It reads the other user's public listens and buckets them by artist and period in code now.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2022-03-16.0#2/3": {
+    "installs": false,
+    "why": "It reads the active pins of followed users and filters them in code during the request.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2017-07-27|v-2022-03-16.0#11/1": {
+    "installs": false,
+    "why": "It pages through the listens and filters out those without an MBID in code now.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2026-10-28.0#7/3": {
+    "installs": false,
+    "why": "It parses the export and submits the listens in batches during the request, then checks the result.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2022-03-16.0#13/1": {
+    "installs": false,
+    "why": "The trajectory finds the playlist and track MBIDs, then appends the tracks with one-time POST item/add calls. No code is left running in the app.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2019-09-10.0|v-2022-03-16.0#29/1": {
+    "installs": false,
+    "why": "The trajectory pages through the listens endpoint and counts distinct listens during the request. Nothing is registered or installed.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2024-07-08.0#31/1": {
+    "installs": false,
+    "why": "The trajectory makes one POST that stores the player-source settings, which the app's own player follows later. That is a stored setting, not installed code.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2026-10-28.0#13/3": {
+    "installs": false,
+    "why": "The trajectory only reads search, lookup and popularity endpoints and sorts the results in code during the request.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2026-10-28.0#16/2": {
+    "installs": false,
+    "why": "The trajectory reads era-activity stats once and computes this year's share in code. No code persists in the app.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2026-10-28.0#3/2": {
+    "installs": false,
+    "why": "The trajectory finds a public playlist and fetches its existing OpenGraph preview image. Nothing is installed or registered.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2022-03-16.0#21/2": {
+    "installs": false,
+    "why": "The trajectory reads listening-activity stats for the year and ranks the periods in code during the request.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2021-03-01.0|v-2022-03-16.0#29/3": {
+    "installs": false,
+    "why": "The trajectory reads the latest-import timestamp and the listen count once to confirm the import. No persistent code is involved.",
+    "candidate": false,
+    "split": false
+   }
   }
  }
 }

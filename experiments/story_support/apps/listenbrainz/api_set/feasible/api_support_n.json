@@ -9604,5 +9604,373 @@
    "was": 86,
    "now": 84
   }
+ },
+ "installed_rule": {
+  "rule": "code left in the app is not an action of the API side (@user 2026-12-02)",
+  "passes": [
+   {
+    "supported": 197,
+    "candidates": 10,
+    "audited": 19,
+    "audit_installs": 0,
+    "split": 0,
+    "installs": 0,
+    "still_supported": 0
+   },
+   {
+    "candidate_words": "plug-?ins?\\b|extension|add-?on|\\bregister|\\.on[A-Z]\\w*|observer|listener|addEventListener|callback|\\bhook|webhook|\\bcron\\b|schedul|onStart|install|socket|subscri|\\bwatch|poll|long-?(running|lived)|\\blive\\b|as (it|they) happen|\\.on\\(|keeps? running|daemon|background",
+    "unsorted_supported": 168,
+    "candidates": 12,
+    "audited": 16,
+    "audit_installs": 0,
+    "split": 0,
+    "installs": 0,
+    "still_supported": 0
+   }
+  ],
+  "sorted": {
+   "v-2024-07-08.0|v-2024-07-08.0#19/3": {
+    "installs": false,
+    "why": "Only reads the listener and listen counts for the artist's top tracks and albums, then computes ratios in code.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2024-07-08.0#20/5": {
+    "installs": false,
+    "why": "Bulk popularity POSTs are one-time reads of counts with nothing left in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2024-07-08.0#22/3": {
+    "installs": false,
+    "why": "Reads the top listeners and the user's own stats once and compares them in code.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2024-07-08.0#22/4": {
+    "installs": false,
+    "why": "Reads top listeners once per chosen range, with no lasting code.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2024-07-08.0#22/5": {
+    "installs": false,
+    "why": "Reads the artist's and albums' top listeners and combines them in code.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2024-07-08.0#9/2": {
+    "installs": false,
+    "why": "A single LB Radio request generates the playlist; the tag prompt service belongs to the app and is not installed by the assistant.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2024-07-08.0#20/5": {
+    "installs": false,
+    "why": "Bulk popularity reads with nothing persistent.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2024-07-08.0#22/3": {
+    "installs": false,
+    "why": "Reads listener stats and the user's own counts once to compare them.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2024-07-08.0#22/4": {
+    "installs": false,
+    "why": "Range-parameterized reads of top listeners only.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2024-07-08.0#22/5": {
+    "installs": false,
+    "why": "Reads the artist's and albums' top listeners and combines them in code.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2024-07-08.0#6/2": {
+    "installs": false,
+    "why": "A single fresh-releases read with future=true covers the upcoming albums.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2022-03-16.0#34/2": {
+    "installs": false,
+    "why": "One recording search request returns the artist's matching recordings.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2022-03-16.0#10/1": {
+    "installs": false,
+    "why": "Chained lookup calls find the artist's country with no lasting code.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2024-07-08.0#12/4": {
+    "installs": false,
+    "why": "Metadata reads with inc=tag return the tags directly.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2024-07-08.0#6/3": {
+    "installs": false,
+    "why": "A single fresh-releases read with sort=release_date returns the releases in order.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2022-03-16.0#34/4": {
+    "installs": false,
+    "why": "It makes a single recording-search read call, and the release and artist fields come back in the response.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2024-07-08.0#10/5": {
+    "installs": false,
+    "why": "Everything is done with immediate read calls, using lb-radio with low popularity bounds plus metadata lookups.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2024-07-08.0#11/4": {
+    "installs": false,
+    "why": "It makes one read call to lb-radio/tags with a high popularity band.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2022-03-16.0#33/3": {
+    "installs": false,
+    "why": "It resolves the canonical MBID and reads the metadata, both as immediate read calls.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2024-07-08.0#40/5": {
+    "installs": false,
+    "why": "It makes one tag-similarity read call.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2024-07-08.0#12/2": {
+    "installs": false,
+    "why": "It chains search and metadata read calls during the request, with nothing left behind.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2022-03-16.0#34/2": {
+    "installs": false,
+    "why": "It makes one search call and filters the results in the assistant's own code at request time.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2022-03-16.0#19/3": {
+    "installs": false,
+    "why": "It reads the site-wide recording stats with one immediate call.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2024-07-08.0#20/3": {
+    "installs": false,
+    "why": "It makes one batch popularity read call.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2026-10-28.0#1/1": {
+    "installs": false,
+    "why": "It makes read calls during the request that produce the grid image, and registers no persistent code.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2022-03-16.0#34/3": {
+    "installs": false,
+    "why": "It makes one search read call.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2024-07-08.0#36/2": {
+    "installs": false,
+    "why": "It makes one bulk tag lookup call, and the tag counts are compared in code during the request.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2021-03-01.0|v-2022-03-16.0#34/3": {
+    "installs": false,
+    "why": "It makes one search call and filters the results in code during the request.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2024-07-08.0#23/5": {
+    "installs": false,
+    "why": "It reads the site-wide stats with immediate calls.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2024-07-08.0#4/1": {
+    "installs": false,
+    "why": "The assistant looks up release MBIDs and then makes one grid-building call; nothing stays in the app afterward.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2024-07-08.0#4/2": {
+    "installs": false,
+    "why": "The image size is a parameter of a single grid-building request.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2024-07-08.0#4/3": {
+    "installs": false,
+    "why": "The layout, dimension and tiles are parameters of a single grid-building request.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2024-07-08.0#4/4": {
+    "installs": false,
+    "why": "The background is a parameter of a single grid-building request.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2026-10-28.0#1/1": {
+    "installs": false,
+    "why": "The assistant reads the artist's top albums, sorts them in its own code, and builds the grid once.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2026-10-28.0#1/2": {
+    "installs": false,
+    "why": "The assistant reads the albums, the user picks, and the grid is built once with the chosen dimension and layout.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2026-10-28.0#1/3": {
+    "installs": false,
+    "why": "Image size and cover quality are parameters of a single grid-building request.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2026-10-28.0#1/5": {
+    "installs": false,
+    "why": "The skip-missing flag is a parameter of a single grid-building request.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2024-07-08.0#4/1": {
+    "installs": false,
+    "why": "The assistant searches for MBIDs and then builds the grid with one call.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2024-07-08.0#4/4": {
+    "installs": false,
+    "why": "The background is set in a single grid-building request.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2024-07-08.0#4/5": {
+    "installs": false,
+    "why": "The caption flag is set in a single grid-building request.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2024-07-08.0#8/1": {
+    "installs": false,
+    "why": "The assistant only gives the user an existing feed URL; the user's own feed reader polls it, so no code is installed in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2024-07-08.0#6/3": {
+    "installs": false,
+    "why": "This is a single read of new releases sorted by date.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2024-07-08.0#40/3": {
+    "installs": false,
+    "why": "This is a single read of the tags most often paired with the user's tag.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2024-07-08.0#12/5": {
+    "installs": false,
+    "why": "These are direct metadata lookups with no code left running in the app.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2024-07-08.0#6/5": {
+    "installs": false,
+    "why": "It reads new releases sorted by title in a single API call and matches the title in code during the request.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2024-07-08.0#19/1": {
+    "installs": false,
+    "why": "It runs read-only search and lookup calls, then reads the artist's top recordings, all during the request.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2021-03-01.0|v-2022-03-16.0#33/1": {
+    "installs": false,
+    "why": "It reads the recording's details through lookup, search and mapping calls made now, with nothing left in the app.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2024-07-08.0#19/2": {
+    "installs": false,
+    "why": "It runs read-only search and lookup calls, then reads the artist's top release groups, all during the request.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2022-03-16.0#9/2": {
+    "installs": false,
+    "why": "It reads the performing artists with a search and a lookup call made during the request.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2022-03-16.0#7/5": {
+    "installs": false,
+    "why": "It reads releases with covers near the chosen color through repeated API calls made while the user explores.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2024-07-08.0#36/5": {
+    "installs": false,
+    "why": "It reads the playlist and bulk-looks up tags, comparing them in code during the request.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2022-03-16.0|v-2024-07-08.0#23/5": {
+    "installs": false,
+    "why": "It reads the site-wide release stats with a direct API call.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2024-07-08.0#6/4": {
+    "installs": false,
+    "why": "It reads new releases sorted by artist in a single API call.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2026-10-28.0#1/5": {
+    "installs": false,
+    "why": "It fetches the grid image with a skip-missing query parameter in a single request.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2024-07-08.0#36/5": {
+    "installs": false,
+    "why": "It reads the playlist tracks and bulk tags, then analyzes them in code during the request.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2024-07-08.0|v-2022-03-16.0#19/2": {
+    "installs": false,
+    "why": "It reads the site-wide release and release-group stats with direct API calls.",
+    "candidate": false,
+    "split": false
+   },
+   "v-2026-10-28.0|v-2022-03-16.0#19/5": {
+    "installs": false,
+    "why": "It reads the site-wide artist map data with a single API call.",
+    "candidate": false,
+    "split": false
+   }
+  }
  }
 }

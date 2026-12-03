@@ -809,5 +809,43 @@
    "was": 9,
    "now": 9
   }
+ },
+ "installed_rule": {
+  "rule": "code left in the app is not an action of the API side (@user 2026-12-02)",
+  "passes": [
+   {
+    "supported": 9,
+    "candidates": 0,
+    "audited": 1,
+    "audit_installs": 0,
+    "split": 0,
+    "installs": 0,
+    "still_supported": 0
+   },
+   {
+    "candidate_words": "plug-?ins?\\b|extension|add-?on|\\bregister|\\.on[A-Z]\\w*|observer|listener|addEventListener|callback|\\bhook|webhook|\\bcron\\b|schedul|onStart|install|socket|subscri|\\bwatch|poll|long-?(running|lived)|\\blive\\b|as (it|they) happen|\\.on\\(|keeps? running|daemon|background",
+    "unsorted_supported": 8,
+    "candidates": 0,
+    "audited": 1,
+    "audit_installs": 0,
+    "split": 0,
+    "installs": 0,
+    "still_supported": 0
+   }
+  ],
+  "sorted": {
+   "2.7|2.7#17/5": {
+    "installs": false,
+    "why": "The trajectory only reads the deletion log and looks up the replacement exercise with one-off GET calls, so nothing stays in the app after the request.",
+    "candidate": false,
+    "split": false
+   },
+   "2.7|2.7#15/3": {
+    "installs": false,
+    "why": "The trajectory makes a single read call to list the calculated measurement types and checks for BMI in code, so nothing has to stay in the app afterward.",
+    "candidate": false,
+    "split": false
+   }
+  }
  }
 }

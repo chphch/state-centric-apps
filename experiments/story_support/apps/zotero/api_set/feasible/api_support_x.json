@@ -1399,42 +1399,11 @@
     ]
    },
    "6.0.0#2/1": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "getService('@zotero.org/Zotero;1').wrappedJSObject",
-      "arguments": "Components.classes['@zotero.org/Zotero;1'].getService(Components.interfaces.nsISupports).wrappedJSObject.",
-      "takes": "The Zotero object."
-     },
-     {
-      "tool": "Zotero.DB.query(sql, params)",
-      "arguments": "Zotero.DB.query(\"SELECT sql FROM sqlite_master WHERE name='translators'\").",
-      "takes": "All columns of the translators table, including any required beyond translatorID, translatorType, label, target, detectCode and code."
-     },
-     {
-      "tool": "Zotero.DB.query(sql, params)",
-      "arguments": "INSERT INTO translators (translatorID, translatorType, label, target, detectCode, code, plus any other required columns) VALUES (?,?,...). The values are a new unique ID string, 4 (web), and the label, target URL regex, detectCode and code from the user's translator.",
-      "takes": "The insert row id. The translator is now installed."
-     },
-     {
-      "tool": "Browser-window overlay globals: Zotero, ZoteroPane, Zotero_Browser",
-      "arguments": "nsIWindowMediator.getMostRecentWindow('navigator:browser').",
-      "takes": "The browser window showing the archive page, and that page's DOM document."
-     },
-     {
-      "tool": "new Zotero.Translate(type, saveItem)",
-      "arguments": "t = new Zotero.Translate('web'); t.setDocument(the archive page document); t.getTranslators().",
-      "takes": "Confirmation that the new translator's translatorID detects the page."
-     },
-     {
-      "tool": "Zotero_Browser.scrapeThisPage",
-      "arguments": "win.Zotero_Browser.scrapeThisPage(), optionally with a collectionID the user chooses.",
-      "takes": "The archive page's records are saved as items with the fields the translator extracts. The progress popup lists them."
-     }
-    ],
-    "missing": "",
+    "feasible": false,
+    "steps": [],
+    "missing": "The story needs the user's own web-capture code installed in the app, so that the app runs it whenever the user later opens the archive site. The assistant cannot install a script in the app, and it cannot register code that the app runs later. A translator row (detectCode and code) is executable code that Zotero detects and runs on later page loads. Inserting it with Zotero.DB.query(sql, params) would be exactly that kind of installation, not a stored value the app merely follows. None of the documented tools runs arbitrary user-written capture code now either. new Zotero.Translate(type, saveItem).setTranslator takes only a translatorID or a translator object from getTranslators(). Zotero_Browser.scrapeThisPage only runs translators already detected for the page. Separately, in this release translators live in the translators table of zotero.sqlite, and the documents describe no translator files in the data ('library') folder that Zotero would load.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -1452,40 +1421,50 @@
       "tool": "new Zotero.Translate(type, saveItem)",
       "for": "Alternatively, a 'web' translation with setDocument, getTranslators and translate to capture the page with the new translator."
      }
-    ]
+    ],
+    "installed": "It inserts the user's web translator code into the translators table, where it stays so Zotero can run it to detect and capture the archive site's pages.",
+    "before_installed": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "getService('@zotero.org/Zotero;1').wrappedJSObject",
+       "arguments": "Components.classes['@zotero.org/Zotero;1'].getService(Components.interfaces.nsISupports).wrappedJSObject.",
+       "takes": "The Zotero object."
+      },
+      {
+       "tool": "Zotero.DB.query(sql, params)",
+       "arguments": "Zotero.DB.query(\"SELECT sql FROM sqlite_master WHERE name='translators'\").",
+       "takes": "All columns of the translators table, including any required beyond translatorID, translatorType, label, target, detectCode and code."
+      },
+      {
+       "tool": "Zotero.DB.query(sql, params)",
+       "arguments": "INSERT INTO translators (translatorID, translatorType, label, target, detectCode, code, plus any other required columns) VALUES (?,?,...). The values are a new unique ID string, 4 (web), and the label, target URL regex, detectCode and code from the user's translator.",
+       "takes": "The insert row id. The translator is now installed."
+      },
+      {
+       "tool": "Browser-window overlay globals: Zotero, ZoteroPane, Zotero_Browser",
+       "arguments": "nsIWindowMediator.getMostRecentWindow('navigator:browser').",
+       "takes": "The browser window showing the archive page, and that page's DOM document."
+      },
+      {
+       "tool": "new Zotero.Translate(type, saveItem)",
+       "arguments": "t = new Zotero.Translate('web'); t.setDocument(the archive page document); t.getTranslators().",
+       "takes": "Confirmation that the new translator's translatorID detects the page."
+      },
+      {
+       "tool": "Zotero_Browser.scrapeThisPage",
+       "arguments": "win.Zotero_Browser.scrapeThisPage(), optionally with a collectionID the user chooses.",
+       "takes": "The archive page's records are saved as items with the fields the translator extracts. The progress popup lists them."
+      }
+     ]
+    }
    },
    "6.0.0#2/3": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "getService('@zotero.org/Zotero;1').wrappedJSObject",
-      "arguments": "None. Called as Components.classes['@zotero.org/Zotero;1'].getService(Components.interfaces.nsISupports).wrappedJSObject from chrome-privileged code.",
-      "takes": "The live Zotero object, used for every call below."
-     },
-     {
-      "tool": "Zotero.DB.query(sql, params)",
-      "arguments": "'SELECT * FROM translators WHERE translatorType & 2 LIMIT 1'. No params.",
-      "takes": "The column names of the translators table, read from the row's keys (translatorID, translatorType, label, target, detectCode, code, plus any others such as priority or inRepository). Columns the documents do not name are filled by copying the values of this existing row."
-     },
-     {
-      "tool": "Zotero.DB.query(sql, params)",
-      "arguments": "'REPLACE INTO translators (translatorID, translatorType, label, target, detectCode, code[, other columns found above]) VALUES (?,?,?,?,?,?[,...])'. Params: translatorID, label, detectCode and code come from the user's translator file. translatorType is 2 (export, from the documents). target is null.",
-      "takes": "true. The user's exporter is now installed among Zotero's translators."
-     },
-     {
-      "tool": "Zotero.Collections.get(id) / Zotero.Collections.add(name, parentID) / Zotero.getCollections(parent, recursive)",
-      "arguments": "Zotero.getCollections(null, true) lists the collections, and the user names the one holding their publications. Then Zotero.Collections.get(that collectionID).",
-      "takes": "The Zotero.Collection to export. If the user wants the whole library, this step is skipped and no items or collection are set."
-     },
-     {
-      "tool": "new Zotero.Translate(type, saveItem)",
-      "arguments": "t = new Zotero.Translate('export'). t.setCollection(the collection from the previous step). t.setTranslator(the translatorID inserted above). t.setLocation(an nsIFile for the output path the user names); if no location is set, the result goes to t.output. t.setHandler('done', fn). t.translate().",
-      "takes": "The institution-format file written by the user's exporter, or its text in t.output when no location is set. The done handler confirms the export finished."
-     }
-    ],
-    "missing": "",
+    "feasible": false,
+    "steps": [],
+    "missing": "The story needs a new export format added to the app: the user's own exporter code, kept in the app so the file can be produced from the library whenever needed. That means installing a translator, i.e. code the app runs later. The assistant cannot install scripts or register code in the app. Writing the code into the translators table with Zotero.DB.query(sql, params) would be such an installation. new Zotero.Translate('export') can only use a translator that already exists (setTranslator takes a translatorID or a translator object from getTranslators()). No documented call takes the user's own format code, and the documents describe no translator files in the data folder that Zotero would load.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -1499,40 +1478,45 @@
       "tool": "new Zotero.Translate(type, saveItem)",
       "for": "An 'export' translation with setItems or setCollection, setTranslator(the new translatorID) and setLocation(nsIFile), then translate(). This writes the institution-format file from the library."
      }
-    ]
+    ],
+    "installed": "It installs the user's export translator code into the translators table so the app can run it to produce the institution's format, now and later.",
+    "before_installed": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "getService('@zotero.org/Zotero;1').wrappedJSObject",
+       "arguments": "None. Called as Components.classes['@zotero.org/Zotero;1'].getService(Components.interfaces.nsISupports).wrappedJSObject from chrome-privileged code.",
+       "takes": "The live Zotero object, used for every call below."
+      },
+      {
+       "tool": "Zotero.DB.query(sql, params)",
+       "arguments": "'SELECT * FROM translators WHERE translatorType & 2 LIMIT 1'. No params.",
+       "takes": "The column names of the translators table, read from the row's keys (translatorID, translatorType, label, target, detectCode, code, plus any others such as priority or inRepository). Columns the documents do not name are filled by copying the values of this existing row."
+      },
+      {
+       "tool": "Zotero.DB.query(sql, params)",
+       "arguments": "'REPLACE INTO translators (translatorID, translatorType, label, target, detectCode, code[, other columns found above]) VALUES (?,?,?,?,?,?[,...])'. Params: translatorID, label, detectCode and code come from the user's translator file. translatorType is 2 (export, from the documents). target is null.",
+       "takes": "true. The user's exporter is now installed among Zotero's translators."
+      },
+      {
+       "tool": "Zotero.Collections.get(id) / Zotero.Collections.add(name, parentID) / Zotero.getCollections(parent, recursive)",
+       "arguments": "Zotero.getCollections(null, true) lists the collections, and the user names the one holding their publications. Then Zotero.Collections.get(that collectionID).",
+       "takes": "The Zotero.Collection to export. If the user wants the whole library, this step is skipped and no items or collection are set."
+      },
+      {
+       "tool": "new Zotero.Translate(type, saveItem)",
+       "arguments": "t = new Zotero.Translate('export'). t.setCollection(the collection from the previous step). t.setTranslator(the translatorID inserted above). t.setLocation(an nsIFile for the output path the user names); if no location is set, the result goes to t.output. t.setHandler('done', fn). t.translate().",
+       "takes": "The institution-format file written by the user's exporter, or its text in t.output when no location is set. The done handler confirms the export finished."
+      }
+     ]
+    }
    },
    "6.0.0#2/4": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "getService('@zotero.org/Zotero;1').wrappedJSObject",
-      "arguments": "None.",
-      "takes": "The Zotero object."
-     },
-     {
-      "tool": "Zotero.DB.query(sql, params)",
-      "arguments": "'SELECT * FROM translators LIMIT 1'.",
-      "takes": "The translators table's column set, read from the row's keys."
-     },
-     {
-      "tool": "Zotero.DB.query(sql, params)",
-      "arguments": "'REPLACE INTO translators (translatorID, translatorType, label, target, detectCode, code[, ...]) VALUES (...)'. translatorID, label, detectCode and code come from the user's lookup translator file. translatorType is 8 (search, from the documents).",
-      "takes": "true. The lookup translator is installed."
-     },
-     {
-      "tool": "new Zotero.Translate(type, saveItem)",
-      "arguments": "t = new Zotero.Translate('search') with saveItem left at its default of true. t.setSearch(an object in toArray() form, e.g. {itemType: 'journalArticle', <the field the user's translator reads>: the identifier the user enters}). t.getTranslators(), or the 'translators' handler if detection runs asynchronously, to see that the new translator detects it. t.setTranslator(the new translatorID). t.setHandler('itemDone', fn). t.setHandler('done', fn). t.translate().",
-      "takes": "Each saved Zotero.Item passed to itemDone, and t.newItems (the new itemIDs)."
-     },
-     {
-      "tool": "Zotero.Items.get(ids...)",
-      "arguments": "The itemIDs from t.newItems.",
-      "takes": "The new items. toArray() confirms the title, creators and other fields that the lookup filled in."
-     }
-    ],
-    "missing": "",
+    "feasible": false,
+    "steps": [],
+    "missing": "The story needs the user's own identifier-lookup code installed so that Zotero runs it later, whenever the user enters such an identifier. The assistant cannot install scripts or register code that the app runs later. Inserting a search translator (translatorType 8) with Zotero.DB.query(sql, params) would be such an installation. The documents also describe no 'add item by identifier' entry (DOI or ISBN lookup) that would call search translators on input the user types. new Zotero.Translate('search') with setSearch/setTranslator can only run translators that already exist, and only during the request. Neither is there any documented loading of translator files from the data ('library') folder.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -1546,7 +1530,38 @@
       "tool": "new Zotero.Translate(type, saveItem)",
       "for": "A 'search' translation with setSearch(an item in toArray form carrying the identifier), setTranslator and translate(). This looks the identifier up and saves the resulting item."
      }
-    ]
+    ],
+    "installed": "It installs the user's search translator code into the translators table so Zotero runs it whenever the user enters that kind of identifier.",
+    "before_installed": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "getService('@zotero.org/Zotero;1').wrappedJSObject",
+       "arguments": "None.",
+       "takes": "The Zotero object."
+      },
+      {
+       "tool": "Zotero.DB.query(sql, params)",
+       "arguments": "'SELECT * FROM translators LIMIT 1'.",
+       "takes": "The translators table's column set, read from the row's keys."
+      },
+      {
+       "tool": "Zotero.DB.query(sql, params)",
+       "arguments": "'REPLACE INTO translators (translatorID, translatorType, label, target, detectCode, code[, ...]) VALUES (...)'. translatorID, label, detectCode and code come from the user's lookup translator file. translatorType is 8 (search, from the documents).",
+       "takes": "true. The lookup translator is installed."
+      },
+      {
+       "tool": "new Zotero.Translate(type, saveItem)",
+       "arguments": "t = new Zotero.Translate('search') with saveItem left at its default of true. t.setSearch(an object in toArray() form, e.g. {itemType: 'journalArticle', <the field the user's translator reads>: the identifier the user enters}). t.getTranslators(), or the 'translators' handler if detection runs asynchronously, to see that the new translator detects it. t.setTranslator(the new translatorID). t.setHandler('itemDone', fn). t.setHandler('done', fn). t.translate().",
+       "takes": "Each saved Zotero.Item passed to itemDone, and t.newItems (the new itemIDs)."
+      },
+      {
+       "tool": "Zotero.Items.get(ids...)",
+       "arguments": "The itemIDs from t.newItems.",
+       "takes": "The new items. toArray() confirms the title, creators and other fields that the lookup filled in."
+      }
+     ]
+    }
    },
    "6.0.0#3/1": {
     "supported": true,
@@ -2847,32 +2862,11 @@
     ]
    },
    "6.0.0#2/3": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "getService('@zotero.org/Zotero;1').wrappedJSObject",
-      "arguments": "Call Zotero.getZoteroDirectory().",
-      "takes": "The data directory, which contains the translators folder."
-     },
-     {
-      "tool": "Zotero.Translate.Export",
-      "arguments": "Write <data dir>/translators/<label>.js. The header holds a new translatorID, label, translatorType 2, target (the output file extension) and displayOptions such as exportNotes and exportCharset. The code is doExport, laid out to the institution's format specification given by the user.",
-      "takes": "The exporter appears in the export dialog and in Quick Copy (export=<translatorID>). The user then exports the library, a collection or the selected items to the file."
-     },
-     {
-      "tool": "Zotero.nextItem()",
-      "arguments": "Called in a loop inside doExport: while(item = Zotero.nextItem()).",
-      "takes": "Each exported item's itemType, fields, creators, dates, tags and notes, mapped to the institution's fields."
-     },
-     {
-      "tool": "Zotero.read(bytes) / Zotero.getXML() / Zotero.write(data) / Zotero.setCharacterSet(charset) / Zotero.RDF.*",
-      "arguments": "Zotero.write(<formatted record string built from each item>). Optionally call Zotero.setCharacterSet to set the encoding the institution requires.",
-      "takes": "The output written to the export file the user chose."
-     }
-    ],
-    "missing": "",
+    "feasible": false,
+    "steps": [],
+    "missing": "The story asks for a new exporter installed in the app. That means a translator script (translatorType 2 with doExport) saved in <data dir>/translators/, which Zotero runs later when the user exports or uses Quick Copy. The assistant cannot install a plugin, extension, add-on or script, and cannot register code for the app to run later, so it cannot add a translator file. Zotero.nextItem() and Zotero.write() exist only inside such an installed export translator. The other route the earlier reader named, getService('@zotero.org/Zotero;1').wrappedJSObject, works only from an installed extension's chrome JS, which the assistant also cannot provide. No other tool adds an export format to the library.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -2890,7 +2884,33 @@
       "tool": "getService('@zotero.org/Zotero;1').wrappedJSObject",
       "for": "Zotero.getZoteroDirectory() locates the translators folder."
      }
-    ]
+    ],
+    "installed": "It writes a new export translator script into the translators folder, where Zotero loads and runs it later from the export dialog and Quick Copy.",
+    "before_installed": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "getService('@zotero.org/Zotero;1').wrappedJSObject",
+       "arguments": "Call Zotero.getZoteroDirectory().",
+       "takes": "The data directory, which contains the translators folder."
+      },
+      {
+       "tool": "Zotero.Translate.Export",
+       "arguments": "Write <data dir>/translators/<label>.js. The header holds a new translatorID, label, translatorType 2, target (the output file extension) and displayOptions such as exportNotes and exportCharset. The code is doExport, laid out to the institution's format specification given by the user.",
+       "takes": "The exporter appears in the export dialog and in Quick Copy (export=<translatorID>). The user then exports the library, a collection or the selected items to the file."
+      },
+      {
+       "tool": "Zotero.nextItem()",
+       "arguments": "Called in a loop inside doExport: while(item = Zotero.nextItem()).",
+       "takes": "Each exported item's itemType, fields, creators, dates, tags and notes, mapped to the institution's fields."
+      },
+      {
+       "tool": "Zotero.read(bytes) / Zotero.getXML() / Zotero.write(data) / Zotero.setCharacterSet(charset) / Zotero.RDF.*",
+       "arguments": "Zotero.write(<formatted record string built from each item>). Optionally call Zotero.setCharacterSet to set the encoding the institution requires.",
+       "takes": "The output written to the export file the user chose."
+      }
+     ]
+    }
    },
    "6.0.0#2/4": {
     "supported": false,
@@ -2981,47 +3001,11 @@
     "was_supported": false
    },
    "6.0.0#4/1": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "getService('@zotero.org/Zotero;1').wrappedJSObject",
-      "arguments": "From an add-on's chrome code. Zotero.Prefs.get, then if needed Zotero.Prefs.set for 'httpServer.enabled' = true and 'automaticSnapshots' = true. The pref names come from the connector docs (extensions.zotero.httpServer.enabled, pref automaticSnapshots).",
-      "takes": "The live Zotero object. Both prefs are now on, so the connector server can run and HTML attachments are downloaded as snapshots."
-     },
-     {
-      "tool": "POST /connector/ping",
-      "arguments": "POST to http://127.0.0.1:<extensions.zotero.httpServer.port, default 23119>/connector/ping with Content-Length: 0.",
-      "takes": "200 means the server is up. If it does not answer, the server starts from the stored pref when Zotero next initializes."
-     },
-     {
-      "tool": "zotero-loaded",
-      "arguments": "The add-on overlays chrome://browser/content/browser.xul, the window where the user is viewing the article. It reads that tab's location URL, document.innerHTML and document.cookie.",
-      "takes": "uri, html and cookie of the news page."
-     },
-     {
-      "tool": "POST /connector/detect",
-      "arguments": "{uri, html, cookie} from the previous step.",
-      "takes": "itemType of the best match, e.g. 'newspaperArticle' (lowest priority wins). If the array is empty, use 'newspaperArticle'."
-     },
-     {
-      "tool": "Zotero.Notifier.registerObserver(observer, types) / unregisterObserver(hash)",
-      "arguments": "An observer with notify(event, type, ids, extraData), types ['item'].",
-      "takes": "The observer hash, used to unregister later. The ids of the items created by the next call."
-     },
-     {
-      "tool": "POST /connector/saveItems",
-      "arguments": "{uri: page URL, cookie: page cookie, items: [{itemType from detect, title, creators [{firstName, lastName, creatorType:'author'}], date, publicationTitle (each parsed in code from the html's title/meta tags), url: page URL, attachments: [{url: page URL, title: 'Snapshot', mimeType: 'text/html', snapshot: true}]}]}.",
-      "takes": "201 with an empty body means the item and its downloaded HTML snapshot were saved in the selected library/collection. 500 means the save failed."
-     },
-     {
-      "tool": "getService('@zotero.org/Zotero;1').wrappedJSObject",
-      "arguments": "Zotero.Items.get(ids reported by the notifier 'add' event), then Zotero.Notifier.unregisterObserver(hash).",
-      "takes": "Confirms that the new regular item has a child attachment with mimeType text/html stored under storage/<KEY>/."
-     }
-    ],
-    "missing": "",
+    "feasible": false,
+    "steps": [],
+    "missing": "Every documented route that saves a new item with a page snapshot goes through the Connector HTTP server: POST /connector/savePage, POST /connector/saveItems with an attachment {url, title, mimeType:'text/html'}, or POST /connector/saveSnapshot. That server runs only when the pref extensions.zotero.httpServer.enabled is true, and the documents say it is false by default in this build. The only documented way to change prefs is Zotero.Prefs.set on the Zotero object (getService('@zotero.org/Zotero;1').wrappedJSObject / gecko-add-ons). That object is reached only from an installed extension's chrome code, which the assistant cannot install. The same applies to Zotero.Attachments.import*. The saveItems snapshot also depends on the pref automaticSnapshots (or downloadAssociatedFiles), which the assistant likewise cannot set. No other tool, such as -file import, the zotero:// URLs or the IPC pipes, creates an item with a web-page snapshot.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -3039,35 +3023,55 @@
       "tool": "getService('@zotero.org/Zotero;1').wrappedJSObject",
       "for": "Zotero.Prefs.set turns on httpServer.enabled and automaticSnapshots. Zotero.Attachments.import* can also attach a snapshot to the new item directly."
      }
-    ]
+    ],
+    "installed": "It depends on an add-on that overlays browser.xul and hooks zotero-loaded to read the page, which is an extension registered in the browser.",
+    "before_installed": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "getService('@zotero.org/Zotero;1').wrappedJSObject",
+       "arguments": "From an add-on's chrome code. Zotero.Prefs.get, then if needed Zotero.Prefs.set for 'httpServer.enabled' = true and 'automaticSnapshots' = true. The pref names come from the connector docs (extensions.zotero.httpServer.enabled, pref automaticSnapshots).",
+       "takes": "The live Zotero object. Both prefs are now on, so the connector server can run and HTML attachments are downloaded as snapshots."
+      },
+      {
+       "tool": "POST /connector/ping",
+       "arguments": "POST to http://127.0.0.1:<extensions.zotero.httpServer.port, default 23119>/connector/ping with Content-Length: 0.",
+       "takes": "200 means the server is up. If it does not answer, the server starts from the stored pref when Zotero next initializes."
+      },
+      {
+       "tool": "zotero-loaded",
+       "arguments": "The add-on overlays chrome://browser/content/browser.xul, the window where the user is viewing the article. It reads that tab's location URL, document.innerHTML and document.cookie.",
+       "takes": "uri, html and cookie of the news page."
+      },
+      {
+       "tool": "POST /connector/detect",
+       "arguments": "{uri, html, cookie} from the previous step.",
+       "takes": "itemType of the best match, e.g. 'newspaperArticle' (lowest priority wins). If the array is empty, use 'newspaperArticle'."
+      },
+      {
+       "tool": "Zotero.Notifier.registerObserver(observer, types) / unregisterObserver(hash)",
+       "arguments": "An observer with notify(event, type, ids, extraData), types ['item'].",
+       "takes": "The observer hash, used to unregister later. The ids of the items created by the next call."
+      },
+      {
+       "tool": "POST /connector/saveItems",
+       "arguments": "{uri: page URL, cookie: page cookie, items: [{itemType from detect, title, creators [{firstName, lastName, creatorType:'author'}], date, publicationTitle (each parsed in code from the html's title/meta tags), url: page URL, attachments: [{url: page URL, title: 'Snapshot', mimeType: 'text/html', snapshot: true}]}]}.",
+       "takes": "201 with an empty body means the item and its downloaded HTML snapshot were saved in the selected library/collection. 500 means the save failed."
+      },
+      {
+       "tool": "getService('@zotero.org/Zotero;1').wrappedJSObject",
+       "arguments": "Zotero.Items.get(ids reported by the notifier 'add' event), then Zotero.Notifier.unregisterObserver(hash).",
+       "takes": "Confirms that the new regular item has a child attachment with mimeType text/html stored under storage/<KEY>/."
+      }
+     ]
+    }
    },
    "6.0.0#4/2": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "getService('@zotero.org/Zotero;1').wrappedJSObject",
-      "arguments": "Zotero.Prefs.get/Zotero.Prefs.set 'httpServer.enabled' = true if it is false.",
-      "takes": "Connector server is enabled."
-     },
-     {
-      "tool": "POST /connector/ping",
-      "arguments": "POST http://127.0.0.1:23119/connector/ping, Content-Length: 0.",
-      "takes": "200 means the server is running."
-     },
-     {
-      "tool": "zotero-loaded",
-      "arguments": "The add-on overlays chrome://browser/content/browser.xul and reads the blog tab's URL, document.innerHTML and document.cookie.",
-      "takes": "url, html and cookie of the page."
-     },
-     {
-      "tool": "POST /connector/saveSnapshot",
-      "arguments": "{url: page URL, html: page innerHTML, cookie: page cookie}, all from the previous step. No translator is involved.",
-      "takes": "201 means a bare 'webpage' item (title = document title, url, accessDate) and an imported HTML snapshot attachment were created in the selected library/collection. 500 means an error."
-     }
-    ],
-    "missing": "",
+    "feasible": false,
+    "steps": [],
+    "missing": "A standalone page snapshot needs POST /connector/saveSnapshot, or Zotero.Attachments.import* on the Zotero object. The connector endpoint answers only if extensions.zotero.httpServer.enabled is true, which is off by default. Turning the pref on (Zotero.Prefs.set) or calling Zotero.Attachments directly needs getService('@zotero.org/Zotero;1').wrappedJSObject, which is reachable only from an installed extension's chrome JS. The assistant cannot install one. saveSnapshot would also need the page's html, which the assistant has no documented tool to read from the user's browser. No remaining route (command line -file, zotero:// handlers, IPC pipes) saves a web-page snapshot.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -3081,40 +3085,40 @@
       "tool": "getService('@zotero.org/Zotero;1').wrappedJSObject",
       "for": "Zotero.Attachments.import* with no parent item saves the page snapshot as a standalone attachment. Zotero.Prefs.set enables the HTTP server if the connector route is used."
      }
-    ]
+    ],
+    "installed": "Reading the blog tab's content relies on an installed add-on overlaying browser.xul through the zotero-loaded hook.",
+    "before_installed": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "getService('@zotero.org/Zotero;1').wrappedJSObject",
+       "arguments": "Zotero.Prefs.get/Zotero.Prefs.set 'httpServer.enabled' = true if it is false.",
+       "takes": "Connector server is enabled."
+      },
+      {
+       "tool": "POST /connector/ping",
+       "arguments": "POST http://127.0.0.1:23119/connector/ping, Content-Length: 0.",
+       "takes": "200 means the server is running."
+      },
+      {
+       "tool": "zotero-loaded",
+       "arguments": "The add-on overlays chrome://browser/content/browser.xul and reads the blog tab's URL, document.innerHTML and document.cookie.",
+       "takes": "url, html and cookie of the page."
+      },
+      {
+       "tool": "POST /connector/saveSnapshot",
+       "arguments": "{url: page URL, html: page innerHTML, cookie: page cookie}, all from the previous step. No translator is involved.",
+       "takes": "201 means a bare 'webpage' item (title = document title, url, accessDate) and an imported HTML snapshot attachment were created in the selected library/collection. 500 means an error."
+      }
+     ]
+    }
    },
    "6.0.0#4/3": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "getService('@zotero.org/Zotero;1').wrappedJSObject",
-      "arguments": "Zotero.Prefs.set 'httpServer.enabled' = true if it is off. Zotero.Notifier.registerObserver({notify}, ['item']).",
-      "takes": "Server enabled. An observer hash that will report the new item and attachment ids."
-     },
-     {
-      "tool": "POST /connector/ping",
-      "arguments": "POST http://127.0.0.1:23119/connector/ping.",
-      "takes": "200 means the server is up."
-     },
-     {
-      "tool": "zotero-loaded",
-      "arguments": "The add-on in chrome://browser/content/browser.xul reads the current tab's URL, document.innerHTML and document.cookie.",
-      "takes": "url, html and cookie of the page with its images and layout."
-     },
-     {
-      "tool": "POST /connector/saveSnapshot",
-      "arguments": "{url, html, cookie} from the previous step.",
-      "takes": "201. A webpage item plus an imported HTML snapshot attachment are saved in storage/<KEY>/. The notifier gives their itemIDs, and Zotero.Items.get(ids) picks the attachment's numeric itemID."
-     },
-     {
-      "tool": "zotero://attachment/<itemID>/[<fileName>]",
-      "arguments": "First open a channel on zotero://attachment/<attachment itemID>/ to get the main snapshot file. In code, collect the relative src/href file names it references. Then open zotero://attachment/<itemID>/<fileName> for each one.",
-      "takes": "The stored snapshot HTML and its sibling files (the page's images, stylesheets) read offline. 'File not found' flags any piece that is missing."
-     }
-    ],
-    "missing": "",
+    "feasible": false,
+    "steps": [],
+    "missing": "The earlier plan relies on gecko-add-ons code to read the live page's innerHTML and cookie (and ZoteroPane.addItemFromPage), but installing an add-on is outside what the assistant can do. POST /connector/saveSnapshot works only when extensions.zotero.httpServer.enabled is true. That pref is false by default and can be changed only through Zotero.Prefs.set on the Zotero object, which again needs an installed extension. Without the live page's HTML, and with no reachable save endpoint, the assistant cannot store a snapshot that keeps the page's images, layout and embedded content. Opening zotero://attachment/<itemID>/ would only check a snapshot that already exists, and it also needs chrome code or a Firefox tab to open the channel.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -3132,7 +3136,38 @@
       "tool": "zotero://attachment/<itemID>/[<fileName>]",
       "for": "Open the stored snapshot file and its sibling image files offline to check the copy."
      }
-    ]
+    ],
+    "installed": "Capturing the page's HTML and cookie depends on an add-on registered as an overlay on browser.xul.",
+    "before_installed": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "getService('@zotero.org/Zotero;1').wrappedJSObject",
+       "arguments": "Zotero.Prefs.set 'httpServer.enabled' = true if it is off. Zotero.Notifier.registerObserver({notify}, ['item']).",
+       "takes": "Server enabled. An observer hash that will report the new item and attachment ids."
+      },
+      {
+       "tool": "POST /connector/ping",
+       "arguments": "POST http://127.0.0.1:23119/connector/ping.",
+       "takes": "200 means the server is up."
+      },
+      {
+       "tool": "zotero-loaded",
+       "arguments": "The add-on in chrome://browser/content/browser.xul reads the current tab's URL, document.innerHTML and document.cookie.",
+       "takes": "url, html and cookie of the page with its images and layout."
+      },
+      {
+       "tool": "POST /connector/saveSnapshot",
+       "arguments": "{url, html, cookie} from the previous step.",
+       "takes": "201. A webpage item plus an imported HTML snapshot attachment are saved in storage/<KEY>/. The notifier gives their itemIDs, and Zotero.Items.get(ids) picks the attachment's numeric itemID."
+      },
+      {
+       "tool": "zotero://attachment/<itemID>/[<fileName>]",
+       "arguments": "First open a channel on zotero://attachment/<attachment itemID>/ to get the main snapshot file. In code, collect the relative src/href file names it references. Then open zotero://attachment/<itemID>/<fileName> for each one.",
+       "takes": "The stored snapshot HTML and its sibling files (the page's images, stylesheets) read offline. 'File not found' flags any piece that is missing."
+      }
+     ]
+    }
    },
    "6.0.0#4/4": {
     "supported": true,
@@ -3925,42 +3960,11 @@
     ]
    },
    "6.0.0#2/1": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "detectWeb(doc, url) / doWeb(doc, url)",
-      "arguments": "Write '<Label>.js' into <Zotero data dir>/translators/ (data dir given by the user). It starts with a JSON header {translatorID: new GUID, label, creator, target: regexp for the archive site's URLs (from the user), minVersion, maxVersion, priority, inRepository: false, translatorType: 4, browserSupport, lastUpdated}. It is followed by detectWeb(doc, url), which returns the item type (or 'multiple' for lists), and doWeb(doc, url), which reads the record fields with ZU.xpath on the site's page structure (from sample page HTML the user gives).",
-      "takes": "The translator is installed and runs on matching pages."
-     },
-     {
-      "tool": "Zotero.Item#complete()",
-      "arguments": "Inside doWeb: var item = new Zotero.Item(<type>); then set title, date, creators [{firstName, lastName, creatorType}], publisher, url, tags, notes, attachments [{url, title, mimeType}]; then call item.complete().",
-      "takes": "Each captured record is saved with full bibliographic details in the selected library/collection."
-     },
-     {
-      "tool": "POST /connector/getTranslators",
-      "arguments": "JSON body {url: <a record page URL on the archive site, from the user>}.",
-      "takes": "Confirms that the new translatorID and label are listed, so the translator is installed and its target matches."
-     },
-     {
-      "tool": "POST /connector/detect",
-      "arguments": "JSON body {uri: record page URL, html: that page's innerHTML, cookie: its document.cookie}.",
-      "takes": "An entry with the new translatorID and the item type detectWeb returned."
-     },
-     {
-      "tool": "POST /connector/savePage",
-      "arguments": "JSON body {uri, html, cookie: same page, translatorID: the new translator's GUID from detect}.",
-      "takes": "A 201 response with items[] shows the saved records and their fields. A 300 response gives selectItems and instanceID for a list page."
-     },
-     {
-      "tool": "POST /connector/selectItems",
-      "arguments": "Only after a 300 response: JSON body {instanceID: from the savePage response, selectedItems: the subset of the offered {key: title} the user wants}.",
-      "takes": "A 201 response with the saved items."
-     }
-    ],
-    "missing": "",
+    "feasible": false,
+    "steps": [],
+    "missing": "The story asks for a web translator file to be added to <Zotero data dir>/translators so that Zotero will run it later, whenever the user saves a page from the archive site. That would mean installing a script that the app runs later, through detectWeb(doc, url) / doWeb(doc, url) and Zotero.Item#complete(), and the assistant cannot do that. None of the documented tools writes a translator file into the translators folder either. POST /connector/getTranslators can only list translators that are already installed. POST /connector/savePage can only run an installed translator chosen by translatorID. Without the custom translator in place, neither one gives the lasting capture ability the story wants.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -3982,35 +3986,50 @@
       "tool": "POST /connector/savePage",
       "for": "Runs the custom translator on a page from the site and saves its records."
      }
-    ]
+    ],
+    "installed": "It writes a custom web translator file into the translators folder, and Zotero runs that script later on matching archive pages.",
+    "before_installed": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "detectWeb(doc, url) / doWeb(doc, url)",
+       "arguments": "Write '<Label>.js' into <Zotero data dir>/translators/ (data dir given by the user). It starts with a JSON header {translatorID: new GUID, label, creator, target: regexp for the archive site's URLs (from the user), minVersion, maxVersion, priority, inRepository: false, translatorType: 4, browserSupport, lastUpdated}. It is followed by detectWeb(doc, url), which returns the item type (or 'multiple' for lists), and doWeb(doc, url), which reads the record fields with ZU.xpath on the site's page structure (from sample page HTML the user gives).",
+       "takes": "The translator is installed and runs on matching pages."
+      },
+      {
+       "tool": "Zotero.Item#complete()",
+       "arguments": "Inside doWeb: var item = new Zotero.Item(<type>); then set title, date, creators [{firstName, lastName, creatorType}], publisher, url, tags, notes, attachments [{url, title, mimeType}]; then call item.complete().",
+       "takes": "Each captured record is saved with full bibliographic details in the selected library/collection."
+      },
+      {
+       "tool": "POST /connector/getTranslators",
+       "arguments": "JSON body {url: <a record page URL on the archive site, from the user>}.",
+       "takes": "Confirms that the new translatorID and label are listed, so the translator is installed and its target matches."
+      },
+      {
+       "tool": "POST /connector/detect",
+       "arguments": "JSON body {uri: record page URL, html: that page's innerHTML, cookie: its document.cookie}.",
+       "takes": "An entry with the new translatorID and the item type detectWeb returned."
+      },
+      {
+       "tool": "POST /connector/savePage",
+       "arguments": "JSON body {uri, html, cookie: same page, translatorID: the new translator's GUID from detect}.",
+       "takes": "A 201 response with items[] shows the saved records and their fields. A 300 response gives selectItems and instanceID for a list page."
+      },
+      {
+       "tool": "POST /connector/selectItems",
+       "arguments": "Only after a 300 response: JSON body {instanceID: from the savePage response, selectedItems: the subset of the offered {key: title} the user wants}.",
+       "takes": "A 201 response with the saved items."
+      }
+     ]
+    }
    },
    "6.0.0#2/3": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "Zotero.Translate.Export.prototype._entryFunctionSuffix = \"Export\"",
-      "arguments": "Write '<Format name>.js' into <Zotero data dir>/translators/ (data dir from the user). It starts with a JSON header {translatorID: new GUID, label: the institution's format name, creator, target: file extension, minVersion, maxVersion, priority, inRepository: false, translatorType: 2, lastUpdated, configOptions: {getCollections: true} if the format needs collections, displayOptions}. It is followed by doExport(), which builds the institution's format (spec from the user) and writes it with Zotero.write(string) after Zotero.setCharacterSet.",
-      "takes": "The exporter is installed. Zotero runs it when the user picks it under Export Library/Collection/Items (or Quick Copy) and writes the produced file."
-     },
-     {
-      "tool": "Zotero.nextItem()",
-      "arguments": "Called in a loop inside doExport until it returns false.",
-      "takes": "Each exported item's itemType, fields, creators, tags, dates, collections and attachments. These are mapped to the institution's fields in the output text."
-     },
-     {
-      "tool": "Zotero.nextCollection()",
-      "arguments": "Called inside doExport only when configOptions.getCollections is set and the format needs grouping.",
-      "takes": "The collection name, id, childItems and descendents, used to structure the output."
-     },
-     {
-      "tool": "POST /connector/getTranslators",
-      "arguments": "JSON body {} (no url), so every installed translator is listed.",
-      "takes": "Confirms that the new translatorID is listed with translatorType 2, so it is installed and can be chosen as an export format."
-     }
-    ],
-    "missing": "",
+    "feasible": false,
+    "steps": [],
+    "missing": "The story asks for an export translator to be added to the translators folder. It would define doExport() and use Zotero.nextItem() and Zotero.nextCollection(), and Zotero would run it on Export Library/Collection/Items. That would mean installing a script the app runs later, which the assistant cannot do. None of the documented tools installs a translator file. Zotero.Translate.Export, Zotero.nextItem() and Zotero.nextCollection() exist only inside a translator that Zotero has already loaded, so the assistant cannot call them to add the exporter.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -4028,7 +4047,33 @@
       "tool": "Zotero.nextCollection()",
       "for": "Reads the collection structure when the format needs it."
      }
-    ]
+    ],
+    "installed": "It installs a custom export translator file in the translators folder, and Zotero runs it later whenever the user picks that export format.",
+    "before_installed": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "Zotero.Translate.Export.prototype._entryFunctionSuffix = \"Export\"",
+       "arguments": "Write '<Format name>.js' into <Zotero data dir>/translators/ (data dir from the user). It starts with a JSON header {translatorID: new GUID, label: the institution's format name, creator, target: file extension, minVersion, maxVersion, priority, inRepository: false, translatorType: 2, lastUpdated, configOptions: {getCollections: true} if the format needs collections, displayOptions}. It is followed by doExport(), which builds the institution's format (spec from the user) and writes it with Zotero.write(string) after Zotero.setCharacterSet.",
+       "takes": "The exporter is installed. Zotero runs it when the user picks it under Export Library/Collection/Items (or Quick Copy) and writes the produced file."
+      },
+      {
+       "tool": "Zotero.nextItem()",
+       "arguments": "Called in a loop inside doExport until it returns false.",
+       "takes": "Each exported item's itemType, fields, creators, tags, dates, collections and attachments. These are mapped to the institution's fields in the output text."
+      },
+      {
+       "tool": "Zotero.nextCollection()",
+       "arguments": "Called inside doExport only when configOptions.getCollections is set and the format needs grouping.",
+       "takes": "The collection name, id, childItems and descendents, used to structure the output."
+      },
+      {
+       "tool": "POST /connector/getTranslators",
+       "arguments": "JSON body {} (no url), so every installed translator is listed.",
+       "takes": "Confirms that the new translatorID is listed with translatorType 2, so it is installed and can be chosen as an export format."
+      }
+     ]
+    }
    },
    "6.0.0#2/4": {
     "supported": false,
@@ -5185,37 +5230,11 @@
     ]
    },
    "6.0.0#2/1": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "load translator from <dataDir>/translators/<Label>.js",
-      "arguments": "Write <dataDir>/translators/<Label>.js. The data directory is the user's Zotero data directory, and the label is the archive's name. The file starts with a JSON header: translatorID (a new GUID the assistant makes), label, creator (the user), target (a regex for the archive site's URLs, from the site address the user gives), minVersion, maxVersion, priority, inRepository false, translatorType 4, browserSupport, and lastUpdated (the current 'YYYY-MM-DD HH:MM:SS'). The code follows the header. detectWeb(doc, url) returns an item type or 'multiple'. doWeb(doc, url) builds new Zotero.Item(type) with title, creators, date, publisher and other fields read from the page structure the user describes, uses Zotero.selectItems for list pages, and calls item.complete().",
-      "takes": "The file is in place. It is picked up on Zotero.Translators.init()/reinit() or on a restart."
-     },
-     {
-      "tool": "@zotero.org/Zotero;1 service (get the Zotero object)",
-      "arguments": "From add-on code: Components.classes['@zotero.org/Zotero;1'].getService(Components.interfaces.nsISupports).wrappedJSObject, then call Zotero.Translators.reinit(). Restarting Zotero has the same effect.",
-      "takes": "The new translator is loaded into the translator cache (translatorCache)."
-     },
-     {
-      "tool": "POST /connector/getTranslators",
-      "arguments": "JSON {url: <an archive record page URL the user gives>}",
-      "takes": "The returned array contains an entry with the new translatorID and label. This confirms that the target regex matches the site."
-     },
-     {
-      "tool": "POST /connector/savePage",
-      "arguments": "JSON {uri: <record page URL>, html: <that page's HTML from the user's browser>, cookie: <the page's cookie string, optional>, sessionID: <new ID the assistant makes>, translatorID: <the GUID written in step 1>}",
-      "takes": "201 {items:[{id, title, itemType, attachments}]}: the record is saved with full bibliographic fields. A 300 {selectItems, instanceID} reply means the page lists several records."
-     },
-     {
-      "tool": "POST /connector/selectItems",
-      "arguments": "Only after a 300 reply. JSON {instanceID: <from the 300 response>, selectedItems: <the {key:title} subset of selectItems the user picks>}",
-      "takes": "201 {items:[...]}: the chosen records are saved into the selected library/collection."
-     }
-    ],
-    "missing": "",
+    "feasible": false,
+    "steps": [],
+    "missing": "The story asks to add the user's own capture code for the archive site to the library folder, so that later saves from that site use it. In the documents, that means dropping a web translator .js file into <dataDir>/translators. Zotero then runs that file's detectWeb/doWeb later, whenever a page is saved through /connector/detect or /connector/savePage. A translator is a plug-in script that the app runs later. Installing a plug-in or script, or registering code for the app to run later, is outside what the assistant can do. No tool writes a translator file for it. POST /connector/getTranslators, POST /connector/savePage and POST /connector/selectItems only list or run translators that are already installed. They cannot add one. The assistant could save individual records now with POST /connector/saveItems, using fields it builds itself, but that does not leave the user's own capture code in the library folder.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -5237,35 +5256,45 @@
       "tool": "POST /connector/selectItems",
       "for": "Picks which records to save when the page lists several."
      }
-    ]
+    ],
+    "installed": "It writes a new web translator JavaScript file into the translators folder, and Zotero loads it and runs its detectWeb/doWeb code later whenever the user saves from that site.",
+    "before_installed": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "load translator from <dataDir>/translators/<Label>.js",
+       "arguments": "Write <dataDir>/translators/<Label>.js. The data directory is the user's Zotero data directory, and the label is the archive's name. The file starts with a JSON header: translatorID (a new GUID the assistant makes), label, creator (the user), target (a regex for the archive site's URLs, from the site address the user gives), minVersion, maxVersion, priority, inRepository false, translatorType 4, browserSupport, and lastUpdated (the current 'YYYY-MM-DD HH:MM:SS'). The code follows the header. detectWeb(doc, url) returns an item type or 'multiple'. doWeb(doc, url) builds new Zotero.Item(type) with title, creators, date, publisher and other fields read from the page structure the user describes, uses Zotero.selectItems for list pages, and calls item.complete().",
+       "takes": "The file is in place. It is picked up on Zotero.Translators.init()/reinit() or on a restart."
+      },
+      {
+       "tool": "@zotero.org/Zotero;1 service (get the Zotero object)",
+       "arguments": "From add-on code: Components.classes['@zotero.org/Zotero;1'].getService(Components.interfaces.nsISupports).wrappedJSObject, then call Zotero.Translators.reinit(). Restarting Zotero has the same effect.",
+       "takes": "The new translator is loaded into the translator cache (translatorCache)."
+      },
+      {
+       "tool": "POST /connector/getTranslators",
+       "arguments": "JSON {url: <an archive record page URL the user gives>}",
+       "takes": "The returned array contains an entry with the new translatorID and label. This confirms that the target regex matches the site."
+      },
+      {
+       "tool": "POST /connector/savePage",
+       "arguments": "JSON {uri: <record page URL>, html: <that page's HTML from the user's browser>, cookie: <the page's cookie string, optional>, sessionID: <new ID the assistant makes>, translatorID: <the GUID written in step 1>}",
+       "takes": "201 {items:[{id, title, itemType, attachments}]}: the record is saved with full bibliographic fields. A 300 {selectItems, instanceID} reply means the page lists several records."
+      },
+      {
+       "tool": "POST /connector/selectItems",
+       "arguments": "Only after a 300 reply. JSON {instanceID: <from the 300 response>, selectedItems: <the {key:title} subset of selectItems the user picks>}",
+       "takes": "201 {items:[...]}: the chosen records are saved into the selected library/collection."
+      }
+     ]
+    }
    },
    "6.0.0#2/3": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "load translator from <dataDir>/translators/<Label>.js",
-      "arguments": "Write <dataDir>/translators/<Label>.js. The label is the institution's format name from the user. The JSON header has translatorID (a new GUID), label, creator, target (the output file extension), minVersion, maxVersion, priority, inRepository false, translatorType 2, browserSupport, and lastUpdated (now). The code follows: doExport() loops over Zotero.nextItem() (and Zotero.nextCollection() if needed) and writes each item's fields, creators and dates in the format the user specifies through Zotero.write().",
-      "takes": "The file is in place. It loads on reinit or restart."
-     },
-     {
-      "tool": "@zotero.org/Zotero;1 service (get the Zotero object)",
-      "arguments": "Get the Zotero object through the service and call Zotero.Translators.reinit(), or restart Zotero.",
-      "takes": "The exporter is loaded into the 'export' cache."
-     },
-     {
-      "tool": "POST /connector/getTranslators",
-      "arguments": "JSON {}",
-      "takes": "The returned array contains the new translatorID with translatorType 2. This confirms the exporter is installed."
-     },
-     {
-      "tool": "getAllForType",
-      "arguments": "type 'export'. Zotero calls this itself when the user opens File > Export Library/Collection/Items. It also applies when Quick Copy is set to 'export=<new translatorID>'.",
-      "takes": "The new format appears in the export list. The user exports the library or a collection, and Zotero runs doExport and writes the institution's file."
-     }
-    ],
-    "missing": "",
+    "feasible": false,
+    "steps": [],
+    "missing": "The story asks to add the user's own exporter for the institution's format to the library folder, so that File > Export and Quick Copy can produce that file from the library. In the documents, that means placing an export translator .js file (translatorType 2) in <dataDir>/translators. Zotero then runs its doExport later, when the user exports. That is installing a plug-in script that the app runs later, which the assistant cannot do. No tool installs a translator file. 'Translator plug-ins getAllForType' only lists translators that are already loaded. The 'gecko-add-ons @zotero.org/Zotero;1 service' is reached only from installed add-on code, which the assistant also cannot install. A one-time export now, for example through the remote debugger, would not leave a reusable exporter in the library folder.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -5283,7 +5312,33 @@
       "tool": "gecko-add-ons @zotero.org/Zotero;1 service",
       "for": "Lets the assistant run Zotero.Translate export with the new translator over the library's items to produce the file directly."
      }
-    ]
+    ],
+    "installed": "It installs a custom export translator script that stays in Zotero and is run later from File > Export or Quick Copy.",
+    "before_installed": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "load translator from <dataDir>/translators/<Label>.js",
+       "arguments": "Write <dataDir>/translators/<Label>.js. The label is the institution's format name from the user. The JSON header has translatorID (a new GUID), label, creator, target (the output file extension), minVersion, maxVersion, priority, inRepository false, translatorType 2, browserSupport, and lastUpdated (now). The code follows: doExport() loops over Zotero.nextItem() (and Zotero.nextCollection() if needed) and writes each item's fields, creators and dates in the format the user specifies through Zotero.write().",
+       "takes": "The file is in place. It loads on reinit or restart."
+      },
+      {
+       "tool": "@zotero.org/Zotero;1 service (get the Zotero object)",
+       "arguments": "Get the Zotero object through the service and call Zotero.Translators.reinit(), or restart Zotero.",
+       "takes": "The exporter is loaded into the 'export' cache."
+      },
+      {
+       "tool": "POST /connector/getTranslators",
+       "arguments": "JSON {}",
+       "takes": "The returned array contains the new translatorID with translatorType 2. This confirms the exporter is installed."
+      },
+      {
+       "tool": "getAllForType",
+       "arguments": "type 'export'. Zotero calls this itself when the user opens File > Export Library/Collection/Items. It also applies when Quick Copy is set to 'export=<new translatorID>'.",
+       "takes": "The new format appears in the export list. The user exports the library or a collection, and Zotero runs doExport and writes the institution's file."
+      }
+     ]
+    }
    },
    "6.0.0#2/4": {
     "supported": false,
@@ -6743,32 +6798,11 @@
     ]
    },
    "6.0.0#2/1": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "Load translator file from <data dir>/translators",
-      "arguments": "Write '<Label>.js' into <Zotero data directory>/translators. The file starts with a JSON header {translatorID: new UUID, label: <archive name from the user>, creator: <user's name>, target: <regex of the archive's URLs from the user>, minVersion, maxVersion, priority: 100, inRepository: false, translatorType: 4 (web bit), browserSupport, lastUpdated: <now>}. It is followed by detectWeb(doc, url) and doWeb(doc, url) code that reads the site's record pages and emits items with item.complete(). Then Zotero is restarted, or Zotero.Translators.reinit() is run, so the file is loaded.",
-      "takes": "The translator is cached in translatorCache and becomes available as a web translator."
-     },
-     {
-      "tool": "POST /connector/getTranslators",
-      "arguments": "JSON body {url: <a record page URL on the archive site, from the user>}.",
-      "takes": "Confirms that the new translatorID and label appear among the matching translators."
-     },
-     {
-      "tool": "POST /connector/detect",
-      "arguments": "JSON body {uri: <same record page URL>, html: <that page's HTML from the user's browser>}.",
-      "takes": "Confirms the new translator is returned, meaning its detectWeb recognized the record and gave its itemType."
-     },
-     {
-      "tool": "POST /connector/getTranslatorCode",
-      "arguments": "JSON body {translatorID: <the new translator's UUID>}.",
-      "takes": "The source the browser connector runs for the site. When the user saves a page, its doWeb items are saved through saveItems into the library with full bibliographic fields."
-     }
-    ],
-    "missing": "",
+    "feasible": false,
+    "steps": [],
+    "missing": "The story asks to add the user's own capture code (a web translator .js file with a JSON header, detectWeb and doWeb) to the translators folder, so that Zotero runs it later whenever the user saves a page from the archive site. Only 'Load translator file from <data dir>/translators' makes such code available, and using it means installing a script that the app runs later. The assistant cannot do that. POST /connector/getTranslators, POST /connector/detect and POST /connector/getTranslatorCode only list, test or serve translators that are already installed. None of them installs a new one. So the change the story needs, a working custom web translator in the library folder, cannot be left by any trajectory.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -6790,25 +6824,40 @@
       "tool": "POST /connector/getTranslatorCode",
       "for": "Serves the translator code to the browser connector, which then captures and saves the site's records as items"
      }
-    ]
+    ],
+    "installed": "It writes a custom web translator script into the translators folder, which Zotero loads and runs later whenever the user saves from the archive site.",
+    "before_installed": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "Load translator file from <data dir>/translators",
+       "arguments": "Write '<Label>.js' into <Zotero data directory>/translators. The file starts with a JSON header {translatorID: new UUID, label: <archive name from the user>, creator: <user's name>, target: <regex of the archive's URLs from the user>, minVersion, maxVersion, priority: 100, inRepository: false, translatorType: 4 (web bit), browserSupport, lastUpdated: <now>}. It is followed by detectWeb(doc, url) and doWeb(doc, url) code that reads the site's record pages and emits items with item.complete(). Then Zotero is restarted, or Zotero.Translators.reinit() is run, so the file is loaded.",
+       "takes": "The translator is cached in translatorCache and becomes available as a web translator."
+      },
+      {
+       "tool": "POST /connector/getTranslators",
+       "arguments": "JSON body {url: <a record page URL on the archive site, from the user>}.",
+       "takes": "Confirms that the new translatorID and label appear among the matching translators."
+      },
+      {
+       "tool": "POST /connector/detect",
+       "arguments": "JSON body {uri: <same record page URL>, html: <that page's HTML from the user's browser>}.",
+       "takes": "Confirms the new translator is returned, meaning its detectWeb recognized the record and gave its itemType."
+      },
+      {
+       "tool": "POST /connector/getTranslatorCode",
+       "arguments": "JSON body {translatorID: <the new translator's UUID>}.",
+       "takes": "The source the browser connector runs for the site. When the user saves a page, its doWeb items are saved through saveItems into the library with full bibliographic fields."
+      }
+     ]
+    }
    },
    "6.0.0#2/3": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "Load translator file from <data dir>/translators",
-      "arguments": "Write '<Format name>.js' into <Zotero data directory>/translators. The header is {translatorID: new UUID, label: <institution's format name>, creator, target: <file extension>, minVersion, maxVersion, priority, inRepository: false, translatorType: 2 (export bit), browserSupport, lastUpdated}. The doExport code reads items with Zotero.nextItem() and writes the institution's required format, as the user describes it, with Zotero.write(). Then Zotero is restarted, or Zotero.Translators.reinit() is run.",
-      "takes": "The exporter is loaded and offered as an export format."
-     },
-     {
-      "tool": "Zotero.Translate.Export",
-      "arguments": "The user runs File > Export (for the whole library or a collection) or exports selected items, and picks the new format and an output file. Zotero_File_Interface then runs the custom doExport over those items.",
-      "takes": "The file in the institution's format is written to the chosen location."
-     }
-    ],
-    "missing": "",
+    "feasible": false,
+    "steps": [],
+    "missing": "The story asks to add the user's own exporter (an export translator .js file whose doExport writes the institution's format) to the library folder, so that later exports from the library produce that format. Installing it means placing translator code that Zotero.Translate.Export runs later. This is a script installed in the app, which the assistant cannot do. This includes replacing a bundled translator under the same translatorID for the Local API format= exports. The Local API GET items could let the assistant write a one-off file now. That would not give the user an installed exporter they can run themselves from the library, which is the change the story wants.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -6822,7 +6871,23 @@
       "tool": "Zotero.Translate.Export",
       "for": "File > Export or exportItems runs the custom doExport over the library, a collection or selected items and writes the file in the required format"
      }
-    ]
+    ],
+    "installed": "It installs a custom export translator script whose doExport code Zotero runs later whenever the user exports in that format.",
+    "before_installed": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "Load translator file from <data dir>/translators",
+       "arguments": "Write '<Format name>.js' into <Zotero data directory>/translators. The header is {translatorID: new UUID, label: <institution's format name>, creator, target: <file extension>, minVersion, maxVersion, priority, inRepository: false, translatorType: 2 (export bit), browserSupport, lastUpdated}. The doExport code reads items with Zotero.nextItem() and writes the institution's required format, as the user describes it, with Zotero.write(). Then Zotero is restarted, or Zotero.Translators.reinit() is run.",
+       "takes": "The exporter is loaded and offered as an export format."
+      },
+      {
+       "tool": "Zotero.Translate.Export",
+       "arguments": "The user runs File > Export (for the whole library or a collection) or exports selected items, and picks the new format and an output file. Zotero_File_Interface then runs the custom doExport over those items.",
+       "takes": "The file in the institution's format is written to the chosen location."
+      }
+     ]
+    }
    },
    "6.0.0#2/4": {
     "supported": true,
@@ -7700,6 +7765,625 @@
   "10.0.7": {
    "was": 40,
    "now": 39
+  }
+ },
+ "installed_rule": {
+  "rule": "code left in the app is not an action of the API side (@user 2026-12-02)",
+  "passes": [
+   {
+    "supported": 138,
+    "candidates": 75,
+    "audited": 6,
+    "audit_installs": 0,
+    "split": 0,
+    "installs": 13,
+    "still_supported": 0
+   },
+   {
+    "candidate_words": "plug-?ins?\\b|extension|add-?on|\\bregister|\\.on[A-Z]\\w*|observer|listener|addEventListener|callback|\\bhook|webhook|\\bcron\\b|schedul|onStart|install|socket|subscri|\\bwatch|poll|long-?(running|lived)|\\blive\\b|as (it|they) happen|\\.on\\(|keeps? running|daemon|background",
+    "unsorted_supported": 57,
+    "candidates": 8,
+    "audited": 5,
+    "audit_installs": 0,
+    "split": 0,
+    "installs": 0,
+    "still_supported": 0
+   },
+   {
+    "candidate_words": "plug-?ins?\\b|extension|add-?on|\\bregister|\\.on[A-Z]\\w*|observer|listener|addEventListener|callback|\\bhook|webhook|\\bcron\\b|schedul|onStart|install|socket|subscri|\\bwatch|poll|long-?(running|lived)|\\blive\\b|as (it|they) happen|\\.on\\(|keeps? running|daemon|background|command[-_](?:<|[a-z])|command module|app director|custom command",
+    "unsorted_supported": 44,
+    "targeted_supplement": true,
+    "candidates": 3,
+    "audited": 0,
+    "audit_installs": 0,
+    "split": 0,
+    "installs": 0,
+    "still_supported": 0
+   }
+  ],
+  "sorted": {
+   "1.0.0|6.0.0#3/1": {
+    "installs": false,
+    "why": "It downloads a CSL style and stores it in the csl table; CSL is declarative style data the app's citation formatter reads, not code that runs later.",
+    "candidate": true,
+    "split": false
+   },
+   "1.0.0|6.0.0#3/4": {
+    "installs": false,
+    "why": "Installing the style is a direct insert of CSL XML data into the csl table, followed by immediate checks, with nothing left behind to run later.",
+    "candidate": true,
+    "split": false
+   },
+   "1.0.0|6.0.0#4/1": {
+    "installs": false,
+    "why": "The notifier observer exists only to catch the new itemID during the save and is unregistered before the request ends; the snapshot itself is a direct import.",
+    "candidate": true,
+    "split": false
+   },
+   "1.0.0|6.0.0#4/2": {
+    "installs": false,
+    "why": "The standalone snapshot is saved by a direct importFromDocument call, and the temporary observer is removed once the itemID is caught.",
+    "candidate": true,
+    "split": false
+   },
+   "1.0.0|6.0.0#4/3": {
+    "installs": false,
+    "why": "The page is persisted by a direct importFromDocument call, and the observer is only a transient helper that is unregistered within the request.",
+    "candidate": true,
+    "split": false
+   },
+   "1.0.0|6.0.0#4/4": {
+    "installs": false,
+    "why": "The loaded subscription page is saved by a direct call, and the observer is registered and unregistered within the same run.",
+    "candidate": true,
+    "split": false
+   },
+   "1.0.0|10.0.7#19/2": {
+    "installs": false,
+    "why": "The file is attached by direct importFromFile/importFromURL calls; the optional observer is temporary and removed after the attachment's itemID arrives.",
+    "candidate": true,
+    "split": false
+   },
+   "1.0.0|10.0.7#19/3": {
+    "installs": false,
+    "why": "The EPUB is attached by a direct import call, and any observer used only lasts until the attachment's itemID is received.",
+    "candidate": true,
+    "split": false
+   },
+   "1.0.1|3.0.8#5/1": {
+    "installs": false,
+    "why": "It runs getTranslators on the current page once to report whether it is saveable, and the handler is a transient callback for this run only.",
+    "candidate": true,
+    "split": false
+   },
+   "1.0.1|3.0.8#5/4": {
+    "installs": false,
+    "why": "Each open page is checked once with getTranslators, and nothing stays registered in the app afterwards.",
+    "candidate": true,
+    "split": false
+   },
+   "1.0.1|6.0.0#2/1": {
+    "installs": true,
+    "why": "It inserts the user's web translator code into the translators table, where it stays so Zotero can run it to detect and capture the archive site's pages.",
+    "candidate": true,
+    "split": false
+   },
+   "1.0.1|6.0.0#2/3": {
+    "installs": true,
+    "why": "It installs the user's export translator code into the translators table so the app can run it to produce the institution's format, now and later.",
+    "candidate": true,
+    "split": false
+   },
+   "1.0.1|6.0.0#2/4": {
+    "installs": true,
+    "why": "It installs the user's search translator code into the translators table so Zotero runs it whenever the user enters that kind of identifier.",
+    "candidate": true,
+    "split": false
+   },
+   "1.0.1|6.0.0#3/1": {
+    "installs": false,
+    "why": "The fetched CSL XML is stored as style data in the csl table and checked immediately, with no code left to run later.",
+    "candidate": true,
+    "split": false
+   },
+   "1.0.1|6.0.0#3/4": {
+    "installs": false,
+    "why": "Installing the required style is a direct insert of CSL data that the app's formatter reads, not persistent code.",
+    "candidate": true,
+    "split": false
+   },
+   "1.0.1|6.0.0#4/1": {
+    "installs": false,
+    "why": "It sets the automaticSnapshots pref, saves the current page with addItemFromPage and checks the attachment; all of these are immediate calls plus a stored setting.",
+    "candidate": true,
+    "split": false
+   },
+   "1.0.1|6.0.0#4/2": {
+    "installs": false,
+    "why": "The notifier observer is only used while the request runs and is unregistered at the end, so nothing stays in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "1.0.1|6.0.0#4/3": {
+    "installs": false,
+    "why": "Turning on a pref, calling addItemFromPage and opening the stored file are all immediate actions with no lasting code.",
+    "candidate": true,
+    "split": false
+   },
+   "1.0.1|10.0.7#4/4": {
+    "installs": false,
+    "why": "It downloads the CSL style and stores it as data in the csl table, then formats the bibliography right away; no code is left running in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "1.0.1|10.0.7#19/1": {
+    "installs": false,
+    "why": "The observer only catches the add event from the save the assistant triggers and is unregistered once the PDF is attached, so it does not outlive the request.",
+    "candidate": true,
+    "split": false
+   },
+   "1.0.1|10.0.7#19/2": {
+    "installs": false,
+    "why": "A temporary observer finds the saved item, the file is imported, and the observer is removed within the same request.",
+    "candidate": true,
+    "split": false
+   },
+   "3.0.8|3.0.8#1/3": {
+    "installs": false,
+    "why": "Sending the refresh integration command is a one-time action on the document.",
+    "candidate": true,
+    "split": false
+   },
+   "3.0.8|3.0.8#4/1": {
+    "installs": false,
+    "why": "Sending the removeCodes command is a one-time action on the document.",
+    "candidate": true,
+    "split": false
+   },
+   "3.0.8|3.0.8#4/2": {
+    "installs": false,
+    "why": "Sending the removeCodes command through the pipe or command line acts on the document immediately and leaves nothing behind.",
+    "candidate": true,
+    "split": false
+   },
+   "3.0.8|3.0.8#4/4": {
+    "installs": false,
+    "why": "Running refresh and then removeCodes are immediate commands that leave plain text and no lasting code.",
+    "candidate": true,
+    "split": false
+   },
+   "3.0.8|3.0.8#5/3": {
+    "installs": false,
+    "why": "Enabling the HTTP server pref and calling connector endpoints are a stored setting and immediate requests.",
+    "candidate": true,
+    "split": false
+   },
+   "3.0.8|6.0.0#2/3": {
+    "installs": true,
+    "why": "It writes a new export translator script into the translators folder, where Zotero loads and runs it later from the export dialog and Quick Copy.",
+    "candidate": true,
+    "split": false
+   },
+   "3.0.8|6.0.0#4/1": {
+    "installs": true,
+    "why": "It depends on an add-on that overlays browser.xul and hooks zotero-loaded to read the page, which is an extension registered in the browser.",
+    "candidate": true,
+    "split": false
+   },
+   "3.0.8|6.0.0#4/2": {
+    "installs": true,
+    "why": "Reading the blog tab's content relies on an installed add-on overlaying browser.xul through the zotero-loaded hook.",
+    "candidate": true,
+    "split": false
+   },
+   "3.0.8|6.0.0#4/3": {
+    "installs": true,
+    "why": "Capturing the page's HTML and cookie depends on an add-on registered as an overlay on browser.xul.",
+    "candidate": true,
+    "split": false
+   },
+   "3.0.8|6.0.0#4/4": {
+    "installs": false,
+    "why": "It turns on a built-in pref, reads the rendered tab once and posts it to saveSnapshot, so nothing is installed to run later.",
+    "candidate": true,
+    "split": false
+   },
+   "3.0.8|10.0.7#19/1": {
+    "installs": false,
+    "why": "It finds the just-saved item and imports the downloaded PDF as its attachment with immediate API calls, and the listed Notifier observer is never actually used.",
+    "candidate": true,
+    "split": false
+   },
+   "3.0.8|10.0.7#19/2": {
+    "installs": false,
+    "why": "It confirms the newest item and imports the already-fetched file as a child attachment right away, with no lasting code.",
+    "candidate": true,
+    "split": false
+   },
+   "4.0.29.19|3.0.8#1/3": {
+    "installs": false,
+    "why": "It sends a single refresh command to the existing integration plug-in, which regenerates the citations immediately.",
+    "candidate": true,
+    "split": false
+   },
+   "4.0.29.19|3.0.8#4/5": {
+    "installs": false,
+    "why": "It sends a single removeCodes command through the existing integration pipe, which turns the bibliography into plain text now.",
+    "candidate": true,
+    "split": false
+   },
+   "4.0.29.19|3.0.8#5/1": {
+    "installs": false,
+    "why": "It pings the server and calls getTranslators and detect for the page, then reports the result, which are immediate reads.",
+    "candidate": true,
+    "split": false
+   },
+   "4.0.29.19|3.0.8#5/3": {
+    "installs": false,
+    "why": "It only reads translator metadata and code and runs detect through Zotero's existing connector endpoints, without registering anything in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "4.0.29.19|3.0.8#5/4": {
+    "installs": false,
+    "why": "It calls getTranslators and detect for each page the librarian gives and reports which can be saved, all as immediate reads.",
+    "candidate": true,
+    "split": false
+   },
+   "4.0.29.19|3.0.8#9/4": {
+    "installs": false,
+    "why": "The import is done by Zotero's built-in -file handling, and the Notifier observer only confirms the result during this request.",
+    "candidate": true,
+    "split": false
+   },
+   "4.0.29.19|6.0.0#2/1": {
+    "installs": true,
+    "why": "It writes a custom web translator file into the translators folder, and Zotero runs that script later on matching archive pages.",
+    "candidate": true,
+    "split": false
+   },
+   "4.0.29.19|6.0.0#2/3": {
+    "installs": true,
+    "why": "It installs a custom export translator file in the translators folder, and Zotero runs it later whenever the user picks that export format.",
+    "candidate": true,
+    "split": false
+   },
+   "4.0.29.19|6.0.0#4/3": {
+    "installs": false,
+    "why": "It saves the page with addItemFromPage now and uses a temporary observer only to collect the new ids for checking.",
+    "candidate": true,
+    "split": false
+   },
+   "4.0.29.19|6.0.0#4/4": {
+    "installs": false,
+    "why": "It snapshots the logged-in tab with addItemFromPage and uses a temporary observer that it unregisters afterward, so nothing stays.",
+    "candidate": true,
+    "split": false
+   },
+   "4.0.29.19|10.0.7#19/1": {
+    "installs": false,
+    "why": "It copies the PDF into storage and inserts the attachment rows directly with immediate DB writes.",
+    "candidate": true,
+    "split": false
+   },
+   "4.0.29.19|10.0.7#19/2": {
+    "installs": false,
+    "why": "It copies the already-fetched file into storage and inserts the child attachment rows now, with no lasting code.",
+    "candidate": true,
+    "split": false
+   },
+   "6.0.0|3.0.8#1/3": {
+    "installs": false,
+    "why": "It runs Zotero's existing refresh command once, through the command line or the plug-in's pipe, and leaves no new code behind.",
+    "candidate": true,
+    "split": false
+   },
+   "6.0.0|3.0.8#1/4": {
+    "installs": false,
+    "why": "It calls the existing addBibliography and refresh commands directly, re-running refresh when needed, and registers no handler that runs later.",
+    "candidate": true,
+    "split": false
+   },
+   "6.0.0|3.0.8#4/1": {
+    "installs": false,
+    "why": "It runs the existing removeCodes command once to turn the citations into plain text.",
+    "candidate": true,
+    "split": false
+   },
+   "6.0.0|3.0.8#5/1": {
+    "installs": false,
+    "why": "It queries the connector server's getTranslators and detect endpoints and at most turns on an existing server pref, which is a setting, not code.",
+    "candidate": true,
+    "split": false
+   },
+   "6.0.0|3.0.8#5/3": {
+    "installs": false,
+    "why": "It only reads translator metadata and code and runs detection through existing connector endpoints.",
+    "candidate": true,
+    "split": false
+   },
+   "6.0.0|6.0.0#2/1": {
+    "installs": true,
+    "why": "It writes a new web translator JavaScript file into the translators folder, and Zotero loads it and runs its detectWeb/doWeb code later whenever the user saves from that site.",
+    "candidate": true,
+    "split": false
+   },
+   "6.0.0|6.0.0#2/3": {
+    "installs": true,
+    "why": "It installs a custom export translator script that stays in Zotero and is run later from File > Export or Quick Copy.",
+    "candidate": true,
+    "split": false
+   },
+   "6.0.0|6.0.0#3/1": {
+    "installs": false,
+    "why": "It installs a CSL citation style, which is declarative style data the app's own features follow, not code or a hook.",
+    "candidate": true,
+    "split": false
+   },
+   "6.0.0|6.0.0#3/3": {
+    "installs": false,
+    "why": "It installs CSL style data, including the parent style, through an existing endpoint, with no plugin or handler.",
+    "candidate": true,
+    "split": false
+   },
+   "6.0.0|6.0.0#3/4": {
+    "installs": false,
+    "why": "It is a one-time install of CSL style data through the installStyle endpoint.",
+    "candidate": true,
+    "split": false
+   },
+   "6.0.0|10.0.7#19/3": {
+    "installs": false,
+    "why": "It copies the EPUB into storage and inserts the attachment rows directly with SQL during the request.",
+    "candidate": true,
+    "split": false
+   },
+   "6.0.0|10.0.7#20/1": {
+    "installs": false,
+    "why": "It sets the existing downloadAssociatedFiles pref and saves through the connector; Zotero's own save feature does the open-access lookup.",
+    "candidate": true,
+    "split": false
+   },
+   "6.0.0|10.0.7#20/2": {
+    "installs": false,
+    "why": "It flips an existing pref, saves the item, and queries the result, with no persistent code.",
+    "candidate": true,
+    "split": false
+   },
+   "6.0.0|10.0.7#20/3": {
+    "installs": false,
+    "why": "It relies on Zotero's built-in downloadAssociatedFiles setting during the save rather than any installed hook.",
+    "candidate": true,
+    "split": false
+   },
+   "6.0.0|10.0.7#20/4": {
+    "installs": false,
+    "why": "It turns on an existing pref and saves the records; Zotero's own behaviour fetches the PDFs.",
+    "candidate": true,
+    "split": false
+   },
+   "6.0.0|10.0.7#20/5": {
+    "installs": false,
+    "why": "It turns on an existing preference, saves items through the connector and reads the results, so no code is installed or registered.",
+    "candidate": true,
+    "split": false
+   },
+   "6.0.0|10.0.7#21/3": {
+    "installs": false,
+    "why": "It only runs read-only SQL queries to find the EPUB's parent item and its type and title.",
+    "candidate": true,
+    "split": false
+   },
+   "10.0.7|3.0.8#1/3": {
+    "installs": false,
+    "why": "It runs the existing refresh integration command now, through the already-present word-processor plugin.",
+    "candidate": true,
+    "split": false
+   },
+   "10.0.7|3.0.8#3/1": {
+    "installs": false,
+    "why": "It runs the built-in exportDocument and refresh commands, so nothing is left installed to run later.",
+    "candidate": true,
+    "split": false
+   },
+   "10.0.7|3.0.8#3/2": {
+    "installs": false,
+    "why": "It runs the built-in exportDocument command once on the document.",
+    "candidate": true,
+    "split": false
+   },
+   "10.0.7|3.0.8#3/4": {
+    "installs": false,
+    "why": "It runs the existing exportDocument and refresh or addEditCitation commands, with no persistent code.",
+    "candidate": true,
+    "split": false
+   },
+   "10.0.7|3.0.8#4/4": {
+    "installs": false,
+    "why": "It runs the existing removeCodes command once to strip the field codes.",
+    "candidate": true,
+    "split": false
+   },
+   "10.0.7|3.0.8#5/1": {
+    "installs": false,
+    "why": "It queries getTranslators and detect to read which translators match the page.",
+    "candidate": true,
+    "split": false
+   },
+   "10.0.7|3.0.8#5/3": {
+    "installs": false,
+    "why": "It reads the translator hashes, metadata and code from Zotero and runs detection, without installing anything in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "10.0.7|6.0.0#2/1": {
+    "installs": true,
+    "why": "It writes a custom web translator script into the translators folder, which Zotero loads and runs later whenever the user saves from the archive site.",
+    "candidate": true,
+    "split": false
+   },
+   "10.0.7|6.0.0#2/3": {
+    "installs": true,
+    "why": "It installs a custom export translator script whose doExport code Zotero runs later whenever the user exports in that format.",
+    "candidate": true,
+    "split": false
+   },
+   "10.0.7|6.0.0#3/1": {
+    "installs": false,
+    "why": "Installing a CSL style adds declarative style data that Zotero's citation formatting follows, not executable code or a handler.",
+    "candidate": true,
+    "split": false
+   },
+   "10.0.7|6.0.0#3/3": {
+    "installs": false,
+    "why": "It installs CSL style data and its parent style, which are data files rather than code that runs later.",
+    "candidate": true,
+    "split": false
+   },
+   "10.0.7|6.0.0#3/4": {
+    "installs": false,
+    "why": "It installs a CSL style file, which is data that the app's formatting uses rather than an installed script.",
+    "candidate": true,
+    "split": false
+   },
+   "10.0.7|10.0.7#4/4": {
+    "installs": false,
+    "why": "It reads items formatted in the requested style, and any missing style is fetched by Zotero itself during the call.",
+    "candidate": true,
+    "split": false
+   },
+   "3.0.8|3.0.8#4/5": {
+    "installs": false,
+    "why": "It sends the removeCodes command once to turn the citations and bibliography into plain text, and leaves no code behind in the app.",
+    "candidate": false,
+    "split": false
+   },
+   "10.0.7|10.0.7#20/1": {
+    "installs": false,
+    "why": "It saves the item, checks for resolvers and fetches the attachment through connector endpoints while the request is handled, and nothing stays registered afterward.",
+    "candidate": false,
+    "split": false
+   },
+   "1.0.1|10.0.7#25/2": {
+    "installs": false,
+    "why": "It writes the supplied text into the full-text index tables in one transaction and checks the search right away, so no listener or plugin is left in the app.",
+    "candidate": false,
+    "split": false
+   },
+   "6.0.0|3.0.8#4/5": {
+    "installs": false,
+    "why": "It runs the removeCodes integration command once, which unlinks the fields immediately, and installs nothing that runs later.",
+    "candidate": false,
+    "split": false
+   },
+   "10.0.7|3.0.8#1/4": {
+    "installs": false,
+    "why": "The bibliography is kept current by running the refresh command again later, not by any observer or job left in the app, and the word-processor plugin is existing app infrastructure that the assistant does not install.",
+    "candidate": false,
+    "split": false
+   },
+   "6.0.0|10.0.7#2/5": {
+    "installs": false,
+    "why": "It launches Zotero once with a file:// URL that brings up the import prompt, and leaves no code behind.",
+    "candidate": false,
+    "split": false
+   },
+   "1.0.1|6.0.0#4/4": {
+    "installs": false,
+    "why": "It turns on the automaticSnapshots setting, which the app follows itself, and calls addItemFromPage and Items.get directly; nothing is installed or registered.",
+    "candidate": true,
+    "split": false
+   },
+   "4.0.29.19|3.0.8#4/2": {
+    "installs": false,
+    "why": "It sends a single removeCodes integration command that converts the citations to plain text right away.",
+    "candidate": true,
+    "split": false
+   },
+   "4.0.29.19|6.0.0#4/1": {
+    "installs": false,
+    "why": "It makes direct connector HTTP calls to save the item and snapshot, and polls attachmentProgress while the request is handled.",
+    "candidate": true,
+    "split": false
+   },
+   "4.0.29.19|10.0.7#19/3": {
+    "installs": false,
+    "why": "It reads and inserts database rows and copies the file directly; nothing stays behind to run later.",
+    "candidate": true,
+    "split": false
+   },
+   "4.0.29.19|10.0.7#25/2": {
+    "installs": false,
+    "why": "It writes full-text index rows directly to the database now and checks the result.",
+    "candidate": true,
+    "split": false
+   },
+   "10.0.7|3.0.8#4/2": {
+    "installs": false,
+    "why": "It makes a single integration request that runs removeCodes on the document.",
+    "candidate": true,
+    "split": false
+   },
+   "10.0.7|10.0.7#19/2": {
+    "installs": false,
+    "why": "It makes direct saveItems and saveAttachment connector calls that store the item and file now.",
+    "candidate": true,
+    "split": false
+   },
+   "10.0.7|10.0.7#21/3": {
+    "installs": false,
+    "why": "It saves the EPUB and then polls getRecognizedItem during the request; the assistant registers nothing.",
+    "candidate": true,
+    "split": false
+   },
+   "1.0.0|3.0.8#9/4": {
+    "installs": false,
+    "why": "The 'done' handler is only a completion callback for the translation the assistant runs now, not code that stays in the app afterward.",
+    "candidate": false,
+    "split": false
+   },
+   "10.0.7|6.0.0#7/4": {
+    "installs": false,
+    "why": "It runs a refresh transaction by direct execCommand and respond calls that finish within the request.",
+    "candidate": false,
+    "split": false
+   },
+   "10.0.7|3.0.8#9/4": {
+    "installs": false,
+    "why": "It opens the file with the -file command-line flag, which triggers the app's own import right away.",
+    "candidate": false,
+    "split": false
+   },
+   "10.0.7|6.0.0#7/1": {
+    "installs": false,
+    "why": "It drives an addCitation transaction through direct connector calls until Document.complete.",
+    "candidate": false,
+    "split": false
+   },
+   "3.0.8|3.0.8#3/4": {
+    "installs": false,
+    "why": "It issues integration commands (setDocPrefs, refresh, addCitation, editCitation) that act on the documents directly.",
+    "candidate": false,
+    "split": false
+   },
+   "4.0.29.19|10.0.7#2/5": {
+    "installs": false,
+    "why": "It runs the existing -file command-line flag, and Zotero's built-in import translators handle the file right away, so nothing is installed or registered to run later.",
+    "candidate": true,
+    "split": false
+   },
+   "6.0.0|3.0.8#9/4": {
+    "installs": false,
+    "why": "It opens the downloaded file through the existing -url command-line flag (or the connector import endpoint), which triggers Zotero's built-in import confirmation, so nothing has to stay behind in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "10.0.7|3.0.8#3/5": {
+    "installs": false,
+    "why": "It runs the existing exportDocument and refresh integration commands directly, and the citations stay linked through item URIs stored in the field codes, not through any installed code or hook.",
+    "candidate": true,
+    "split": false
+   }
   }
  }
 }

@@ -22484,27 +22484,11 @@
     ]
    },
    "15.13#16/2": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "query content://org.tasks.api/v0/reminders",
-      "arguments": "URI content://org.tasks.api/v0/reminders?limit=0 to get EXTRA_TOTAL_COUNT, then a query with limit = that count. Requires READ_TASKS. This first use also starts the provider watching Room.",
-      "takes": "The full current reminder set (_id, task_id, type, trigger_at, offset_ms, place_id) as the companion's baseline."
-     },
-     {
-      "tool": "notifyChange (content://org.tasks.api/v0/<collection> change notifications for registerContentObserver)",
-      "arguments": "ContentResolver.registerContentObserver(Uri.parse('content://org.tasks.api/v0/reminders'), true, observer), registered after the first query.",
-      "takes": "An onChange(false, content://org.tasks.api/v0/reminders) callback whenever alarms, geofences, tasks or caldav_tasks change, from this API, sync or the app's UI. The callback carries no payload."
-     },
-     {
-      "tool": "query content://org.tasks.api/v0/reminders",
-      "arguments": "The same query, run again in each onChange.",
-      "takes": "The current reminders. The companion compares them in code with the previous set to find what was added, changed or removed, and drops outdated alerts."
-     }
-    ],
-    "missing": "",
+    "feasible": false,
+    "steps": [],
+    "missing": "The story needs the companion app to be told about every later add, change or removal of a reminder. That only happens through an observer registered with registerContentObserver on content://org.tasks.api/v0/reminders that stays registered over time. Registering an observer, listener or callback that runs later is something the assistant cannot do: its code stops when the request is handled. Tasks.org has no stored setting that makes it push reminder changes to another app on its own; notifyChange only reaches observers that some running process has already registered. Querying content://org.tasks.api/v0/reminders gives only a one-time snapshot, not ongoing notice.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -22518,45 +22502,35 @@
       "tool": "query content://org.tasks.api/v0/reminders",
       "for": "Re-reads the current reminders after each notification, since notifications carry no data. The first query also starts the provider watching for changes."
      }
-    ]
+    ],
+    "installed": "It registers a content observer whose onChange callback re-queries the reminders whenever they change later.",
+    "before_installed": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "query content://org.tasks.api/v0/reminders",
+       "arguments": "URI content://org.tasks.api/v0/reminders?limit=0 to get EXTRA_TOTAL_COUNT, then a query with limit = that count. Requires READ_TASKS. This first use also starts the provider watching Room.",
+       "takes": "The full current reminder set (_id, task_id, type, trigger_at, offset_ms, place_id) as the companion's baseline."
+      },
+      {
+       "tool": "notifyChange (content://org.tasks.api/v0/<collection> change notifications for registerContentObserver)",
+       "arguments": "ContentResolver.registerContentObserver(Uri.parse('content://org.tasks.api/v0/reminders'), true, observer), registered after the first query.",
+       "takes": "An onChange(false, content://org.tasks.api/v0/reminders) callback whenever alarms, geofences, tasks or caldav_tasks change, from this API, sync or the app's UI. The callback carries no payload."
+      },
+      {
+       "tool": "query content://org.tasks.api/v0/reminders",
+       "arguments": "The same query, run again in each onChange.",
+       "takes": "The current reminders. The companion compares them in code with the previous set to find what was added, changed or removed, and drops outdated alerts."
+      }
+     ]
+    }
    },
    "15.13#16/3": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "query content://org.tasks.api/v0/tags",
-      "arguments": "URI content://org.tasks.api/v0/tags with limit = EXTRA_TOTAL_COUNT. This first use starts provider watching.",
-      "takes": "The baseline tags (_id, name, color, icon)."
-     },
-     {
-      "tool": "query content://org.tasks.api/v0/lists",
-      "arguments": "URI content://org.tasks.api/v0/lists with limit = EXTRA_TOTAL_COUNT.",
-      "takes": "The baseline lists (_id, title, color, icon, access, account_id)."
-     },
-     {
-      "tool": "notifyChange (content://org.tasks.api/v0/<collection> change notifications for registerContentObserver)",
-      "arguments": "registerContentObserver on content://org.tasks.api/v0/tags, content://org.tasks.api/v0/task_tags and content://org.tasks.api/v0/lists, each with notifyForDescendants=true.",
-      "takes": "onChange callbacks naming the collection URI whenever tagdata, tags or caldav_lists change, including changes made by sync."
-     },
-     {
-      "tool": "query content://org.tasks.api/v0/tags",
-      "arguments": "Re-run when the tags URI notifies.",
-      "takes": "The updated tags."
-     },
-     {
-      "tool": "query content://org.tasks.api/v0/task_tags",
-      "arguments": "Re-run (content://org.tasks.api/v0/task_tags with limit = EXTRA_TOTAL_COUNT) when the task_tags URI notifies.",
-      "takes": "The updated task-tag links."
-     },
-     {
-      "tool": "query content://org.tasks.api/v0/lists",
-      "arguments": "Re-run when the lists URI notifies.",
-      "takes": "The updated lists."
-     }
-    ],
-    "missing": "",
+    "feasible": false,
+    "steps": [],
+    "missing": "Telling other apps about later tag and list changes made by sync needs lasting ContentObservers on content://org.tasks.api/v0/tags, content://org.tasks.api/v0/task_tags and content://org.tasks.api/v0/lists. The assistant cannot register an observer that outlives its request. No stored value makes Tasks.org deliver these change signals to other apps by itself. One-time queries of /v0/tags and /v0/lists cannot pick up edits that sync makes afterwards.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -22574,30 +22548,50 @@
       "tool": "query content://org.tasks.api/v0/lists",
       "for": "Re-reads the lists after a notification."
      }
-    ]
+    ],
+    "installed": "It registers content observers on tags, task_tags and lists whose callbacks run later when sync changes them.",
+    "before_installed": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "query content://org.tasks.api/v0/tags",
+       "arguments": "URI content://org.tasks.api/v0/tags with limit = EXTRA_TOTAL_COUNT. This first use starts provider watching.",
+       "takes": "The baseline tags (_id, name, color, icon)."
+      },
+      {
+       "tool": "query content://org.tasks.api/v0/lists",
+       "arguments": "URI content://org.tasks.api/v0/lists with limit = EXTRA_TOTAL_COUNT.",
+       "takes": "The baseline lists (_id, title, color, icon, access, account_id)."
+      },
+      {
+       "tool": "notifyChange (content://org.tasks.api/v0/<collection> change notifications for registerContentObserver)",
+       "arguments": "registerContentObserver on content://org.tasks.api/v0/tags, content://org.tasks.api/v0/task_tags and content://org.tasks.api/v0/lists, each with notifyForDescendants=true.",
+       "takes": "onChange callbacks naming the collection URI whenever tagdata, tags or caldav_lists change, including changes made by sync."
+      },
+      {
+       "tool": "query content://org.tasks.api/v0/tags",
+       "arguments": "Re-run when the tags URI notifies.",
+       "takes": "The updated tags."
+      },
+      {
+       "tool": "query content://org.tasks.api/v0/task_tags",
+       "arguments": "Re-run (content://org.tasks.api/v0/task_tags with limit = EXTRA_TOTAL_COUNT) when the task_tags URI notifies.",
+       "takes": "The updated task-tag links."
+      },
+      {
+       "tool": "query content://org.tasks.api/v0/lists",
+       "arguments": "Re-run when the lists URI notifies.",
+       "takes": "The updated lists."
+      }
+     ]
+    }
    },
    "15.13#16/4": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "query content://org.tasks.api/v0/places",
-      "arguments": "URI content://org.tasks.api/v0/places with limit = EXTRA_TOTAL_COUNT. This first use starts watching.",
-      "takes": "The baseline places: _id, name, latitude, longitude, radius."
-     },
-     {
-      "tool": "notifyChange (content://org.tasks.api/v0/<collection> change notifications for registerContentObserver)",
-      "arguments": "registerContentObserver(Uri.parse('content://org.tasks.api/v0/places'), true, observer).",
-      "takes": "An onChange callback whenever the places table changes, from any source."
-     },
-     {
-      "tool": "query content://org.tasks.api/v0/places",
-      "arguments": "Re-run on each onChange.",
-      "takes": "The current coordinates and radii, so the location app can update the locations it watches."
-     }
-    ],
-    "missing": "",
+    "feasible": false,
+    "steps": [],
+    "missing": "Keeping a location app informed of future changes to saved places needs a persistent observer on content://org.tasks.api/v0/places. The assistant cannot register an observer or callback that runs after it finishes. Tasks.org has no stored setting that pushes place changes to another app. Querying content://org.tasks.api/v0/places once only gives the current coordinates and radii, not notice of later changes.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -22611,45 +22605,35 @@
       "tool": "query content://org.tasks.api/v0/places",
       "for": "Re-reads the saved places (coordinates, radius) after each notification."
      }
-    ]
+    ],
+    "installed": "It registers a content observer on places whose callback re-reads the places whenever they change later.",
+    "before_installed": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "query content://org.tasks.api/v0/places",
+       "arguments": "URI content://org.tasks.api/v0/places with limit = EXTRA_TOTAL_COUNT. This first use starts watching.",
+       "takes": "The baseline places: _id, name, latitude, longitude, radius."
+      },
+      {
+       "tool": "notifyChange (content://org.tasks.api/v0/<collection> change notifications for registerContentObserver)",
+       "arguments": "registerContentObserver(Uri.parse('content://org.tasks.api/v0/places'), true, observer).",
+       "takes": "An onChange callback whenever the places table changes, from any source."
+      },
+      {
+       "tool": "query content://org.tasks.api/v0/places",
+       "arguments": "Re-run on each onChange.",
+       "takes": "The current coordinates and radii, so the location app can update the locations it watches."
+      }
+     ]
+    }
    },
    "15.13#16/5": {
-    "supported": true,
+    "supported": false,
     "was_supported": true,
-    "feasible": true,
-    "steps": [
-     {
-      "tool": "query content://org.tasks.api/v0/accounts",
-      "arguments": "URI content://org.tasks.api/v0/accounts with limit = EXTRA_TOTAL_COUNT. This first use starts watching.",
-      "takes": "The baseline accounts: _id, name, type, error."
-     },
-     {
-      "tool": "query content://org.tasks.api/v0/lists",
-      "arguments": "URI content://org.tasks.api/v0/lists with limit = EXTRA_TOTAL_COUNT, projection [_id, title, account_id].",
-      "takes": "Which lists belong to which account."
-     },
-     {
-      "tool": "notifyChange (content://org.tasks.api/v0/<collection> change notifications for registerContentObserver)",
-      "arguments": "registerContentObserver on content://org.tasks.api/v0/accounts, content://org.tasks.api/v0/lists and content://org.tasks.api/v0/tasks, each with notifyForDescendants=true.",
-      "takes": "onChange callbacks whenever caldav_accounts, caldav_lists or tasks change."
-     },
-     {
-      "tool": "query content://org.tasks.api/v0/accounts",
-      "arguments": "Re-run when the accounts or lists URI notifies.",
-      "takes": "The current account set. Comparing it in code with the previous set shows which accounts were added and which were removed."
-     },
-     {
-      "tool": "query content://org.tasks.api/v0/lists",
-      "arguments": "Re-run (filtered with account_id=<new account ids> if needed).",
-      "takes": "The list ids per account. Tasks on lists of a removed account are dropped; lists of a new account are shown."
-     },
-     {
-      "tool": "query content://org.tasks.api/v0/tasks",
-      "arguments": "content://org.tasks.api/v0/tasks?list_id=<list ids of the current accounts>, when the tasks URI notifies.",
-      "takes": "The tasks to show, now limited to existing accounts' lists."
-     }
-    ],
-    "missing": "",
+    "feasible": false,
+    "steps": [],
+    "missing": "Telling other apps when accounts are later connected or removed needs a lasting observer on content://org.tasks.api/v0/accounts, and on /v0/lists and /v0/tasks for the lists and tasks that come and go with them. The assistant cannot register an observer that persists past its request. No stored value makes Tasks.org notify other apps by itself. The account and list queries only give a snapshot of the current state.",
     "check": "",
     "passed": true,
     "unknown_tools": [],
@@ -22667,7 +22651,43 @@
       "tool": "query content://org.tasks.api/v0/lists",
       "for": "Re-reads which lists belong to which account (account_id) so the app can show or drop their tasks."
      }
-    ]
+    ],
+    "installed": "It registers content observers on accounts, lists and tasks whose callbacks react to future account changes.",
+    "before_installed": {
+     "supported": true,
+     "steps": [
+      {
+       "tool": "query content://org.tasks.api/v0/accounts",
+       "arguments": "URI content://org.tasks.api/v0/accounts with limit = EXTRA_TOTAL_COUNT. This first use starts watching.",
+       "takes": "The baseline accounts: _id, name, type, error."
+      },
+      {
+       "tool": "query content://org.tasks.api/v0/lists",
+       "arguments": "URI content://org.tasks.api/v0/lists with limit = EXTRA_TOTAL_COUNT, projection [_id, title, account_id].",
+       "takes": "Which lists belong to which account."
+      },
+      {
+       "tool": "notifyChange (content://org.tasks.api/v0/<collection> change notifications for registerContentObserver)",
+       "arguments": "registerContentObserver on content://org.tasks.api/v0/accounts, content://org.tasks.api/v0/lists and content://org.tasks.api/v0/tasks, each with notifyForDescendants=true.",
+       "takes": "onChange callbacks whenever caldav_accounts, caldav_lists or tasks change."
+      },
+      {
+       "tool": "query content://org.tasks.api/v0/accounts",
+       "arguments": "Re-run when the accounts or lists URI notifies.",
+       "takes": "The current account set. Comparing it in code with the previous set shows which accounts were added and which were removed."
+      },
+      {
+       "tool": "query content://org.tasks.api/v0/lists",
+       "arguments": "Re-run (filtered with account_id=<new account ids> if needed).",
+       "takes": "The list ids per account. Tasks on lists of a removed account are dropped; lists of a new account are shown."
+      },
+      {
+       "tool": "query content://org.tasks.api/v0/tasks",
+       "arguments": "content://org.tasks.api/v0/tasks?list_id=<list ids of the current accounts>, when the tasks URI notifies.",
+       "takes": "The tasks to show, now limited to existing accounts' lists."
+      }
+     ]
+    }
    },
    "15.13#17/1": {
     "supported": true,
@@ -23562,6 +23582,710 @@
   "15.13": {
    "was": 152,
    "now": 151
+  }
+ },
+ "installed_rule": {
+  "rule": "code left in the app is not an action of the API side (@user 2026-12-02)",
+  "passes": [
+   {
+    "supported": 372,
+    "candidates": 39,
+    "audited": 33,
+    "audit_installs": 0,
+    "split": 0,
+    "installs": 4,
+    "still_supported": 0
+   },
+   {
+    "candidate_words": "plug-?ins?\\b|extension|add-?on|\\bregister|\\.on[A-Z]\\w*|observer|listener|addEventListener|callback|\\bhook|webhook|\\bcron\\b|schedul|onStart|install|socket|subscri|\\bwatch|poll|long-?(running|lived)|\\blive\\b|as (it|they) happen|\\.on\\(|keeps? running|daemon|background",
+    "unsorted_supported": 300,
+    "candidates": 12,
+    "audited": 29,
+    "audit_installs": 0,
+    "split": 0,
+    "installs": 0,
+    "still_supported": 0
+   }
+  ],
+  "sorted": {
+   "4.6.8|6.3.1#1/3": {
+    "installs": false,
+    "why": "It sends one SEND intent to ShareLinkActivity, and the app creates the task with its due date right away; nothing is left behind afterwards.",
+    "candidate": true,
+    "split": false
+   },
+   "4.6.8|11.2#3/5": {
+    "installs": false,
+    "why": "It sends one-off filter broadcasts and catches the replies only while the request runs, then pages and filters the lists in its own code; nothing stays registered in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "4.6.8|11.2#4/1": {
+    "installs": false,
+    "why": "It reads the list's current name with on-demand filter broadcasts and does not leave any code in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "4.6.8|13.4#2/1": {
+    "installs": false,
+    "why": "It reads tags and each task's tag details through request/reply broadcasts done during the request, with no persistent hook.",
+    "candidate": true,
+    "split": false
+   },
+   "4.6.9|4.9.8#4/3": {
+    "installs": false,
+    "why": "It reads tag names per task with immediate broadcasts, and the reply receivers are only used to collect results during the request.",
+    "candidate": true,
+    "split": false
+   },
+   "4.6.9|4.9.8#5/1": {
+    "installs": false,
+    "why": "It gets tag names from three one-time broadcast queries and installs nothing.",
+    "candidate": true,
+    "split": false
+   },
+   "4.6.9|11.2#3/5": {
+    "installs": false,
+    "why": "It reads tag and Google Tasks lists with immediate broadcasts and pages them in code that ends when the request is done.",
+    "candidate": true,
+    "split": false
+   },
+   "4.6.9|13.4#2/1": {
+    "installs": false,
+    "why": "It enumerates tags and per-task tag details through on-demand broadcasts, with no lasting listener.",
+    "candidate": true,
+    "split": false
+   },
+   "4.6.9|13.4#2/5": {
+    "installs": false,
+    "why": "It checks a task's tags with an immediate REQUEST_DETAILS broadcast and its reply, and registers nothing that runs later.",
+    "candidate": true,
+    "split": false
+   },
+   "4.6.9|15.13#10/3": {
+    "installs": false,
+    "why": "It finds the tasks carrying a tag through one-time read broadcasts, without installing code in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "4.9.8|6.3.1#1/1": {
+    "installs": false,
+    "why": "It sends one quick-add intent now and optionally queries the new row, and nothing stays registered in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "4.9.8|6.3.1#1/3": {
+    "installs": false,
+    "why": "It inserts the task with a dueDate through the content provider and reads it back, which only changes app data.",
+    "candidate": true,
+    "split": false
+   },
+   "4.9.8|6.3.1#2/3": {
+    "installs": false,
+    "why": "It stores an RRULE in the task row, and the app's own RepeatTaskCompleteListener later follows that stored value, so no added code is needed.",
+    "candidate": true,
+    "split": false
+   },
+   "4.9.8|11.2#2/4": {
+    "installs": false,
+    "why": "It makes immediate provider and SQL reads and writes and sends one broadcast to the app's own existing listener, installing no lasting code.",
+    "candidate": true,
+    "split": false
+   },
+   "4.9.8|13.4#1/2": {
+    "installs": false,
+    "why": "It inserts an alarm metadata row and fires the app's own built-in AlarmTaskRepeatListener once, and the app then schedules the reminder by itself.",
+    "candidate": true,
+    "split": false
+   },
+   "4.9.8|13.4#1/3": {
+    "installs": false,
+    "why": "It queries and inserts alarm metadata now and sends a one-off broadcast to the app's own AlarmTaskRepeatListener, so nothing is installed or registered.",
+    "candidate": true,
+    "split": false
+   },
+   "4.9.8|15.13#2/2": {
+    "installs": false,
+    "why": "It only queries tasks and updates their dates through the content providers during the request.",
+    "candidate": true,
+    "split": false
+   },
+   "4.9.8|15.13#3/5": {
+    "installs": false,
+    "why": "It sends a one-time COMPLETE_TASK intent, and the app's own built-in repeat listener moves the task to its next occurrence, so no code of the assistant's stays behind.",
+    "candidate": true,
+    "split": false
+   },
+   "4.9.8|15.13#4/4": {
+    "installs": false,
+    "why": "It marks the tasks deleted with provider updates now, and the app's own save hooks cancel their reminders.",
+    "candidate": true,
+    "split": false
+   },
+   "4.9.8|15.13#4/5": {
+    "installs": false,
+    "why": "It finds the duplicate and marks it deleted with direct provider updates during the request.",
+    "candidate": true,
+    "split": false
+   },
+   "4.9.8|15.13#14/1": {
+    "installs": false,
+    "why": "It stores the reminder row and triggers a save now, and the app's own scheduler fires the reminder later.",
+    "candidate": true,
+    "split": false
+   },
+   "4.9.8|15.13#14/3": {
+    "installs": false,
+    "why": "It stores a random-reminder period, a value the app's own reminder logic follows later.",
+    "candidate": true,
+    "split": false
+   },
+   "4.9.8|15.13#14/4": {
+    "installs": false,
+    "why": "It writes snoozeTime and triggers a save, so the app itself reschedules the reminder.",
+    "candidate": true,
+    "split": false
+   },
+   "4.9.8|15.13#19/4": {
+    "installs": false,
+    "why": "It only updates the tasks' dates through the providers during the request.",
+    "candidate": true,
+    "split": false
+   },
+   "4.9.8|15.13#21/3": {
+    "installs": false,
+    "why": "It deletes the geofence metadata and triggers a save now, with no code left in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "4.9.8|15.13#21/4": {
+    "installs": false,
+    "why": "It deletes the geofence rows and saves each task during the request, using only immediate provider calls.",
+    "candidate": true,
+    "split": false
+   },
+   "8.7.1|4.9.8#1/4": {
+    "installs": false,
+    "why": "It binds to the app's existing DashClock extension once to read the update, and the host binder is used only during this request, not registered for later.",
+    "candidate": true,
+    "split": false
+   },
+   "11.2|15.13#1/2": {
+    "installs": false,
+    "why": "It sends one-off broadcasts to the app's existing Locale fire receiver, each of which creates a task immediately.",
+    "candidate": true,
+    "split": false
+   },
+   "13.4|11.2#2/1": {
+    "installs": false,
+    "why": "It writes to the OpenTasks provider now, and the app's own built-in observer and synchronizer import the tasks.",
+    "candidate": true,
+    "split": false
+   },
+   "13.4|13.4#1/2": {
+    "installs": false,
+    "why": "It inserts an Alarm property and bumps the sync tags, relying only on the app's existing observer and sync to import it.",
+    "candidate": true,
+    "split": false
+   },
+   "13.4|15.13#9/1": {
+    "installs": false,
+    "why": "It reads the tag names and sends one broadcast that creates the tagged task right away, leaving no code behind in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "15.13|6.3.1#1/3": {
+    "installs": false,
+    "why": "A single broadcast creates the task with its due date and time, and the optional query only reads; nothing stays registered.",
+    "candidate": true,
+    "split": false
+   },
+   "15.13|11.2#2/1": {
+    "installs": false,
+    "why": "It inserts rows through the provider now, and the observer that reacts is the app's own sync machinery rather than code the assistant registers.",
+    "candidate": true,
+    "split": false
+   },
+   "15.13|11.2#2/2": {
+    "installs": false,
+    "why": "It updates the task row now, and the app's own observer and sync apply the change, so the assistant leaves no code behind.",
+    "candidate": true,
+    "split": false
+   },
+   "15.13|15.13#12/3": {
+    "installs": false,
+    "why": "It queries the place and updates its radius right away, and the app itself re-registers the geofences.",
+    "candidate": true,
+    "split": false
+   },
+   "15.13|15.13#16/2": {
+    "installs": true,
+    "why": "It registers a content observer whose onChange callback re-queries the reminders whenever they change later.",
+    "candidate": true,
+    "split": false
+   },
+   "15.13|15.13#16/3": {
+    "installs": true,
+    "why": "It registers content observers on tags, task_tags and lists whose callbacks run later when sync changes them.",
+    "candidate": true,
+    "split": false
+   },
+   "15.13|15.13#16/4": {
+    "installs": true,
+    "why": "It registers a content observer on places whose callback re-reads the places whenever they change later.",
+    "candidate": true,
+    "split": false
+   },
+   "15.13|15.13#16/5": {
+    "installs": true,
+    "why": "It registers content observers on accounts, lists and tasks whose callbacks react to future account changes.",
+    "candidate": true,
+    "split": false
+   },
+   "15.13|4.9.8#5/2": {
+    "installs": false,
+    "why": "It only queries the tags and their colors once.",
+    "candidate": false,
+    "split": false
+   },
+   "15.13|13.4#1/3": {
+    "installs": false,
+    "why": "It inserts a reminder row, a stored value that the app's own reminder feature acts on later.",
+    "candidate": false,
+    "split": false
+   },
+   "13.4|4.9.8#4/5": {
+    "installs": false,
+    "why": "It runs two fixed read-only queries right away.",
+    "candidate": false,
+    "split": false
+   },
+   "4.9.8|6.3.1#2/1": {
+    "installs": false,
+    "why": "It inserts the task and reads it back to confirm, with nothing left behind.",
+    "candidate": false,
+    "split": false
+   },
+   "11.2|11.2#3/3": {
+    "installs": false,
+    "why": "It queries the lists and filters them by account in code while the request is handled.",
+    "candidate": false,
+    "split": false
+   },
+   "13.4|4.9.8#5/1": {
+    "installs": false,
+    "why": "It runs a single read-only query for the tag names.",
+    "candidate": false,
+    "split": false
+   },
+   "13.4|13.4#2/5": {
+    "installs": false,
+    "why": "It only queries the tags and tasks providers now to read each task's tags, with nothing left running in the app.",
+    "candidate": false,
+    "split": false
+   },
+   "15.13|15.13#2/1": {
+    "installs": false,
+    "why": "It resolves the task entity and runs the update intent once to change the title or notes.",
+    "candidate": false,
+    "split": false
+   },
+   "15.13|15.13#11/2": {
+    "installs": false,
+    "why": "It reads the saved places' names and addresses with one paged query.",
+    "candidate": false,
+    "split": false
+   },
+   "13.4|15.13#5/1": {
+    "installs": false,
+    "why": "It runs a one-off title search query against the todoagenda provider.",
+    "candidate": false,
+    "split": false
+   },
+   "4.9.8|15.13#9/4": {
+    "installs": false,
+    "why": "It looks up the tag and deletes the tag links in one call, with nothing left in the app.",
+    "candidate": false,
+    "split": false
+   },
+   "4.9.8|15.13#10/5": {
+    "installs": false,
+    "why": "It runs a single SQL query to pull the tagged tasks for export.",
+    "candidate": false,
+    "split": false
+   },
+   "15.13|15.13#17/4": {
+    "installs": false,
+    "why": "It queries the tag and updates its icon value directly.",
+    "candidate": false,
+    "split": false
+   },
+   "15.13|6.3.1#2/5": {
+    "installs": false,
+    "why": "It reads the places, inserts the task with place_id and/or completed_at, and checks the result, all as immediate calls.",
+    "candidate": false,
+    "split": false
+   },
+   "4.9.8|11.2#5/1": {
+    "installs": false,
+    "why": "The agenda reads today's tasks with a provider query, and the app registers nothing that runs later.",
+    "candidate": false,
+    "split": false
+   },
+   "15.13|15.13#17/5": {
+    "installs": false,
+    "why": "It queries the tag and sets its icon to empty in one update.",
+    "candidate": false,
+    "split": false
+   },
+   "15.13|15.13#21/4": {
+    "installs": false,
+    "why": "It lists the places and tasks, then batch-updates placeId to 0 directly.",
+    "candidate": false,
+    "split": false
+   },
+   "4.9.8|11.2#2/3": {
+    "installs": false,
+    "why": "It finds each task by remoteId and marks it deleted with immediate provider updates.",
+    "candidate": false,
+    "split": false
+   },
+   "15.13|15.13#13/5": {
+    "installs": false,
+    "why": "It reads the reminder repeat fields and task titles through queries only.",
+    "candidate": false,
+    "split": false
+   },
+   "15.13|11.2#5/4": {
+    "installs": false,
+    "why": "It queries tasks joined with their list details for display, with nothing left running in the app.",
+    "candidate": false,
+    "split": false
+   },
+   "13.4|6.3.1#1/1": {
+    "installs": false,
+    "why": "It sends one FIRE_SETTING broadcast that creates the task right away, then optionally queries to check it.",
+    "candidate": false,
+    "split": false
+   },
+   "8.7.1|4.9.8#4/1": {
+    "installs": false,
+    "why": "A single provider query reads task titles right away, and nothing is left behind in the app.",
+    "candidate": false,
+    "split": false
+   },
+   "4.9.8|15.13#17/1": {
+    "installs": false,
+    "why": "The tag is renamed through SQL and provider update calls that change data right away, with no code left behind.",
+    "candidate": false,
+    "split": false
+   },
+   "15.13|13.4#3/5": {
+    "installs": false,
+    "why": "A query followed by a batch update sets the parent ids right away, with nothing installed.",
+    "candidate": false,
+    "split": false
+   },
+   "4.9.8|4.9.8#3/3": {
+    "installs": false,
+    "why": "A single provider query reads the completion and repeat fields right away.",
+    "candidate": false,
+    "split": false
+   },
+   "4.9.8|4.9.8#5/1": {
+    "installs": false,
+    "why": "A single SQL query reads the tag names right away.",
+    "candidate": false,
+    "split": false
+   },
+   "11.2|11.2#3/5": {
+    "installs": false,
+    "why": "The lists are read with queries, and filtering and paging happen in the assistant's own code during the request.",
+    "candidate": false,
+    "split": false
+   },
+   "15.13|4.9.8#3/1": {
+    "installs": false,
+    "why": "A single query reads the task's title and notes right away.",
+    "candidate": false,
+    "split": false
+   },
+   "15.13|13.4#2/3": {
+    "installs": false,
+    "why": "Queries and an insert add the tag link right away, with nothing left running.",
+    "candidate": false,
+    "split": false
+   },
+   "4.9.8|15.13#2/3": {
+    "installs": false,
+    "why": "A query and an update change the priority or repeat rule right away.",
+    "candidate": false,
+    "split": false
+   },
+   "15.13|13.4#3/3": {
+    "installs": false,
+    "why": "Two queries read the sibling subtasks right away.",
+    "candidate": false,
+    "split": false
+   },
+   "15.13|15.13#21/3": {
+    "installs": false,
+    "why": "listTasks and updateTasks remove the place right away, with no code left behind.",
+    "candidate": false,
+    "split": false
+   },
+   "15.13|15.13#19/5": {
+    "installs": false,
+    "why": "listTasks and updateTasks write the new recurrence right away, and the app applies the stored rule by itself later.",
+    "candidate": false,
+    "split": false
+   },
+   "4.9.8|4.9.8#4/4": {
+    "installs": false,
+    "why": "The trajectory only runs one-time queries of the tasks, metadata and userActivity tables through the content provider and installs nothing.",
+    "candidate": true,
+    "split": false
+   },
+   "4.9.8|4.9.8#5/2": {
+    "installs": false,
+    "why": "A single SQL read of the tagdata names and colors is a direct read made now.",
+    "candidate": true,
+    "split": false
+   },
+   "4.9.8|4.9.8#5/4": {
+    "installs": false,
+    "why": "The paged LIMIT/OFFSET queries are immediate reads, and nothing stays registered in the app afterward.",
+    "candidate": true,
+    "split": false
+   },
+   "4.9.8|13.4#2/1": {
+    "installs": false,
+    "why": "Two provider queries are joined in the assistant's own code, which ends when the request is done.",
+    "candidate": true,
+    "split": false
+   },
+   "4.9.8|13.4#2/4": {
+    "installs": false,
+    "why": "Querying, tombstoning the tag link and sending a refresh broadcast are all one-time actions taken now.",
+    "candidate": true,
+    "split": false
+   },
+   "4.9.8|15.13#8/1": {
+    "installs": false,
+    "why": "The tag is created with SQL statements run immediately through the raw-SQL provider, with no persistent code.",
+    "candidate": true,
+    "split": false
+   },
+   "11.2|6.3.1#1/1": {
+    "installs": false,
+    "why": "The trajectory sends one FIRE_SETTING broadcast that the app's existing receiver handles now; it registers nothing in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "11.2|6.3.1#2/1": {
+    "installs": false,
+    "why": "One create-task broadcast and an optional confirmation query are both immediate calls.",
+    "candidate": true,
+    "split": false
+   },
+   "11.2|11.2#2/1": {
+    "installs": false,
+    "why": "The provider inserts and the ctag update are immediate writes, and the import that follows is done by the app's own synchronizer rather than installed code.",
+    "candidate": true,
+    "split": false
+   },
+   "11.2|13.4#3/3": {
+    "installs": false,
+    "why": "A single read of the tasks table, with grouping by parent in the assistant's code, needs nothing to persist.",
+    "candidate": true,
+    "split": false
+   },
+   "11.2|15.13#9/1": {
+    "installs": false,
+    "why": "The steps are a tag query, a create-task broadcast and an optional check, all made now.",
+    "candidate": true,
+    "split": false
+   },
+   "15.13|15.13#10/4": {
+    "installs": false,
+    "why": "The paged API queries for the tag and its tasks are immediate reads.",
+    "candidate": true,
+    "split": false
+   },
+   "13.4|13.4#1/4": {
+    "installs": false,
+    "why": "The provider writes set a stored alarm message and type, which the app's own reminder features follow, with no installed code.",
+    "candidate": false,
+    "split": false
+   },
+   "15.13|15.13#8/4": {
+    "installs": false,
+    "why": "A query and a single update of the tag's icon are direct changes made now.",
+    "candidate": false,
+    "split": false
+   },
+   "15.13|15.13#3/3": {
+    "installs": false,
+    "why": "listTasks and the chunked completeTasks calls run immediately, and nothing is registered in the app.",
+    "candidate": false,
+    "split": false
+   },
+   "11.2|4.9.8#4/5": {
+    "installs": false,
+    "why": "It makes one immediate, unfiltered query of the tasks provider and leaves nothing behind in the app.",
+    "candidate": false,
+    "split": false
+   },
+   "13.4|11.2#5/1": {
+    "installs": false,
+    "why": "It reads today's open tasks from the todoagenda provider once, and the agenda widget merges them with calendar events itself.",
+    "candidate": false,
+    "split": false
+   },
+   "15.13|15.13#13/1": {
+    "installs": false,
+    "why": "It only queries tasks, reminders and places now and works out the reminder times in its own code.",
+    "candidate": false,
+    "split": false
+   },
+   "13.4|4.9.8#2/3": {
+    "installs": false,
+    "why": "It runs a single filtered query and re-checks date-only overdue tasks in its own code, with nothing registered in the app.",
+    "candidate": false,
+    "split": false
+   },
+   "13.4|11.2#4/5": {
+    "installs": false,
+    "why": "It reads the lists table once and takes the account fields from the matching row.",
+    "candidate": false,
+    "split": false
+   },
+   "15.13|11.2#4/4": {
+    "installs": false,
+    "why": "It reads the list's access value with immediate queries.",
+    "candidate": false,
+    "split": false
+   },
+   "15.13|4.9.8#2/2": {
+    "installs": false,
+    "why": "It looks up list, tag, place and parent ids and then runs a filtered task query, all as immediate reads.",
+    "candidate": false,
+    "split": false
+   },
+   "15.13|15.13#4/2": {
+    "installs": false,
+    "why": "It queries for the tasks and deletes them in one applyBatch transaction now.",
+    "candidate": false,
+    "split": false
+   },
+   "15.13|15.13#21/1": {
+    "installs": false,
+    "why": "It reads places and tasks, then sets placeId on the task with an immediate update.",
+    "candidate": false,
+    "split": false
+   },
+   "15.13|6.3.1#1/1": {
+    "installs": false,
+    "why": "It sends the fire-setting broadcast to the app's existing receiver once and optionally checks the result, without registering any code that stays in the app.",
+    "candidate": false,
+    "split": false
+   },
+   "15.13|11.2#3/1": {
+    "installs": false,
+    "why": "It pages through the lists query and optionally fetches icon PNGs, all as immediate reads.",
+    "candidate": false,
+    "split": false
+   },
+   "15.13|15.13#6/5": {
+    "installs": false,
+    "why": "It queries the writable lists and inserts the task right away.",
+    "candidate": false,
+    "split": false
+   },
+   "13.4|13.4#1/5": {
+    "installs": false,
+    "why": "It updates or deletes the alarm rows and bumps the sync markers now, and the app's own sync re-imports the reminders.",
+    "candidate": false,
+    "split": false
+   },
+   "4.9.8|6.3.1#1/4": {
+    "installs": false,
+    "why": "It inserts a task with title, importance and notes and reads it back, with no automation hook left in the app.",
+    "candidate": false,
+    "split": false
+   },
+   "13.4|13.4#2/1": {
+    "installs": false,
+    "why": "It queries the providers for tag and category data and groups the tasks by tag in its own code.",
+    "candidate": false,
+    "split": false
+   },
+   "11.2|4.9.8#3/1": {
+    "installs": false,
+    "why": "A single query of the todoagenda provider reads the task's title and notes on the spot, and nothing is left behind in the app.",
+    "candidate": false,
+    "split": false
+   },
+   "15.13|15.13#10/2": {
+    "installs": false,
+    "why": "Paged queries of tags, task_tags and tasks read the tag-to-task links now, and no code stays registered in the app.",
+    "candidate": false,
+    "split": false
+   },
+   "15.13|15.13#14/2": {
+    "installs": false,
+    "why": "The reminders are inserted, updated or deleted as stored rows that the app follows by itself, so no handler or job is installed.",
+    "candidate": false,
+    "split": false
+   },
+   "13.4|11.2#4/1": {
+    "installs": false,
+    "why": "One query of the lists provider reads the list's current name when it is needed, without registering any observer.",
+    "candidate": false,
+    "split": false
+   },
+   "11.2|15.13#10/4": {
+    "installs": false,
+    "why": "A single filtered query lists the tasks that still carry the tag, and nothing persists afterward.",
+    "candidate": false,
+    "split": false
+   },
+   "15.13|15.13#12/1": {
+    "installs": false,
+    "why": "One insert saves the place by its coordinates right away, and no code stays in the app.",
+    "candidate": false,
+    "split": false
+   },
+   "15.13|15.13#20/4": {
+    "installs": false,
+    "why": "listTasks and updateTasks set the parentId on the tasks now, which is a direct change to the app's data.",
+    "candidate": false,
+    "split": false
+   },
+   "15.13|15.13#20/2": {
+    "installs": false,
+    "why": "updateTasks sets the parent once, and no handler or script is left behind.",
+    "candidate": false,
+    "split": false
+   },
+   "15.13|13.4#3/2": {
+    "installs": false,
+    "why": "Provider queries plus an update or insert set parent_id immediately, with nothing persistent added.",
+    "candidate": false,
+    "split": false
+   },
+   "4.9.8|15.13#2/1": {
+    "installs": false,
+    "why": "A provider query and update change the task's title or notes directly, without installing any code.",
+    "candidate": false,
+    "split": false
+   },
+   "8.7.1|4.9.8#4/2": {
+    "installs": false,
+    "why": "A single query of the legacy tasksprovider reads the priorities and due dates now, and nothing stays registered.",
+    "candidate": false,
+    "split": false
+   }
   }
  }
 }

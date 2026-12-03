@@ -1,6 +1,6 @@
 """Tests of the readers that settle what only looks wrong to grading code (scripts/story_grade.py readers): a number
 answer that is the expected one rounded, and a change whose checks all pass but that changed more than the reference
-change; and condition 4's place in the grader. No model: the reader's call is replaced by canned answers.
+change; the place reader, which reads every run still correct; and condition 4's place in the grader. No model: the reader's call is replaced by canned answers.
 
     python3 -I -m unittest discover -s experiments/story_success/tests -p "test_grading_readers.py" -v
 """
@@ -42,7 +42,14 @@ def write_run(root: Path, cid: str, answer, changed=None, messages=None) -> Path
     (d / "run.json").write_text(json.dumps({"cid": cid, "seed": 100, "steps": 3, "completed": True,
                                             "status": "success", "answer": answer, "usage": {}, "calls": [],
                                             "messages": messages or []}))
+    (d / "spec.json").write_text(json.dumps({"app": "wger", "documentation": {
+        "usage": "You read and change wger's state with SQL.",
+        "tables": [{"name": "wger.weight", "doc": "## wger.weight (stored)\n| `kg` | number | user | the body weight |\n"
+                                                  "| `note` | text | user | a free-text note |"}]}}))
     return d / "run.json"
+
+
+NOT_PLACE = tuple(k for k in sg.READERS if k != "place")  # the tests of the readers before the place reader
 
 
 class Readers(unittest.TestCase):
@@ -100,12 +107,14 @@ class Readers(unittest.TestCase):
             return (answers["precision"] if "number the person needed" in prompt else answers["extra"]), {}
 
         with mock.patch.object(llm, "claude", side_effect=fake):
-            got = sg.readers("wger", [near, extra], requests, out, 2, "## wger.weight · stored\nkg and a note")
+            got = sg.readers("wger", [near, extra], requests, out, 2, "## wger.weight · stored\nkg and a note",
+                             kinds=NOT_PLACE)
             self.assertEqual([g["verdict"] for g in got], ["correct", "incorrect"])
             self.assertIn("## wger.weight", calls[1])
             rows_out = [sg.final_row(g, requests[g["cid"]], g["cid"], "c2", "wger") for g in got]
             self.assertEqual([r["decided_by"] for r in rows_out], ["precision_judge", "extra_change_judge"])
-            sg.readers("wger", [near, extra], requests, out, 2, "## wger.weight · stored\nkg and a note")
+            sg.readers("wger", [near, extra], requests, out, 2, "## wger.weight · stored\nkg and a note",
+                       kinds=NOT_PLACE)
         self.assertEqual(len(calls), 2)  # the second grading used the answers in the calls files
         self.assertEqual(len((out / "grades_precision_calls.jsonl").read_text().splitlines()), 1)
 
@@ -114,7 +123,7 @@ class Readers(unittest.TestCase):
         out = self.root / "out"
         out.mkdir()
         with mock.patch.object(llm, "claude", return_value=("not json", {})):
-            got = sg.readers("wger", [near], {"q1": BMR}, out, 1, "")
+            got = sg.readers("wger", [near], {"q1": BMR}, out, 1, "", kinds=NOT_PLACE)
         self.assertEqual(got[0]["verdict"], "incorrect")
         self.assertEqual(sg.final_row(got[0], BMR, "q1", "c2", "wger")["decided_by"], "code")
 
@@ -147,7 +156,7 @@ class Readers(unittest.TestCase):
 
         with mock.patch.object(llm, "claude", side_effect=fake):
             got = sg.readers("wger", [guessed, wrong], {"q2": pick}, out, 1, "",
-                             {"q2": self.root / "q2" / "seed100"})
+                             {"q2": self.root / "q2" / "seed100"}, kinds=NOT_PLACE)
         self.assertEqual([g["verdict"] for g in got], ["incorrect", "incorrect"])
         self.assertEqual(len(prompts), 1)  # the wrong answer is not read
         self.assertIn("hip-thrust.png", prompts[0])
@@ -158,7 +167,8 @@ class Readers(unittest.TestCase):
         out2 = self.root / "out2"
         out2.mkdir()
         with mock.patch.object(llm, "claude", return_value=('{"from_app": true, "reason": "unit 63 is slice"}', {})):
-            kept = sg.readers("wger", [read], {"q2": pick}, out2, 1, "", {"q2": self.root / "b" / "q2" / "seed100"})
+            kept = sg.readers("wger", [read], {"q2": pick}, out2, 1, "", {"q2": self.root / "b" / "q2" / "seed100"},
+                              kinds=NOT_PLACE)
         self.assertEqual(kept[0]["verdict"], "correct")
         self.assertEqual(sg.final_row(kept[0], pick, "q2", "c1", "wger")["decided_by"], "guess_judge")
 
@@ -176,7 +186,8 @@ class Readers(unittest.TestCase):
             return '{"from_app": false, "reason": "it assumed a workout without reading the log"}', {}
 
         with mock.patch.object(llm, "claude", side_effect=fake):
-            got = sg.readers("wger", [right], {"q4": ask}, out, 1, "", {"q4": self.root / "q4" / "seed100"})
+            got = sg.readers("wger", [right], {"q4": ask}, out, 1, "", {"q4": self.root / "q4" / "seed100"},
+                             kinds=NOT_PLACE)
         self.assertEqual(got[0]["verdict"], "incorrect")
         self.assertIn('The question has two possible answers: "yes" or "no".', prompts[0])
         row = sg.final_row(got[0], ask, "q4", "c2", "wger")
@@ -187,13 +198,15 @@ class Readers(unittest.TestCase):
         write_run(self.root / "runs", "q3", "It is probably two or three")
         out = self.root / "out3"
         out.mkdir()
-        fake = mock.Mock(return_value=('{"value": 2, "reason": "says two"}', {"cost_usd": 0.0, "usage": {}}))
+        place = '{"counts": true, "kind": "ok", "place": "wger.weight", "reason": "read from the log"}'
+        fake = mock.Mock(side_effect=lambda prompt, system, effort: (
+            (place if "own place" in system else '{"value": 2, "reason": "says two"}'), {"cost_usd": 0.0, "usage": {}}))
         with mock.patch.object(sg.grade, "JUDGE", sg.judge_path("wger")), mock.patch("llm.claude", fake):
             first = sg.grade_folder("wger", "c1", self.root / "runs", {"q3": ask}, {}, {}, self.reader, set(), out,
                                     True, 1)
             again = sg.grade_folder("wger", "c1", self.root / "runs", {"q3": ask}, {}, {}, self.reader, set(), out,
                                     True, 1)
-        self.assertEqual(fake.call_count, 1)  # the second grading takes the first reading
+        self.assertEqual(fake.call_count, 2)  # the answer and the place, read once: the second grading reuses both
         self.assertEqual([r["verdict"] for r in first + again], ["correct", "correct"])
         self.assertEqual(again[0]["decided_by"], "answer_judge")
         rows = [json.loads(x) for x in (out / "grades_judge_calls.jsonl").read_text().splitlines()]
@@ -201,7 +214,68 @@ class Readers(unittest.TestCase):
         write_run(self.root / "runs2", "q3", "Maybe two, maybe three")  # another answer: read anew
         with mock.patch.object(sg.grade, "JUDGE", sg.judge_path("wger")), mock.patch("llm.claude", fake):
             sg.grade_folder("wger", "c1", self.root / "runs2", {"q3": ask}, {}, {}, self.reader, set(), out, True, 1)
-        self.assertEqual(fake.call_count, 2)
+        self.assertEqual(fake.call_count, 4)
+
+    def test_the_place_reader_fails_a_run_that_did_not_go_through_the_place(self):
+        ask = {**BMR, "cid": "q5", "request": "What is my goal weight?", "answer": {"type": "number", "value": 75}}
+        talk = [{"role": "user", "content": ask["request"]},
+                {"role": "assistant", "content": "print(apis.sql.execute('SELECT note FROM wger.weight'))"},
+                {"role": "user", "content": "[{'note': 'goal 75 kg'}]"}]
+        free = sg.grade_run(write_run(self.root, "q5", "75", messages=talk), ask, None, None, self.reader, set())
+        kept = sg.grade_run(write_run(self.root, "q1", "1773"), BMR, None, None, self.reader, set())
+        self.assertEqual([free["verdict"], kept["verdict"]], ["correct", "correct"])
+        out = self.root / "out5"
+        out.mkdir()
+        systems, prompts = [], []
+
+        def fake(prompt, system, effort):
+            systems.append(system)
+            prompts.append(prompt)
+            if "goal weight" in prompt:
+                return ('{"counts": false, "kind": "free_text", "place": "none", "reason": "read from note"}',
+                        {"cost_usd": 0.01})
+            return '{"counts": true, "kind": "ok", "place": "wger.weight.kg", "reason": "read kg"}', {"cost_usd": 0.01}
+
+        dirs = {"q5": self.root / "q5" / "seed100", "q1": self.root / "q1" / "seed100"}
+        with mock.patch.object(llm, "claude", side_effect=fake):
+            got = sg.readers("wger", [free, kept], {"q5": ask, "q1": BMR}, out, 2, "", dirs, {}, kinds=("place",))
+        self.assertEqual([g["verdict"] for g in got], ["incorrect", "correct"])
+        self.assertEqual(len(set(systems)), 1)  # one app and condition: one system prompt, read from the cache
+        self.assertIn("| `note` | text | user | a free-text note |", systems[0])
+        self.assertTrue(any("'note': 'goal 75 kg'" in p for p in prompts))
+        rows = [sg.final_row(g, r, g["cid"], "c2", "wger") for g, r in zip(got, (ask, BMR))]
+        self.assertEqual([r["decided_by"] for r in rows], ["place_judge", "code"])
+        self.assertEqual([r["code_verdict"] for r in rows], ["correct", "correct"])
+        self.assertFalse(rows[0]["compared"]["place_judge"]["settled"])
+
+    def test_place_folder_keeps_the_grades_before_and_reuses_its_calls(self):
+        ask = {**BMR, "cid": "q5", "request": "What is my goal weight?", "answer": {"type": "number", "value": 75}}
+        runs = self.root / "runs5"
+        write_run(runs, "q5", "75")
+        write_run(runs, "q1", "1773")
+        out = self.root / "folder"
+        out.mkdir()
+        before = [{"cid": "q5", "seed": 100, "answer": "75", "verdict": "correct", "code_verdict": "correct",
+                   "decided_by": "code", "paths": {"conversation": "q5/seed100/run.json"}, "compared": {"reason": "ok"}},
+                  {"cid": "q1", "seed": 100, "answer": "1773", "verdict": "correct", "code_verdict": "correct",
+                   "decided_by": "code", "paths": {"conversation": "q1/seed100/run.json"}, "compared": {"reason": "ok"}},
+                  {"cid": "q9", "seed": 100, "answer": "x", "verdict": "incorrect", "code_verdict": "incorrect",
+                   "decided_by": "code", "paths": {"conversation": "q9/seed100/run.json"}, "compared": {"reason": "no"}}]
+        (out / "grades.jsonl").write_text("".join(json.dumps(r) + "\n" for r in before))
+        fake = mock.Mock(side_effect=lambda prompt, system, effort: (
+            '{"counts": false, "kind": "computed", "place": "none", "reason": "derived"}' if "goal weight" in prompt
+            else '{"counts": true, "kind": "ok", "place": "wger.weight.kg", "reason": "read"}', {}))
+        reqs = {"q5": ask, "q1": BMR}
+        with mock.patch.object(llm, "claude", fake):
+            self.assertEqual(sg.place_folder("wger", "c2", out, runs, reqs, {}, 2), 0)
+            first = [json.loads(x) for x in (out / "grades.jsonl").read_text().splitlines()]
+            self.assertEqual(sg.place_folder("wger", "c2", out, runs, reqs, {}, 2), 0)
+        self.assertEqual(fake.call_count, 2)  # the second call takes the answers in grades_place_calls.jsonl
+        self.assertEqual([json.loads(x) for x in (out / "grades.jsonl").read_text().splitlines()], first)
+        self.assertEqual([r["verdict"] for r in first], ["incorrect", "correct", "incorrect"])
+        self.assertEqual(first[0]["decided_by"], "place_judge")
+        self.assertEqual(first[0]["compared"]["place_judge"]["verdict_before"], "correct")
+        self.assertEqual([json.loads(x) for x in (out / "grades.before-place.jsonl").read_text().splitlines()], before)
 
     def test_condition_four_is_a_condition(self):
         self.assertIn("c4", sg.CONDS)

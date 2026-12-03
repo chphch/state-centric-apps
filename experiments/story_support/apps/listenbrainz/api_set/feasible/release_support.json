@@ -4379,6 +4379,16 @@
     "check": "",
     "rejudged": false,
     "was_supported": false
+   },
+   "v-2019-09-10.0#2/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The push itself is the problem. The app sends playing_now events only to Socket.IO browser connections that follow a user name (listenbrainz.live_follow rows, keyed by the connection's sid). These rows come from a `json` message sent by a connected socket (live_follow.C1), and they go away when that socket disconnects. The tools are apis.sql.execute and the App code functions it can reach. None of them can open a follow-server socket, receive the pushed playing_now events, or forward them to an overlay. The overlay's Socket.IO session id is also nowhere to be read, so the assistant cannot even attach a live_follow row to the overlay's connection. Reading listenbrainz.playing_now would show the current track only when someone asks; it does not push the track to the overlay when it changes.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
    }
   },
   "v-2021-03-01.0": {
@@ -9597,6 +9607,38 @@
     "check": "",
     "rejudged": false,
     "was_supported": false
+   },
+   "v-2022-03-16.0#11/5": {
+    "supported": true,
+    "was_supported": true,
+    "feasible": true,
+    "steps": [
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT id, musicbrainz_id FROM listenbrainz.\"user\" WHERE lower(musicbrainz_id) = lower(<name>). <name> is the MusicBrainz user name the signed-in user gives for their own account. The table is quoted because user is an SQL reserved word. The match ignores case, as user pages and APIs do.",
+      "takes": "The user's id, which every other table uses for the user, and their exact musicbrainz_id."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "arguments": "statement: SELECT data, source, created FROM listenbrainz.missing_musicbrainz_data WHERE user_id = <id> AND source = 'cf'. <id> is the id returned by the previous call. 'cf' is the only source the app reads, per the schema.",
+      "takes": "The list in data.missing_musicbrainz_data. Each entry is a listen whose recording is missing from MusicBrainz, with artist_name, recording_name, release_name and listened_at (as text); the assistant shows these to the user as the tracks to add or link in MusicBrainz. It also takes created, which says when the Spark cluster last computed the list (missing_musicbrainz_data.C1). If no row comes back, no list has been computed for the user yet."
+     }
+    ],
+    "missing": "",
+    "check": "",
+    "passed": true,
+    "unknown_tools": [],
+    "answered_again": false,
+    "tools": [
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads the user's own row in listenbrainz.user (id, musicbrainz_id) to get their user id."
+     },
+     {
+      "tool": "apis.sql.execute",
+      "for": "Reads the user's listenbrainz.missing_musicbrainz_data row (source 'cf'). Its data.missing_musicbrainz_data lists each listen whose recording is missing from MusicBrainz, with artist_name, recording_name, release_name and listened_at. This row is the list the app shows; it is written by the Spark-fed missing_musicbrainz_data.C1."
+     }
+    ]
    }
   },
   "v-2024-07-08.0": {

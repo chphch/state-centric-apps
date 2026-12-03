@@ -98,7 +98,7 @@ NURTUREBITES = R.APP_BUILDER / "apps" / "nurturebites"  # the app each participa
 STUDY = f"{runs.ROOT}/developer-study"  # on casablanca: one folder per participant
 # The draft's own app, whose step-2 run every participant's step 2 starts from (session.py seed): its version, which
 # is also its folder under STUDY (a hyphen keeps it apart from every participant id). Another seed takes another one.
-SEED = "study-draft-ko-step2"
+SEED = "study-draft-1201-step2"  # the draft as edited by hand through 2026-12-01 (inputs/provenance.json)
 # The participants read Korean (../../REQUIREMENTS.md §평가, the developer study's line): every app.json this tool makes
 # from NurtureBites' has the app builder write its state spec and step 4's criteria in Korean (port.Config.language).
 # NurtureBites' own app.json stays English.

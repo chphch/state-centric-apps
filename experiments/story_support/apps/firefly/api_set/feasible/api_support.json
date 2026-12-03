@@ -105816,5 +105816,2004 @@
    "was": 732,
    "now": 730
   }
+ },
+ "installed_rule": {
+  "rule": "code left in the app is not an action of the API side (@user 2026-12-02)",
+  "passes": [
+   {
+    "supported": 2576,
+    "candidates": 166,
+    "audited": 60,
+    "audit_installs": 0,
+    "split": 0,
+    "installs": 0,
+    "still_supported": 0
+   },
+   {
+    "candidate_words": "plug-?ins?\\b|extension|add-?on|\\bregister|\\.on[A-Z]\\w*|observer|listener|addEventListener|callback|\\bhook|webhook|\\bcron\\b|schedul|onStart|install|socket|subscri|\\bwatch|poll|long-?(running|lived)|\\blive\\b|as (it|they) happen|\\.on\\(|keeps? running|daemon|background",
+    "unsorted_supported": 2350,
+    "candidates": 39,
+    "audited": 60,
+    "audit_installs": 0,
+    "split": 0,
+    "installs": 0,
+    "still_supported": 0
+   },
+   {
+    "candidate_words": "plug-?ins?\\b|extension|add-?on|\\bregister|\\.on[A-Z]\\w*|observer|listener|addEventListener|callback|\\bhook|webhook|\\bcron\\b|schedul|onStart|install|socket|subscri|\\bwatch|poll|long-?(running|lived)|\\blive\\b|as (it|they) happen|\\.on\\(|keeps? running|daemon|background|command[-_](?:<|[a-z])|command module|app director|custom command",
+    "unsorted_supported": 2251,
+    "targeted_supplement": true,
+    "candidates": 2,
+    "audited": 0,
+    "audit_installs": 0,
+    "split": 0,
+    "installs": 0,
+    "still_supported": 0
+   }
+  ],
+  "sorted": {
+   "4.7.9|5.4.0#5/3": {
+    "installs": false,
+    "why": "It only reads the attachment list and one attachment's mime type and filename now.",
+    "candidate": true,
+    "split": false
+   },
+   "4.7.9|5.4.0#8/1": {
+    "installs": false,
+    "why": "It only pages through the bills list once to build the overview.",
+    "candidate": true,
+    "split": false
+   },
+   "4.7.9|5.4.0#24/1": {
+    "installs": false,
+    "why": "It only reads the currency list once and passes it to the other tool.",
+    "candidate": true,
+    "split": false
+   },
+   "4.7.9|5.4.0#24/5": {
+    "installs": false,
+    "why": "It only reads currencies now and compares the statement codes in code.",
+    "candidate": true,
+    "split": false
+   },
+   "4.7.9|5.4.0#33/1": {
+    "installs": false,
+    "why": "It reads the recurrences and deletes one now, and the app's own job then stops creating the payment.",
+    "candidate": true,
+    "split": false
+   },
+   "4.7.9|5.4.0#33/2": {
+    "installs": false,
+    "why": "It is a one-time delete of the recurrence and its schedule, with no code left in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "4.7.9|5.4.0#33/4": {
+    "installs": false,
+    "why": "It finds the duplicate recurrence and deletes it now, with no code left in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "4.7.9|5.4.0#41/2": {
+    "installs": false,
+    "why": "It is a single read of the user's role from the about/user endpoint.",
+    "candidate": true,
+    "split": false
+   },
+   "4.7.9|5.4.0#52/1": {
+    "installs": false,
+    "why": "It reads the recurrences now and writes a CSV file on the user's device.",
+    "candidate": true,
+    "split": false
+   },
+   "4.7.9|5.4.0#52/2": {
+    "installs": false,
+    "why": "It reads the recurrence schedules now and writes them as CSV rows outside the app.",
+    "candidate": true,
+    "split": false
+   },
+   "4.7.9|5.4.0#52/5": {
+    "installs": false,
+    "why": "The user's own script makes plain API reads from outside the app, and nothing is installed or registered in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "4.7.9|5.4.0#54/3": {
+    "installs": false,
+    "why": "It reads all tags once and saves them as a CSV file outside the app.",
+    "candidate": true,
+    "split": false
+   },
+   "4.7.9|5.4.0#69/5": {
+    "installs": false,
+    "why": "It is a single read of one recurring transaction.",
+    "candidate": true,
+    "split": false
+   },
+   "4.7.9|5.4.0#70/4": {
+    "installs": false,
+    "why": "It reads the schedule and the created transactions now and compares their dates in code.",
+    "candidate": true,
+    "split": false
+   },
+   "4.7.9|5.4.0#70/5": {
+    "installs": false,
+    "why": "It reads the scheduled details and the booked transactions now and compares them in code.",
+    "candidate": true,
+    "split": false
+   },
+   "4.7.9|5.4.0#92/5": {
+    "installs": false,
+    "why": "The setup script gets a token, checks for the currency and creates or enables it with direct API calls, leaving no code in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "4.7.9|5.4.0#95/5": {
+    "installs": false,
+    "why": "The program lists currencies and updates them on each installation with immediate API calls; nothing is registered to run later.",
+    "candidate": true,
+    "split": false
+   },
+   "4.7.9|5.4.0#96/1": {
+    "installs": false,
+    "why": "Creating the 'refunds' link type is a single direct API write after reading the existing link types.",
+    "candidate": true,
+    "split": false
+   },
+   "4.7.9|5.4.0#99/1": {
+    "installs": false,
+    "why": "The recurrence is stored data that Firefly III's own scheduler acts on, so the assistant adds no code of its own.",
+    "candidate": true,
+    "split": false
+   },
+   "4.7.9|5.4.0#99/3": {
+    "installs": false,
+    "why": "The transfer schedule and its end limit are stored settings that the app follows by itself, not code the assistant leaves behind.",
+    "candidate": true,
+    "split": false
+   },
+   "4.7.9|5.4.0#99/5": {
+    "installs": false,
+    "why": "Changing the recurrence and its existing transactions takes only immediate GET and PUT calls.",
+    "candidate": true,
+    "split": false
+   },
+   "4.7.9|v6.7.9#1/5": {
+    "installs": false,
+    "why": "The exchange rates are read through paginated GET calls and passed to the other programs; nothing stays in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "5.4.0|5.4.0#3/5": {
+    "installs": false,
+    "why": "The external program fetches the month's transactions on demand through API reads, with no code installed in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "5.4.0|5.4.0#5/3": {
+    "installs": false,
+    "why": "Attachment file types are found by reading the attachment list and details now.",
+    "candidate": true,
+    "split": false
+   },
+   "5.4.0|5.4.0#7/5": {
+    "installs": false,
+    "why": "The script lists attachments and deletes the chosen ones with direct calls, and none of its code lives in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "5.4.0|5.4.0#24/1": {
+    "installs": false,
+    "why": "Listing the currencies takes only paginated GET calls.",
+    "candidate": true,
+    "split": false
+   },
+   "5.4.0|5.4.0#24/5": {
+    "installs": false,
+    "why": "Currency codes are checked against a list read now, in the caller's own code.",
+    "candidate": true,
+    "split": false
+   },
+   "5.4.0|5.4.0#26/1": {
+    "installs": false,
+    "why": "The currency is deleted with an immediate DELETE call after a lookup.",
+    "candidate": true,
+    "split": false
+   },
+   "5.4.0|5.4.0#33/1": {
+    "installs": false,
+    "why": "Deleting the recurrence is a direct API call; the app's existing cron simply stops acting on it.",
+    "candidate": true,
+    "split": false
+   },
+   "5.4.0|5.4.0#33/2": {
+    "installs": false,
+    "why": "The recurrence and its schedule are removed with immediate API calls, and no code is left behind.",
+    "candidate": true,
+    "split": false
+   },
+   "5.4.0|5.4.0#33/5": {
+    "installs": false,
+    "why": "The script lists, confirms and deletes the recurrence with REST calls made during the request, and nothing is left in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "5.4.0|5.4.0#41/2": {
+    "installs": false,
+    "why": "A single read of the user's profile returns the role attribute.",
+    "candidate": true,
+    "split": false
+   },
+   "5.4.0|5.4.0#44/3": {
+    "installs": false,
+    "why": "It reads accounts and recurrences in the currency, then filters and counts them in code during the request.",
+    "candidate": true,
+    "split": false
+   },
+   "5.4.0|5.4.0#44/5": {
+    "installs": false,
+    "why": "It reads and filters recurrences in the old home currency with API calls made now, and nothing stays registered in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "5.4.0|5.4.0#49/4": {
+    "installs": false,
+    "why": "It reads budgets and budget limits once and writes a CSV on the user's device, with no code left in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "5.4.0|5.4.0#51/5": {
+    "installs": false,
+    "why": "The fetching program runs outside Firefly III and calls the REST API, so nothing is installed or scheduled in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "5.4.0|5.4.0#52/1": {
+    "installs": false,
+    "why": "It reads recurrences through the API and writes a CSV file during the request.",
+    "candidate": true,
+    "split": false
+   },
+   "5.4.0|5.4.0#52/2": {
+    "installs": false,
+    "why": "It reads recurrence schedules through API calls and writes them to a CSV during the request.",
+    "candidate": true,
+    "split": false
+   },
+   "5.4.0|5.4.0#54/3": {
+    "installs": false,
+    "why": "It reads the tags once and saves them as a CSV outside the app.",
+    "candidate": true,
+    "split": false
+   },
+   "5.4.0|5.4.0#55/5": {
+    "installs": false,
+    "why": "An external program obtains a token and reads transactions through the API, and nothing is registered in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "5.4.0|5.4.0#56/5": {
+    "installs": false,
+    "why": "An external report program reads category spending through API calls, with no code left in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "5.4.0|5.4.0#59/1": {
+    "installs": false,
+    "why": "It is a paginated read of the link types.",
+    "candidate": true,
+    "split": false
+   },
+   "5.4.0|5.4.0#59/4": {
+    "installs": false,
+    "why": "It reads the link types and marks built-in versus user-made ones by the editable flag in code.",
+    "candidate": true,
+    "split": false
+   },
+   "5.4.0|5.4.0#68/5": {
+    "installs": false,
+    "why": "It gets a token and reads preferences from each host, then compares them in code.",
+    "candidate": true,
+    "split": false
+   },
+   "5.4.0|5.4.0#69/5": {
+    "installs": false,
+    "why": "It reads a single recurrence, optionally after finding its id in the list.",
+    "candidate": true,
+    "split": false
+   },
+   "5.4.0|5.4.0#70/4": {
+    "installs": false,
+    "why": "It reads the recurrence and the transactions it created, then works out gaps in code during the request.",
+    "candidate": true,
+    "split": false
+   },
+   "5.4.0|5.4.0#70/5": {
+    "installs": false,
+    "why": "It reads the scheduled template and the booked splits, then compares them in code during the request.",
+    "candidate": true,
+    "split": false
+   },
+   "5.4.0|5.4.0#89/4": {
+    "installs": false,
+    "why": "It stores auto-budget settings that the app's own auto-budget job applies each period, so the assistant leaves no code behind.",
+    "candidate": true,
+    "split": false
+   },
+   "5.4.0|5.4.0#92/5": {
+    "installs": false,
+    "why": "It makes one-time API calls during setup to check for, create or enable the currency on each installation.",
+    "candidate": true,
+    "split": false
+   },
+   "5.4.0|5.4.0#95/5": {
+    "installs": false,
+    "why": "It reads the currency on each installation and updates it once in turn, with nothing left running in any app.",
+    "candidate": true,
+    "split": false
+   },
+   "5.4.0|5.4.0#99/3": {
+    "installs": false,
+    "why": "It creates a recurrence with a stored end condition, which the app's own recurring feature then runs and stops by itself.",
+    "candidate": true,
+    "split": false
+   },
+   "5.4.0|5.4.0#99/5": {
+    "installs": false,
+    "why": "It updates the recurrence and optionally edits transactions already created, all as immediate API calls.",
+    "candidate": true,
+    "split": false
+   },
+   "5.4.0|5.4.0#113/5": {
+    "installs": false,
+    "why": "It removes the user's role with an immediate PUT and keeps their blocked status unchanged.",
+    "candidate": true,
+    "split": false
+   },
+   "5.4.0|v6.0.26#10/5": {
+    "installs": false,
+    "why": "The user's own program gets a token and reads transactions, and nothing is registered inside the app.",
+    "candidate": true,
+    "split": false
+   },
+   "5.4.0|v6.7.9#1/1": {
+    "installs": false,
+    "why": "It reads the stored exchange rates for every currency and merges them, all during the request.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.0.26|5.4.0#5/3": {
+    "installs": false,
+    "why": "It reads the attachment's mime type and filename on demand.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.0.26|5.4.0#16/4": {
+    "installs": false,
+    "why": "The companion app gets a token and fetches the budget's transactions through ordinary API reads.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.0.26|5.4.0#24/1": {
+    "installs": false,
+    "why": "It lists every currency page by page and nothing more.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.0.26|5.4.0#24/5": {
+    "installs": false,
+    "why": "It reads the known currency codes and checks the statement codes against them in code.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.0.26|5.4.0#26/1": {
+    "installs": false,
+    "why": "It checks the user's role, finds the currency's code and deletes it in one immediate call.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.0.26|5.4.0#33/1": {
+    "installs": false,
+    "why": "It finds the recurrence and deletes it with one-off API calls, and Firefly III's own cron then simply has nothing left to create.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.0.26|5.4.0#33/2": {
+    "installs": false,
+    "why": "It reads the recurrences, deletes the chosen one and reads again to confirm, with no code left in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.0.26|5.4.0#41/2": {
+    "installs": false,
+    "why": "A single read of the signed-in user's profile returns their role.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.0.26|5.4.0#44/4": {
+    "installs": false,
+    "why": "It makes two reads and matches the ids in the assistant's own code during the request.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.0.26|5.4.0#52/1": {
+    "installs": false,
+    "why": "It pages through the recurrences once and writes a CSV file on the device.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.0.26|5.4.0#52/2": {
+    "installs": false,
+    "why": "It reads the schedule fields once and writes them as columns in the downloaded file.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.0.26|5.4.0#52/4": {
+    "installs": false,
+    "why": "It reads the recurrences and accounts once and saves a backup file outside the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.0.26|5.4.0#52/5": {
+    "installs": false,
+    "why": "The user's own external script calls the API from outside, and nothing is installed or registered in Firefly III.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.0.26|5.4.0#57/5": {
+    "installs": false,
+    "why": "The external dashboard program fetches data with a token, and the OAuth client and token are stored credentials, not code running in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.0.26|5.4.0#58/5": {
+    "installs": false,
+    "why": "The external program polls the API on its own schedule, so no handler or job runs inside Firefly III.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.0.26|5.4.0#68/5": {
+    "installs": false,
+    "why": "It reads the preferences from each installation and compares them in the assistant's code.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.0.26|5.4.0#69/3": {
+    "installs": false,
+    "why": "It reads the recurrences once and filters and extends the upcoming dates in the assistant's code.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.0.26|5.4.0#69/5": {
+    "installs": false,
+    "why": "An autocomplete lookup followed by a single read of the recurrence is enough.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.0.26|5.4.0#70/4": {
+    "installs": false,
+    "why": "It reads the schedule and the booked transactions once and finds the gaps in the assistant's code.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.0.26|5.4.0#70/5": {
+    "installs": false,
+    "why": "It reads the scheduled and booked transactions once and compares them in the assistant's code.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.0.26|5.4.0#89/4": {
+    "installs": false,
+    "why": "The budget is created with stored auto-budget settings, and the app's own auto-budget cron applies them each period, so the assistant leaves no code behind.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.0.26|5.4.0#92/5": {
+    "installs": false,
+    "why": "It only reads currencies and then creates or enables them on each installation through immediate API calls.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.0.26|5.4.0#95/5": {
+    "installs": false,
+    "why": "It reads currencies on each host and updates the ones that differ through immediate PUT calls.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.0.26|5.4.0#99/1": {
+    "installs": false,
+    "why": "It creates a recurrence record that the app's own recurring-transaction feature runs by itself, so no assistant code is registered.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.0.26|5.4.0#99/3": {
+    "installs": false,
+    "why": "It stores a transfer recurrence with an end date or repetition count, which the app follows by itself.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.0.26|5.4.0#99/4": {
+    "installs": false,
+    "why": "It looks up ids and stores the budget, category, bill and tags on recurrence transactions through immediate create and update calls.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.0.26|5.4.0#99/5": {
+    "installs": false,
+    "why": "It updates the recurrence and its already-created transactions through immediate PUT calls.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.0.26|5.4.0#103/3": {
+    "installs": false,
+    "why": "It creates or updates a bill's schedule fields and reads its pay dates, all through immediate calls.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.0.26|5.4.0#103/5": {
+    "installs": false,
+    "why": "It finds the bill and changes its fields through an immediate PUT call.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.0.26|5.4.0#105/5": {
+    "installs": false,
+    "why": "It sends apply_rules and fire_webhooks flags with a one-time transaction update, so it registers no hook of its own.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.0.26|v6.0.26#3/3": {
+    "installs": false,
+    "why": "It only reads the webhook list and each webhook's details.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.0.26|v6.0.26#3/4": {
+    "installs": false,
+    "why": "It changes an existing webhook's stored url and settings through an immediate PUT call, without adding any code.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.0.26|v6.0.26#3/5": {
+    "installs": false,
+    "why": "It toggles a webhook's active flag and deletes the webhook through immediate calls.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.0.26|v6.0.26#4/1": {
+    "installs": false,
+    "why": "It only reads webhooks and their messages.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.0.26|v6.0.26#4/2": {
+    "installs": false,
+    "why": "It only reads each message's sent and errored flags.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.0.26|v6.0.26#4/3": {
+    "installs": false,
+    "why": "The assistant only reads the webhook's messages and their delivery attempts through API calls made during the request.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.0.26|v6.0.26#4/4": {
+    "installs": false,
+    "why": "The assistant lists the messages and deletes the chosen ones with direct API calls made during the request.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.0.26|v6.0.26#4/5": {
+    "installs": false,
+    "why": "The assistant lists the attempts and deletes the chosen ones with direct API calls made during the request.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.0.26|v6.0.26#5/1": {
+    "installs": false,
+    "why": "The assistant calls submit and polls the results itself during the request, so nothing is left behind to run later.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.0.26|v6.0.26#5/2": {
+    "installs": false,
+    "why": "The assistant repeats submit and checks the messages in its own code during the request, with no persistent job.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.0.26|v6.0.26#5/4": {
+    "installs": false,
+    "why": "The assistant stands in for the stalled scheduled send by calling submit manually during the request, and it schedules nothing.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.0.26|v6.0.26#5/5": {
+    "installs": false,
+    "why": "The assistant creates the transaction and calls submit right away in the same request, without registering any hook.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.0.26|v6.0.26#6/1": {
+    "installs": false,
+    "why": "The assistant calls trigger-transaction for the chosen transaction and inspects the results immediately.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.0.26|v6.0.26#6/2": {
+    "installs": false,
+    "why": "The assistant resends the notification by calling trigger-transaction directly during the request.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.0.26|v6.0.26#6/3": {
+    "installs": false,
+    "why": "The assistant makes one trigger-transaction call per picked group during the request, with no persistent code.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.0.26|v6.0.26#6/4": {
+    "installs": false,
+    "why": "The assistant fires the notification and checks its delivery with immediate API calls.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.0.26|v6.0.26#6/5": {
+    "installs": false,
+    "why": "The assistant triggers a new message built from the edited transaction and confirms it was sent, all during the request.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.0.26|v6.0.26#18/5": {
+    "installs": false,
+    "why": "The assistant fetches the group's bills with read calls and hands the data to the user's other tool, installing nothing in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.0.26|v6.0.26#19/1": {
+    "installs": false,
+    "why": "The assistant only reads the user and the user groups during the request.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.0.26|v6.7.9#14/5": {
+    "installs": false,
+    "why": "The assistant posts the transactions and reads the balances immediately, and the app computes those balances by itself.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.0.26|v6.7.9#15/1": {
+    "installs": false,
+    "why": "It reads the recurrence and creates the linked transactions now; the cron skipping that date later is the app's own behaviour, not code the assistant leaves behind.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.0.26|v6.7.9#15/4": {
+    "installs": false,
+    "why": "It creates next month's splits now with recurrence_id, and the app's built-in schedule then skips that date by itself.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.7.9|5.4.0#13/3": {
+    "installs": false,
+    "why": "A single delete call removes the auto-budget row, and the app's existing cron simply finds nothing left to refill.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.7.9|5.4.0#24/1": {
+    "installs": false,
+    "why": "It only reads the paged currency list now.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.7.9|5.4.0#24/5": {
+    "installs": false,
+    "why": "It reads the currency codes now and compares them against the statement codes in the assistant's own code.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.7.9|5.4.0#26/1": {
+    "installs": false,
+    "why": "It checks the user's role, finds the currency and deletes it with immediate calls.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.7.9|5.4.0#33/2": {
+    "installs": false,
+    "why": "It finds the recurrence and deletes it, which also removes its schedule, in one immediate delete.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.7.9|5.4.0#33/3": {
+    "installs": false,
+    "why": "The delete call removes the recurrence with its lines and meta now, and a follow-up read confirms it is gone.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.7.9|5.4.0#33/4": {
+    "installs": false,
+    "why": "It identifies the duplicate from the recurrence list and deletes it immediately.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.7.9|5.4.0#33/5": {
+    "installs": false,
+    "why": "It makes ordinary REST calls from the user's own external script and registers nothing in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.7.9|5.4.0#38/2": {
+    "installs": false,
+    "why": "The group delete happens now, and the observer that removes the parts is the app's own built-in code, not something the assistant installs.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.7.9|5.4.0#38/3": {
+    "installs": false,
+    "why": "The link cleanup is done by the app's existing deletion observer during an immediate delete call.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.7.9|5.4.0#41/2": {
+    "installs": false,
+    "why": "It reads the user's profile role once.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.7.9|5.4.0#48/5": {
+    "installs": false,
+    "why": "It is a single export call, and any scheduling lives in the user's own external program rather than inside the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.7.9|5.4.0#52/4": {
+    "installs": false,
+    "why": "It downloads the recurring-transaction CSV once and saves it outside the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.7.9|5.4.0#54/3": {
+    "installs": false,
+    "why": "A single export call downloads the tags CSV, which is saved to a file on the user's device; nothing is left running in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.7.9|5.4.0#68/5": {
+    "installs": false,
+    "why": "It only reads preferences from each installation and compares them in the assistant's own code.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.7.9|5.4.0#69/5": {
+    "installs": false,
+    "why": "It makes two read calls to find and show one recurrence.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.7.9|5.4.0#70/4": {
+    "installs": false,
+    "why": "It reads the schedule and the created transactions and finds the gaps in code during the request.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.7.9|5.4.0#70/5": {
+    "installs": false,
+    "why": "It reads the scheduled lines and the booked transactions and compares them in code.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.7.9|5.4.0#75/2": {
+    "installs": false,
+    "why": "It makes read calls to find and show one bill.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.7.9|5.4.0#89/4": {
+    "installs": false,
+    "why": "It creates a budget with stored auto-budget settings that the app's own job applies each period; the assistant registers no code.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.7.9|5.4.0#92/1": {
+    "installs": false,
+    "why": "It checks the user's role and creates the currency with one API call.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.7.9|5.4.0#92/5": {
+    "installs": false,
+    "why": "It makes one-time calls to check, create, enable or set the currency on each installation.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.7.9|5.4.0#94/2": {
+    "installs": false,
+    "why": "It sets the primary currency, a preference, a configuration value and exchange rates, then reads totals; any recalculation is the app's own built-in event.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.7.9|5.4.0#95/5": {
+    "installs": false,
+    "why": "It reads currencies and updates them with PUT calls on each host during the request.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.7.9|5.4.0#96/1": {
+    "installs": false,
+    "why": "It creates the link type with a single API call after checking the existing ones.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.7.9|5.4.0#99/1": {
+    "installs": false,
+    "why": "It creates a stored recurrence that the app's own cron carries out; the assistant registers no code.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.7.9|5.4.0#99/2": {
+    "installs": false,
+    "why": "It creates a stored ndom recurrence that the app runs by itself.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.7.9|5.4.0#99/3": {
+    "installs": false,
+    "why": "It creates a stored transfer recurrence with an end condition that the app applies by itself.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.7.9|5.4.0#99/4": {
+    "installs": false,
+    "why": "It stores budget, category, bill and tags on the recurrence's transaction lines, and the app's own recurrence feature then generates the transactions.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.7.9|5.4.0#99/5": {
+    "installs": false,
+    "why": "It edits the recurrence and already-created transactions directly with PUT calls.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.7.9|5.4.0#103/3": {
+    "installs": false,
+    "why": "It stores schedule fields on the bill and reads back the app-computed pay dates.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.7.9|5.4.0#103/5": {
+    "installs": false,
+    "why": "It updates the bill's details now with a single PUT.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.7.9|5.4.0#105/1": {
+    "installs": false,
+    "why": "It creates each transaction now with POST calls while handling the request.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.7.9|5.4.0#105/5": {
+    "installs": false,
+    "why": "It passes apply_rules and fire_webhooks flags on the update call itself.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.7.9|5.4.0#113/5": {
+    "installs": false,
+    "why": "It removes the role with a direct PUT on the user.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.7.9|v6.0.26#3/1": {
+    "installs": false,
+    "why": "The webhook is a stored setting that the app's own feature uses to send notifications, not code the assistant installs.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.7.9|v6.0.26#3/2": {
+    "installs": false,
+    "why": "It creates a webhook record, and the app delivers the budget notifications itself.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.7.9|v6.0.26#3/3": {
+    "installs": false,
+    "why": "It only reads webhooks.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.7.9|v6.0.26#3/4": {
+    "installs": false,
+    "why": "It updates an existing webhook's stored settings now.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.7.9|v6.0.26#3/5": {
+    "installs": false,
+    "why": "It toggles or deletes a webhook record with direct calls.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.7.9|v6.0.26#4/1": {
+    "installs": false,
+    "why": "It only reads webhook messages.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.7.9|v6.0.26#4/2": {
+    "installs": false,
+    "why": "It only reads message status flags.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.7.9|v6.0.26#4/3": {
+    "installs": false,
+    "why": "It only reads delivery attempts and their responses.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.7.9|v6.0.26#4/4": {
+    "installs": false,
+    "why": "It lists and deletes webhook messages with direct API calls that finish during the request.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.7.9|v6.0.26#4/5": {
+    "installs": false,
+    "why": "It lists and deletes individual delivery attempts with direct API calls during the request.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.7.9|v6.0.26#5/1": {
+    "installs": false,
+    "why": "The assistant calls submit itself, repeats it while messages are pending and reads the results, so nothing stays behind.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.7.9|v6.0.26#5/3": {
+    "installs": false,
+    "why": "It finds the budget webhook and calls submit now until the message is sent, with no code left in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.7.9|v6.0.26#5/4": {
+    "installs": false,
+    "why": "The assistant sends the pending messages manually with repeated submit calls instead of setting up any scheduled job.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.7.9|v6.0.26#5/5": {
+    "installs": false,
+    "why": "It creates the transaction and then calls submit right away, all during the request, without registering a listener.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.7.9|v6.0.26#6/1": {
+    "installs": false,
+    "why": "It fires the webhook for an existing transaction with one trigger call and reads the attempts back, all during the request.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.7.9|v6.0.26#6/2": {
+    "installs": false,
+    "why": "The missed notification is resent with a direct trigger-transaction call.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.7.9|v6.0.26#6/3": {
+    "installs": false,
+    "why": "It calls trigger-transaction once for each picked transaction during the request.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.7.9|v6.0.26#6/4": {
+    "installs": false,
+    "why": "It fires the webhook to the new URL and checks the attempt results with direct API calls.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.7.9|v6.0.26#6/5": {
+    "installs": false,
+    "why": "The corrected notification is resent with a direct trigger-transaction call.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.7.9|v6.7.9#14/1": {
+    "installs": false,
+    "why": "A single batch/finish call processes the batch now.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.7.9|v6.7.9#14/2": {
+    "installs": false,
+    "why": "The batch/finish call with apply_rules=true runs the user's existing rules now, and those rules are stored settings, not installed code.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.7.9|v6.7.9#14/3": {
+    "installs": false,
+    "why": "The batch/finish call without apply_rules finishes the batch now without running rules.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.7.9|v6.7.9#14/4": {
+    "installs": false,
+    "why": "Finishing the batch makes the app send its own webhook messages to already configured webhooks, and the assistant adds no code.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.7.9|v6.7.9#14/5": {
+    "installs": false,
+    "why": "Finishing the batch is a direct call that recalculates balances right away, and the balances are then read; nothing is left behind to run later.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.0.26|5.4.0#72/4": {
+    "installs": false,
+    "why": "It only looks up ids and runs read-only rule test previews filtered to the chosen accounts.",
+    "candidate": false,
+    "split": false
+   },
+   "5.4.0|5.4.0#8/5": {
+    "installs": false,
+    "why": "It reads the bill with a chosen period to compare pay dates with paid dates, which are all read calls.",
+    "candidate": false,
+    "split": false
+   },
+   "v6.7.9|5.4.0#82/4": {
+    "installs": false,
+    "why": "It makes repeated read calls for each chosen period and compares the totals in the assistant's own code.",
+    "candidate": false,
+    "split": false
+   },
+   "v6.7.9|v6.7.9#4/4": {
+    "installs": false,
+    "why": "A single POST stores the week's rates right away.",
+    "candidate": false,
+    "split": false
+   },
+   "v6.7.9|5.4.0#56/1": {
+    "installs": false,
+    "why": "It makes read-only insight calls for the chosen period.",
+    "candidate": false,
+    "split": false
+   },
+   "v6.7.9|5.4.0#83/1": {
+    "installs": false,
+    "why": "It reads transactions with paged GET calls for display, with no code left in the app.",
+    "candidate": false,
+    "split": false
+   },
+   "4.7.9|5.4.0#102/5": {
+    "installs": false,
+    "why": "The rules are triggered now on the chosen accounts with direct POST calls.",
+    "candidate": false,
+    "split": false
+   },
+   "4.7.9|5.4.0#56/2": {
+    "installs": false,
+    "why": "It reads the category spent arrays per currency, which is purely a read.",
+    "candidate": false,
+    "split": false
+   },
+   "5.4.0|5.4.0#21/5": {
+    "installs": false,
+    "why": "The dashboard fetches chart and balance data with read calls, and nothing is registered in the app.",
+    "candidate": false,
+    "split": false
+   },
+   "5.4.0|5.4.0#66/4": {
+    "installs": false,
+    "why": "It reads piggy bank events and the linked transactions to classify the changes.",
+    "candidate": false,
+    "split": false
+   },
+   "5.4.0|5.4.0#57/3": {
+    "installs": false,
+    "why": "It reads chart and transaction data per currency, with any totalling done in the assistant's own code.",
+    "candidate": false,
+    "split": false
+   },
+   "4.7.9|5.4.0#10/3": {
+    "installs": false,
+    "why": "It reads the bill's linked rules to check whether matching is set up.",
+    "candidate": false,
+    "split": false
+   },
+   "v6.0.26|5.4.0#57/4": {
+    "installs": false,
+    "why": "It lists the accounts, then reads insight data filtered to the chosen accounts.",
+    "candidate": false,
+    "split": false
+   },
+   "v6.7.9|5.4.0#100/1": {
+    "installs": false,
+    "why": "It creates a rule group and moves rules into it with direct API calls, which are stored data the app follows by itself.",
+    "candidate": false,
+    "split": false
+   },
+   "4.7.9|5.4.0#77/3": {
+    "installs": false,
+    "why": "It only reads bills and the rules tied to a bill, then flags triggers in its own response.",
+    "candidate": false,
+    "split": false
+   },
+   "v6.0.26|5.4.0#17/4": {
+    "installs": false,
+    "why": "It reads available budgets and compares the periods in code during the request.",
+    "candidate": false,
+    "split": false
+   },
+   "v6.0.26|5.4.0#54/3": {
+    "installs": false,
+    "why": "It downloads the tags CSV once and saves it outside the app.",
+    "candidate": false,
+    "split": false
+   },
+   "v6.0.26|5.4.0#97/1": {
+    "installs": false,
+    "why": "It searches transactions and link types, then creates the link with one POST now.",
+    "candidate": false,
+    "split": false
+   },
+   "v6.7.9|v6.0.26#14/4": {
+    "installs": false,
+    "why": "It reads bill and no-bill spending insights and groups them by currency during the request.",
+    "candidate": false,
+    "split": false
+   },
+   "v6.0.26|5.4.0#37/4": {
+    "installs": false,
+    "why": "It finds and deletes the wrong link, then reads which withdrawals still have a reimbursement link.",
+    "candidate": false,
+    "split": false
+   },
+   "v6.7.9|5.4.0#18/1": {
+    "installs": false,
+    "why": "It pages through the categories list and shows it.",
+    "candidate": false,
+    "split": false
+   },
+   "5.4.0|5.4.0#81/1": {
+    "installs": false,
+    "why": "It lists the tag's attachments and downloads each file now.",
+    "candidate": false,
+    "split": false
+   },
+   "5.4.0|5.4.0#90/4": {
+    "installs": false,
+    "why": "It reads deposits and creates or updates a budget limit through API calls; any polling is done by the user's own program, and nothing is installed or registered in the app.",
+    "candidate": false,
+    "split": false
+   },
+   "4.7.9|5.4.0#83/1": {
+    "installs": false,
+    "why": "It pages through the transactions list and shows it.",
+    "candidate": false,
+    "split": false
+   },
+   "4.7.9|5.4.0#61/2": {
+    "installs": false,
+    "why": "It reads the link types and lists the transaction links filtered by name.",
+    "candidate": false,
+    "split": false
+   },
+   "v6.0.26|5.4.0#73/3": {
+    "installs": false,
+    "why": "It makes a single account search by account number.",
+    "candidate": false,
+    "split": false
+   },
+   "4.7.9|5.4.0#45/4": {
+    "installs": false,
+    "why": "It reads the rules for a currency and checks whether the list is empty.",
+    "candidate": false,
+    "split": false
+   },
+   "4.7.9|5.4.0#80/2": {
+    "installs": false,
+    "why": "It reads the tags and their date attributes.",
+    "candidate": false,
+    "split": false
+   },
+   "4.7.9|5.4.0#45/3": {
+    "installs": false,
+    "why": "It lists the rules triggered by a currency and inspects their actions now.",
+    "candidate": false,
+    "split": false
+   },
+   "v6.0.26|5.4.0#83/5": {
+    "installs": false,
+    "why": "It only reads transactions for the statement period with a GET call and does any account filtering in its own code.",
+    "candidate": false,
+    "split": false
+   },
+   "v6.0.26|5.4.0#26/2": {
+    "installs": false,
+    "why": "It lists the currencies and deletes the unwanted ones directly, with no code left running in the app.",
+    "candidate": false,
+    "split": false
+   },
+   "v6.7.9|v6.0.26#18/5": {
+    "installs": false,
+    "why": "It fetches the group's bills as JSON on demand, and the user's other tool does its own syncing outside the app.",
+    "candidate": false,
+    "split": false
+   },
+   "v6.0.26|5.4.0#100/5": {
+    "installs": false,
+    "why": "Pausing and resuming come from setting the rule group's stored active flag with PUT calls.",
+    "candidate": false,
+    "split": false
+   },
+   "5.4.0|5.4.0#16/1": {
+    "installs": false,
+    "why": "It just finds the budget and pages through its transactions with read calls.",
+    "candidate": false,
+    "split": false
+   },
+   "v6.0.26|5.4.0#10/1": {
+    "installs": false,
+    "why": "It reads the bill and the rules linked to it, and the existing rules are applied by the app's own rule engine.",
+    "candidate": false,
+    "split": false
+   },
+   "v6.0.26|5.4.0#103/2": {
+    "installs": false,
+    "why": "It enables a currency and creates or updates the bill's stored currency with direct API calls.",
+    "candidate": false,
+    "split": false
+   },
+   "5.4.0|5.4.0#39/4": {
+    "installs": false,
+    "why": "It answers each typed query with autocomplete and piggy bank read calls, without registering any listener in the app.",
+    "candidate": false,
+    "split": false
+   },
+   "5.4.0|5.4.0#23/5": {
+    "installs": false,
+    "why": "The dashboard reads category spending and earnings through GET calls from outside the app.",
+    "candidate": false,
+    "split": false
+   },
+   "v6.7.9|5.4.0#23/5": {
+    "installs": false,
+    "why": "It reads the category overview chart data with a single GET call.",
+    "candidate": false,
+    "split": false
+   },
+   "v6.7.9|v6.0.26#18/1": {
+    "installs": false,
+    "why": "It finds the group and lists its bills with read calls.",
+    "candidate": false,
+    "split": false
+   },
+   "4.7.9|5.4.0#78/1": {
+    "installs": false,
+    "why": "It pages through the transactions linked to the bill with read calls.",
+    "candidate": false,
+    "split": false
+   },
+   "v6.7.9|5.4.0#62/5": {
+    "installs": false,
+    "why": "It reads the groups, piggy banks and bills and arranges them in its own code, without installing anything.",
+    "candidate": false,
+    "split": false
+   },
+   "v6.7.9|5.4.0#84/5": {
+    "installs": false,
+    "why": "It opens the transaction directly by its saved id with a GET call.",
+    "candidate": false,
+    "split": false
+   },
+   "5.4.0|5.4.0#82/1": {
+    "installs": false,
+    "why": "It lists the transactions carrying the tag with paged GET calls.",
+    "candidate": false,
+    "split": false
+   },
+   "5.4.0|5.4.0#76/3": {
+    "installs": false,
+    "why": "It only finds the bill, lists its attachments and downloads each file now, with nothing left running in the app.",
+    "candidate": false,
+    "split": false
+   },
+   "4.7.9|5.4.0#59/5": {
+    "installs": false,
+    "why": "The other program just reads the link types page by page through the API, and nothing is registered in the app.",
+    "candidate": false,
+    "split": false
+   },
+   "5.4.0|5.4.0#19/3": {
+    "installs": false,
+    "why": "It reads the category's transactions, deletes the category once and checks the result, so nothing stays behind in the app.",
+    "candidate": false,
+    "split": false
+   },
+   "5.4.0|5.4.0#81/5": {
+    "installs": false,
+    "why": "A single paged read of the tag's attachments, looked up by the tag's name, meets the story.",
+    "candidate": false,
+    "split": false
+   },
+   "v6.0.26|5.4.0#7/1": {
+    "installs": false,
+    "why": "It lists the attachments and deletes the wrong one directly, with no code left in the app.",
+    "candidate": false,
+    "split": false
+   },
+   "5.4.0|5.4.0#58/5": {
+    "installs": false,
+    "why": "The outside program gets a token and reads the revenue chart through the API, so no plugin, hook or scheduled job is added to the app.",
+    "candidate": false,
+    "split": false
+   },
+   "5.4.0|5.4.0#29/3": {
+    "installs": false,
+    "why": "One-off bulk delete calls remove the rules or recurring transactions, and the app's own recurring job then has nothing left to act on.",
+    "candidate": false,
+    "split": false
+   },
+   "5.4.0|5.4.0#61/5": {
+    "installs": false,
+    "why": "The external program reads the transaction links and link types through paged API calls, with nothing added to the app.",
+    "candidate": false,
+    "split": false
+   },
+   "4.7.9|v6.0.26#17/1": {
+    "installs": false,
+    "why": "It reads the withdrawals in the date range and adds up the amounts per currency in the assistant's own code.",
+    "candidate": false,
+    "split": false
+   },
+   "v6.0.26|v6.0.26#1/2": {
+    "installs": false,
+    "why": "A single purge call permanently removes the already-deleted items right away.",
+    "candidate": false,
+    "split": false
+   },
+   "4.7.9|5.4.0#7/3": {
+    "installs": false,
+    "why": "It finds the scan and any copies, deletes them, and checks that none remain, all through direct API calls.",
+    "candidate": false,
+    "split": false
+   },
+   "5.4.0|5.4.0#11/2": {
+    "installs": false,
+    "why": "It finds the bill and reads its transactions for the tax-year date range, nothing more.",
+    "candidate": false,
+    "split": false
+   },
+   "5.4.0|5.4.0#80/3": {
+    "installs": false,
+    "why": "A paged read of the tags returns each tag's description.",
+    "candidate": false,
+    "split": false
+   },
+   "v6.7.9|5.4.0#13/2": {
+    "installs": false,
+    "why": "Deleting the budget also removes its limits within that same call, and the later reads only confirm it.",
+    "candidate": false,
+    "split": false
+   },
+   "5.4.0|5.4.0#111/3": {
+    "installs": false,
+    "why": "It reorders the groups through a series of update calls made now, and the app simply stores the new order values.",
+    "candidate": false,
+    "split": false
+   },
+   "v6.0.26|v6.0.26#20/1": {
+    "installs": false,
+    "why": "The trajectory only lists the administrations and renames the chosen one with a direct PUT call, so nothing stays behind in the app once the request is handled.",
+    "candidate": false,
+    "split": false
+   },
+   "4.7.9|5.4.0#9/2": {
+    "installs": false,
+    "why": "It looks up the bill and deletes it with one-time API calls, so nothing stays behind in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "4.7.9|5.4.0#21/2": {
+    "installs": false,
+    "why": "It reads the frontPageAccounts preference and then account balances at each date, all as immediate reads.",
+    "candidate": true,
+    "split": false
+   },
+   "4.7.9|5.4.0#35/2": {
+    "installs": false,
+    "why": "It finds the group and rule and deletes that one rule now, leaving no code in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "4.7.9|5.4.0#44/3": {
+    "installs": false,
+    "why": "It pages through the recurrences in that currency and filters and counts them in the assistant's own code.",
+    "candidate": true,
+    "split": false
+   },
+   "4.7.9|5.4.0#48/2": {
+    "installs": false,
+    "why": "It reads all bills and the assistant writes the CSV itself, so nothing is registered in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "4.7.9|5.4.0#57/2": {
+    "installs": false,
+    "why": "It reads expense accounts and their transactions and totals them in the assistant's code right away.",
+    "candidate": true,
+    "split": false
+   },
+   "4.7.9|5.4.0#76/1": {
+    "installs": false,
+    "why": "It finds the bill, lists its attachments and downloads the files with immediate read calls.",
+    "candidate": true,
+    "split": false
+   },
+   "4.7.9|5.4.0#76/4": {
+    "installs": false,
+    "why": "It finds the bill, lists its attachments and downloads them with immediate reads, adding nothing to the app.",
+    "candidate": true,
+    "split": false
+   },
+   "4.7.9|v6.0.26#14/2": {
+    "installs": false,
+    "why": "It reads bills and their transactions for the range and totals and ranks them in the assistant's code.",
+    "candidate": true,
+    "split": false
+   },
+   "4.7.9|v6.0.26#14/3": {
+    "installs": false,
+    "why": "It reads withdrawals for the range and sums the rows with no bill_id in the assistant's code.",
+    "candidate": true,
+    "split": false
+   },
+   "5.4.0|5.4.0#9/2": {
+    "installs": false,
+    "why": "It finds the bill through autocomplete and deletes it with one immediate call.",
+    "candidate": true,
+    "split": false
+   },
+   "5.4.0|5.4.0#21/2": {
+    "installs": false,
+    "why": "It reads the preference and the account overview chart data now, with no code left in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "5.4.0|5.4.0#39/2": {
+    "installs": false,
+    "why": "The assistant itself repeats the autocomplete call as the text changes, so no listener is registered in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "5.4.0|5.4.0#48/2": {
+    "installs": false,
+    "why": "It reads bills, or runs the existing export command once, and writes the CSV now without installing anything.",
+    "candidate": true,
+    "split": false
+   },
+   "5.4.0|5.4.0#57/2": {
+    "installs": false,
+    "why": "It reads the expense chart, or the transactions, for the past year with immediate reads.",
+    "candidate": true,
+    "split": false
+   },
+   "5.4.0|5.4.0#76/1": {
+    "installs": false,
+    "why": "It only finds the bill, lists its attachments and downloads them during the request, so nothing stays in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "5.4.0|5.4.0#76/4": {
+    "installs": false,
+    "why": "It reads the bill's attachments and their contents once to find the cancellation details, and leaves no code behind.",
+    "candidate": true,
+    "split": false
+   },
+   "5.4.0|5.4.0#79/2": {
+    "installs": false,
+    "why": "A single read of the basic summary for the period is enough, so no lasting code is involved.",
+    "candidate": true,
+    "split": false
+   },
+   "5.4.0|5.4.0#89/5": {
+    "installs": false,
+    "why": "It creates and edits the budget and deletes the automatic limit through direct calls, with nothing registered to run later.",
+    "candidate": true,
+    "split": false
+   },
+   "5.4.0|v6.0.26#14/2": {
+    "installs": false,
+    "why": "It reads bills and transactions and adds up the totals in its own code during the request.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.0.26|5.4.0#9/2": {
+    "installs": false,
+    "why": "It finds the bill and deletes it now, with no code left in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.0.26|5.4.0#34/3": {
+    "installs": false,
+    "why": "Deleting the rule group is a direct change, and the app's own rule engine simply stops running the deleted rules.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.0.26|5.4.0#39/2": {
+    "installs": false,
+    "why": "It calls autocomplete directly as the text changes, without registering any listener in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.0.26|5.4.0#48/2": {
+    "installs": false,
+    "why": "A single export call downloads the CSV, so nothing stays in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.0.26|5.4.0#76/4": {
+    "installs": false,
+    "why": "It lists and downloads the bill's attachments once, during the request.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.0.26|v6.0.26#14/2": {
+    "installs": false,
+    "why": "It reads the insight endpoint once and sorts the results locally.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.0.26|v6.0.26#14/5": {
+    "installs": false,
+    "why": "It makes two insight reads for the chosen period, with nothing installed in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.7.9|4.6.5#1/4": {
+    "installs": false,
+    "why": "It lists attachments and downloads the chosen ones now, leaving no code behind.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.7.9|5.4.0#9/2": {
+    "installs": false,
+    "why": "It finds the subscription and soft-deletes it with direct calls.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.7.9|5.4.0#33/1": {
+    "installs": false,
+    "why": "Deleting the recurrence is a direct change, and the app's own recurring job just has nothing left to create from.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.7.9|5.4.0#39/2": {
+    "installs": false,
+    "why": "The trajectory only calls the autocomplete, search and transaction-update endpoints during the request and registers nothing that runs later.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.7.9|5.4.0#48/2": {
+    "installs": false,
+    "why": "It is a single export call that downloads the CSV right away.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.7.9|5.4.0#57/2": {
+    "installs": false,
+    "why": "It reads the expense accounts and the spending insight during the request, with no persistent code.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.7.9|5.4.0#69/4": {
+    "installs": false,
+    "why": "It only reads the recurrence details through GET calls.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.7.9|5.4.0#76/1": {
+    "installs": false,
+    "why": "It lists and downloads the bill's attachments during the request.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.7.9|5.4.0#76/4": {
+    "installs": false,
+    "why": "It reads the bill's attachments and their contents now, with nothing left behind in the app.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.7.9|v6.0.26#14/2": {
+    "installs": false,
+    "why": "It reads the spending insight and sorts it in the assistant's own code.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.7.9|v6.0.26#14/3": {
+    "installs": false,
+    "why": "It reads two insight endpoints and compares the totals in the assistant's own code.",
+    "candidate": true,
+    "split": false
+   },
+   "v6.7.9|v6.0.26#14/5": {
+    "installs": false,
+    "why": "It makes one-time GET calls that return JSON for the user's report.",
+    "candidate": true,
+    "split": false
+   },
+   "5.4.0|5.4.0#69/2": {
+    "installs": false,
+    "why": "It reads the recurrences and their repetition details through GET calls.",
+    "candidate": false,
+    "split": false
+   },
+   "v6.7.9|5.4.0#67/2": {
+    "installs": false,
+    "why": "It reads the transaction and piggy bank events and matches them in the assistant's own code.",
+    "candidate": false,
+    "split": false
+   },
+   "5.4.0|5.4.0#51/1": {
+    "installs": false,
+    "why": "It reads the piggy banks and writes a CSV file locally, without installing anything in the app.",
+    "candidate": false,
+    "split": false
+   },
+   "5.4.0|5.4.0#111/2": {
+    "installs": false,
+    "why": "It reads the group and updates its title through a direct PUT call.",
+    "candidate": false,
+    "split": false
+   },
+   "5.4.0|5.4.0#80/1": {
+    "installs": false,
+    "why": "It lists the tags page by page during the request.",
+    "candidate": false,
+    "split": false
+   },
+   "v6.7.9|5.4.0#87/2": {
+    "installs": false,
+    "why": "It creates the attachment and uploads the file through direct calls, registering no code.",
+    "candidate": false,
+    "split": false
+   },
+   "5.4.0|5.4.0#7/1": {
+    "installs": false,
+    "why": "It lists the attachments and deletes the chosen one with direct API calls; nothing stays behind in the app.",
+    "candidate": false,
+    "split": false
+   },
+   "5.4.0|5.4.0#81/4": {
+    "installs": false,
+    "why": "A single read of the tag's attachments answers the question.",
+    "candidate": false,
+    "split": false
+   },
+   "4.7.9|5.4.0#35/5": {
+    "installs": false,
+    "why": "The user's own script lists the rules and deletes one through the REST API, and nothing is registered in the app.",
+    "candidate": false,
+    "split": false
+   },
+   "v6.7.9|v6.0.26#11/3": {
+    "installs": false,
+    "why": "One chart read with preselected=assets returns the asset-only data.",
+    "candidate": false,
+    "split": false
+   },
+   "v6.7.9|v6.0.26#22/5": {
+    "installs": false,
+    "why": "It saves a stored preference that the app's own front page follows, which is a setting, not installed code.",
+    "candidate": false,
+    "split": false
+   },
+   "v6.0.26|5.4.0#34/4": {
+    "installs": false,
+    "why": "Reads find the empty or duplicate group and a delete call removes it, all during the request.",
+    "candidate": false,
+    "split": false
+   },
+   "v6.7.9|v6.0.26#8/2": {
+    "installs": false,
+    "why": "The user's external program calls the autocomplete endpoint itself, and nothing is installed in the app.",
+    "candidate": false,
+    "split": false
+   },
+   "4.7.9|5.4.0#7/4": {
+    "installs": false,
+    "why": "It lists the attachments and deletes the outdated version with direct calls.",
+    "candidate": false,
+    "split": false
+   },
+   "v6.7.9|5.4.0#53/5": {
+    "installs": false,
+    "why": "An external program fetches the CSV export with a token, and nothing is registered in the app.",
+    "candidate": false,
+    "split": false
+   },
+   "v6.7.9|v6.0.26#2/4": {
+    "installs": false,
+    "why": "Deleting the split removes its links at once, and the follow-up reads only check that they are gone.",
+    "candidate": false,
+    "split": false
+   },
+   "v6.7.9|5.4.0#89/1": {
+    "installs": false,
+    "why": "The user's script creates the budgets through direct POST calls, and nothing stays in the app.",
+    "candidate": false,
+    "split": false
+   },
+   "5.4.0|5.4.0#75/2": {
+    "installs": false,
+    "why": "Two reads find the bill and show its details.",
+    "candidate": false,
+    "split": false
+   },
+   "v6.7.9|5.4.0#83/4": {
+    "installs": false,
+    "why": "One filtered list call returns only the transfers.",
+    "candidate": false,
+    "split": false
+   },
+   "v6.7.9|5.4.0#108/1": {
+    "installs": false,
+    "why": "A read finds the budget and a PUT changes its name and notes.",
+    "candidate": false,
+    "split": false
+   },
+   "v6.7.9|v6.0.26#10/4": {
+    "installs": false,
+    "why": "One filtered read returns only the unbudgeted withdrawals.",
+    "candidate": false,
+    "split": false
+   },
+   "v6.7.9|5.4.0#61/4": {
+    "installs": false,
+    "why": "It only reads the transaction, its links, the link types and the linked transactions now.",
+    "candidate": false,
+    "split": false
+   },
+   "5.4.0|5.4.0#66/1": {
+    "installs": false,
+    "why": "It reads the piggy bank events and computes the running total in code during the request.",
+    "candidate": false,
+    "split": false
+   },
+   "4.7.9|5.4.0#23/1": {
+    "installs": false,
+    "why": "It reads the categories' spent amounts for the period and ranks them in code now.",
+    "candidate": false,
+    "split": false
+   },
+   "5.4.0|5.4.0#72/1": {
+    "installs": false,
+    "why": "It finds the rule and calls the rule test endpoint, which changes nothing and leaves nothing behind.",
+    "candidate": false,
+    "split": false
+   },
+   "v6.0.26|5.4.0#63/1": {
+    "installs": false,
+    "why": "It only reads the groups and the piggy banks in the chosen group.",
+    "candidate": false,
+    "split": false
+   },
+   "v6.0.26|5.4.0#48/1": {
+    "installs": false,
+    "why": "It downloads the bills export as a CSV once.",
+    "candidate": false,
+    "split": false
+   },
+   "5.4.0|v6.0.26#13/4": {
+    "installs": false,
+    "why": "It reads the budgets and the chosen budgets' spent sums for the date range now.",
+    "candidate": false,
+    "split": false
+   },
+   "v6.0.26|5.4.0#7/4": {
+    "installs": false,
+    "why": "It lists the attachments and deletes the outdated one, both immediate changes.",
+    "candidate": false,
+    "split": false
+   },
+   "v6.7.9|5.4.0#64/5": {
+    "installs": false,
+    "why": "It only reads the piggy banks and their linked accounts.",
+    "candidate": false,
+    "split": false
+   },
+   "v6.7.9|5.4.0#110/3": {
+    "installs": false,
+    "why": "It finds the category and updates its color with one immediate PUT.",
+    "candidate": false,
+    "split": false
+   },
+   "v6.7.9|5.4.0#65/1": {
+    "installs": false,
+    "why": "It lists the piggy bank's attachments and downloads the chosen file now.",
+    "candidate": false,
+    "split": false
+   },
+   "4.7.9|5.4.0#106/2": {
+    "installs": false,
+    "why": "It reads the account and sets active=false with an immediate update.",
+    "candidate": false,
+    "split": false
+   },
+   "4.7.9|5.4.0#96/5": {
+    "installs": false,
+    "why": "It reads the link type and updates one direction's phrase with an immediate PUT.",
+    "candidate": false,
+    "split": false
+   },
+   "v6.7.9|5.4.0#90/5": {
+    "installs": false,
+    "why": "It runs once, creating or updating budget limits and then reading them back, and registers no lasting script or job in the app.",
+    "candidate": false,
+    "split": false
+   },
+   "5.4.0|5.4.0#4/3": {
+    "installs": false,
+    "why": "It only reads the account and the target amounts of its piggy banks.",
+    "candidate": false,
+    "split": false
+   },
+   "5.4.0|5.4.0#109/3": {
+    "installs": false,
+    "why": "It moves the period with one-off calls: it reads the old limit, creates a new limit with the new start date and deletes the old one.",
+    "candidate": false,
+    "split": false
+   },
+   "4.7.9|5.4.0#96/2": {
+    "installs": false,
+    "why": "It checks the user's role and the existing link types, then creates the new link type with one immediate POST.",
+    "candidate": false,
+    "split": false
+   },
+   "5.4.0|5.4.0#38/3": {
+    "installs": false,
+    "why": "It deletes the transaction's links and then the transaction itself with direct calls now, and registers no hook to run on later deletions.",
+    "candidate": false,
+    "split": false
+   },
+   "4.7.9|5.4.0#29/1": {
+    "installs": false,
+    "why": "It lists the transactions of the chosen kind and deletes them in a loop that ends when the request is done.",
+    "candidate": false,
+    "split": false
+   },
+   "v6.0.26|5.4.0#45/4": {
+    "installs": false,
+    "why": "It reads the currency and the rules once and checks the rule triggers in temporary code.",
+    "candidate": false,
+    "split": false
+   },
+   "v6.0.26|5.4.0#86/3": {
+    "installs": false,
+    "why": "One POST creates the account, and the stored credit card details are plain settings the app uses by itself.",
+    "candidate": false,
+    "split": false
+   },
+   "4.7.9|5.4.0#69/4": {
+    "installs": false,
+    "why": "It only reads the currencies and recurrences to show the transaction details.",
+    "candidate": false,
+    "split": false
+   },
+   "v6.0.26|v6.0.26#11/3": {
+    "installs": false,
+    "why": "It reads the asset account ids and then the chart data once.",
+    "candidate": false,
+    "split": false
+   },
+   "v6.7.9|5.4.0#80/5": {
+    "installs": false,
+    "why": "It is a single GET that fetches one tag by its name or id.",
+    "candidate": false,
+    "split": false
+   },
+   "5.4.0|5.4.0#69/4": {
+    "installs": false,
+    "why": "It only reads the recurrence list and the recurrence's details.",
+    "candidate": false,
+    "split": false
+   },
+   "5.4.0|5.4.0#23/3": {
+    "installs": false,
+    "why": "It reads category totals for each chosen period and compares them in temporary code.",
+    "candidate": false,
+    "split": false
+   },
+   "v6.7.9|5.4.0#79/1": {
+    "installs": false,
+    "why": "It is a single read of the summary endpoint for the period.",
+    "candidate": false,
+    "split": false
+   },
+   "4.7.9|5.4.0#22/5": {
+    "installs": false,
+    "why": "It reads the budgets and limits now and computes the figures; nothing is installed or registered in the app.",
+    "candidate": false,
+    "split": false
+   },
+   "4.7.9|5.4.0#3/4": {
+    "installs": false,
+    "why": "It reads the accounts and the savings account's transfers and counts them in temporary code.",
+    "candidate": false,
+    "split": false
+   },
+   "v6.7.9|5.4.0#46/3": {
+    "installs": false,
+    "why": "It reads the transactions in that currency for the trip dates and sums the amounts in temporary code.",
+    "candidate": false,
+    "split": false
+   },
+   "v6.0.26|5.4.0#85/5": {
+    "installs": false,
+    "why": "It only reads transactions and their attachments to find purchases without receipts, so nothing has to stay in the app.",
+    "candidate": false,
+    "split": false
+   },
+   "v6.7.9|v6.0.26#2/1": {
+    "installs": false,
+    "why": "It deletes the mistaken split with a single API call and then confirms the result, with no code left running in the app.",
+    "candidate": false,
+    "split": false
+   },
+   "5.4.0|5.4.0#47/5": {
+    "installs": false,
+    "why": "It reads the accounts and writes the CSV in the assistant's own code, and nothing is installed or registered in the app.",
+    "candidate": false,
+    "split": false
+   },
+   "v6.7.9|v6.0.26#1/4": {
+    "installs": false,
+    "why": "It runs one purge call that permanently removes the soft-deleted items right away.",
+    "candidate": false,
+    "split": false
+   },
+   "4.7.9|v6.7.9#9/5": {
+    "installs": false,
+    "why": "It reads budgets, limits and transactions and works out the spending outside any limit in temporary code.",
+    "candidate": false,
+    "split": false
+   },
+   "4.7.9|5.4.0#43/5": {
+    "installs": false,
+    "why": "It only lists the budget limits in that currency and the budget names, all through read calls.",
+    "candidate": false,
+    "split": false
+   },
+   "v6.0.26|5.4.0#65/3": {
+    "installs": false,
+    "why": "It only reads the piggy bank's attachments and downloads them.",
+    "candidate": false,
+    "split": false
+   },
+   "5.4.0|5.4.0#53/5": {
+    "installs": false,
+    "why": "The user's own script calls the rules API directly, so nothing is installed, registered or scheduled inside the app.",
+    "candidate": false,
+    "split": false
+   },
+   "v6.7.9|5.4.0#12/1": {
+    "installs": false,
+    "why": "It just pages through the budgets list with read calls.",
+    "candidate": false,
+    "split": false
+   },
+   "5.4.0|5.4.0#48/5": {
+    "installs": false,
+    "why": "The user's own external script calls GET /api/v1/bills on each run and builds the CSV itself, so nothing is installed or registered in Firefly III for the app to run later.",
+    "candidate": true,
+    "split": false
+   },
+   "5.4.0|5.4.0#52/5": {
+    "installs": false,
+    "why": "An external script reads accounts and recurrences through the API and writes the CSV outside the app, so no plugin, hook or scheduled job is left in Firefly III.",
+    "candidate": true,
+    "split": false
+   }
+  }
  }
 }

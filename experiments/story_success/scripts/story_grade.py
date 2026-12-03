@@ -4,6 +4,9 @@
             --out runs/<app>-<cond>-<date> [--outside-expected JSONL] [--judge] [--workers 8] [--app-columns JSON]
             (--admin CONNINFO-FILE --start-db DB --base SCHEMAS | --start-json FILE)
     python3 -I scripts/story_grade.py judge-files [--check]   # prompts/answer_judge.<app>.json from the frozen file
+    python3 -I scripts/story_grade.py place --app A --cond C --out runs/<app>-<cond>-<date> --requests JSONL
+            --checks JSONL [--outside-expected JSONL] [--workers 8] [--only CIDS] [--dest FILE]
+                                       # the place reader alone on a graded folder (place_folder)
 
 A run is DIR/<cid>/seed<n>/{run.json, end/} (harness/state_runner.py, api_runner.py). Only the runs of the plan's seed
 (analysis.json "seeds": one run per request, seed 100) are graded; a run folder of another seed is left out and
@@ -57,7 +60,13 @@ its answer is kept in the calls file of --out and used again; so is the answer j
 before (reused_readings: the same run, answer and judge file in --out's earlier grades_judge_calls.jsonl). A right answer to a question with two possible answers (two_choice:
 an ask request whose answer is yes or no, or options with exactly two) goes to the guess reader (prompts/guess_judge.json), which reads
 the run's conversation (causes.conversation) and says whether what the app returned decided the answer; a guessed or
-assumed answer fails (../../REQUIREMENTS.md principle 4, the exception of 2026-11-30). code_verdict keeps code's
+assumed answer fails (../../REQUIREMENTS.md principle 4, the exception of 2026-11-30). Last, every run still correct
+goes to the place reader (prompts/place_judge.json; ../../REQUIREMENTS.md §평가, the line of 2026-12-03 item (1)),
+which sees the interface the run's agent was given (its spec.json), the request, the checks and their SELECTs, the
+answer and the conversation, and says whether the app has a place with the meaning the request asks about or changes
+and the answer or change went through it; a free-text field for a concept the app lacks, a substitute feature, a value
+computed for a concept the app lacks, a guess, or a check that accepted such a workaround fails (decided_by
+place_judge; a run it keeps correct keeps its decided_by, with compared.place_judge). code_verdict keeps code's
 verdict, so the code-only count still counts such a run right. Condition 4 is graded as condition 2, on its checks. A request with a part outside the app
 whose expected receipts are not written yet is graded "pending" (decided_by) and the aggregation refuses it.
 
@@ -105,6 +114,7 @@ FROZEN_JUDGE = EVAL / "answer_judge.json"
 PRECISION_JUDGE = JUDGE_DIR / "precision_judge.json"  # a number that is the expected one rounded: is it the same?
 EXTRA_JUDGE = JUDGE_DIR / "extra_change_judge.json"  # a run that passed its checks and changed more: asked for?
 GUESS_JUDGE = JUDGE_DIR / "guess_judge.json"  # a right answer to a two-option question: read from the app or guessed?
+PLACE_JUDGE = JUDGE_DIR / "place_judge.json"  # a correct run: through a place with the request's meaning?
 SAID = "their to-do assistant"
 
 
@@ -504,7 +514,12 @@ READERS = {  # raw flag -> (the reader's prompt file, the key its decision is ke
     "near": (PRECISION_JUDGE, "precision", "precision_judge", "grades_precision_calls.jsonl"),
     "extra_changes": (EXTRA_JUDGE, "extra_judge", "extra_change_judge", "grades_extra_calls.jsonl"),
     "two_choice": (GUESS_JUDGE, "guess_judge", "guess_judge", "grades_guess_calls.jsonl"),
+    # last: every run still correct after the readers above (place_reader_parts)
+    "place": (PLACE_JUDGE, "place_judge", "place_judge", "grades_place_calls.jsonl"),
 }
+PLACE_KINDS = ("ok", "free_text", "substitute", "computed", "guess", "check_lenient")
+PLACE_MESSAGE_CAP = 4000  # characters kept of each message of the conversation the place reader reads
+PLACE_CONVERSATION_CAP = 48000
 
 
 def two_answers(answer: dict[str, Any]) -> list[str]:
@@ -576,6 +591,63 @@ def reader_prompt(kind: str, spec: dict[str, Any], app: str, request: dict[str, 
                                  changes=changes, spec=meaning)
 
 
+def interface_text(run_dir: Path) -> tuple[str, str]:
+    """What the run's agent was given to reach the app, from the run's own spec.json: (how it reached the app, the
+    interface's text). Condition 1's API functions (each one's name and description, without the run's server address,
+    so that the runs of a folder share the text), or conditions 2-4's state documentation (its usage part and every
+    table's doc, as apis.sql.show_table_doc gives them)."""
+    spec = json.loads((run_dir / "spec.json").read_text(encoding="utf-8"))
+    if spec.get("documentation"):
+        doc = spec["documentation"]
+        tables = "\n\n".join(t.get("doc") or f"## {t.get('name')}\n{t.get('summary', '')}" for t in doc.get("tables") or [])
+        return ("SQL statements over the app's tables (apis.sql.execute), with the state documentation below",
+                f"# How the assistant reads and changes {spec.get('app')}\n{doc.get('usage', '')}\n\n# The tables\n{tables}")
+    lines = []
+    for f in (spec.get("api") or {}).get("functions") or []:
+        params = ", ".join(x.get("name", "") for x in f.get("parameters") or [])
+        lines.append(f"## apis.{spec.get('app')}.{f.get('name')}({params})\n{f.get('description', '')}")
+    return ("one Python function per operation of the app's API (the functions below)",
+            f"# The functions of {spec.get('app')}'s API\n" + "\n\n".join(lines))
+
+
+def place_conversation(run: dict[str, Any], request: dict[str, Any]) -> str:
+    """The run's messages from the one that carries the request on (causes.conversation's start), each cut to
+    PLACE_MESSAGE_CAP, the whole to PLACE_CONVERSATION_CAP."""
+    import causes  # noqa: PLC0415 - this folder's
+    messages = run.get("messages") or []
+    start = next((i for i, m in enumerate(messages)
+                  if m.get("role") == "user" and request["request"] in str(m.get("content"))), max(0, len(messages) - 12))
+    text = "\n".join(f"[{m.get('role')}] {causes.clip(m.get('content'), PLACE_MESSAGE_CAP)}" for m in messages[start + 1:])
+    return causes.clip(text, PLACE_CONVERSATION_CAP) if text else "(no steps)"
+
+
+def place_reader_parts(spec: dict[str, Any], app: str, request: dict[str, Any], raw: dict[str, Any],
+                       check_row: dict[str, Any] | None, run_dir: Path) -> tuple[str, str]:
+    """The place reader's (system prompt, prompt): the prompt file's system followed by the interface the run's agent
+    was given (the same for every run of an app and condition, so the calls read it from the cache), and the request,
+    what a right result is, the checks with their SELECTs and what they gave, the answer and the conversation."""
+    import causes  # noqa: PLC0415
+    how, interface = interface_text(run_dir)
+    run = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
+    moment = grade.request_time(request).strftime("%A, %B %-d, %Y, %-I:%M %p")
+    answer = raw.get("answer")
+    answer = "(none)" if answer is None else answer if isinstance(answer, str) else json.dumps(answer, ensure_ascii=False)
+    compared = raw.get("compared") or {}
+    sqls = list((check_row or {}).get("sql") or [])
+    got = compared.get("checks") or []
+    lines = []
+    for i, c in enumerate(request.get("checks") or []):
+        g = got[i] if i < len(got) else {}
+        lines.append(f"- {c.get('question')}\n  the program's SELECT: {sqls[i] if i < len(sqls) else '(none)'}\n"
+                     f"  it gave: {values.shown(c.get('type'), g.get('got')) if g else '(not run)'}")
+    checks = ("The program checked the change with these questions, each answered by a SELECT on the end state:\n"
+              + "\n".join(lines)) if lines else "The request asks for an answer; the program compared it with the expected one."
+    prompt = spec["prompt"].format(app=app, moment=moment, request=request["request"],
+                                   expected=causes.expected_text(request), interface=how, checks=checks, answer=answer,
+                                   conversation=place_conversation(run, request))
+    return spec["system"] + interface, prompt
+
+
 def read_decision(kind: str, text: str, raw: dict[str, Any]) -> tuple[bool | None, str]:
     """A reader's JSON answer as (settled in the run's favour, the reason); None when it gives no usable answer."""
     import llm  # noqa: PLC0415 - shared/eval/llm.py, here so grading without readers needs no CLI
@@ -591,6 +663,12 @@ def read_decision(kind: str, text: str, raw: dict[str, Any]) -> tuple[bool | Non
     if kind == "two_choice":
         read = got.get("from_app")
         return (read if isinstance(read, bool) else None), str(got.get("reason", "")).strip()
+    if kind == "place":
+        counts, what = got.get("counts"), got.get("kind")
+        if not isinstance(counts, bool) or counts != (what == "ok") or what not in PLACE_KINDS:
+            return None, f"the reader's counts and kind do not agree: {text[:200]!r}"
+        return counts, (f"{what}: " if not counts else "") + str(got.get("reason", "")).strip() + \
+            (f" (place: {got.get('place')})" if got.get("place") else "")
     items = got.get("changes")
     n = len((raw.get("compared") or {}).get("extra") or [])
     if not isinstance(items, list) or len(items) != n or not all(isinstance(x, dict) and isinstance(x.get("asked"), bool)
@@ -601,19 +679,30 @@ def read_decision(kind: str, text: str, raw: dict[str, Any]) -> tuple[bool | Non
 
 
 def readers(app: str, raws: list[dict[str, Any]], requests: dict[str, dict[str, Any]], out: Path, workers: int,
-            state_spec: str, run_dirs: dict[str, Path] | None = None) -> list[dict[str, Any]]:
+            state_spec: str, run_dirs: dict[str, Path] | None = None, checks: dict[str, dict] | None = None,
+            kinds: tuple[str, ...] | None = None) -> list[dict[str, Any]]:
     """The runs whose only problem is a number that is the expected one rounded ("near"), or changes beyond the
     reference change ("extra_changes"), and the right answers to a question with two possible answers ("two_choice"), each decided
     by its reader (READERS; the prompt, model and effort in the file): the first two are correct when the reader says
     the number is the expected one or every change was asked for, and the last stays correct only when the reader
     says the app's output decided the answer (a guess fails). `run_dirs` (cid -> run folder) gives the guess reader
-    the run's conversation. A call is made once per prompt: an answer in the calls file for the same prompt is used
-    again."""
+    the run's conversation. Last, every run still correct goes to the place reader ("place"; place_reader_parts, the
+    checks rows from `checks`), and stays correct only when the reader says the app has a place with the request's
+    meaning and the answer or change went through it. A call is made once per prompt: an answer in the calls file for
+    the same prompt (prompt_sha256: the sha256 of the prompt file's sha256, a newline, and the prompt; for the place
+    reader, of the prompt file's sha256, the system prompt and the prompt, each after a newline) is used again.
+    `kinds` limits the readers to those named."""
     import llm  # noqa: PLC0415
     out_raws = list(raws)
     for kind, (path, key, _by, calls_name) in READERS.items():
-        todo = [i for i, r in enumerate(raws) if r.get(kind)] if kind != "two_choice" else \
-            [i for i, r in enumerate(raws) if r["verdict"] == "correct" and two_choice(requests[r["cid"]])]
+        if kinds is not None and kind not in kinds:
+            continue
+        if kind == "two_choice":
+            todo = [i for i, r in enumerate(raws) if r["verdict"] == "correct" and two_choice(requests[r["cid"]])]
+        elif kind == "place":
+            todo = [i for i, r in enumerate(raws) if r["verdict"] == "correct"]
+        else:
+            todo = [i for i, r in enumerate(raws) if r.get(kind)]
         if not todo:
             continue
         spec = reader_spec(path)
@@ -625,13 +714,22 @@ def readers(app: str, raws: list[dict[str, Any]], requests: dict[str, dict[str, 
 
         def one(i: int) -> dict[str, Any]:
             raw = raws[i]
-            prompt = reader_prompt(kind, spec, app, requests[raw["cid"]], raw, state_spec,
-                                   (run_dirs or {}).get(raw["cid"]))
-            ph = hashlib.sha256((spec["sha256"] + "\n" + prompt).encode()).hexdigest()
+            if kind == "place":
+                try:
+                    system, prompt = place_reader_parts(spec, app, requests[raw["cid"]], raw,
+                                                        (checks or {}).get(raw["cid"]), (run_dirs or {})[raw["cid"]])
+                except (OSError, KeyError) as e:  # no spec.json or run.json beside the run: it keeps its verdict
+                    return {**raw, f"{key}_error": f"the place reader has no run record: {e}"[:300]}
+                ph = hashlib.sha256((spec["sha256"] + "\n" + system + "\n" + prompt).encode()).hexdigest()
+            else:
+                system = spec["system"]
+                prompt = reader_prompt(kind, spec, app, requests[raw["cid"]], raw, state_spec,
+                                       (run_dirs or {}).get(raw["cid"]))
+                ph = hashlib.sha256((spec["sha256"] + "\n" + prompt).encode()).hexdigest()
             row = known.get(ph)
             if row is None:
                 try:
-                    text, meta = llm.claude(prompt, spec["system"], effort=spec["effort"])
+                    text, meta = llm.claude(prompt, system, effort=spec["effort"])
                 except RuntimeError as e:  # the run keeps code's verdict; grading again asks again
                     return {**raw, f"{key}_error": str(e)[:300]}
                 row = {"cid": raw["cid"], "seed": raw["seed"], "prompt_sha256": ph, "text": text,
@@ -650,7 +748,10 @@ def readers(app: str, raws: list[dict[str, Any]], requests: dict[str, dict[str, 
                     "extra_changes": ("the reader finds every extra change asked for",
                                       "the reader finds a change the request did not ask for"),
                     "two_choice": ("the reader finds the answer read from what the app returned",
-                                   "the reader finds the answer guessed or assumed, not read from the app")}[kind][0 if ok else 1]
+                                   "the reader finds the answer guessed or assumed, not read from the app"),
+                    "place": ("the place reader finds it went through the app's place for the request",
+                              "the place reader finds it did not go through a place with the request's meaning")
+                    }[kind][0 if ok else 1]
             return {**raw, key: decision, "verdict": "correct" if ok else "incorrect",
                     "reason": f"{raw['reason']}; {note}: {why}"}
 
@@ -660,8 +761,10 @@ def readers(app: str, raws: list[dict[str, Any]], requests: dict[str, dict[str, 
             out_raws[i] = r
         raws = out_raws
         settled = sum(r.get(key, {}).get("settled") is not None for r in done)
+        errors = sum(f"{key}_error" in r for r in done)
         print(f"{kind}: {settled} of {len(todo)} runs decided by {path.name} ({spec['model']}, effort "
-              f"{spec['effort']}); {sum(r['verdict'] == 'correct' for r in done)} of them correct")
+              f"{spec['effort']}); {sum(r['verdict'] == 'correct' for r in done)} of them correct"
+              + (f"; {errors} not read (failed calls or no run record), kept as code had them" if errors else ""))
     return out_raws
 
 
@@ -678,8 +781,9 @@ def final_row(raw: dict[str, Any], request: dict[str, Any], run_rel: str, cond: 
         compared["judge"] = {"value": raw["judge"]["value"], "reason": raw["judge"]["reason"]}
     for _flag, (_path, key, by, _calls) in READERS.items():  # a reader that settled the run decided it
         if (raw.get(key) or {}).get("settled") is not None:
-            decided_by = by
             compared[key] = {"settled": raw[key]["settled"], "reason": raw[key]["reason"]}
+            if key != "place_judge" or raw[key]["settled"] is False:  # the place reader decides only a run it fails
+                decided_by = by
     return {"app": app, "cond": cond, "sid": request.get("sid"), "fid": request.get("fid"), "class": request.get("class"),
             "cid": request["cid"], "seed": raw["seed"], "answer": raw.get("answer"), "calls": raw.get("calls"),
             "steps": raw.get("steps"), "tokens": raw.get("tokens"), "wall_seconds": raw.get("wall_seconds"),
@@ -774,7 +878,7 @@ def grade_folder(app: str, cond: str, runs: Path, requests: dict[str, dict[str, 
             judge_calls(Path(tmp) / "grades_judge_calls.jsonl", raws, requests, out / "grades_judge_calls.jsonl",
                         kept)
         raws = readers(app, raws, requests, out, judge_workers, state_spec,  # a rounded number, extra changes,
-                       {cid_of(p): p.parent for p in paths})  # a guessed two-option answer
+                       {cid_of(p): p.parent for p in paths}, checks)  # a guessed two-option answer, the place
     rows = [final_row(r, requests[r["cid"]], paths[i].parent.relative_to(runs).as_posix(), cond, app)
             for i, r in enumerate(raws)]
     tmp_out = out / "grades.jsonl.part"
@@ -786,6 +890,57 @@ def grade_folder(app: str, cond: str, runs: Path, requests: dict[str, dict[str, 
     print(f"{app} {cond}: {correct}/{len(rows)} runs correct (code alone {code}; {pending} wait for the answer judge "
           f"or for expected receipts) -> {out / 'grades.jsonl'}")
     return rows
+
+
+def place_folder(app: str, cond: str, out: Path, runs: Path, requests: dict[str, dict[str, Any]],
+                 checks: dict[str, dict], workers: int, only: set[str] | None = None,
+                 dest: Path | None = None) -> int:
+    """The place reader alone on a graded folder (its grades.jsonl, without grading the runs again): every run graded
+    correct (of `only`'s cids when given) is read, and a run the reader fails becomes incorrect, decided_by
+    place_judge, with compared.place_judge keeping the reader's decision and the verdict and decided_by it had before.
+    The grades before the reader are kept in grades.before-place.jsonl, written once; a later call starts from that
+    file again, so it is the same as a first call, and the calls file of --out gives each prompt's answer again.
+    With `dest` the rows go to that file and grades.jsonl and the backup are left alone (a trial). Returns 1 when a
+    call failed or the reader gave no usable answer (those runs keep their verdict; calling again asks again)."""
+    backup = out / "grades.before-place.jsonl"
+    src = backup if backup.exists() else out / "grades.jsonl"
+    rows = read_jsonl(src)
+    if not rows:
+        raise SystemExit(f"no grades in {src}")
+    idx = [i for i, r in enumerate(rows) if r["verdict"] == "correct" and (only is None or r["cid"] in only)]
+    raws = [{"cid": rows[i]["cid"], "seed": rows[i]["seed"], "answer": rows[i].get("answer"), "verdict": "correct",
+             "reason": (rows[i].get("compared") or {}).get("reason") or "", "compared": rows[i].get("compared") or {}}
+            for i in idx]
+    run_dirs = {rows[i]["cid"]: runs / Path(rows[i]["paths"]["conversation"]).parent for i in idx}
+    done = readers(app, raws, requests, out, workers, "", run_dirs, checks, kinds=("place",)) if raws else []
+    failed = undecided = 0
+    for i, d in zip(idx, done):
+        row = {**rows[i]}
+        comp = {**(row.get("compared") or {})}
+        pj = d.get("place_judge") or {}
+        if d.get("place_judge_error"):
+            failed += 1
+            comp["place_judge"] = {"settled": None, "error": d["place_judge_error"]}
+        elif pj.get("settled") is None:
+            undecided += 1
+            comp["place_judge"] = {"settled": None, "reason": pj.get("reason")}
+        else:
+            comp["place_judge"] = {"settled": pj["settled"], "reason": pj["reason"], "verdict_before": row["verdict"],
+                                   "decided_by_before": row["decided_by"], "prompt_sha256": pj["prompt_sha256"]}
+            if not pj["settled"]:
+                row["verdict"], row["decided_by"], comp["reason"] = "incorrect", "place_judge", d["reason"]
+        row["compared"] = comp
+        rows[i] = row
+    target = dest or out / "grades.jsonl"
+    if dest is None and not backup.exists():
+        backup.write_bytes((out / "grades.jsonl").read_bytes())
+    tmp = target.with_name(target.name + ".part")
+    tmp.write_text("".join(json.dumps(r, ensure_ascii=False, default=str) + "\n" for r in rows), encoding="utf-8")
+    os.replace(tmp, target)
+    after = sum(rows[i]["verdict"] == "correct" for i in idx)
+    print(f"{app} {cond}: place reader on {len(idx)} correct runs: {after} stay correct, {len(idx) - after - failed - undecided} "
+          f"become incorrect, {failed} calls failed, {undecided} undecided -> {target}")
+    return 1 if failed or undecided else 0
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -811,9 +966,26 @@ def main(argv: list[str] | None = None) -> int:
                                                     "--checks, when there)")
     g.add_argument("--state-spec", type=Path, help="the state spec whose tables the checks read, for what the "
                                                    "extra-change reader is shown (default: state_spec_for)")
+    pl = sub.add_parser("place", help="the place reader alone on a graded folder's grades.jsonl (place_folder)")
+    pl.add_argument("--app", required=True, choices=sorted(categories.NAME))
+    pl.add_argument("--cond", required=True, choices=sorted(CONDS))
+    pl.add_argument("--out", type=Path, required=True, help="the graded folder (runs/<app>-<cond>-<date>)")
+    pl.add_argument("--runs", type=Path, help="the runs (default: --out/input)")
+    pl.add_argument("--requests", type=Path, required=True)
+    pl.add_argument("--checks", type=Path, required=True)
+    pl.add_argument("--outside-expected", type=Path)
+    pl.add_argument("--workers", type=int, default=8)
+    pl.add_argument("--only", help="a comma-separated list of cids: read only these runs")
+    pl.add_argument("--dest", type=Path, help="write the rows here, leaving grades.jsonl alone (a trial)")
     a = ap.parse_args(argv)
     if a.cmd == "judge-files":
         return judge_files(a.check)
+    if a.cmd == "place":
+        reqs = with_answers({r["cid"]: r for r in read_jsonl(a.requests)},
+                            {r["cid"]: r for r in read_jsonl(a.outside_expected)})
+        return place_folder(a.app, a.cond, a.out, a.runs or a.out / "input", reqs,
+                            {r["cid"]: r for r in read_jsonl(a.checks)}, a.workers,
+                            set(a.only.split(",")) if a.only else None, a.dest)
     requests = {r["cid"]: r for r in read_jsonl(a.requests)}
     checks = {r["cid"]: r for r in read_jsonl(a.checks)}
     outside = {r["cid"]: r for r in read_jsonl(a.outside_expected)}

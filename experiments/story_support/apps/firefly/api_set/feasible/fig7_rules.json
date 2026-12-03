@@ -1,0 +1,5214 @@
+{
+ "app": "firefly",
+ "rules": {
+  "files only on the user's devices": "framework",
+  "the result happens in a program outside the app": "framework",
+  "the result needs real photo or video files on the app's server, or a face recognition rerun that leaves nothing in the app": "grading",
+  "the result is reference data from outside the app that the facts do not hold": "grading",
+  "its expected result relies on a result worked out over many other users' records, which cannot be put into every condition in the same shape": "grading"
+ },
+ "stories": {
+  "4.6.5#1/1": {
+   "rule": "the result needs real photo or video files on the app's server, or a face recognition rerun that leaves nothing in the app",
+   "why": "Downloading the original receipt depends on the real bytes of an attached file, and the experiment has no such files.",
+   "split": false,
+   "first": "the result needs real photo or video files on the app's server, or a face recognition rerun that leaves nothing in the app",
+   "check": "the result needs real photo or video files on the app's server, or a face recognition rerun that leaves nothing in the app"
+  },
+  "4.6.5#1/2": {
+   "rule": "the result needs real photo or video files on the app's server, or a face recognition rerun that leaves nothing in the app",
+   "why": "Getting back the exact original file depends on the real bytes of the stored attachment.",
+   "split": false,
+   "first": "the result needs real photo or video files on the app's server, or a face recognition rerun that leaves nothing in the app",
+   "check": "the result needs real photo or video files on the app's server, or a face recognition rerun that leaves nothing in the app"
+  },
+  "4.6.5#1/3": {
+   "rule": "the result needs real photo or video files on the app's server, or a face recognition rerun that leaves nothing in the app",
+   "why": "The story is about the downloaded file itself, which needs a real attachment file to exist on the server.",
+   "split": false,
+   "first": "the result needs real photo or video files on the app's server, or a face recognition rerun that leaves nothing in the app",
+   "check": "the result needs real photo or video files on the app's server, or a face recognition rerun that leaves nothing in the app"
+  },
+  "4.6.5#1/4": {
+   "rule": "the result needs real photo or video files on the app's server, or a face recognition rerun that leaves nothing in the app",
+   "why": "Downloading contracts and statements attached to other items depends on the real bytes of those files.",
+   "split": false,
+   "first": "the result needs real photo or video files on the app's server, or a face recognition rerun that leaves nothing in the app",
+   "check": "the result needs real photo or video files on the app's server, or a face recognition rerun that leaves nothing in the app"
+  },
+  "4.6.5#1/5": {
+   "rule": "the result needs real photo or video files on the app's server, or a face recognition rerun that leaves nothing in the app",
+   "why": "Having a backup program download the attached documents depends on real attachment file bytes.",
+   "split": false,
+   "first": "the result needs real photo or video files on the app's server, or a face recognition rerun that leaves nothing in the app",
+   "check": "the result needs real photo or video files on the app's server, or a face recognition rerun that leaves nothing in the app"
+  },
+  "5.4.0#1/1": {
+   "rule": null,
+   "why": "Filtering accounts by kind reads only data the app stores.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#1/2": {
+   "rule": null,
+   "why": "Filtering accounts by active state reads only stored account data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#1/3": {
+   "rule": null,
+   "why": "Searching accounts by name or number reads only stored account data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#1/4": {
+   "rule": null,
+   "why": "Sorting the account list works only on stored account data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#1/5": {
+   "rule": null,
+   "why": "An account's details, balance, notes, location and last activity are all stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#2/1": {
+   "rule": null,
+   "why": "Deleting an account changes the app's data, and the result can be checked afterwards.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#2/2": {
+   "rule": null,
+   "why": "Deleting a test account and its transactions is a change made in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#2/3": {
+   "rule": null,
+   "why": "Whether the piggy banks are gone along with the account can be checked in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#2/4": {
+   "rule": null,
+   "why": "Deleting the duplicate account with its linked data is a change made in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#2/5": {
+   "rule": null,
+   "why": "Deleting an account through the API leaves a result that can be seen in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#3/1": {
+   "rule": null,
+   "why": "Listing an account's transactions for a date range reads only stored data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#3/2": {
+   "rule": null,
+   "why": "Listing one account's transactions reads only stored data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#3/3": {
+   "rule": null,
+   "why": "Filtering an account's transactions to withdrawals reads only stored data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#3/4": {
+   "rule": null,
+   "why": "Filtering an account's transfers over a year reads only stored data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#3/5": {
+   "rule": null,
+   "why": "Fetching an account's transactions for a month through the API reads stored data and can be answered from it.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#4/1": {
+   "rule": null,
+   "why": "Listing the piggy banks linked to an account reads data the app stores.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#4/2": {
+   "rule": null,
+   "why": "Each piggy bank's saved amount is stored in the app and can be read there.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#4/3": {
+   "rule": null,
+   "why": "Piggy bank target amounts are app data that can be read directly.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#4/4": {
+   "rule": null,
+   "why": "Progress comes from the saved and target amounts the app stores.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#4/5": {
+   "rule": null,
+   "why": "Checking which piggy banks depend on an account reads stored links in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#5/1": {
+   "rule": null,
+   "why": "Listing attachments reads the attachment records the app keeps, not the file contents.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#5/2": {
+   "rule": null,
+   "why": "An attachment's title and notes are metadata stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#5/3": {
+   "rule": null,
+   "why": "The file type is a mime field the app stores on the attachment record.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#5/4": {
+   "rule": null,
+   "why": "The file size is a field the app stores on the attachment record, so no file bytes need to be read.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#5/5": {
+   "rule": null,
+   "why": "The download link is returned by the app with the attachment's details, and the story does not need the file fetched.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#6/1": {
+   "rule": null,
+   "why": "Listing the attachments of an account reads stored attachment records.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#6/2": {
+   "rule": null,
+   "why": "Listing the attachments of a bill reads stored attachment records.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#6/3": {
+   "rule": null,
+   "why": "Listing the attachments of a budget reads stored attachment records.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#6/4": {
+   "rule": null,
+   "why": "Listing the attachments of a category reads stored attachment records.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#6/5": {
+   "rule": null,
+   "why": "Seeing which files are attached to an object before deleting it reads stored attachment records.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#7/1": {
+   "rule": null,
+   "why": "Deleting an attachment removes its record, which can be checked in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#7/2": {
+   "rule": "the result needs real photo or video files on the app's server, or a face recognition rerun that leaves nothing in the app",
+   "why": "The point is that the stored file's bytes are removed from disk to free space, and there are no real files to check.",
+   "split": false,
+   "first": "the result needs real photo or video files on the app's server, or a face recognition rerun that leaves nothing in the app",
+   "check": "the result needs real photo or video files on the app's server, or a face recognition rerun that leaves nothing in the app"
+  },
+  "5.4.0#7/3": {
+   "rule": null,
+   "why": "Deleting an attachment removes its record from the app, and a check of what the app holds afterwards can confirm that, without needing the file's bytes.",
+   "split": true,
+   "first": null,
+   "check": "the result needs real photo or video files on the app's server, or a face recognition rerun that leaves nothing in the app"
+  },
+  "5.4.0#7/4": {
+   "rule": null,
+   "why": "Deleting the outdated attachment removes a record the app holds.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#7/5": {
+   "rule": null,
+   "why": "Deleting attachments through the API is a change that can be seen in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#8/1": {
+   "rule": null,
+   "why": "Listing the user's bills reads data that the app stores.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#8/2": {
+   "rule": null,
+   "why": "A bill's minimum and maximum expected amounts are fields stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#8/3": {
+   "rule": null,
+   "why": "A bill's repeat frequency is stored in the app and can be read there.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#8/4": {
+   "rule": null,
+   "why": "A bill's notes and group are stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#8/5": {
+   "rule": null,
+   "why": "The paid dates and due dates within a period are worked out from the app's own bill and transaction data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#9/1": {
+   "rule": null,
+   "why": "Deleting a bill changes the app's state, and the grader can check that.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#9/2": {
+   "rule": null,
+   "why": "Deleting a subscription is a change in the app that the grader can check.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#9/3": {
+   "rule": null,
+   "why": "Removing a bill's notes along with the bill is a change to data stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#9/4": {
+   "rule": null,
+   "why": "Removing attachment records with the bill only changes what the app stores about the files and does not need their contents.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#9/5": {
+   "rule": null,
+   "why": "Whether the linked transactions stay unchanged can be checked in the app's data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#10/1": {
+   "rule": null,
+   "why": "The rules linked to a bill are stored in the app and can be listed there.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#10/2": {
+   "rule": null,
+   "why": "Viewing the rules tied to a bill reads app data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#10/3": {
+   "rule": null,
+   "why": "Whether any rule points to the bill can be checked from app data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#10/4": {
+   "rule": null,
+   "why": "The rules that reference a bill are app data that can be read.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#10/5": {
+   "rule": null,
+   "why": "The companion app is only a client of the same app data, so the rules can be read through the app and given in a short answer.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#11/1": {
+   "rule": null,
+   "why": "The transactions connected to a bill are stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#11/2": {
+   "rule": null,
+   "why": "Filtering a bill's transactions by date range uses app data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#11/3": {
+   "rule": null,
+   "why": "Filtering a bill's transactions to withdrawals uses app data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#11/4": {
+   "rule": null,
+   "why": "Filtering a bill's transactions to deposits uses app data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#11/5": {
+   "rule": null,
+   "why": "Filtering a bill's transactions to transfers uses app data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#12/1": {
+   "rule": null,
+   "why": "Listing budgets reads data the app stores.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#12/2": {
+   "rule": null,
+   "why": "A budget's notes are stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#12/3": {
+   "rule": null,
+   "why": "Auto-budget settings are stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#12/4": {
+   "rule": null,
+   "why": "A budget's group is stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#12/5": {
+   "rule": null,
+   "why": "Spending per budget for a period is worked out from the user's own transactions in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#13/1": {
+   "rule": null,
+   "why": "Deleting a budget changes app state that can be checked afterwards.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#13/2": {
+   "rule": null,
+   "why": "Removal of budget limits can be checked in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#13/3": {
+   "rule": null,
+   "why": "Removal of auto-budget settings can be checked in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#13/4": {
+   "rule": null,
+   "why": "Whether the transactions still exist can be checked in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#13/5": {
+   "rule": null,
+   "why": "Whether the transactions are still linked to the budget can be checked in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#14/1": {
+   "rule": null,
+   "why": "Budget limits across all budgets are stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#14/2": {
+   "rule": null,
+   "why": "One budget's limits are stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#14/3": {
+   "rule": null,
+   "why": "Spending against each limit is worked out from the user's own data in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#14/4": {
+   "rule": null,
+   "why": "A single limit can be opened through the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#14/5": {
+   "rule": null,
+   "why": "The period of each limit is stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#15/1": {
+   "rule": null,
+   "why": "Deleting a budget limit changes app state that can be checked afterwards.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#15/2": {
+   "rule": null,
+   "why": "Deleting the limit for one month can be checked in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#15/3": {
+   "rule": null,
+   "why": "Deleting a duplicate limit can be checked in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#15/4": {
+   "rule": null,
+   "why": "Deleting limits for past periods can be checked in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#15/5": {
+   "rule": null,
+   "why": "Deleting one limit while the others stay can be checked in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#16/1": {
+   "rule": null,
+   "why": "Listing the transactions filed under a budget reads data the app stores.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#16/2": {
+   "rule": null,
+   "why": "Listing a budget's transactions in a chosen date range is a read of the app's own data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#16/3": {
+   "rule": null,
+   "why": "Listing transactions within a budget limit's period uses budget limits and transactions held in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#16/4": {
+   "rule": null,
+   "why": "The companion app only fetches budget transactions through the app's API, so the assistant can make the same fetch and report it.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#16/5": {
+   "rule": null,
+   "why": "The script pulls each budget limit's transactions from the app's API, and the assistant can make the same calls and answer from them.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#17/1": {
+   "rule": null,
+   "why": "Listing available budget amounts per period reads records stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#17/2": {
+   "rule": null,
+   "why": "The amount spent inside budgets for an available-budget period is computed from the user's own data in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#17/3": {
+   "rule": null,
+   "why": "The amount spent outside budgets in a period is computed from the user's own transactions in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#17/4": {
+   "rule": null,
+   "why": "Comparing available amounts across periods only reads the user's available budget records.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#17/5": {
+   "rule": null,
+   "why": "The dashboard only reads available amounts and spending through the app's API, which the assistant can also read and report.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#18/1": {
+   "rule": null,
+   "why": "Listing categories reads the app's stored categories.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#18/2": {
+   "rule": null,
+   "why": "Filtering categories by name is a read of app data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#18/3": {
+   "rule": null,
+   "why": "Sorting the category list is a read of app data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#18/4": {
+   "rule": null,
+   "why": "A category's notes and last activity are stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#18/5": {
+   "rule": null,
+   "why": "Spent, earned and transferred totals for a category are computed from the user's own transactions in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#19/1": {
+   "rule": null,
+   "why": "Deleting a category is a change the app holds afterwards.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#19/2": {
+   "rule": null,
+   "why": "Whether transactions remain after their category is deleted can be checked in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#19/3": {
+   "rule": null,
+   "why": "Transactions left without a category after the deletion is state stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#19/4": {
+   "rule": null,
+   "why": "Deleting the duplicate categories is a change made and visible in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#19/5": {
+   "rule": null,
+   "why": "The scripts delete categories through the app's API, and the result is visible in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#20/1": {
+   "rule": null,
+   "why": "Listing a category's transactions only reads data the app stores.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#20/2": {
+   "rule": null,
+   "why": "Filtering a category's transactions by a date range uses the app's own data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#20/3": {
+   "rule": null,
+   "why": "Limiting a category's transactions to withdrawals is a filter on the app's stored data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#20/4": {
+   "rule": null,
+   "why": "Limiting a category's transactions to deposits is a filter on the app's stored data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#20/5": {
+   "rule": null,
+   "why": "Limiting a category's transactions to transfers is a filter on the app's stored data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#21/1": {
+   "rule": null,
+   "why": "Balance-over-time figures for chosen accounts are worked out from the app's own records.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#21/2": {
+   "rule": null,
+   "why": "The front-page account preference is stored in the app, so the chart data can come from the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#21/3": {
+   "rule": null,
+   "why": "Choosing the period for balance chart data uses only the app's own data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#21/4": {
+   "rule": null,
+   "why": "Choosing the step for balance chart data is a parameter on the app's own data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#21/5": {
+   "rule": "the result happens in a program outside the app",
+   "why": "The wanted result is balance charts shown on the user's own dashboard outside Firefly III, which cannot be seen in the app.",
+   "split": false,
+   "first": "the result happens in a program outside the app",
+   "check": "the result happens in a program outside the app"
+  },
+  "5.4.0#22/1": {
+   "rule": null,
+   "why": "Budgeted and spent amounts per budget are worked out from the app's own data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#22/2": {
+   "rule": null,
+   "why": "The amount left per budget is worked out from the app's own data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#22/3": {
+   "rule": null,
+   "why": "The overspent amount per budget is worked out from the app's own data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#22/4": {
+   "rule": null,
+   "why": "Budget figures for a chosen period come from the app's own data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#22/5": {
+   "rule": "the result happens in a program outside the app",
+   "why": "The wanted result is budget charts on the user's own dashboard outside Firefly III, which cannot be seen in the app.",
+   "split": false,
+   "first": "the result happens in a program outside the app",
+   "check": "the result happens in a program outside the app"
+  },
+  "5.4.0#23/1": {
+   "rule": null,
+   "why": "Spending per category is worked out from the app's own transactions.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#23/2": {
+   "rule": null,
+   "why": "Earnings per category are worked out from the app's own transactions.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#23/3": {
+   "rule": null,
+   "why": "Category figures for a chosen period come from the app's own data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#23/4": {
+   "rule": null,
+   "why": "Spent and earned amounts for one category come from the app's own data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#23/5": {
+   "rule": "the result happens in a program outside the app",
+   "why": "The wanted result is category charts on the user's own dashboard outside Firefly III, which cannot be seen in the app.",
+   "split": false,
+   "first": "the result happens in a program outside the app",
+   "check": "the result happens in a program outside the app"
+  },
+  "5.4.0#24/1": {
+   "rule": null,
+   "why": "Listing the currencies the installation knows reads data stored in the app; the other tool is only the motive.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#24/2": {
+   "rule": null,
+   "why": "Which currencies are enabled for the user is stored in the app and can be listed there.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#24/3": {
+   "rule": null,
+   "why": "Which available currencies are not enabled is stored in the app and can be listed there.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#24/4": {
+   "rule": null,
+   "why": "Looking up one currency by its code reads a record the app holds.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#24/5": {
+   "rule": null,
+   "why": "Checking whether a code matches a known currency is a lookup against the app's own currency records, not outside reference data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#25/1": {
+   "rule": null,
+   "why": "The primary currency is a setting stored in the app, so the assistant can read it and answer.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#25/2": {
+   "rule": null,
+   "why": "The default currency is stored in the app and can be read.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#25/3": {
+   "rule": null,
+   "why": "The current primary currency is an app setting that can be confirmed in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#25/4": {
+   "rule": null,
+   "why": "Reading the default currency is an in-app lookup; the import script is only the motive.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#25/5": {
+   "rule": null,
+   "why": "The user's own primary currency is a per-user setting in the app, not a figure worked out over other users.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#26/1": {
+   "rule": null,
+   "why": "Deleting a currency changes app data, and the result can be checked in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#26/2": {
+   "rule": null,
+   "why": "Removing unused currencies is an in-app deletion that can be checked afterwards.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#26/3": {
+   "rule": null,
+   "why": "Deleting an unused custom currency changes data stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#26/4": {
+   "rule": null,
+   "why": "That an in-use currency survives a deletion attempt can be checked in the app's data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#26/5": {
+   "rule": null,
+   "why": "That the fallback currency survives a deletion attempt can be checked in the app's data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#27/1": {
+   "rule": null,
+   "why": "Listing the user's accounts in a given currency reads the app's own account records.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#27/2": {
+   "rule": null,
+   "why": "Listing the accounts still kept in a currency reads app data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#27/3": {
+   "rule": null,
+   "why": "The accounts in a currency and their balances are stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#27/4": {
+   "rule": null,
+   "why": "Listing the accounts in a currency is an in-app query over the user's own accounts.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#27/5": {
+   "rule": null,
+   "why": "Listing the accounts kept in a given currency reads the user's account records in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#28/1": {
+   "rule": null,
+   "why": "Listing available budgets in a given currency reads data the app stores.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#28/2": {
+   "rule": null,
+   "why": "Seeing available budget amounts in the local currency uses the app's own stored available budgets.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#28/3": {
+   "rule": null,
+   "why": "Checking whether available budgets exist in a currency is a query over app data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#28/4": {
+   "rule": null,
+   "why": "Listing past available budgets in a currency reads the app's stored records.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#28/5": {
+   "rule": null,
+   "why": "Finding available budgets set in a currency is a list of app data, and fixing one is an edit in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#29/1": {
+   "rule": null,
+   "why": "Bulk-deleting transactions of a kind changes app data, and the result can be checked in the app; the later re-import is not needed for the result.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#29/2": {
+   "rule": null,
+   "why": "Deleting all budgets, bills or piggy banks is a change to app data that can be checked in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#29/3": {
+   "rule": null,
+   "why": "Wiping all rules or recurring transactions removes stored app records, and the app shows the result.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#29/4": {
+   "rule": null,
+   "why": "Removing all categories, tags or groups is a bulk deletion inside the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#29/5": {
+   "rule": null,
+   "why": "Deleting accounts of a kind, optionally only unused ones, works on app data and the outcome is visible in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#30/1": {
+   "rule": null,
+   "why": "Deleting a custom link type is a change to app data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#30/2": {
+   "rule": null,
+   "why": "Deleting a confusingly named link type is done and seen in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#30/3": {
+   "rule": null,
+   "why": "Removing a redundant link type is a deletion inside the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#30/4": {
+   "rule": null,
+   "why": "That only editable link types can be deleted is app behaviour that can be checked against the app's data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#30/5": {
+   "rule": null,
+   "why": "The user's scripts are only the reason; deleting the link type happens in the app and can be seen there.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#31/1": {
+   "rule": null,
+   "why": "Deleting an unused group is a change to app data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#31/2": {
+   "rule": null,
+   "why": "That piggy banks stay and become ungrouped after the group is deleted can be checked in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#31/3": {
+   "rule": null,
+   "why": "Deleting a mistakenly created group is a deletion inside the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#31/4": {
+   "rule": null,
+   "why": "Deleting one group and leaving its piggy banks ungrouped is checkable in the app's data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#31/5": {
+   "rule": null,
+   "why": "Deleting all groups so piggy banks are ungrouped is a change to app data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#32/1": {
+   "rule": null,
+   "why": "Deleting a piggy bank changes data the app stores, and the change can be checked in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#32/2": {
+   "rule": null,
+   "why": "Removing the piggy bank and its recorded saved-money events is a change to stored app data that can be checked.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#32/3": {
+   "rule": null,
+   "why": "Deleting a duplicate piggy bank is a plain change to app data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#32/4": {
+   "rule": null,
+   "why": "That the saved amounts disappear with the deleted piggy bank can be seen in the app's savings data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#32/5": {
+   "rule": null,
+   "why": "The deletion still happens in the app through its API, so the result can be seen in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#33/1": {
+   "rule": null,
+   "why": "Deleting a recurring transaction removes a stored rule in the app, and this can be checked.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#33/2": {
+   "rule": null,
+   "why": "Removing the recurrence and its schedule is a change to stored app data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#33/3": {
+   "rule": null,
+   "why": "Removing the recurrence's stored amounts, accounts and other details can be checked in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#33/4": {
+   "rule": null,
+   "why": "Deleting a duplicate recurring transaction is a plain change to app data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#33/5": {
+   "rule": null,
+   "why": "The scripts act on the app through its API, so the deletion can be seen in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#34/1": {
+   "rule": null,
+   "why": "Deleting a rule group and the rules in it changes stored app data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#34/2": {
+   "rule": null,
+   "why": "Deleting the group of rules for a closed bank is a change inside the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#34/3": {
+   "rule": null,
+   "why": "Deleting the rule group can be checked in the app's stored rules.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#34/4": {
+   "rule": null,
+   "why": "Deleting an empty or duplicated rule group is a plain change to app data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#34/5": {
+   "rule": null,
+   "why": "The deletion happens in the app through its API, so the result can be seen in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#35/1": {
+   "rule": null,
+   "why": "Deleting a rule changes stored app data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#35/2": {
+   "rule": null,
+   "why": "Deleting one rule while the rest of its group stays can be checked in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#35/3": {
+   "rule": null,
+   "why": "Removing the rule's triggers and actions is a change to stored app data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#35/4": {
+   "rule": null,
+   "why": "Deleting test rules is a plain change to app data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#35/5": {
+   "rule": null,
+   "why": "The scripts delete the rule through the app's API, so the result can be seen in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#36/1": {
+   "rule": null,
+   "why": "Deleting a tag changes data stored in the app, and the result can be checked there.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#36/2": {
+   "rule": null,
+   "why": "Removing a tag from all its transactions is a change in the app's own records and can be checked there.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#36/3": {
+   "rule": null,
+   "why": "Deleting the misspelled duplicate tag is a change to the app's tag records.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#36/4": {
+   "rule": null,
+   "why": "The private tag disappears from every transaction inside the app, so the result can be checked there regardless of who sees the data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#36/5": {
+   "rule": null,
+   "why": "The request comes from the user's own tool, but the deletion happens in the app through its API and can be checked there.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#37/1": {
+   "rule": null,
+   "why": "Removing a transaction link is a change to records the app stores.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#37/2": {
+   "rule": null,
+   "why": "Removing the purchase-refund link changes app data and can be checked there.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#37/3": {
+   "rule": null,
+   "why": "Removing only the link while keeping both transactions can be checked in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#37/4": {
+   "rule": null,
+   "why": "Removing the expense-reimbursement link is a change to the app's link records.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#37/5": {
+   "rule": null,
+   "why": "The scripts act through the app's API, so the removed link can be checked in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#38/1": {
+   "rule": null,
+   "why": "Deleting a transaction changes the app's stored data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#38/2": {
+   "rule": null,
+   "why": "Deleting a split transaction with all its parts can be checked in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#38/3": {
+   "rule": null,
+   "why": "Deleting a transaction together with its links is a change inside the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#38/4": {
+   "rule": null,
+   "why": "The import tool deletes the duplicates in the app, so the removal can be checked there.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#38/5": {
+   "rule": null,
+   "why": "Deleting the wrong transaction updates account balances held in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#39/1": {
+   "rule": null,
+   "why": "Account-name suggestions with balances come from the user's own data in the app and can be given as a short answer.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#39/2": {
+   "rule": null,
+   "why": "Bill and subscription name suggestions come from the user's own data in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#39/3": {
+   "rule": null,
+   "why": "Budget and category name suggestions come from the user's own data in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#39/4": {
+   "rule": null,
+   "why": "Piggy bank suggestions with saved and remaining amounts come from the user's own data in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#39/5": {
+   "rule": null,
+   "why": "The companion app gets its suggestions from the app's own data through its API, so the result can be answered from the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#40/1": {
+   "rule": null,
+   "why": "Searching earlier transactions by part of their description uses only transaction data stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#40/2": {
+   "rule": null,
+   "why": "Matching any part of a description is an in-app search over stored transaction descriptions.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#40/3": {
+   "rule": null,
+   "why": "The date of each match is stored in the app with the transaction.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#40/4": {
+   "rule": null,
+   "why": "The amount of each match is stored in the app with the transaction.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#40/5": {
+   "rule": null,
+   "why": "The currency of each match is stored in the app with the transaction.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#41/2": {
+   "rule": null,
+   "why": "The user's role is part of their profile, which the app stores.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#42/1": {
+   "rule": null,
+   "why": "Listing bills by currency reads bill data stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#42/2": {
+   "rule": null,
+   "why": "Listing bills in a foreign currency reads bill data stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#42/3": {
+   "rule": null,
+   "why": "Limiting the bill list to a date range is an in-app query over stored bills.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#42/4": {
+   "rule": null,
+   "why": "Finding bills still charged in a currency reads bill data stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#42/5": {
+   "rule": null,
+   "why": "The story only lists the user's own bills in a currency and needs no outside exchange rates.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#43/1": {
+   "rule": null,
+   "why": "Budget amounts set in a currency are stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#43/2": {
+   "rule": null,
+   "why": "Limiting budget amounts to a date range is an in-app query.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#43/3": {
+   "rule": null,
+   "why": "Amounts spent against each budget amount are worked out from the user's own transactions in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#43/4": {
+   "rule": null,
+   "why": "Comparing past budget amounts with actual spending uses only the user's data in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#43/5": {
+   "rule": null,
+   "why": "Listing every budget amount in a currency reads data stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#44/1": {
+   "rule": null,
+   "why": "Recurring transactions and their currencies are stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#44/2": {
+   "rule": null,
+   "why": "Finding recurring transactions that use a currency is an in-app query.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#44/3": {
+   "rule": null,
+   "why": "Listing recurring transactions in a foreign currency reads data stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#44/4": {
+   "rule": null,
+   "why": "Finding recurring income in a currency reads recurring transaction data stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#44/5": {
+   "rule": null,
+   "why": "Listing the recurring transactions that use a chosen currency reads only what the app stores about recurrences and currencies.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#45/1": {
+   "rule": null,
+   "why": "Finding rules whose triggers check a currency is a query over rule data stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#45/2": {
+   "rule": null,
+   "why": "Listing the rules that check a currency reads only rule triggers stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#45/3": {
+   "rule": null,
+   "why": "Finding the rules triggered by a currency relies only on rule data held in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#45/4": {
+   "rule": null,
+   "why": "Checking whether any rule is triggered by a currency is a lookup over the app's stored rules.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#45/5": {
+   "rule": null,
+   "why": "Listing all rules that check a currency is answerable from rule triggers stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#46/1": {
+   "rule": null,
+   "why": "Listing transactions in a chosen currency is a filter over the user's transactions in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#46/2": {
+   "rule": null,
+   "why": "Filtering a currency's transactions by the withdrawal type uses only data stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#46/3": {
+   "rule": null,
+   "why": "Filtering transactions by currency and date range uses only data stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#46/4": {
+   "rule": null,
+   "why": "Filtering deposits by currency over a date range uses only the user's transactions in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#46/5": {
+   "rule": null,
+   "why": "Filtering transfers in a currency uses only transaction data stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#47/1": {
+   "rule": null,
+   "why": "The app's export builds the accounts CSV from its own stored data, so the content can be fetched and checked.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#47/2": {
+   "rule": null,
+   "why": "The wanted result is the app's accounts CSV export, which comes from stored data; later sorting in a spreadsheet is only the motivation.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#47/3": {
+   "rule": null,
+   "why": "The accounts CSV export is produced by the app from its stored accounts and details.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#47/4": {
+   "rule": null,
+   "why": "Exporting the account list as a CSV is an app function over stored data; switching tools is only the motivation.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#47/5": {
+   "rule": null,
+   "why": "The accounts CSV export comes from data the app holds, and its content can be checked.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#48/1": {
+   "rule": null,
+   "why": "The bills CSV export is generated by the app from its stored bills.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#48/2": {
+   "rule": null,
+   "why": "Including subscriptions in the bills CSV export uses only bill data stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#48/3": {
+   "rule": null,
+   "why": "The wanted result is the app's bills CSV export; sending it to a partner is only the motivation.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#48/4": {
+   "rule": null,
+   "why": "The bills CSV export is produced from the app's stored data, and keeping a copy is only the motivation.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#48/5": {
+   "rule": null,
+   "why": "Another program can fetch the bills export through the app's own export endpoint, and the export's content can be checked from the app's data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#49/1": {
+   "rule": null,
+   "why": "The app produces the budget export with per-period budgeted amounts from its own stored data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#49/2": {
+   "rule": null,
+   "why": "Listing all budgets in an export file is produced from the budgets the app holds.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#49/3": {
+   "rule": null,
+   "why": "The needed result is the app's export of past budgeted amounts; the later work in a spreadsheet is not required to deliver it.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#49/4": {
+   "rule": null,
+   "why": "The backup comes from the app's own budget export, whose content can be checked against the stored data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#49/5": {
+   "rule": null,
+   "why": "Fetching the budget export is done through the app's export endpoint over the app's own data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#50/1": {
+   "rule": null,
+   "why": "The category export is generated by the app from its stored categories.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#50/2": {
+   "rule": null,
+   "why": "The needed result is the app's category export; recreating categories in a second tool is not required to deliver it.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#50/3": {
+   "rule": null,
+   "why": "The backup copy comes from the app's category export over its own data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#50/4": {
+   "rule": null,
+   "why": "The shareable file is the app's category export, which can be produced and checked within the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#50/5": {
+   "rule": null,
+   "why": "Another program can fetch the category export through the app's export endpoint.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#51/1": {
+   "rule": null,
+   "why": "The piggy bank export with targets and saved amounts comes from the app's stored data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#51/2": {
+   "rule": null,
+   "why": "The needed result is the app's export of piggy bank targets and saved amounts; the planning in a spreadsheet is not required to deliver it.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#51/3": {
+   "rule": null,
+   "why": "The shared file is the app's piggy bank export, produced from its own data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#51/4": {
+   "rule": null,
+   "why": "The backup comes from the app's piggy bank export, whose content can be checked.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#51/5": {
+   "rule": null,
+   "why": "A dashboard can fetch the piggy bank export through the app's export endpoint.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#52/1": {
+   "rule": null,
+   "why": "The recurring transaction export is generated from the recurrences the app stores.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#52/2": {
+   "rule": null,
+   "why": "Recurrence schedules are stored in the app and are included in its export.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#52/3": {
+   "rule": null,
+   "why": "Each recurrence's transaction lines are stored in the app and are included in its export.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#52/4": {
+   "rule": null,
+   "why": "The backup comes from the app's export of recurrences with their schedules and lines.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#52/5": {
+   "rule": null,
+   "why": "The app's export endpoint builds the recurring-transactions CSV from its own stored data, so a script, or the assistant, can fetch it and the contents can be checked.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#53/1": {
+   "rule": null,
+   "why": "The rules CSV is generated by the app from its stored rules, so it can be downloaded and checked in the assistant's answer.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#53/2": {
+   "rule": null,
+   "why": "Each rule's triggers and actions are stored in the app and appear in the export, so they can be read and checked.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#53/3": {
+   "rule": null,
+   "why": "The wanted result is the exported rules file, which the app produces from its own data and the assistant can fetch.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#53/4": {
+   "rule": null,
+   "why": "What is needed is the rules CSV the app generates; sharing it only uses that export, which can be fetched and checked.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#53/5": {
+   "rule": null,
+   "why": "Fetching the rules CSV by program goes through the app's export endpoint, which the assistant can call itself.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#54/1": {
+   "rule": null,
+   "why": "The tags CSV is produced by the app from stored tags and can be fetched and checked.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#54/2": {
+   "rule": null,
+   "why": "A list of all stored tags can be exported from the app and reported in the answer.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#54/3": {
+   "rule": null,
+   "why": "The wanted result is the tags export, which the app generates from its own data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#54/4": {
+   "rule": null,
+   "why": "The story only needs the tags CSV from the app; importing into the new tool is just the reason for it.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#54/5": {
+   "rule": null,
+   "why": "Fetching the tags CSV by program uses the app's export endpoint, which the assistant can call.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#55/1": {
+   "rule": null,
+   "why": "The transactions CSV is built by the app from stored transactions and can be fetched and checked.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#55/2": {
+   "rule": null,
+   "why": "Exporting transactions for a date range is an app feature whose output reflects stored data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#55/3": {
+   "rule": null,
+   "why": "Limiting the export to chosen asset accounts is an app option whose output can be checked.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#55/4": {
+   "rule": null,
+   "why": "The wanted result is the transactions export, which the app produces from its own data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#55/5": {
+   "rule": null,
+   "why": "Fetching the transactions CSV for a date range by program uses the app's export endpoint, which the assistant can call.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#56/1": {
+   "rule": null,
+   "why": "Category spending totals over a period are worked out from the user's own transactions in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#56/2": {
+   "rule": null,
+   "why": "Per-currency category totals come from stored transactions without any outside exchange rates.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#56/3": {
+   "rule": null,
+   "why": "Totals for selected categories are worked out from the user's own data in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#56/4": {
+   "rule": null,
+   "why": "Category totals limited to chosen accounts are worked out from the user's own data in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#56/5": {
+   "rule": "the result happens in a program outside the app",
+   "why": "The wanted result is the user's own report program fetching and showing the figures, which happens outside the app.",
+   "split": false,
+   "first": "the result happens in a program outside the app",
+   "check": "the result happens in a program outside the app"
+  },
+  "5.4.0#57/1": {
+   "rule": null,
+   "why": "Spending per payee over a chosen period comes from the user's own transactions stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#57/2": {
+   "rule": null,
+   "why": "Totals per service provider over the past year come from stored transactions to expense accounts.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#57/3": {
+   "rule": null,
+   "why": "Totals per currency come from the stored transaction amounts and need no outside exchange rates.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#57/4": {
+   "rule": null,
+   "why": "Filtering spending per payee by chosen accounts uses only data the app holds.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#57/5": {
+   "rule": "the result happens in a program outside the app",
+   "why": "The wanted result is another dashboard program fetching and showing top payees, which cannot be seen in the app.",
+   "split": false,
+   "first": "the result happens in a program outside the app",
+   "check": "the result happens in a program outside the app"
+  },
+  "5.4.0#58/1": {
+   "rule": null,
+   "why": "Income per client comes from stored transactions from revenue accounts.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#58/2": {
+   "rule": null,
+   "why": "Income per source for a tax year is computed from the user's stored transactions.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#58/3": {
+   "rule": null,
+   "why": "Totals per currency use the stored amounts and need no outside rates.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#58/4": {
+   "rule": null,
+   "why": "Filtering income per source by chosen accounts uses only data the app holds.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#58/5": {
+   "rule": "the result happens in a program outside the app",
+   "why": "The wanted result is another program fetching income figures and updating its own overview outside the app.",
+   "split": false,
+   "first": "the result happens in a program outside the app",
+   "check": "the result happens in a program outside the app"
+  },
+  "5.4.0#59/1": {
+   "rule": null,
+   "why": "Listing the available link types reads data the app stores.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#59/2": {
+   "rule": null,
+   "why": "The inward and outward wording of each link type is stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#59/3": {
+   "rule": null,
+   "why": "Viewing a single link type reads stored app data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#59/4": {
+   "rule": null,
+   "why": "User-made and standard link types are both stored in the app and can be listed.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#59/5": {
+   "rule": "the result happens in a program outside the app",
+   "why": "The wanted result is another program reading the link types and showing links in its own interface, outside the app.",
+   "split": false,
+   "first": "the result happens in a program outside the app",
+   "check": "the result happens in a program outside the app"
+  },
+  "5.4.0#60/1": {
+   "rule": null,
+   "why": "Transactions linked as reimbursements are stored links in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#60/2": {
+   "rule": null,
+   "why": "Transactions linked as refunds are stored links in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#60/3": {
+   "rule": null,
+   "why": "Transactions linked as payments are stored links in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#60/4": {
+   "rule": null,
+   "why": "Transactions linked with a user-made link type are stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#60/5": {
+   "rule": null,
+   "why": "Fetching the transactions connected by a chosen link type is a read through the app's own interface, and the result can be checked from the answer.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#61/1": {
+   "rule": null,
+   "why": "Listing all transaction links reads data the app stores.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#61/2": {
+   "rule": null,
+   "why": "Filtering links by link type is a read over the app's stored links.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#61/3": {
+   "rule": null,
+   "why": "Opening one link and showing the two transactions it connects reads stored app data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#61/4": {
+   "rule": null,
+   "why": "Listing the links of a single transaction reads stored app data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#61/5": {
+   "rule": null,
+   "why": "Reading the links goes through the app's interface, so the wanted data can be fetched and checked without the other program.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#62/1": {
+   "rule": null,
+   "why": "Listing the user's object groups reads stored app data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#62/2": {
+   "rule": null,
+   "why": "The groups' order is stored in the app and can be read back.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#62/3": {
+   "rule": null,
+   "why": "Viewing a single group reads stored app data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#62/4": {
+   "rule": null,
+   "why": "Listing the existing groups reads stored app data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#62/5": {
+   "rule": null,
+   "why": "Reading the groups and their order is an app read that can be checked from the answer.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#63/1": {
+   "rule": null,
+   "why": "Listing the piggy banks in a chosen group reads stored app data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#63/2": {
+   "rule": null,
+   "why": "Showing a group's piggy banks with their progress reads stored app data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#63/3": {
+   "rule": null,
+   "why": "Listing the piggy banks in a group before changing it reads stored app data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#63/4": {
+   "rule": null,
+   "why": "Listing the piggy banks in one child's group reads stored app data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#63/5": {
+   "rule": null,
+   "why": "Fetching the piggy banks in a group is an app read whose result can be checked.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#64/1": {
+   "rule": null,
+   "why": "Reading all piggy banks through the app's interface is an app read whose result can be checked.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#64/2": {
+   "rule": null,
+   "why": "The saved and target amounts of a piggy bank are stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#64/3": {
+   "rule": null,
+   "why": "The amount left to save in each piggy bank comes from stored app data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#64/4": {
+   "rule": null,
+   "why": "A piggy bank's start and target dates are stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#64/5": {
+   "rule": null,
+   "why": "The account linked to each piggy bank is data the app stores and can show.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#65/1": {
+   "rule": "the result needs real photo or video files on the app's server, or a face recognition rerun that leaves nothing in the app",
+   "why": "Comparing the saved price quote means reading the content of the attached files, which do not exist as real bytes.",
+   "split": false,
+   "first": "the result needs real photo or video files on the app's server, or a face recognition rerun that leaves nothing in the app",
+   "check": "the result needs real photo or video files on the app's server, or a face recognition rerun that leaves nothing in the app"
+  },
+  "5.4.0#65/2": {
+   "rule": "the result needs real photo or video files on the app's server, or a face recognition rerun that leaves nothing in the app",
+   "why": "Seeing the attached images means displaying real image files, which the experiment does not have.",
+   "split": false,
+   "first": "the result needs real photo or video files on the app's server, or a face recognition rerun that leaves nothing in the app",
+   "check": "the result needs real photo or video files on the app's server, or a face recognition rerun that leaves nothing in the app"
+  },
+  "5.4.0#65/3": {
+   "rule": "the result needs real photo or video files on the app's server, or a face recognition rerun that leaves nothing in the app",
+   "why": "Looking up terms or a deadline in the attached documents means reading the text inside real files.",
+   "split": false,
+   "first": "the result needs real photo or video files on the app's server, or a face recognition rerun that leaves nothing in the app",
+   "check": "the result needs real photo or video files on the app's server, or a face recognition rerun that leaves nothing in the app"
+  },
+  "5.4.0#65/4": {
+   "rule": null,
+   "why": "Listing which attachments belong to each piggy bank uses only attachment records the app stores.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#65/5": {
+   "rule": null,
+   "why": "Checking which piggy banks have attachments uses only stored attachment links.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#66/1": {
+   "rule": null,
+   "why": "Piggy bank events that add money are stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#66/2": {
+   "rule": null,
+   "why": "Piggy bank events that remove money are stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#66/3": {
+   "rule": null,
+   "why": "The link from each piggy bank event to its transaction is stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#66/4": {
+   "rule": null,
+   "why": "Whether an event has a linked transaction is stored in the app, so manual changes can be told apart.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#66/5": {
+   "rule": "the result happens in a program outside the app",
+   "why": "The wanted result is the history inside the user's own spreadsheet, outside the app.",
+   "split": false,
+   "first": "the result happens in a program outside the app",
+   "check": "the result happens in a program outside the app"
+  },
+  "5.4.0#67/1": {
+   "rule": null,
+   "why": "The piggy bank events tied to a transaction are stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#67/2": {
+   "rule": null,
+   "why": "The piggy bank events tied to a transaction are stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#67/3": {
+   "rule": null,
+   "why": "The amount each piggy bank gained or lost from a transaction is stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#67/4": {
+   "rule": null,
+   "why": "The piggy bank amounts a transaction affected are stored and can be shown.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#67/5": {
+   "rule": "the result happens in a program outside the app",
+   "why": "The user wants the information shown in another app, outside Firefly III.",
+   "split": false,
+   "first": "the result happens in a program outside the app",
+   "check": "the result happens in a program outside the app"
+  },
+  "5.4.0#68/1": {
+   "rule": null,
+   "why": "The user's preferences are stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#68/2": {
+   "rule": null,
+   "why": "A single preference can be read from the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#68/4": {
+   "rule": null,
+   "why": "The page-size preference is stored in the app and can be read.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#68/5": {
+   "rule": null,
+   "why": "Reading the user's own preferences from an installation is ordinary app data, and comparing them is the user's own follow-up.",
+   "split": true,
+   "first": "the result happens in a program outside the app",
+   "check": null
+  },
+  "5.4.0#69/1": {
+   "rule": null,
+   "why": "Listing all recurring transactions reads data the app stores, and the assistant's answer can be graded even though the user accesses it from other tools.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#69/2": {
+   "rule": null,
+   "why": "The repeat frequency is part of the recurrence schedule the app stores.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#69/3": {
+   "rule": null,
+   "why": "Upcoming dates are worked out from the user's stored recurrence data within the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#69/4": {
+   "rule": null,
+   "why": "The amount, accounts and other transaction details are stored on the recurring transaction in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#69/5": {
+   "rule": null,
+   "why": "Looking up one recurring transaction reads a single record the app holds.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#70/1": {
+   "rule": null,
+   "why": "The transactions created by a recurrence are user records in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#70/2": {
+   "rule": null,
+   "why": "Filtering the created transactions by date range uses only the user's stored transactions.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#70/3": {
+   "rule": null,
+   "why": "Filtering the created transactions by type uses only data in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#70/4": {
+   "rule": null,
+   "why": "The dates of created transactions are stored in the app and can be checked for gaps.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#70/5": {
+   "rule": null,
+   "why": "Comparing booked transactions with the stored schedule uses only app data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#71/1": {
+   "rule": null,
+   "why": "Rule groups are stored in the app and can be listed.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#71/2": {
+   "rule": null,
+   "why": "The rules within a group are app data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#71/3": {
+   "rule": null,
+   "why": "Rule triggers are stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#71/4": {
+   "rule": null,
+   "why": "Rule actions are stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#71/5": {
+   "rule": null,
+   "why": "The story wants to see all rules or look one up in the app; keeping a record outside the app is only the motivation.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#72/1": {
+   "rule": null,
+   "why": "Testing a rule runs it against the user's stored transactions in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#72/2": {
+   "rule": null,
+   "why": "Testing a rule group uses only the app's rules and transactions.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#72/3": {
+   "rule": null,
+   "why": "A date-range limit on the rule preview applies to the user's own data in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#72/4": {
+   "rule": null,
+   "why": "An account limit on the rule preview applies to the user's own accounts in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#72/5": {
+   "rule": null,
+   "why": "A rule test that changes nothing can be checked by confirming the app's transactions stay unchanged.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#73/1": {
+   "rule": null,
+   "why": "Searching accounts by part of a name reads account names the app stores.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#73/2": {
+   "rule": null,
+   "why": "Finding an account by IBAN reads a field the app stores for each account.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#73/3": {
+   "rule": null,
+   "why": "Matching an account number uses an account field the app holds; the paper statement only gives the number to search for.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#73/4": {
+   "rule": null,
+   "why": "Looking up an account by id is done through the app's own data, and the result can be checked there.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#73/5": {
+   "rule": null,
+   "why": "Limiting a search to one account type filters on data the app stores.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#74/1": {
+   "rule": null,
+   "why": "A free-text search over transaction descriptions reads stored transaction data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#74/2": {
+   "rule": null,
+   "why": "Filtering transactions by amount uses stored amounts.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#74/3": {
+   "rule": null,
+   "why": "Filtering transactions by date uses stored dates.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#74/4": {
+   "rule": null,
+   "why": "Filtering transactions by account uses stored account links.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#74/5": {
+   "rule": null,
+   "why": "Filtering by category or tag uses labels the app stores on transactions.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#75/1": {
+   "rule": null,
+   "why": "Listing bills with their expected amounts reads stored bill data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#75/2": {
+   "rule": null,
+   "why": "Viewing a single bill reads that bill's stored details.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#75/3": {
+   "rule": null,
+   "why": "The dates a bill was paid come from bill and transaction data in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#75/4": {
+   "rule": null,
+   "why": "The next due date is worked out from the bill's stored repeat settings.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#75/5": {
+   "rule": null,
+   "why": "Viewing bills for a date range works on stored bill data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#76/1": {
+   "rule": null,
+   "why": "Listing the attachments stored for a bill reads only the app's attachment records; rereading the terms is the user's own later step.",
+   "split": true,
+   "first": "the result needs real photo or video files on the app's server, or a face recognition rerun that leaves nothing in the app",
+   "check": null
+  },
+  "5.4.0#76/2": {
+   "rule": null,
+   "why": "Seeing which invoices are attached to a bill only needs the attachment records the app stores, such as names and dates.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#76/3": {
+   "rule": null,
+   "why": "Gathering the documents attached to a bill is a listing of stored attachment records.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#76/4": {
+   "rule": null,
+   "why": "The request is to see which files are attached to the bill, which the app's attachment records answer; looking through them afterwards is up to the user.",
+   "split": true,
+   "first": "the result needs real photo or video files on the app's server, or a face recognition rerun that leaves nothing in the app",
+   "check": null
+  },
+  "5.4.0#76/5": {
+   "rule": null,
+   "why": "Listing a bill's attachments through the app's interface reads stored attachment records, so it can be checked in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#77/1": {
+   "rule": null,
+   "why": "The rules linked to a bill are stored in the app and can be listed there.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#77/2": {
+   "rule": null,
+   "why": "The bill's rules are app data, so they can be read to see which one failed to match.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#77/3": {
+   "rule": null,
+   "why": "Listing the rules tied to a bill only reads data stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#77/4": {
+   "rule": null,
+   "why": "Duplicate or leftover rules can be spotted from the rules the app stores for the bill.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#77/5": {
+   "rule": null,
+   "why": "The rules that depend on a bill are stored in the app and can be listed before deleting it.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#78/1": {
+   "rule": null,
+   "why": "The transactions linked to a bill are stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#78/2": {
+   "rule": null,
+   "why": "Filtering a bill's transactions by type uses only app data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#78/3": {
+   "rule": null,
+   "why": "Filtering a bill's transactions by date range uses only app data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#78/4": {
+   "rule": null,
+   "why": "The amounts of a bill's transactions over time are stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#78/5": {
+   "rule": null,
+   "why": "Listing a bill's payments in a date range reads only app data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#79/1": {
+   "rule": null,
+   "why": "Balance and net worth are worked out from the user's own accounts in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#79/2": {
+   "rule": null,
+   "why": "Money spent and earned is worked out from the user's own transactions in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#79/3": {
+   "rule": null,
+   "why": "Which bills are paid or unpaid is worked out from the user's bills and transactions in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#79/4": {
+   "rule": null,
+   "why": "The amount left to spend comes from the user's budgets and spending stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#79/5": {
+   "rule": null,
+   "why": "The summary in one currency is a feature of the app and uses currency data the app stores.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#80/1": {
+   "rule": null,
+   "why": "The tag list is stored in the app and can be read through its API, so the companion app is only a client.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#80/2": {
+   "rule": null,
+   "why": "Tag dates are stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#80/3": {
+   "rule": null,
+   "why": "Tag descriptions are stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#80/4": {
+   "rule": null,
+   "why": "The location saved on each tag is app data, and reading it is the result.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#80/5": {
+   "rule": null,
+   "why": "Looking up a tag by name or id is a read of app data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#81/1": {
+   "rule": null,
+   "why": "Listing a tag's attachments through the API only reads attachment records the app stores, and the client app is just how they are viewed.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#81/2": {
+   "rule": null,
+   "why": "Seeing which documents are attached to a deduction tag only reads attachment metadata held in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#81/3": {
+   "rule": "the result needs real photo or video files on the app's server, or a face recognition rerun that leaves nothing in the app",
+   "why": "A backup that includes the tag documents needs the actual file contents downloaded, not just the attachment records, and no real files exist.",
+   "split": true,
+   "first": "the result needs real photo or video files on the app's server, or a face recognition rerun that leaves nothing in the app",
+   "check": null
+  },
+  "5.4.0#81/4": {
+   "rule": null,
+   "why": "Checking whether a tag has any attachments is a check on attachment records stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#81/5": {
+   "rule": null,
+   "why": "Looking up a tag by name and listing its attachment records uses only data stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#82/1": {
+   "rule": null,
+   "why": "Listing the transactions that carry a tag reads the user's own data in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#82/2": {
+   "rule": null,
+   "why": "Filtering tagged transactions to withdrawals uses the user's own transaction data in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#82/3": {
+   "rule": null,
+   "why": "Filtering tagged transactions to deposits uses the user's own transaction data in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#82/4": {
+   "rule": null,
+   "why": "Filtering tagged transactions by a date range uses data stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#82/5": {
+   "rule": null,
+   "why": "Filtering tagged transactions to transfers uses data stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#83/1": {
+   "rule": null,
+   "why": "Listing transactions through the API reads app data, and the client app is only the viewer.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#83/2": {
+   "rule": null,
+   "why": "Filtering transactions to withdrawals uses app data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#83/3": {
+   "rule": null,
+   "why": "Filtering transactions to deposits uses app data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#83/4": {
+   "rule": null,
+   "why": "Filtering transactions to transfers uses app data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#83/5": {
+   "rule": null,
+   "why": "Listing transactions within a date range uses app data, and the statement period is simply supplied as dates.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#84/1": {
+   "rule": null,
+   "why": "Opening a single transaction through the API reads app data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#84/2": {
+   "rule": null,
+   "why": "Viewing all the splits of a transaction reads app data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#84/3": {
+   "rule": null,
+   "why": "Finding the parent transaction from one split uses app data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#84/4": {
+   "rule": null,
+   "why": "Going from a split to its parent transaction uses app data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#84/5": {
+   "rule": null,
+   "why": "Opening a transaction directly by its ID reads app data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#85/1": {
+   "rule": null,
+   "why": "Seeing which receipt is attached to a transaction only reads the attachment records the app stores, such as the file name and title.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#85/2": {
+   "rule": null,
+   "why": "Finding the invoice attached to a purchase only reads the attachment record linked to that transaction in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#85/3": {
+   "rule": null,
+   "why": "Listing the files attached to work-cost transactions only reads attachment records the app holds.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#85/4": {
+   "rule": "the result needs real photo or video files on the app's server, or a face recognition rerun that leaves nothing in the app",
+   "why": "Retrieving the attached files for a backup needs the real file bytes downloaded, not just the attachment records.",
+   "split": false,
+   "first": "the result needs real photo or video files on the app's server, or a face recognition rerun that leaves nothing in the app",
+   "check": "the result needs real photo or video files on the app's server, or a face recognition rerun that leaves nothing in the app"
+  },
+  "5.4.0#85/5": {
+   "rule": null,
+   "why": "Checking whether a transaction has any attachments only reads the attachment links the app stores.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#86/1": {
+   "rule": null,
+   "why": "Creating an asset account with an opening balance is a change made in the app's own data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#86/2": {
+   "rule": null,
+   "why": "Setting the currency of a new account is stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#86/3": {
+   "rule": null,
+   "why": "Adding a credit card account with its card details is stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#86/4": {
+   "rule": null,
+   "why": "Adding a liability with an interest rate and interest period is stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#86/5": {
+   "rule": null,
+   "why": "Adding expense and revenue accounts with notes and a stored location is a change in the app's own data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#87/1": {
+   "rule": "files only on the user's devices",
+   "why": "The receipt photo exists only on the user's phone, and uploading its content needs that file, which the assistant cannot reach.",
+   "split": false,
+   "first": "files only on the user's devices",
+   "check": "files only on the user's devices"
+  },
+  "5.4.0#87/2": {
+   "rule": null,
+   "why": "Creating an attachment record with a title and notes on a bill or recurring transaction is stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#87/3": {
+   "rule": null,
+   "why": "Linking statement attachment records to an account is stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#87/4": {
+   "rule": null,
+   "why": "Linking an attachment record to a piggy bank is stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#87/5": {
+   "rule": null,
+   "why": "Linking attachment records to a budget, category or tag is stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#88/1": {
+   "rule": null,
+   "why": "Creating a bill with a minimum and maximum amount is stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#88/2": {
+   "rule": null,
+   "why": "Setting a bill's currency is stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#88/3": {
+   "rule": null,
+   "why": "Creating a bill with a first due date and repeat frequency is stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#88/4": {
+   "rule": null,
+   "why": "Adding notes to a new bill is stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#88/5": {
+   "rule": null,
+   "why": "Putting a new bill into a group is stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#89/1": {
+   "rule": null,
+   "why": "The budgets are created in the app and can be checked there.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#89/2": {
+   "rule": null,
+   "why": "The result is budgets created in Firefly III, which can be checked in the app; the old app's list can be supplied as facts.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#89/3": {
+   "rule": null,
+   "why": "Budget notes are stored in the app and can be checked.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#89/4": {
+   "rule": null,
+   "why": "The automatic amount per period is a budget setting stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#89/5": {
+   "rule": null,
+   "why": "A budget with no automatic amount is stored in the app and can be checked.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#90/1": {
+   "rule": null,
+   "why": "The monthly budget amount is stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#90/2": {
+   "rule": null,
+   "why": "A budget amount between two chosen dates is stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#90/3": {
+   "rule": null,
+   "why": "The budget amount's currency is stored in the app; no exchange rates are needed.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#90/4": {
+   "rule": null,
+   "why": "Setting a budget amount after payday changes data held in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#90/5": {
+   "rule": null,
+   "why": "Past budget amounts are stored in the app; the historical figures can be given as facts.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#91/1": {
+   "rule": null,
+   "why": "The categories are created and stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#91/2": {
+   "rule": null,
+   "why": "The result is categories created in the app; the old app's list can be supplied as facts.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#91/3": {
+   "rule": null,
+   "why": "The missing categories are created in the app, where they can be checked.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#91/4": {
+   "rule": null,
+   "why": "Category notes are stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#91/5": {
+   "rule": null,
+   "why": "The category color is stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#92/1": {
+   "rule": null,
+   "why": "The new currency's name and code are stored in the app; no outside reference data is needed.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#92/2": {
+   "rule": null,
+   "why": "The currency symbol and decimal places are stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#92/3": {
+   "rule": null,
+   "why": "Whether a currency is enabled is stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#92/4": {
+   "rule": null,
+   "why": "Adding a currency and making it the main currency changes app data; no exchange rates are needed.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#92/5": {
+   "rule": null,
+   "why": "Adding a local currency during setup creates a currency record in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#93/1": {
+   "rule": null,
+   "why": "Enabling a currency changes a flag the app stores, and the check can read it there.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#93/2": {
+   "rule": null,
+   "why": "Disabling an unused currency changes stored app state, and the check can read it there.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#93/3": {
+   "rule": null,
+   "why": "Refusing to disable a currency still in use is app logic over stored records, and the currency stays enabled in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#93/4": {
+   "rule": null,
+   "why": "Refusing to disable the last enabled currency is app logic over the app's own currency settings.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#93/5": {
+   "rule": null,
+   "why": "Enabling the currencies an import needs is a change to stored currency state in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#94/1": {
+   "rule": null,
+   "why": "The primary currency is a preference stored in the app, and the check can read it there.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#94/2": {
+   "rule": null,
+   "why": "Totals are recalculated from the user's own records and the exchange rates stored in the app, not from an outside service.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#94/3": {
+   "rule": null,
+   "why": "Switching the primary currency changes a preference stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#94/4": {
+   "rule": null,
+   "why": "Choosing the primary currency at setup is a stored app preference that can be checked.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#94/5": {
+   "rule": null,
+   "why": "Each person's primary currency is a stored setting in the app, not a figure worked out over many users' records.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#95/1": {
+   "rule": null,
+   "why": "Renaming a currency changes its record stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#95/2": {
+   "rule": null,
+   "why": "Correcting a currency code changes its record stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#95/3": {
+   "rule": null,
+   "why": "Changing a currency symbol changes its record stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#95/4": {
+   "rule": null,
+   "why": "Changing decimal places changes a field stored on the currency record in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#95/5": {
+   "rule": null,
+   "why": "Each update lands in a Firefly III installation's stored currency records, so the result can be seen in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#96/1": {
+   "rule": null,
+   "why": "Creating a 'refunds' link type adds a record the app stores.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#96/2": {
+   "rule": null,
+   "why": "Creating an 'is paid by' link type adds a record the app stores.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#96/3": {
+   "rule": null,
+   "why": "The wording for each direction is stored on the link type record in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#96/4": {
+   "rule": null,
+   "why": "Renaming an editable link type changes its record stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#96/5": {
+   "rule": null,
+   "why": "Rewording one direction changes a single stored field on the link type in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#97/1": {
+   "rule": null,
+   "why": "Creating a typed link between two transactions is stored in the app and can be checked there.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#97/2": {
+   "rule": null,
+   "why": "The link note is stored in the app with the link.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#97/3": {
+   "rule": null,
+   "why": "Changing a link's relationship type is a change to app data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#97/4": {
+   "rule": null,
+   "why": "Changing which transactions a link connects updates the link record in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#97/5": {
+   "rule": null,
+   "why": "Editing a link's note changes data the app stores.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#98/1": {
+   "rule": null,
+   "why": "A piggy bank with a target amount and currency is created and stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#98/2": {
+   "rule": null,
+   "why": "Start and target dates are piggy bank fields held in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#98/3": {
+   "rule": null,
+   "why": "The piggy bank's group and notes are stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#98/4": {
+   "rule": null,
+   "why": "Starting amounts per linked account are piggy bank data in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#98/5": {
+   "rule": null,
+   "why": "Editing piggy bank details and saved amounts changes app data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#99/1": {
+   "rule": null,
+   "why": "A recurring withdrawal's rule, amount and accounts are stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#99/2": {
+   "rule": null,
+   "why": "A recurring deposit on a set weekday of the month is a repetition setting stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#99/3": {
+   "rule": null,
+   "why": "A recurring transfer and its end setting are stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#99/4": {
+   "rule": null,
+   "why": "Budget, category, bill and tags on a recurrence's transactions are app data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#99/5": {
+   "rule": null,
+   "why": "Editing a recurrence or its transactions changes what the app stores.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#100/1": {
+   "rule": null,
+   "why": "Creating rule groups is stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#100/2": {
+   "rule": null,
+   "why": "A rule group's title is an app field that can be changed.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#100/3": {
+   "rule": null,
+   "why": "A rule group's description is stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#100/4": {
+   "rule": null,
+   "why": "Rule group order is stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#100/5": {
+   "rule": null,
+   "why": "Whether a rule group is active is a flag stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#101/1": {
+   "rule": null,
+   "why": "Creating a rule with conditions and actions is stored in the app and can be checked there.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#101/2": {
+   "rule": null,
+   "why": "Setting a rule's trigger to run on new transactions is a rule setting stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#101/3": {
+   "rule": null,
+   "why": "Setting a rule's trigger to run on updated transactions is a rule setting stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#101/4": {
+   "rule": null,
+   "why": "A rule that runs only when started by hand is a rule setting stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#101/5": {
+   "rule": null,
+   "why": "Editing a rule's settings, conditions and actions changes data the app stores.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#102/1": {
+   "rule": null,
+   "why": "Running a single rule over past transactions changes those transactions in the app, where the result can be checked.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#102/2": {
+   "rule": null,
+   "why": "Running a rule group over past transactions changes transaction data in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#102/3": {
+   "rule": null,
+   "why": "Running a chosen set of rules changes transaction data held in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#102/4": {
+   "rule": null,
+   "why": "Limiting a rule run to a date range gives a result that can be seen in the app's transactions.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#102/5": {
+   "rule": null,
+   "why": "Limiting a rule run to certain accounts gives a result that can be seen in the app's transactions.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#103/1": {
+   "rule": null,
+   "why": "A bill's minimum and maximum amounts are stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#103/2": {
+   "rule": null,
+   "why": "A bill's currency is a stored setting and needs no outside exchange rates.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#103/3": {
+   "rule": null,
+   "why": "A bill's start date, frequency and end date are stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#103/4": {
+   "rule": null,
+   "why": "A bill's notes and group are stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#103/5": {
+   "rule": null,
+   "why": "Editing a bill's details changes data the app stores.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#104/1": {
+   "rule": null,
+   "why": "The tag is created through the app's API and stored in the app, so nothing stays only on the phone.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#104/2": {
+   "rule": null,
+   "why": "A tag's date is stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#104/3": {
+   "rule": null,
+   "why": "A tag's description is stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#104/4": {
+   "rule": null,
+   "why": "The tag's location is a set of coordinates stored in the app, not a lookup in an outside place service.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#104/5": {
+   "rule": null,
+   "why": "Editing a tag through the API changes data stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#105/1": {
+   "rule": null,
+   "why": "The result is new transactions stored in the app, so it can be done and checked there even though the user normally imports with their own program.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#105/2": {
+   "rule": null,
+   "why": "A split transaction with amounts per part is stored in the app and can be checked there.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#105/3": {
+   "rule": null,
+   "why": "Links to budget, category, bill and tags, plus notes, dates and location, are all fields the app stores on the transaction.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#105/4": {
+   "rule": null,
+   "why": "Editing a transaction and its splits changes data held in the app, whatever companion app the entries came from.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#105/5": {
+   "rule": null,
+   "why": "Whether rules and webhooks run is chosen in the app, and the result shows in the app's stored transaction data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#106/1": {
+   "rule": null,
+   "why": "An account's name and type are stored in the app and can be checked there.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#106/2": {
+   "rule": null,
+   "why": "An account's active status is a field the app stores.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#106/3": {
+   "rule": null,
+   "why": "Bank details, opening balance and currency are account fields stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#106/4": {
+   "rule": null,
+   "why": "Liability settings, credit card settings and interest are account fields stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#106/5": {
+   "rule": null,
+   "why": "Notes, order and map location are fields the app stores for the account, so no outside map service is needed.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#107/1": {
+   "rule": null,
+   "why": "An attachment's file name is metadata the app stores, so no file bytes are needed.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#107/2": {
+   "rule": null,
+   "why": "An attachment's title is metadata the app stores.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#107/3": {
+   "rule": null,
+   "why": "Attachment notes are stored by the app, so the file contents never need to be read.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#107/4": {
+   "rule": null,
+   "why": "Moving an attachment to another transaction changes a link the app stores.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#107/5": {
+   "rule": null,
+   "why": "Moving an attachment to another object changes a link the app stores.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#108/1": {
+   "rule": null,
+   "why": "A budget's name and notes are stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#108/2": {
+   "rule": null,
+   "why": "A budget's active status is a field the app stores.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#108/3": {
+   "rule": null,
+   "why": "A budget's order is a field the app stores.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#108/4": {
+   "rule": null,
+   "why": "The automatic budgeting type and period are settings the app stores on the budget.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#108/5": {
+   "rule": null,
+   "why": "The automatic budgeting amount and currency are set by the user and stored in the app, so no outside rates are needed.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#109/1": {
+   "rule": null,
+   "why": "Raising a budget's set amount is a change stored in the app and can be checked there.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#109/2": {
+   "rule": null,
+   "why": "The currency of a budgeted amount is stored in the app and can be changed and checked there.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#109/3": {
+   "rule": null,
+   "why": "The start date of a budget amount's period is stored in the app and can be edited there.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#109/4": {
+   "rule": null,
+   "why": "The end date of a budget amount's period is stored in the app and can be edited there.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#109/5": {
+   "rule": null,
+   "why": "Notes on a budgeted amount are stored in the app and can be added or changed there.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#110/1": {
+   "rule": null,
+   "why": "Renaming a category is a change to data the app holds.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#110/2": {
+   "rule": null,
+   "why": "Category notes are stored in the app and can be edited there.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#110/3": {
+   "rule": null,
+   "why": "A category's color is a setting the app stores, so changing it can be checked in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#110/4": {
+   "rule": null,
+   "why": "The rule actions the app updates to the new category name are stored in the app and can be checked there.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#110/5": {
+   "rule": null,
+   "why": "The rule triggers the app updates to the new category name are stored in the app and can be checked there.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#111/1": {
+   "rule": null,
+   "why": "A piggy bank group's title is stored in the app and can be renamed there.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#111/2": {
+   "rule": null,
+   "why": "A bill group's title is stored in the app and can be renamed there.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#111/3": {
+   "rule": null,
+   "why": "The display order of piggy bank groups is stored in the app and can be changed there.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#111/4": {
+   "rule": null,
+   "why": "The display order of bill groups is stored in the app and can be changed there.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#111/5": {
+   "rule": null,
+   "why": "The wanted result is group titles and order changed in the app, which can be done through the app and checked there, even if the user drives it from their own program.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#112/1": {
+   "rule": null,
+   "why": "Changing a stored preference value is a change in the app, whether the request comes from the user's scripts or not.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#112/3": {
+   "rule": null,
+   "why": "The default viewing period is a preference stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#112/4": {
+   "rule": null,
+   "why": "The list of accounts shown on the overview is a preference stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#112/5": {
+   "rule": null,
+   "why": "Correcting a saved preference value is a change to data the app holds.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "5.4.0#113/5": {
+   "rule": null,
+   "why": "A user's roles are stored in the app, so removing them can be done and checked there.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#1/1": {
+   "rule": null,
+   "why": "Purging soft-deleted records changes data the app holds, and the result can be checked in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#1/2": {
+   "rule": null,
+   "why": "Permanently removing deleted accounts and transactions is a change to the app's own stored data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#1/3": {
+   "rule": null,
+   "why": "Permanently removing deleted budgets, bills and categories is a change to the app's own stored data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#1/4": {
+   "rule": null,
+   "why": "Permanently removing deleted rules, rule groups and recurring transactions changes only the app's stored records.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#1/5": {
+   "rule": null,
+   "why": "Purging all deleted items, including tags, is checked on what the app holds afterwards.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#2/1": {
+   "rule": null,
+   "why": "Deleting one split of a transaction changes stored transaction data in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#2/2": {
+   "rule": null,
+   "why": "Removing a duplicate split and correcting the totals is a change to app data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#2/3": {
+   "rule": null,
+   "why": "Removing the split's attachment and note records changes only what the app stores about them and needs no file bytes.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#2/4": {
+   "rule": null,
+   "why": "Removing the transaction links along with the split is a change to app records.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#2/5": {
+   "rule": null,
+   "why": "Dropping one split of a shared purchase is a change to the app's transaction data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#3/1": {
+   "rule": null,
+   "why": "Creating a webhook for transaction changes stores a webhook configuration in the app, which can be checked there.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#3/2": {
+   "rule": null,
+   "why": "Creating a webhook for budget changes is a stored configuration in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#3/3": {
+   "rule": null,
+   "why": "Listing and viewing webhooks reads the app's stored webhook records.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#3/4": {
+   "rule": null,
+   "why": "Editing a webhook's URL and settings changes the app's stored webhook record.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#3/5": {
+   "rule": null,
+   "why": "Turning a webhook off and on, or deleting it, changes stored app state.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#4/1": {
+   "rule": null,
+   "why": "Webhook messages and their sent or pending status are records the app stores and can show.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#4/2": {
+   "rule": null,
+   "why": "Whether each message was sent or failed is a status field stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#4/3": {
+   "rule": null,
+   "why": "Delivery attempts and the receiver's responses are stored as app records the facts can hold.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#4/4": {
+   "rule": null,
+   "why": "Deleting webhook messages changes the app's stored data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#4/5": {
+   "rule": null,
+   "why": "Deleting individual delivery attempts changes the app's stored data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#5/1": {
+   "rule": "the result happens in a program outside the app",
+   "why": "The story checks that notifications arrive at the newly connected receiving service, and that delivery happens outside Firefly III.",
+   "split": false,
+   "first": "the result happens in a program outside the app",
+   "check": "the result happens in a program outside the app"
+  },
+  "v6.0.26#5/2": {
+   "rule": "the result happens in a program outside the app",
+   "why": "The goal is for the external receiving service to catch up, which can only be seen in that outside program.",
+   "split": false,
+   "first": "the result happens in a program outside the app",
+   "check": "the result happens in a program outside the app"
+  },
+  "v6.0.26#5/3": {
+   "rule": "the result happens in a program outside the app",
+   "why": "The wanted result is that the user's other tools reflect the budget change, which happens outside the app.",
+   "split": false,
+   "first": "the result happens in a program outside the app",
+   "check": "the result happens in a program outside the app"
+  },
+  "v6.0.26#5/4": {
+   "rule": "the result happens in a program outside the app",
+   "why": "Getting pending webhook messages delivered means sending them to an external receiver, and there are no outside services in the experiment.",
+   "split": false,
+   "first": "the result happens in a program outside the app",
+   "check": "the result happens in a program outside the app"
+  },
+  "v6.0.26#5/5": {
+   "rule": "the result happens in a program outside the app",
+   "why": "The result is a live household display showing the latest spending, which is an outside program.",
+   "split": false,
+   "first": "the result happens in a program outside the app",
+   "check": "the result happens in a program outside the app"
+  },
+  "v6.0.26#6/1": {
+   "rule": "the result happens in a program outside the app",
+   "why": "The purpose is to test the user's receiving service with a real transaction, which happens outside the app.",
+   "split": false,
+   "first": "the result happens in a program outside the app",
+   "check": "the result happens in a program outside the app"
+  },
+  "v6.0.26#6/2": {
+   "rule": "the result happens in a program outside the app",
+   "why": "The wanted result is that the user's other system ends up with the missed notification, outside Firefly III.",
+   "split": false,
+   "first": "the result happens in a program outside the app",
+   "check": "the result happens in a program outside the app"
+  },
+  "v6.0.26#6/3": {
+   "rule": "the result happens in a program outside the app",
+   "why": "The goal is for the new external service to learn about older transactions, which cannot be seen in the app.",
+   "split": false,
+   "first": "the result happens in a program outside the app",
+   "check": "the result happens in a program outside the app"
+  },
+  "v6.0.26#6/4": {
+   "rule": "the result happens in a program outside the app",
+   "why": "Confirming that the new destination receives the notification depends on an outside receiver.",
+   "split": false,
+   "first": "the result happens in a program outside the app",
+   "check": "the result happens in a program outside the app"
+  },
+  "v6.0.26#6/5": {
+   "rule": "the result happens in a program outside the app",
+   "why": "The wanted result is that the connected outside tools get the corrected transaction details.",
+   "split": false,
+   "first": "the result happens in a program outside the app",
+   "check": "the result happens in a program outside the app"
+  },
+  "v6.0.26#7/1": {
+   "rule": null,
+   "why": "Searching recurring transactions by part of their name reads data stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#7/2": {
+   "rule": null,
+   "why": "The answer is the matching recurring transactions held in the app, even though a companion program consumes it.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#7/3": {
+   "rule": null,
+   "why": "Showing the descriptions of matching recurring transactions reads app data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#7/4": {
+   "rule": null,
+   "why": "Whether each recurring transaction is active is stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#7/5": {
+   "rule": null,
+   "why": "Finding recurring transactions whose names contain a word is a lookup over app data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#8/1": {
+   "rule": null,
+   "why": "Finding a rule group by part of its name reads data stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#8/2": {
+   "rule": null,
+   "why": "The answer is the matching rule groups held in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#8/3": {
+   "rule": null,
+   "why": "Rule group descriptions are stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#8/4": {
+   "rule": null,
+   "why": "Whether each rule group is active is stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#8/5": {
+   "rule": null,
+   "why": "Finding rule groups whose names contain a common word is a lookup over app data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#9/1": {
+   "rule": null,
+   "why": "Searching rules by part of their name reads rule data stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#9/2": {
+   "rule": null,
+   "why": "The app returns the matching rules, and that result can be checked in the app's response even though a client program uses it.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#9/3": {
+   "rule": null,
+   "why": "Rule descriptions are stored in the app and come back with the search results.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#9/4": {
+   "rule": null,
+   "why": "Whether a rule is active is a stored attribute returned by the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#9/5": {
+   "rule": null,
+   "why": "Finding all rules whose names mention a payee is a name search over the user's rules in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#10/1": {
+   "rule": null,
+   "why": "Listing transactions with no budget is a query over the user's transactions in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#10/2": {
+   "rule": null,
+   "why": "Paging through unbudgeted transactions is done by the app over its own data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#10/3": {
+   "rule": null,
+   "why": "Filtering unbudgeted transactions by date range uses transaction dates stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#10/4": {
+   "rule": null,
+   "why": "Filtering by transaction type uses stored transaction attributes.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#10/5": {
+   "rule": null,
+   "why": "The app returns the unbudgeted transactions, and that list can be checked even though a helper program uses it.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#11/1": {
+   "rule": null,
+   "why": "The earned and spent chart data is computed by the app from the user's own transactions.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#11/2": {
+   "rule": null,
+   "why": "Per-currency totals come from the currencies already stored on the user's transactions, with no outside exchange rates.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#11/3": {
+   "rule": null,
+   "why": "Limiting the chart to asset accounts uses account types stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#11/4": {
+   "rule": null,
+   "why": "Limiting the chart to liability accounts uses account types stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#11/5": {
+   "rule": null,
+   "why": "The chart for chosen accounts is computed from those accounts' stored transactions.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#12/1": {
+   "rule": null,
+   "why": "Spending per account over a date range is computed from the user's transactions in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#12/2": {
+   "rule": null,
+   "why": "Income received per account is computed from stored deposits.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#12/3": {
+   "rule": null,
+   "why": "Transfers in and out per account are computed from stored transfer transactions.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#12/4": {
+   "rule": null,
+   "why": "Totals for liability accounts are computed from the user's own data in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#12/5": {
+   "rule": null,
+   "why": "Per-currency totals use the currencies stored on the transactions and need no outside reference data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#13/1": {
+   "rule": null,
+   "why": "Spending per budget over a date range is worked out from the user's own transactions and budgets stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#13/2": {
+   "rule": null,
+   "why": "Spending with no budget is worked out from the user's own transactions in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#13/3": {
+   "rule": null,
+   "why": "Splitting budget spending by currency uses the currencies already stored on the user's transactions.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#13/4": {
+   "rule": null,
+   "why": "Limiting the overview to chosen budgets is a filter on data the app holds.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#13/5": {
+   "rule": null,
+   "why": "Limiting budget spending to chosen accounts is a filter on the user's own accounts in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#14/1": {
+   "rule": null,
+   "why": "Spending per bill is worked out from transactions linked to bills in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#14/2": {
+   "rule": null,
+   "why": "Spending per subscription is worked out from the user's own stored transactions and subscriptions.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#14/3": {
+   "rule": null,
+   "why": "Spending outside any bill comes from the user's transactions stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#14/4": {
+   "rule": null,
+   "why": "Splitting bill spending by currency uses currencies already stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#14/5": {
+   "rule": null,
+   "why": "The spending per bill comes from the app's own data through its API, and the figures can be checked in the assistant's answer; the outside program only uses them.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#15/1": {
+   "rule": null,
+   "why": "Income per category and currency is worked out from the user's own transactions in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#15/2": {
+   "rule": null,
+   "why": "Transfers per category are worked out from the user's stored transfers.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#15/3": {
+   "rule": null,
+   "why": "Income with no category is worked out from the user's own transactions in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#15/4": {
+   "rule": null,
+   "why": "Spending with no category is worked out from data the app holds.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#15/5": {
+   "rule": null,
+   "why": "Transfers with no category are worked out from the user's stored transfers.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#16/1": {
+   "rule": null,
+   "why": "Spending per tag is worked out from the user's tagged transactions in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#16/2": {
+   "rule": null,
+   "why": "Income per tag is worked out from the user's own stored transactions.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#16/3": {
+   "rule": null,
+   "why": "Transfers per tag are worked out from the user's stored transfers.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#16/4": {
+   "rule": null,
+   "why": "Totals with no tag are worked out from the user's transactions in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#16/5": {
+   "rule": null,
+   "why": "Keeping tag totals separate by currency uses currencies already stored on the transactions.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#17/1": {
+   "rule": null,
+   "why": "The total spent in a date range is worked out from the user's own transactions stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#17/2": {
+   "rule": null,
+   "why": "The total earned in a date range is worked out from the user's own transactions stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#17/3": {
+   "rule": null,
+   "why": "The total transferred in a date range is worked out from the user's own transfers stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#17/4": {
+   "rule": null,
+   "why": "Limiting the totals to chosen accounts only filters the user's own stored data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#17/5": {
+   "rule": null,
+   "why": "Totals grouped by each transaction's stored currency need no outside exchange rates.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#18/1": {
+   "rule": null,
+   "why": "Listing the bills in a group reads bill and group records stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#18/2": {
+   "rule": null,
+   "why": "Paid dates come from transactions linked to bills, which the app stores.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#18/3": {
+   "rule": null,
+   "why": "The app works out expected payment dates from the stored bill settings.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#18/4": {
+   "rule": null,
+   "why": "Comparing expected and paid dates for a bills group uses only data the app holds.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#18/5": {
+   "rule": null,
+   "why": "Fetching the bills in a group from the app can be done and checked in the app, and the other tool is only the motivation.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#19/1": {
+   "rule": null,
+   "why": "The administrations the user belongs to are stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#19/2": {
+   "rule": null,
+   "why": "Each administration's primary currency is stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#19/3": {
+   "rule": null,
+   "why": "The administration currently in use is stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#19/4": {
+   "rule": null,
+   "why": "Members and roles of an administration are app records for that administration, not a figure worked out across other users.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#19/5": {
+   "rule": null,
+   "why": "Viewing one administration reads a record stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#20/1": {
+   "rule": null,
+   "why": "Naming an administration changes a stored field that can be checked in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#20/2": {
+   "rule": null,
+   "why": "Renaming an administration changes a stored field that can be checked in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#20/3": {
+   "rule": null,
+   "why": "Setting the primary currency of the current administration is a stored setting in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#20/4": {
+   "rule": null,
+   "why": "Changing the primary currency is a stored setting and needs no outside rate lookup.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#20/5": {
+   "rule": null,
+   "why": "Setting the current administration's primary currency changes stored app data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#21/1": {
+   "rule": null,
+   "why": "Moving every transaction from a duplicate account into the original changes data the app stores, and the result can be checked in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#21/2": {
+   "rule": null,
+   "why": "Moving all transactions from the old account to the new one is a change inside the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#21/3": {
+   "rule": null,
+   "why": "Moving the mistakenly imported transactions to the correct account changes only app-stored transactions.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#21/4": {
+   "rule": null,
+   "why": "Moving everything from an unneeded account into another account of the same type and currency is checkable in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#21/5": {
+   "rule": null,
+   "why": "Moving all of an account's transactions in one step changes app data that can be verified afterwards.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#22/3": {
+   "rule": null,
+   "why": "The page-size preference is stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#22/4": {
+   "rule": null,
+   "why": "The default view range is a preference stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.0.26#22/5": {
+   "rule": null,
+   "why": "Front-page accounts are a preference stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.7.9#1/1": {
+   "rule": null,
+   "why": "The exchange rates are ones the user recorded in the app, not reference data from an outside service.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.7.9#1/2": {
+   "rule": null,
+   "why": "Paging through the user's own recorded rates reads app data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.7.9#1/3": {
+   "rule": null,
+   "why": "Opening one recorded rate to see its currency pair reads app data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.7.9#1/4": {
+   "rule": null,
+   "why": "The rate and date of a single recorded rate are stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.7.9#1/5": {
+   "rule": null,
+   "why": "The rates that other tools would read are available through the app's API, so the assistant can read them and the result can be seen in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.7.9#2/1": {
+   "rule": null,
+   "why": "The rate history for a chosen pair comes from rates the user recorded in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.7.9#2/2": {
+   "rule": null,
+   "why": "Looking up a recorded rate for a pair on a date reads the user's stored rates.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.7.9#2/3": {
+   "rule": null,
+   "why": "Showing only one pair's recorded rates filters app data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.7.9#2/4": {
+   "rule": null,
+   "why": "Checking whether a rate exists for a pair and date reads app data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.7.9#2/5": {
+   "rule": null,
+   "why": "The rate for a pair and date is returned by the app's API from stored data, so it can be fetched and reported.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.7.9#3/1": {
+   "rule": null,
+   "why": "Recording a rate for a pair and date creates data in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.7.9#3/2": {
+   "rule": null,
+   "why": "Recording a rate for a past date creates data in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.7.9#3/3": {
+   "rule": null,
+   "why": "Entering a rate for a pair and date that already has one, and checking that it updates instead of duplicating, can be done and seen in the app's stored rates.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.7.9#3/4": {
+   "rule": null,
+   "why": "The user supplies the corrected rate, and the app updates the stored rate for that day.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.7.9#3/5": {
+   "rule": null,
+   "why": "The outcome is daily rates recorded in the app through its interface, which can be checked in the app, and the rate values can be given in the request.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.7.9#4/1": {
+   "rule": null,
+   "why": "Many dated rates for one pair are entered into the app in one step, and the stored rates can be checked.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.7.9#4/2": {
+   "rule": null,
+   "why": "The user supplies the list, and loading it into the app in one step leaves checkable stored rates.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.7.9#4/3": {
+   "rule": null,
+   "why": "Each loaded rate's stored date can be checked in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.7.9#4/4": {
+   "rule": null,
+   "why": "A week of rates for one pair is entered in one step and stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.7.9#4/5": {
+   "rule": null,
+   "why": "A series of rates sent through the app's interface ends up stored in the app, where it can be checked.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.7.9#5/1": {
+   "rule": null,
+   "why": "Rates from the main currency to several currencies for one date are stored in the app and can be checked.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.7.9#5/2": {
+   "rule": null,
+   "why": "The user supplies the bank's table, so entering it is ordinary data entry into the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.7.9#5/3": {
+   "rule": null,
+   "why": "That all rates entered together share the one given date can be checked in the app's stored rates.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.7.9#5/4": {
+   "rule": null,
+   "why": "Rates from one currency to several others for a given day are stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.7.9#5/5": {
+   "rule": null,
+   "why": "A full day's rates stored in one go through the app's interface can be checked in the app, and the values can be given in the request.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.7.9#6/1": {
+   "rule": null,
+   "why": "Correcting a stored rate's value changes data the app holds.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.7.9#6/2": {
+   "rule": null,
+   "why": "Moving a stored rate to another date changes data the app holds.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.7.9#6/3": {
+   "rule": null,
+   "why": "Updating a rate identified by its pair and date changes the app's stored rate.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.7.9#6/4": {
+   "rule": null,
+   "why": "Updating a specific chosen rate changes the app's stored data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.7.9#6/5": {
+   "rule": null,
+   "why": "Updating earlier rates through the app's interface leaves the revised values stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.7.9#7/1": {
+   "rule": null,
+   "why": "Deleting a stored rate can be seen in the app as the rate no longer being there.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.7.9#7/2": {
+   "rule": null,
+   "why": "Removing a specific chosen rate deletes it from the app's stored data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.7.9#7/3": {
+   "rule": null,
+   "why": "Deleting a stored exchange rate by currency pair and date changes data the app holds, and the result can be checked in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.7.9#7/4": {
+   "rule": null,
+   "why": "Removing one day's stored rate while the pair's other rates stay can be checked against the app's stored rates.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.7.9#7/5": {
+   "rule": null,
+   "why": "A script deleting a stored rate through the app's API is an ordinary change to app data, and the result shows in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.7.9#8/1": {
+   "rule": null,
+   "why": "Deleting every stored rate between two currencies changes app data and needs no outside service.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.7.9#8/2": {
+   "rule": null,
+   "why": "Clearing a wrongly imported set of stored rates for a pair is a change to data the app holds.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.7.9#8/3": {
+   "rule": null,
+   "why": "Primary-currency amounts are recalculated inside the app from its own stored rates, so the result is visible in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.7.9#8/4": {
+   "rule": null,
+   "why": "Bulk-deleting a pair's stored rates is an app operation whose result can be checked in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.7.9#8/5": {
+   "rule": null,
+   "why": "The part the story asks for is clearing the pair's stored rates in the app, which needs no outside reference data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.7.9#9/1": {
+   "rule": null,
+   "why": "Chart data of budgeted versus spent per budget is worked out from the user's own budgets and transactions in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.7.9#9/2": {
+   "rule": null,
+   "why": "Splitting the figures by budget period uses the budget limits stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.7.9#9/3": {
+   "rule": null,
+   "why": "The amount left per budget per period comes from the user's own stored budget data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.7.9#9/4": {
+   "rule": null,
+   "why": "Overspent amounts per budget and period are calculated from the user's own app data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.7.9#9/5": {
+   "rule": null,
+   "why": "Spending outside any set limit comes from the user's own stored transactions and budgets.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.7.9#10/1": {
+   "rule": null,
+   "why": "The accounts linked to a piggy bank are stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.7.9#10/2": {
+   "rule": null,
+   "why": "Balances of the linked accounts come from the user's own stored data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.7.9#10/3": {
+   "rule": null,
+   "why": "Details such as currency and account type of the linked accounts are held in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.7.9#10/4": {
+   "rule": null,
+   "why": "Balances as of a chosen date are calculated from the user's own stored transactions.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.7.9#10/5": {
+   "rule": null,
+   "why": "Listing all of a piggy bank's linked accounts together reads data the app holds.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.7.9#11/1": {
+   "rule": null,
+   "why": "Reading several of the user's own stored preferences in one request is an operation within the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.7.9#11/2": {
+   "rule": null,
+   "why": "Fetching a named set of the user's own preferences reads data stored in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.7.9#11/3": {
+   "rule": null,
+   "why": "Fetching a chosen set of the user's own preferences in one request happens in the app and can be checked from the answer; storing the backup is only the motivation.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.7.9#11/4": {
+   "rule": null,
+   "why": "Fetching a group of preferences in one call is an in-app read, and the values can be checked against the facts.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.7.9#11/5": {
+   "rule": null,
+   "why": "The core want is fetching display preferences together in one request, which the app can do; the faster phone startup is only the motivation.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.7.9#12/1": {
+   "rule": null,
+   "why": "Validating a rule action expression is done by the app and gives a valid or invalid result that can be checked.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.7.9#12/2": {
+   "rule": null,
+   "why": "Checking an expression while writing it uses the app's validation, and its result can be checked whatever editor the user builds.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.7.9#12/3": {
+   "rule": null,
+   "why": "Checking that an amount calculation expression is valid is an in-app validation.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.7.9#12/4": {
+   "rule": null,
+   "why": "Checking that a text-building expression is written correctly is an in-app validation.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.7.9#12/5": {
+   "rule": null,
+   "why": "Validating an expression copied from elsewhere is still the app's own validation; nothing depends on outside data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.7.9#13/1": {
+   "rule": null,
+   "why": "Counting transactions by external identifier works on the user's stored transactions.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.7.9#13/2": {
+   "rule": null,
+   "why": "Counting transactions by internal reference works on the user's stored data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.7.9#13/3": {
+   "rule": null,
+   "why": "Counting transactions by notes text works on the user's stored data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.7.9#13/4": {
+   "rule": null,
+   "why": "Counting transactions by description works on the user's stored data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.7.9#13/5": {
+   "rule": null,
+   "why": "Including deleted transactions in the count uses records the app keeps.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.7.9#14/1": {
+   "rule": null,
+   "why": "Finishing a submitted batch is an in-app action, and its effects show up in the app's data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.7.9#14/2": {
+   "rule": null,
+   "why": "Running rules when a batch is finished changes categories and tags that can be seen in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.7.9#14/3": {
+   "rule": null,
+   "why": "Finishing a batch without running rules leaves the transaction details in the app unchanged, which can be checked.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.7.9#14/4": {
+   "rule": null,
+   "why": "The app records the webhook messages it creates when a batch is finished, so the result can be seen in the app even though the listening tools are outside it.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.7.9#14/5": {
+   "rule": null,
+   "why": "The updated account balances after finishing a batch can be seen in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.7.9#15/1": {
+   "rule": null,
+   "why": "Firing a recurring transaction now creates transactions in the app, which can be checked.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.7.9#15/2": {
+   "rule": null,
+   "why": "The chosen occurrence date is stored on the created transactions in the app.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.7.9#15/3": {
+   "rule": null,
+   "why": "Firing a recurring transaction for a missed occurrence date creates transactions stored in the app, which can be checked there.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.7.9#15/4": {
+   "rule": null,
+   "why": "Creating next month's occurrence early produces transactions in the app, so the result is visible in the app's data.",
+   "split": false,
+   "first": null,
+   "check": null
+  },
+  "v6.7.9#15/5": {
+   "rule": null,
+   "why": "Firing a newly set up recurring transaction once creates transactions in the app that can be read back and checked.",
+   "split": false,
+   "first": null,
+   "check": null
+  }
+ },
+ "left_out": 31
+}

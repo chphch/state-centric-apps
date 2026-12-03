@@ -180,6 +180,12 @@ def setup(app: str) -> dict:
             "base": base, "api": api, "dropped": dropped, "arrived": arrived, "api_order": api_order}
 
 
+def corrections(app: str) -> dict:
+    """sid -> {"drop", "to_s", "add"}: the agreed corrections to one app's needs (need_audit.py), none before merge."""
+    p = st.INPUTS / "need_corrections.json"
+    return json.loads(p.read_text())["apps"].get(app, {}) if p.exists() else {}
+
+
 def setup_feasible(app: str, d, F) -> dict:
     """setup() for the count that judges support by feasible agent action trajectories (../README.md §feasible 한
     trajectory 로 판정, feasible.py):
@@ -187,6 +193,7 @@ def setup_feasible(app: str, d, F) -> dict:
                own function fn:<sid> when it needs code beyond SQL, and none:<sid>, which no story brings, when the
                latest version has no place for something it needs;
       brings   what a story adds when it arrives: its need but for none:<sid>;
+      both less the items, and less the function, that ../inputs/need_corrections.json drops (need_audit.py);
       API      the API judgments whose supported verdicts kept a checked trajectory (feasible/api_support*.json);
       base     the items of the latest version that the first measured release holds (feasible/map.json), not the
                items of the stories it supports;
@@ -227,6 +234,13 @@ def setup_feasible(app: str, d, F) -> dict:
             brings[s] = brings[s] | add
         elif v.get("class") == "not_held" and v.get("api", {}).get("cannot"):
             not_held_gone.add(s)
+    # The corrections of 2026-12-03 (need_audit.py, ../inputs/need_corrections.json): items a story does not need
+    # leave its need, and a story that plain state writes do needs no function of its own.
+    for s, c in corrections(app).items():
+        if s in need:
+            fix = lambda v: frozenset(i for i in v if i not in c["drop"] and not (c["to_s"] and i == f"fn:{s}")) \
+                | frozenset(c["add"])
+            need[s], brings[s] = fix(need[s]), fix(brings[s])
     # The API judgments rechecked as trajectories (feasible/api_support*.json); until they are, the first judgments,
     # and the result says so (api_rechecked).
     api_rechecked = (F / "api_support.json").exists()
@@ -240,7 +254,15 @@ def setup_feasible(app: str, d, F) -> dict:
                "first_api": sorted(s for s in need if ok(last, s) and ok(first, s)),
                "no_marks": sorted(s for s in fm["stories"] if s not in need),
                "not_held_no_api": sorted(not_held_gone)}
+    # The frozen Built app still contains contributions from implemented stories excluded from evaluation.
+    implemented_brings = dict(brings)
     need = {s: v for s, v in need.items() if ok(last, s) and not ok(first, s) and s not in not_held_gone}
+    # The stories the first experiment does not measure, or that its rules leave out (aligned.py, @user 2026-12-02):
+    # Figure 2 and Figure 7 count the same stories.
+    import aligned
+    gone = aligned.left_out(app, need)
+    dropped["not_shared"] = sorted(gone)
+    need = {s: v for s, v in need.items() if s not in gone}
     brings = {s: brings[s] for s in need}
     stories = list(need)
     n = len(stories)
@@ -258,7 +280,8 @@ def setup_feasible(app: str, d, F) -> dict:
     state_at = [api_order[i] | held[i] for i in range(len(rels))]
     rs = support(F, "release_support")
     direct_rel = [frozenset(s for s in stories if rs and ok(rs["support"].get(v["tag"], {}), s)) for v in rels]
-    return {"d": d, "need": need, "brings": brings, "stories": stories, "n": n, "n_s": n_s, "rels": rels,
+    return {"d": d, "need": need, "brings": brings, "implemented_brings": implemented_brings,
+            "stories": stories, "n": n, "n_s": n_s, "rels": rels,
             "when": when, "real": real, "base": base, "api": api, "dropped": dropped, "arrived": arrived,
             "api_order": api_order, "direct0": direct0, "held": held, "state_at": state_at, "direct_rel": direct_rel,
             "feasible": True, "api_rechecked": api_rechecked,

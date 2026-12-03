@@ -3,6 +3,11 @@ line on the HTTP 500s that condition 1 met, and §사전 등록과 변경 기록
 it called, never by whether it succeeded. Run it where the runs are (casablanca); standard library.
 
     python3 -I scripts/c1_env_reruns.py --tag-dir RUNS/e2wger --grades RUNS --date 20261129r4 [--out JSON]
+    python3 -I scripts/c1_env_reruns.py --tag-dir RUNS/e2wger --outside-limit OUT [--out JSON]
+
+With --outside-limit OUT (the folder of <app>/requests/request_set.jsonl), the runs are instead the recorded
+condition-1 runs of the measured requests outside the driver's first 150 (TAG_DIR/story_limit.<app>.json), the same
+rule applied to the stories the paper's 150 left out (@user 2026-12-02); no grade is read, so no verdict is given.
 
 The runs are each app's condition-1 runs graded on DATE (RUNS/<app>-c1-<DATE>/grades.jsonl) of the stories that DATE's
 first-150 aggregate counts (RUNS/<app>-all-<DATE>/aggregate.json, conditions.c1.per_story: the first 150 requests of
@@ -56,10 +61,15 @@ def chosen(app: str, run: dict) -> list[str]:
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("--tag-dir", type=Path, required=True)
-    p.add_argument("--grades", type=Path, required=True)
-    p.add_argument("--date", required=True)
+    p.add_argument("--grades", type=Path)
+    p.add_argument("--date")
+    p.add_argument("--outside-limit", type=Path, metavar="OUT")
     p.add_argument("--out", type=Path)
     a = p.parse_args()
+    if a.outside_limit:
+        return outside_limit(a)
+    if not (a.grades and a.date):
+        p.error("--grades and --date, or --outside-limit")
     doc: dict = {"date": a.date, "apps": {}}
     for app in GET_RULES:
         counted = set(json.loads((a.grades / f"{app}-all-{a.date}" / "aggregate.json").read_text())
@@ -76,6 +86,29 @@ def main() -> int:
         doc["apps"][app] = {"graded": len(graded), "chosen": len(rows),
                             "chosen_correct": sum(r["verdict"] == "correct" for r in rows), "runs": rows}
         print(f"{app}: {len(rows)} of {len(graded)} runs (of them {doc['apps'][app]['chosen_correct']} correct)")
+    if a.out:
+        a.out.write_text(json.dumps(doc, indent=1) + "\n")
+    return 0
+
+
+def outside_limit(a: argparse.Namespace) -> int:
+    doc: dict = {"outside_limit": True, "apps": {}}
+    for app in GET_RULES:
+        kept = set(json.loads((a.tag_dir / f"story_limit.{app}.json").read_text())["cids"])
+        rows_in = [json.loads(x) for x in (a.outside_limit / app / "requests" / "request_set.jsonl").read_text()
+                   .splitlines() if x.strip()]
+        measured = [r["cid"] for r in rows_in if not r.get("excluded") and r["cid"] not in kept]
+        rows, recorded = [], 0
+        for cid in measured:
+            path = a.tag_dir / app / "c1" / cid / "seed100" / "run.json"
+            if not path.exists():
+                continue
+            recorded += 1
+            why = chosen(app, json.loads(path.read_text()))
+            if why:
+                rows.append({"cid": cid, "seed": 100, "why": why})
+        doc["apps"][app] = {"outside": len(measured), "recorded": recorded, "chosen": len(rows), "runs": rows}
+        print(f"{app}: {len(rows)} of {recorded} recorded runs outside the first 150 ({len(measured)} requests)")
     if a.out:
         a.out.write_text(json.dumps(doc, indent=1) + "\n")
     return 0

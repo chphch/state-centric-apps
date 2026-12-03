@@ -1623,6 +1623,16 @@
     "check": "",
     "rejudged": false,
     "was_supported": false
+   },
+   "v2.8.6#3/2": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents describe no way to edit an attachment outside the app and have the edits saved back. Only notes can be watched in an external editor (joplin.watched_note_files, profile_files.C2, edit-<note id>.md). joplin.resource_files is written only by the app (Access: the user does not write files directly), and there is no watch on a resource's file and no function that rewrites an attachment's bytes, size or updated_time when the file changes.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
    }
   },
   "v1.4.10": {
@@ -2205,6 +2215,26 @@
     "check": "",
     "rejudged": false,
     "was_supported": false
+   },
+   "v2.8.6#15/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents leave plugins out of scope. There is no plugin mechanism, plugin API or command that a plugin could run against joplin.selected_notes. Export is also out of scope. The assistant could read the selection and tag or move those notes itself, but nothing lets a plugin act on the selection, and nothing exports the notes.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#22/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The documents leave plugins out of scope. There is no plugin runtime or plugin settings API that gives a plugin the values in joplin.settings or tells it when they change. The assistant can read the settings itself through apis.sql.execute, but no tool makes plugins read them or respond to changes.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
    }
   },
   "v2.8.6": {
@@ -2597,6 +2627,26 @@
     "check": "",
     "rejudged": false,
     "was_supported": false
+   },
+   "v2.8.6#15/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Plugins are out of scope. Loading and running third-party plugin code, and any plugin API that acts on the selected notes, are not in the state or the tools. The selection itself is readable from joplin.selected_note_ids, and the assistant could tag or move those notes itself, but no tool lets a plugin act on them. Export is also out of scope.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#22/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "Plugins are out of scope. No tool gives a plugin access to read the app's settings or to be told when they change. joplin.settings is readable through apis.sql.execute, but only by the assistant, not by a plugin. Only `plugins.states` is kept, and only as an opaque value.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
    }
   },
   "v3.0.14": {
@@ -2886,6 +2936,26 @@
     "passed": true,
     "tools": [],
     "missing": "There is no stored mapping from commands to terminal app shortcuts that the tools can reach. The shortcut for a given command cannot be looked up.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#15/3": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema puts plugins' own code out of scope. No tool runs a plugin or gives a plugin the current selection (joplin.ui_state.selected_note_ids). The assistant could read the selection and tag or move those notes itself, but it cannot make a plugin act on them.",
+    "check": "",
+    "rejudged": false,
+    "was_supported": false
+   },
+   "v2.8.6#22/4": {
+    "supported": false,
+    "judged_supported": false,
+    "passed": true,
+    "tools": [],
+    "missing": "The schema puts plugins' own code and plugin settings out of scope. No tool lets a plugin read joplin.settings values or be notified when they change; the assistant can only read the settings itself.",
     "check": "",
     "rejudged": false,
     "was_supported": false
