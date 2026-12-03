@@ -423,7 +423,7 @@
           "id": "3a",
           "title": "Build the app state",
           "paper": "App state with State rules",
-          "who": "framework",
+          "who": "llm",
           "status": "partial",
           "lane": "server",
           "code": [
@@ -443,7 +443,7 @@
           "id": "3b",
           "title": "Build the agent table views",
           "paper": null,
-          "who": "framework",
+          "who": "llm",
           "status": "partial",
           "lane": "server",
           "code": [
@@ -464,7 +464,7 @@
           "id": "3c",
           "title": "Generate the State catalog",
           "paper": "State catalog",
-          "who": "framework",
+          "who": "llm",
           "status": "built",
           "lane": "agent",
           "code": [
@@ -484,7 +484,7 @@
           "id": "3d",
           "title": "Build the agent interface",
           "paper": null,
-          "who": "framework",
+          "who": "llm",
           "status": "partial",
           "lane": "server",
           "code": [
@@ -503,7 +503,7 @@
         {
           "id": "3e",
           "title": "Write and connect the server part",
-          "paper": "Minimal code library, server side",
+          "paper": "Minimal code library",
           "who": "llm",
           "status": "partial",
           "lane": "server",
@@ -525,7 +525,7 @@
           "id": "3f",
           "title": "Deploy the server",
           "paper": "deployed on cloud resources",
-          "who": "framework",
+          "who": "llm",
           "status": "design",
           "lane": "server",
           "in": [
@@ -543,7 +543,7 @@
         {
           "id": "3h",
           "title": "Write and connect the device part",
-          "paper": "Minimal code library, device side",
+          "paper": "Minimal code library",
           "who": "llm",
           "status": "design",
           "lane": "client",
@@ -561,7 +561,7 @@
           "id": "3i",
           "title": "Upload the client app",
           "paper": "uploaded to app stores",
-          "who": "framework",
+          "who": "llm",
           "status": "design",
           "lane": "client",
           "in": [
@@ -577,7 +577,7 @@
           "id": "3j",
           "title": "Register the State catalog",
           "paper": "registered to the agent",
-          "who": "framework",
+          "who": "llm",
           "status": "design",
           "lane": "agent",
           "in": [
@@ -638,7 +638,7 @@
         {
           "id": "4b",
           "title": "Given: load the state",
-          "paper": "Given",
+          "paper": null,
           "who": "framework",
           "status": "design",
           "in": [
@@ -654,7 +654,7 @@
         {
           "id": "4c",
           "title": "When: send the request to the agent",
-          "paper": "When",
+          "paper": null,
           "who": "agent",
           "status": "design",
           "in": [
@@ -671,7 +671,7 @@
         {
           "id": "4d",
           "title": "Then: check the outcome",
-          "paper": "Then",
+          "paper": null,
           "who": "framework",
           "status": "design",
           "in": [

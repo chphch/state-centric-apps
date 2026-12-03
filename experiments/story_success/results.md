@@ -1203,6 +1203,25 @@ ListenBrainz와 wger는 각각 258개와 225개 요청을 세 조건 모두 실�
 
 막대가 눈금보다 높은 곳은 wger Original·Built, Tasks.org Original, Zotero Built다. 예를 들어 Zotero Built의 실측 성공률은 28/35(80%)이고, 시뮬레이션의 중앙값은 24/35(68.6%)다. 눈금은 실제 앱에 대한 엄밀한 상한이 아니다. 위의 요청별 재실행 판정은 이력으로 보존하고 그림에는 그리지 않는다.
 
+## 자리를 거쳤는지 다시 읽은 채점 (2026-12-03, 결과를 본 뒤의 고침)
+
+> 결과를 본 뒤 더한 채점이다(실험 원칙 3). Figure 7 의 막대가 상한 눈금을 넘은 네 경우에서 Figure 2 판정 밖인데 성공한 요청 53 개를 검토했더니 16 개가 너그러운 채점이었다(`.context/above-bound/`). 그래서 `../../REQUIREMENTS.md` §평가 의 2026-12-03 줄 (1) 대로, 성공으로 채점된 모든 실행을 셋째 보조 판정(place reader, `prompts/place_judge.json`, claude-opus-5-5, effort high, `scripts/story_grade.py` 의 `place_reader_parts`)이 다시 읽는다. 이 판정은 그 조건의 앱에 요청이 묻거나 바꾸는 뜻의 자리가 있는지, 그리고 답이나 쓰기가 그 자리를 거쳤는지 본다. 판정이 보는 것은 그 실행의 agent 가 받은 interface(조건 1 은 API 함수, 조건 2·3 은 state documentation; 실행의 `spec.json`), 요청, 기대 결과, 확인 SELECT 와 그 값, 답, 대화다. 메모 칸(free_text), 대체 기능(substitute), 앱에 없는 개념을 다른 데이터에서 셈한 값(computed), 짐작(guess), 우회를 받아들인 확인(check_lenient), 앱이 할 길이 없어 하지 않은 동작(part_not_done)은 실패로 센다. 판정이 실패로 센 실행은 `decided_by` 가 `place_judge` 가 되고, 성공으로 둔 실행은 `decided_by` 를 그대로 두며, 두 경우 모두 `compared.place_judge` 에 판정을 남긴다. 이제 `grade_all.sh` 의 채점에도 이 판정이 들어간다.
+
+**검증 (검토한 53 개).** 첫 판(`7cb613d2`)은 53 개 가운데 44 개에서 검토와 맞았다. 너그러운 채점 16 개 가운데 10 개를 실패로 셌고, 진짜 성공 37 개 가운데 3 개를 실패로 셌다. 놓친 것은 일반 규칙의 빈틈 넷이었다: 앱에 없는 개념을 세기만으로 셈한 값(streak, 트로피), 묶음의 값을 구성원마다의 칸에 나눠 적은 것, 개념을 다른 column 에서 셈하는 확인 SELECT, 앱이 할 길이 없어 하지 않은 동작. 이 넷을 사례 이름 없이 규칙으로 더하고, 설명대로 돌려준 출력을 읽는 것은 짐작이 아니라는 문장을 더했다(`e8f73d17`). 둘째 판은 53 개 가운데 47 개에서 맞았다. 너그러운 채점 16 개 가운데 15 개를 실패로 셌고, 진짜 성공 37 개 가운데 32 개를 성공으로 두었다. 갈린 6 개 가운데 4 개는 Tasks.org 조건 1 이다: `query_tasks` 의 설명이 완료한 할 일을 빼는지 말하지 않는데 agent 가 그렇다고 가정해, 판정은 이것을 짐작으로 센다. 둘째 판도 같은 53 개로 규칙을 고친 뒤에 쟀으므로 표본 안의 수다. 두 판의 판정은 casablanca `runs/place-validation-20261203{,b}/` 에 있다.
+
+**적용.** Immich 를 뺀 다섯 앱에서 Figure 7 이 읽는 16 개 채점 폴더에 `story_grade.py place` 를 적용했다. 원래 코드 채점은 다시 하지 않았다. 고치기 전 채점은 각 폴더의 `grades.before-place.jsonl`, 판정 호출은 `grades_place_calls.jsonl` 에 있다. 새로 실패한 실행의 원인은 `causes.py` 로 더했다. Immich 는 다른 세션이 478 개 story 를 다시 채점하면서 같은 판정을 돌린다. 아래는 폴더 전체(공통 story 로 줄이기 전)의 성공 실행 수다.
+
+| 폴더 | 전 → 후 |
+|---|---:|
+| listenbrainz-c1-20261202old / new | 66 → 61 / 32 → 29 |
+| listenbrainz-c2 / c3-20261202 | 108 → 97 / 166 → 150 |
+| wger-c1 / c2 / c3-20261202 | 64 → 45 / 68 → 50 / 169 → 159 |
+| tasksorg-c1 / c2 / c3-20261201 | 10 → 2 / 73 → 72 / 97 → 95 |
+| zotero-c1 / c2 / c3-20261201 | 13 → 9 / 20 → 17 / 28 → 23 |
+| joplin-c1 / c2 / c3-20261201 | 20 → 15 / 20 → 18 / 56 → 49 |
+
+합계는 1,010 → 891 이다. 실패로 바뀐 119 개의 갈래는 guess 59, computed 24, substitute 16, part_not_done 15, check_lenient 4, free_text 1 이다. 판정 호출 비용은 $89.87 이고, 이 폴더들에 남은 첫 판 검증 호출을 포함한다. Figure 7 과 `scripts/figures/data/story_success.json` 은 아직 이 채점으로 다시 만들지 않았다(`story_aggregate.py aggregate` 를 다시 돌린 뒤 figure data).
+
 ## Figure 2 의 상한 밖에서 성공한 실행 (결과를 본 뒤의 분석)
 
 > 2026-11-30, Figure 7 의 상한을 `inputs/figure2_bound.json`(Figure 2 의 절반 지점 값, 사용자 결정 14:36)으로 바꾸던 세션이 찾았다: 앞 150 개 안에서 최종 채점(`20261129r4`)이 성공으로 센 실행 가운데 93 번은 그 조건의 집합(`sets.api`·`sets.same`·`sets.random`) 밖의 story 다. 항목마다의 사례(story, 요청, 확인 SELECT, 정답 변경, 실행의 호출, 그 조건의 schema)는 claude-opus-5-5 subagent 셋(앱마다 하나)이 읽어 원인을 가렸고, 채점이 틀렸다는 판정과 Figure 2 가 덜 셌다는 판정은 직접 다시 확인해 셋을 옮겼다. 항목마다의 원인과 근거는 casablanca `story_success/fig2_bound_vs_exp1_causes.json`.
