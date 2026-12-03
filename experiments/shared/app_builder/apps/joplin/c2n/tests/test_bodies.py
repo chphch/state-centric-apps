@@ -1,5 +1,5 @@
-"""Offline tests of Joplin c2n's new server body render_preview and import_enex's notebook outside the trash
-(../server/). No database: a fake answers the bodies' reads.
+"""Offline tests of Joplin c2n's new server bodies render_preview, read_resource and write_resource, and attach_file's
+bytes from the row (../server/). No database: a fake answers the bodies' reads.
 
     python3 -m unittest experiments/shared/app_builder/apps/joplin/c2n/tests/test_bodies.py
 """
@@ -70,6 +70,37 @@ class RenderPreview(unittest.TestCase):
         with self.assertRaisesRegex(Exception, "Cannot access"):
             body("render_preview")({"id": 1, "resource_id": "r3", "width": 5, "height": 5},
                                    FakeDB([{"id": "r3", "mime": "image/jpeg"}]))
+
+
+class ReadWriteAttach(unittest.TestCase):
+    def setUp(self) -> None:
+        self.tmp = tempfile.TemporaryDirectory()
+        self.res = Path(self.tmp.name) / "resources"
+        os.environ["JOPLIN_PORT_RESOURCES"] = str(self.res)
+
+    def tearDown(self) -> None:
+        self.tmp.cleanup()
+        os.environ.pop("JOPLIN_PORT_RESOURCES")
+
+    def test_write_then_read(self) -> None:
+        self.res.mkdir()
+        (self.res / "r1.txt").write_bytes(b"old")
+        db = FakeDB([{"id": "r1", "mime": "text/plain"}])
+        out = body("write_resource")({"resource_id": "r1", "content": b"Hotel: 120"}, db)
+        self.assertEqual(out["columns"]["state"], "done")
+        self.assertIn("UPDATE app.resources", out["also"][0][0])
+        got = body("read_resource")({"resource_id": "r1"}, db)
+        self.assertEqual(got["columns"]["content"], b"Hotel: 120")
+        with self.assertRaisesRegex(Exception, "Cannot access r9"):
+            body("read_resource")({"resource_id": "r9"}, FakeDB([]))
+
+    def test_attach_from_content(self) -> None:
+        db = FakeDB([{"id": "n1", "body": "hi"}])
+        out = body("attach_file")({"file_path": "budget.txt", "content": b"Hotel: 120", "note_id": "n1"}, db)
+        self.assertEqual(out["columns"]["state"], "done")
+        rid = out["columns"]["resource_id"]
+        self.assertEqual((self.res / f"{rid}.txt").read_bytes(), b"Hotel: 120")
+        self.assertIn(f"[budget](:/{rid})", out["also"][1][1][0])
 
 
 if __name__ == "__main__":

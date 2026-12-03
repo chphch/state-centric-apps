@@ -320,6 +320,7 @@ class Loading:
         if c.spec.person_port:  # the person's account in the columns our app state adds (Spec.person_port)
             with c.cluster.connect(part) as conn:
                 with conn.transaction():
+                    conn.execute("SET TRANSACTION ISOLATION LEVEL SERIALIZABLE")  # the state constraints want it
                     conn.execute(f"SET LOCAL ROLE {pgapp.pg.ident(c.owner)}")  # the app's write: no access check
                     for s in c.spec.person_port:
                         conn.execute(s, [c.person])
