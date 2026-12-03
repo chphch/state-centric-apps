@@ -21,6 +21,8 @@ of the ones before it:
   need-audit       need_audit.py: what each story needs, corrected; inputs/need_corrections.json.
   release-again    feasible.py release: the per-release state judgments the corrected count needs.
   installed-again  feasible.py installed --extend-installed: the verdicts complete made supported, sorted (2026-12-03).
+  inapp            feasible.py inapp, release, ported: Joplin's API verdicts that run code inside the app written
+                   again without it, and the state judgments the stories that lost API support need (2026-12-03).
   count            trajectory.py, feasible.py place and the per-app figures again, with the corrections and the shared
                    story set.
   shared           aligned.py shared: ../story_success/inputs/shared_stories.json, the stories Figures 2 and 7 share.
@@ -134,6 +136,17 @@ STAGES = [
     Stage("installed-again", "macmini", (f"{S} feasible.py installed all --extend-installed",),
           reads=(f"{FEAS}/api_support*.json",), writes=(f"{FEAS}/api_support*.json",), llm=True,
           notes="The supplement again, for the verdicts complete made supported (2026-12-03)."),
+    Stage("inapp", "casablanca", (f"{S} feasible.py inapp joplin", f"{S} feasible.py release joplin",
+                                  f"{S} feasible.py ported joplin"),
+          reads=(f"{FEAS}/api_support*.json", "inputs/joplin/releases/<tag>/api/",
+                 "../story_success/inputs/ported_catalog/joplin.md"),
+          writes=(f"{FEAS}/api_support*.json", f"{FEAS}/api_support*.before_inapp.json",
+                  f"{FEAS}/release_support.json", f"{FEAS}/ported_support.json"), llm=True,
+          notes="Joplin's API verdicts whose trajectory runs code inside the app (the remote debugging port, Node.js "
+                "in a plugin window), found by the operations their steps name and written again without those "
+                "operations (feasible.inapp, @user 2026-12-03); then the release and condition-2 catalog judgments "
+                "the stories that lost API support need. Run on casablanca with "
+                "EXOAPP_CLAUDE='claude-accounts exec abc7210 -- claude' (the account the user chose)."),
     Stage("count", "macmini", tuple(f"{S} trajectory.py {a}" for a in APPS)
           + tuple(f"{S} feasible.py place {a}" for a in HALF_WAY_APPS)
           + tuple(f"cd scripts && uv run plot_api_set.py {a}{flag}" for a in APPS for flag in ("", " --slide", " --grid")),
@@ -220,8 +233,8 @@ def later(stage: str) -> list[str]:
     return cmds
 
 
-LATER = ("installed", "fig7-rules", "aligned-build", "complete", "need-audit", "release-again", "installed-again", "count", "shared",
-         "bound")
+LATER = ("installed", "fig7-rules", "aligned-build", "complete", "need-audit", "release-again", "installed-again", "inapp",
+         "count", "shared", "bound")
 
 
 def repro() -> bool:

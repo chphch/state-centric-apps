@@ -20,6 +20,8 @@
                                         # what they need: X, or out (alone); the prompts' version (NEVER_PROMPTS)
     python3 feasible.py installed <app> [--extend-installed]   # the API judgments that rely on code left in the
                                         # app, written again without it: one pass per run (INSTALL_WORDS)
+    python3 feasible.py inapp <app>     # Joplin's API judgments that run code inside the app (its remote debugging
+                                        # port, Node.js in a plugin window), written again without those ways
     python3 feasible.py complete <app> [--first]   # API verdicts a check turned unsupported, written again with
                                         # the prompts' second version (api_support.complete_rule)
     python3 feasible.py all <app>       # mark, map, recheck, release, then trajectory.py and place
@@ -616,15 +618,17 @@ def operator_interface(i: dict, app: str | None = None) -> bool:
         i["name"], re.I)
 
 
-def agent_api_docs(app: str, tag: str) -> tuple[str, set[str], list[str]]:
+def agent_api_docs(app: str, tag: str, drop=None) -> tuple[str, set[str], list[str]]:
     """aps.api_docs of one release without the operator's interfaces: the documents, the tool names they allow, and
-    the interfaces left out."""
+    the interfaces left out. drop(operation) -> True leaves that operation out as well (inapp: INAPP_OPERATION)."""
     base = st.INPUTS / app / "releases" / tag
     ops = [json.loads(l) for l in (base / "api" / "operations.jsonl").read_text().splitlines() if l.strip()]
     interfaces = json.loads((base / "api" / "interfaces.json").read_text())["interfaces"]
     out_names = sorted(i["name"] for i in interfaces if operator_interface(i, app))
+    kept_ops = [o for o in ops if o["interface"] not in out_names and not (drop and drop(o))]
+    if drop:  # an interface whose every operation drop took out is left out too
+        out_names = sorted(set(out_names) | {o["interface"] for o in ops} - {o["interface"] for o in kept_ops})
     kept_if = [i for i in interfaces if i["name"] not in out_names]
-    kept_ops = [o for o in ops if o["interface"] not in out_names]
     if not kept_ops:
         return "## Tools\n\nNone an agent acting for the user can call.\n", set(), out_names
     parts = ["## Tools"]
@@ -1132,6 +1136,90 @@ def installed(app: str, extend: bool = False) -> dict:
     return summary
 
 
+# ---------------------------------------------------------------- inapp: code run inside the app
+# Joplin's API side leaves out the two ways to run any code inside the app: the Electron desktop app's remote debugging
+# port and Node.js from a plugin's window (@user 2026-12-03, dataact REQUIREMENTS.md, the line that replaces
+# hypothesis 2). They reach the app's whole code and database rather than operations the app opens to other programs,
+# and the first experiment's API agent, which calls the headless terminal app's REST routes and commands, has neither.
+# The supported verdicts whose trajectory takes either way are found by the operations they name (no sorting call:
+# the steps name them), and written again without those operations in the documents; the rule only takes actions
+# away, so a trajectory that does not take them stays valid and is not redone.
+
+INAPP_APPS = ("joplin",)
+INAPP_STEP = re.compile(r"remote-debugging|Runtime\.evaluate|DevTools|nodeIntegration|joplin\.require|"
+                        r"Node access in the plugin|ELECTRON_RUN_AS_NODE|--inspect\b|NODE_OPTIONS", re.I)
+
+
+def INAPP_OPERATION(o: dict) -> bool:
+    """An operation of one of the two ways. The releases' descriptions file the debugging port under three interface
+    names ("Electron remote debugging port", "Electron runtime code-loading switches", "Electron runtime debugging /
+    Node hooks"), each with the one operation --remote-debugging-port; Node.js in a plugin is joplin.require or the
+    plugin window's nodeIntegration."""
+    text = f"{o.get('interface', '')} {o.get('name', '')}"
+    return bool(re.search(r"remote.debugging|Electron runtime|joplin\.require|nodeIntegration|"
+                          r"Node access in the plugin", text, re.I))
+
+
+INAPP_RULE = """
+
+# What the assistant cannot do
+
+The assistant cannot start the desktop app with a remote debugging port or evaluate code inside the app's windows, and it cannot use Node.js (require, the file system or the database file) from inside a plugin. It acts only through the operations listed above.
+"""
+
+
+def inapp(app: str) -> dict:
+    """The supported API verdicts whose trajectory runs code inside the app, written again without those ways
+    (INAPP_RULE, the prompts' second version); writes feasible/api_support*.json (the earlier file kept as
+    <name>.before_inapp.json) with inapp_rule: the rule, the verdicts written again, and how many stay supported."""
+    if app not in INAPP_APPS:
+        return {}
+    st.set_app(app)
+    feats = {f["fid"]: f for f in st.read_jsonl(st.FEATURES)}
+    rows = {r["sid"]: r for r in st.read_jsonl(st.STORIES)}
+    F = fdir(app)
+    summary = {}
+    for name in ("api_support", "api_support_x", "api_support_n"):
+        p_ = F / f"{name}.json"
+        if not p_.exists():
+            continue
+        data = json.loads(p_.read_text())
+        if data.get("inapp_rule"):
+            print(f"{app}: {name} already written again without code run inside the app", flush=True)
+            continue
+        by_tag: dict[str, list[str]] = {}
+        for t, vs in data["support"].items():
+            for s, v in vs.items():
+                if v.get("supported") and INAPP_STEP.search(json.dumps(v.get("steps", []), ensure_ascii=False)):
+                    by_tag.setdefault(t, []).append(s)
+
+        def one(t):
+            docs, allowed, _ = agent_api_docs(app, t, drop=INAPP_OPERATION)
+            judged = {s: data["support"][t][s] for s in by_tag[t]}
+            return t, recheck_release(app, t, docs + INSTALL_RULE + INAPP_RULE, allowed, judged, rows, feats, False,
+                                      "fapi5", complete=True)
+
+        new = dict(st.parallel(one, list(by_tag), workers=max(1, len(by_tag)))) if by_tag else {}
+        out = json.loads(json.dumps(data))
+        for t, vs in new.items():
+            for s, v in vs.items():
+                out["support"][t][s] = {**v, "before_inapp": {k: data["support"][t][s].get(k)
+                                                              for k in ("supported", "steps")}}
+        counts = {"written_again": sum(len(v) for v in by_tag.values()),
+                  "still_supported": sum(1 for vs in new.values() for v in vs.values() if v.get("supported")),
+                  "by_release": {t: [len(by_tag[t]), sum(1 for v in new[t].values() if v.get("supported"))]
+                                 for t in sorted(new)}}
+        out["inapp_rule"] = {"rule": "code run inside the app (the remote debugging port, Node.js in a plugin window) "
+                                     "is not an action of the API side (@user 2026-12-03)",
+                             **counts, "written": sorted(f"{t}|{s}" for t, ss in by_tag.items() for s in ss)}
+        if not (F / f"{name}.before_inapp.json").exists():
+            p_.rename(F / f"{name}.before_inapp.json")
+        p_.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n")
+        summary[name] = counts
+        print(f"{app}: {name} {counts}", flush=True)
+    return summary
+
+
 # ---------------------------------------------------------------- complete: verdicts the recheck turned, again
 
 COMPLETE_FIRST_APPS = ("tasksorg",)
@@ -1519,7 +1607,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("step", choices=["mark", "map", "recheck", "release", "place", "numbers", "admin", "cost", "all",
                                      "state", "summary", "api", "never", "steps", "table", "bound", "installed",
-                                     "complete", "ported"])
+                                     "complete", "ported", "inapp"])
     ap.add_argument("app", nargs="?", default="all")
     ap.add_argument("--only", nargs="*", help="recheck: these files only (api_support, start_support, ...)")
     ap.add_argument("--extend-installed", action="store_true", help="installed: check remaining keyword matches after the two passes")
@@ -1565,6 +1653,9 @@ def main() -> None:
             continue
         if a.step == "complete":
             complete(app, first=a.first)
+            continue
+        if a.step == "inapp":
+            inapp(app)
             continue
         if a.step in ("all", "state"):
             # "state": every step but the recheck of the API judgments, which waits for a decision on the tools
