@@ -492,10 +492,15 @@ def to_base(sql: str, app: str, base: str, tables: list[str]) -> str:
     if not tables:
         return clock_sql(sql)
     names = "|".join(sorted((re.escape(t) for t in tables), key=len, reverse=True))
+    # the table name bare or quoted: a translation may write zotero."groupMembers", and left as it is that name is the
+    # agent's view, so an access condition reading its own table recursed without end (zotero_c3n, 2026-12-04). A
+    # quoted name is a table even before '(' (INSERT INTO zotero."itemData" (...)): no function is named like a table,
+    # and an insert target left as the view while its ON CONFLICT clause names the table failed (itemAttachments.T3).
+    named = rf"(?<![\w.\"]){re.escape(app)}\.(?:\"({names})\"|({names})\b(?!\s*\())"
     if base == FULL:
-        sql = re.sub(rf"(?<![\w.\"]){re.escape(app)}\.({names})\b(?!\s*\()", lambda m: f"{FULL}.{ident(m.group(1))}", sql)  # a camelCase table (Zotero's groupMembers) must be quoted, or it folds to lower case
+        sql = re.sub(named, lambda m: f"{FULL}.{ident(m.group(1) or m.group(2))}", sql)  # a camelCase table (Zotero's groupMembers) must be quoted, or it folds to lower case
     else:
-        sql = re.sub(rf"(?<![\w.\"]){re.escape(app)}\.({names})\b(?!\s*\()", lambda m: base_rel(base, m.group(1)), sql)
+        sql = re.sub(named, lambda m: base_rel(base, m.group(1) or m.group(2)), sql)
     return clock_sql(sql)
 
 
@@ -946,8 +951,12 @@ def _schemas(app: str, base: str, owner: str, group: str, create: bool) -> list[
            f"CREATE SCHEMA IF NOT EXISTS {FULL} AUTHORIZATION {ident(owner)};"]
     if create:
         out.append(f"CREATE SCHEMA IF NOT EXISTS {ident(base_schemas(base)[0])} AUTHORIZATION {ident(owner)};")
+    # CREATE on the base schemas too: the translated triggers run as the owner (SECURITY DEFINER) and may make an
+    # object there at run time, as Tasks.org's id rules make the sequence that keeps a deleted row's id from coming
+    # back. On a port's base schema, which the owner does not own, USAGE alone refused every delete of such a table
+    # with "permission denied for schema public" (tasksorg_c3n store.T1, 2026-12-04).
     out += [f"REVOKE ALL ON SCHEMA {base_path(base)}, exoapp_sys, {FULL} FROM PUBLIC;",
-            f"GRANT USAGE ON SCHEMA {base_path(base)} TO {ident(owner)};",
+            f"GRANT USAGE, CREATE ON SCHEMA {base_path(base)} TO {ident(owner)};",
             f"GRANT USAGE ON SCHEMA exoapp, {ident(app)} TO {ident(group)};"]
     return out
 

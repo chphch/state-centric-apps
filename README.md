@@ -4,6 +4,10 @@ This repository holds the code of the framework in the paper *From Functions to 
 
 In a state-centric app, the developer writes a *state spec*: the app's tables and the state rules that every write must satisfy, in natural language. The framework builds the app from the state spec. An agent reads and writes the app's state with SQL statements through a single function, `apis.sql.execute`. The server checks every transaction against the state rules, and it commits a write to runtime state only after the user's device has applied it.
 
+## Demo video
+
+[`demo/zotero-demo.mp4`](demo/zotero-demo.mp4) (two minutes, recorded in real time) shows a runtime agent reorganizing a Zotero library in a state-centric app. The app is the Zotero app from the paper's evaluation, built by the app builder and run by the app server in this repository. A user asks the agent to split a dissertation chapter's literature into subcollections by topic, to file the papers in To Read that fit those topics, and to tag the papers published before 2021. The agent reads the app's Runtime catalog and writes SQL statements over the app state through `apis.sql.execute`. The server checks every transaction against the app's State rules: in the recording, an Access rule refuses the agent's first transaction because it sets collection IDs, which the app assigns itself, and the agent reads the reason, corrects its statements and sends them again. The window reads the app state with SQL and shows the new subcollections, the moved papers and the new tags once the transaction commits.
+
 ## What is where
 
 | Part of the paper | Code |
