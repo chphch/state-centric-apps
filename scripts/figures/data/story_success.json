@@ -12,7 +12,7 @@
  },
  "source_sha256": {
   "shared_stories.json": "f9cb7ee160b16eb7d5019b40aa1fe91a129ade5f7726a47542dfcbfd5e0da04c",
-  "figure7_counts.json": "0fe9faea041f1d9960b1512e8576238fba195ea1e1f254e9ca6c780014fb3e54"
+  "figure7_counts.json": "71251e5925d8abe0341a9bdf18c23615270956a7524dbf6cbff35e66f8b3f547"
  },
  "apps": [
   {
@@ -43,7 +43,7 @@
      "stories": 379
     },
     "same": {
-     "count": 186,
+     "count": 241,
      "stories": 379
     },
     "random": {
@@ -467,7 +467,7 @@
      "stories": 229
     },
     "same": {
-     "count": 117,
+     "count": 154,
      "stories": 229
     },
     "random": {
@@ -742,7 +742,7 @@
      "stories": 204
     },
     "same": {
-     "count": 155,
+     "count": 125,
      "stories": 204
     },
     "random": {
@@ -991,7 +991,7 @@
      "stories": 124
     },
     "same": {
-     "count": 118,
+     "count": 106,
      "stories": 124
     },
     "random": {
@@ -1160,7 +1160,7 @@
      "stories": 35
     },
     "same": {
-     "count": 31,
+     "count": 30,
      "stories": 35
     },
     "random": {
@@ -1240,7 +1240,7 @@
      "stories": 63
     },
     "same": {
-     "count": 29,
+     "count": 50,
      "stories": 63
     },
     "random": {
@@ -1323,9 +1323,21 @@
  ],
  "figure2_tick_source": {
   "inputs_sha256": {
-   "figure2_bound.json": "97a438273e2791b9dde8751011ac6047928f01a6d59132438b5fa562a1e13a7e",
-   "shared_stories.json": "f9cb7ee160b16eb7d5019b40aa1fe91a129ade5f7726a47542dfcbfd5e0da04c"
+   "figure2_bound.json": "bc5777dc90fbba2be0be99790cab3de17164f90888a572c6cc63d1ea02d5121e",
+   "shared_stories.json": "f9cb7ee160b16eb7d5019b40aa1fe91a129ade5f7726a47542dfcbfd5e0da04c",
+   "condition2/immich/map.json": "7a7d3f04eddd59cd44709bb26470ed66b168efa8fe969db0e12987b77a224e43",
+   "story_support/immich/trajectory.json": "0ea6ef6ead921c3c12518decb3202430ccc873af1b1ca5b5519b1f5b3b030654",
+   "condition2/listenbrainz/map.json": "205a30a02b4f917e5a320f5291b3c80566ba4bcb7d01f72078ed7b3f989a3f28",
+   "story_support/listenbrainz/trajectory.json": "5c4bb908112b987868b4e4b9b3979d8c4f69bc6c0dd005bc2b01ea2598f59eb0",
+   "condition2/wger/map.json": "62a1cea56eddb13d902e57070d8e5c487a07506f08c0fdc759af11c98d2070e0",
+   "story_support/wger/trajectory.json": "71f09421d403fdec4ba87e28dd71d4eb000644cc56b8c186752134b750bcde31",
+   "condition2/tasksorg/map.json": "25b3f82153b3c240a02f41e74615303f181300f6f0ac22c3c6f1036efe53a506",
+   "story_support/tasksorg/trajectory.json": "1e87a756db67108a2b9111d087a240cd17ae5234cf6e59762310e0da2be06a03",
+   "condition2/zotero/map.json": "6228407057dc853fbf89f19115c8438c1f74d9bd11cdfc9e84cf6b82903a2554",
+   "story_support/zotero/trajectory.json": "1f2e3c93cddf1ca8eac75db19d793abe2a2870688b7ab8ae190dcd88d103231e",
+   "condition2/joplin/map.json": "4d3cfc3f7d2ba118def4e2c1feca2273ededef5a8a9e8218a5df1b39575fe5e3",
+   "story_support/joplin/trajectory.json": "6184b4f4736ceb52a72553fe9f4b60ca3445c7f6b9a66bae0434b4f88b6bb373"
   },
-  "rule": "Original/Ported: Figure 2 support within the evaluated shared stories; a red-line condition 2: the stories it was built from and the others judged supported on its State catalog. Built: the plotted Figure 2 random-order median, count.random / stories, unchanged."
+  "rule": "Original: Figure 2's API support at the release within the evaluated shared stories. Ported (condition 2): the stories Figure 2's red line counts at the release (inputs/condition2/<app>/map.json, as many as trajectory.json steps[].exoapp_grow). Built: the plotted Figure 2 random-order median, count.random / stories, unchanged."
  }
 }

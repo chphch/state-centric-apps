@@ -13,6 +13,18 @@ import json
 from pathlib import Path
 
 INPUTS = Path(__file__).resolve().parents[1] / "inputs"
+STORY_SUPPORT = Path(__file__).resolve().parents[2] / "story_support" / "apps"
+
+
+def red_line(key, release):
+    """The stories Figure 2's red line counts at the release, which are condition 2's input stories
+    (inputs/condition2/<app>/map.json): as many as the red line's value there (trajectory.json steps[].exoapp_grow)."""
+    red = set(json.loads((INPUTS / "condition2" / key / "map.json").read_text())["ids"].values())
+    steps = json.loads((STORY_SUPPORT / key / "api_set" / "trajectory.json").read_text())["steps"]
+    value = next(step["exoapp_grow"] for step in steps if step["tag"] == release)
+    if len(red) != value:
+        raise ValueError(f"{key}: {len(red)} red-line stories, but Figure 2's red line counts {value} at {release}")
+    return red
 
 
 def attach(data, figure2, shared, evaluated=None):
@@ -38,20 +50,16 @@ def attach(data, figure2, shared, evaluated=None):
         if len(kept) != app["n"] or not (common := kept & ids):
             raise ValueError(f"{key}: invalid evaluated population")
 
-        ticks = {}
-        for condition in ("api", "same"):
-            support = set(row["sets"][condition])
-            if not support <= ids or len(support) != row["count"][condition]:
-                raise ValueError(f"{key}/{condition}: Figure 2 count and support set disagree")
-            if condition == "same" and app.get("c2_kind") == "redline":
-                # the red-line app's tick: the stories it was built from (the red line's at the release) and the
-                # others judged supported on its State catalog (feasible.py redline; ../../../REQUIREMENTS.md §평가 1a)
-                if "redline" not in row["sets"]:
-                    raise ValueError(f"{key}: figure2_bound.json has no red-line set; run feasible.py redline and bound")
-                support = set(row["sets"]["redline"])
-                if not support <= ids:
-                    raise ValueError(f"{key}: the red-line stories are not all in Figure 2's population")
-            ticks[condition] = {"count": len(support & common), "stories": len(common)}
+        api = set(row["sets"]["api"])
+        if not api <= ids or len(api) != row["count"]["api"]:
+            raise ValueError(f"{key}/api: Figure 2 count and support set disagree")
+        # The original-stories tick, for every app: Figure 2's red-line value at the release, counted as Figure 2
+        # counts it (../../../REQUIREMENTS.md §평가 1a, @user 2026-12-04 16:53).
+        red = red_line(key, row["half_way_release"])
+        if not red <= ids:
+            raise ValueError(f"{key}: the red-line stories are not all in Figure 2's population")
+        ticks = {"api": {"count": len(api & common), "stories": len(common)},
+                 "same": {"count": len(red & common), "stories": len(common)}}
         median = row["count"]["random"]
         if not 0 <= median <= row["stories"]:
             raise ValueError(f"{key}: invalid Figure 2 median")
@@ -78,10 +86,16 @@ def with_sources(data, figure2_path=INPUTS / "figure2_bound.json", shared_path=I
         if recorded != sources[path.name]:
             raise ValueError("the archived population is not the one recorded for this snapshot")
     result = attach(data, figure2, shared, evaluated)
+    for app in data["apps"]:
+        key = app["key"]
+        for name, path in ((f"condition2/{key}/map.json", INPUTS / "condition2" / key / "map.json"),
+                           (f"story_support/{key}/trajectory.json", STORY_SUPPORT / key / "api_set" / "trajectory.json")):
+            sources[name] = hashlib.sha256(path.read_bytes()).hexdigest()
     result["figure2_tick_source"] = {
         "inputs_sha256": sources,
-        "rule": "Original/Ported: Figure 2 support within the evaluated shared stories; a red-line condition 2: "
-                "the stories it was built from and the others judged supported on its State catalog. "
+        "rule": "Original: Figure 2's API support at the release within the evaluated shared stories. "
+                "Ported (condition 2): the stories Figure 2's red line counts at the release "
+                "(inputs/condition2/<app>/map.json, as many as trajectory.json steps[].exoapp_grow). "
                 "Built: the plotted Figure 2 random-order median, count.random / stories, unchanged.",
     }
     return result

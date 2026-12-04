@@ -6,6 +6,7 @@
 - 사전 등록: 앱마다 옛 등록을 `inputs/prereg.<앱>.c2ported.json` 으로 두고 새로 등록한다. 배관 커밋(fddb4040)이 조건 1·3 의 채점 코드 `scripts/story_grade.py` 를 바꿨다(`state_spec_for` 가 조건 1 의 state spec 을 `c2` 대신 `c2p` 폴더에서 찾음; 그 폴더는 옛 `c2` 를 옮긴 것이라 같은 파일을 읽는다). 조건 1·3 은 다시 채점하지 않으므로 옛 등록에 amendment 를 두지 않고, 새 등록이 지금 코드를 해시한다.
 - 조건 3 의 알려진 결함 (새 조건 2 를 만들다 찾음): 쓰기 문장이 row 를 더하게 하지만 사용자가 채우는 column 이 없는 표에 ExoApp 이 INSERT 권한을 주지 않았다(`exoapp/pg.py`, 10ebce8e2 에서 고침). 이미 얼린 앱 가운데 이것에 걸리는 것은 Joplin 조건 3 의 `master_keys` 하나다: 그 앱의 agent 는 암호화 키 row 를 더할 수 없었다. 조건 3 은 다시 돌리지 않으므로(§평가 1a) 그 수를 그대로 두고, 이 결함에 걸린 실패가 있는지는 Joplin 조건 3 의 실패 원인에서 따로 센다.
 - serve 를 함께 씀 (2026-12-04 12:33–, 사용자 결정): GPU 0 은 다른 사용자의 job 이 잡고 있고 앱마다 따로 띄운 serve 가 차례로 줄을 서서, wger 의 serve 3개(job 645–647)는 요청 자리 32개 가운데 3개 안팎만 쓰는 동안 ListenBrainz·Joplin 은 serve 가 없어 돌지 못했다. 그래서 wger driver 에 `stop --handover --wait 7200` 을 보내 그 serve 를 남기고, ListenBrainz 조건 2(`c2n-listenbrainz`), Joplin 조건 2(`c2n-joplin`), Joplin 조건 3 기기 대역 재실행(`e2joplin-dev`)을 `--borrow-serves c2n-wger --serves 3` 으로 다시 띄웠다. 세 앱의 serve 는 같은 모델 snapshot 과 같은 serve 파일이고, 실행마다 처음 state DB 를 따로 복사해 쓰므로 실행끼리 state 를 나누지 않는다. 동시 실행 수: ListenBrainz 는 12:36 에 GPU 당 16(48개)으로 시작했다가 lb17 의 연결이 92/100 까지 올라 12:39 에 GPU 당 10(30개)의 successor 로 넘겼다(앞 driver 의 45개는 그대로 끝냄; 12:36 뒤 기록의 연결 오류는 따로 검사). Joplin 조건 2 는 GPU 당 4 → 8(24개; jp010-db 50/100). 동시 실행 수가 바뀌어도 모델 호출이 느려질 뿐이다(`harness/common.py` RUNS_PER_GPU 의 pilot: 24 까지 preemption 없음).
+- 옛 번역이 남은 규칙 (2026-12-04 17:40 Immich 에서 찾음): 단계 2 가 규칙 문장의 해시만 보고 다시 번역할지 정해, 4단계의 고침이 문장 밖(Keys 목록)만 바꾼 Immich 의 `user_preferences.S1` 이 옛 SQL 로 배포됐다(`map.*` key 를 모두 거절; Immich 자식 대화가 다시 번역해 배포함, step 3 20261204-174438-deploy). 다른 다섯 앱의 새 조건 2 와 조건 3 의 배포된 규칙을 모두 대조했고(마지막 번역 뒤 그 규칙의 표·부르는 표·함수가 바뀐 것을 골라 SQL 을 읽음; 조건 2 685개 가운데 275개, 조건 3 870개 가운데 253개를 골라 봄), 옛 번역이 틀린 규칙은 없었다. 그래서 이미 돈 실행과 채점은 바꾸지 않는다. 원인은 고쳤다(`rule_checker.py` 의 `context_sha`, e0db12545).
 
 ## 2026-12-01 여섯 앱의 성공률 (뜻의 자리 검사 전, 앞 150개 분석)
 
@@ -1384,11 +1385,11 @@ wger 는 눈금 125/204 에 막대 128/204 이고, 눈금 밖 성공 29 개와 �
 - **그 story 만의 함수 없이 됨 (2, Tasks.org).** 빨간 선은 X story 를 그 story 만의 함수(`fn:<sid>`)가 있어야 지원된다고 보고, 그 함수는 그 story 가 들어올 때만 생긴다. U1-037(바꿀 수 있는 목록 수)은 `lists.access` 를 읽어서, U1-110(장소를 지우고 할 일에서 떼기)은 `places.T2` 트리거로 됐다.
 - **요청이 story 가운데 앱에 있는 부분만 물음 (4, wger).** U1-084 는 운동의 다른 이름과 번역을 보는 story 지만 요청은 독일어 번역 "Kniebeuge" 만 묻고, U1-094 는 운동의 모든 정보(영상·별칭 포함)를 보는 story 지만 요청은 그림 수만 묻는다. 앱에는 별칭 표와 영상 표가 없다. U1-218·U1-219 는 날짜의 계획을 세트·무게·횟수·휴식과 함께 보는 story 다. 앱은 받은 story(s016·s022·s045·s046·s048·s106–s125)를 위해 만든 `wger_routine_plan`·`wger_routine_dates`·`wger_set_exercise_targets` 로 세트와 무게를 주지만 세트 사이 휴식은 담지 않고, 요청은 세트 수와 무게만 묻는다. 휴식의 자리가 없다는 것은 아래 절의 판정이 찾았다.
 - **채점이 앱 state 로 가를 수 없는 답을 받음 (1, Tasks.org U1-086).** "Nextcloud (personal) 계정은 DAVx5·DecSync·Google Tasks 가운데 무엇인가" 에 agent 는 `accounts.type` 을 읽어 `opentasks` 를 받고 DAVx5 라고 답했다. 사실의 표(F034)는 DAVx5 계정이지만 이 앱은 DAVx5 와 DecSync 를 모두 `opentasks` 로 담아, 답은 State catalog 의 예("such as DAVx5")와 계정 이름에서 왔다. 자리 확인 호출(claude-opus-5-5, effort high)은 답이 그 column 을 거쳤다며 받았고, 짐작 확인은 두 선택지 질문과 예/아니요 질문에만 돌아 이 세 선택지 질문은 거치지 않았다. 이 실행을 빼면 Tasks.org 막대는 107/124(86.3%)로 눈금 106/124(85.5%)보다 여전히 높다. 결과를 본 뒤 찾은 채점 잘못이고, Figure 7 의 수는 아직 바꾸지 않았다.
-- **Figure 7 에 뜻하는 것.** 눈금 밖 성공 40 개 가운데 39 개는 요청이 묻는 state(또는 같은 일을 하는 함수·트리거)를 앱이 실제로 가져서 된 것이다. 이 조건의 눈금은 받은 story 들의 경로가 건드린 column 으로 센 것이라 앱이 지원하는 story 보다 적게 잡힌다. 같은 칸에서 눈금 안 story 가 wger 26 개, Tasks.org 9 개 실패해 두 방향이 거의 상쇄되고, 막대가 눈금을 3 개, 2 개 넘는 데 그쳤다. 같은 조건의 Zotero 는 눈금 밖 성공이 1 개라 막대가 눈금 아래에 있었다. 사용자는 이 조건의 눈금을 그 앱의 State catalog 로 다시 판정하기로 했다(아래 절).
+- **Figure 7 에 뜻하는 것.** 눈금 밖 성공 40 개 가운데 39 개는 요청이 묻는 state(또는 같은 일을 하는 함수·트리거)를 앱이 실제로 가져서 된 것이다. 이 조건의 눈금은 받은 story 들의 경로가 건드린 column 으로 센 것이라 앱이 지원하는 story 보다 적게 잡힌다. 같은 칸에서 눈금 안 story 가 wger 26 개, Tasks.org 9 개 실패해 두 방향이 거의 상쇄되고, 막대가 눈금을 3 개, 2 개 넘는 데 그쳤다. 같은 조건의 Zotero 는 눈금 밖 성공이 1 개라 막대가 눈금 아래에 있다. 이 앱들이 빨간 선보다 얼마나 많은 story 를 지원하는지는 아래 절이 그 앱의 State catalog 로 판정했고, Figure 7 의 눈금은 빨간 선 값 그대로다(아래 §Figure 2 와 Figure 7 을 같은 셈으로 셀 때).
 
 ### 빨간 선 앱의 눈금을 그 앱의 State catalog 로 다시 판정 (2026-12-04)
 
-> 사용자 결정 14:53(`../../REQUIREMENTS.md` §평가 1a): 빨간 선 앱의 눈금은 그 앱을 만들 때 넣은 story 에, 나머지 story 가운데 그 앱의 State catalog 로 판정해 지원되는 story 를 더한 수다. 옮긴 앱의 눈금을 그 앱의 catalog 로 판정한 것과 같은 절차이고, 넣은 story 는 판정하지 않는다(판정 범위는 agent 가 정함, 사용자 확인 전).
+> 사용자 결정 14:53 으로 한 판정이다: 빨간 선 앱이 지원하는 story 를, 그 앱을 만들 때 넣은 story 에 나머지 story 가운데 그 앱의 State catalog 로 판정해 지원되는 story 를 더해 센다. 옮긴 앱의 눈금을 그 앱의 catalog 로 판정한 것과 같은 절차이고, 넣은 story 는 판정하지 않는다(판정 범위는 agent 가 정함). Figure 7 의 눈금으로는 쓰지 않는다: 사용자가 16:53 에 눈금은 Figure 2 의 빨간 선 값이어야 한다고 정했다(`../../REQUIREMENTS.md` §평가 1a, 아래 §Figure 2 와 Figure 7 을 같은 셈으로 셀 때).
 
 - **catalog.** `scripts/redline_catalog.py` 가 casablanca 에서 각 앱의 새 조건 2 실행마다 agent 가 받은 글을 펼쳐, 앱마다 글이 하나임(wger 225 번, Tasks.org 128 번, Zotero 35 번)을 확인하고 `inputs/redline_catalog/` 에 두었다.
 - **판정.** `../story_support/scripts/feasible.py redline` 이 넣지 않은 story 를 옮긴 앱 판정(`ported`)과 같은 단계(판정·확인·다시 판정·다시 확인, 지원된다고 본 것은 trajectory 로 다시 확인)로 판정했다. claude-opus-5-5, effort high, macmini 에서 chaosphch(Ultra) 계정으로 15:01–15:03 에 호출 37 번, $8.40(wger 23 번 $4.95, Tasks.org 10 번 $2.02, Zotero 4 번 $1.43). 그 사이 chaosphch 의 7일 사용량은 53% 에서 55% 로 올랐지만, 같은 시간에 다른 대화들도 이 계정을 썼다.
@@ -1399,9 +1400,29 @@ wger 는 눈금 125/204 에 막대 128/204 이고, 눈금 밖 성공 29 개와 �
 | Tasks.org | 106 | 18 | 12 | 106 → 118 / 124 (85.5% → 95.2%) | 108 (87.1%) |
 | Zotero | 30 | 5 | 1 | 30 → 31 / 35 (85.7% → 88.6%) | 17 (48.6%) |
 
-- **눈금 밖 성공.** wger 29 → 4, Tasks.org 11 → 0, Zotero 1 → 1 이다(`figure7_counts.json` 의 `outside`). 남은 다섯은 모두 요청이 story 가운데 앱에 있는 부분만 묻는 경우다: wger U1-084·U1-094(별칭·영상), U1-218·U1-219(세트 사이 휴식), Zotero U1-018(story 는 그룹 자료실의 항목이나 모음을 고르는 링크를 원하지만, 앱의 `zotero_item_link` 는 항목을 여는 링크만 만들고 요청은 그 링크만 원한다). 이제 18 개 막대가 모두 눈금 아래다.
+- **눈금 밖 성공.** wger 29 → 4, Tasks.org 11 → 0, Zotero 1 → 1 이다(`figure7_counts.json` 의 `outside`). 남은 다섯은 모두 요청이 story 가운데 앱에 있는 부분만 묻는 경우다: wger U1-084·U1-094(별칭·영상), U1-218·U1-219(세트 사이 휴식), Zotero U1-018(story 는 그룹 자료실의 항목이나 모음을 고르는 링크를 원하지만, 앱의 `zotero_item_link` 는 항목을 여는 링크만 만들고 요청은 그 링크만 원한다). 이 판정을 눈금으로 쓰면 18 개 막대가 모두 눈금 아래에 온다.
 - **지원되지 않은 story 의 예.** Tasks.org 는 목록 순서(2), 장소의 전화번호·웹사이트(2)와 색·아이콘, sync 앱이 서버에서 받는 목록 색이다: 이 앱에 그 column 이 없다. Tasks.org U1-086 의 story(15.13#7/2, 계정 종류 보기)는 `accounts.type` 이 있어 지원으로 판정됐다. 그 요청이 묻는 DAVx5 와 DecSync 의 구별은 이 앱의 state 에 없으므로 위의 채점 잘못은 그대로이고, 짐작 확인을 넓힐지는 사용자 결정을 기다린다(research-radar task-tree SP.157.6).
-- **반영.** `../story_support/scripts/feasible.py bound` 가 `inputs/figure2_bound.json` 에 앱마다 `sets.redline` 을 더했고(`bound check` 통과), `scripts/figure2_ticks.py` 가 그것을 눈금으로 그린다. Immich·ListenBrainz·Joplin 은 새 조건 2 가 Figure 7 에 들어올 때 같은 판정을 한다(넣지 않은 story 138·75·13 개).
+- **기록.** `../story_support/scripts/feasible.py bound` 가 `inputs/figure2_bound.json` 에 앱마다 이 판정의 집합 `sets.redline` 을 둔다(`bound check` 통과). Joplin 과 ListenBrainz 도 같은 날 15:11 에 같은 절차로 판정했고(Joplin 50 → 56/63, ListenBrainz 154 → 161/229), Immich 는 판정하지 않는다. Figure 7 을 그리는 `scripts/figure2_ticks.py` 와 `scripts/shared_counts.py` 는 이 집합을 읽지 않는다.
+
+### Figure 2 와 Figure 7 을 같은 셈으로 셀 때 (2026-12-04)
+
+> 사용자 결정 16:53(`../../REQUIREMENTS.md` §평가 1a): Figure 7 의 original stories 눈금은 반절 지점에서 Figure 2 의 빨간 선이 세는 값이고, 두 그림은 같은 셈으로 센다. 그 셈을 고르려고, story 가 들어올 때 state 에 쌓는 것을 넷으로 바꿔 반절 지점의 빨간 선을 다시 셌다(`scripts/count_rules.py`, 모델 호출 없음). 사용자는 18:21 에 Figure 2 의 셈을 그대로 두기로 했다.
+
+| 앱 (반절 지점, story 수) | column (Figure 2) | + 첫 릴리스의 표 | + 처음 나온 릴리스의 표 | + 최신 버전 표 전부 | 막대 |
+|---|---:|---:|---:|---:|---:|
+| Immich (v1.105.1, 379) | 241 | 241 | 268 (27/27) | 294 (53/53) | 159 (옮긴 앱) |
+| ListenBrainz (v-2022-03-16.0, 229) | 154 | 154 | 154 | 154 | 87 (옮긴 앱) |
+| wger (2.0, 204) | 125 | 130 (0/5) | 146 (15/21) | 164 (33/39) | 128 |
+| Tasks.org (8.7.1, 124) | 106 | 106 | 111 (2/5) | 119 (6/13) | 108 |
+| Joplin (v1.4.10, 63) | 50 | 50 | 50 | 52 (1/2) | 11 (옮긴 앱) |
+| Zotero (3.0.8, 35) | 30 | 30 | 30 | 30 | 17 |
+
+괄호는 column 셈보다 더 센 story 가운데 반절 지점까지의 측정 릴리스가 갖지 않은 column 이 있어야 되는 story 의 수와, 더 센 story 의 수다.
+
+- **셈.** column 은 받은 story 가 최신 버전에서 쓰는 항목만 쌓는다(Figure 2 의 셈). 나머지 셋은 받은 story 가 쓰는 표마다 column 을 더 쌓는다: 앱의 첫 측정 릴리스가 그 표에 가졌던 column, 그 표가 처음 나온 측정 릴리스에서 가졌던 column, 최신 버전의 column 전부. 릴리스가 어느 column 을 가졌는지는 `../story_support/apps/<앱>/api_set/feasible/map.json` 의 `held` 다.
+- **나중 column 을 일찍 셈.** 표를 통째로 쌓는 두 셈은 앱이 반절 지점 뒤에야 가진 column 까지 그때 있던 것으로 센다. 최신 버전 표 전부를 쌓으면 Immich v1.105.1 에서 중복 사진 묶음을 보는 story 가 지원된다고 세는데, 그 story 가 쓰는 `asset.duplicateId` 는 v1.108.0 의 `held` 에 처음 있다. 처음 나온 릴리스의 표를 쌓아도, 반절 지점 뒤에 처음 나온 표는 나중 모양이 통째로 들어온다: Immich 의 `workflow` 표는 v3.3.5 에 처음 있고, Immich 에서 더 센 27 개가 모두 이런 경우다.
+- **막대.** 나중 column 을 세지 않는 두 셈(column, 첫 릴리스의 표)에서는 Tasks.org 의 막대(108)가 눈금(106)보다 높다. 새 조건 2 의 Tasks.org 앱은 목록 아이콘처럼 `held` 로는 15.13 에 처음 있는 column(`caldav_lists.cdl_icon`)도 가져(위 §새 조건 2 의 눈금 밖에서 성공한 실행), 그것으로 된 성공은 어느 셈에서도 눈금 안에 들어오지 않는다.
+- **정한 것.** Figure 2 는 그대로 두고, Figure 7 의 original stories 눈금을 여섯 앱 모두 그 값으로 그린다(18:21, `../../REQUIREMENTS.md` §평가 1a): Immich 241, ListenBrainz 154, wger 125, Tasks.org 106, Zotero 30, Joplin 50. 그래서 wger(128 > 125)와 Tasks.org(108 > 106)에서 막대가 눈금을 넘고, 조건 2 의 눈금 밖 성공은 wger 29, Tasks.org 11, Immich 8, Joplin 2 다(`figure7_counts.json` 의 `outside`). 이것을 논문에서 어떻게 다룰지는 사용자와 다시 정한다(research-radar task-tree SP.157.10).
 
 ## 조건 1 이 받은 HTTP 500 (결과를 본 뒤의 분석)
 
