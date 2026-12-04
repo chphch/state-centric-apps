@@ -147,6 +147,14 @@ STAGES = [
                 "operations (feasible.inapp, @user 2026-12-03); then the release and condition-2 catalog judgments "
                 "the stories that lost API support need. Run on casablanca with "
                 "EXOAPP_CLAUDE='claude-accounts exec abc7210 -- claude' (the account the user chose)."),
+    Stage("redline", "macmini", tuple(f"{S} feasible.py redline {a}" for a in ("wger", "tasksorg", "zotero")),
+          reads=(f"{FEAS}/", "../story_success/inputs/condition2/<app>/map.json",
+                 "../story_success/inputs/redline_catalog/<app>.md"),
+          writes=(f"{FEAS}/redline_support.json",), llm=True,
+          notes="Figure 7's original-stories tick where condition 2 is the red-line app (@user 2026-12-04 14:53, "
+                "dataact REQUIREMENTS.md §평가 1a): the stories the app was not built from, judged on the State "
+                "catalog its agent was given (feasible.redline); ../story_success/scripts/redline_catalog.py writes "
+                "the catalog on casablanca from the runs' spec.json."),
     Stage("count", "macmini", tuple(f"{S} trajectory.py {a}" for a in APPS)
           + tuple(f"{S} feasible.py place {a}" for a in HALF_WAY_APPS)
           + tuple(f"cd scripts && uv run plot_api_set.py {a}{flag}" for a in APPS for flag in ("", " --slide", " --grid")),

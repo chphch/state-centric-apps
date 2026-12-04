@@ -12,7 +12,7 @@
  },
  "source_sha256": {
   "shared_stories.json": "f9cb7ee160b16eb7d5019b40aa1fe91a129ade5f7726a47542dfcbfd5e0da04c",
-  "figure7_counts.json": "70db65875399712a272ffdb9af65adcd50f75060480de5dfa8f32eb3740d6c53"
+  "figure7_counts.json": "0fe9faea041f1d9960b1512e8576238fba195ea1e1f254e9ca6c780014fb3e54"
  },
  "apps": [
   {
@@ -742,7 +742,7 @@
      "stories": 204
     },
     "same": {
-     "count": 125,
+     "count": 155,
      "stories": 204
     },
     "random": {
@@ -991,7 +991,7 @@
      "stories": 124
     },
     "same": {
-     "count": 106,
+     "count": 118,
      "stories": 124
     },
     "random": {
@@ -1160,7 +1160,7 @@
      "stories": 35
     },
     "same": {
-     "count": 30,
+     "count": 31,
      "stories": 35
     },
     "random": {
@@ -1323,9 +1323,9 @@
  ],
  "figure2_tick_source": {
   "inputs_sha256": {
-   "figure2_bound.json": "5fe1fab375ed2cd3ff6e1eb13b8288ba07e9183ebdd78b5d967881ec0e0472f9",
+   "figure2_bound.json": "97a438273e2791b9dde8751011ac6047928f01a6d59132438b5fa562a1e13a7e",
    "shared_stories.json": "f9cb7ee160b16eb7d5019b40aa1fe91a129ade5f7726a47542dfcbfd5e0da04c"
   },
-  "rule": "Original/Ported: Figure 2 support within the evaluated shared stories. Built: the plotted Figure 2 random-order median, count.random / stories, unchanged."
+  "rule": "Original/Ported: Figure 2 support within the evaluated shared stories; a red-line condition 2: the stories it was built from and the others judged supported on its State catalog. Built: the plotted Figure 2 random-order median, count.random / stories, unchanged."
  }
 }

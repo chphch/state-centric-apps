@@ -1,0 +1,535 @@
+{
+ "app": "tasksorg",
+ "release": "8.7.1",
+ "catalog": "story_success/inputs/redline_catalog/tasksorg.md",
+ "catalog_sha256": "5aa2aa8186ccb8b634e41a45cee337d3c68f7535c376f33941e0eb48206238c9",
+ "map_sha256": "25b3f82153b3c240a02f41e74615303f181300f6f0ac22c3c6f1036efe53a506",
+ "built": [
+  "11.2#2/2",
+  "11.2#2/3",
+  "11.2#2/4",
+  "11.2#3/3",
+  "11.2#4/4",
+  "11.2#4/5",
+  "11.2#5/1",
+  "11.2#5/2",
+  "11.2#5/3",
+  "11.2#5/4",
+  "11.2#5/5",
+  "13.4#1/1",
+  "13.4#1/2",
+  "13.4#1/3",
+  "13.4#2/3",
+  "13.4#2/4",
+  "13.4#3/1",
+  "13.4#3/2",
+  "13.4#3/3",
+  "13.4#3/4",
+  "13.4#3/5",
+  "13.4#4/2",
+  "13.4#4/5",
+  "15.13#1/3",
+  "15.13#1/4",
+  "15.13#10/1",
+  "15.13#10/2",
+  "15.13#10/4",
+  "15.13#10/5",
+  "15.13#11/2",
+  "15.13#13/1",
+  "15.13#13/2",
+  "15.13#13/3",
+  "15.13#13/4",
+  "15.13#13/5",
+  "15.13#14/1",
+  "15.13#14/2",
+  "15.13#14/3",
+  "15.13#14/4",
+  "15.13#15/1",
+  "15.13#15/4",
+  "15.13#17/1",
+  "15.13#17/2",
+  "15.13#17/3",
+  "15.13#17/4",
+  "15.13#17/5",
+  "15.13#18/1",
+  "15.13#18/2",
+  "15.13#19/1",
+  "15.13#19/2",
+  "15.13#19/3",
+  "15.13#19/4",
+  "15.13#19/5",
+  "15.13#2/1",
+  "15.13#2/3",
+  "15.13#2/4",
+  "15.13#20/1",
+  "15.13#20/2",
+  "15.13#20/3",
+  "15.13#20/4",
+  "15.13#20/5",
+  "15.13#21/1",
+  "15.13#21/2",
+  "15.13#21/3",
+  "15.13#21/4",
+  "15.13#21/5",
+  "15.13#3/2",
+  "15.13#3/3",
+  "15.13#3/4",
+  "15.13#4/2",
+  "15.13#4/3",
+  "15.13#4/4",
+  "15.13#4/5",
+  "15.13#5/1",
+  "15.13#5/2",
+  "15.13#5/5",
+  "15.13#6/1",
+  "15.13#6/2",
+  "15.13#6/4",
+  "15.13#6/5",
+  "15.13#8/2",
+  "15.13#8/3",
+  "15.13#8/4",
+  "15.13#8/5",
+  "15.13#9/2",
+  "15.13#9/3",
+  "15.13#9/4",
+  "4.9.8#2/1",
+  "4.9.8#2/2",
+  "4.9.8#2/3",
+  "4.9.8#2/4",
+  "4.9.8#3/1",
+  "4.9.8#3/2",
+  "4.9.8#3/3",
+  "4.9.8#3/4",
+  "4.9.8#3/5",
+  "4.9.8#4/2",
+  "4.9.8#4/4",
+  "4.9.8#4/5",
+  "4.9.8#5/2",
+  "4.9.8#5/3",
+  "4.9.8#5/4",
+  "4.9.8#5/5",
+  "6.3.1#2/2",
+  "6.3.1#2/3",
+  "6.3.1#2/5"
+ ],
+ "judged": [
+  "11.2#1/3",
+  "11.2#3/2",
+  "11.2#3/4",
+  "11.2#4/2",
+  "11.2#4/3",
+  "15.13#11/1",
+  "15.13#11/3",
+  "15.13#11/4",
+  "15.13#11/5",
+  "15.13#12/1",
+  "15.13#12/2",
+  "15.13#12/3",
+  "15.13#12/4",
+  "15.13#12/5",
+  "15.13#15/2",
+  "15.13#18/3",
+  "15.13#18/4",
+  "15.13#7/2"
+ ],
+ "judged_supported": 12,
+ "supported": 12,
+ "support": {
+  "11.2#1/3": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "The color each list has in the sync app (DAVx5, EteSync, DecSync, Infomaniak) or on its server. Only the account's sync app writes it from the server, and that sync is outside the tools. apis.sql.execute can read and set tasksorg.lists.color, but no tool gives the current remote color, so the assistant cannot keep the lists' colors up to date with the other side.",
+   "check": "",
+   "rejudged": true,
+   "was_supported": false
+  },
+  "11.2#3/2": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "tasksorg.lists has no order or position column, and no other table stores an order of lists. The order of the user's lists cannot be read.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "11.2#3/4": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT l.uuid, l.name, l.color, l.icon, l.access, l.account, a.name AS account_name, a.type AS account_type FROM tasksorg.lists l LEFT JOIN tasksorg.accounts a ON a.uuid = l.account WHERE l.deleted = 0 ORDER BY l.name. The filter deleted = 0 comes from the lists table's own column; the user gives no values.",
+     "takes": "Every live list with its access level ('owner', 'read_write' or 'read_only') and its account, so the user can see which lists they may change."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT l.uuid, l.name, l.access, l.account FROM tasksorg.lists l WHERE l.deleted = 0 AND l.access <> 'read_only' ORDER BY l.name. This narrows the lists by access level, the criterion the story asks for. Per tasks.A3, adding a task to a read_only list is refused.",
+     "takes": "Only the lists that take new tasks ('owner' or 'read_write'), whose uuid values the other app offers as targets when it adds a task (tasks.list)."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "SELECT uuid, name, access FROM tasksorg.lists WHERE deleted = 0, filtered by access <> 'read_only' (owner or read_write), to show which lists can be changed and to offer only those for new tasks."
+    }
+   ]
+  },
+  "11.2#4/2": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT uuid, name, color, icon FROM tasksorg.lists WHERE uuid = '<list uuid the other app holds, e.g. from a task's list column>' (or WHERE name = '<list name the user gives>' AND deleted = 0 when the user names the list)",
+     "takes": "That one list's color ('#rrggbb' or NULL for no color) and icon (a Material Symbols name, or NULL for the default list icon), which the app uses to style the tasks it shows from that list."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "SELECT name, color, icon FROM tasksorg.lists WHERE uuid = the chosen list, to read that one list's color and icon."
+    }
+   ]
+  },
+  "11.2#4/3": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "tasksorg.lists has no order or position column, so where a list sits in the user's order cannot be read.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "15.13#11/1": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT uid, name, address, latitude, longitude, radius FROM tasksorg.places ORDER BY name. No values from the user.",
+     "takes": "Every saved place, with its uid (what tasks.place points to), name, address, coordinates and radius: every location a task can be tied to."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "SELECT uid, name, address, latitude, longitude, radius FROM tasksorg.places, to list every saved place."
+    }
+   ]
+  },
+  "15.13#11/3": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "tasksorg.places stores only name, address, latitude, longitude and radius. It has no phone number or website, so these cannot be read.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "15.13#11/4": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT uid, name, address, latitude, longitude FROM tasksorg.places. No values from the user.",
+     "takes": "Each saved place's latitude (degrees north) and longitude (degrees east), with its name and address, for the map app to plot or route to."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "SELECT uid, name, latitude, longitude FROM tasksorg.places, to read each saved place's coordinates."
+    }
+   ]
+  },
+  "15.13#11/5": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT uid, name, address, radius FROM tasksorg.places ORDER BY name. No values from the user.",
+     "takes": "Each saved place's radius in meters: how near counts as arriving at or leaving the place for its location reminders."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "SELECT uid, name, radius FROM tasksorg.places, to read each saved place's radius in meters."
+    }
+   ]
+  },
+  "15.13#12/1": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "INSERT INTO tasksorg.places (latitude, longitude, name, address, radius) VALUES (<latitude from the map app>, <longitude from the map app>, '<place name the user or map app gives>', '<address from the map app, or NULL>', <radius in meters if the user gives one, else omit or NULL>) RETURNING uid, name, address, latitude, longitude, radius. Allowed by places.A2. places.T1 gives uid, name '' and radius 250 when these are not given. places.S1 checks the latitude and longitude ranges and that radius is above 0.",
+     "takes": "The new place's uid, which the user can later set as tasks.place to tie tasks to it, and the stored values, to confirm the save."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "INSERT INTO tasksorg.places (latitude, longitude, name, address, radius) ... RETURNING uid (places.A2). The app gives uid, name '' and radius 250 when these are not given (places.T1). Tasks can then point to the place through tasks.place."
+    }
+   ]
+  },
+  "15.13#12/2": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "tasksorg.places has only name, address, latitude, longitude and radius. It has no phone number or website column, so those details cannot be read or changed.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "15.13#12/3": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT uid, name, address, radius FROM tasksorg.places WHERE name ILIKE '%<place name the user gives>%'",
+     "takes": "The uid and current radius of the place the user means. If several places match, the assistant asks the user which one."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "UPDATE tasksorg.places SET radius = <new radius in meters the user gives, above 0> WHERE uid = '<uid from the previous call>' RETURNING uid, name, radius. Allowed by places.A2; places.S1 requires a radius above 0.",
+     "takes": "The stored new radius, to confirm the change. The app's location reminders for tasks at this place then follow it."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "SELECT the saved place from tasksorg.places to find its uid and current radius, then UPDATE tasksorg.places SET radius (places.A2; places.S1 requires a value above 0)"
+    }
+   ]
+  },
+  "15.13#12/4": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "tasksorg.places has no color or icon column, so a place's color and icon cannot be read or changed.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "15.13#12/5": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT uid, name, address FROM tasksorg.places WHERE name ILIKE '%<place name the user gives>%'",
+     "takes": "The uid of the place to delete. If several places match, the assistant asks the user which one."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT _id, title FROM tasksorg.tasks WHERE place = '<uid from the previous call>'",
+     "takes": "The tasks filed at that place, to report which ones will be untied from it."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "DELETE FROM tasksorg.places WHERE uid = '<uid from the first call>'. Allowed by places.A2. places.T2 sets place to NULL on every task filed there, and tasks.T17 then removes their arrive and leave reminders in tasksorg.alarms.",
+     "takes": "{\"rows_changed\": 1}, confirming the place is gone."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT count(*) AS still_tied FROM tasksorg.tasks WHERE place = '<uid from the first call>'",
+     "takes": "0, confirming that no task is still tied to the deleted place."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "SELECT the place from tasksorg.places by name to get its uid, then DELETE FROM tasksorg.places WHERE uid = it (places.A2). places.T2 sets place to NULL on the tasks filed there, and tasks.T17 removes their arrive/leave reminders"
+    }
+   ]
+  },
+  "15.13#15/2": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT t._id, t.title, t.list, l.access FROM tasksorg.tasks t LEFT JOIN tasksorg.lists l ON l.uuid = t.list WHERE t.title ILIKE '%<task title the user gives>%' AND t.completed = 0 AND t.deleted = 0",
+     "takes": "The _id of the task that the location reminder is for. Its list's access is also read: under tasks.A3, a task in a read_only list cannot get a place, so the assistant tells the user instead of proceeding."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "BEGIN",
+     "takes": "The start of one transaction, so either all the changes take effect or none do."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "INSERT INTO tasksorg.places (name, address, latitude, longitude, radius) VALUES ('<place name the user gives>', '<address the user gives, or NULL>', <latitude the user/app gives>, <longitude the user/app gives>, <radius the user gives, or NULL for 250>) RETURNING uid",
+     "takes": "The new place's uid (places.T1)."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "UPDATE tasksorg.tasks SET place = '<uid from the INSERT>' WHERE _id = <task _id from the first call>",
+     "takes": "{\"rows_changed\": 1}: the task is tied to the new place."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "INSERT INTO tasksorg.alarms (task, type, offset_minutes, repeat_count, repeat_minutes) VALUES (<task _id from the first call>, '<'arrive' or 'leave' as the user asks>', NULL, <repeat count the user gives, else 0>, <repeat minutes the user gives, else 0>) RETURNING _id, task, type. Allowed by alarms.A2; offset_minutes must be NULL for arrive and leave (alarms.S1).",
+     "takes": "The new reminder's _id (alarms.T1)."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "COMMIT. At COMMIT, places.S1, across.S2 (the task's place exists), across.S4 (an arrive or leave reminder's task has a place) and alarms.S1 are checked. If any check fails, or if a statement above failed (in which case the assistant sends ROLLBACK instead), nothing takes effect. On a concurrency failure, the assistant reruns the whole transaction.",
+     "takes": "Success: the place, the task's link to it and the reminder all exist together. On a refusal, none of them exist, so no reminder ever points at an unsaved place."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "BEGIN; INSERT INTO tasksorg.places (name, address, latitude, longitude, radius) RETURNING uid; UPDATE tasksorg.tasks SET place = that uid for the task; INSERT INTO tasksorg.alarms (task, type 'arrive' or 'leave'); COMMIT. If any part fails (across.S2, across.S4, alarms.S1, places.S1), nothing takes effect"
+    }
+   ]
+  },
+  "15.13#18/3": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT uuid, name, icon, account FROM tasksorg.lists WHERE name ILIKE '%<list name the user gives>%' AND deleted = 0",
+     "takes": "The uuid and current icon of the list the user means. If several lists match, the assistant asks the user which one."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "UPDATE tasksorg.lists SET icon = '<Material Symbols icon name the user chooses, e.g. 'work' or 'shopping_cart'>' WHERE uuid = '<uuid from the previous call>' RETURNING uuid, name, icon. Allowed by lists.A2.",
+     "takes": "The stored new icon, confirming that the list now shows it."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "SELECT the list from tasksorg.lists by name to get its uuid, then UPDATE tasksorg.lists SET icon to a Material Symbols icon name (lists.A2)"
+    }
+   ]
+  },
+  "15.13#18/4": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "One SELECT statement built from the list name the user gives: SELECT uuid, name, account, color, icon, access FROM tasksorg.lists WHERE deleted = 0 AND name = '<list name from the user>'",
+     "takes": "The `uuid` of the list the user means, and its current `color` and `icon`. If several lists share the name, the assistant tells them apart by `account` and shows the user the current color and icon. If none matches, it asks the user."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "One UPDATE statement, which lists.A2 allows: UPDATE tasksorg.lists SET color = NULL, icon = NULL WHERE uuid = '<uuid returned by the first call>' RETURNING uuid, name, color, icon. It sets only `color = NULL` or only `icon = NULL` when the user asks to remove just one of them.",
+     "takes": "The returned row with `color` and/or `icon` now NULL. This confirms the list shows no color and the default list icon. NULL color passes lists.S1, so the COMMIT is not refused."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "SELECT the list from tasksorg.lists to get its uuid, then UPDATE tasksorg.lists SET color = NULL and/or icon = NULL (lists.A2)"
+    }
+   ]
+  },
+  "15.13#7/2": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "One SELECT statement from the story, with no user values: SELECT uuid, name, type, url FROM tasksorg.accounts ORDER BY name",
+     "takes": "For every account: its `name`, its `type` (the sync service: `local`, `google_tasks`, `caldav`, `etebase`, `microsoft_todo` or `opentasks`), and for `caldav`/`etebase` its server `url`. The assistant reports each account with the service its type names."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "SELECT uuid, name, type, url FROM tasksorg.accounts to show each account's sync service type"
+    }
+   ]
+  }
+ }
+}

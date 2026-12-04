@@ -842,6 +842,9 @@ def judge(app: str, tag: str, docs: str, group_rows: list[dict], feats: dict, sp
 
 PORTED_CATALOG = st.HERE.parent / "story_success" / "inputs" / "ported_catalog"
 """The State catalog condition 2's agent was given, per app (sources.json says which run's spec.json it came from)."""
+REDLINE_CATALOG = st.HERE.parent / "story_success" / "inputs" / "redline_catalog"
+"""The State catalog the red-line condition 2's agent was given, per app (../story_success/scripts/redline_catalog.py
+writes it from the runs' spec.json, and sources.json says which)."""
 
 
 def half_way_release(app: str) -> str | None:
@@ -852,11 +855,11 @@ def half_way_release(app: str) -> str | None:
     return json.loads(path.read_text())["apps"][app]["half_way_release"]
 
 
-def catalog_docs(app: str) -> tuple[str, set[str]]:
-    """Condition 2's State catalog as the documents a judgment reads: the state-only tools of the other releases'
-    judgments (aps.STATE_ONLY_TOOLS, naming the State catalog where they name the state schema), then the catalog;
-    and the tool names a trajectory may use (apis.sql.execute and the functions the catalog names)."""
-    text = (PORTED_CATALOG / f"{app}.md").read_text()
+def catalog_docs(app: str, folder=PORTED_CATALOG) -> tuple[str, set[str]]:
+    """Condition 2's State catalog (in folder) as the documents a judgment reads: the state-only tools of the other
+    releases' judgments (aps.STATE_ONLY_TOOLS, naming the State catalog where they name the state schema), then the
+    catalog; and the tool names a trajectory may use (apis.sql.execute and the functions the catalog names)."""
+    text = (folder / f"{app}.md").read_text()
     tools = aps.STATE_ONLY_TOOLS.replace("the state schema below", "the State catalog below").replace(
         "the state schema's App code section names", "the State catalog names")
     allowed = {"apis.sql.execute"} | {x for f in re.findall(r"`([A-Za-z_][\w.]*)\(", text)
@@ -901,6 +904,45 @@ def ported(app: str) -> None:
     (fdir(app) / "ported_support.json").write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n")
     print(f"{app} {tag}: {out['supported']}/{len(todo)} supported on condition 2's State catalog "
           f"({out['judged_supported']} judged supported before the trajectory recheck)", flush=True)
+
+
+def redline(app: str) -> None:
+    """Figure 7's original-stories tick for an app whose condition 2 is the red-line app (@user 2026-12-04 14:53,
+    ../../REQUIREMENTS.md §평가 1a): the stories the app was built from (../story_success/inputs/condition2/<app>/
+    map.json, the red line's at the half-way release) count as supported, and every other story Figure 2 counts is
+    judged on the State catalog the app's agent was given (REDLINE_CATALOG) with ported()'s steps: judge, check, judge
+    again and check again, then every supported verdict again as a trajectory. The red line counts only the columns
+    its stories' latest-version trajectories touch, while the app built from them holds whole tables
+    (../story_success/results.md, the section on the red-line runs outside the tick). Writes
+    feasible/redline_support.json; the answers are cached, so a rerun calls no model."""
+    import hashlib
+    import trajectory as tr
+    tag = half_way_release(app)
+    catalog = REDLINE_CATALOG / f"{app}.md"
+    if not tag or not catalog.exists():
+        return
+    st.set_app(app)
+    tj = tr.setup(app)
+    cmap = st.HERE.parent / "story_success" / "inputs" / "condition2" / app / "map.json"
+    built = set(json.loads(cmap.read_text())["ids"].values())
+    todo = sorted(s for s in tj["stories"] if s not in built)
+    feats = {f["fid"]: f for f in st.read_jsonl(st.FEATURES)}
+    rows = {r["sid"]: r for r in st.read_jsonl(st.STORIES)}
+    docs, allowed = catalog_docs(app, REDLINE_CATALOG)
+    judged = judge(app, tag, docs, [rows[s] for s in todo], feats, st.APPS[app], pre="fredline") if todo else {}
+    new = recheck_release(app, tag, docs, allowed, judged, rows, feats, True, "fredline", complete=True)
+    support = {s: (new[s] if s in new else {**v, "supported": False, "was_supported": False})
+               for s, v in judged.items()}
+    out = {"app": app, "release": tag, "catalog": f"story_success/inputs/redline_catalog/{app}.md",
+           "catalog_sha256": hashlib.sha256(catalog.read_bytes()).hexdigest(),
+           "map_sha256": hashlib.sha256(cmap.read_bytes()).hexdigest(),
+           "built": sorted(built & set(tj["stories"])), "judged": todo,
+           "judged_supported": sum(1 for v in judged.values() if v.get("supported")),
+           "supported": sum(1 for v in support.values() if v.get("supported")), "support": support}
+    (fdir(app) / "redline_support.json").write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n")
+    print(f"{app} {tag}: built from {len(out['built'])}; {out['supported']}/{len(todo)} others supported on the "
+          f"red-line app's State catalog ({out['judged_supported']} judged supported before the trajectory recheck)",
+          flush=True)
 
 
 # ---------------------------------------------------------------- place: the first experiment's points
@@ -1390,8 +1432,9 @@ def bound(check: bool = False, as_commit: str | None = None) -> None:
     result = {"story_support_commit": None, "median_order_sha256": sha(median_path),
               "rule": "Figure 2's count at each app's half-way release (feasible.py bound): api, the release's API "
                       "(rechecked); same, the red line: the API's stories and those judged on condition 2's State catalog; random, the state of "
-                      "condition 3's median order; count, Figure 2's values at the release's x (api, same, and the "
-                      "median of the 10,000 random orders after x stories)", "apps": {}}
+                      "condition 3's median order; redline, where condition 2 is the red-line app, the stories it was "
+                      "built from and the others judged on its State catalog; count, Figure 2's values at the release's "
+                      "x (api, same, and the median of the 10,000 random orders after x stories)", "apps": {}}
     import aligned
     used = [median_path, aligned.OUT, Path(tr.__file__), Path(aligned.__file__), Path(__file__)]
     for app in BOUND_APPS:
@@ -1418,8 +1461,17 @@ def bound(check: bool = False, as_commit: str | None = None) -> None:
         if (len(sets["api"]), len(sets["same"])) != (step["api"], step["exoapp"]):
             raise SystemExit(f"{app}: the sets ({len(sets['api'])}, {len(sets['same'])}) differ from trajectory.json "
                              f"({step['api']}, {step['exoapp']})")
-        files = [d / "trajectory.json", d / "columns.json", cmap] + sorted(F.glob("*.json")) + sorted(
-            d.glob("api_support*.json")) + sorted(d.glob("start_support*.json"))
+        # the red-line app's tick (redline()): the stories it was built from and the others its State catalog supports
+        cmap2 = st.HERE.parent / "story_success" / "inputs" / "condition2" / app / "map.json"
+        red_path = F / "redline_support.json"
+        if red_path.exists():
+            red = json.loads(red_path.read_text())
+            if red["map_sha256"] != sha(cmap2) or set(red["built"]) | set(red["judged"]) != set(stories):
+                raise SystemExit(f"{app}: feasible/redline_support.json is not of condition2/{app}/map.json and "
+                                 "Figure 2's stories; run feasible.py redline again")
+            sets["redline"] = sorted(set(red["built"]) | {s for s, v in red["support"].items() if v.get("supported")})
+        files = [d / "trajectory.json", d / "columns.json", cmap] + ([cmap2] if red_path.exists() else []) + sorted(
+            F.glob("*.json")) + sorted(d.glob("api_support*.json")) + sorted(d.glob("start_support*.json"))
         used += files
         result["apps"][app] = {
             "half_way_release": tag, "N": step["x"], "N_condition3": m["N"], "stories": t["n"],
@@ -1427,6 +1479,10 @@ def bound(check: bool = False, as_commit: str | None = None) -> None:
             "same_from": "trajectory.json steps[].exoapp (the red line): the stories the release's API supports and "
                          "those judged on condition 2's State catalog (feasible/ported_support.json, "
                          "../story_success/inputs/ported_catalog/)",
+            **({"redline_from": "the red-line app's tick (feasible.py redline): the stories it was built from "
+                                "(../story_success/inputs/condition2/<app>/map.json) and the others judged supported "
+                                "on its State catalog (feasible/redline_support.json, "
+                                "../story_success/inputs/redline_catalog/)"} if "redline" in sets else {}),
             "count": {"api": step["api"], "same": step["exoapp"], "random": t["random"]["median"][step["x"] - 1]},
             "sets_size": {k: len(v) for k, v in sets.items()},
             "condition3_stories_in_set": len(got),
@@ -1607,7 +1663,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("step", choices=["mark", "map", "recheck", "release", "place", "numbers", "admin", "cost", "all",
                                      "state", "summary", "api", "never", "steps", "table", "bound", "installed",
-                                     "complete", "ported", "inapp"])
+                                     "complete", "ported", "inapp", "redline"])
     ap.add_argument("app", nargs="?", default="all")
     ap.add_argument("--only", nargs="*", help="recheck: these files only (api_support, start_support, ...)")
     ap.add_argument("--extend-installed", action="store_true", help="installed: check remaining keyword matches after the two passes")
@@ -1677,7 +1733,7 @@ def main() -> None:
             recheck(app, a.only)
         else:
             {"mark": mark, "map": map_, "release": release, "place": place, "numbers": numbers, "admin": admin,
-             "cost": cost, "ported": ported}[a.step](app)
+             "cost": cost, "ported": ported, "redline": redline}[a.step](app)
 
 
 if __name__ == "__main__":

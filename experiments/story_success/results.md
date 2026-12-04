@@ -1374,17 +1374,34 @@ wger 는 눈금 125/204 에 막대 128/204 이고, 눈금 밖 성공 29 개와 �
 |---|---|---|---|
 | 같은 표의 다른 column 을 앱이 가짐 | 13 | 8 | 21 |
 | 첫 릴리스 옮긴 앱의 column 과 행 id | 12 | 0 | 12 |
-| 그 story 만의 함수 없이 됨 | 2 | 2 | 4 |
-| 요청이 story 가운데 앱에 있는 부분만 물음 | 2 | 0 | 2 |
+| 그 story 만의 함수 없이 됨 | 0 | 2 | 2 |
+| 요청이 story 가운데 앱에 있는 부분만 물음 | 4 | 0 | 4 |
 | 채점이 앱 state 로 가를 수 없는 답을 받음 | 0 | 1 | 1 |
 
 - **까닭.** 빨간 선의 state 는 받은 story 들이 최신 버전에서 읽거나 바꾼 column 만 쌓는다(`../story_support/scripts/trajectory.py` 의 `setup_feasible`: `need` 는 `feasible/marks.json` 의 trajectory 가 건드린 항목이고, 받은 story 는 그것만 `implemented_brings` 로 가져온다). 개발자 자리는 받은 story 를 위해 표를 만들 때 그 경로가 건드리지 않은 column 과 여러 story 에 쓰이는 함수까지 만들고, 출발점인 첫 릴리스 옮긴 앱의 state 도 갖는다. 그래서 이 조건의 앱은 눈금이 세는 것보다 많은 story 를 지원한다. 위 절의 "Figure 2 가 덜 셈" 이 조건 3 에서 보인 것과 같은 현상이다.
 - **같은 표의 다른 column 을 앱이 가짐 (21).** wger 최신 버전은 몸무게를 공식 측정 항목(`is_official`)의 측정값으로 저장해, 받은 몸무게 story 들(예: 1.7#33/1 하루 몸무게 기록)의 경로는 합쳐서 `measurements_category` 의 `id`·`unit`·`is_official`·`user_id` 와 `measurements_measurement` 의 `category_id`·`date`·`value`·`extra_data`·`id` 만 읽는다. 측정 항목의 이름(`name`)과 측정값의 메모(`notes`)는 받은 story 가 하나도 건드리지 않아 빨간 선의 state 에 끝내 들어오지 않았고, 그것을 쓰는 story 11 개가 지원되지 않는다고 세어졌다(U1-142 는 앱에 없는 그래프 설정도 표시됐지만 요청은 단위만 묻는다). 개발자 자리는 s097(측정값 하나 지우기)·s108–s114(측정값을 날·주·달로 묶기 등)를 위해 측정 표를 이름·단위·메모까지 갖춰 만들었다. Tasks.org 의 `places` 는 받은 story(s007 다른 앱이 할 일의 목록·tag·장소를 읽음 등)의 경로가 `uid`·`name`·`address` 만 읽어 위도·경도·반경이 빠졌지만, 1단계는 좌표가 필요 없는 s072(장소의 이름과 주소 보기)·s092(할 일에 장소 붙이기)를 위해 장소 표를 위도·경도·반경까지 만들었다(5 개). 목록 아이콘(`lists.icon`, Tasks.org 3 개)과 재료 그림의 license(`nutrition_image.license_id`·`license_author`, wger 2 개)도 같다.
 - **첫 릴리스 옮긴 앱의 column 과 행 id (12, wger).** 템플릿 story 9 개 가운데 8 개는 빨간 선의 state 에 `auth_user.id` 가 없어 지원되지 않는다고 세어졌다: 받은 story 가운데 그것을 건드린 것이 없고, `auth_user` 에서는 `email` 하나만 들어왔다. 앱은 1.0 옮긴 앱부터 사용자 표를 갖고, `manager_trainingschedule` 의 `is_template`·`is_public` 은 s071·s086 을 위해 더했다. 넷(U1-191 은 이것 하나)에서 빠졌다고 본 `manager_slot.comment` 는 1.0 의 `manager_setting.comment` 가 갖고, 그 요청들은 메모를 묻지 않는다. 진행 규칙에 상한을 두는 story 3 개(U1-195·U1-196·U1-199)는 최신 버전 설정 표의 `id` 하나만 빠졌다고 세어졌다: 받은 story 들은 그 표를 읽기만 해 `id` 를 건드리지 않았다. 앱은 같은 정보를 `manager_progression` 의 row 로 두고, row 마다 id 가 있다.
-- **그 story 만의 함수 없이 됨 (4).** 빨간 선은 X story 를 그 story 만의 함수(`fn:<sid>`)가 있어야 지원된다고 보고, 그 함수는 그 story 가 들어올 때만 생긴다. wger U1-218·U1-219(날짜의 계획, 진행 규칙이 반영된 그날의 무게)는 받은 story(s016·s022·s045·s046·s048·s106–s125)를 위해 만든 `wger_routine_plan`·`wger_routine_dates`·`wger_set_exercise_targets` 로 됐다. Tasks.org U1-037(바꿀 수 있는 목록 수)은 `lists.access` 를 읽어서, U1-110(장소를 지우고 할 일에서 떼기)은 `places.T2` 트리거로 됐다.
-- **요청이 story 가운데 앱에 있는 부분만 물음 (2, wger).** U1-084 는 운동의 다른 이름과 번역을 보는 story 지만 요청은 독일어 번역 "Kniebeuge" 만 묻고, U1-094 는 운동의 모든 정보(영상·별칭 포함)를 보는 story 지만 요청은 그림 수만 묻는다. 앱에는 별칭 표와 영상 표가 없다.
+- **그 story 만의 함수 없이 됨 (2, Tasks.org).** 빨간 선은 X story 를 그 story 만의 함수(`fn:<sid>`)가 있어야 지원된다고 보고, 그 함수는 그 story 가 들어올 때만 생긴다. U1-037(바꿀 수 있는 목록 수)은 `lists.access` 를 읽어서, U1-110(장소를 지우고 할 일에서 떼기)은 `places.T2` 트리거로 됐다.
+- **요청이 story 가운데 앱에 있는 부분만 물음 (4, wger).** U1-084 는 운동의 다른 이름과 번역을 보는 story 지만 요청은 독일어 번역 "Kniebeuge" 만 묻고, U1-094 는 운동의 모든 정보(영상·별칭 포함)를 보는 story 지만 요청은 그림 수만 묻는다. 앱에는 별칭 표와 영상 표가 없다. U1-218·U1-219 는 날짜의 계획을 세트·무게·횟수·휴식과 함께 보는 story 다. 앱은 받은 story(s016·s022·s045·s046·s048·s106–s125)를 위해 만든 `wger_routine_plan`·`wger_routine_dates`·`wger_set_exercise_targets` 로 세트와 무게를 주지만 세트 사이 휴식은 담지 않고, 요청은 세트 수와 무게만 묻는다. 휴식의 자리가 없다는 것은 아래 절의 판정이 찾았다.
 - **채점이 앱 state 로 가를 수 없는 답을 받음 (1, Tasks.org U1-086).** "Nextcloud (personal) 계정은 DAVx5·DecSync·Google Tasks 가운데 무엇인가" 에 agent 는 `accounts.type` 을 읽어 `opentasks` 를 받고 DAVx5 라고 답했다. 사실의 표(F034)는 DAVx5 계정이지만 이 앱은 DAVx5 와 DecSync 를 모두 `opentasks` 로 담아, 답은 State catalog 의 예("such as DAVx5")와 계정 이름에서 왔다. 자리 확인 호출(claude-opus-5-5, effort high)은 답이 그 column 을 거쳤다며 받았고, 짐작 확인은 두 선택지 질문과 예/아니요 질문에만 돌아 이 세 선택지 질문은 거치지 않았다. 이 실행을 빼면 Tasks.org 막대는 107/124(86.3%)로 눈금 106/124(85.5%)보다 여전히 높다. 결과를 본 뒤 찾은 채점 잘못이고, Figure 7 의 수는 아직 바꾸지 않았다.
-- **Figure 7 에 뜻하는 것.** 눈금 밖 성공 40 개 가운데 39 개는 앱이 실제로 그 state(또는 같은 일을 하는 함수·트리거)를 가져서 된 것이다. 이 조건의 눈금은 받은 story 들의 경로가 건드린 column 으로 센 것이라 앱이 지원하는 story 보다 적게 잡힌다. 같은 칸에서 눈금 안 story 가 wger 26 개, Tasks.org 9 개 실패해 두 방향이 거의 상쇄되고, 막대가 눈금을 3 개, 2 개 넘는 데 그쳤다. 같은 조건의 Zotero 는 눈금 밖 성공이 1 개라 막대가 눈금 아래에 있다(`figure7_counts.json` 의 `outside`).
+- **Figure 7 에 뜻하는 것.** 눈금 밖 성공 40 개 가운데 39 개는 요청이 묻는 state(또는 같은 일을 하는 함수·트리거)를 앱이 실제로 가져서 된 것이다. 이 조건의 눈금은 받은 story 들의 경로가 건드린 column 으로 센 것이라 앱이 지원하는 story 보다 적게 잡힌다. 같은 칸에서 눈금 안 story 가 wger 26 개, Tasks.org 9 개 실패해 두 방향이 거의 상쇄되고, 막대가 눈금을 3 개, 2 개 넘는 데 그쳤다. 같은 조건의 Zotero 는 눈금 밖 성공이 1 개라 막대가 눈금 아래에 있었다. 사용자는 이 조건의 눈금을 그 앱의 State catalog 로 다시 판정하기로 했다(아래 절).
+
+### 빨간 선 앱의 눈금을 그 앱의 State catalog 로 다시 판정 (2026-12-04)
+
+> 사용자 결정 14:53(`../../REQUIREMENTS.md` §평가 1a): 빨간 선 앱의 눈금은 그 앱을 만들 때 넣은 story 에, 나머지 story 가운데 그 앱의 State catalog 로 판정해 지원되는 story 를 더한 수다. 옮긴 앱의 눈금을 그 앱의 catalog 로 판정한 것과 같은 절차이고, 넣은 story 는 판정하지 않는다(판정 범위는 agent 가 정함, 사용자 확인 전).
+
+- **catalog.** `scripts/redline_catalog.py` 가 casablanca 에서 각 앱의 새 조건 2 실행마다 agent 가 받은 글을 펼쳐, 앱마다 글이 하나임(wger 225 번, Tasks.org 128 번, Zotero 35 번)을 확인하고 `inputs/redline_catalog/` 에 두었다.
+- **판정.** `../story_support/scripts/feasible.py redline` 이 넣지 않은 story 를 옮긴 앱 판정(`ported`)과 같은 단계(판정·확인·다시 판정·다시 확인, 지원된다고 본 것은 trajectory 로 다시 확인)로 판정했다. claude-opus-5-5, effort high, macmini 에서 chaosphch(Ultra) 계정으로 15:01–15:03 에 호출 37 번, $8.40(wger 23 번 $4.95, Tasks.org 10 번 $2.02, Zotero 4 번 $1.43). 그 사이 chaosphch 의 7일 사용량은 53% 에서 55% 로 올랐지만, 같은 시간에 다른 대화들도 이 계정을 썼다.
+
+| 앱 | 넣은 story | 판정한 story | 지원 | 눈금 (전 → 후) | 막대 |
+|---|---|---|---|---|---|
+| wger | 125 | 79 | 30 | 125 → 155 / 204 (61.3% → 76.0%) | 128 (62.7%) |
+| Tasks.org | 106 | 18 | 12 | 106 → 118 / 124 (85.5% → 95.2%) | 108 (87.1%) |
+| Zotero | 30 | 5 | 1 | 30 → 31 / 35 (85.7% → 88.6%) | 17 (48.6%) |
+
+- **눈금 밖 성공.** wger 29 → 4, Tasks.org 11 → 0, Zotero 1 → 1 이다(`figure7_counts.json` 의 `outside`). 남은 다섯은 모두 요청이 story 가운데 앱에 있는 부분만 묻는 경우다: wger U1-084·U1-094(별칭·영상), U1-218·U1-219(세트 사이 휴식), Zotero U1-018(story 는 그룹 자료실의 항목이나 모음을 고르는 링크를 원하지만, 앱의 `zotero_item_link` 는 항목을 여는 링크만 만들고 요청은 그 링크만 원한다). 이제 18 개 막대가 모두 눈금 아래다.
+- **지원되지 않은 story 의 예.** Tasks.org 는 목록 순서(2), 장소의 전화번호·웹사이트(2)와 색·아이콘, sync 앱이 서버에서 받는 목록 색이다: 이 앱에 그 column 이 없다. Tasks.org U1-086 의 story(15.13#7/2, 계정 종류 보기)는 `accounts.type` 이 있어 지원으로 판정됐다. 그 요청이 묻는 DAVx5 와 DecSync 의 구별은 이 앱의 state 에 없으므로 위의 채점 잘못은 그대로이고, 짐작 확인을 넓힐지는 사용자 결정을 기다린다(research-radar task-tree SP.157.6).
+- **반영.** `../story_support/scripts/feasible.py bound` 가 `inputs/figure2_bound.json` 에 앱마다 `sets.redline` 을 더했고(`bound check` 통과), `scripts/figure2_ticks.py` 가 그것을 눈금으로 그린다. Immich·ListenBrainz·Joplin 은 새 조건 2 가 Figure 7 에 들어올 때 같은 판정을 한다(넣지 않은 story 138·75·13 개).
 
 ## 조건 1 이 받은 HTTP 500 (결과를 본 뒤의 분석)
 

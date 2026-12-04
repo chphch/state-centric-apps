@@ -21,7 +21,8 @@ HERE = Path(__file__).resolve().parents[1]
 DATES = {"immich": "20261203", "listenbrainz": "20261202", "wger": "20261202", "tasksorg": "20261201",
          "zotero": "20261201", "joplin": "20261201"}
 # The apps whose condition 2 is the red-line app (../../../REQUIREMENTS.md §평가 1a): its grades are of that date,
-# and its Figure 2 support set is the stories the red line counts at the release (inputs/condition2/<app>/map.json).
+# and its tick's set is the stories it was built from (inputs/condition2/<app>/map.json) and the others judged
+# supported on its State catalog (inputs/figure2_bound.json sets.redline, feasible.py redline).
 # The other apps' condition 2 is still the port (c2p) until theirs is graded.
 REDLINE = {"tasksorg": "20261204", "zotero": "20261204", "wger": "20261204b"}
 SAMPLE: set[str] = set()
@@ -43,8 +44,12 @@ def population(root: Path, app: str, shared: dict) -> dict[str, str]:
 
 
 def redline_set(app: str) -> set[str]:
-    """The stories Figure 2's red line counts as supported at the release: the new condition 2's input stories."""
-    return set(json.loads((HERE / "inputs" / "condition2" / app / "map.json").read_text())["ids"].values())
+    """The red-line condition 2's tick set: the stories the app was built from and the others judged supported on its
+    State catalog (inputs/figure2_bound.json sets.redline, written by feasible.py redline and bound)."""
+    sets = json.loads((HERE / "inputs" / "figure2_bound.json").read_text())["apps"][app]["sets"]
+    if "redline" not in sets:
+        raise ValueError(f"{app}: figure2_bound.json has no red-line set; run feasible.py redline and bound")
+    return set(sets["redline"])
 
 
 def count(root: Path) -> dict:

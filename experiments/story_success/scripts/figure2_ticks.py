@@ -44,9 +44,11 @@ def attach(data, figure2, shared, evaluated=None):
             if not support <= ids or len(support) != row["count"][condition]:
                 raise ValueError(f"{key}/{condition}: Figure 2 count and support set disagree")
             if condition == "same" and app.get("c2_kind") == "redline":
-                # the red-line app's tick: the stories Figure 2's red line counts at the release, which are the
-                # app's input stories (../../../REQUIREMENTS.md §평가 1a)
-                support = set(json.loads((INPUTS / "condition2" / key / "map.json").read_text())["ids"].values())
+                # the red-line app's tick: the stories it was built from (the red line's at the release) and the
+                # others judged supported on its State catalog (feasible.py redline; ../../../REQUIREMENTS.md §평가 1a)
+                if "redline" not in row["sets"]:
+                    raise ValueError(f"{key}: figure2_bound.json has no red-line set; run feasible.py redline and bound")
+                support = set(row["sets"]["redline"])
                 if not support <= ids:
                     raise ValueError(f"{key}: the red-line stories are not all in Figure 2's population")
             ticks[condition] = {"count": len(support & common), "stories": len(common)}
@@ -78,7 +80,8 @@ def with_sources(data, figure2_path=INPUTS / "figure2_bound.json", shared_path=I
     result = attach(data, figure2, shared, evaluated)
     result["figure2_tick_source"] = {
         "inputs_sha256": sources,
-        "rule": "Original/Ported: Figure 2 support within the evaluated shared stories. "
+        "rule": "Original/Ported: Figure 2 support within the evaluated shared stories; a red-line condition 2: "
+                "the stories it was built from and the others judged supported on its State catalog. "
                 "Built: the plotted Figure 2 random-order median, count.random / stories, unchanged.",
     }
     return result

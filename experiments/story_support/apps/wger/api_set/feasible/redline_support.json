@@ -1,0 +1,1697 @@
+{
+ "app": "wger",
+ "release": "2.0",
+ "catalog": "story_success/inputs/redline_catalog/wger.md",
+ "catalog_sha256": "a96c918db408be3f891fe7390983c352ec213fc8e46f81aa2bbd07a5b92d2e84",
+ "map_sha256": "62a1cea56eddb13d902e57070d8e5c487a07506f08c0fdc759af11c98d2070e0",
+ "built": [
+  "1.7#1/2",
+  "1.7#1/3",
+  "1.7#11/3",
+  "1.7#12/3",
+  "1.7#14/3",
+  "1.7#14/5",
+  "1.7#15/2",
+  "1.7#16/1",
+  "1.7#16/5",
+  "1.7#17/2",
+  "1.7#17/4",
+  "1.7#19/2",
+  "1.7#19/3",
+  "1.7#19/5",
+  "1.7#20/1",
+  "1.7#20/2",
+  "1.7#20/4",
+  "1.7#20/5",
+  "1.7#21/5",
+  "1.7#24/3",
+  "1.7#24/4",
+  "1.7#25/3",
+  "1.7#25/4",
+  "1.7#26/1",
+  "1.7#26/2",
+  "1.7#26/3",
+  "1.7#26/4",
+  "1.7#27/1",
+  "1.7#27/3",
+  "1.7#28/2",
+  "1.7#29/1",
+  "1.7#29/2",
+  "1.7#29/3",
+  "1.7#3/4",
+  "1.7#32/2",
+  "1.7#32/3",
+  "1.7#32/4",
+  "1.7#33/2",
+  "1.7#34/3",
+  "1.7#34/5",
+  "1.7#35/1",
+  "1.7#35/2",
+  "1.7#35/3",
+  "1.7#35/4",
+  "1.7#35/5",
+  "1.7#4/2",
+  "1.7#4/3",
+  "1.7#5/3",
+  "1.7#6/1",
+  "1.7#6/2",
+  "1.7#6/3",
+  "1.7#6/4",
+  "1.7#6/5",
+  "1.7#7/1",
+  "1.7#7/2",
+  "1.7#7/3",
+  "1.7#7/4",
+  "1.7#7/5",
+  "1.7#9/2",
+  "1.9#1/1",
+  "1.9#1/2",
+  "1.9#1/5",
+  "1.9#2/1",
+  "1.9#2/2",
+  "1.9#2/3",
+  "1.9#2/4",
+  "2.1#1/3",
+  "2.1#15/4",
+  "2.1#16/1",
+  "2.1#16/2",
+  "2.1#16/4",
+  "2.1#16/5",
+  "2.1#17/1",
+  "2.1#17/3",
+  "2.1#17/5",
+  "2.1#18/1",
+  "2.1#18/2",
+  "2.1#18/3",
+  "2.1#18/4",
+  "2.1#18/5",
+  "2.1#19/1",
+  "2.1#19/3",
+  "2.1#19/4",
+  "2.1#2/1",
+  "2.1#2/2",
+  "2.1#2/3",
+  "2.1#2/4",
+  "2.1#2/5",
+  "2.1#21/1",
+  "2.1#21/2",
+  "2.1#21/3",
+  "2.1#21/4",
+  "2.1#21/5",
+  "2.1#5/2",
+  "2.1#6/2",
+  "2.1#8/4",
+  "2.1#8/5",
+  "2.7#1/3",
+  "2.7#1/4",
+  "2.7#12/3",
+  "2.7#12/4",
+  "2.7#13/1",
+  "2.7#13/3",
+  "2.7#13/5",
+  "2.7#14/1",
+  "2.7#14/2",
+  "2.7#14/3",
+  "2.7#14/4",
+  "2.7#16/1",
+  "2.7#16/2",
+  "2.7#2/2",
+  "2.7#2/3",
+  "2.7#2/4",
+  "2.7#2/5",
+  "2.7#3/1",
+  "2.7#3/2",
+  "2.7#3/4",
+  "2.7#4/1",
+  "2.7#4/3",
+  "2.7#4/5",
+  "2.7#6/2",
+  "2.7#7/5",
+  "2.7#8/1",
+  "2.7#8/4",
+  "2.7#8/5"
+ ],
+ "judged": [
+  "1.7#2/5",
+  "1.7#20/3",
+  "1.7#21/4",
+  "1.7#31/4",
+  "1.9#1/4",
+  "2.1#1/4",
+  "2.1#1/5",
+  "2.1#10/1",
+  "2.1#10/2",
+  "2.1#10/3",
+  "2.1#10/4",
+  "2.1#10/5",
+  "2.1#11/3",
+  "2.1#11/4",
+  "2.1#11/5",
+  "2.1#12/1",
+  "2.1#12/2",
+  "2.1#12/3",
+  "2.1#12/4",
+  "2.1#12/5",
+  "2.1#13/1",
+  "2.1#13/2",
+  "2.1#13/4",
+  "2.1#13/5",
+  "2.1#14/1",
+  "2.1#14/2",
+  "2.1#14/3",
+  "2.1#14/4",
+  "2.1#15/1",
+  "2.1#15/3",
+  "2.1#22/1",
+  "2.1#22/2",
+  "2.1#22/3",
+  "2.1#22/4",
+  "2.1#22/5",
+  "2.1#23/1",
+  "2.1#23/2",
+  "2.1#23/3",
+  "2.1#23/4",
+  "2.1#23/5",
+  "2.1#3/1",
+  "2.1#3/2",
+  "2.1#3/4",
+  "2.1#3/5",
+  "2.1#4/1",
+  "2.1#4/2",
+  "2.1#4/5",
+  "2.1#5/5",
+  "2.1#7/1",
+  "2.1#7/3",
+  "2.1#7/4",
+  "2.1#7/5",
+  "2.1#8/2",
+  "2.1#8/3",
+  "2.1#9/2",
+  "2.1#9/4",
+  "2.1#9/5",
+  "2.7#1/1",
+  "2.7#1/2",
+  "2.7#10/1",
+  "2.7#10/2",
+  "2.7#10/3",
+  "2.7#10/5",
+  "2.7#11/2",
+  "2.7#11/3",
+  "2.7#11/4",
+  "2.7#11/5",
+  "2.7#14/5",
+  "2.7#16/3",
+  "2.7#16/4",
+  "2.7#16/5",
+  "2.7#2/1",
+  "2.7#5/1",
+  "2.7#5/3",
+  "2.7#6/3",
+  "2.7#6/4",
+  "2.7#9/2",
+  "2.7#9/3",
+  "2.7#9/4"
+ ],
+ "judged_supported": 30,
+ "supported": 30,
+ "support": {
+  "1.7#2/5": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"SELECT id, name, comment, start, \\\"end\\\", fit_in_week, creation_date FROM wger.manager_trainingschedule WHERE user_id = me() ORDER BY creation_date DESC, id DESC\". There are no other inputs.",
+     "takes": "The id of the routine the user means, matched by the name or comment the user gives. Without one, the newest routine, which is the current workout. Also its start and end, since a routine with no dates has no calendar."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"SELECT p.week, p.iteration, p.date, d.description AS day, p.set_id, p.set_exercise_id, e.name AS exercise, se.type, p.set_number, p.sets, p.repetitions, p.max_repetitions, ru.name AS rep_unit, p.weight, p.max_weight, wu.name AS weight_unit, p.rir FROM wger_routine_plan(<routine id from step 1>) p JOIN wger.manager_day d ON d.id = p.day_id JOIN wger.manager_set_exercises se ON se.id = p.set_exercise_id JOIN wger.exercises_exercise e ON e.id = p.exercise_id LEFT JOIN wger.core_repetitionunit ru ON ru.id = p.repetition_unit_id LEFT JOIN wger.core_weightunit wu ON wu.id = p.weight_unit_id ORDER BY p.week, p.date, p.set_id, p.set_exercise_id, p.set_number\". The routine id comes from step 1.",
+     "takes": "For every week, cycle and training date, each planned exercise's targets per set: rir, repetitions, max_repetitions, weight, max_weight, sets, and their units. Each value is computed by the progression rows, rounding and limits for that cycle. The assistant groups the rows by exercise and set_number and compares cycle to cycle. This shows how rir and the other targets change week by week."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "Optional: \"SELECT pr.set_exercise_id, pr.kind, pr.iteration, pr.value, pr.operation, pr.step, pr.repeat, pr.requires_logs FROM wger.manager_progression pr JOIN wger.manager_set_exercises se ON se.id = pr.set_exercise_id JOIN wger.manager_set s ON s.id = se.set_id JOIN wger.manager_day d ON d.id = s.exerciseday_id WHERE d.training_id = <routine id from step 1> ORDER BY pr.set_exercise_id, pr.kind, pr.iteration\".",
+     "takes": "The progression rules behind the changes, for example rir replaced from week 3, or +2.5 kg repeating each cycle. Rules with requires_logs only apply when the earlier cycle's logs met their targets. The assistant uses them to explain the intended progression."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "reads the user's workout from wger.manager_trainingschedule (user_id = me()), and its days, sets and planned exercises from wger.manager_day, wger.manager_set and wger.manager_set_exercises, with exercise names from wger.exercises_exercise"
+    },
+    {
+     "tool": "wger_routine_plan",
+     "for": "called through apis.sql.execute: gives each date, week and iteration with every planned exercise's targets for that cycle (rir, repetitions, max_repetitions, weight, max_weight, sets and units), so the progression can be followed week by week"
+    },
+    {
+     "tool": "wger_set_exercise_targets",
+     "for": "called through apis.sql.execute: gives the targets of a single planned exercise in a given cycle, including rir"
+    }
+   ]
+  },
+  "1.7#20/3": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "wger.exercises_exerciseimage has no style column (photo, line drawing and so on). An image's style is not stored anywhere, so it cannot be read.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "1.7#21/4": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "An image has no style value, so the style cannot be edited. The license and attribution columns of the user's own uploads can be changed (exercises_exerciseimage.A2), but the style part of the story cannot be done.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "1.7#31/4": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "wger.manager_set (the group of exercises) has no comment column. The only comments are on single repetition entries in wger.manager_setting, one per exercise setting, not one for the group, so a comment on the set group cannot be stored.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "1.9#1/4": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "Translations can be read from wger.exercises_translation, but no table holds an exercise's alternative names (aliases), so those cannot be read.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "2.1#1/4": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "No table holds alternative names (aliases) of exercises, so exercises cannot be searched by alias. Only names in wger.exercises_exercise and wger.exercises_translation are stored.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "2.1#1/5": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "Muscles, equipment, images, translations, comments and license can be read. Exercise videos and alternative names (aliases) are not stored in any table, so the full details the story asks for cannot be given.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "2.1#10/1": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "No table holds progress photos, so they cannot be listed.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "2.1#10/2": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "No table holds progress photos or their descriptions, so a photo cannot be opened.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "2.1#10/3": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "No table holds progress photos or their dates, so the dates cannot be read.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "2.1#10/4": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "The State catalog has no table or function for progress photos, so there are no photos or photo dates to read or filter by.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "2.1#10/5": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "The State catalog has no table or function for progress photos, so no photo, date or description can be read for another app.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "2.1#11/3": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "No progress photo table exists, so there is no photo date to change.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "2.1#11/4": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "No progress photo table exists, so there is no photo description to change.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "2.1#11/5": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "No progress photo table exists, so no photo can be deleted.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "2.1#12/1": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"SELECT id, name, unit FROM wger.measurements_category WHERE user_id = me() ORDER BY name\". There are no other inputs.",
+     "takes": "Every one of the user's measurement categories with its name and unit."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "SELECT id, name, unit FROM wger.measurements_category WHERE user_id = me() to list all of the user's measurement categories"
+    }
+   ]
+  },
+  "2.1#12/2": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"SELECT id, name, unit FROM wger.measurements_category WHERE user_id = me() ORDER BY name\". There are no other inputs.",
+     "takes": "The id of the category the user names."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"SELECT c.id, c.name, c.unit, count(m.id) AS readings, min(m.date) AS first_reading, max(m.date) AS last_reading FROM wger.measurements_category c LEFT JOIN wger.measurements_measurement m ON m.category_id = c.id WHERE c.id = <category id from step 1> AND c.user_id = me() GROUP BY c.id, c.name, c.unit\". The category id comes from step 1.",
+     "takes": "The category's stored setup, which is its name and unit. Also how many readings it holds and their date span."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Read one row of wger.measurements_category (its id, name and unit) for the user's chosen category; optionally read its readings in wger.measurements_measurement"
+    }
+   ]
+  },
+  "2.1#12/3": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"SELECT id, name, unit FROM wger.measurements_category WHERE user_id = me() ORDER BY name\". There are no other inputs.",
+     "takes": "Each category's name and unit. An empty string ('') means the category has no unit."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Read name and unit from wger.measurements_category where user_id = me()"
+    }
+   ]
+  },
+  "2.1#12/4": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "wger.measurements_category holds only name and unit. No chart setting of a category is stored anywhere, so how a category is set to be charted cannot be read.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "2.1#12/5": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"SELECT c.id, c.name, c.unit, (SELECT m.value FROM wger.measurements_measurement m WHERE m.category_id = c.id ORDER BY m.date DESC LIMIT 1) AS latest_value, (SELECT max(m.date) FROM wger.measurements_measurement m WHERE m.category_id = c.id) AS latest_date FROM wger.measurements_category c WHERE c.user_id = me() ORDER BY c.name\". There are no other inputs.",
+     "takes": "All of the user's categories with their units and latest readings. These include blood pressure, heart rate, steps, sleep and body fat, as the user has set them up."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"SELECT creation_date, time, weight FROM wger.weight_weightentry WHERE user_id = me() ORDER BY creation_date, time NULLS FIRST\". There are no other inputs.",
+     "takes": "The user's body weight entries in kg, from oldest to newest. The assistant shows them alongside the categories from step 1."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Read the user's categories (for example blood pressure, heart rate, steps, sleep, body fat) with their units from wger.measurements_category where user_id = me(), and the user's body weight entries from wger.weight_weightentry, to show them together"
+    }
+   ]
+  },
+  "2.1#13/1": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"INSERT INTO wger.measurements_category (name, unit) VALUES (<name the user gives>, <unit the user gives, or '' when none>) RETURNING id, user_id, name, unit\". The name and unit come from the user. user_id is set by the app to me(). The name may not be empty and may have at most 100 characters, and the unit at most 30 characters (measurements_category.S1).",
+     "takes": "The new category's id, name and unit, which confirm it was created."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "INSERT a row into wger.measurements_category with name and unit (measurements_category.A2); the app sets user_id to me()"
+    }
+   ]
+  },
+  "2.1#13/2": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "wger.measurements_category has only name and unit. No table or column groups categories or values, such as the two numbers of a blood pressure reading, so a group of related values cannot be created.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "2.1#13/4": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "wger.measurements_category has no column for a category's chart type or its place in the order, so neither can be read or changed.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "2.1#13/5": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"SELECT c.id, c.name, c.unit, count(m.id) AS readings FROM wger.measurements_category c LEFT JOIN wger.measurements_measurement m ON m.category_id = c.id WHERE c.user_id = me() GROUP BY c.id, c.name, c.unit ORDER BY c.name\". There are no other inputs.",
+     "takes": "The id of the category the user names, and how many entries will go with it."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"DELETE FROM wger.measurements_category WHERE id = <category id from step 1> AND user_id = me()\". The category id comes from step 1.",
+     "takes": "rows_changed = 1. Under measurements_category.T1, the app deletes the category's readings in wger.measurements_measurement."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"SELECT count(*) AS left_over FROM wger.measurements_measurement WHERE category_id = <category id from step 1>\".",
+     "takes": "A count of 0, which confirms the category's entries are gone."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "find the category in wger.measurements_category (user_id = me()), then DELETE it (measurements_category.A3); measurements_category.T1 deletes its readings in wger.measurements_measurement"
+    }
+   ]
+  },
+  "2.1#14/1": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"SELECT id, name, unit FROM wger.measurements_category WHERE user_id = me() ORDER BY name\". There are no other inputs.",
+     "takes": "The id and unit of the category the user names."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"SELECT m.id, m.date, m.value, m.notes FROM wger.measurements_measurement m JOIN wger.measurements_category c ON c.id = m.category_id WHERE m.category_id = <category id from step 1> AND c.user_id = me() ORDER BY m.date DESC\". The category id comes from step 1.",
+     "takes": "Every entry of that category with its date, value and notes. Values are shown in the category's unit from step 1."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "SELECT date, value and notes from wger.measurements_measurement for one category_id, joined to wger.measurements_category with user_id = me()"
+    }
+   ]
+  },
+  "2.1#14/2": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"SELECT c.name, c.unit, m.id, m.date, m.value, m.notes FROM wger.measurements_measurement m JOIN wger.measurements_category c ON c.id = m.category_id WHERE c.user_id = me() AND m.date >= <first day the user gives>::date AND m.date < (<last day the user gives>::date + 1) ORDER BY m.date, c.name\". The range bounds come from the user and are read as dates in the session's time zone, Europe/Berlin. The user may also name a category, which adds \"AND m.category_id = <id>\".",
+     "takes": "All of the user's readings in the range, with each one's category, unit, date, value and notes."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "SELECT the user's readings from wger.measurements_measurement (joined to wger.measurements_category, user_id = me()) whose date falls between the range's bounds"
+    }
+   ]
+  },
+  "2.1#14/3": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "wger.measurements_measurement has no source column, such as manual entry, Google or Apple, so readings cannot be listed or told apart by where they came from.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "2.1#14/4": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"SELECT m.id, c.name, c.unit, m.date, m.value FROM wger.measurements_measurement m JOIN wger.measurements_category c ON c.id = m.category_id WHERE c.user_id = me() ORDER BY m.date DESC\". The user may narrow this with a category or day, which adds \"AND c.name = <name>\" or \"AND m.date::date = <day>\".",
+     "takes": "The id of the reading the user means."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "\"SELECT m.id, c.name AS category, c.unit, m.date, m.value, m.notes FROM wger.measurements_measurement m JOIN wger.measurements_category c ON c.id = m.category_id WHERE m.id = <reading id from step 1> AND c.user_id = me()\". The reading id comes from step 1.",
+     "takes": "The reading's full value, date and notes, with its category's name and unit."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "SELECT the reading's date, value and notes from wger.measurements_measurement by id, with the category name and unit from wger.measurements_category"
+    }
+   ]
+  },
+  "2.1#15/1": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT id, name, unit FROM wger.measurements_category WHERE user_id = me(). The category the user names in the story (e.g. 'Biceps') is matched against these rows.",
+     "takes": "The id and unit of the user's own category the value belongs to."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "INSERT INTO wger.measurements_measurement (category_id, date, value, notes) VALUES (<category id from the previous call>, <date/time the user gives, as a timestamp with time zone>, <value the user gives>, <note text the user gives>) RETURNING id, category_id, date, value, notes. Allowed by measurements_measurement.A2.",
+     "takes": "The stored reading (id, date, value, notes), confirming the record."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "INSERT a reading into wger.measurements_measurement with category_id (one of the user's own categories), date, value and notes (measurements_measurement.A2)"
+    }
+   ]
+  },
+  "2.1#15/3": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT m.id, c.name, c.unit, m.date, m.value, m.notes FROM wger.measurements_measurement m JOIN wger.measurements_category c ON c.id = m.category_id WHERE c.user_id = me() ORDER BY m.date DESC. Can be narrowed by the category name or date the user gives.",
+     "takes": "The id of the reading the user wants to correct, identified from its category, date and value."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "UPDATE wger.measurements_measurement SET value = <corrected value from the user> (and/or date = <corrected date>, notes = <corrected note>) WHERE id = <reading id from the previous call> RETURNING id, date, value, notes. Allowed by measurements_measurement.A2.",
+     "takes": "The corrected row, confirming the change."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "UPDATE the date, value and/or notes of the user's own reading in wger.measurements_measurement (measurements_measurement.A2)"
+    }
+   ]
+  },
+  "2.1#22/1": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT id, name, comment, start, \"end\", fit_in_week, is_public, creation_date FROM wger.manager_trainingschedule WHERE user_id = me() AND is_template = true ORDER BY creation_date DESC",
+     "takes": "Every template the user saved: id, name (or comment for old ones), description, dates, layout and whether it is public."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Reads wger.manager_trainingschedule rows where user_id = me() and is_template is true: id, name, comment, start, end, fit_in_week, is_public, creation_date."
+    }
+   ]
+  },
+  "2.1#22/2": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT id, name, comment, start, \"end\", fit_in_week, is_public FROM wger.manager_trainingschedule WHERE user_id = me() AND is_template = true",
+     "takes": "The id of the template the user names, plus its header data."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT d.id, d.description, d.\"order\", d.is_rest, w.day_of_week FROM wger.manager_day d LEFT JOIN wger.manager_day_day dd ON dd.day_id = d.id LEFT JOIN wger.manager_daysofweek w ON w.id = dd.daysofweek_id WHERE d.training_id = <template id> ORDER BY d.\"order\" NULLS LAST, d.id",
+     "takes": "The template's training days, their order, rest flags and week days."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT s.id AS set_id, s.exerciseday_id, s.\"order\", s.sets, se.id AS set_exercise_id, se.type, se.repetition_unit_id, se.weight_unit_id, se.repetition_rounding, se.weight_rounding, e.id AS exercise_id, e.name FROM wger.manager_set s JOIN wger.manager_set_exercises se ON se.set_id = s.id JOIN wger.exercises_exercise e ON e.id = se.exercise_id WHERE s.exerciseday_id IN (<day ids from the previous call>) ORDER BY s.exerciseday_id, s.\"order\" NULLS LAST, s.id",
+     "takes": "Each day's sets with their planned exercises, names, set types and units."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT set_id, exercise_id, reps, \"order\", comment FROM wger.manager_setting WHERE set_id IN (<set ids from the previous call>) ORDER BY set_id, exercise_id, \"order\", id",
+     "takes": "The repetition entries of each exercise in each set."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT set_exercise_id, kind, iteration, value, operation, step, repeat, requires_logs FROM wger.manager_progression WHERE set_exercise_id IN (<set_exercise ids from the earlier call>) ORDER BY set_exercise_id, kind, iteration",
+     "takes": "The progression steps of each planned exercise."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT * FROM wger_routine_plan(<template id>) ORDER BY date, set_id, set_exercise_id, set_number. Only when start and end from the first call are set.",
+     "takes": "The computed per-date sets, repetitions, weights and reps in reserve across the template's cycles."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Reads the chosen template's row in wger.manager_trainingschedule, then its contents: days in wger.manager_day with their week days (wger.manager_day_day, wger.manager_daysofweek), sets in wger.manager_set, planned exercises in wger.manager_set_exercises with names from wger.exercises_exercise, rep settings in wger.manager_setting, and progression steps in wger.manager_progression."
+    },
+    {
+     "tool": "wger_routine_plan",
+     "for": "Called inside a SELECT to show each training date's sets, repetitions, weights and reps in reserve over the template's dates (only when the template has start and end set)."
+    }
+   ]
+  },
+  "2.1#22/3": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT id, name, comment, start, \"end\", is_public, creation_date, (is_template = true) AS template FROM wger.manager_trainingschedule WHERE user_id = me() ORDER BY template DESC, creation_date DESC",
+     "takes": "The user's workouts split into templates (is_template true) and followed routines (false or NULL), shown as two separate lists."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Reads wger.manager_trainingschedule rows with user_id = me(), split by is_template: templates (true) are listed apart from followed routines (false or NULL)."
+    }
+   ]
+  },
+  "2.1#22/4": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT id, name, comment, start, \"end\", fit_in_week, is_public FROM wger.manager_trainingschedule WHERE user_id = me() AND is_template = true",
+     "takes": "The ids and headers of all templates to compare."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT d.training_id, d.id, d.description, d.\"order\", d.is_rest, w.day_of_week FROM wger.manager_day d LEFT JOIN wger.manager_day_day dd ON dd.day_id = d.id LEFT JOIN wger.manager_daysofweek w ON w.id = dd.daysofweek_id WHERE d.training_id IN (<template ids from the previous call>) ORDER BY d.training_id, d.\"order\" NULLS LAST, d.id",
+     "takes": "Each template's days and week days."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT d.training_id, s.id AS set_id, s.exerciseday_id, s.\"order\", s.sets, se.id AS set_exercise_id, se.type, se.repetition_unit_id, se.weight_unit_id, e.name FROM wger.manager_set s JOIN wger.manager_day d ON d.id = s.exerciseday_id JOIN wger.manager_set_exercises se ON se.set_id = s.id JOIN wger.exercises_exercise e ON e.id = se.exercise_id WHERE d.training_id IN (<template ids>)",
+     "takes": "Each template's sets and planned exercises with names and types."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT set_id, exercise_id, reps, \"order\", comment FROM wger.manager_setting WHERE set_id IN (<set ids from the previous call>)",
+     "takes": "Repetition settings per exercise and set."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT set_exercise_id, kind, iteration, value, operation, step, repeat, requires_logs FROM wger.manager_progression WHERE set_exercise_id IN (<set_exercise ids from the earlier call>)",
+     "takes": "Progression steps per planned exercise."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT * FROM wger_routine_plan(<template id>), once for each template whose start and end are set (from the first call)",
+     "takes": "Each dated template's computed targets across weeks, for the side-by-side comparison."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "For each of the user's templates (wger.manager_trainingschedule, user_id = me(), is_template true), reads its days, sets, planned exercises with exercise names, settings and progression rows (wger.manager_day, wger.manager_day_day, wger.manager_set, wger.manager_set_exercises, wger.exercises_exercise, wger.manager_setting, wger.manager_progression) so they can be compared side by side."
+    },
+    {
+     "tool": "wger_routine_plan",
+     "for": "Called in a SELECT for each template that has dates, to compare its planned targets across weeks."
+    }
+   ]
+  },
+  "2.1#22/5": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT id, name, comment, start, \"end\", fit_in_week, is_public, creation_date FROM wger.manager_trainingschedule WHERE user_id = me() AND is_template = true ORDER BY creation_date DESC",
+     "takes": "The list of the signed-in user's templates for the app to show."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT d.id, d.description, d.\"order\", d.is_rest, w.day_of_week FROM wger.manager_day d LEFT JOIN wger.manager_day_day dd ON dd.day_id = d.id LEFT JOIN wger.manager_daysofweek w ON w.id = dd.daysofweek_id WHERE d.training_id = <template id the app user opens>",
+     "takes": "The opened template's days."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT s.id AS set_id, s.exerciseday_id, s.\"order\", s.sets, se.id AS set_exercise_id, se.type, se.repetition_unit_id, se.weight_unit_id, e.name FROM wger.manager_set s JOIN wger.manager_set_exercises se ON se.set_id = s.id JOIN wger.exercises_exercise e ON e.id = se.exercise_id WHERE s.exerciseday_id IN (<day ids from the previous call>)",
+     "takes": "Sets and planned exercises with names."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT set_id, exercise_id, reps, \"order\", comment FROM wger.manager_setting WHERE set_id IN (<set ids>)",
+     "takes": "Repetition settings."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT set_exercise_id, kind, iteration, value, operation, step, repeat, requires_logs FROM wger.manager_progression WHERE set_exercise_id IN (<set_exercise ids>)",
+     "takes": "Progression steps."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT * FROM wger_routine_plan(<template id>), when the template has start and end",
+     "takes": "Computed per-date targets."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Lists the signed-in user's templates (wger.manager_trainingschedule, user_id = me(), is_template true) and reads each one's days, sets, planned exercises, settings and progression from the manager_* tables and wger.exercises_exercise."
+    },
+    {
+     "tool": "wger_routine_plan",
+     "for": "Gives the computed per-date targets of a template that has dates."
+    }
+   ]
+  },
+  "2.1#23/1": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT id, name, comment, fit_in_week, start, \"end\", creation_date FROM wger.manager_trainingschedule WHERE is_public = true AND user_id <> me() ORDER BY creation_date DESC",
+     "takes": "The public templates other users shared (visible to every user), with name, description and layout."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Reads wger.manager_trainingschedule rows where is_public is true and user_id <> me(); public templates are visible to every user. Returns name, comment, fit_in_week, start and end."
+    }
+   ]
+  },
+  "2.1#23/2": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT id, name, comment, fit_in_week, start, \"end\" FROM wger.manager_trainingschedule WHERE is_public = true AND user_id <> me()",
+     "takes": "The id and header of the public template the user picks."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT d.id, d.description, d.\"order\", d.is_rest, w.day_of_week FROM wger.manager_day d LEFT JOIN wger.manager_day_day dd ON dd.day_id = d.id LEFT JOIN wger.manager_daysofweek w ON w.id = dd.daysofweek_id WHERE d.training_id = <template id from the previous call> ORDER BY d.\"order\" NULLS LAST, d.id",
+     "takes": "Its days and week days (schedule)."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT s.id AS set_id, s.exerciseday_id, s.\"order\", s.sets, se.id AS set_exercise_id, se.type, se.repetition_unit_id, se.weight_unit_id, e.name FROM wger.manager_set s JOIN wger.manager_set_exercises se ON se.set_id = s.id JOIN wger.exercises_exercise e ON e.id = se.exercise_id WHERE s.exerciseday_id IN (<day ids from the previous call>)",
+     "takes": "Its sets and planned exercises with names and set types."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT set_id, exercise_id, reps, \"order\", comment FROM wger.manager_setting WHERE set_id IN (<set ids>)",
+     "takes": "The repetition settings, where the table shows them for the public template."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT set_exercise_id, kind, iteration, value, operation, step, repeat, requires_logs FROM wger.manager_progression WHERE set_exercise_id IN (<set_exercise ids>)",
+     "takes": "Its progression (load and volume over cycles) to judge level."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT * FROM wger_routine_plan(<template id>), when start and end are set",
+     "takes": "Computed per-date sets, repetitions, weights and RIR."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Reads the public template's row and the parts every user sees: days (wger.manager_day, wger.manager_day_day), sets (wger.manager_set), planned exercises (wger.manager_set_exercises with wger.exercises_exercise names) and progression (wger.manager_progression)."
+    },
+    {
+     "tool": "wger_routine_plan",
+     "for": "Called in a SELECT to show the template's computed sets, repetitions, weights and reps in reserve per date, when it has dates, to judge level and schedule."
+    }
+   ]
+  },
+  "2.1#23/3": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT id, name, comment, fit_in_week FROM wger.manager_trainingschedule WHERE is_public = true AND user_id <> me()",
+     "takes": "The public templates of others and their ids."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT d.training_id, d.id, d.description, d.\"order\", d.is_rest, w.day_of_week FROM wger.manager_day d LEFT JOIN wger.manager_day_day dd ON dd.day_id = d.id LEFT JOIN wger.manager_daysofweek w ON w.id = dd.daysofweek_id WHERE d.training_id IN (<template ids from the previous call>)",
+     "takes": "Day structure (splits) of each template."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT d.training_id, s.exerciseday_id, s.id AS set_id, s.sets, se.id AS set_exercise_id, se.type, e.name FROM wger.manager_set s JOIN wger.manager_day d ON d.id = s.exerciseday_id JOIN wger.manager_set_exercises se ON se.set_id = s.id JOIN wger.exercises_exercise e ON e.id = se.exercise_id WHERE d.training_id IN (<template ids>)",
+     "takes": "The exercises, set counts and set types each template uses."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT set_exercise_id, kind, iteration, value, operation, step, repeat, requires_logs FROM wger.manager_progression WHERE set_exercise_id IN (<set_exercise ids from the previous call>)",
+     "takes": "How each template progresses its load."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Lists public templates (is_public true) in wger.manager_trainingschedule and reads their day structure, sets, planned exercises with names and set types, and progression rows."
+    }
+   ]
+  },
+  "2.1#23/4": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT id, name, comment, user_id, is_template, is_public, start, \"end\" FROM wger.manager_trainingschedule WHERE is_public = true AND is_template = true ORDER BY creation_date DESC. Every filter value comes from the story ('public templates'). Public templates are shown to every user, so this is the public list that others see.",
+     "takes": "The list of public templates. The assistant finds the user's own routine in it as the row whose user_id = me() (checked in code, or with a second query that adds user_id = me()). It also reads that routine's name or comment to match the one the user means."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "Only if the user's routine was not in that list: SELECT id, name, comment, is_template, is_public FROM wger.manager_trainingschedule WHERE user_id = me(). The name the user gives picks the routine.",
+     "takes": "Whether the routine has is_public 1. By manager_trainingschedule.S2 a public routine is also a template, and is_public 1 means every user sees it with its days, sets and progression. If is_public is 0, the assistant reports that the routine is not shared."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Reads wger.manager_trainingschedule rows where is_public is true and user_id = me(), confirming the routine is public (and therefore also a template, by manager_trainingschedule.S2), which makes it visible to every user."
+    }
+   ]
+  },
+  "2.1#23/5": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT t.id, t.name, t.comment, t.user_id, t.start, t.\"end\", t.fit_in_week FROM wger.manager_trainingschedule t WHERE t.is_public = true AND t.is_template = true. The filter comes from the story ('publicly shared templates').",
+     "takes": "The public templates' ids, names, descriptions, dates and fit_in_week."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT d.training_id, d.id AS day_id, d.description, d.\"order\", d.is_rest, dd.daysofweek_id, s.id AS set_id, s.\"order\" AS set_order, s.sets, se.id AS set_exercise_id, se.exercise_id, e.name AS exercise_name, se.type, se.repetition_unit_id, se.weight_unit_id, st.reps, st.\"order\" AS setting_order, st.comment FROM wger.manager_day d LEFT JOIN wger.manager_day_day dd ON dd.day_id = d.id LEFT JOIN wger.manager_set s ON s.exerciseday_id = d.id LEFT JOIN wger.manager_set_exercises se ON se.set_id = s.id LEFT JOIN wger.exercises_exercise e ON e.id = se.exercise_id LEFT JOIN wger.manager_setting st ON st.set_id = s.id AND st.exercise_id = se.exercise_id WHERE d.training_id IN (<the template ids returned by step 1>)",
+     "takes": "For each template: its days and week days, its sets with set counts, its exercises by name and type, and its repetitions."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT p.set_exercise_id, p.kind, p.iteration, p.value, p.operation, p.step, p.repeat, p.requires_logs FROM wger.manager_progression p WHERE p.set_exercise_id IN (<the set_exercise ids from step 2>)",
+     "takes": "Each template's progression rules."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT * FROM wger_routine_plan(<template id from step 1>) ORDER BY date, set_id, set_number. This is sent for each template whose start and end are set.",
+     "takes": "The worked-out sets, repetitions, weights and rir for each date and week. The assistant uses them, together with the structure read above, to judge which templates suit the clients and to report them by id and name."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Lists public templates (wger.manager_trainingschedule, is_public true) and reads each one's days, sets, planned exercises, settings and progression to judge which suit the clients."
+    },
+    {
+     "tool": "wger_routine_plan",
+     "for": "Gives each dated public template's planned targets across weeks."
+    }
+   ]
+  },
+  "2.1#3/1": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "No table holds alternative names (aliases) of exercises. wger.exercises_translation has names in other languages, not alternative names, so exercises cannot be looked up by an alternative name.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "2.1#3/2": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "No table holds an exercise's alternative names, so they cannot be listed. wger.exercises_translation has only one name per other language.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "2.1#3/4": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "No table holds an exercise's existing alternative names, so they cannot be checked.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "2.1#3/5": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "No table holds alternative names, so a single one cannot be looked up and its exercise cannot be found.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "2.1#4/1": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "No table holds exercise demonstration videos. Only images (wger.exercises_exerciseimage) exist.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "2.1#4/2": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "No table lists exercise videos, so there is no way to tell which exercises have one.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "2.1#4/5": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "No table holds exercise videos, so their license details cannot be read.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "2.1#5/5": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "There is no delete-with-replacement operation. Deleting an exercise (exercises_exercise.A3) deletes its images, rows in workouts and every user's logs (exercises_exercise.T1, T2). The data cannot be moved first: exercise_id of images and of wger.manager_set_exercises cannot be changed, and logs in wger.manager_workoutlog can be changed only by their owner, so other users' logs cannot be moved. Videos do not exist in the documents at all.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "2.1#7/1": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "No table holds alternative names of exercises, so an abbreviation cannot be added as one.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "2.1#7/3": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "No table holds alternative names of exercises, so a misspelt alternative name cannot be renamed.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "2.1#7/4": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "The State catalog has no table of alternative names (aliases) for an exercise. wger.exercises_translation holds only an exercise's name in another language, one per language, not alternative names, so an alias cannot be read or removed.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "2.1#7/5": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "There is no table of alternative names (aliases) for an exercise. wger.exercises_translation holds only one name per other language, so an outdated alternative name cannot be found or removed.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "2.1#8/2": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "wger.exercises_exerciseimage has no column that marks an image as the main one, and nothing else records an order of images, so the main image cannot be read or set.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "2.1#8/3": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT i.id, i.exercise_id, e.name, i.file_name, i.license_id, i.license_title, i.license_author, i.license_author_url, i.license_object_url, i.license_derivative_source_url FROM wger.exercises_exerciseimage i JOIN wger.exercises_exercise e ON e.id = i.exercise_id WHERE i.user_id = me(). The user_id = me() filter comes from the story ('a contributor who entered' the image).",
+     "takes": "The images the user uploaded and their current details. The image to correct is picked by the exercise or file name the user gives."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT id, short_name, full_name, url FROM wger.core_license. This is needed only when the license is wrong.",
+     "takes": "The id of the correct license, matched to the license name the user gives."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "UPDATE wger.exercises_exerciseimage SET license_id = <id from step 2>, license_title = <user value>, license_author = <user value>, license_author_url = <user value>, license_object_url = <user value>, license_derivative_source_url = <user value> WHERE id = <image id from step 1> RETURNING *. Only the fields the user corrects are set. exercises_exerciseimage.A2 allows this for the user's own uploads.",
+     "takes": "The corrected row, as confirmation."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "Only when the wrong detail is the exercise or the file name, which cannot be changed in place: BEGIN; INSERT INTO wger.exercises_exerciseimage (exercise_id, file_name, image, license_id, license_title, license_author, license_author_url, license_object_url, license_derivative_source_url) SELECT <correct exercise_id from user>, <correct file_name from user>, image, license_id, license_title, license_author, license_author_url, license_object_url, license_derivative_source_url FROM wger.exercises_exerciseimage WHERE id = <image id>; DELETE FROM wger.exercises_exerciseimage WHERE id = <image id>; COMMIT. Each statement is a separate call. A2 allows the insert and A3 allows the delete.",
+     "takes": "A new image row with the same picture and the corrected exercise or file name. The thumbnails are made again by the server side."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Reads wger.exercises_exerciseimage (exercise_id, file_name, user_id = me()) to find the image the user uploaded. Updates its license_id (choosing a row of wger.core_license), license_title, license_author, license_author_url, license_object_url and license_derivative_source_url, which exercises_exerciseimage.A2 allows for images the user uploaded."
+    }
+   ]
+  },
+  "2.1#9/2": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "The State catalog has no table of exercise videos, so a video cannot be read or marked as the main one.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "2.1#9/4": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "The State catalog has no table of exercise videos, so a video's license or other details cannot be read or changed.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "2.1#9/5": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "The State catalog has no table of exercise videos, so a video cannot be found or deleted.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "2.7#1/1": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT t.id, t.name, t.start, t.\"end\", t.fit_in_week, d.id AS day_id, d.description, s.id AS set_id, s.sets, se.id AS set_exercise_id, e.name AS exercise_name FROM wger.manager_trainingschedule t JOIN wger.manager_day d ON d.training_id = t.id JOIN wger.manager_set s ON s.exerciseday_id = d.id JOIN wger.manager_set_exercises se ON se.set_id = s.id JOIN wger.exercises_exercise e ON e.id = se.exercise_id WHERE t.user_id = me()",
+     "takes": "The set_exercise_id of the exercise the user names in the routine the user names, and its base set count."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT max(iteration) AS cycles FROM wger_routine_dates(<routine id from step 1>)",
+     "takes": "How many weeks or cycles the routine has."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "BEGIN; then for each cycle n the user gives a count for: INSERT INTO wger.manager_progression (set_exercise_id, kind, iteration, value, operation) VALUES (<set_exercise_id from step 1>, 'sets', n, <set count from user>, 'replace') ON CONFLICT (set_exercise_id, kind, iteration) DO UPDATE SET value = EXCLUDED.value, operation = 'replace'; optionally INSERT ... (<set_exercise_id>, 'max_sets', 1, <limit from user>, 'replace'); COMMIT. manager_progression.A2 allows these rows.",
+     "takes": "The saved progression rows."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT week, iteration, date, max(sets) AS sets FROM wger_routine_plan(<routine id>) WHERE set_exercise_id = <set_exercise_id> GROUP BY week, iteration, date ORDER BY date",
+     "takes": "The planned set count for every week or cycle, to confirm the volume is decided ahead of time."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Reads the user's workout in wger.manager_trainingschedule and its days, sets and planned exercises in wger.manager_day, wger.manager_set and wger.manager_set_exercises. Inserts rows into wger.manager_progression with kind 'sets', an iteration for each week or cycle and the set count as value with operation 'replace' (manager_progression.A2). It can add a 'max_sets' row for an upper limit."
+    },
+    {
+     "tool": "wger_routine_plan",
+     "for": "Called in a SELECT to review the planned set count of each planned exercise across the cycles of the routine."
+    }
+   ]
+  },
+  "2.7#1/2": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT t.id AS routine_id, t.name, se.id AS set_exercise_id, e.name AS exercise_name, s.sets FROM wger.manager_trainingschedule t JOIN wger.manager_day d ON d.training_id = t.id JOIN wger.manager_set s ON s.exerciseday_id = d.id JOIN wger.manager_set_exercises se ON se.set_id = s.id JOIN wger.exercises_exercise e ON e.id = se.exercise_id WHERE t.user_id = me()",
+     "takes": "The set_exercise_id of the exercise and routine the user names, and its base set count."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "INSERT INTO wger.manager_progression (set_exercise_id, kind, iteration, value, operation, step, repeat, requires_logs) VALUES (<set_exercise_id from step 1>, 'sets', <starting cycle from user, e.g. 2>, <change amount from user>, <'add' for overload or 'subtract' for deload, from user>, <'abs' or 'percent' from user>, true, <true/false from user, default false>) ON CONFLICT (set_exercise_id, kind, iteration) DO UPDATE SET value = EXCLUDED.value, operation = EXCLUDED.operation, step = EXCLUDED.step, repeat = true, requires_logs = EXCLUDED.requires_logs RETURNING *. When the user wants a cap, a second INSERT adds kind 'max_sets'.",
+     "takes": "The saved repeating rule, which applies in every later cycle."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT week, iteration, max(sets) AS sets FROM wger_routine_plan(<routine_id from step 1>) WHERE set_exercise_id = <set_exercise_id> GROUP BY week, iteration ORDER BY iteration",
+     "takes": "The resulting set count for each cycle, to confirm the step-by-step change."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Reads the planned exercise in wger.manager_set_exercises of the user's workout. Inserts or updates wger.manager_progression rows of kind 'sets' with operation 'add' or 'subtract', step 'abs' or 'percent', value and repeat = true, so that the change applies every later cycle. It can optionally set requires_logs and add a 'max_sets' cap."
+    },
+    {
+     "tool": "wger_routine_plan",
+     "for": "Called in a SELECT to check the resulting set counts week by week."
+    }
+   ]
+  },
+  "2.7#10/1": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "The State catalog has no table or function for trophies or when they were earned, so the earned trophies cannot be listed.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "2.7#10/2": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "The State catalog has no trophy table, so no record says which trophies the user earned or when.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "2.7#10/3": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "No table holds earned trophies or their dates, so they cannot be filtered to a date range.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "2.7#10/5": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "No table holds earned trophies or whether the user was notified about them.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "2.7#11/2": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "No table holds trophy definitions or the user's progress toward them.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "2.7#11/3": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "No table holds a trophy's target value or the user's current value for it.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "2.7#11/4": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "No table holds trophies or marks which ones are repeatable, so they cannot be included or left out.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "2.7#11/5": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "No table holds trophies or the user's progress toward them, so no overview can be built.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "2.7#14/5": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT id, name, unit FROM wger.measurements_category WHERE user_id = me()",
+     "takes": "The user's measurement categories."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT c.id, c.name, c.unit, f.value, f.times, f.last_recorded FROM wger.measurements_category c CROSS JOIN LATERAL wger_measurement_frequencies(c.id, <'entries' or 'daily_totals' as the user chooses, default 'entries'>) f WHERE c.user_id = me() ORDER BY c.id, f.times DESC. The same can be done with one call per category id from step 1.",
+     "takes": "For each category on its own: each value, how often it occurs and when it was last recorded. These are shown grouped by category, so values are not mixed."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Reads the user's own categories from wger.measurements_category (user_id = me()), with their name and unit."
+    },
+    {
+     "tool": "wger_measurement_frequencies",
+     "for": "Called once per category with basis 'entries' or 'daily_totals'. Returns each value, how often it occurs and when it was last recorded, kept separate for each category."
+    }
+   ]
+  },
+  "2.7#16/3": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT img.id, img.ingredient_id, ing.name, img.file_name, octet_length(img.image) AS bytes, img.image FROM wger.nutrition_image img JOIN wger.nutrition_ingredient ing ON ing.id = img.ingredient_id. An ingredient filter from the user's words is optional.",
+     "takes": "Each picture's file size in bytes and its image bytes. In code, the assistant reads the pixel width and height from the image header, using the format given by the file_name extension (PNG IHDR, JPEG SOF marker, WebP VP8/VP8L/VP8X header), and reports the size of each picture."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Reads wger.nutrition_image (ingredient_id, file_name, image). The byte size comes from octet_length(image). The pixel width and height are worked out in code from the image header in the returned bytes, using the format given by the file_name extension."
+    }
+   ]
+  },
+  "2.7#16/4": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT img.id, ing.name AS ingredient, img.file_name, img.license_id, l.short_name, l.full_name, l.url, img.license_author FROM wger.nutrition_image img JOIN wger.nutrition_ingredient ing ON ing.id = img.ingredient_id LEFT JOIN wger.core_license l ON l.id = img.license_id",
+     "takes": "For each picture: its license name and a link to the license text, which says whether and how it may be reused. A NULL license_id means the license is not known."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Reads wger.nutrition_image license_id and license_author, joined to wger.core_license for full_name, short_name and the url of the license text."
+    }
+   ]
+  },
+  "2.7#16/5": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT img.id, ing.name AS ingredient, img.file_name, img.license_author, img.user_id AS uploader_id, l.short_name AS license FROM wger.nutrition_image img JOIN wger.nutrition_ingredient ing ON ing.id = img.ingredient_id LEFT JOIN wger.core_license l ON l.id = img.license_id",
+     "takes": "For each picture, the license_author to credit and the license it is under. NULL means the author is not known, and the uploader id is shown as a fallback."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "reads wger.nutrition_image (ingredient_id, file_name, user_id as uploader, license_author, license_id) joined to wger.nutrition_ingredient for the ingredient name and wger.core_license for the license name, to show whom to credit for each ingredient picture"
+    }
+   ]
+  },
+  "2.7#2/1": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT t.id AS routine_id, t.name, se.id AS set_exercise_id, e.name AS exercise_name, se.weight_unit_id, se.weight_rounding FROM wger.manager_trainingschedule t JOIN wger.manager_day d ON d.training_id = t.id JOIN wger.manager_set s ON s.exerciseday_id = d.id JOIN wger.manager_set_exercises se ON se.set_id = s.id JOIN wger.exercises_exercise e ON e.id = se.exercise_id WHERE t.user_id = me()",
+     "takes": "The set_exercise_id of the exercise and routine the user names, with its weight unit."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "Set or change: INSERT INTO wger.manager_progression (set_exercise_id, kind, iteration, value, operation, step, repeat, requires_logs) VALUES (<set_exercise_id>, 'weight', <cycle from user>, <weight or change from user>, <'replace'/'add'/'subtract' from user>, <'abs'/'percent'>, <repeat from user>, <requires_logs from user>) ON CONFLICT (set_exercise_id, kind, iteration) DO UPDATE SET value = EXCLUDED.value, operation = EXCLUDED.operation, step = EXCLUDED.step, repeat = EXCLUDED.repeat, requires_logs = EXCLUDED.requires_logs. This is repeated for each cycle the user gives, and a 'max_weight' row is added when the user wants a cap.",
+     "takes": "The saved weight rows."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "Review: SELECT id, kind, iteration, value, operation, step, repeat, requires_logs FROM wger.manager_progression WHERE set_exercise_id = <set_exercise_id> AND kind IN ('weight','max_weight') ORDER BY kind, iteration",
+     "takes": "The stored weight rules and their row ids."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "SELECT date, week, iteration, set_number, weight, max_weight, weight_unit_id FROM wger_routine_plan(<routine_id>) WHERE set_exercise_id = <set_exercise_id> ORDER BY date, set_number. Alternatively, SELECT * FROM wger_set_exercise_targets(<set_exercise_id>, <cycle>) can be used for a single cycle.",
+     "takes": "The worked-out weight to load in each week or cycle."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "Change: UPDATE wger.manager_progression SET value = <user value>, iteration = <user value>, operation = <...>, step = <...>, repeat = <...>, requires_logs = <...> WHERE id = <row id from the review step>. Remove: DELETE FROM wger.manager_progression WHERE id = <row id from the review step>.",
+     "takes": "rows_changed, which confirms the change or removal."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "finds the planned exercise in wger.manager_set_exercises through wger.manager_set, wger.manager_day and wger.manager_trainingschedule of the user's routine; adds, updates (iteration, value, operation, step, repeat, requires_logs) and deletes wger.manager_progression rows of kind 'weight' (and 'max_weight') for each week or cycle; reviews them by reading those rows"
+    },
+    {
+     "tool": "wger_routine_plan",
+     "for": "called in a SELECT to review the resulting planned weight per date, week and cycle"
+    },
+    {
+     "tool": "wger_set_exercise_targets",
+     "for": "called in a SELECT to read the worked-out weight of the planned exercise for a given cycle"
+    }
+   ]
+  },
+  "2.7#5/1": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "There is no rest time between sets anywhere in the state. wger.manager_progression kinds are only sets, max_sets, weight, max_weight, repetitions, max_repetitions and rir, and no other table stores rest times. A rest time per week or cycle cannot be set.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "2.7#5/3": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "No rest-time value exists in wger.manager_progression or any other table, so a rest time that changes from week to week or cycle to cycle cannot be planned.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "2.7#6/3": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "wger_routine_plan gives a date's exercises with sets, repetitions, weights and rir. No table or function gives the planned rest time between sets, so rest cannot be shown.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "2.7#6/4": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "wger_routine_plan and wger_set_exercise_targets give the progressed weights and reps for each date, but no rest time exists in the state, so progressed rest cannot be shown.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "2.7#9/2": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "No table or function holds trophies or achievements, so their names and descriptions cannot be read.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "2.7#9/3": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "No table holds trophies or their pictures.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "2.7#9/4": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "No table holds trophies or their kinds.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  }
+ }
+}
