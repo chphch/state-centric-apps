@@ -1,0 +1,236 @@
+{
+ "code_commit": "392aeee1c70c5c11b5c783b6fc7af56964571825",
+ "app": "listenbrainz",
+ "calls": {
+  "answer_reading": {
+   "model": "claude-opus-5-5",
+   "effort": "high"
+  },
+  "cause": {
+   "model": "claude-opus-5-5",
+   "effort": "high",
+   "causes": [
+    "composed",
+    "misread",
+    "no_place",
+    "refused"
+   ]
+  },
+  "cause_check": {
+   "model": "claude-opus-5-5",
+   "effort": "high"
+  }
+ },
+ "groups": {
+  "stories": {
+   "root": "repo",
+   "patterns": [
+    "story_success/apps/{app}/stories.jsonl",
+    "story_success/apps/{app}/stories.json",
+    "story_success/inputs/supported_sets.json"
+   ],
+   "files": {
+    "story_success/apps/listenbrainz/stories.jsonl": "3d5f76b37146b43a493b740c84925fc5f9741f0d7a97223663e53c4c20e595a5",
+    "story_success/apps/listenbrainz/stories.json": "a27b1ab741a8156533a3c3ec91419b8ca51428ee3d92cecc70bb4214c64e999d",
+    "story_success/inputs/supported_sets.json": "777b3860ef52f371c31f361371d77800a19ac7b6fe7a058dd59c53d3c9a3d4cd"
+   }
+  },
+  "median_order": {
+   "root": "repo",
+   "patterns": [
+    "story_success/inputs/median_order.json",
+    "story_success/inputs/condition3/{app}/map.json",
+    "story_success/inputs/condition3/{app}/stories.md"
+   ],
+   "files": {
+    "story_success/inputs/median_order.json": "4ede529613bd84dd972753189e1c54d2e324618593c42568fb18c58cf380ab1f",
+    "story_success/inputs/condition3/listenbrainz/map.json": "c733baafab1b50eb232bf737e0dde1d4da63e63153774147df5f3111e5a0b7e1",
+    "story_success/inputs/condition3/listenbrainz/stories.md": "1504ee6d5ffc697fa9bb27493a41037f53744c342ff00cef1ac90b884b4362eb"
+   }
+  },
+  "facts_tables": {
+   "root": "out",
+   "patterns": [
+    "{app}/facts/table.json",
+    "{app}/facts/excluded.jsonl"
+   ],
+   "files": {
+    "listenbrainz/facts/table.json": "0caf4d8315a4b21b87a8a6a2d73104f080431913e0bb01f1362a8dfa94c2ae2f",
+    "listenbrainz/facts/excluded.jsonl": "0521745b4d0f3b72451841a13fe19b38d493ca3dd0dfef392ac0d10fc7b7d4b2"
+   }
+  },
+  "requests_and_expected": {
+   "root": "out",
+   "patterns": [
+    "{app}/requests/request_set.jsonl",
+    "{app}/requests/left_out.jsonl",
+    "{app}/requests/excluded.jsonl"
+   ],
+   "files": {
+    "listenbrainz/requests/request_set.jsonl": "ac542da432afba0f71a995f8a1542ee2a21c26990098b5d91593151b5be82fed",
+    "listenbrainz/requests/left_out.jsonl": "fd6b7f8dba3122786451ffea10ae4d637d02811de74e737500d6d5fa025c39dd",
+    "listenbrainz/requests/excluded.jsonl": "5c81ec9b83f312fef5348780110ff1c4cfe0addd23533e21fb769a17b144abc6"
+   }
+  },
+  "standin_values": {
+   "root": "out",
+   "patterns": [
+    "{app}/standin/*"
+   ],
+   "files": {
+    "listenbrainz/standin/check.jsonl": "aef89da25723fc8aae6814a98dfac4a36a992dfcffa1f3c14b77a58b68a5a993",
+    "listenbrainz/standin/classify.jsonl": "265f9fcac32c92afcd1762e7ebecc8b070e64810164d558963e21eb197ed6f3f",
+    "listenbrainz/standin/decisions.jsonl": "958522efcb276f78c59c01bf014f516b750bf00a3ac07c21f06677d36023d6f3",
+    "listenbrainz/standin/findings.jsonl": "431d74f1125ad50f26b9f901e6961aeeeaf6384d2c71e33b90c7d2f0ccf98dd5",
+    "listenbrainz/standin/left_out.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "listenbrainz/standin/shown.jsonl": "d6c5d70a7c1375d307fd70fec74c41d6d0ab088c3eff31da8f4bbb4ee4699343",
+    "listenbrainz/standin/shown_check.jsonl": "7cc4014b3ea48c6b117ec9861ba1777c9a383215aca440d9529ef9c655324554",
+    "listenbrainz/standin/shown_decisions.jsonl": "1c59a636f7e9c86fddda27c7c4f16b6396c5ec1e7eaa3d483955f772abfc1bfd",
+    "listenbrainz/standin/values.json": "360eed37d3fdf7260d3b3386d049d0a42b690bc7c98bd5836747bd1e8c2ee807"
+   }
+  },
+  "frozen_apps_and_start_templates": {
+   "root": "out",
+   "patterns": [
+    "{app}/{cond}/frozen/*",
+    "{app}/{cond}/start/*"
+   ],
+   "files": {
+    "listenbrainz/c1/frozen/app_columns.json": "d1ad8e353f74c87456195eb93ab7ce2e0a2156236eabdf74036827d46aea711f",
+    "listenbrainz/c1/frozen/manifest.json": "1750e0882cd3c4a7ffd8e552c34ad87828355a5a1e3115dc5d8d0d935391712f",
+    "listenbrainz/c2/frozen/app_columns.json": "d1ad8e353f74c87456195eb93ab7ce2e0a2156236eabdf74036827d46aea711f",
+    "listenbrainz/c2/frozen/manifest.json": "60d60af9f7f57edcab90c929c342651e63d89559c5481016ac7311447dffeacf",
+    "listenbrainz/c3/frozen/app_columns.json": "c84d09900d33627a1b5b1393fd1acaea71744b131f6a129fca87349649c7d3c4",
+    "listenbrainz/c3/frozen/manifest.json": "34bc06f529f4d6452edaedbdb46cd95c483b8fed3c6cd78a1b1fe056948378e8",
+    "listenbrainz/c1/start/same_rows.json": "71b5152eda5e426e868156704384bb5eaa600be93f4f4032fc4bd968359f184d",
+    "listenbrainz/c1/start/start.json": "26280aeab2ddc4dc4f6881eedcc13668f3468b8178597ebe5f6bfb727b6e6aef",
+    "listenbrainz/c2/start/start.dump": "a1c2b965933b690241ff40dcb4dd36eaea371904f829b8711c63bfcae01e8b22",
+    "listenbrainz/c2/start/start.json": "f00f03681ca518c2cf465e741fb02b504108f1430c11e162da4d29daba21ab66",
+    "listenbrainz/c2/start/tables.json": "fb600596c89512b15c72deb3a6468ae4668bd1cafdb82c41a637c2f580247acf",
+    "listenbrainz/c3/start/start.dump": "300e4fd914b0b3f8982da5d60417138cf49109ea6937361a4f88aa28e35f2fd9",
+    "listenbrainz/c3/start/start.json": "426c6c022b8e030aab5e6e813962ff941018d8ab90a9493ce826f4944ed807a0",
+    "listenbrainz/c3/start/tables.json": "1cdb0cb2c20de5f8d6f3092c965a260a668f2302c8e007bc550cd4b28222f61b",
+    "repo:experiments/story_support/inputs/listenbrainz/releases/v-2022-03-16.0/api/operations.jsonl": "5dae2fcaa698de31a908ebe4e746af270dc974d6bf976ae66ed606c638603d7e",
+    "repo:experiments/shared/app_builder/apps/listenbrainz/v-2022-03-16.0/app.json": "90520ec0d57947d41628c6da363bd02c890d64bc3703af75e492bdd04eceea55",
+    "repo:experiments/shared/app_builder/apps/listenbrainz/v-2022-03-16.0/db_columns.json": "af2d91c80ecf56962a454844de68634aa5c7af0b360b382cd331c0e99b0232ee",
+    "repo:experiments/shared/app_builder/apps/listenbrainz/v-2022-03-16.0/pg_env.py": "73c428f373ad27ac76ac78ca1432ad894776631dee2d0b485ef9d5f797b64169",
+    "repo:experiments/shared/app_builder/apps/listenbrainz/v-2022-03-16.0/pg_setup.sql": "6434370a3d1d9b50a8a3aff69717ffeb602d52cdf77db1dc06aa9c3575c923e3",
+    "abs:/data/users/hyunwoojung/efficient-agent/2-traces/dataact/app-builder/listenbrainz/v-2022-03-16.0/step3/20261127-222401-deploy/agent_description.md": "754381534a44bad440955c588cc400effdfe5d0dc2cd7eb847ab87a8793d2207",
+    "abs:/data/users/hyunwoojung/efficient-agent/2-traces/dataact/app-builder/listenbrainz/v-2022-03-16.0/step3/20261127-222401-deploy/client-listenbrainz_v_2022_03_16_0.apk": "f3907850ac4eb59ac1d347efe13bc25f8f8a363e8b168c1e85cdaf99059da37c",
+    "abs:/data/users/hyunwoojung/efficient-agent/2-traces/dataact/app-builder/listenbrainz/v-2022-03-16.0/step3/20261127-222401-deploy/client.json": "113207dff9b2ae4e142e4e42a03b9243d9fec051d629b00cf19bfa272b6ae58e",
+    "abs:/data/users/hyunwoojung/efficient-agent/2-traces/dataact/app-builder/listenbrainz/v-2022-03-16.0/step3/20261127-222401-deploy/deploy.json": "5bb7008706ef7b8f5ce255582e960987f15023b69dc5cfab042f9bbb629381c4",
+    "abs:/data/users/hyunwoojung/efficient-agent/2-traces/dataact/app-builder/listenbrainz/v-2022-03-16.0/step3/20261127-222401-deploy/rules.compiled.json": "f96987e69e8b7ede8bc9a849a4399d2314fcae1c776e659e268b412621ddcad9",
+    "abs:/data/users/hyunwoojung/efficient-agent/2-traces/dataact/app-builder/listenbrainz/v-2022-03-16.0/step3/20261127-222401-deploy/schema.md": "1d9ccc7ab4f397575106bc0e23e8c15117d00047018b9978c3403375c49f6d35",
+    "repo:experiments/shared/app_builder/apps/listenbrainz/c3/app.json": "9c950ae758513cfacf318c3133077d3dc99ceede7e83593a89d2ee44927b828f",
+    "repo:experiments/shared/app_builder/apps/listenbrainz/c3/pg_env.py": "0db421405b5ab4166fc19ad5837b3c2fd9b80e93afb8419d1cba980fcb5cbc26",
+    "repo:experiments/shared/app_builder/apps/listenbrainz/c3/server/_common.py": "5f1c2dc9c3d54a67e08be4da094aa9f68b434faa31b6566510072f267981be29",
+    "repo:experiments/shared/app_builder/apps/listenbrainz/c3/server/export_playlist.py": "8ae22a471626d57764a4bf5902f3eaf7e690d7189d41eeaa764efc0104ce9b29",
+    "repo:experiments/shared/app_builder/apps/listenbrainz/c3/server/import_listens.py": "3f56bcd789aaf486a353589cfc416eced819ba8f91dcbeeff383faa059613af1",
+    "repo:experiments/shared/app_builder/apps/listenbrainz/c3/server/publish_review.py": "c971c0aced3c496012fbbbee16672460657b7344953d064f5b6fc7c7ee3315f3",
+    "repo:experiments/shared/app_builder/apps/listenbrainz/c3/stories.md": "1504ee6d5ffc697fa9bb27493a41037f53744c342ff00cef1ac90b884b4362eb",
+    "repo:experiments/shared/app_builder/apps/listenbrainz/c3/tests/test_bodies.py": "86da30608889ed8b09b1f20006e1c3992115d58b5a7bd6ddac80e39e0f108c7c",
+    "abs:/data/users/hyunwoojung/efficient-agent/2-traces/dataact/app-builder/listenbrainz_c3/1/step3/20261127-232116-deploy/agent_description.md": "f07e06d151f227b57b4015ac7c3f60bb0a950c597e371fcfca0a774d9d0a603e",
+    "abs:/data/users/hyunwoojung/efficient-agent/2-traces/dataact/app-builder/listenbrainz_c3/1/step3/20261127-232116-deploy/client-listenbrainz_c3_1.apk": "41ce1b13e6d04e4342007880cf6dcbfe09be3e09ddd7f6456d89fea6c70ddb18",
+    "abs:/data/users/hyunwoojung/efficient-agent/2-traces/dataact/app-builder/listenbrainz_c3/1/step3/20261127-232116-deploy/client.json": "db61e8ce4b010a582cca7f849d4843ce5d46085ce943edb68c71ac7fe0380a49",
+    "abs:/data/users/hyunwoojung/efficient-agent/2-traces/dataact/app-builder/listenbrainz_c3/1/step3/20261127-232116-deploy/deploy.json": "fc1395c156a5243c3528c03f43cdec4c10764c260e8f7f33f17b172ae6867e72",
+    "abs:/data/users/hyunwoojung/efficient-agent/2-traces/dataact/app-builder/listenbrainz_c3/1/step3/20261127-232116-deploy/rules.compiled.json": "1aa2f25f2185a103e64c756db7649d947d58bd61f0dc230c10c4fcb3f5a307f0",
+    "abs:/data/users/hyunwoojung/efficient-agent/2-traces/dataact/app-builder/listenbrainz_c3/1/step3/20261127-232116-deploy/schema.md": "edad04846c72d0a0d3be470804c65f13fbb5b61531ebe950fd21d441628500d7"
+   }
+  },
+  "check_selects": {
+   "root": "out",
+   "patterns": [
+    "{app}/{cond}/checks.jsonl",
+    "{app}/{cond}/outside_expected.jsonl"
+   ],
+   "files": {
+    "listenbrainz/c1/checks.jsonl": "fbec297435a8698c1763661035cbf758888aa70f517e80b47e109a57b80e6dae",
+    "listenbrainz/c2/checks.jsonl": "fbec297435a8698c1763661035cbf758888aa70f517e80b47e109a57b80e6dae",
+    "listenbrainz/c3/checks.jsonl": "4cbbfc85c917518cbdb0adf3bd5abaf62f30549fc6abf80ed62428b6e9830c87",
+    "listenbrainz/c1/outside_expected.jsonl": "40523a3ec843c50005412a483e3838e3210bd6bab9b57f432f4852180e118397",
+    "listenbrainz/c2/outside_expected.jsonl": "40523a3ec843c50005412a483e3838e3210bd6bab9b57f432f4852180e118397",
+    "listenbrainz/c3/outside_expected.jsonl": "40523a3ec843c50005412a483e3838e3210bd6bab9b57f432f4852180e118397"
+   }
+  },
+  "prompts_and_demos": {
+   "root": "repo",
+   "patterns": [
+    "story_success/prompts/api.txt",
+    "story_success/prompts/state.txt",
+    "story_success/prompts/demo/*",
+    "story_success/prompts/prompt_check.py",
+    "story_success/harness/common.py",
+    "story_success/harness/worker.py",
+    "story_success/harness/state_runner.py",
+    "story_success/harness/api_runner.py",
+    "story_success/harness/api_functions.py",
+    "shared/eval/runner.py",
+    "story_success/harness/standin.py",
+    "shared/exoapp/outside.py"
+   ],
+   "files": {
+    "story_success/prompts/api.txt": "d43e2ac03c4e9243f48e9cc1b9ff7d42ae589d6fb01085f86084bfb46476f4f2",
+    "story_success/prompts/state.txt": "32644358a9347449c580f1274d046f2d491d12497a5750002b578f7b8dce68e3",
+    "story_success/prompts/demo/notebook.md": "458a7889f8c0ae34c56719461c82f1d14f5180638c6b66bab812e543fa9a2a53",
+    "story_success/prompts/demo/notebook.operations.jsonl": "9b5a709481d94b891eeb3971c4c579ee44f5638b15e21e403a43a47dcd369d81",
+    "story_success/prompts/prompt_check.py": "44d8a33e5f7a796408b4503e17cfcdedad01b11c7581effb831412e22b686e53",
+    "story_success/harness/common.py": "d160e9581ade67c72cd8f60f7264947dfd85915bdfcd7ee6d00d94c42884a0a9",
+    "story_success/harness/worker.py": "9c6d922a86ca00d0f84f24ae836ed740c684354f00042d3cb49b718a8f583fbf",
+    "story_success/harness/state_runner.py": "2a56a63a86f3765fee45a6c82bd26e96172bc358c772f0220c20a9bf10b9ca27",
+    "story_success/harness/api_runner.py": "f4303d5428e1310522bd1d430603f29cd0fabff67fb688616d7402b546c4940b",
+    "story_success/harness/api_functions.py": "354ad54af4a6b9c4f144a8e468dbe0dfa0ad376740e98e38150936b24be14bda",
+    "shared/eval/runner.py": "1927b0cf162c785f980f36febe5dce182f2bcb6f37f953e070f96929b8312392",
+    "story_success/harness/standin.py": "d8ce82533bb6f263bd739015281a765e497d00118155b4998bdba7e4ea710d7c",
+    "shared/exoapp/outside.py": "afb525c14bdf0e533b3242503435889e00987564e1e7ba7b9ff09e33d8e0b899"
+   }
+  },
+  "grading_and_aggregation_code": {
+   "root": "repo",
+   "patterns": [
+    "story_success/scripts/story_grade.py",
+    "story_success/scripts/endstate.py",
+    "story_success/scripts/causes.py",
+    "story_success/scripts/receipts.py",
+    "story_success/scripts/outside.py",
+    "story_success/scripts/story_aggregate.py",
+    "story_success/scripts/story_sets.py",
+    "story_success/scripts/figure_data.py",
+    "story_success/scripts/story_prereg.py",
+    "story_success/analysis.json",
+    "shared/eval/grade.py",
+    "shared/eval/judges.py",
+    "shared/eval/llm.py",
+    "shared/requests/scripts/values.py",
+    "shared/eval/aggregate.py"
+   ],
+   "files": {
+    "story_success/scripts/story_grade.py": "c68ce066a479aa289b92fe42d64ef27b5cadd7c9df4825f3eb0d422b829404f8",
+    "story_success/scripts/endstate.py": "db3ed8f04bcb053c3152f78757956448ce52417492ae7def54c54a2e9b9f270e",
+    "story_success/scripts/causes.py": "b533e0a2bf702aa2b939c7d09261cca489c66c96d5909c7cfc560088342ea6be",
+    "story_success/scripts/receipts.py": "28367c4404f6a5a4298b230e2b8dc9419dc957a62e94da1b3d6ca547071abad3",
+    "story_success/scripts/outside.py": "cc1e66779345bd31e2bc612c16cc9ef6d4f194792c96a957beef48e8dbe48980",
+    "story_success/scripts/story_aggregate.py": "3768473867b1084bc9d934f958fbb1bc640eedbd396a6c3c373325320654c54a",
+    "story_success/scripts/story_sets.py": "743a4b945a9721445a2777a99dc0b5a8df5332b2594e0e85598189b344cfc0bd",
+    "story_success/scripts/figure_data.py": "610c32c92e107fe21517eb39b7eaa8c707d5c60b73e5733aa4e8941c66d854eb",
+    "story_success/scripts/story_prereg.py": "c110ff7c7fd513fc0f1fea3d3459c4bed4e1d4f83f7381a2b61368baf82af9d6",
+    "story_success/analysis.json": "bbc95a300cdcff4ccb8d9962e244fbdfc9ddb7bc42a1ea7df552aab37d44bdec",
+    "shared/eval/grade.py": "ab40b9efcd6eff2cb2217a8af7cc8332110963010f33591b7242567caca7fd47",
+    "shared/eval/judges.py": "3c79626368de315c18470a44262071f95d9fd4edeb101130c06a980bee4b45e6",
+    "shared/eval/llm.py": "a86f44290e19c24602eac58da4a270fa59f84bbc82d60b6972be521ee5c02132",
+    "shared/requests/scripts/values.py": "4d43480192bcbdc609bc91d5347b1485781f7533d8f70efc949c45b594c371b2",
+    "shared/eval/aggregate.py": "71f8e321ece047325716f687d37b5c4c8fb986cc9d6d99e6610bf79725a6d727"
+   }
+  },
+  "answer_reading_and_cause_calls": {
+   "root": "repo",
+   "patterns": [
+    "shared/eval/answer_judge.json",
+    "story_success/prompts/answer_judge.{app}.json"
+   ],
+   "files": {
+    "shared/eval/answer_judge.json": "fa49e1ab3df59a5df5b5af4e1f31de264b70f789e9e2d67973e1e3c4f0b555d6",
+    "story_success/prompts/answer_judge.listenbrainz.json": "11589d0ce950c3dec428e9b2ddd5c80ea4d92455f2e0c9c1f0bc1b7c3c46c5bf"
+   }
+  }
+ }
+}

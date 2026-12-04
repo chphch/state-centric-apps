@@ -80,6 +80,14 @@
    "date": "2026-12-01",
    "reason": "U1-064 marked no place in conditions 1 and 2 under the stand-in rule after the first 20261201 grading; see the results.md line.",
    "results_line": "평가하는 요청의 확인 SELECT 와 질문의 정답 SQL 을 두 규칙으로 다시 썼다"
+  },
+  {
+   "file": "story_success/harness/state_runner.py",
+   "group": "prompts_and_demos",
+   "sha256": "a6b254ff442aa6321da2dcd11614eeb392c835c891e21191fd00777fa333eeaa",
+   "date": "2026-12-04",
+   "reason": "the state runner stands in for the user's device (dataact 7db64711): a runtime write was rolled back for no device answer; only U1-060 of condition 2 is run again",
+   "results_line": "Zotero 새 조건 2 의 U1-060 을 기기 대역을 넣은 runner 로 다시 돌렸다"
   }
  ]
 }

@@ -20,6 +20,10 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parents[1]
 DATES = {"immich": "20261203", "listenbrainz": "20261202", "wger": "20261202", "tasksorg": "20261201",
          "zotero": "20261201", "joplin": "20261201"}
+# The apps whose condition 2 is the red-line app (../../../REQUIREMENTS.md §평가 1a): its grades are of that date,
+# and its Figure 2 support set is the stories the red line counts at the release (inputs/condition2/<app>/map.json).
+# The other apps' condition 2 is still the port (c2p) until theirs is graded.
+REDLINE = {"tasksorg": "20261204", "zotero": "20261204"}
 SAMPLE: set[str] = set()
 SPLIT = {("listenbrainz", "c1"): ("old", "new")}
 CONDS = (("c1", "api"), ("c2", "same"), ("c3", "random"))
@@ -38,6 +42,11 @@ def population(root: Path, app: str, shared: dict) -> dict[str, str]:
             if r["sid"] in kept and not r.get("excluded")}
 
 
+def redline_set(app: str) -> set[str]:
+    """The stories Figure 2's red line counts as supported at the release: the new condition 2's input stories."""
+    return set(json.loads((HERE / "inputs" / "condition2" / app / "map.json").read_text())["ids"].values())
+
+
 def count(root: Path) -> dict:
     runs = root / "runs"
     shared = json.loads((HERE / "inputs/shared_stories.json").read_text())["apps"]
@@ -48,7 +57,7 @@ def count(root: Path) -> dict:
         mapping = population(root, app, shared)
         counts, outside, hashes, codes, reads, successes, causes = [], [], {}, [], [], [], []
         for cond, key in CONDS:
-            folder = runs / f"{app}-{cond}-{DATES[app]}"
+            folder = runs / f"{app}-{cond}-{REDLINE[app] if cond == 'c2' and app in REDLINE else DATES[app]}"
             paths = [Path(f"{folder}{s}") / "grades.jsonl" for s in SPLIT.get((app, cond), ("",))]
             causes.append({mapping[r["cid"]]: r["final"] for r in read_jsonl(folder / "causes.jsonl")
                            if r["cid"] in mapping})
@@ -71,7 +80,8 @@ def count(root: Path) -> dict:
                 raise ValueError(f"{app}/{cond}: missing grades: {sorted(mapping.keys() - seen)[:5]}")
             counts.append(len(success))
             successes.append(success)
-            outside.append(len(success - set(support[app]["sets"][key])))
+            outside.append(len(success - redline_set(app) if cond == "c2" and app in REDLINE
+                               else success - set(support[app]["sets"][key])))
             codes.append(code_only)
             reads.append(readers)
         api, ported, built = successes
@@ -79,6 +89,7 @@ def count(root: Path) -> dict:
         failed = set(mapping.values()) - built
         output[app] = {
             "population": "sample" if app in SAMPLE else "shared", "date": DATES[app],
+            "c2": {"kind": "redline", "date": REDLINE[app]} if app in REDLINE else {"kind": "ported", "date": DATES[app]},
             "n": len(mapping), "completed": counts, "outside": outside, "hashes": hashes,
             "code_only": codes, "readers": reads, "ported_losses": len(api - ported),
             "ported_gains": len(ported - api),

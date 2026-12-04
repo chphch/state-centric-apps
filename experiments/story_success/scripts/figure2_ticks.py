@@ -43,6 +43,12 @@ def attach(data, figure2, shared, evaluated=None):
             support = set(row["sets"][condition])
             if not support <= ids or len(support) != row["count"][condition]:
                 raise ValueError(f"{key}/{condition}: Figure 2 count and support set disagree")
+            if condition == "same" and app.get("c2_kind") == "redline":
+                # the red-line app's tick: the stories Figure 2's red line counts at the release, which are the
+                # app's input stories (../../../REQUIREMENTS.md §평가 1a)
+                support = set(json.loads((INPUTS / "condition2" / key / "map.json").read_text())["ids"].values())
+                if not support <= ids:
+                    raise ValueError(f"{key}: the red-line stories are not all in Figure 2's population")
             ticks[condition] = {"count": len(support & common), "stories": len(common)}
         median = row["count"]["random"]
         if not 0 <= median <= row["stories"]:

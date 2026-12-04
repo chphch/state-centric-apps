@@ -12,7 +12,7 @@
  },
  "source_sha256": {
   "shared_stories.json": "f9cb7ee160b16eb7d5019b40aa1fe91a129ade5f7726a47542dfcbfd5e0da04c",
-  "figure7_counts.json": "ebea2ed2291e140ef7ef02ee762ba5f3fc5a4ff3e5e4922c8b8a58de0a31f8cb"
+  "figure7_counts.json": "a902122ef1621f7eb917ea14ef2c9662c39104e63023b2e02b23542ffd2f1963"
  },
  "apps": [
   {
@@ -47,14 +47,14 @@
      "stories": 379
     },
     "random": {
-     "count": 337,
+     "count": 340,
      "stories": 379
     }
    },
    "grade_source_sha256": {
     "immich-c1-20261203/grades.jsonl": "7372e97cd095f0529eff689b3465746aa5f881596f2af41246edf8a7ec5fa9a0",
     "immich-c2-20261203/grades.jsonl": "bb02a99fcb8793c327bc89eded77a6826c4a06010f56bfa91286a63b8f91eb19",
-    "immich-c3-20261203/grades.jsonl": "63c34053f8ee2b16cf03d5e1d697e04699c2d2fcb70fd258eba7735765baa7fa"
+    "immich-c3-20261203/grades.jsonl": "864bb446b3787ddb2b3935211a3d5d5aa783133870b1d278d8e4406b3fcd604c"
    },
    "shared_stories": {
     "v1.108.0#1/1": "U1-154",
@@ -436,7 +436,8 @@
     "v3.3.5#8/5": "U1-459",
     "v3.3.5#9/2": "U1-461",
     "v3.3.5#9/5": "U1-464"
-   }
+   },
+   "c2_kind": "ported"
   },
   {
    "key": "listenbrainz",
@@ -470,7 +471,7 @@
      "stories": 229
     },
     "random": {
-     "count": 178,
+     "count": 181,
      "stories": 229
     }
    },
@@ -710,7 +711,8 @@
     "v-2026-10-28.0#9/3": "U1-293",
     "v-2026-10-28.0#9/4": "U1-294",
     "v-2026-10-28.0#9/5": "U1-295"
-   }
+   },
+   "c2_kind": "ported"
   },
   {
    "key": "wger",
@@ -744,7 +746,7 @@
      "stories": 204
     },
     "random": {
-     "count": 157,
+     "count": 152,
      "stories": 204
     }
    },
@@ -958,7 +960,8 @@
     "2.7#9/2": "U1-227",
     "2.7#9/3": "U1-228",
     "2.7#9/4": "U1-229"
-   }
+   },
+   "c2_kind": "ported"
   },
   {
    "key": "tasksorg",
@@ -968,12 +971,12 @@
    "x": 72,
    "success": {
     "api": 0.016129032258064516,
-    "same": 0.5725806451612904,
+    "same": 0.8709677419354839,
     "random": 0.75
    },
    "completed": {
     "api": 2,
-    "same": 71,
+    "same": 108,
     "random": 93
    },
    "graded": {
@@ -988,17 +991,17 @@
      "stories": 124
     },
     "same": {
-     "count": 105,
+     "count": 106,
      "stories": 124
     },
     "random": {
-     "count": 116,
+     "count": 114,
      "stories": 124
     }
    },
    "grade_source_sha256": {
     "tasksorg-c1-20261201/grades.jsonl": "8030aa84c4e86116ee3a9327b7e736e1c220c809d53ed9057d17b78813440e50",
-    "tasksorg-c2-20261201/grades.jsonl": "238eaa75928de7c14209a4fbbe7158be4b4325de5860e7fede212a8b41bc9729",
+    "tasksorg-c2-20261204/grades.jsonl": "40de0f24ebcf4f5e58a696a7a6cd2e3c29149bf3b8e79910ce6353621e47cc8e",
     "tasksorg-c3-20261201/grades.jsonl": "f0758523c043981cd59b6f3c9d76aeafd5ae30f95c0262cf5c8b3ce80841be89"
    },
    "shared_stories": {
@@ -1126,7 +1129,8 @@
     "6.3.1#2/2": "U1-020",
     "6.3.1#2/3": "U1-021",
     "6.3.1#2/5": "U1-023"
-   }
+   },
+   "c2_kind": "redline"
   },
   {
    "key": "zotero",
@@ -1156,17 +1160,17 @@
      "stories": 35
     },
     "same": {
-     "count": 19,
+     "count": 30,
      "stories": 35
     },
     "random": {
-     "count": 25,
+     "count": 29,
      "stories": 35
     }
    },
    "grade_source_sha256": {
     "zotero-c1-20261201/grades.jsonl": "e00fe350b91f633f3612e436e8777e25cfb4b918925785b68a77af516945c339",
-    "zotero-c2-20261201/grades.jsonl": "05710ce1c8a0f2455b13e967bf53681af80a33a0440a35e11b8224f23193a713",
+    "zotero-c2-20261204/grades.jsonl": "02b8f9e5288eb295c50b451a26f7e62eea3efb0dfd36bf1cbe401236d58cc107",
     "zotero-c3-20261201/grades.jsonl": "8f9675d2b431737f2feed580668b1ef685d21886427e34a31465693cd49d4096"
    },
    "shared_stories": {
@@ -1205,7 +1209,8 @@
     "6.0.0#8/3": "U1-045",
     "6.0.0#8/4": "U1-046",
     "6.0.0#8/5": "U1-047"
-   }
+   },
+   "c2_kind": "redline"
   },
   {
    "key": "joplin",
@@ -1239,7 +1244,7 @@
      "stories": 63
     },
     "random": {
-     "count": 43,
+     "count": 46,
      "stories": 63
     }
    },
@@ -1312,12 +1317,13 @@
     "v3.7.22#7/2": "U1-141",
     "v3.7.22#7/3": "U1-142",
     "v3.7.22#7/5": "U1-144"
-   }
+   },
+   "c2_kind": "ported"
   }
  ],
  "figure2_tick_source": {
   "inputs_sha256": {
-   "figure2_bound.json": "2786b624055aa19344d6039e89a1816b6c7166234ed99cb97fc1c7e3478dc384",
+   "figure2_bound.json": "5fe1fab375ed2cd3ff6e1eb13b8288ba07e9183ebdd78b5d967881ec0e0472f9",
    "shared_stories.json": "f9cb7ee160b16eb7d5019b40aa1fe91a129ade5f7726a47542dfcbfd5e0da04c"
   },
   "rule": "Original/Ported: Figure 2 support within the evaluated shared stories. Built: the plotted Figure 2 random-order median, count.random / stories, unchanged."

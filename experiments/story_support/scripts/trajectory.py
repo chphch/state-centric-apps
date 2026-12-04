@@ -9,7 +9,10 @@ goes from none of them to all. An X story needs the state it marks plus a functi
 which no other story brings. Stories arrive one at a time; when one arrives, the items it needs are added. After each
 arrival ExoApp supports every story, arrived or not, whose marked state has all been added; the app starts with the
 state of its first measured release: the items marked by the stories that the release ported to ExoApp already
-supports (start_support.json and start_support_x.json, judged as the API is; none if missing). The orders:
+supports (start_support.json and start_support_x.json, judged as the API is; none if missing). With the feasible files
+(every app now) the orders below are instead the same stories built from scratch, as the red line is (run(), @user
+2026-12-04): the state starts with only the items, on the latest version, of the stories the first measured release's
+API supports, and a story that has arrived counts as supported. The orders:
   earliest  each time, the story that makes the most stories supported (ties: the one adding the fewest new items,
             then the story id) — a greedy search, so not proven the best order;
   latest    each time, the story that makes the fewest supported (ties: the most new items, then the id);
@@ -46,33 +49,43 @@ import stories as st
 
 
 def curve(order: list[str], need: dict[str, frozenset], stories: list[str], base: frozenset,
-          brings: dict[str, frozenset] | None = None, direct: frozenset = frozenset()) -> list[int]:
+          brings: dict[str, frozenset] | None = None, direct: frozenset = frozenset(),
+          built: bool = False) -> list[int]:
     """brings: what a story adds when it arrives (need, but for what no story can bring); direct: the stories
-    supported from the start whatever arrives (the first release supports them as it stands)."""
+    supported from the start whatever arrives (the first release supports them as it stands); built: a story that has
+    arrived counts as supported whether or not its items are all in the state (it was built, as the red line counts)."""
     brings = brings or need
     have: set[str] = set(base)
+    got: set[str] = set(direct)
     ys = []
     for s in order:
         have |= brings[s]
-        ys.append(sum(1 for t in stories if t in direct or need[t] <= have))
+        if built:
+            got.add(s)
+        ys.append(sum(1 for t in stories if t in got or need[t] <= have))
     return ys
 
 
 def greedy(need: dict[str, frozenset], stories: list[str], earliest: bool, base: frozenset,
-           brings: dict[str, frozenset] | None = None, direct: frozenset = frozenset()) -> list[str]:
+           brings: dict[str, frozenset] | None = None, direct: frozenset = frozenset(),
+           built: bool = False) -> list[str]:
     brings = brings or need
     have: set[str] = set(base)
+    got: set[str] = set(direct)
     left, order = set(stories), []
     while left:
         def score(s: str) -> tuple:
             h = have | brings[s]
-            supported = sum(1 for t in stories if t in direct or need[t] <= h)
+            g = got | {s} if built else got
+            supported = sum(1 for t in stories if t in g or need[t] <= h)
             new = len(brings[s] - have)
             return (-supported, new, s) if earliest else (supported, -new, s)
         s = min(left, key=score)
         order.append(s)
         left.remove(s)
         have |= brings[s]
+        if built:
+            got.add(s)
     return order
 
 
@@ -81,7 +94,8 @@ RANDOM_SEED = 0
 
 
 def random_orders(need: dict[str, frozenset], stories: list[str], base: frozenset,
-                  brings: dict[str, frozenset] | None = None, direct: frozenset = frozenset()) -> dict:
+                  brings: dict[str, frozenset] | None = None, direct: frozenset = frozenset(),
+                  built: bool = False) -> dict:
     """RANDOM_ORDERS uniformly random orders. For one order a story becomes supported at the arrival that brings the
     last of its items not in base (at once when it is in direct; never when no story brings one of them), so the
     curve is the count of stories supported by each arrival; returns, per arrival, the 2.5th, 50th and 97.5th
@@ -104,6 +118,8 @@ def random_orders(need: dict[str, frozenset], stories: list[str], base: frozense
             pos[s] = k + 1
         t_item = {i: min((pos[s] for s in b), default=n + 1) for i, b in bringers.items()}
         when = [max((t_item[i] for i in own[s]), default=0) for s in range(n)]
+        if built:  # an arrived story counts as supported (curve's built)
+            when = [min(w, pos[s]) for s, w in enumerate(when)]
         at = [0] * (n + 2)
         for w in when:
             at[w] += 1
@@ -322,10 +338,23 @@ def run(app: str) -> dict:
     feasible = s_.get("feasible", False)
     brings, direct0 = s_.get("brings", need), s_.get("direct0", frozenset())
     kw = {"brings": brings, "direct": direct0}
+    # Figure 2's state-centric curves (earliest, latest, random, real_single) start where the red line does and count
+    # as it does (../../../REQUIREMENTS.md, the line on Figure 2's red line, @user 2026-12-04 10:12): the same stories
+    # built with our system from scratch, so the state starts empty but for the items, on the latest version, of every
+    # story the first measured release's API supports (the stories the red line takes there; the first release's
+    # ported state is not in it), and a story that has arrived counts as supported. Without the feasible files the
+    # curves keep the first release's state (base).
+    cbase, ckw, first_taken = base, kw, set()
+    if feasible:
+        allb = s_["implemented_brings"]
+        first_taken = {s for s in allb if api["support"].get(rels[0]["tag"], {}).get(s, {}).get("supported")}
+        cbase = frozenset().union(*(allb[s] for s in first_taken)) if first_taken else frozenset()
+        ckw = {"brings": brings, "direct": frozenset(t for t in stories if t in first_taken), "built": True}
     out = {"app": app, "n": n, "n_s": n_s, "n_x": n - n_s,
-           "start": sum(1 for t in stories if t in direct0 or need[t] <= base), "base_items": len(base),
-           "earliest": curve(greedy(need, stories, True, base, **kw), need, stories, base, **kw),
-           "latest": curve(greedy(need, stories, False, base, **kw), need, stories, base, **kw),
+           "start": sum(1 for t in stories if t in ckw["direct"] or need[t] <= cbase), "base_items": len(cbase),
+           "first_taken": len(first_taken),
+           "earliest": curve(greedy(need, stories, True, cbase, **ckw), need, stories, cbase, **ckw),
+           "latest": curve(greedy(need, stories, False, cbase, **ckw), need, stories, cbase, **ckw),
            "real_order": real, "dates": [when[s] for s in real]}
     if feasible:
         out["model"] = "feasible"
@@ -378,7 +407,7 @@ def run(app: str) -> dict:
     out["api"] = per_arrival("api")
     out["api_start"] = steps[0]["api"]
     out["api_per_release"] = [{"tag": z["tag"], "date": z["date"], "supported": z["api"]} for z in steps]
-    rnd = random_orders(need, stories, base, **kw)
+    rnd = random_orders(need, stories, cbase, **ckw)
     out["random"] = {k: v for k, v in rnd.items() if k != "areas"}
     out["area"] = {k: round(sum(out[k]) / n / n, 3)
                    for k in ("earliest", "grow", "real", "real_api_order", "latest", "api") if k in out}
@@ -387,7 +416,7 @@ def run(app: str) -> dict:
     out["area"]["random_lo"], out["area"]["random_hi"] = areas[int(.025 * len(areas))], areas[int(.975 * len(areas)) - 1]
     # The API's order one story at a time (not held flat between measured releases), which is the order the random
     # orders compare with; and where its area falls among theirs (share of random orders below it).
-    out["real_single"] = curve(real, need, stories, base, **kw)
+    out["real_single"] = curve(real, need, stories, cbase, **ckw)
     out["area"]["real_single"] = round(sum(out["real_single"]) / n / n, 3)
     out["area"]["real_single_percentile"] = round(100 * sum(a < out["area"]["real_single"] for a in areas)
                                                   / len(areas), 1)

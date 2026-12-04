@@ -288,6 +288,14 @@
    "date": "2026-12-01",
    "reason": "W cases the first 20261201 grading still passed (a substitute the checks accepted) marked no place in conditions 1 and 2 under the stand-in rule; see the results.md line.",
    "results_line": "평가하는 요청의 확인 SELECT 와 질문의 정답 SQL 을 두 규칙으로 다시 썼다"
+  },
+  {
+   "file": "story_success/harness/state_runner.py",
+   "group": "prompts_and_demos",
+   "sha256": "a6b254ff442aa6321da2dcd11614eeb392c835c891e21191fd00777fa333eeaa",
+   "date": "2026-12-04",
+   "reason": "the state runner stands in for the user's device (dataact 7db64711); immich c3's U1-265, whose COMMITs waited for a device that was never registered, ran again with it",
+   "results_line": "Immich 조건 3 의 U1-265 를 기기 대역을 넣은 runner 로 다시 돌렸다"
   }
  ]
 }

@@ -58,6 +58,7 @@ def build(data: dict, counts: dict, shared_raw: bytes) -> dict:
     for app in data["apps"]:
         name, values = app["key"], counts[app["key"]]
         app["grade_source_sha256"] = values["hashes"]
+        app["c2_kind"] = values.get("c2", {}).get("kind", "ported")  # redline: the new condition 2 (REQUIREMENTS §평가 1a)
         if values["population"] == "sample":
             if values["n"] != app["n"]:
                 raise ValueError(f"{name}: the earlier evaluated sample changed size")

@@ -1,7 +1,8 @@
 """Figure fig:story-support (Section 2.2): for each app, the share of its user stories that are supported as the
-stories are implemented one at a time with state-centric development, starting from the state of the app's first
-measured release, in three kinds of order and in the order the API took the stories, and the share that the API of
-each measured release supports.
+stories are implemented one at a time with state-centric development, starting from the state of the stories that the
+first measured release's API supports and counting an implemented story as supported (as the red line does; @user
+2026-12-04), in three kinds of order and in the order the API took the stories, and the share that the API of each
+measured release supports.
 
 Reads experiments/story_support/apps/<app>/api_set/trajectory.json (scripts/trajectory.py of that experiment, the story
 set built from the latest API's features, with the release added to the measured ones) for every app in that

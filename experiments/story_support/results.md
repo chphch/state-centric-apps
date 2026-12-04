@@ -1,5 +1,27 @@
 # user story 와 app state 의 관계 — 잰 수
 
+## Figure 2 의 state-centric 곡선을 빨간 선과 같은 출발점과 셈으로 (2026-12-04)
+
+사용자 결정(2026-12-04 10:12, `../../REQUIREMENTS.md` 의 빨간 선 줄): 빨간 선을 '같은 user story 를 우리 시스템으로 처음부터 하나씩 만들어 간 것'으로 읽고, 가장 빠른 순서·가장 느린 순서·무작위 순서도 같은 출발점과 셈으로 그린다. 계기는 Zotero 에서 빨간 선이 첫 두 측정 릴리스에서 가장 빠른 순서의 곡선 위에 있던 것이다: 빨간 선만 첫 측정 릴리스의 API 가 지원하는 story(묶음에서 뺀 117개)의 항목을 갖고 21 에서 시작했고, 다른 곡선은 첫 릴리스를 옮긴 state 에서 0 으로 시작했다. 결과를 본 뒤의 바꿈이다(원칙 3).
+
+- 출발 state: 빈 state + 첫 측정 릴리스의 API 가 지원하는 story 가 최신 버전에서 쓰는 항목(`trajectory.json` 의 `first_taken`, `base_items`). 첫 릴리스를 옮긴 state(`start_support`)는 넣지 않는다.
+- 셈: 받은 story 는 항목이 다 쌓였는지와 상관없이 지원된다(빨간 선과 같음). 그래서 Firefly III(전 693/700)·Immich(전 376/379)의 가장 빠른 순서도 끝에서 n 에 닿는다.
+- 그대로인 것: 빨간 선(`steps[].exoapp_grow`), API, 옮긴 앱의 셈(`steps[].exoapp`, Figure 7 의 original 눈금), 조건 2·3 의 입력 story. 코드는 `scripts/trajectory.py` 의 `curve`·`greedy`·`random_orders` 의 `built` 와 `run()` 의 출발 state(dataact 3c702dc3).
+- 확인: 여덟 앱 모두 첫 점에서 모든 곡선이 빨간 선과 같고, 빨간 선은 어디서도 가장 빠른 순서의 곡선 위에 있지 않다. 마지막 전 측정 릴리스에서 가장 빠른 순서와 무작위 중앙값은 API 이상이다.
+
+| 앱 | 묶음에서 뺀 첫 API story | 시작(전 → 후) | 무작위 중앙값 넓이(전 → 후) | API 넓이 | Figure 7 random 눈금(전 → 후) |
+|---|---|---|---|---|---|
+| Tasks.org | 15 | 73 → 47 (n 124) | 0.902 → 0.875 | 0.151 | 116 → 114 (n 124) |
+| Firefly III | 0 | 233 → 0 (n 700) | 0.873 → 0.834 | 0.190 | – |
+| Grocy | 34 | 2 → 44 (n 159) | 0.789 → 0.831 | 0.310 | – |
+| Immich | 62 | 1 → 27 (n 379) | 0.811 → 0.828 | 0.373 | 337 → 340 (n 379) |
+| Zotero | 117 | 0 → 21 (n 35) | 0.648 → 0.806 | 0.356 | 25 → 29 (n 35) |
+| Joplin | 119 | 5 → 25 (n 63) | 0.692 → 0.757 | 0.343 | 43 → 46 (n 63) |
+| wger | 1 | 15 → 0 (n 204) | 0.781 → 0.761 | 0.349 | 157 → 152 (n 204) |
+| ListenBrainz | 41 | 8 → 31 (n 229) | 0.737 → 0.754 | 0.373 | 178 → 181 (n 229) |
+
+논문: §2.2 의 무작위 중앙값 넓이 65–90% → 75–88%(API 15–37% 그대로), 서론의 같은 수, Figure 2 의 캡션·`\Description`, 부록의 Support·Zotero 문단, Figure 7 의 `\Description` 의 random 눈금.
+
 ## Figure 2 빨간 선을 API 의 story 를 쌓아 세는 선으로 바꿈 (2026-12-03)
 
 - 무엇: Figure 2 의 빨간 선을 측정 릴리스마다 그 릴리스와 그 앞 측정 릴리스들의 API 가 지원한 story 를 모두 받고, 받은 story 의 최신 버전 표시를 빈 state 에 쌓아 세는 선으로 바꿨다 (`../../REQUIREMENTS.md` 의 Figure 2 빨간 선 줄, @user 2026-12-03 23:31). 그 릴리스를 옮긴 앱으로 센 수는 Figure 7 의 original stories 눈금으로 그대로 남는다(`steps[].exoapp`; `figure2_bound.json`·`place.json` 은 바뀌지 않았다). 모델 호출은 없다.
