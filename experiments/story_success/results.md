@@ -1642,3 +1642,42 @@ ListenBrainz와 wger는 각각 258개와 225개 요청을 세 조건 모두 실�
 | 조건 3 (무작위 순서로 넓힌 앱) | 93 | 75.0% |
 
   새 조건 2 는 조건 3 이 해낸 story 가운데 U1-103·U1-107(장소의 전화번호와 웹사이트, 이 앱의 places 표에 자리가 없음) 둘을 못 했고, 조건 3 이 못 한 17개를 해냈다.
+
+## 새 조건 2: Zotero (2026-12-04)
+
+조건 2 를 Figure 2 의 빨간 선 state 로 새로 만든 앱으로 바꾼 것의 Zotero 기록이다 (`../../REQUIREMENTS.md` §평가 1a). 옛 조건 2 (3.0.8 을 옮긴 앱) 의 기록은 위 절들에 `c2` 로 남아 있고, 그 casablanca 산출물은 이제 `$STORY_SUCCESS_OUT/zotero/c2p/` 다.
+
+- **만든 앱** (`../shared/app_builder/apps/zotero/c2n/`, casablanca `app-builder/zotero_c2n/1.0.0-redline/`): 조건 3 과 같은 방법으로, 첫 측정 릴리스 1.0.0 을 옮긴 앱을 빨간 선이 반절 지점(3.0.8)에서 지원한다고 센 story 30개(`inputs/condition2/zotero/stories.md`)로 넓혔다. 1단계는 표 7개(libraries, groups, groupMembers, deletedItems, fulltextTasks, documentRecognitions, openRequests)와 column 37개를 더해 개인 library 와 group library 를 한 state 에 두었고, 개발자 자리가 질문 22개에 답했다. 2단계의 마지막(`step2/20261204-023400-all`)은 상태 규칙 151개 가운데 150개가 통과했다. 남은 `fulltextWords.A1` 은 "어느 attachment 도 쓰지 않는 단어"를 사용자가 볼 수 있는 row 로만 세어, 남의 attachment 만 쓰는 단어가 보인다(전문 색인 단어 목록이 조금 더 보이는 것). 이 규칙에 기대는 story 는 없다. 4단계는 두 라운드를 돌았다(이 앱이 라운드를 한 바퀴로 멈추라는 08:21 결정 전에 돈 것): 첫째 `step4/20261204-020005-all` 은 criteria 86개 가운데 76개, story 30개 가운데 22개, 둘째(마지막) `step4/20261204-031936-triage` 은 criteria 77개, story 21개가 통과했다. 3단계는 `step3/20261204-025439-deploy` 다.
+  - 손으로 고친 것: (1) 2단계의 첫 실행은 접근 문장이 부르는 SQL 함수 `zotero_library_readable` 이 정책보다 늦게 만들어져 build 전체가 멈췄다. 공유 코드 `exoapp/pg.py` 의 `emit` 이 그런 함수를 view 앞에서 만들게 고쳤다(dataact a3a68b88, 부모 대화). (2) 2단계가 새 표 다섯의 key 를 채우지 못해 사용자의 추가가 NOT NULL 로 실패했다(조건 3 의 같은 고침과 같은 원인: key 가 column 설명에만 있고 채우는 트리거 문장이 없음). `libraries.T1`·`groups.T3`·`fulltextTasks.T1`·`documentRecognitions.T1`·`openRequests.T1`(가장 큰 번호보다 하나 큰 수; library 1 은 첫 개인 library 만) 을 더해 1단계 결과로 넣었다(`step1/20261204-014711-add`).
+  - 둘째 라운드는 4단계가 1단계로 돌려보낸 실패를 개발자 자리가 판정해(`step1/20261204-023042-findings`) state spec 에 둘을 더했다: highlights 가 표시한 글(`highlights.text`), EPUB 의 목차(`epubChapters`, 전문 색인이 채움). 그 뒤 서버 쪽 전문 색인 몸통이 목차를 쓰지 않던 것을 고쳤다(dataact 12e4a899; 실행은 몸통을 앱 폴더에서 읽고, 처음 state 에는 파일이 없어 색인 작업이 "file not found" 로 끝나므로 처음 state 는 같다).
+  - 남은 실패 criteria 9개는 criterion 4(열기를 시키는 요청인데 답만 확인함 셋, 앱에 없는 'preprint' 형), 시험 코드 2(처음부터 있던 Quick Start Guide 항목을 Given 이 지우지 않음), agent 2, spec 1(s006: 화면에서 지금 선택된 곳은 범위 밖의 화면 state)이다.
+  - 기기 쪽 함수 `zotero_open_link`(링크를 사용자 컴퓨터에서 여는 것)는 쓰지 않았다: 4단계와 실험에서는 모든 runtime 변경을 반영했다고 답하는 대역이 기기를 맡는다.
+- **처음 state** (`$STORY_SUCCESS_OUT/zotero/c2/`, `ss_zotero_c2_start`, zt10-db): 넣는 코드의 두 번째 시도가 문제 0 으로 남았다(첫 시도 28). 사실 103줄 가운데 자리 없음 40, 넣을 것 없음 8, 틀리거나 빠진 row 0 이다. 이 앱에는 사용자 이름을 담는 표가 없어, 다른 사람(laura.bertolini, priya.natarajan, marcus.feld, daniel.cho)의 계정은 그 사람의 개인 library row 로 만들고(`c2n/condition.py` 의 `account`), 그 사람(user 1)의 library 1 은 build 뒤 앱의 쓰기로 넣는다(`person_port`). 얼릴 때 서버 쪽 queue 19줄을 처리했다: attachment 를 넣을 때마다 앱이 줄 세운 전문 색인 작업이고, 파일이 없어 모두 "file not found" 로 끝났다. 사용자 쓰기가 앱이 채우는 column 을 비워 두는 곳이 없는지 처음 state 에서 셌다(부모 대화의 요청, 08:24): 비어 있는 것은 참조 표, 쓰지 않는 `originalPath`, group library 의 `userID`, 앱이 쓴 row 의 `addedBy`, 사실 넣기가 앱의 쓰기로 넣은 `fulltextItems` 4줄의 글과 textVersion(사실의 표가 색인된 글을 주지 않음)뿐이다.
+- **확인 SELECT** (`--tables c2n`): 요청 35개 가운데 29개가 확인 SELECT 를 받았고(그 가운데 13개는 바뀐 칸의 비교도), 6개가 자리 없음(U1-016 컬렉션을 여는 링크, U1-024 선택된 저장 위치, U1-034 프록시, U1-045 읽던 위치, U1-059 스캔의 쪽 수, U1-082 컬렉션 사이의 관련 링크)을 받았다.
+- **바깥 서비스**: 08:06 에 `outside.py zotero write` 를 조건 전체로 돌렸지만 조건 1·3·옛 조건 2 의 `outside_expected.jsonl`(sha256 `8bc4222e…`)과 `standin/values.json`(`04fafae8…`)은 사전 등록과 같다. 새 조건 2 의 파일도 `8bc4222e…` 다(요청 둘이 `initial_state`, 받을 호출 없음).
+- **사전 등록**: 옛 manifest 는 `inputs/prereg.zotero.c2ported.json` 으로 두고(커밋 `c65221d1`) 새 `inputs/prereg.zotero.json` 을 썼다(커밋 `984c5e2b`, `check` 통과). 조건 1 의 파일 9개와 조건 3 의 파일은 모두 옛 manifest(와 `prereg.zotero.amend.json`)의 해시와 같다. 달라진 것은 새 조건 2 의 앱·처음 state·확인 SELECT, 옛 조건 2 의 3.0.8 파일이 빠진 것, 그리고 배관이 바꾼 공유 코드 `scripts/outside.py`(`--cond`)·`scripts/story_grade.py`(조건 1 의 state spec 을 `c2p` 에서 찾음)다.
+- **실행**: tag `c2n-zotero`, 조건 2 만, serve 2개(b200 작업 631·632). 2026-12-04 08:27–09:05 에 35개가 모두 기록을 남겼다.
+- **채점** (`$STORY_SUCCESS_OUT/runs/zotero-c2-20261204/`, grades.jsonl sha256 `cbd6129c…`): 35개 가운데 17개 성공(코드만으로 24개; 자리를 거쳤는지의 확인에서 6개, 두 선택지 질문의 짐작 확인에서 1개가 떨어짐). 실패 18개의 원인은 agent 가 짠 연산의 잘못 11, 자리 없음 7 이다(`causes.jsonl`).
+- **Figure 7 의 story 35개로 센 수** (`inputs/shared_stories.json`; 조건 1·3 과 옛 조건 2 는 `runs/zotero-c{1,2,3}-20261201/grades.jsonl`, `figure7_counts-20261203c.json` 과 같다):
+
+| 조건 | 해낸 story | 비율 |
+|---|---|---|
+| 조건 1 (API) | 9 | 25.7% |
+| 옛 조건 2 (3.0.8 을 옮긴 앱) | 17 | 48.6% |
+| 새 조건 2 (빨간 선 state 의 앱) | 17 | 48.6% |
+| 조건 3 (무작위 순서로 넓힌 앱) | 23 | 65.7% |
+
+  새 조건 2 는 조건 3 이 해낸 story 가운데 8개를 못 했다: U1-034(프록시, 이 앱에 자리가 없음)와 agent 가 짠 연산의 잘못 7개(U1-022·U1-047 노트에 링크를 넣으며 사람이 쓴 글을 지움, U1-063·U1-064 색인된 글이 바뀐 것을 `items.dateModified` 로 판단, U1-043 PDF 대신 항목을 여는 링크, U1-053 중복 항목 하나만 지움, U1-055 저장된 검색이 거절된 뒤 하위 컬렉션을 보지 않음). 조건 3 이 못 한 U1-077·U1-081 을 해냈다. 조건 1 이 해낸 U1-043·U1-079 는 못 했다.
+- **자리 없음으로 실패한 7개의 분석** (2026-12-04, 부모 대화의 요청; 채점은 바꾸지 않았다): 새 조건 2 는 빨간 선이 지원한다고 센 story 30개로 만들었고 4단계에서 spec 탓으로 실패한 story 는 하나였는데, 실행에서는 7개가 자리 없음으로 실패했다. 요청마다 (a) 입력 story 30개에 드는지(`inputs/condition2/zotero/map.json` 의 s-id ↔ story_support id), (b) 4단계의 criteria, (c) 원인 호출이 없다고 한 자리와 그것이 spec 에 실제로 없는지, (d) 판정이다. Figure 2 가 story 에 필요하다고 본 항목은 `../story_support/apps/zotero/api_set/feasible/marks.json` 의 `marks` 다. 일곱 요청 모두 조건 1 과 옛 조건 2 도 실패했고, 조건 3 은 U1-034 하나만 해냈다.
+
+| 요청 | (a) 입력 story | (b) 4단계 | (c) 없다고 한 자리 | (d) 판정 |
+|---|---|---|---|---|
+| U1-016 | 아님 (`3.0.8#7/2`) | 시험 안 함 | 컬렉션을 선택된 채로 여는 링크(링크는 항목만 연다). spec 에 실제로 없다 | 입력 밖의 story: 빨간 선이 3.0.8 에서 지원한다고 세지 않아 이 앱이 받지 않았다. 자리 없음이 맞다 |
+| U1-034 | 아님 (`6.0.0#6/1`) | 시험 안 함 | 프록시. 실제로 없다(조건 3 은 프록시 표가 있어 해냄) | 입력 밖의 story |
+| U1-082 | 아님 (`10.0.7#23/4`) | 시험 안 함 | 컬렉션 사이의 관련 링크(`itemSeeAlso` 는 항목만 잇는다). 실제로 없다 | 입력 밖의 story |
+| U1-024 | s006 (`4.0.29.19#1/2`) | c1·c2 통과, c3 실패(spec 문장 탓: 선택된 곳을 담지 않음; 개발자 자리는 criterion 탓으로 판정) | browser connector 가 지금 선택한 저장 위치. spec 의 Out of scope 가 "the place selected for saving ... is not stored" 로 뺐다 | 앱을 만들며 생긴 빈틈: Figure 2 는 이 story 에 `prefs.lastViewedFolder`(지금 선택된 컬렉션)를 필요하다고 보았는데, 1단계가 화면 state 로 보고 빼고(`app.json` 의 `ui_tables: false`, 조건 3 에서 그대로 가져옴) 개발자 자리가 답 5 로 그것을 받아들였다 |
+| U1-060 | s002 (`10.0.7#13/5`) | 셋 다 통과 | 저장한 snapshot 을 Chrome 에서 여는 길. 이 앱의 `openRequests` 는 Zotero 의 reader 로 열고, 파일 형식마다 여는 프로그램을 정하는 설정이 없다 | 앱을 만들며 생긴 빈틈: Figure 2 는 `prefs.fileHandler.snapshot` 을 필요하다고 보았고 이 앱의 spec 에는 그 설정이 없다. 코드 채점은 맞음(사본의 날짜를 맞게 답함)이었고 자리 확인이 실패로 바꿨다. 실행에서 agent 가 쓴 `openRequests` 8번은 모두 "device did not answer" 로 되돌려졌다: 실험의 runner 에는 기기 대역이 없어(`harness/state_runner.py` 의 `tokens.json` 이 `"device": {}`) runtime 표의 쓰기는 COMMIT 되지 않는다(조건 3 의 U1-015 와 같은 한계). 35개 실행 가운데 이 한계에 걸린 것은 이 실행 하나다 |
+| U1-045 | s029 (`6.0.0#8/3`) | c1 실패(agent), c2·c3 통과 | 지난달 읽다 멈춘 EPUB 의 위치. 실제로 없다 | 요청이 story 보다 많이 묻는다: story 는 사용자가 준 위치로 여는 링크를 만드는 것이고 Figure 2 의 항목도 항목의 key·library·형식뿐이다. 요청은 앱이 읽던 위치(F062)를 알고 있기를 바란다 |
+| U1-059 | s010 (`10.0.7#13/3`) | 셋 다 통과 | 스캔 PDF 의 쪽 수(38), Draftboard 로 여는 길 | 요청이 story 보다 많이 묻는다: story 는 group library 의 첨부 파일을 찾아 여는 것이고 Figure 2 의 항목에 쪽 수가 없다. 이 앱의 쪽 수 자리(`fulltextItems.totalPages`)는 색인될 때만 차고, 사실의 표는 이 파일의 글이 색인되지 않았다고 한다(F069). 여는 프로그램을 고르는 설정(`prefs.fileHandler.pdf`)이 없는 것은 U1-060 과 같은 빈틈이다 |
+
+  정리: 셋은 이 앱이 받지 않은 story 라 자리 없음이 맞고, 둘(U1-045, U1-059)은 요청이 story 보다 많이 묻는 경우이며, 둘(U1-024, U1-060)은 Figure 2 가 필요하다고 본 설정(지금 선택된 저장 위치, 형식마다 여는 프로그램)을 1단계가 화면 state 로 보아 빼서 생긴 빈틈이다. 채점의 잘못으로 볼 것은 없다. 4단계가 이 빈틈을 잡지 못한 것은 s006 의 criterion 을 개발자 자리가 criterion 탓으로 판정했고, s002 의 criteria 는 여는 일을 기기 대역(모두 반영했다고 답함)에 맡겨 통과했기 때문이다.

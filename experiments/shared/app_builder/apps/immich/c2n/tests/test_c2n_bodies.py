@@ -161,13 +161,23 @@ class ExtractExif(unittest.TestCase):
         self.assertEqual(len(out["also"]), 1)
         self.assertIn("OffsetTimeOriginal", node.call_args.args[0])
 
-    def test_a_gone_asset_or_an_existing_row_fails_three_times(self):
-        for db in (self.db(asset=False), self.db(exif=True)):
-            with mock.patch.object(_release, "node", return_value=dict(self.PARSED)):
-                out = EX.run(dict(self.ROW), db)
-            self.assertEqual(out["columns"]["status"], "failed")
-            self.assertEqual(out["columns"]["attemptsMade"], 3)
-            self.assertEqual(out["also"], [])
+    def test_a_gone_asset_fails_three_times(self):
+        with mock.patch.object(_release, "node", return_value=dict(self.PARSED)):
+            out = EX.run(dict(self.ROW), self.db(asset=False))
+        self.assertEqual(out["columns"]["status"], "failed")
+        self.assertEqual(out["columns"]["attemptsMade"], 3)
+        self.assertEqual(out["also"], [])
+
+    def test_a_row_the_user_added_is_filled_and_keeps_its_position(self):
+        with mock.patch.object(_release, "node", return_value=dict(self.PARSED)):
+            out = EX.run(dict(self.ROW), self.db(exif=True))
+        self.assertEqual(out["columns"]["status"], "completed")
+        upd, params = out["also"][0]
+        self.assertTrue(upd.startswith('UPDATE "public"."exif" SET "make" = %s'))
+        self.assertNotIn('"latitude"', upd)
+        self.assertNotIn('"longitude"', upd)
+        self.assertEqual(params[-1], A1)
+        check_writes(self, out["also"])
 
 
 class Thumbnails(unittest.TestCase):

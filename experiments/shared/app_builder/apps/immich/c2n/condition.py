@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import dataclasses
 
-THREE = "immich_c2n/1.6.0_10-dev-redline/step3/20261204-022317-deploy"
+THREE = "immich_c2n/1.6.0_10-dev-redline/step3/20261204-091655-deploy"
 
 SETTLE = (
     "UPDATE public.background_tasks SET status = 'completed', \"attemptsMade\" = 1 WHERE status = 'waiting' AND name IN "

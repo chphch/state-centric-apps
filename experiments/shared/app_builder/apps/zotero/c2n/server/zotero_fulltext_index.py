@@ -3,12 +3,13 @@ indexPDF and indexWords, rewritten for a stored file). For a row with no outcome
 and 1 `storage/<itemID>/<file name>` (the path `<itemID>/<file name>`), for linkMode 2 the path when it lies inside the storage
 folder (the server sees no other part of the user's computer, so a linked file elsewhere is not found). Text and HTML (mimeType
 `text/…`) are read with the attachment's character set and HTML's markup removed; a PDF goes through pdftotext, and pdfinfo for
-its page count; an EPUB gives the text of its content documents in reading order. In the outcome's transaction it then writes
+its page count; an EPUB gives the text of its content documents in reading order and its navigation (the table of contents). In the outcome's transaction it then writes
 the attachment's index as the app's indexing does: its zotero.fulltextItemWords rows are deleted; its zotero.fulltextItems row
 (added when it has none) gets version 1, indexedPages and totalPages for a PDF or indexedChars and totalChars otherwise, content
 (the first 500000 characters), and a new textVersion from the counter (one more than the largest, as items.T3 takes it) when the
 row is new or its content changed; a zotero.fulltextWords row is added for each word not there yet, and the attachment's
-zotero.fulltextItemWords rows. The task is then `done`. An attachment that is gone, a missing or unreadable file, or a type that
+zotero.fulltextItemWords rows; for an EPUB its zotero.epubChapters rows are replaced by one row per navigation entry (orderIndex
+from 0, the entry's label, the CFI of its start). The task is then `done`. An attachment that is gone, a missing or unreadable file, or a type that
 is none of these fails the task with the reason and leaves the index as it was.
 """
 from __future__ import annotations
@@ -48,18 +49,44 @@ def _pdf(file: Path) -> tuple[str, int | None]:
     return text.stdout, int(pages.group(1)) if pages else None
 
 
-def _epub(file: Path) -> str:
+def _epub(file: Path) -> tuple[str, list[tuple[str, str]]]:
+    """The text of the content documents in reading order, and the navigation's entries in order: (label, CFI of the
+    entry's start). An entry's CFI is the step to its content document in the spine (`/6/<2·(position+1)>`) and the
+    start of that document's body (`!/4/2`)."""
     with zipfile.ZipFile(file) as z:
         container = ET.fromstring(z.read("META-INF/container.xml"))
         opf_name = container.find(".//{*}rootfile").get("full-path")
         opf = ET.fromstring(z.read(opf_name))
         base = opf_name.rsplit("/", 1)[0] + "/" if "/" in opf_name else ""
-        items = {i.get("id"): i.get("href") for i in opf.iter() if i.tag.endswith("item")}
-        parts = []
-        for ref in opf.iter():
-            if ref.tag.endswith("itemref") and ref.get("idref") in items:
-                parts.append(_strip_html(z.read(base + items[ref.get("idref")]).decode("utf-8", "replace")))
-    return "\n".join(parts)
+        manifest = [i for i in opf.iter() if i.tag.endswith("}item") or i.tag == "item"]
+        items = {i.get("id"): i.get("href") for i in manifest}
+        spine = [r.get("idref") for r in opf.iter() if r.tag.endswith("itemref") and r.get("idref") in items]
+        parts = [_strip_html(z.read(base + items[i]).decode("utf-8", "replace")) for i in spine]
+        place = {items[i].split("#")[0]: n for n, i in enumerate(spine)}
+        entries: list[tuple[str, str]] = []
+        nav = next((i for i in manifest if "nav" in (i.get("properties") or "").split()), None)
+        ncx = next((i for i in manifest if i.get("media-type") == "application/x-dtbncx+xml"), None)
+        if nav is not None:  # EPUB 3: the toc <nav>'s links, in document order
+            doc = ET.fromstring(z.read(base + nav.get("href")))
+            tocs = [n for n in doc.iter() if n.tag.endswith("}nav") and "toc" in
+                    (n.get("{http://www.idpf.org/2007/ops}type") or n.get("epub:type") or "toc")]
+            for a in (tocs[0].iter() if tocs else []):
+                if a.tag.endswith("}a") and a.get("href"):
+                    entries.append(("".join(a.itertext()).strip(), a.get("href")))
+        elif ncx is not None:  # EPUB 2: the NCX's navPoints, in document order
+            doc = ET.fromstring(z.read(base + ncx.get("href")))
+            for point in doc.iter():
+                if point.tag.endswith("navPoint"):
+                    label = next((t.text or "" for t in point.iter() if t.tag.endswith("}text")), "")
+                    src = next((c.get("src") for c in point if c.tag.endswith("content")), None)
+                    if src:
+                        entries.append((label.strip(), src))
+    chapters = []
+    for label, href in entries:
+        n = place.get(href.split("#")[0])
+        if n is not None and label:
+            chapters.append((label, f"epubcfi(/6/{2 * (n + 1)}!/4/2)"))
+    return "\n".join(parts), chapters
 
 
 def _words(text: str) -> list[str]:
@@ -85,6 +112,7 @@ def run(row: dict[str, Any], db: Any) -> dict[str, Any]:
         raise C.Refused(f"file not found: {path}")
     mime = str(att["mimeType"] or "")
     pages = None
+    chapters: list[tuple[str, str]] | None = None
     if mime.startswith("text/"):
         text = file.read_bytes().decode(att["charset"] or "utf-8", "replace")
         if "html" in mime:
@@ -92,7 +120,7 @@ def run(row: dict[str, Any], db: Any) -> dict[str, Any]:
     elif mime == "application/pdf":
         text, pages = _pdf(file)
     elif mime == "application/epub+zip":
-        text = _epub(file)
+        text, chapters = _epub(file)
     else:
         raise C.Refused(f"file type not indexed: {mime or 'unknown'}")
     content = text[:LIMIT]
@@ -114,4 +142,9 @@ def run(row: dict[str, Any], db: Any) -> dict[str, Any]:
         (f'INSERT INTO {db.base}."fulltextItemWords" ("wordID", "itemID") SELECT "wordID", %s FROM {db.base}."fulltextWords" '
          'WHERE "word" = ANY(%s::text[])', [item_id, words]),
     ]
+    if chapters is not None:  # an EPUB's table of contents is replaced with its index
+        also.append((f'DELETE FROM {db.base}."epubChapters" WHERE "itemID" = %s', [item_id]))
+        for n, (label, cfi) in enumerate(chapters):
+            also.append((f'INSERT INTO {db.base}."epubChapters" ("itemID", "orderIndex", "label", "cfi") VALUES (%s, %s, %s, %s)',
+                         [item_id, n, label, cfi]))
     return C.done(also)

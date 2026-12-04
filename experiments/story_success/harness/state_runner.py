@@ -41,6 +41,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import urllib.request
 import uuid
@@ -142,6 +143,24 @@ def wait_health(url: str, proc: subprocess.Popen, seconds: float = 90) -> None:
     raise RuntimeError(f"our server did not answer /health in {seconds:.0f} s")
 
 
+def _device_standin(url: str, token: str, stop: threading.Event) -> None:
+    """The device stand-in: fetches the runtime changes of the user's COMMITs and answers each as applied."""
+    auth = {"Authorization": f"Bearer {token}"}
+    while not stop.is_set():
+        try:
+            with urllib.request.urlopen(urllib.request.Request(f"{url}/device/next?wait=2", headers=auth),
+                                        timeout=10) as r:
+                if r.status != 200:
+                    continue
+                batch = json.loads(r.read())
+            body = json.dumps({"id": batch["id"], "applied": True, "reason": None}).encode()
+            urllib.request.urlopen(urllib.request.Request(
+                f"{url}/device/answer", data=body, method="POST",
+                headers={**auth, "Content-Type": "application/json"}), timeout=10).close()
+        except Exception:  # noqa: BLE001 - a dropped poll is tried again until the run ends
+            stop.wait(0.2)
+
+
 def run_unit(app_json: Path, three: Path, start: str, request: dict[str, Any], seed: int, prompt_file: Path,
              out: Path, state: Path, max_steps: int, zone_text: str, title: str | None = None,
              what: str | None = None) -> str:
@@ -167,6 +186,7 @@ def run_unit(app_json: Path, three: Path, start: str, request: dict[str, Any], s
     proc: subprocess.Popen | None = None
     rc = None
     reg = None
+    device_stop = threading.Event()
     try:
         reg = standin.register(run_dir, app.prefix, out.name, request["cid"], seed)
         with copy_lock(out):
@@ -174,7 +194,12 @@ def run_unit(app_json: Path, three: Path, start: str, request: dict[str, Any], s
         RT.prepare_copy(app.cluster, db, app.schema, [app.user])
         times["copy"] = round(time.time() - t0, 2)
         token = secrets.token_urlsafe(24)
-        (priv / "tokens.json").write_text(json.dumps({"agent": {SRV.token_hash(token): app.user}, "device": {}}))
+        # the user's device, stood in for by one that applies every runtime change it is handed, as step 4's
+        # (test_agent.CopyServer auto_device): without it a COMMIT that changes a runtime table waited device_wait and
+        # was rolled back as "the device did not answer" (../../../REQUIREMENTS.md §평가 1a, @user 2026-12-04)
+        device_token = secrets.token_urlsafe(24)
+        (priv / "tokens.json").write_text(json.dumps({"agent": {SRV.token_hash(token): app.user},
+                                                      "device": {SRV.token_hash(device_token): app.user}}))
         port = common.free_port()
         (run_dir / "server").mkdir()
         conf = {"app": app.prefix, "listen": "127.0.0.1", "port": port,
@@ -192,6 +217,8 @@ def run_unit(app_json: Path, three: Path, start: str, request: dict[str, Any], s
                                     stdout=log, stderr=subprocess.STDOUT, start_new_session=True, env=server_env)
         url = f"http://127.0.0.1:{port}"
         wait_health(url, proc)
+        device = threading.Thread(target=_device_standin, args=(url, device_token, device_stop), daemon=True)
+        device.start()
         times["server"] = round(time.time() - t1, 2)
         docs = app.documentation(db)
         now = dt.datetime.fromisoformat(request["now"])
@@ -227,7 +254,8 @@ def run_unit(app_json: Path, three: Path, start: str, request: dict[str, Any], s
                    "overhead_seconds": round(time.time() - t0 - times.get("agent", 0), 2), "commit": commit,
                    "prompt_sha256": common.sha256(prompt),
                    "documentation_sha256": common.sha256(json.dumps(docs, sort_keys=True)),
-                   "changed_tables": summary["changed"], "standin": {"registered": reg is not None}}
+                   "changed_tables": summary["changed"], "standin": {"registered": reg is not None},
+                   "device_standin": True}
         (run_dir / "harness.json").write_text(json.dumps(harness, indent=1) + "\n")
         ran = json.loads((run_dir / "run.json").read_text()) if (run_dir / "run.json").exists() else None
         if ran is None:
@@ -235,6 +263,7 @@ def run_unit(app_json: Path, three: Path, start: str, request: dict[str, Any], s
         return (f"[state] {request['cid']} seed{seed}: steps {ran['steps']}, completed {ran['completed']}, "
                 f"answer {str(ran['answer'])[:60]!r}, changed {summary['changed']}, times {times}")
     finally:
+        device_stop.set()
         if proc is not None and proc.poll() is None:
             proc.kill()
         standin.release(reg)
