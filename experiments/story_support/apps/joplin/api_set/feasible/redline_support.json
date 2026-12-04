@@ -1,0 +1,369 @@
+{
+ "app": "joplin",
+ "release": "v1.4.10",
+ "catalog": "story_success/inputs/redline_catalog/joplin.md",
+ "catalog_sha256": "f572b29112c9fa8cd2b03ecbeb632c395a1ec11874bb769b6f8c9c7bc9d5e3a5",
+ "map_sha256": "4d3cfc3f7d2ba118def4e2c1feca2273ededef5a8a9e8218a5df1b39575fe5e3",
+ "built": [
+  "v1.0.180#1/4",
+  "v1.0.180#10/1",
+  "v1.0.180#10/5",
+  "v1.0.180#11/1",
+  "v1.0.180#11/4",
+  "v1.0.180#14/5",
+  "v1.0.180#20/1",
+  "v1.0.180#20/2",
+  "v1.0.180#20/3",
+  "v1.0.180#21/1",
+  "v1.0.180#21/2",
+  "v1.0.180#21/3",
+  "v1.0.180#21/4",
+  "v1.0.180#7/2",
+  "v1.0.180#7/3",
+  "v1.0.180#7/4",
+  "v1.0.180#9/3",
+  "v1.0.180#9/4",
+  "v2.8.6#1/4",
+  "v2.8.6#1/5",
+  "v2.8.6#20/5",
+  "v2.8.6#25/5",
+  "v2.8.6#3/1",
+  "v2.8.6#3/2",
+  "v2.8.6#4/3",
+  "v2.8.6#6/3",
+  "v2.8.6#6/4",
+  "v2.8.6#9/2",
+  "v3.0.14#1/2",
+  "v3.0.14#1/4",
+  "v3.0.14#4/1",
+  "v3.0.14#4/4",
+  "v3.0.14#4/5",
+  "v3.0.14#6/1",
+  "v3.0.14#6/2",
+  "v3.0.14#6/3",
+  "v3.0.14#6/4",
+  "v3.0.14#6/5",
+  "v3.0.14#7/2",
+  "v3.0.14#7/3",
+  "v3.7.22#1/1",
+  "v3.7.22#1/2",
+  "v3.7.22#1/3",
+  "v3.7.22#1/4",
+  "v3.7.22#1/5",
+  "v3.7.22#2/4",
+  "v3.7.22#6/4",
+  "v3.7.22#7/2",
+  "v3.7.22#7/3",
+  "v3.7.22#7/5"
+ ],
+ "judged": [
+  "v2.8.6#15/5",
+  "v2.8.6#22/4",
+  "v2.8.6#26/2",
+  "v3.0.14#4/2",
+  "v3.0.14#4/3",
+  "v3.0.14#5/2",
+  "v3.0.14#5/3",
+  "v3.0.14#5/4",
+  "v3.0.14#5/5",
+  "v3.7.22#12/5",
+  "v3.7.22#13/2",
+  "v3.7.22#13/4",
+  "v3.7.22#2/2"
+ ],
+ "judged_supported": 6,
+ "supported": 6,
+ "support": {
+  "v2.8.6#15/5": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "No tool gives the section or heading of the note that a link opened. joplin.selection_requests answers only with note_id, title and note_link(note_id). joplin.open_requests takes only a note_id. No heading or anchor is stored or returned.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "v2.8.6#22/4": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "statement: SELECT \"key\", value FROM joplin.settings. The statement is fixed and needs no value from the user. Every setting the user may see is returned; the row of sync.3.auth is hidden.",
+     "takes": "The value of each setting the user or the app has stored, such as locale, theme, editor, uncompletedTodosOnTop, sync.interval, trackLocation and the encryption.* and revisionService.* keys. For any key in the catalog's Keys table that has no row, the assistant uses that table's listed default. Examples: locale en_GB, theme 1, uncompletedTodosOnTop 1, sync.interval 300, editor empty text. The plugin then follows these values instead of keeping its own copy of the preference."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "statement: SELECT value FROM joplin.settings WHERE \"key\" = '<the key the plugin needs, from the Keys table>'. This is an optional single-key read.",
+     "takes": "That one setting's value. If no row comes back, the assistant uses the key's default from the Keys table."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "SELECT key, value FROM joplin.settings to read the app's settings (locale, theme, editor, uncompletedTodosOnTop, sync.interval and so on). Keys with no row take the defaults listed in the catalog's Keys table."
+    }
+   ]
+  },
+  "v2.8.6#26/2": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "There is no link that opens a tag and no request that shows a tag's notes in the app. note_link and joplin.open_requests open a single note only, by note_id. Nothing makes a link for a tag or shows a tag on the screen.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "v3.0.14#4/2": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "statement: SELECT note_id, rank FROM joplin.search_notes('<words of the note's title or body, from the user>', NULL, NULL). If the user remembers only an old title or wording, a second form also works: SELECT DISTINCT note_id FROM joplin.revisions WHERE strpos(lower(title), lower('<old title>')) > 0 OR strpos(lower(body), lower('<old wording>')) > 0.",
+     "takes": "The id of the note whose history the user wants. If several notes match, the user picks one from the titles."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "statement: SELECT id, title, created_time, item_updated_time FROM joplin.revisions WHERE note_id = '<note id from the previous call>' ORDER BY created_time.",
+     "takes": "The list of the note's saved versions, oldest first, with their save times and titles. The user, or the user's criteria, picks one version from this list."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "statement: SELECT id, title, body, metadata, item_updated_time, created_time FROM joplin.revisions WHERE id = '<version id chosen from the previous call>'.",
+     "takes": "The exact title, the Markdown body and the other properties of the note in that version. The properties are in metadata: parent_id, is_todo, todo_due, todo_completed, latitude, longitude, altitude, author, source_url, application_data and order. This is what the note said at that point."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "statement: SELECT joplin.text_diff(r.body, n.body) FROM joplin.revisions r JOIN joplin.notes n ON n.id = r.note_id WHERE r.id = '<chosen version id>'. This step is optional.",
+     "takes": "The lines with op 'delete' are the wording that the version had and that was later edited away."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "SELECT id, title, body, metadata, item_updated_time, created_time FROM joplin.revisions WHERE note_id = … to list a note's saved versions and read the full title, body and properties of any one of them."
+    },
+    {
+     "tool": "text_diff",
+     "for": "Optionally compares a version's body with the next version, or with the current note, to show what was edited away."
+    }
+   ]
+  },
+  "v3.0.14#4/3": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "statement: SELECT DISTINCT note_id FROM joplin.revisions WHERE strpos(lower(title), lower('<former name the user remembers>')) > 0. The former name comes from the user. If the user names the current note instead, use SELECT id FROM joplin.notes WHERE title = '<title>'.",
+     "takes": "The ids of the notes that once had a title containing that name."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "statement: SELECT title, created_time, item_updated_time FROM joplin.revisions WHERE note_id = '<note id from the previous call>' ORDER BY created_time.",
+     "takes": "The title of each saved version in order, oldest first, with when it was in use."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "statement: SELECT id, title, deleted_time FROM joplin.notes WHERE id = '<same note id>'.",
+     "takes": "The note's current title, which ends the history. If no row comes back, the note was deleted. If deleted_time is not 0, the note is in the trash. The assistant shows each point where the title differs from the one before it, so the user can find the note again by a name it used to have."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "statement: SELECT r.created_time, joplin.text_diff(lag(r.title) OVER (ORDER BY r.created_time), r.title) FROM joplin.revisions r WHERE r.note_id = '<same note id>'. This step is optional.",
+     "takes": "The parts that were removed and added in the title between consecutive versions."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Reads the title of each version in joplin.revisions for the note, in created_time order, followed by the current title in joplin.notes, to show how the title changed."
+    },
+    {
+     "tool": "text_diff",
+     "for": "Compares the titles of consecutive versions."
+    }
+   ]
+  },
+  "v3.0.14#5/2": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "statement: SELECT \"key\", value FROM joplin.settings WHERE \"key\" IN ('revisionService.enabled', 'revisionService.intervalBetweenRevisions').",
+     "takes": "The user's current values of the two settings, or the fact that they have no row (defaults 1 and 600000). The assistant keeps these so it can restore them afterwards."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "Two statements under settings.A2, sent separately and before the note writes. First: UPDATE joplin.settings SET value = '1' WHERE \"key\" = 'revisionService.enabled'. If that key had no row, use INSERT INTO joplin.settings (\"key\", value) VALUES ('revisionService.enabled', '1') instead. Second: the same for 'revisionService.intervalBetweenRevisions' with value '0'. A value of 0 is allowed, being integer milliseconds of 0 or more. With an interval of 0, no earlier version ever blocks notes.T11.",
+     "takes": "{rows_changed: 1} for each statement. From here on, every write that changes a note saves a version of that note first."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "statement: SELECT now(). This gives the start time for the later check.",
+     "takes": "The time the bulk change begins."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "statement: UPDATE joplin.notes SET title = …, body = … (or is_todo, todo_completed, parent_id) WHERE <the tool's selection of notes, from the user> RETURNING id. This write falls under notes.A3. The selection should keep to notes whose is_conflict is 0, because notes.T11 saves no version for conflict copies.",
+     "takes": "The ids of the changed notes. Before changing each one, the app added a version of it as it was to joplin.revisions, under notes.T11."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "statement: SELECT note_id, id, created_time FROM joplin.revisions WHERE note_id IN (<ids returned by the update>) AND created_time >= <start time>.",
+     "takes": "Confirmation that every changed note has a new saved version from before the change. The assistant reports any note that lacks one. To undo, the tool can later write a version's title, body and metadata back to its note."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "statement: UPDATE joplin.settings SET value = '<value read in the first step>' WHERE \"key\" = 'revisionService.intervalBetweenRevisions'. Do the same for revisionService.enabled. Where a key had no row, set the default ('600000' or '1'), since settings.A2 does not delete rows.",
+     "takes": "The user's own history settings are restored."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Sets revisionService.enabled to '1' and revisionService.intervalBetweenRevisions to '0' in joplin.settings (settings.A2). Then it updates each note's title or body or other columns (notes.A3). Before each change, the app saves a revision of the note as it was (notes.T11). The tool then reads joplin.revisions to confirm the versions exist."
+    }
+   ]
+  },
+  "v3.0.14#5/3": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "Saved versions cannot be changed. revisions.A2 lets the user only delete rows of joplin.revisions, not update their title, body or metadata.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "v3.0.14#5/4": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "statement: SELECT id, note_id, title, created_time FROM joplin.revisions WHERE strpos(title, '<private text from the user>') > 0 OR strpos(body, '<private text>') > 0 OR strpos(metadata::text, '<private text>') > 0. strpos is used so that LIKE wildcards in the secret do not matter.",
+     "takes": "The ids of every saved version that holds the private text. The assistant may show them to the user for confirmation."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "statement: DELETE FROM joplin.revisions WHERE id IN (<ids from the previous call>). This delete falls under revisions.A2, which allows any number of rows in one statement.",
+     "takes": "{rows_changed: n}, the number of versions deleted. The app records each deletion in joplin.deleted_items under revisions.T1, so sync removes the remote copies too."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "statement: the same SELECT as in the first step, run again.",
+     "takes": "No rows, which confirms that no saved version still holds the private text."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Finds the versions in joplin.revisions whose title, body or metadata hold the private text, and deletes them (revisions.A2)."
+    }
+   ]
+  },
+  "v3.0.14#5/5": {
+   "supported": true,
+   "was_supported": true,
+   "feasible": true,
+   "steps": [
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "statement: SELECT note_id, count(*), min(created_time), max(created_time), sum(length(title) + length(body)) FROM joplin.revisions GROUP BY note_id. To see which versions belong to notes that no longer exist, also use SELECT r.id FROM joplin.revisions r LEFT JOIN joplin.notes n ON n.id = r.note_id WHERE n.id IS NULL.",
+     "takes": "How much history each note keeps. From this, and from the user's criteria, the assistant decides which versions are no longer needed. Examples: those older than a cutoff, those of particular notes, or those of deleted notes."
+    },
+    {
+     "tool": "apis.sql.execute",
+     "arguments": "statement: DELETE FROM joplin.revisions WHERE created_time < <cutoff time from the user> (and/or note_id IN (<notes the user named>), or id IN (<orphan version ids>)). This delete falls under revisions.A2, as one statement.",
+     "takes": "{rows_changed: n}, the number of versions removed. The deletions are recorded in joplin.deleted_items under revisions.T1, so sync can remove them on the other devices."
+    }
+   ],
+   "missing": "",
+   "check": "",
+   "passed": true,
+   "unknown_tools": [],
+   "answered_again": false,
+   "tools": [
+    {
+     "tool": "apis.sql.execute",
+     "for": "Selects the versions no longer needed from joplin.revisions (for example by note_id or created_time) and deletes them in one statement (revisions.A2)."
+    }
+   ]
+  },
+  "v3.7.22#12/5": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "Publishing is not part of the state. No table or function records which notes are published, and none can stop publishing a note.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "v3.7.22#13/2": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "The State catalog has no notebook shares: no table holds who a notebook is shared with, and no table or function lets the assistant stop sharing a notebook or remove a collaborator's access.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "v3.7.22#13/4": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "The State catalog has no notebook share invitations: no table holds the invitations the user has received or whether they have been answered, so they cannot be listed.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  },
+  "v3.7.22#2/2": {
+   "supported": false,
+   "judged_supported": false,
+   "passed": true,
+   "tools": [],
+   "missing": "The State catalog has no connected AI assistant: no table or setting holds which note tools such an assistant is offered or which are turned off.",
+   "check": "",
+   "rejudged": false,
+   "was_supported": false
+  }
+ }
+}
