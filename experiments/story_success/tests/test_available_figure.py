@@ -28,7 +28,7 @@ class Available(unittest.TestCase):
             data = available.with_figure2_reference({"apps": [app]}, source)
             self.assertEqual(app["figure2_reference"]["count"]["random"], 80)
             text = plot.render(data)
-            self.assertNotIn("Fig. 2 support estimate", text)  # archival metadata is not drawn
+            self.assertNotIn(f"{{{plot.TICK_LABEL}}}", text)  # archival metadata is not drawn
             self.assertNotIn("Request-level bound", text)
             app["release"] = "other"
             with self.assertRaises(ValueError):
@@ -119,7 +119,7 @@ class Available(unittest.TestCase):
         self.assertEqual(text.count("\\tbd{TBD}"), 4)
         self.assertEqual(text.count("rectangle"), 3)  # legend swatches only
         self.assertNotIn("line width=0.7pt", text)
-        self.assertIn("N$=102", text)
+        self.assertNotIn("N$=", text)  # story counts are in the appendix table (tab:stories-rates)
 
 
 if __name__ == "__main__":

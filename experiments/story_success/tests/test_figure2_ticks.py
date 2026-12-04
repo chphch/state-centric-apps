@@ -31,6 +31,8 @@ class Figure2Ticks(unittest.TestCase):
         self.assertEqual(result["apps"][0]["success"], app["success"])
         text = plot.render(result)
         self.assertIn("(2.430, 1.875) -- (3.030, 1.875)", text)  # Built tick is 75% under a 100% bar.
+        self.assertIn(f"{{{plot.TICK_LABEL}}}", text)  # the ticks' legend is drawn
+        self.assertNotIn("Fig. 2", text)  # the legend does not name a figure
         self.assertNotIn("densely dotted", text)
         app["shared_stories"] = {"a": "req-a", "b": "req-wrong"}
         with self.assertRaisesRegex(ValueError, "mapping differs"):

@@ -18,6 +18,9 @@ CONDITIONS = [("api", "sideApi", "Function-centric"),
               ("random", "sideRandom", "State-centric (random stories)")]
 # Legend swatch positions from the axis, wide enough for each label.
 LEGEND_X = (0.1, 2.85, 7.25)
+# The ticks' legend names what they mean, not which figure they come from
+# (@user 2026-12-04; dataact REQUIREMENTS.md, the Figure 7 tick line).
+TICK_LABEL = "Theoretical upper bound"
 AXIS_LEFT, HEIGHT = 0.75, 2.5
 GROUP_STEP, FIRST_CENTER = 2.6, AXIS_LEFT + 1.28
 BAR_WIDTH, BAR_GAP, CAP, LABEL_H = 0.6, 0.1, 0.07, 0.3
@@ -65,11 +68,11 @@ def render(data):
     tx, h = AXIS_LEFT + 11.7, HEIGHT + 0.5
     if any(known):
         lines += [f"  \\draw[black!80, line width=0.7pt] ({tx:.3f}, {h:.3f}) -- ({tx + 0.3:.3f}, {h:.3f});",
-                  f"  \\node[anchor=west, inner sep=0pt] at ({tx + 0.38:.3f}, {h:.3f}) {{Fig. 2 support estimate}};"]
+                  f"  \\node[anchor=west, inner sep=0pt] at ({tx + 0.38:.3f}, {h:.3f}) {{{TICK_LABEL}}};"]
     if not all(known):
         missing_x = tx + 4.75 if any(known) else tx
         lines.append(f"  \\node[anchor=west, inner sep=0pt] at ({missing_x:.3f}, {h:.3f}) "
-                     + "{Fig. 2 ticks: \\tbd{TBD}};")
+                     + f"{{{TICK_LABEL}: \\tbd{{TBD}}}};")
 
     for i, app in enumerate(apps):
         center = FIRST_CENTER + GROUP_STEP * (i % PER_ROW)

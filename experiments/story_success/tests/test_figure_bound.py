@@ -46,7 +46,7 @@ class Bounds(unittest.TestCase):
         text = plot.render(result)
         self.assertNotIn("Estimated support range", text)
         self.assertNotIn("densely dotted", text)
-        self.assertNotIn("Fig. 2 support estimate", text)
+        self.assertNotIn(f"{{{plot.TICK_LABEL}}}", text)
 
     def test_refuses_pending_overlapping_populations_and_stale_bars(self):
         for kind in ("pending", "overlap", "bars", "requests"):
