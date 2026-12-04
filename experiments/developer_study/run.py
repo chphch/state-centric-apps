@@ -135,7 +135,13 @@ def repro() -> bool:
     checks.stated(text, doc, "appendix F's pilot test result",
                   r"summary line says that (\w+) of (\w+) user stories and (\d+) of (\d+) acceptance criteria passed",
                   ("seven", "eight", 22, 23))
-    print("SKIP  appendix F's and Section 7's participants (four, aged 26-35, 3-8 years), session lengths and "
+    section7 = (PAPER / "7.userstudy.tex").read_text()
+    words = {3: "three"}
+    checks.stated(section7, "paper/sections/7.userstudy.tex", "Section 7's number of participants",
+                  r"We recruited (\w+) developers", (words[len(PARTICIPANTS)],))
+    checks.stated(section7, "paper/sections/7.userstudy.tex", "Section 7's number of participants who passed",
+                  r"All (\w+) participants successfully", (words[len(PARTICIPANTS)],))
+    print("SKIP  Section 7's participant details (aged 26-35, 3-8 years), session lengths and "
           "interview findings: no record of them here (results.md §없는 기록)")
     print(f"{checks.failed} checks failed" if checks.failed else "every check passed")
     return checks.failed == 0
