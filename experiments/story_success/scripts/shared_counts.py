@@ -23,7 +23,7 @@ DATES = {"immich": "20261203", "listenbrainz": "20261202", "wger": "20261202", "
 # The apps whose condition 2 is the red-line app (../../../REQUIREMENTS.md §평가 1a): its grades are of that date,
 # and its Figure 2 support set is the stories the red line counts at the release (inputs/condition2/<app>/map.json).
 # The other apps' condition 2 is still the port (c2p) until theirs is graded.
-REDLINE = {"tasksorg": "20261204", "zotero": "20261204"}
+REDLINE = {"tasksorg": "20261204", "zotero": "20261204", "wger": "20261204b"}
 SAMPLE: set[str] = set()
 SPLIT = {("listenbrainz", "c1"): ("old", "new")}
 CONDS = (("c1", "api"), ("c2", "same"), ("c3", "random"))

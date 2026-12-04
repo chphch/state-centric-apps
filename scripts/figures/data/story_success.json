@@ -12,7 +12,7 @@
  },
  "source_sha256": {
   "shared_stories.json": "f9cb7ee160b16eb7d5019b40aa1fe91a129ade5f7726a47542dfcbfd5e0da04c",
-  "figure7_counts.json": "a902122ef1621f7eb917ea14ef2c9662c39104e63023b2e02b23542ffd2f1963"
+  "figure7_counts.json": "def320e28c5d45a4f06cc7e6077213d47d487e2e4a00067ad9fed9fde5613ff8"
  },
  "apps": [
   {
@@ -448,12 +448,12 @@
    "success": {
     "api": 0.3624454148471616,
     "same": 0.3799126637554585,
-    "random": 0.6026200873362445
+    "random": 0.6200873362445415
    },
    "completed": {
     "api": 83,
     "same": 87,
-    "random": 138
+    "random": 142
    },
    "graded": {
     "api": 229,
@@ -479,7 +479,7 @@
     "listenbrainz-c1-20261202old/grades.jsonl": "75d919e6d5b5c9c72c69174c3648b8afab674525bb1a365a852adf636cfbf4ba",
     "listenbrainz-c1-20261202new/grades.jsonl": "9bd363cca598d648f6722e8ee24d614b26b33d65392118f196412aa31452a328",
     "listenbrainz-c2-20261202/grades.jsonl": "2618b408776da749b4bee6e1ebc3bff09d964740adec859ffaa5b3a5dd7ac7a6",
-    "listenbrainz-c3-20261202/grades.jsonl": "186c600a37d4b1995c73db029296bf0e022b5145e404bcd7d58399104004de79"
+    "listenbrainz-c3-20261202/grades.jsonl": "918820205ccba203994873ba4f9b2d4404f159ed8723b42e6d893c720499ad61"
    },
    "shared_stories": {
     "v-2019-09-10.0#1/2": "U1-002",
@@ -722,12 +722,12 @@
    "x": 118,
    "success": {
     "api": 0.22058823529411764,
-    "same": 0.24509803921568626,
+    "same": 0.6274509803921569,
     "random": 0.7254901960784313
    },
    "completed": {
     "api": 45,
-    "same": 50,
+    "same": 128,
     "random": 148
    },
    "graded": {
@@ -742,7 +742,7 @@
      "stories": 204
     },
     "same": {
-     "count": 66,
+     "count": 125,
      "stories": 204
     },
     "random": {
@@ -752,7 +752,7 @@
    },
    "grade_source_sha256": {
     "wger-c1-20261202/grades.jsonl": "e228a0b8c6238f287059bdd7d1ff1bbca0da29cdca6f8f8be45d95ad45b27643",
-    "wger-c2-20261202/grades.jsonl": "5755dff815c045dec3afa352a99aa3431ca2594703cd33630fda1c3933108a56",
+    "wger-c2-20261204b/grades.jsonl": "e246b1f8740e8bb9f0f02a69664e6db8d6afb720d09d48c3136c6c631b526522",
     "wger-c3-20261202/grades.jsonl": "6d5493a43c1306bb2641c612c1d8c5d0b6562b2fa33539fe0ce53da61396261d"
    },
    "shared_stories": {
@@ -961,7 +961,7 @@
     "2.7#9/3": "U1-228",
     "2.7#9/4": "U1-229"
    },
-   "c2_kind": "ported"
+   "c2_kind": "redline"
   },
   {
    "key": "tasksorg",
