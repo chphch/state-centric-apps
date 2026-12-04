@@ -1,5 +1,0 @@
-[
- "Probe the clock and the tools.\n\n```python\nimport datetime, time\nprint('python now', datetime.datetime.now().isoformat(timespec='minutes'), time.strftime('%Z'))\nprint(len(apis.api_docs.show_api_descriptions(app_name='tasksorg')), 'tools')\npage = apis.tasksorg.list_task_lists(limit=50, offset=0)\nprint(len(page['lists']), 'lists')\n```",
- "Probe a write.\n\n```python\nprint(apis.tasksorg.create_tasks(tasks=[{'title': 'dry-run probe'}]))\n```",
- "Done.\n\n```python\napis.supervisor.complete_task(answer='dry run')\n```"
-]

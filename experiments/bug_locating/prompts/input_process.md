@@ -1,1 +1,0 @@
-- `input/diagnosis.json`: the diagnosis the framework's debugging process made for this report, from the server's trace, before you started (a JSON object: its checks of what the user expected, the differences it found, the candidate causes with the tests it ran on each, and its conclusion in `causes`). It was made by a program and may be wrong; you decide.
