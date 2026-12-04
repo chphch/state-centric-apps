@@ -2,7 +2,6 @@
 
 > state-centric 앱에서 사용자가 기대한 대로 되지 않은 요청이 신고됐을 때, 무엇이 틀렸는지 찾아 고치는 과정의 설계다. 다른 것은 아래 문서가 갖는다.
 > - 요구사항과 사용자의 결정: `../../../REQUIREMENTS.md` §논문 서술 의 Debugging State-Centric Apps 줄, §평가 의 첫 줄(둘째 실험)
-> - 논문: `paper/sections/3.architecture.tex` 의 Debugging State-Centric Apps 절이 이 문서를 따른다.
 > - 이 과정의 효과를 측정하는 실험: `../../bug_locating/README.md`
 > - 과정의 그림: `process.json` 을 research-radar `webapp/app_builder/build.py` 가 그려 `(an internal web page)` 에 올린다. 이 문서의 과정이 바뀌면 `process.json` 도 함께 고친다.
 > - 그림 파일: `paper/figures/fig_debugging.tex` 가 이 과정을 세 단계로 줄여 보인다. 논문에는 이 과정과 그림을 싣지 않는다 (dataact `REQUIREMENTS.md` §평가 의 첫 줄). 그 이름표는 `process.json` 의 `fig` 이름표와 맞아야 하고, `scripts/check_paper.py` 가 본다.
@@ -211,7 +210,7 @@
 
 ### 유형과 자리의 이름
 
-유형은 아래 id 로 적는다. 영문 id 는 논문이 쓰는 이름(`paper/sections/3.architecture.tex` 의 Debugging State-Centric Apps 절)을 따랐다.
+유형은 아래 id 로 적는다.
 
 | 유형 | id | 자리 (`place`) |
 |---|---|---|

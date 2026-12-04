@@ -1,6 +1,6 @@
 # 개발자 대상 실험: 개발자가 app builder 로 새 앱 만들기
 
-> 이 문서는 실제로 진행한 실험의 설계를 적는다. 사용자가 정한 것은 `(@user 날짜)` 를 달았고, 나머지는 agent 가 쓴 설계와 공저자가 논문에 쓴 진행 방식(논문 §7, 부록 F)이다. 진행한 방식 가운데 `../../REQUIREMENTS.md` §평가 의 개발자 대상 실험 줄과 다른 것은 §정할 것 에 있다. §정할 것 의 기본값은 사용자가 검토하기 전에 agent 가 낸 제안이다. 잰 수와 기록에 없는 것은 `results.md` 가 갖는다. 동료와 함께 고치던 설계의 사본은 Google Docs 의 "User Study 실험 설계"(https://docs.google.com/document/d/13TC7B3yL8mcWNtoBWzNlrtK8Aw9MYRmfX99jlWxaLZo/edit)에 있다.
+> 이 문서는 실제로 진행한 실험의 설계를 적는다. 사용자가 정한 것은 `(@user 날짜)` 를 달았고, 나머지는 agent 가 쓴 설계와 공저자가 논문에 쓴 진행 방식(논문 §7, 부록 D)이다. 진행한 방식 가운데 `../../REQUIREMENTS.md` §평가 의 개발자 대상 실험 줄과 다른 것은 §정할 것 에 있다. §정할 것 의 기본값은 사용자가 검토하기 전에 agent 가 낸 제안이다. 잰 수와 기록에 없는 것은 `results.md` 가 갖는다. 동료와 함께 고치던 설계의 사본은 Google Docs 의 "User Study 실험 설계"(https://docs.google.com/document/d/13TC7B3yL8mcWNtoBWzNlrtK8Aw9MYRmfX99jlWxaLZo/edit)에 있다.
 
 ## 한눈에 보기
 
@@ -141,7 +141,7 @@
 
 - 잰 수, 기록에 없는 것, 재현: `results.md`
 - 단계의 차례와 수를 다시 내는 `repro-check`: `run.py`; 세션 기록: `records/`
-- 논문 부록 F 의 두 화면 그림을 다시 찍는 법: `screenshots.py`
+- 논문 부록 D 의 두 화면 그림을 다시 찍는 법: `screenshots.py`
 - 실험 원칙: `../../REQUIREMENTS.md` §평가 (실험이 지킬 원칙)
 - app builder 의 단계와 구현 상태: `../shared/app_builder/README.md`
 - state spec 의 형식: `../shared/state_schema/README.md`

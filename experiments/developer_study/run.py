@@ -1,5 +1,5 @@
 """The developer study (README.md): its stages in order, and a repro-check that recomputes from the stored session
-records every number that results.md reports and that the paper's appendix F states.
+records every number that results.md reports and that the paper's appendix D states.
 
     python3 run.py                  # the stages in order
     python3 run.py show STAGE       # its commands, what it reads and writes
@@ -26,7 +26,7 @@ import spec as SP  # noqa: E402
 
 RECORDS = HERE / "records"
 PARTICIPANTS = ("p1", "p2", "p3")
-PILOT = "t1"  # the pilot whose last test the appendix shows (F.userstudy.tex, fig:userstudy-test)
+PILOT = "t1"  # the pilot whose last test the appendix shows (D.userstudy.tex, fig:userstudy-test)
 REPLAY = "x1"  # p1's saved state spec run again with one format fix (results.md §참가자가 아닌 실행)
 PAPER = HERE.parent.parent / "paper" / "sections"
 
@@ -47,7 +47,7 @@ STAGES = [
           writes=("records/",), notes="for p1-p3, the pilot t1 (log and final only) and the replay x1"),
     Stage("screenshots", "macmini", ("uv run screenshots.py OUT_DIR --check",),
           writes=("OUT_DIR/fig_userstudy_spec_editor.png", "OUT_DIR/fig_userstudy_test_result.png"),
-          notes="appendix F's two screenshots; --check compares them with paper/figures/ pixel by pixel"),
+          notes="appendix D's two screenshots; --check compares them with paper/figures/ pixel by pixel"),
 ]
 
 
@@ -121,18 +121,18 @@ def repro() -> bool:
     pilot = last(log(PILOT), "test")["details"]
     shown = (pilot["stories_passed"], pilot["stories"], pilot["criteria_passed"], pilot["criteria"],
              sorted(pilot["failed"].items()))
-    checks.ok(shown == (7, 8, 22, 23, [("s4.c1", "test")]), "the pilot's last test, which appendix F shows",
+    checks.ok(shown == (7, 8, 22, 23, [("s4.c1", "test")]), "the pilot's last test, which appendix D shows",
               f"records give {shown}")
     with open(HERE / "inputs" / "criteria.jsonl") as f:
         criteria = [json.loads(line) for line in f if line.strip()]
     n_criteria = len(criteria)
     checks.ok(all(r["criteria"][1] == n_criteria for r in rows.values()), "every test ran the fixed criteria",
               f"{n_criteria} in inputs/criteria.jsonl")
-    text = (PAPER / "F.userstudy.tex").read_text()
-    doc = "paper/sections/F.userstudy.tex"
-    checks.stated(text, doc, "appendix F's number of acceptance criteria", r"wrote (\d+) acceptance criteria",
+    text = (PAPER / "D.userstudy.tex").read_text()
+    doc = "paper/sections/D.userstudy.tex"
+    checks.stated(text, doc, "appendix D's number of acceptance criteria", r"wrote (\d+) acceptance criteria",
                   (n_criteria,))
-    checks.stated(text, doc, "appendix F's pilot test result",
+    checks.stated(text, doc, "appendix D's pilot test result",
                   r"summary line says that (\w+) of (\w+) user stories and (\d+) of (\d+) acceptance criteria passed",
                   ("seven", "eight", 22, 23))
     section7 = (PAPER / "7.userstudy.tex").read_text()

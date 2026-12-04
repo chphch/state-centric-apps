@@ -2,7 +2,7 @@
 # requires-python = ">=3.10"
 # dependencies = ["playwright", "pillow", "argon2-cffi"]
 # ///
-"""The two screenshots of the paper's appendix F (paper/sections/F.userstudy.tex): the participant's state spec page
+"""The two screenshots of the paper's appendix D (paper/sections/D.userstudy.tex): the participant's state spec page
 showing the fixed draft (fig_userstudy_spec_editor.png) and the result of the pilot t1's last test, cropped to the
 result (fig_userstudy_test_result.png).
 
