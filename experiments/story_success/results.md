@@ -1364,6 +1364,28 @@ ListenBrainz와 wger는 각각 258개와 225개 요청을 세 조건 모두 실�
 - **채점이 잘못 성공으로 셈 (2, Immich 조건 3).** U1-121 의 확인은 앨범 이름에 `{{date}}` 가 든 workflow 를 받지만 조건 3 의 앱은 그 자리를 날짜로 바꾸지 않는다(schema 에 `{{` 가 없다). U1-485 의 확인은 줄 선 `recognize-faces` task 를 사람들이 합쳐진 것으로 세지만, 조건 3 의 group 실행은 이미 사람이 정해진 얼굴을 그대로 둬 Dana 의 사람들은 따로 남는다(`recognize_faces`).
 - **Figure 7 에 뜻하는 것.** 눈금(Figure 2 의 절반 지점 값)은 story 단위로 센 Figure 2 의 추정이고 이 실행들의 상한이 아니다. 조건 3 에서는 공통 코드 때문에 낮게 잡힌다. 최종 채점(`20261129r5`, 조건 1 을 다시 돌린 뒤)의 뺀 쪽 성공률로 ListenBrainz 조건 1 의 41.0% 와 조건 3 의 71.6% 가 눈금 172/424 = 40.6% 와 291/424 = 68.6% 보다 높다. 집합 안과 밖으로 나눈 성공률도 같은 뜻으로 읽는다.
 
+## 새 조건 2 의 눈금 밖에서 성공한 실행 (결과를 본 뒤의 분석)
+
+> 2026-12-04, 사용자가 Figure 7(PDF 에서는 Figure 8)의 wger 와 Tasks.org 의 State-centric (original stories) 막대가 눈금보다 조금 높은 까닭을 물어 한 분석이다. 이 조건의 눈금은 빨간 선이 반절 지점에서 세는 story, 곧 이 앱을 만들 때 넣은 story(`inputs/condition2/<앱>/map.json`)이고, 막대는 `runs/wger-c2-20261204b/`·`runs/tasksorg-c2-20261204/` 의 채점이다. 눈금 밖인데 성공한 요청마다 실행이 보낸 statement 와 받은 값, 빨간 선 앱의 state spec(3단계 `schema.md`)과 1단계 변경 기록(`*.changes.md`)을 읽어 원인을 가렸다. 요청별 원인과 근거는 casablanca `story_success/redline_outside_causes.json`.
+
+wger 는 눈금 125/204 에 막대 128/204 이고, 눈금 밖 성공 29 개와 눈금 안 실패 26 개(agent 가 짠 연산의 잘못 13, 자리 없음 9, 잘못 읽음 3, 판정 갈림 1)의 차이다. Tasks.org 는 눈금 106/124 에 막대 108/124 이고, 눈금 밖 성공 11 개와 눈금 안 실패 9 개(자리 없음 5, agent 가 짠 연산의 잘못 4)의 차이다.
+
+| 눈금 밖 성공의 원인 | wger | Tasks.org | 합 |
+|---|---|---|---|
+| 같은 표의 다른 column 을 앱이 가짐 | 13 | 8 | 21 |
+| 첫 릴리스 옮긴 앱의 column 과 행 id | 12 | 0 | 12 |
+| 그 story 만의 함수 없이 됨 | 2 | 2 | 4 |
+| 요청이 story 가운데 앱에 있는 부분만 물음 | 2 | 0 | 2 |
+| 채점이 앱 state 로 가를 수 없는 답을 받음 | 0 | 1 | 1 |
+
+- **까닭.** 빨간 선의 state 는 받은 story 들이 최신 버전에서 읽거나 바꾼 column 만 쌓는다(`../story_support/scripts/trajectory.py` 의 `setup_feasible`: `need` 는 `feasible/marks.json` 의 trajectory 가 건드린 항목이고, 받은 story 는 그것만 `implemented_brings` 로 가져온다). 개발자 자리는 받은 story 를 위해 표를 만들 때 그 경로가 건드리지 않은 column 과 여러 story 에 쓰이는 함수까지 만들고, 출발점인 첫 릴리스 옮긴 앱의 state 도 갖는다. 그래서 이 조건의 앱은 눈금이 세는 것보다 많은 story 를 지원한다. 위 절의 "Figure 2 가 덜 셈" 이 조건 3 에서 보인 것과 같은 현상이다.
+- **같은 표의 다른 column 을 앱이 가짐 (21).** wger 최신 버전은 몸무게를 공식 측정 항목(`is_official`)의 측정값으로 저장해, 받은 몸무게 story 들(예: 1.7#33/1 하루 몸무게 기록)의 경로는 합쳐서 `measurements_category` 의 `id`·`unit`·`is_official`·`user_id` 와 `measurements_measurement` 의 `category_id`·`date`·`value`·`extra_data`·`id` 만 읽는다. 측정 항목의 이름(`name`)과 측정값의 메모(`notes`)는 받은 story 가 하나도 건드리지 않아 빨간 선의 state 에 끝내 들어오지 않았고, 그것을 쓰는 story 11 개가 지원되지 않는다고 세어졌다(U1-142 는 앱에 없는 그래프 설정도 표시됐지만 요청은 단위만 묻는다). 개발자 자리는 s097(측정값 하나 지우기)·s108–s114(측정값을 날·주·달로 묶기 등)를 위해 측정 표를 이름·단위·메모까지 갖춰 만들었다. Tasks.org 의 `places` 는 받은 story(s007 다른 앱이 할 일의 목록·tag·장소를 읽음 등)의 경로가 `uid`·`name`·`address` 만 읽어 위도·경도·반경이 빠졌지만, 1단계는 좌표가 필요 없는 s072(장소의 이름과 주소 보기)·s092(할 일에 장소 붙이기)를 위해 장소 표를 위도·경도·반경까지 만들었다(5 개). 목록 아이콘(`lists.icon`, Tasks.org 3 개)과 재료 그림의 license(`nutrition_image.license_id`·`license_author`, wger 2 개)도 같다.
+- **첫 릴리스 옮긴 앱의 column 과 행 id (12, wger).** 템플릿 story 9 개 가운데 8 개는 빨간 선의 state 에 `auth_user.id` 가 없어 지원되지 않는다고 세어졌다: 받은 story 가운데 그것을 건드린 것이 없고, `auth_user` 에서는 `email` 하나만 들어왔다. 앱은 1.0 옮긴 앱부터 사용자 표를 갖고, `manager_trainingschedule` 의 `is_template`·`is_public` 은 s071·s086 을 위해 더했다. 넷(U1-191 은 이것 하나)에서 빠졌다고 본 `manager_slot.comment` 는 1.0 의 `manager_setting.comment` 가 갖고, 그 요청들은 메모를 묻지 않는다. 진행 규칙에 상한을 두는 story 3 개(U1-195·U1-196·U1-199)는 최신 버전 설정 표의 `id` 하나만 빠졌다고 세어졌다: 받은 story 들은 그 표를 읽기만 해 `id` 를 건드리지 않았다. 앱은 같은 정보를 `manager_progression` 의 row 로 두고, row 마다 id 가 있다.
+- **그 story 만의 함수 없이 됨 (4).** 빨간 선은 X story 를 그 story 만의 함수(`fn:<sid>`)가 있어야 지원된다고 보고, 그 함수는 그 story 가 들어올 때만 생긴다. wger U1-218·U1-219(날짜의 계획, 진행 규칙이 반영된 그날의 무게)는 받은 story(s016·s022·s045·s046·s048·s106–s125)를 위해 만든 `wger_routine_plan`·`wger_routine_dates`·`wger_set_exercise_targets` 로 됐다. Tasks.org U1-037(바꿀 수 있는 목록 수)은 `lists.access` 를 읽어서, U1-110(장소를 지우고 할 일에서 떼기)은 `places.T2` 트리거로 됐다.
+- **요청이 story 가운데 앱에 있는 부분만 물음 (2, wger).** U1-084 는 운동의 다른 이름과 번역을 보는 story 지만 요청은 독일어 번역 "Kniebeuge" 만 묻고, U1-094 는 운동의 모든 정보(영상·별칭 포함)를 보는 story 지만 요청은 그림 수만 묻는다. 앱에는 별칭 표와 영상 표가 없다.
+- **채점이 앱 state 로 가를 수 없는 답을 받음 (1, Tasks.org U1-086).** "Nextcloud (personal) 계정은 DAVx5·DecSync·Google Tasks 가운데 무엇인가" 에 agent 는 `accounts.type` 을 읽어 `opentasks` 를 받고 DAVx5 라고 답했다. 사실의 표(F034)는 DAVx5 계정이지만 이 앱은 DAVx5 와 DecSync 를 모두 `opentasks` 로 담아, 답은 State catalog 의 예("such as DAVx5")와 계정 이름에서 왔다. 자리 확인 호출(claude-opus-5-5, effort high)은 답이 그 column 을 거쳤다며 받았고, 짐작 확인은 두 선택지 질문과 예/아니요 질문에만 돌아 이 세 선택지 질문은 거치지 않았다. 이 실행을 빼면 Tasks.org 막대는 107/124(86.3%)로 눈금 106/124(85.5%)보다 여전히 높다. 결과를 본 뒤 찾은 채점 잘못이고, Figure 7 의 수는 아직 바꾸지 않았다.
+- **Figure 7 에 뜻하는 것.** 눈금 밖 성공 40 개 가운데 39 개는 앱이 실제로 그 state(또는 같은 일을 하는 함수·트리거)를 가져서 된 것이다. 이 조건의 눈금은 받은 story 들의 경로가 건드린 column 으로 센 것이라 앱이 지원하는 story 보다 적게 잡힌다. 같은 칸에서 눈금 안 story 가 wger 26 개, Tasks.org 9 개 실패해 두 방향이 거의 상쇄되고, 막대가 눈금을 3 개, 2 개 넘는 데 그쳤다. 같은 조건의 Zotero 는 눈금 밖 성공이 1 개라 막대가 눈금 아래에 있다(`figure7_counts.json` 의 `outside`).
+
 ## 조건 1 이 받은 HTTP 500 (결과를 본 뒤의 분석)
 
 > 2026-11-30, 사용자가 논문 7.2 의 "API 로 원리상 됐는데 API agent 가 실패한 story" 를 보며 원인을 묻고 나서 한 분석이다(research-radar task-tree SP.128.5.21). 조건 1 의 앞 150 개 실행(`runs/e2wger/<앱>/c1/*/seed100/run.json` 의 `http`)에서 500 이 많은 경로 셋을 골라, 지금 떠 있는 같은 이미지의 컨테이너 안에서 앱의 test client 로 다시 불러 traceback 을 읽었다. 세 경우 모두 조건 2·3 의 statement 에는 닿지 않는다.
