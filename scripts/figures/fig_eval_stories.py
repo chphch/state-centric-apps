@@ -20,7 +20,7 @@ CONDITIONS = [("api", "sideApi", "Function-centric"),
 LEGEND_X = (0.1, 2.85, 7.25)
 # The ticks' legend names what they mean, not which figure they come from
 # (@user 2026-12-04; dataact REQUIREMENTS.md, the Figure 7 tick line).
-TICK_LABEL = "Theoretical upper bound"
+TICK_LABEL = "Supported in principle"
 AXIS_LEFT, HEIGHT = 0.75, 2.5
 GROUP_STEP, FIRST_CENTER = 2.6, AXIS_LEFT + 1.28
 BAR_WIDTH, BAR_GAP, CAP, LABEL_H = 0.6, 0.1, 0.07, 0.3
