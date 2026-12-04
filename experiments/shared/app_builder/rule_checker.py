@@ -225,6 +225,32 @@ def sha(text: str) -> str:
     return hashlib.sha256(text.encode()).hexdigest()
 
 
+def context_sha(schema: S.StateSchema, own: str | None, text: str) -> str:
+    """The sha256 of the parts of the state spec a translation of `text` leans on beyond the text itself: its own table
+    and every table it names (each one's columns, keys, Owner and Delete, not its rules), the SQL functions it names,
+    and the time zone. translate does a rule or function again when this changes, as when its sentence changes: a
+    findings round that added keys to a Keys list "below" an unchanged sentence left the old SQL deployed, refusing
+    every new key (Immich red-line user_preferences.S1, 2026-12-04)."""
+    names = ([own] if own else []) + S.named_tables(text, schema.name)
+    parts: list[Any] = []
+    for name in dict.fromkeys(names):
+        t = schema.table(name)
+        if t is None:
+            continue
+        parts.append({"table": t.name, "state": t.state, "ui": t.ui,
+                      "one_line": t.one_line.clean if t.one_line else None,
+                      "columns": [[c.name, c.type_text, c.note, c.key, list(c.set_by), c.holds.clean, c.hidden]
+                                  for c in t.columns],
+                      "keys": [[k.key, k.patterns, k.value_form.clean, k.default, k.does.clean] for k in t.keys],
+                      "keys_columns": list(t.keys_columns), "owner": t.owner, "delete": t.delete})
+    for f in schema.app_code:
+        if re.search(rf"\b{re.escape(f.name)}\b", text):
+            parts.append({"function": f.name, "args": f.args, "text": f.text.clean})
+    tz = schema.time_zone
+    parts.append({"time_zone": [tz.name, tz.table, tz.column, tz.user_column] if tz else None})
+    return sha(json.dumps(parts, ensure_ascii=False, sort_keys=True))
+
+
 def table_word(s: S.Statement, schema: S.StateSchema) -> str:
     return "across tables" if s.id.startswith("across.") else f"{schema.name}.{s.table}"
 
@@ -953,7 +979,8 @@ def translate(schema: S.StateSchema, files: Files, *, call: llmcalls.Call = llmc
     for s in rules_of(schema):
         old = data["rules"].get(s.id)
         due = (force or s.id in feedback or (only is not None and s.id in only)
-               or old is None or old.get("sentence_sha256") != sha(s.text.clean))
+               or old is None or old.get("sentence_sha256") != sha(s.text.clean)
+               or old.get("context_sha256") not in (None, context_sha(schema, s.table, s.text.clean)))
         if ((only is not None and s.id not in only and s.id not in feedback) or not due
                 or (among is not None and s.id not in among)):
             continue
@@ -963,7 +990,8 @@ def translate(schema: S.StateSchema, files: Files, *, call: llmcalls.Call = llmc
     for f in sql_functions(schema):
         note = data["function_notes"].get(f.name) or {}
         due = (force or f.name in feedback or (only is not None and f.name in only)
-               or f.name not in data["functions"] or note.get("text_sha256") != sha(f.text.clean))
+               or f.name not in data["functions"] or note.get("text_sha256") != sha(f.text.clean)
+               or note.get("context_sha256") not in (None, context_sha(schema, None, f.text.clean)))
         if ((only is not None and f.name not in only and f.name not in feedback) or not due
                 or (among is not None and f.name not in among)):
             continue
@@ -990,7 +1018,7 @@ def translate(schema: S.StateSchema, files: Files, *, call: llmcalls.Call = llmc
                 continue
             old = before.get(key) or {}
             data["rules"][key] = {kind_of(s): body, "sentence": s.text.clean, "sentence_sha256": sha(s.text.clean),
-                                  "status": "untested", **broke_of(old, old.get("sentence_sha256"), s.text.clean)}
+                                  "context_sha256": context_sha(schema, s.table, s.text.clean), "status": "untested", **broke_of(old, old.get("sentence_sha256"), s.text.clean)}
         else:
             body, problem = parse_entry(a.text, "function")
             if problem or not isinstance(body, str):
@@ -999,6 +1027,7 @@ def translate(schema: S.StateSchema, files: Files, *, call: llmcalls.Call = llmc
             data["functions"][key] = body  # the format keeps a function as its CREATE FUNCTION text
             old = data["function_notes"].get(key) or {}
             data["function_notes"][key] = {"text": funcs[key].text.clean, "text_sha256": sha(funcs[key].text.clean),
+                                           "context_sha256": context_sha(schema, None, funcs[key].text.clean),
                                            "status": "untested",
                                            **broke_of(old, old.get("text_sha256"), funcs[key].text.clean)}
         summary["translated"].append(key)

@@ -701,8 +701,10 @@ def findings(ext: Extension, rounds: int) -> dict[str, Any]:
 # ── seed: step 2 starts from the base's ───────────────────────────────────────────────────────────────────────────
 def seed(ext: Extension) -> list[str]:
     """A step-2 run of the extension holding the base's translated rules (and examples, for a port base: its step 2's
-    latest), renamed to this version. rule_checker translates a rule again only when its sentence changed
-    (sentence_sha256), so the base's rules keep their translations; every example runs again in the next run."""
+    latest), renamed to this version. rule_checker translates a rule again only when its sentence (sentence_sha256) or
+    the part of the state spec it leans on (context_sha256: its tables' columns and keys, the functions it names, the
+    time zone) changed, so the base's rules keep their translations where the extension left those alone; every example
+    runs again in the next run."""
     b = ext.base
     sources: dict[str, Path] = {}
     if b.kind == "port":
