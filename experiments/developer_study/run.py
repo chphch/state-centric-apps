@@ -47,7 +47,8 @@ STAGES = [
           writes=("records/",), notes="for p1-p3, the pilot t1 (log and final only) and the replay x1"),
     Stage("screenshots", "macmini", ("uv run screenshots.py OUT_DIR --check",),
           writes=("OUT_DIR/fig_userstudy_spec_editor.png", "OUT_DIR/fig_userstudy_test_result.png"),
-          notes="appendix D's two screenshots; --check compares them with paper/figures/ pixel by pixel"),
+          notes="appendix D's two screenshots, translated into English; --check compares them with "
+                "paper/figures/ pixel by pixel"),
 ]
 
 

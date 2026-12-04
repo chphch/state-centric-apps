@@ -141,7 +141,7 @@
 
 - 잰 수, 기록에 없는 것, 재현: `results.md`
 - 단계의 차례와 수를 다시 내는 `repro-check`: `run.py`; 세션 기록: `records/`
-- 논문 부록 D 의 두 화면 그림을 다시 찍는 법: `screenshots.py`
+- 논문 부록 D 의 두 화면 그림(참가자 화면을 영어로 옮긴 것)을 다시 찍는 법: `screenshots.py`, 옮긴 말: `screenshots_en.json`
 - 실험 원칙: `../../REQUIREMENTS.md` §평가 (실험이 지킬 원칙)
 - app builder 의 단계와 구현 상태: `../shared/app_builder/README.md`
 - state spec 의 형식: `../shared/state_schema/README.md`
