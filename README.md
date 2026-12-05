@@ -1,56 +1,110 @@
-# State-centric app development: the framework
+# State-centric app development
 
-This repository holds the code of the framework in the paper *From Functions to State: Rethinking App Development for AI Agents*. The framework comprises the app builder, which builds a state-centric app from user stories or from an existing app's code, the app server that runs the app, and an Android client app. The repository is a snapshot of our research repository and is updated as that code changes. Each commit message names the research-repository commit it was taken from.
+This repository holds the framework of the paper *From Functions to State: Rethinking App Development for AI Agents*. In a state-centric app, the developer writes a **state spec**: the app's tables and the State rules that every change must satisfy, in natural language. The framework builds the app from it, and an AI agent then reads and writes the app's state with SQL statements through one function, `sql.execute`. The server checks every transaction against the State rules, and commits a change to runtime state only after the user's device has applied it.
 
-In a state-centric app, the developer writes a *state spec*: the app's tables and the state rules that every write must satisfy, in natural language. The framework builds the app from the state spec. An agent reads and writes the app's state with SQL statements through a single function, `apis.sql.execute`. The server checks every transaction against the state rules, and it commits a write to runtime state only after the user's device has applied it.
+The framework has three parts:
 
-## Demo video
+- the **app builder**, which builds a state-centric app from user stories (or from an existing app's code) in four steps;
+- the **app server**, which runs the app on PostgreSQL and serves the agent interface;
+- an **Android client app**, which applies the server's runtime changes on the user's device.
 
-Watch it on the project page, <https://snuhcs.github.io/state-centric/>: GitHub does not play the file here in the browser. The video, [`demo/zotero-demo.mp4`](demo/zotero-demo.mp4) (two minutes, recorded in real time), shows a runtime agent reorganizing a Zotero library in a state-centric app. The app is the Zotero app from the paper's evaluation, built by the app builder and run by the app server in this repository. A user asks the agent to split a dissertation chapter's literature into subcollections by topic, to file the papers in To Read that fit those topics, and to tag the papers published before 2021. The agent reads the app's Runtime catalog and writes SQL statements over the app state through `apis.sql.execute`. The server checks every transaction against the app's State rules: in the recording, an Access rule refuses the agent's first transaction because it sets collection IDs, which the app assigns itself, and the agent reads the reason, corrects its statements and sends them again. The window reads the app state with SQL and shows the new subcollections, the moved papers and the new tags once the transaction commits.
+## Demo
+
+A two-minute video, recorded in real time, shows an agent reorganizing a Zotero library in a state-centric app built by this framework. Watch it on the project page, <https://snuhcs.github.io/state-centric/> (the file is also in [`demo/zotero-demo.mp4`](demo/zotero-demo.mp4)).
+
+## Install
+
+Requirements:
+
+- Python 3.10 or later.
+- Docker, usable without sudo. The app builder starts PostgreSQL 16 in containers.
+- tmux. Step 3 runs the app server in a tmux session.
+- [Claude Code](https://docs.claude.com/en/docs/claude-code) (the `claude` CLI, 2.1.331 or later), signed in with access to `claude-opus-5-5`. Every model call of the app builder is a `claude -p` call.
+- The Android SDK, only to build the client app for an app that has device-side code.
+
+```bash
+pip install git+https://github.com/chphch/state-centric-apps.git
+# or: uv tool install git+https://github.com/chphch/state-centric-apps.git
+state-centric --help
+```
+
+## Build an app from user stories
+
+The example in [`examples/nurturebites/`](examples/nurturebites) is a meal log in which caregivers record what a child eats, specified by nine user stories. An app is one folder with an `app.json` and a user story file:
+
+- `stories.md`: one story per line, `- <id>: As a <role>, I want <capability>, so that <benefit>.`
+- `app.json`:
+  - `name`: lowercase letters, digits and underscores. It names the database and the tmux session.
+  - `title`, `what`: the app's name and one sentence on what it is for.
+  - `prefix`: a short name put before every table name (e.g. `nb.meals`).
+  - `version`: the name of this attempt. Each step's runs are grouped under it.
+  - `work`: the working folder of step 1. Step 1's model session sees only the files in it.
+  - `deploy.port`, `deploy.cluster.own`: two free ports, for the app server and its PostgreSQL.
+  - `deploy.users`: the app's users. Each gets a login and an agent token.
+  - `deploy.device_wait`: how many seconds a commit waits for the device to apply a runtime change.
+  - `criteria_now`: the time (ISO 8601) at which step 4's tests make their requests; the app's clock stops there during each test.
+  - `language`: `"en"` (default) or `"ko"`, the language of the state spec and of step 4's criteria.
+
+Copy the example out, then run the four steps (paper, Section 4.2 and Figure 5):
+
+```bash
+cp -r examples/nurturebites ~/nurturebites    # from a clone; or download the folder
+APP=~/nurturebites/app.json
+
+state-centric spec      $APP all                                # 1. State spec writer
+state-centric translate $APP all --docker --workers 4 --rounds 3   # 2. Translator
+state-centric deploy    $APP up                                 # 3. App generator
+state-centric test      $APP all --deployed                     # 4. Runtime tester
+state-centric deploy    $APP down
+```
+
+| Step | What it does | What it leaves in the run folder |
+| --- | --- | --- |
+| 1 State spec writer | writes the state spec and the questions the stories leave open; a Claude session in the developer's place answers them and reviews the spec, which is then revised | `<version>.md` (the state spec), `.questions.md`, `.answers.md` |
+| 2 Translator | translates each State rule into SQL, writes an example that keeps the rule and one that breaks it, runs them all, and fixes what fails | `<version>.compiled.json` (the translated rules) and each rule's result |
+| 3 App generator | creates the tables and rules in PostgreSQL, starts the app server, and writes the Runtime catalog the agent reads | a running server, `agent_description.md` |
+| 4 Runtime tester | writes Given–When–Then acceptance criteria for each story, has an agent make each request on the deployed app, and checks the result; a failure is traced to the step that must change | each story's result and, for a failure, its cause |
+
+- `--docker` starts a throwaway PostgreSQL 16 container. To use your own server instead, pass `--dsn postgresql://...`; it needs `max_prepared_transactions` above 0, because a commit that waits for the device uses `PREPARE TRANSACTION`.
+- `state-centric deploy $APP sql alice "SELECT ..."` sends one statement to the running app, as the agent of user `alice` would.
+- `state-centric runs $APP show` lists the runs. Each run keeps its files, its console output (`run.log`) and every model call with its cost (`calls.jsonl`).
+- Each step also has subcommands (step 1: `prepare`, `write`, `fix`, `develop`, `answer`; step 4: `criteria`, `review`, `tests`, `run`, `triage`); `state-centric <command> --help` lists them.
+
+Our first run of the four steps on this example took about 24 minutes and cost about 10 USD at API prices. A step stopped by a usage limit can be run again; step 4 re-runs one criterion with `state-centric test $APP run --deployed --only <criterion id>`.
+
+### Taking the developer's place yourself
+
+By default a Claude session plays the developer in step 1. To answer the questions and review the state spec yourself, run `spec $APP prepare`, `write` and `fix`, read `<version>.questions.md` and `<version>.md` in the run folder, and write an answers file with two sections: `## Answers` (for each question, its number, the answer the app should follow and why) and `## Review` (for each place where the state spec cannot do a story, the story's id and what it should do; `none.` if there is none). Then add it and continue:
+
+```bash
+state-centric runs $APP add step1 - --as <version>.answers.md < answers.md
+state-centric spec $APP answer
+```
+
+## Configuration
+
+| Environment variable | Default | Meaning |
+| --- | --- | --- |
+| `APP_BUILDER_ROOT` | `~/state-centric/runs` | one folder per run of a step |
+| `APP_BUILDER_WORK` | `~/state-centric/work` | step 3's build folder |
+| `APP_BUILDER_HOST` | this machine | the machine whose Docker the steps use; another machine is reached by ssh |
+| `STATE_CENTRIC_CLAUDE` | `claude` | a command to run in place of `claude`, e.g. a wrapper that picks an account |
+| `JAVA_HOME` | `/usr/lib/jvm/java-17-openjdk-amd64` | the JDK that builds the client app |
 
 ## What is where
 
-| Part of the paper | Code |
+| Part of the paper | Code (under `src/state_centric/`) |
 | --- | --- |
-| State-Centric Development: Model and Overview; Executing State-Centric Apps | `experiments/shared/exoapp/`, the app server: the PostgreSQL backend that enforces Access rules, Automation rules and State constraints (`pg.py`), the agent interface (`agent_interface.py`) and its HTTP server (`server.py`), the worker that runs the server side of an app's minimal code library (`server_worker.py`), the Runtime catalog that an agent reads (`agent_description.py`), the state spec parser (`schema.py`), and the trace of state changes (`trace.py`). The package also holds an earlier generator that builds an app on SQLite (`layer.py`, `compiled.py`, `runtime.py` and the modules they use), which `__init__.py` imports. *ExoApp* is an earlier name of the framework that remains in the code. |
-| State Spec as an Application Contract | `experiments/shared/state_schema/README.md`, the state spec format. Step 1 gives it to the model as it is. |
-| Building New Apps; Porting Existing Apps | `experiments/shared/app_builder/`, the app builder: step 1 State spec writer (`story_writer.py` for a new app; `port.py`, `api_writes.py` and `exoapp/basis.py` for a port), step 2 Translator (`rule_checker.py`), step 3 App generator (`deploy.py`), and step 4 Runtime tester (`story_tester.py` for a new app; `case_writer.py`, `runtime_tester.py` and `test_agent.py` for a port). `runs.py` keeps a folder for each run of a step, and `casablanca.py` sends a step to our lab server. `client_app/` is the Android client app, and `apps/nurturebites/` is an example app. |
+| State spec (Section 4.1) | `state_schema/README.md`, the state spec format; step 1 gives it to the model as it is. `exoapp/schema.py` parses a state spec. |
+| App builder (Sections 4.2–4.3) | `app_builder/`: step 1 `story_writer.py` (new app) or `port.py`, `api_writes.py`, `exoapp/basis.py` (port); step 2 `rule_checker.py`; step 3 `deploy.py`; step 4 `story_tester.py` (new app) or `case_writer.py`, `runtime_tester.py`, `test_agent.py` (port). `runs.py` keeps the runs. |
+| App server and execution (Sections 3 and 5) | `exoapp/`: the PostgreSQL backend that enforces Access rules, Automation rules and State constraints (`pg.py`), the agent interface (`agent_interface.py`) and its HTTP server (`server.py`), the worker for the server side of the custom code (`server_worker.py`), the Runtime catalog (`agent_description.py`) and the trace of state changes (`trace.py`). The package also holds an earlier generator that builds an app on SQLite (`layer.py`, `compiled.py`, `runtime.py`). *ExoApp* is an earlier name of the framework that remains in the code. |
+| Client app | `app_builder/client_app/`, an Android app without a screen that applies runtime changes and answers the server; `RestNotification.java` is the device-side code of the paper's workout example. |
+| Model calls | `eval/llm.py`; every call names its model and effort. |
 
-Appendix B of the paper, Prototype Implementation Details, describes how this code implements the design.
-
-## Requirements
-
-- Python 3.10 or later with `psycopg` 3. Apart from it the framework uses only the standard library.
-- Docker. The app builder runs PostgreSQL 16 in a container, and for a port also the original app. A PostgreSQL server that you start yourself needs `max_prepared_transactions` above 0, because a commit that waits for the device uses `PREPARE TRANSACTION`.
-- tmux. Step 3 runs the app server in a tmux session.
-- Claude Code (the `claude` CLI, 2.1.331 or later), signed in with access to `claude-opus-5-5`. Every model call of the app builder, including the agent that step 4 runs, is a `claude -p` call that names its model and effort, made through `exoapp/llmcalls.py` and `eval/llm.py`. The environment variable `EXOAPP_CLAUDE` may name a wrapper command to run instead of `claude`. Jobs sent to our lab server set it to our account tool (`app_builder/casablanca.py`); anywhere else it is unset, and the calls run `claude` itself.
-- The Android SDK, only to build the client app.
-
-The code names our machines by their SSH host aliases. `casablanca` is the lab server on which we ran the app builder, and `macmini` is a workstation. Paths under `/data/users/` are on the lab server.
-
-## Trying the app builder
-
-The four steps can run on your own machine with the example app `apps/nurturebites/`, an app in which caregivers log a child's meals, specified by nine user stories. Copy that folder out of the repository and set `work` and the two ports (`deploy.port`, `deploy.cluster.own`) in its `app.json`. Then:
-
-```bash
-cd experiments/shared/app_builder
-export APP_BUILDER_HOST=$(hostname)          # start the containers on this machine
-export APP_BUILDER_ROOT=~/app-builder/runs   # one folder per run of a step
-export APP_BUILDER_WORK=~/app-builder/work   # the working folder of step 3
-py() { uv run --no-project --with 'psycopg[binary]' python3 -I "$@"; }
-APP=~/app-builder/nurturebites/app.json
-
-py story_writer.py $APP all                                       # 1. State spec writer
-py rule_checker.py $APP all --casablanca --workers 4 --rounds 3   # 2. Translator
-py deploy.py $APP up                                              # 3. App generator
-py story_tester.py $APP all --deployed                            # 4. Runtime tester
-py deploy.py $APP down
-```
-
-Despite its name, `--casablanca` starts a throwaway PostgreSQL container on `APP_BUILDER_HOST`; pass `--dsn postgresql://...` to use your own server instead. `py deploy.py $APP sql alice "SELECT ..."` sends one statement to the running app, as the agent of the user `alice` would. `py runs.py $APP show` lists the runs, and the header of each file documents its subcommands. Our first run of the four steps on this app, on 2026-11-27, took about 24 minutes and cost about 10 USD at API prices.
+Porting an existing app needs, besides its code, a way to start the original app and its database for step 1's write checks and step 4's twin tests; the port commands document the `app.json` fields for it.
 
 ## About the documents
 
-The design documents beside the code (`app_builder/README.md`, `app_builder/RUNNING.md`, `exoapp/README.md`, `state_schema/README.md`) and some prompts are written in Korean. They are the working documents that the code follows, and the code gives some of them to the model as they are. Code comments also cite our internal design notes and task identifiers.
+The design documents beside the code (`app_builder/README.md`, `exoapp/README.md`, `state_schema/README.md`) are written in Korean. They are the documents the code follows, and the app builder gives parts of them to the model as they are, so they are kept unchanged from the evaluated version.
 
 No license has been chosen yet. The code is shared for the review of the paper.
