@@ -90,6 +90,7 @@ import sys
 import time
 import urllib.error
 import urllib.request
+from http import client as http_client
 from pathlib import Path
 from typing import Any
 
@@ -108,6 +109,7 @@ SDK = Path.home() / "Android" / "Sdk"
 ADB, EMULATOR_BIN = SDK / "platform-tools" / "adb", SDK / "emulator" / "emulator"
 JAVA_HOME = os.environ.get("JAVA_HOME") or "/usr/lib/jvm/java-17-openjdk-amd64"
 GRADLE_VERSION, AGP_VERSION = "9.8.1", "9.4.1"  # Gradle as we built with; AGP as client_app/build.gradle pins
+START_WAIT = 60.0  # seconds a server that was started has to answer
 AVD, EMULATOR_PORT = "api36", 5562  # our own read-only instance: another session's emulator is left alone
 EMULATOR = f"emulator-{EMULATOR_PORT}"
 CLIENT = HERE / "client_app"
@@ -274,6 +276,13 @@ def column_types(c: Any, app: str) -> dict[str, dict[str, str]]:
 
 def http(method: str, url: str, body: dict | None = None, token: str | None = None,
          timeout: float = 30) -> tuple[int, Any]:
+    """The status (0: no answer) and the body, read as JSON or, when it is none, as text."""
+    def read(data: bytes) -> Any:
+        try:
+            return json.loads(data) if data else None
+        except ValueError:
+            return data.decode(errors="replace")
+
     req = urllib.request.Request(url, method=method, data=None if body is None else json.dumps(body).encode())
     if token:
         req.add_header("Authorization", f"Bearer {token}")
@@ -281,18 +290,34 @@ def http(method: str, url: str, body: dict | None = None, token: str | None = No
         req.add_header("Content-Type", "application/json")
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
-            data = r.read()
-            return r.status, json.loads(data) if data else None
+            return r.status, read(r.read())
     except urllib.error.HTTPError as e:
-        data = e.read()
-        return e.code, json.loads(data) if data else None
-    except (urllib.error.URLError, ConnectionError, TimeoutError) as e:
+        return e.code, read(e.read())
+    except (OSError, http_client.HTTPException) as e:  # what listens there may not speak HTTP at all
         return 0, str(e)
 
 
 def health(app: App) -> dict | None:
+    """What the server on the app's port answers to /health, whichever program it is; None without such an answer."""
     status, out = http("GET", f"http://127.0.0.1:{app.port}/health", timeout=5)
-    return out if status == 200 else None
+    return out if status == 200 and isinstance(out, dict) else None
+
+
+def free_port(app: App, wait: float = 10.0) -> None:
+    """Refuse when another program listens on the app's port; the app's own server, just stopped, is given `wait`
+    seconds to leave it."""
+    deadline = time.monotonic() + wait
+    while True:
+        with socket.socket() as s:
+            s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)  # as the server listens
+            try:
+                s.bind(("127.0.0.1", app.port))
+                return
+            except OSError as e:
+                if time.monotonic() > deadline:
+                    raise SystemExit(f"another program listens on the port {app.port} ({e.strerror}): stop it, or give "
+                                     f"the app another deploy.port in app.json") from None
+        time.sleep(0.2)
 
 
 def agent_file(app: App, user: str) -> dict[str, str]:
@@ -302,7 +327,7 @@ def agent_file(app: App, user: str) -> dict[str, str]:
 def run_sql(app: App, user: str, statement: str, session: str | None = None) -> dict[str, Any]:
     a = agent_file(app, user)
     status, out = http("POST", a["url"] + "/sql", {"sql": statement, "session": session}, a["token"], timeout=120)
-    if status != 200:
+    if status != 200 or not isinstance(out, dict):
         raise SystemExit(f"/sql as {user}: HTTP {status} {out}")
     return out
 
@@ -376,12 +401,13 @@ def up(app: App, replace: bool) -> None:
             app.own_cluster()
         else:
             app.env_up()
-        stop_server(app)
         with connect(app.admin()) as c:
             exists = c.execute("SELECT 1 FROM pg_database WHERE datname = %s", [app.db]).fetchone()
             if exists and not replace:
                 raise SystemExit(f"{app.db} exists: `upgrade` brings it to the latest state spec with its rows, and "
                                  "`up --replace` drops it and makes it again")
+            stop_server(app)
+            free_port(app)
             if exists:
                 c.execute(f"DROP DATABASE {pg.ident(app.db)} WITH (FORCE)")
             if app.create:
@@ -481,17 +507,31 @@ def token_of(app: App, kind: str, user: str) -> str:
 
 
 def start_server(app: App, live: Path) -> dict[str, Any]:
-    """The server on SECRETS' server.json, in tmux, from this code; its console goes to live/console.log. Its /health."""
+    """The server on SECRETS' server.json, in tmux, from this code; its console goes to live/console.log. Its /health,
+    once it answers with the app, the state spec and the rules of that server.json: the port is asked, and another
+    program may be the one that answers there."""
+    from exoapp import schema as S
+
+    conf = json.loads((app.secrets / "server.json").read_text(encoding="utf-8"))
+    schema = S.load(Path(conf["schema"]))
+    version = {"app": schema.name, "schema": schema.sha256[:12], "rules": sha256(Path(conf["rules"]))[:12]}
+
+    def console() -> str:
+        path = live / "console.log"
+        return path.read_text(encoding="utf-8", errors="replace")[-3000:] if path.exists() else ""
+
+    free_port(app)
     command = (f"cd {shlex.quote(str(HERE))} && exec {shlex.quote(sys.executable)} -I deploy.py "
                f"{shlex.quote(str(app.home / 'app.json'))} serve >> {shlex.quote(str(live / 'console.log'))} 2>&1")
     sh(["tmux", "new-session", "-d", "-s", app.session, command])
-    deadline, h = time.monotonic() + 60, None
-    while h is None and time.monotonic() < deadline:
-        time.sleep(1)
+    deadline, h = time.monotonic() + START_WAIT, None
+    while h is None or {k: h.get(k) for k in version} != version:
+        time.sleep(0.5)
         h = health(app)
-    if h is None:
-        tail = (live / "console.log").read_text(encoding="utf-8")[-3000:] if (live / "console.log").exists() else ""
-        raise SystemExit(f"the server did not answer /health in 60 s\n{tail}")
+        if not tmux_has(app.session):
+            raise SystemExit(f"the server ended as it started\n{console()}")
+        if time.monotonic() > deadline:
+            raise SystemExit(f"the server did not answer /health in {START_WAIT:g} s; the port answers {h}\n{console()}")
     say(f"server {app.session} on 127.0.0.1:{app.port}: {json.dumps(h)}")
     return h
 
@@ -539,13 +579,17 @@ def upgrade(app: App, drop: list[str], fill: Path | None) -> None:
                              "\n`--drop NAME` lets the data of a table or column go; `--fill FILE` is SQL that copies it first")
         ran = stop_server(app)
         try:
+            free_port(app)
             kept = back_up(app, run.file("backup") / f"{app.db}.dump")
             with connect(app.admin(app.db)) as c:
                 done = U.upgrade(c, schema, rules, owner=app.d.get("owner"), trace=bool(app.d.get("trace")), drop=drop,
                                  fill=filled, **over)
         except BaseException as e:  # the database is as it was
             if ran:
-                start_server(app, Path(json.loads((app.secrets / "server.json").read_text(encoding="utf-8"))["run_dir"]))
+                try:
+                    start_server(app, Path(json.loads((app.secrets / "server.json").read_text(encoding="utf-8"))["run_dir"]))
+                except SystemExit as again:
+                    raise SystemExit(f"not upgraded: {e}\nand the version from before did not start again: {again}") from e
                 say("not upgraded: the version from before is running again")
             if isinstance(e, U.UpgradeError):
                 raise SystemExit(str(e)) from None
