@@ -45,7 +45,7 @@ The example in [`examples/nurturebites/`](examples/nurturebites) is a meal log i
   - `criteria_now`: the time (ISO 8601) at which step 4's tests make their requests; the app's clock stops there during each test.
   - `language`: `"en"` (default) or `"ko"`, the language of the state spec and of step 4's criteria.
 
-Copy the example out, then run the four steps (paper, Section 4.2 and Figure 5):
+Copy the example out, then run the four steps (paper, Section 4.2):
 
 ```bash
 cp -r examples/nurturebites ~/nurturebites    # from a clone; or download the folder
