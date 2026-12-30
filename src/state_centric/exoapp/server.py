@@ -1,7 +1,7 @@
 """The app's server (app builder step 3, the server part; ../app_builder/README.md, step 3): one process per deployed
-app that puts its PostgreSQL app state (pg.py) on HTTP for the user's agent and the user's device, and runs the
-server side of the minimal code library (server_worker.py). ../app_builder/deploy.py writes its configuration and
-starts it; nothing here makes the database.
+app that puts its PostgreSQL app state (pg.py) on HTTP for the user's agent, the user's GUI and the user's device, and
+runs the server side of the minimal code library (server_worker.py). ../app_builder/deploy.py writes its configuration
+and starts it; nothing here makes the database.
 
     python3 -I -m exoapp.server CONFIG     CONFIG: the deployment's server.json (below), readable by its owner only
 
@@ -10,6 +10,12 @@ app user it speaks for, separately for agents and devices, so the server never h
 
     POST /sql            {"sql": "...", "params": [...] | {...} | null, "session": "<name>" | null}
                          -> {"ok": true, "result": ...} | {"ok": false, "error": "..."}
+    POST /sql            {"statements": [{"sql": "...", "params": ...}, ...], "rollback": true | false}
+                         -> {"ok": true, "results": [...]} | {"ok": false, "error": "...", "at": <index> | null}
+    GET  /changes?since=N&wait=S   which tables were written since change N: {"seq": M, "changes": [{"seq": ...,
+                         "tables": ["<app>.<table>", ...], "source": "..." | null}, ...]}, after at most S seconds (60)
+                         when there is none yet; without `since`, the last change's number at once
+    GET  /files/<function>/<argument>   the file whose path that SQL function returns for the argument
     GET  /device/next?wait=S   the next runtime changes for the device's user: {"id": "...", "changes": [...]}, or 204
                          after S seconds (at most 60) with nothing to apply
     POST /device/answer  {"id": "...", "applied": true | false, "reason": "..." | null} -> {"ok": true}; 409 when the
@@ -23,11 +29,36 @@ time. An error the interface raises (SQLError: a refusal, a failed statement, a 
 request, {"ok": false, ...}, not an HTTP error. Values go out as JSON: numeric as text (no precision is lost), times
 as ISO 8601 text, bytes as base64 text.
 
+The GUI side. A client that knows its statements beforehand sends them together, `statements`: one transaction
+(agent_interface.py, A batch) on a connection that a pool of the user's lends to the request, so several requests of one
+user run at the same time and none waits for a session. `results` holds what each statement gives, as `result` does. When
+one fails nothing of the request is kept, `at` is its index and `error` what an agent reads; when the COMMIT is refused
+`at` is null. `rollback` runs the statements and undoes them.
+
+Changes. Every commit that wrote a table, whoever made it (a batch, a session, the worker), gets the next number, and
+/changes tells which tables it wrote, the triggers' writes included, and its `source`: the request's X-Source header,
+else its session's name (none for a batch), or the server function whose outcome it was. A client reads the number
+first, then its data, then asks for what came after that number; it learns of a change once the change can be read. It
+learns that a table was written, not which rows, so a user also hears of commits to rows they do not see; another user's
+commit has a null source. The last CHANGES_KEPT changes are kept, in memory. When `since` is older than those, or was
+given out before the server started, the answer has no changes and `"reset": true`: the client reads everything again
+and goes on from `seq`.
+
+Files. /files runs one of the SQL functions that server.json lists, as the user, with the argument, and sends the file
+whose path it returns; a relative path is one under `root`. NULL, a path outside `root` (links followed) and a file
+that is not there are all 404. The answer takes one byte range (Range, If-Range), carries an ETag and Last-Modified for
+If-None-Match and If-Modified-Since, and names the type by the file's extension. The bytes are other people's: browsers
+are told not to guess another type (nosniff), and a type that can hold a script (HTML, SVG, XML) comes with
+`Content-Security-Policy: sandbox`, so it runs none and has no origin.
+
 The device side. A COMMIT that changed a table the user's device follows (agent_interface.device_tables) hands the
 changes to the device hub, which keeps them for the user's device until it fetches them with /device/next and waits for
-its /device/answer, at most `device_wait` seconds (the interface's own limit; it has no default). The changes go to the devices of the user whose statement made them. A device that answers after
-the COMMIT gave up gets 409 and undoes what it applied; a device that applied the changes and then lost the connection
-before answering is not caught up with the table (how a device that reconnects matches the table is not decided).
+its /device/answer, at most `device_wait` seconds (the interface's own limit; it has no default). The changes go to the
+devices of the user whose statement made them. A device that answers after the COMMIT gave up gets 409 and undoes what
+it applied; a device that applied the changes and then lost the connection before answering is not caught up with the
+table (how a device that reconnects matches the table is not decided). At start the server rolls back what a previous
+run left prepared (the `exoapp_` transactions of its database): no device can answer them any more, and until they end
+they hold their rows locked.
 
 The server side. When `bodies` names a folder with a body for each `· server` function (server_worker.load_bodies),
 one worker serves their queue tables in a thread of this process; without it, rows of those queues wait and /health
@@ -40,7 +71,11 @@ server.json:
      "schema": "<state schema .md>", "rules": "<translated rules .compiled.json>", "tokens": "<tokens.json>",
      "device_wait": 10, "idle": 900, "bodies": "<folder>" | null,
      "worker": {"base": "<schema of the full tables>", "role": "<their owner>"}, "run_dir": "<folder>",
-     "log": "<requests .jsonl>"}
+     "log": "<requests .jsonl>",
+     "max_body": 1048576, "max_sessions": 16, "pool": 8,
+     "files": {"root": "<folder>", "functions": ["<SQL function>", ...]}}
+The last two lines are optional: the bytes of one request's body, the open sessions of one user, the connections the
+batches of one user share (their defaults shown), and the functions /files may run (none).
 
 The trace. With `"trace": "<trace .jsonl>"` in server.json (and the database built with pg.emit(trace=True),
 deploy.py `trace`) every agent interface and the worker write what they did to that file (trace.py; README.md, section
@@ -48,17 +83,21 @@ trace); `"documentation": "<state documentation file>"` names the file the frame
 whose sha256 each transaction's begin event carries. A device's answer may carry `did`, what the device's code says it
 did (POST /device/answer {"id": ..., "applied": ..., "reason": ..., "did": ...}).
 
-Standard library and psycopg 3.2 only .
+Standard library and psycopg 3.2 only.
 """
 from __future__ import annotations
 
 import base64
 import collections
+import contextlib
 import datetime as dt
 import decimal
+import email.utils
 import hashlib
 import json
+import mimetypes
 import os
+import re
 import signal
 import sys
 import threading
@@ -68,18 +107,23 @@ from dataclasses import dataclass, field
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from typing import Any
-from urllib.parse import parse_qs, urlparse
+from typing import Any, Callable, Iterator
+from urllib.parse import parse_qs, quote, unquote, urlparse
 
 from . import pg, server_worker
 from . import schema as S
 from . import trace as tracing
 from .agent_interface import AgentInterface, DeviceAnswer, SQLError, device_tables
 
-MAX_BODY = 1 << 20  # bytes of one request body
-MAX_WAIT = 60.0  # seconds a device's /device/next may wait
-MAX_SESSIONS = 16  # open sessions per user
+MAX_BODY = 1 << 20  # bytes of one request body, unless server.json says otherwise
+MAX_WAIT = 60.0  # seconds a /device/next or /changes may wait
+MAX_SESSIONS = 16  # open sessions per user, unless server.json says otherwise
 REAP_EVERY = 30.0  # seconds between looks for idle sessions
+POOL = 8  # connections the batches of one user share, unless server.json says otherwise
+POOL_WAIT = 60.0  # seconds a batch waits for one of them
+POOL_CHECK = 5.0  # seconds after which an unused one is looked at before it is lent
+CHANGES_KEPT = 1000  # the commits /changes remembers
+LOGGED_SQL = 4000  # characters of each statement of a batch that the request log keeps
 
 
 def token_hash(token: str) -> str:
@@ -167,12 +211,171 @@ class DeviceHub:
             return sum(1 for t in self.seen.values() if now - t <= within)
 
 
-# ── the agent sessions ────────────────────────────────────────────────────────────────────────────────────────────
+# ── what changed ─────────────────────────────────────────────────────────────────────────────────────────────────
+class Changes:
+    """The commits that wrote a table, numbered (module docstring, Changes). The numbers go up from the milliseconds of
+    the server's start, so a number that an earlier run gave out is lower than any of this one's and is known to be old."""
+
+    def __init__(self, kept: int = CHANGES_KEPT):
+        self.cv = threading.Condition()
+        self.seq = self.floor = int(time.time() * 1000)  # floor: every change after it is kept
+        self.kept: collections.deque[tuple[dict[str, Any], str | None]] = collections.deque()  # each with its user
+        self.most = kept
+
+    def add(self, tables: list[str], source: str | None, user: str | None = None) -> None:
+        with self.cv:
+            self.seq += 1
+            self.kept.append(({"seq": self.seq, "tables": tables, "source": source}, user))
+            if len(self.kept) > self.most:
+                self.floor = self.kept.popleft()[0]["seq"]
+            self.cv.notify_all()
+
+    def since(self, user: str, seq: int | None, wait: float) -> dict[str, Any]:
+        deadline = time.monotonic() + wait
+        with self.cv:
+            while seq == self.seq and (left := deadline - time.monotonic()) > 0:
+                self.cv.wait(left)
+            if seq is None:
+                return {"seq": self.seq, "changes": []}
+            if not self.floor <= seq <= self.seq:
+                return {"seq": self.seq, "changes": [], "reset": True}
+            return {"seq": self.seq, "changes": [
+                change if by in (None, user) else {**change, "source": None}
+                for change, by in self.kept if change["seq"] > seq]}
+
+
+# ── files ────────────────────────────────────────────────────────────────────────────────────────────────────────
+_TYPES = mimetypes.MimeTypes()  # Python's own table: the machine's /etc/mime.types does not change what is sent
+for _ext, _type in ((".epub", "application/epub+zip"), (".xhtml", "application/xhtml+xml"), (".webp", "image/webp"),
+                    (".avif", "image/avif"), (".md", "text/markdown"), (".opus", "audio/ogg"), (".m4a", "audio/mp4")):
+    _TYPES.add_type(_type, _ext)
+
+
+def content_type(name: str) -> str:
+    """The Content-Type of a file of that name. HTML and XML say their own encoding, which a charset here would
+    override; other text is sent as UTF-8."""
+    kind, encoding = _TYPES.guess_type(name)
+    if encoding is not None:
+        return "application/gzip" if encoding == "gzip" else "application/octet-stream"
+    if kind is None:
+        return "application/octet-stream"
+    return f"{kind}; charset=utf-8" if kind.startswith("text/") and not scripted(kind) else kind
+
+
+def scripted(kind: str) -> bool:
+    """Whether a browser may run a script that a file of that type holds."""
+    return kind == "text/html" or kind.endswith(("/xml", "+xml"))
+
+
+def byte_range(header: str, size: int) -> tuple[int, int] | None:
+    """The first and last byte that a Range header asks for of a file of `size` bytes; None for a header that is to be
+    ignored (another unit, several ranges, not a range). ValueError when the file has none of those bytes."""
+    m = re.fullmatch(r"bytes=(\d*)-(\d*)", header.replace(" ", ""))
+    if m is None or not (m[1] or m[2]):
+        return None
+    if not m[1]:  # the last bytes
+        first, last = max(0, size - int(m[2])), size - 1
+    else:
+        first, last = int(m[1]), min(int(m[2] or size), size - 1)
+        if m[2] and int(m[2]) < first:
+            return None
+    if first > last:
+        raise ValueError(f"no bytes {header} in {size}")
+    return first, last
+
+
+# ── the agents' sessions and the batches' connections ────────────────────────────────────────────────────────────
 @dataclass
 class Session:
     iface: AgentInterface
     lock: threading.Lock = field(default_factory=threading.Lock)
     last: float = field(default_factory=time.monotonic)
+
+
+class Pool:
+    """The connections of one user's batches, each an AgentInterface that is lent to one request at a time, `size` at
+    most; a request beyond that waits for one. The one given back last is lent first, so those only a busy moment needed
+    stay unused after it, and the reaper closes them."""
+
+    def __init__(self, make: Callable[[], AgentInterface], size: int):
+        self.make, self.size = make, size
+        self.cv = threading.Condition()
+        self.free: list[tuple[AgentInterface, float]] = []  # each with when it was given back
+        self.count = 0  # the free ones, the lent ones and those being made
+
+    @contextlib.contextmanager
+    def lend(self) -> Iterator[AgentInterface]:
+        iface = self._take()
+        try:
+            yield iface
+        finally:
+            self._give(iface)
+
+    def _take(self) -> AgentInterface:
+        deadline = time.monotonic() + POOL_WAIT
+        while True:
+            with self.cv:
+                while not self.free and self.count >= self.size:
+                    left = deadline - time.monotonic()
+                    if left <= 0:
+                        raise SQLError(f"this user's {self.size} connections were all busy for {POOL_WAIT:g} s: send "
+                                       "the request again")
+                    self.cv.wait(left)
+                if self.free:
+                    iface, given = self.free.pop()
+                else:
+                    iface, given = None, 0.0
+                    self.count += 1
+            if iface is None:
+                try:
+                    return self.make()
+                except BaseException:
+                    self._forget()
+                    raise
+            if time.monotonic() - given < POOL_CHECK or self._alive(iface):
+                return iface
+            self._drop(iface)
+
+    def _give(self, iface: AgentInterface) -> None:
+        if not iface.idle:  # broken, or left halfway
+            self._drop(iface)
+            return
+        with self.cv:
+            self.free.append((iface, time.monotonic()))
+            self.cv.notify()
+
+    @staticmethod
+    def _alive(iface: AgentInterface) -> bool:
+        try:
+            iface.conn.execute("SELECT 1")
+            return True
+        except Exception:  # noqa: BLE001 - whatever is wrong with it, another one is made
+            return False
+
+    def _forget(self) -> None:
+        with self.cv:
+            self.count -= 1
+            self.cv.notify()
+
+    def _drop(self, iface: AgentInterface) -> None:
+        self._forget()
+        close(iface)
+
+    def reap(self, idle: float) -> None:
+        """Close the connections unused for `idle` seconds."""
+        now = time.monotonic()
+        with self.cv:
+            old = [iface for iface, given in self.free if now - given >= idle]
+            self.free = [(iface, given) for iface, given in self.free if now - given < idle]
+        for iface in old:
+            self._drop(iface)
+
+
+def close(iface: AgentInterface) -> None:
+    try:
+        iface.close()
+    except Exception:  # noqa: BLE001 - a broken connection is closed all the same
+        pass
 
 
 class App:
@@ -194,7 +397,12 @@ class App:
         self._make_conninfo = make_conninfo
         self.device_wait = float(conf["device_wait"])
         self.idle = float(conf.get("idle", 900))
+        self.max_body = int(conf.get("max_body") or MAX_BODY)
+        self.max_sessions = int(conf.get("max_sessions") or MAX_SESSIONS)
+        self.pool_size = int(conf.get("pool") or POOL)
+        self.files_root, self.file_functions = self._files(conf.get("files"))
         self.hub = DeviceHub(self.device_wait)
+        self.changes = Changes()
         self.followed = device_tables(self.schema)
         self.rules_sha = hashlib.sha256(Path(conf["rules"]).read_bytes()).hexdigest()
         self.trace_sink: tracing.Sink | None = None
@@ -202,10 +410,12 @@ class App:
             self.trace_sink = tracing.Sink(conf["trace"], documentation=conf.get("documentation"))
             self.trace_sink.bind(self.schema, self.rules)
         self.sessions: dict[tuple[str, str], Session] = {}
-        self.sessions_lock = threading.Lock()
+        self.pools: dict[str, Pool] = {}
+        self.sessions_lock = threading.Lock()  # guards both
         self.log_lock = threading.Lock()
         self.stop = threading.Event()
         self.started = time.time()
+        self.rolled_back_at_start = self._roll_back_prepared()
         self.worker: server_worker.Worker | None = None
         self.worker_state = self._start_worker()
         threading.Thread(target=self._reap, name="exoapp-reaper", daemon=True).start()
@@ -218,6 +428,30 @@ class App:
             if self.db.get("user_password"):  # a server that trusts local logins (a test's) needs none
                 kw["password"] = self.db["user_password"]
         return self._make_conninfo(self.db["admin"], **kw)
+
+    def _files(self, files: dict[str, Any] | None) -> tuple[Path | None, list[str]]:
+        """What server.json's `files` says: the folder and the SQL functions of the state spec that name files in it."""
+        if not files:
+            return None, []
+        if not isinstance(files, dict) or not files.get("root"):
+            raise SystemExit('files is {"root": "<folder>", "functions": ["<SQL function>", ...]}')
+        known = {i.name for i in self.schema.app_code if i.side == "sql"}
+        names = [str(f) for f in files.get("functions") or []]
+        if unknown := [f for f in names if f not in known]:
+            raise SystemExit(f"files.functions: {', '.join(unknown)} is not an SQL function of the state spec")
+        return Path(files["root"]).expanduser().resolve(), names
+
+    def _roll_back_prepared(self) -> list[str]:
+        """Roll back what a previous run of this server left prepared (module docstring, The device side)."""
+        import psycopg
+
+        gone: list[str] = []
+        with psycopg.connect(self.conninfo(), autocommit=True) as c:
+            for (gid,) in c.execute("SELECT gid FROM pg_prepared_xacts WHERE database = current_database() "
+                                    "AND starts_with(gid, 'exoapp_')").fetchall():
+                c.execute(f"ROLLBACK PREPARED {pg.literal(gid)}")
+                gone.append(gid)
+        return gone
 
     def _start_worker(self) -> dict[str, Any]:
         functions = [i.name for i in self.schema.app_code if i.side == "server"]
@@ -232,7 +466,7 @@ class App:
         w = self.conf.get("worker") or {}
         self.worker = server_worker.Worker(self.conninfo(), self.schema, bindings, base=w.get("base"),
                                            role=w.get("role"), name=f"{self.schema.name}-server",
-                                 trace=self.trace_sink)
+                                           trace=self.trace_sink, changed=self.changes.add)
         threading.Thread(target=self._serve_worker, name="exoapp-worker", daemon=True).start()
         return {"running": True, "functions": functions}
 
@@ -251,15 +485,11 @@ class App:
             with self.sessions_lock:
                 old = [k for k, s in self.sessions.items() if now - s.last > self.idle and not s.lock.locked()]
                 gone = [self.sessions.pop(k) for k in old]
+                pools = list(self.pools.values())
             for s in gone:
-                self._close(s)
-
-    @staticmethod
-    def _close(s: Session) -> None:
-        try:
-            s.iface.close()
-        except Exception:  # noqa: BLE001 - a broken connection is closed all the same
-            pass
+                close(s.iface)
+            for pool in pools:
+                pool.reap(self.idle)
 
     def record(self, entry: dict[str, Any]) -> None:
         path = self.conf.get("log")
@@ -270,27 +500,80 @@ class App:
         with self.log_lock, open(path, "a", encoding="utf-8") as f:
             f.write(line + "\n")
 
+    def _interface(self, user: str, name: str) -> AgentInterface:
+        return AgentInterface(self.conninfo(user), self.schema, self.rules,
+                              device=self.hub.callback(user) if self.followed else None,
+                              device_wait=self.device_wait if self.followed else None,
+                              trace=self.trace_sink.context(user, name) if self.trace_sink else None,
+                              changed=lambda tables, source: self.changes.add(tables, source, user))
+
     def session(self, user: str, name: str) -> Session:
         key = (user, name)
         with self.sessions_lock:
             s = self.sessions.get(key)
             if s is not None:
                 return s
-            if sum(1 for u, _ in self.sessions if u == user) >= MAX_SESSIONS:
-                raise SQLError(f"this user has {MAX_SESSIONS} open sessions: finish one (COMMIT or ROLLBACK, then "
+            if sum(1 for u, _ in self.sessions if u == user) >= self.max_sessions:
+                raise SQLError(f"this user has {self.max_sessions} open sessions: finish one (COMMIT or ROLLBACK, then "
                                "stop sending to it) or reuse one")
-        iface = AgentInterface(self.conninfo(user), self.schema, self.rules,
-                               device=self.hub.callback(user) if self.followed else None,
-                               device_wait=self.device_wait if self.followed else None,
-                               trace=self.trace_sink.context(user, name) if self.trace_sink else None)
+        iface = self._interface(user, name)
         with self.sessions_lock:
             s = self.sessions.setdefault(key, Session(iface))
         if s.iface is not iface:
-            self._close(Session(iface))
+            close(iface)
         return s
 
+    def pool(self, user: str) -> Pool:
+        with self.sessions_lock:
+            if user not in self.pools:
+                self.pools[user] = Pool(lambda: self._interface(user, "batch"), self.pool_size)
+            return self.pools[user]
+
     # what the requests do
-    def sql(self, user: str, body: dict[str, Any]) -> dict[str, Any]:
+    def batch(self, user: str, statements: list[tuple[Any, Any]], *, rollback: bool = False,
+              source: str | None = None) -> dict[str, Any]:
+        """The statements in one transaction, on a connection of the user's pool (module docstring, The GUI side)."""
+        started = time.monotonic()
+        entry: dict[str, Any] = {"kind": "batch", "user": user, "source": source, "sql": [
+            s[:LOGGED_SQL] if isinstance(s, str) else s for s, _ in statements], "rollback": rollback}
+        try:
+            with self.pool(user).lend() as iface:
+                iface.source = source
+                try:
+                    results = iface.batch(statements, rollback=rollback)
+                finally:
+                    iface.calls.clear()  # the request log keeps them
+            out: dict[str, Any] = {"ok": True, "results": results}
+            entry["rows"] = [len(r) if isinstance(r, list) else r for r in results]
+        except SQLError as e:
+            out = {"ok": False, "error": str(e), "at": e.at}
+        except Exception as e:  # noqa: BLE001 - a lost connection, which the pool drops
+            out = {"ok": False, "error": f"the server lost its connection to the database ({type(e).__name__}: {e}): "
+                                         "a request that writes may have been committed, so read before you send it "
+                                         "again", "at": None}
+        entry.update(ok=out["ok"], ms=round(1000 * (time.monotonic() - started)))
+        if not out["ok"]:
+            entry.update(error=out["error"], at=out["at"])
+        self.record(entry)
+        return out
+
+    def file(self, user: str, function: str, argument: str) -> Path | None:
+        """The file that one of the files.functions names for the argument, asked as the user; None when it names none,
+        or one that is not a file under files.root. SQLError when the function fails."""
+        if self.files_root is None or function not in self.file_functions:
+            return None
+        with self.pool(user).lend() as iface:  # called by its bare name, as the user's own statement would
+            [[row]] = iface.batch([(f"SELECT {pg.ident(self.schema.name)}.{function}(%s) AS path", [argument])])
+            iface.calls.clear()
+        if row["path"] is None:
+            return None
+        try:
+            path = (self.files_root / str(row["path"])).resolve()
+            return path if path.is_relative_to(self.files_root) and path.is_file() else None
+        except (OSError, ValueError):  # a path no file system takes
+            return None
+
+    def sql(self, user: str, body: dict[str, Any], source: str | None = None) -> dict[str, Any]:
         name = str(body.get("session") or "default")
         started = time.monotonic()
         entry: dict[str, Any] = {"kind": "sql", "user": user, "session": name, "sql": body.get("sql")}
@@ -298,6 +581,7 @@ class App:
             s = self.session(user, name)
             with s.lock:
                 s.last = time.monotonic()
+                s.iface.source = source or name
                 try:
                     result = s.iface.execute(body.get("sql"), body.get("params"))
                 finally:
@@ -310,7 +594,7 @@ class App:
             with self.sessions_lock:
                 gone = self.sessions.pop((user, name), None)
             if gone is not None:
-                self._close(gone)
+                close(gone.iface)
             out = {"ok": False, "error": f"the server lost this session ({type(e).__name__}: {e}); "
                                          "anything not committed is gone, start again"}
         entry.update(ok=out["ok"], ms=round(1000 * (time.monotonic() - started)))
@@ -325,10 +609,11 @@ class App:
 
     def health(self) -> dict[str, Any]:
         with self.sessions_lock:
-            sessions = len(self.sessions)
+            sessions, connections = len(self.sessions), sum(p.count for p in self.pools.values())
         out = {"app": self.schema.name, "schema": self.schema.sha256[:12],
                "rules": self.rules_sha[:12],
-               "device follows": self.followed, "sessions": sessions, "devices": self.hub.devices(),
+               "device follows": self.followed, "sessions": sessions, "batch connections": connections,
+               "changes": self.changes.seq, "devices": self.hub.devices(),
                "worker": self.worker_state, "up_seconds": round(time.time() - self.started)}
         if self.trace_sink is not None:
             out["trace"] = str(self.trace_sink.path)
@@ -339,8 +624,11 @@ class App:
         with self.sessions_lock:
             gone = list(self.sessions.values())
             self.sessions.clear()
+            pools = list(self.pools.values())
         for s in gone:
-            self._close(s)
+            close(s.iface)
+        for pool in pools:
+            pool.reap(0)
         if self.worker is not None:
             try:
                 self.worker.close()
@@ -352,19 +640,46 @@ class App:
 class Handler(BaseHTTPRequestHandler):
     app: App  # set on a subclass per server (make_server)
     protocol_version = "HTTP/1.1"
+    disable_nagle_algorithm = True  # the head and the body go out in two writes; the second must not wait for an ACK
+    unread = 0  # bytes of the request's body that are still on the connection
 
     def log_message(self, fmt: str, *args: Any) -> None:  # the app's own log has every request
         pass
 
+    def parse_request(self) -> bool:
+        if not super().parse_request():
+            return False
+        length = self.headers.get("Content-Length") or "0"
+        if self.headers.get("Transfer-Encoding") or not length.isdecimal():  # where the body ends is not known
+            self.close_connection = True
+            self._send(HTTPStatus.LENGTH_REQUIRED, {"error": "send the body with a Content-Length"})
+            return False
+        self.unread = int(length)
+        return True
+
     def _send(self, status: int, body: Any | None = None) -> None:
         data = b"" if body is None else json.dumps(body, ensure_ascii=False, default=to_json).encode("utf-8")
+        self._skip_body()
         self.send_response(status)
         if body is not None:
             self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(data)))
+        if self.close_connection:
+            self.send_header("Connection", "close")
         self.end_headers()
-        if data:
+        if data and self.command != "HEAD":
             self.wfile.write(data)
+
+    def _skip_body(self) -> None:
+        """What an answer given before the body was read (no token, too large) leaves on the connection is read and
+        thrown away: the client is still sending it, and the next request starts after it. A body far beyond the limit
+        is not waited for; the connection closes instead."""
+        if self.unread > 4 * self.app.max_body:
+            self.close_connection = True
+        else:
+            while self.unread > 0 and (got := len(self.rfile.read(min(self.unread, 1 << 20)))):
+                self.unread -= got
+        self.unread = 0
 
     def _user(self, table: dict[str, str]) -> str | None:
         auth = self.headers.get("Authorization", "")
@@ -372,62 +687,99 @@ class Handler(BaseHTTPRequestHandler):
             return None
         return table.get(token_hash(auth[len("Bearer "):].strip()))
 
-    def _body(self) -> dict[str, Any] | None:
-        try:
-            n = int(self.headers.get("Content-Length") or 0)
-        except ValueError:
+    def _allowed(self, table: dict[str, str], kind: str) -> str | None:
+        """The user the request's token speaks for; without one the request is answered here and None returned."""
+        user = self._user(table)
+        if user is None:
+            self._send(HTTPStatus.UNAUTHORIZED, {"error": f"{kind} token is needed"})
+        return user
+
+    def _body(self, shape: str) -> dict[str, Any] | None:
+        """The request's body, a JSON object; one that is not, or is too large, is answered here and None returned."""
+        n, self.unread = self.unread, 0
+        if n > self.app.max_body:
+            self.unread = n
+            self._send(HTTPStatus.REQUEST_ENTITY_TOO_LARGE, {"error": f"the body is {n} bytes, and this server takes "
+                                                                      f"{self.app.max_body} (server.json, max_body)"})
             return None
-        if n <= 0 or n > MAX_BODY:
-            return None
         try:
-            body = json.loads(self.rfile.read(n))
+            body = json.loads(self.rfile.read(n)) if n > 0 else None
         except (ValueError, UnicodeDecodeError):
+            body = None
+        if not isinstance(body, dict):
+            self._send(HTTPStatus.BAD_REQUEST, {"error": f"send a JSON object: {shape}"})
             return None
-        return body if isinstance(body, dict) else None
+        return body
+
+    def _wait(self, query: dict[str, list[str]], default: float) -> float:
+        try:
+            return min(MAX_WAIT, max(0.0, float(query.get("wait", [default])[0])))
+        except ValueError:
+            return default
 
     def do_GET(self) -> None:  # noqa: N802 - the name http.server calls
         url = urlparse(self.path)
+        query = parse_qs(url.query)
         if url.path == "/health":
             self._send(HTTPStatus.OK, self.app.health())
-            return
-        if url.path == "/device/next":
-            user = self._user(self.app.device_tokens)
-            if user is None:
-                self._send(HTTPStatus.UNAUTHORIZED, {"error": "a device token is needed"})
+        elif url.path == "/device/next":
+            if (user := self._allowed(self.app.device_tokens, "a device")) is None:
                 return
-            try:
-                wait = min(MAX_WAIT, max(0.0, float(parse_qs(url.query).get("wait", ["25"])[0])))
-            except ValueError:
-                wait = 25.0
-            batch = self.app.hub.next(user, wait)
+            batch = self.app.hub.next(user, self._wait(query, 25.0))
             if batch is None:
                 self._send(HTTPStatus.NO_CONTENT)
                 return
             self.app.record({"kind": "device-next", "user": user, "id": batch.id, "changes": len(batch.changes)})
             self._send(HTTPStatus.OK, {"id": batch.id, "changes": batch.changes})
-            return
-        self._send(HTTPStatus.NOT_FOUND, {"error": f"no {url.path}"})
+        elif url.path == "/changes":
+            if (user := self._allowed(self.app.agents, "an agent")) is None:
+                return
+            since = query.get("since", [None])[0]
+            if since is not None and not re.fullmatch(r"\d{1,18}", since):
+                self._send(HTTPStatus.BAD_REQUEST, {"error": "since is the number a change or an answer had as `seq`"})
+                return
+            self._send(HTTPStatus.OK, self.app.changes.since(user, None if since is None else int(since),
+                                                             self._wait(query, 0.0)))
+        elif url.path.startswith("/files/"):
+            self._file(url.path)
+        else:
+            self._send(HTTPStatus.NOT_FOUND, {"error": f"no {url.path}"})
+
+    def do_HEAD(self) -> None:  # noqa: N802
+        path = urlparse(self.path).path
+        if path.startswith("/files/"):
+            self._file(path)
+        else:
+            self._send(HTTPStatus.METHOD_NOT_ALLOWED, {"error": "HEAD is for /files"})
 
     def do_POST(self) -> None:  # noqa: N802
         url = urlparse(self.path)
         if url.path == "/sql":
-            user = self._user(self.app.agents)
-            if user is None:
-                self._send(HTTPStatus.UNAUTHORIZED, {"error": "an agent token is needed"})
+            if (user := self._allowed(self.app.agents, "an agent")) is None:
                 return
-            body = self._body()
+            body = self._body('{"sql": "...", "params": ...} or {"statements": [{"sql": "...", "params": ...}, ...]}')
             if body is None:
-                self._send(HTTPStatus.BAD_REQUEST, {"error": 'send a JSON object: {"sql": "...", "params": ...}'})
                 return
-            self._send(HTTPStatus.OK, self.app.sql(user, body))
-            return
-        if url.path == "/device/answer":
-            user = self._user(self.app.device_tokens)
-            if user is None:
-                self._send(HTTPStatus.UNAUTHORIZED, {"error": "a device token is needed"})
+            source = self.headers.get("X-Source") or None
+            source = source and source[:200]
+            if "statements" not in body:
+                self._send(HTTPStatus.OK, self.app.sql(user, body, source))
                 return
-            body = self._body()
-            if body is None or not isinstance(body.get("id"), str) or not isinstance(body.get("applied"), bool):
+            statements, rollback = body["statements"], body.get("rollback") or False
+            if not isinstance(statements, list) or not all(isinstance(x, dict) and "sql" in x for x in statements) \
+                    or not isinstance(rollback, bool) or body.get("session") is not None:
+                self._send(HTTPStatus.BAD_REQUEST, {"error": 'send {"statements": [{"sql": "...", "params": ...}, ...], '
+                                                             '"rollback": true|false}, without a session'})
+                return
+            self._send(HTTPStatus.OK, self.app.batch(user, [(x["sql"], x.get("params")) for x in statements],
+                                                     rollback=rollback, source=source))
+        elif url.path == "/device/answer":
+            if (user := self._allowed(self.app.device_tokens, "a device")) is None:
+                return
+            body = self._body('{"id": "...", "applied": true|false, "reason": ...}')
+            if body is None:
+                return
+            if not isinstance(body.get("id"), str) or not isinstance(body.get("applied"), bool):
                 self._send(HTTPStatus.BAD_REQUEST, {"error": 'send {"id": "...", "applied": true|false, "reason": ...}'})
                 return
             reason = body.get("reason")
@@ -441,15 +793,86 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 self._send(HTTPStatus.CONFLICT, {"ok": False, "error": "nothing waits for this answer: the COMMIT "
                                                  "stopped waiting and rolled back; undo what you applied"})
+        else:
+            self._send(HTTPStatus.NOT_FOUND, {"error": f"no {url.path}"})
+
+    def _file(self, path: str) -> None:
+        """GET and HEAD of /files/<function>/<argument> (module docstring, Files)."""
+        if (user := self._allowed(self.app.agents, "an agent")) is None:
             return
-        self._send(HTTPStatus.NOT_FOUND, {"error": f"no {url.path}"})
+        function, _, argument = path.removeprefix("/files/").partition("/")
+        try:
+            found = self.app.file(user, function, unquote(argument, errors="strict")) if "/" not in argument else None
+        except (SQLError, UnicodeDecodeError) as e:  # an argument the function does not take
+            self._send(HTTPStatus.BAD_REQUEST, {"error": str(e)})
+            return
+        if found is None:
+            self._send(HTTPStatus.NOT_FOUND, {"error": "no such file"})
+            return
+        try:
+            f = open(found, "rb")
+        except OSError:  # deleted since, or not readable by this process
+            self._send(HTTPStatus.NOT_FOUND, {"error": "no such file"})
+            return
+        with f:
+            stat = os.fstat(f.fileno())
+            etag, modified = f'"{stat.st_mtime_ns:x}-{stat.st_size:x}"', email.utils.formatdate(stat.st_mtime, usegmt=True)
+            first, last, status = 0, stat.st_size - 1, HTTPStatus.OK
+            if self._unchanged(etag, stat.st_mtime):
+                status = HTTPStatus.NOT_MODIFIED
+            elif (wanted := self.headers.get("Range")) and self.headers.get("If-Range", etag) in (etag, modified):
+                try:
+                    if (span := byte_range(wanted, stat.st_size)) is not None:
+                        (first, last), status = span, HTTPStatus.PARTIAL_CONTENT
+                except ValueError:
+                    status = HTTPStatus.REQUESTED_RANGE_NOT_SATISFIABLE
+            sent = last - first + 1 if status in (HTTPStatus.OK, HTTPStatus.PARTIAL_CONTENT) else 0
+            self._skip_body()
+            self.send_response(status)
+            self.send_header("ETag", etag)
+            self.send_header("Last-Modified", modified)
+            self.send_header("Accept-Ranges", "bytes")
+            self.send_header("Cache-Control", "private, no-cache")  # a copy is asked about before each use
+            if status == HTTPStatus.REQUESTED_RANGE_NOT_SATISFIABLE:
+                self.send_header("Content-Range", f"bytes */{stat.st_size}")
+            elif status != HTTPStatus.NOT_MODIFIED:
+                kind = content_type(found.name)
+                self.send_header("Content-Type", kind)
+                self.send_header("X-Content-Type-Options", "nosniff")
+                self.send_header("Content-Disposition", f"inline; filename*=UTF-8''{quote(found.name, safe='')}")
+                if scripted(kind):
+                    self.send_header("Content-Security-Policy", "sandbox")
+                if status == HTTPStatus.PARTIAL_CONTENT:
+                    self.send_header("Content-Range", f"bytes {first}-{last}/{stat.st_size}")
+            if status != HTTPStatus.NOT_MODIFIED:
+                self.send_header("Content-Length", str(sent))
+            self.end_headers()
+            if sent and self.command != "HEAD":
+                self.connection.sendfile(f, first, sent)
+
+    def _unchanged(self, etag: str, mtime: float) -> bool:
+        """Whether the copy the client names in If-None-Match, or without it in If-Modified-Since, is the file."""
+        if (tags := self.headers.get("If-None-Match")) is not None:
+            return tags.strip() == "*" or etag in [t.strip().removeprefix("W/") for t in tags.split(",")]
+        since = self.headers.get("If-Modified-Since")
+        try:
+            return since is not None and int(mtime) <= email.utils.parsedate_to_datetime(since).timestamp()
+        except (TypeError, ValueError):
+            return False
+
+
+class Server(ThreadingHTTPServer):
+    daemon_threads = True
+    request_queue_size = 128  # connections a page opens at once wait here, not at the client
+
+    def handle_error(self, request: Any, client_address: Any) -> None:
+        if not isinstance(sys.exc_info()[1], ConnectionError):  # a client that went away is not an error of ours
+            super().handle_error(request, client_address)
 
 
 def make_server(app: App, listen: str, port: int) -> ThreadingHTTPServer:
     """The HTTP server of one app (port 0: any free port, as a test uses)."""
-    httpd = ThreadingHTTPServer((listen, port), type("AppHandler", (Handler,), {"app": app}))
-    httpd.daemon_threads = True
-    return httpd
+    return Server((listen, port), type("AppHandler", (Handler,), {"app": app}))
 
 
 def serve(conf: dict[str, Any]) -> None:

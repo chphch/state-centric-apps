@@ -81,6 +81,23 @@ state-centric runs $APP add step1 - --as <version>.answers.md < answers.md
 state-centric spec $APP answer
 ```
 
+## Serve a GUI
+
+The app server speaks JSON over HTTP on the port of `deploy.port`, and a GUI can be its client as an agent is: it sends the SQL statements that its screens stand for, and the server checks them against the same State rules. Every request but `/health` carries `Authorization: Bearer <token>`; `deploy up` writes each user's token to `~/.cache/app-builder/<app>_<version>/agent-<user>.json`. A browser should not hold that token: put a server of your own, which signs the user in and adds the token, in front of this one, which listens on the loopback address only.
+
+| Request | What it does |
+| --- | --- |
+| `POST /sql` `{"statements": [{"sql": "...", "params": [...]}, ...], "rollback": false}` | Runs all statements in one transaction: `{"ok": true, "results": [rows or {"rows_changed": n}, ...]}`, or `{"ok": false, "error": "...", "at": i}` with the index of the statement that failed (`null` when the State constraints refused the commit) and nothing kept. Requests of one user run side by side. `rollback: true` undoes the statements after running them. |
+| `POST /sql` `{"sql": "...", "params": [...], "session": "..."}` | One statement; `BEGIN` ... `COMMIT` may span the requests of a session. This is the agent's form. |
+| `GET /changes?since=<seq>&wait=<seconds>` | Which tables each commit after `seq` wrote, whoever made it: `{"seq": n, "changes": [{"seq": n, "tables": ["nb.meals"], "source": "..."}]}`. It waits up to `wait` seconds (60 at most) for the first one; without `since` it answers at once with the current `seq`. `source` is the request's `X-Source` header, so a client can tell its own changes from others'. The answer `"reset": true` means that `since` is too old to answer: read everything again and go on from `seq`. |
+| `GET /files/<function>/<argument>` | The file whose path an SQL function of the minimal code library returns, asked as the user: 404 when it returns NULL. Range requests, `ETag` and `Last-Modified` work. |
+
+Placeholders are `%s`, or `%(name)s` with an object as `params`. A transaction that PostgreSQL undoes because another ran beside it (SQLSTATE 40001) is run again by the server when it was a batch or a single statement.
+
+A GUI reads the current `seq`, then its data, and then asks for the changes after that `seq` in a loop, reading again what the tables named there feed.
+
+`app.json` may set the server's limits under `deploy`: `max_body` (bytes of one request, 1 MiB by default; a file sent as base64 in a statement needs more), `max_sessions` (16) and `pool` (connections for one user's batches, 8). `files` names what `/files` may serve: `{"root": "<folder>", "functions": ["<SQL function>", ...]}`. Only files under `root` are sent.
+
 ## Configuration
 
 | Environment variable | Default | Meaning |
