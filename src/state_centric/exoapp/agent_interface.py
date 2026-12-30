@@ -30,6 +30,10 @@ outside BEGIN and a batch, are run again then, TRIES times in all, after a short
 nothing yet. No device has been asked either, since a transaction is prepared first and a prepared one can no longer
 fail that way. A transaction the agent opened is the agent's to run again: it has read the results.
 
+A connection that the database ended, as when it restarts, is not opened again here. The owner of the interface makes a new
+one, and may run a transaction again that the interface began itself unless `committing` says that its COMMIT was on the
+way: whether that one took effect is not known (server.py does both).
+
 What changed. `changed` is called after each commit that wrote a table, with those tables (<app>.<table>, the triggers'
 writes included; pg.py, Written tables) and the interface's `source`, whatever its owner set it to for the request.
 
@@ -285,6 +289,7 @@ class AgentInterface:
         self.zone_per_user = schema.time_zone is not None and schema.time_zone.per_user
         self.conn = psycopg.connect(conninfo, autocommit=True)
         self.open = False  # inside the agent's BEGIN ... COMMIT
+        self.committing = False  # the transaction begun last may have been committed, whatever came of the connection
         self.trace = trace
         self.changed = changed
         self.source: str | None = None  # what `changed` is told of who made the change
@@ -298,11 +303,21 @@ class AgentInterface:
         """Whether the connection is sound and in no transaction."""
         return self.conn.info.transaction_status == self._psycopg.pq.TransactionStatus.IDLE
 
+    def alive(self) -> bool:
+        """Whether the database answers on the connection; to be asked outside a transaction."""
+        try:
+            self.conn.execute("SELECT 1")
+            return True
+        except self._psycopg.Error:
+            return False
+
     def close(self) -> None:
-        if not self.idle:
-            self.conn.execute("ROLLBACK")
+        try:
+            if not self.idle:
+                self.conn.execute("ROLLBACK")
+        finally:
             self._trace_end("rolled_back", error={"kind": "closed", "message": "the session was closed"})
-        self.conn.close()
+            self.conn.close()
 
     def __enter__(self) -> AgentInterface:
         return self
@@ -387,8 +402,10 @@ class AgentInterface:
                 try:
                     out = run()
                 except SQLError:
-                    self.conn.execute("ROLLBACK")
-                    self._trace_end("rolled_back", error=self._failure)
+                    try:
+                        self.conn.execute("ROLLBACK")
+                    finally:
+                        self._trace_end("rolled_back", error=self._failure)
                     raise
                 if undo:
                     self.conn.execute("ROLLBACK")
@@ -403,6 +420,7 @@ class AgentInterface:
 
     def _start(self, read_only: bool = False) -> None:
         """A SERIALIZABLE transaction, in the zone of the user it acts for when the app's zone is per user."""
+        self.committing = False
         self.conn.execute("BEGIN ISOLATION LEVEL SERIALIZABLE" + (" READ ONLY" if read_only else ""))
         if self.zone_per_user:
             zone = self.conn.execute("SELECT exoapp.zone()").fetchone()[0]
@@ -501,6 +519,7 @@ class AgentInterface:
         commit_payload = self._counters() if self._tx is not None else None
         changes = [] if read_only else self._runtime_changes()
         queues, written = ([], []) if read_only else self._noted()
+        self.committing = not read_only
         if not changes:
             try:
                 self.conn.execute("COMMIT")

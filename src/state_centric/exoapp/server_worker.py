@@ -7,7 +7,7 @@ the outcome back to the row (../state_schema/README.md, minimal code library).
     load_bodies(folder)                   the bodies in a folder, one module per function: <function>.py
     Worker(conninfo, schema, bindings, *, base=, role=, attempts=3, backoff=1.0, lease=300.0, name=, changed=)
       .run_once() -> list[Outcome]        every row that has no outcome yet: claim it, run its body, write the outcome
-      .serve(stop=None, poll=30.0)        LISTEN for committed queue writes and run_once on each, and every `poll` s
+      .serve(stop=None, poll=30.0, told=None)   LISTEN for committed queue writes and run_once on each, and every `poll` s
       .close()
 
 A body is a module or any object with
@@ -35,7 +35,8 @@ What the worker guarantees.
   interface.
 - One worker per row at a time. A worker claims a row in exoapp_sys.queue_claims (a lease keyed by the table and the
   row's primary key, `lease` seconds long) before running its body, and reads the row again to see it still has no
-  outcome.
+  outcome. A lease is its worker's by name, and no two workers that run at once may share a name: a worker started again
+  under its name goes on with what the one before it had claimed.
 - Retries. run() is tried up to `attempts` times in all (default 3), waiting backoff * 2^(i-1) seconds between tries
   (default 1 s, then 2 s); Permanent fails at once. After the last failure, failed(reason, row) is written.
 - The outcome is an app write. The worker runs as the full tables' owner (pg.py), so the access checks do not apply to
@@ -61,6 +62,12 @@ What the worker guarantees.
 - What it says it did. An outcome may carry `did`, what the action did in the body's own words ({"columns": ...,
   "did": "sent the message to <address>"}); the debugging trace (trace.py) keeps it with the row, the outcome and the
   row changes of the outcome's transaction, and a body that does not say leaves it empty.
+
+- When the database goes away (it restarts, say), serve() waits for it, 1 second at first and twice as long after each
+  try up to 30, and goes on on a new connection: the rows that came meanwhile are found by the pass it then makes, a
+  body's db.query waits and runs then, and an outcome whose write was cut off is written then, or found written, so the
+  action is not run again for it. `lost` says why there is no connection now (None: there is one), and serve's `told` is
+  called when it is lost and when it is back.
 
 - What it changed. `changed` is called after the commit of an outcome with the tables its transaction wrote, the
   triggers' writes included (pg.py, Written tables), and the function's name.
@@ -90,6 +97,7 @@ BACKOFF = 1.0  # seconds before the second try; doubled before each later one
 LEASE = 300.0  # seconds a claim holds a row
 BATCH = 100  # rows of one queue table taken per scan
 SERIALIZATION_RETRIES = 5
+RECONNECT = (1.0, 30.0)  # seconds between tries for a new connection: at first, and at most
 
 
 class Permanent(Exception):
@@ -138,7 +146,7 @@ class Db:
 
     def query(self, sql: str, params: Any = None) -> list[dict[str, Any]]:
         sql = pg.clock_sql(sql)  # the app's clock (module docstring, The clock)
-        cur = self._worker.conn.execute(sql, params) if params is not None else self._worker.conn.execute(sql)
+        cur = self._worker._ask(sql, params)
         if cur.description is None:
             return []
         names = [d.name for d in cur.description]
@@ -251,13 +259,62 @@ class Worker:
         self.changed = changed
         self._payload: dict[str, Any] | None = None  # the outcome's counts and row changes (trace.py)
         self.channel = pg.queue_channel(schema.name)
-        self.conn = psycopg.connect(conninfo, autocommit=True)
-        self.conn.execute(sql.SQL("SET ROLE {}").format(sql.Identifier(role or f"{schema.name}_owner")))
+        self.conninfo, self.role = conninfo, role or f"{schema.name}_owner"
+        self.lost: str | None = None
+        self._stop: threading.Event | None = None  # while it serves: what ends it
+        self._told: Callable[[str | None], None] | None = None
+        self._connect()
         self._keys = {b.table.name: self._primary_key(b.table.name) for b in bindings}
         self.db = Db(self)
 
     def close(self) -> None:
         self.conn.close()
+
+    # ── the connection ─────────────────────────────────────────────────────────────────────────────────────────────
+    def _connect(self) -> None:
+        self.conn = self._psycopg.connect(self.conninfo, autocommit=True)
+        try:
+            self.conn.execute(self._sql.SQL("SET ROLE {}").format(self._sql.Identifier(self.role)))
+            if self._stop is not None:
+                self.conn.execute(self._sql.SQL("LISTEN {}").format(self._sql.Identifier(self.channel)))
+        except BaseException:
+            self.close()
+            raise
+
+    def _ask(self, query: Any, params: Any = None) -> Any:
+        """A statement outside any transaction, one that may run twice: sent again when the connection was lost."""
+        while True:
+            try:
+                return self.conn.execute(query, params) if params is not None else self.conn.execute(query)
+            except self._psycopg.OperationalError as e:
+                self._reconnect(e)
+
+    def _gone(self, error: Exception) -> bool:
+        """Whether `error` came of the connection's end and not of a statement."""
+        return self.conn.closed or getattr(error, "sqlstate", None) in ("57P01", "57P02", "57P03", "57P05")
+
+    def _reconnect(self, error: Exception) -> None:
+        """A new connection in place of one that was lost (module docstring). Raises `error` when the connection is there,
+        when the worker does not serve, and when serve() is to stop."""
+        if self._stop is None or not self._gone(error):
+            raise error
+        self.close()
+        self._tell(f"{type(error).__name__}: {str(error).strip().splitlines()[0]}")
+        wait, most = RECONNECT
+        while not self._stop.wait(wait):
+            try:
+                self._connect()
+            except self._psycopg.OperationalError as e:
+                self.lost, wait = f"{type(e).__name__}: {str(e).strip().splitlines()[0]}", min(most, 2 * wait)
+                continue
+            self._tell(None)
+            return
+        raise error
+
+    def _tell(self, lost: str | None) -> None:
+        self.lost = lost
+        if self._told is not None:
+            self._told(lost)
 
     def __enter__(self) -> Worker:
         return self
@@ -293,27 +350,29 @@ class Worker:
 
     def _pending_keys(self, b: Binding) -> list[str]:
         key = self._key_expr(b.table.name)
-        rows = self.conn.execute(
+        rows = self._ask(
             f"SELECT {key} FROM {self._qualified(b.table.name)} t WHERE ({b.pending}) AND NOT EXISTS ("
             f"SELECT 1 FROM exoapp_sys.queue_claims c WHERE c.tbl = %s AND c.row_key = {key} "
-            f"AND c.until > clock_timestamp()) ORDER BY 1 LIMIT {BATCH}", (b.table.name,)).fetchall()
+            f"AND c.until > clock_timestamp() AND c.worker <> %s) ORDER BY 1 LIMIT {BATCH}",
+            (b.table.name, self.name)).fetchall()
         return [r[0] for r in rows]
 
     def _claim(self, b: Binding, key: str) -> bool:
-        row = self.conn.execute(
+        row = self._ask(
             "INSERT INTO exoapp_sys.queue_claims (tbl, row_key, worker, until) "
             "VALUES (%s, %s, %s, clock_timestamp() + make_interval(secs => %s)) "
             "ON CONFLICT (tbl, row_key) DO UPDATE SET worker = EXCLUDED.worker, until = EXCLUDED.until "
-            "WHERE exoapp_sys.queue_claims.until <= clock_timestamp() RETURNING worker",
+            "WHERE exoapp_sys.queue_claims.until <= clock_timestamp() OR exoapp_sys.queue_claims.worker = EXCLUDED.worker "
+            "RETURNING worker",
             (b.table.name, key, self.name, self.lease)).fetchone()
         return row is not None and row[0] == self.name
 
     def _release(self, b: Binding, key: str) -> None:
-        self.conn.execute("DELETE FROM exoapp_sys.queue_claims WHERE tbl = %s AND row_key = %s AND worker = %s",
-                          (b.table.name, key, self.name))
+        self._ask("DELETE FROM exoapp_sys.queue_claims WHERE tbl = %s AND row_key = %s AND worker = %s",
+                  (b.table.name, key, self.name))
 
     def _row(self, b: Binding, key: str) -> dict[str, Any] | None:
-        cur = self.conn.execute(
+        cur = self._ask(
             f"SELECT t.* FROM {self._qualified(b.table.name)} t WHERE {self._key_expr(b.table.name)} = %s "
             f"AND ({b.pending})", (key,))
         row = cur.fetchone()
@@ -346,8 +405,7 @@ class Worker:
         if written is None:
             written = (b.failed(reason or "failed", dict(row), self.db) if _takes_db(b.failed, 2)
                        else b.failed(reason or "failed", dict(row)))
-        self._payload = None
-        problem = self._record(b, key, written)
+        problem = self._recorded(b, key, written)
         if self.trace is not None:
             self.trace.code_run(function=b.function, table=b.table.name, key=key, ok=status == "done",
                                 attempts=tries, ms=round(1000 * (time.monotonic() - started)),
@@ -357,6 +415,15 @@ class Worker:
         if problem is not None:
             return Outcome(b.function, b.table.name, key, "unrecorded", tries, problem, written)
         return Outcome(b.function, b.table.name, key, status, tries, reason if status == "failed" else None, written)
+
+    def _recorded(self, b: Binding, key: str, outcome: Any) -> str | None:
+        """_record, again when the connection was lost before it was known to be done."""
+        while True:
+            self._payload = None
+            try:
+                return self._record(b, key, outcome)
+            except self._psycopg.OperationalError as e:
+                self._reconnect(e)
 
     def _record(self, b: Binding, key: str, outcome: Any) -> str | None:
         """Write the outcome (its other writes first) and drop the lease, in one SERIALIZABLE transaction; None when
@@ -406,6 +473,8 @@ class Worker:
             except self._psycopg.errors.SerializationFailure:
                 self.conn.execute("ROLLBACK")
             except self._psycopg.Error as e:
+                if self._gone(e):
+                    raise
                 if self.conn.info.transaction_status != self._psycopg.pq.TransactionStatus.IDLE:
                     self.conn.execute("ROLLBACK")
                 diag = getattr(e, "diag", None)
@@ -414,17 +483,28 @@ class Worker:
         return f"serialization failures {SERIALIZATION_RETRIES} times in a row"
 
     # ── serving ─────────────────────────────────────────────────────────────────────────────────────────────────────
-    def serve(self, stop: threading.Event | None = None, poll: float = 30.0) -> None:
+    def serve(self, stop: threading.Event | None = None, poll: float = 30.0,
+              told: Callable[[str | None], None] | None = None) -> None:
         """Run until `stop` is set: a pass at start, a pass after each commit the agent interface announces (NOTIFY),
         and a pass every `poll` seconds for rows no notification announced."""
-        sql = self._sql
-        self.conn.execute(sql.SQL("LISTEN {}").format(sql.Identifier(self.channel)))
-        self.run_once()
-        waited = 0.0
-        step = min(0.5, poll)
-        while stop is None or not stop.is_set():
-            woke = any(True for _ in self.conn.notifies(timeout=step, stop_after=1))
-            waited += step
-            if woke or waited >= poll:
-                self.run_once()
-                waited = 0.0
+        self._stop, self._told = stop or threading.Event(), told
+        try:
+            self._ask(self._sql.SQL("LISTEN {}").format(self._sql.Identifier(self.channel)))
+            self.run_once()
+            waited = 0.0
+            step = min(0.5, poll)
+            while not self._stop.is_set():
+                try:
+                    woke = any(True for _ in self.conn.notifies(timeout=step, stop_after=1))
+                except self._psycopg.OperationalError as e:
+                    self._reconnect(e)
+                    woke = True
+                waited += step
+                if woke or waited >= poll:
+                    self.run_once()
+                    waited = 0.0
+        except self._psycopg.OperationalError:
+            if not self._stop.is_set():
+                raise
+        finally:
+            self._stop = self._told = None

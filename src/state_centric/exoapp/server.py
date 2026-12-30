@@ -35,6 +35,11 @@ user run at the same time and none waits for a session. `results` holds what eac
 one fails nothing of the request is kept, `at` is its index and `error` what an agent reads; when the COMMIT is refused
 `at` is null. `rollback` runs the statements and undoes them.
 
+A database that goes away, as when it restarts, costs a client no more than time where nothing is in doubt. A request
+that finds its connection ended gets a new one, waiting up to CONNECT_WAIT seconds for the database to answer, and a batch
+or a statement outside BEGIN that lost its connection before its COMMIT was sent runs once more. One whose COMMIT was on
+the way is told that it may have been committed, and an agent in the middle of a transaction that the transaction is gone.
+
 Changes. Every commit that wrote a table, whoever made it (a batch, a session, the worker), gets the next number, and
 /changes tells which tables it wrote, the triggers' writes included, and its `source`: the request's X-Source header,
 else its session's name (none for a batch), or the server function whose outcome it was. A client reads the number
@@ -121,7 +126,8 @@ MAX_SESSIONS = 16  # open sessions per user, unless server.json says otherwise
 REAP_EVERY = 30.0  # seconds between looks for idle sessions
 POOL = 8  # connections the batches of one user share, unless server.json says otherwise
 POOL_WAIT = 60.0  # seconds a batch waits for one of them
-POOL_CHECK = 5.0  # seconds after which an unused one is looked at before it is lent
+CONNECT_WAIT = 10.0  # seconds a request waits for a database that does not answer
+WORKER_ENDS = 2.0  # seconds a shutdown waits for the worker, which may be running a server function
 CHANGES_KEPT = 1000  # the commits /changes remembers
 LOGGED_SQL = 4000  # characters of each statement of a batch that the request log keeps
 
@@ -321,10 +327,8 @@ class Pool:
                         raise SQLError(f"this user's {self.size} connections were all busy for {POOL_WAIT:g} s: send "
                                        "the request again")
                     self.cv.wait(left)
-                if self.free:
-                    iface, given = self.free.pop()
-                else:
-                    iface, given = None, 0.0
+                iface = self.free.pop()[0] if self.free else None
+                if iface is None:
                     self.count += 1
             if iface is None:
                 try:
@@ -332,7 +336,7 @@ class Pool:
                 except BaseException:
                     self._forget()
                     raise
-            if time.monotonic() - given < POOL_CHECK or self._alive(iface):
+            if iface.alive():
                 return iface
             self._drop(iface)
 
@@ -343,14 +347,6 @@ class Pool:
         with self.cv:
             self.free.append((iface, time.monotonic()))
             self.cv.notify()
-
-    @staticmethod
-    def _alive(iface: AgentInterface) -> bool:
-        try:
-            iface.conn.execute("SELECT 1")
-            return True
-        except Exception:  # noqa: BLE001 - whatever is wrong with it, another one is made
-            return False
 
     def _forget(self) -> None:
         with self.cv:
@@ -417,7 +413,10 @@ class App:
         self.started = time.time()
         self.rolled_back_at_start = self._roll_back_prepared()
         self.worker: server_worker.Worker | None = None
-        self.worker_state = self._start_worker()
+        self.worker_state = self._make_worker()
+        if self.worker is not None:
+            self.worker_thread = threading.Thread(target=self._serve_worker, name="exoapp-worker", daemon=True)
+            self.worker_thread.start()
         threading.Thread(target=self._reap, name="exoapp-reaper", daemon=True).start()
 
     # the pieces
@@ -453,7 +452,8 @@ class App:
                 gone.append(gid)
         return gone
 
-    def _start_worker(self) -> dict[str, Any]:
+    def _make_worker(self) -> dict[str, Any]:
+        """The worker of the state spec's server functions, if it has any with a body; what /health says of it."""
         functions = [i.name for i in self.schema.app_code if i.side == "server"]
         if not functions:
             return {"running": False, "functions": []}
@@ -467,17 +467,19 @@ class App:
         self.worker = server_worker.Worker(self.conninfo(), self.schema, bindings, base=w.get("base"),
                                            role=w.get("role"), name=f"{self.schema.name}-server",
                                            trace=self.trace_sink, changed=self.changes.add)
-        threading.Thread(target=self._serve_worker, name="exoapp-worker", daemon=True).start()
         return {"running": True, "functions": functions}
 
     def _serve_worker(self) -> None:
         try:
-            self.worker.serve(self.stop, poll=30.0)
+            self.worker.serve(self.stop, poll=30.0, told=lambda lost: self.record(
+                {"kind": "worker", "ok": lost is None, **({"error": lost} if lost else {})}))
         except Exception as e:  # noqa: BLE001 - the server keeps serving the agent; /health says the worker stopped
             if self.stop.is_set():
                 return  # shutdown closed the worker's connection under it
             self.worker_state = {**self.worker_state, "running": False, "stopped": f"{type(e).__name__}: {e}"}
             self.record({"kind": "worker", "ok": False, "error": self.worker_state["stopped"]})
+        finally:
+            self.worker.close()
 
     def _reap(self) -> None:
         while not self.stop.wait(REAP_EVERY):
@@ -501,11 +503,22 @@ class App:
             f.write(line + "\n")
 
     def _interface(self, user: str, name: str) -> AgentInterface:
-        return AgentInterface(self.conninfo(user), self.schema, self.rules,
-                              device=self.hub.callback(user) if self.followed else None,
-                              device_wait=self.device_wait if self.followed else None,
-                              trace=self.trace_sink.context(user, name) if self.trace_sink else None,
-                              changed=lambda tables, source: self.changes.add(tables, source, user))
+        """A new interface on a connection of its own, waited for when the database does not answer."""
+        import psycopg
+
+        deadline, wait = time.monotonic() + CONNECT_WAIT, 0.1
+        while True:
+            try:
+                return AgentInterface(self.conninfo(user), self.schema, self.rules,
+                                      device=self.hub.callback(user) if self.followed else None,
+                                      device_wait=self.device_wait if self.followed else None,
+                                      trace=self.trace_sink.context(user, name) if self.trace_sink else None,
+                                      changed=lambda tables, source: self.changes.add(tables, source, user))
+            except psycopg.OperationalError:
+                if self.stop.is_set() or time.monotonic() + wait > deadline:
+                    raise
+            time.sleep(wait)
+            wait *= 2
 
     def session(self, user: str, name: str) -> Session:
         key = (user, name)
@@ -529,6 +542,22 @@ class App:
                 self.pools[user] = Pool(lambda: self._interface(user, "batch"), self.pool_size)
             return self.pools[user]
 
+    def _lent(self, user: str, statements: list[tuple[Any, Any]], rollback: bool = False,
+              source: str | None = None) -> list[Any]:
+        """The results of a batch on a connection of the user's pool, run once more on another one when the database ended
+        the first before the batch was to commit."""
+        for last in (False, True):
+            with self.pool(user).lend() as iface:
+                iface.source = source
+                try:
+                    return iface.batch(statements, rollback=rollback)
+                except Exception:
+                    if last or iface.committing or not iface.conn.closed:
+                        raise
+                finally:
+                    iface.calls.clear()  # the request log keeps them
+        raise AssertionError  # not reached
+
     # what the requests do
     def batch(self, user: str, statements: list[tuple[Any, Any]], *, rollback: bool = False,
               source: str | None = None) -> dict[str, Any]:
@@ -537,20 +566,15 @@ class App:
         entry: dict[str, Any] = {"kind": "batch", "user": user, "source": source, "sql": [
             s[:LOGGED_SQL] if isinstance(s, str) else s for s, _ in statements], "rollback": rollback}
         try:
-            with self.pool(user).lend() as iface:
-                iface.source = source
-                try:
-                    results = iface.batch(statements, rollback=rollback)
-                finally:
-                    iface.calls.clear()  # the request log keeps them
+            results = self._lent(user, statements, rollback, source)
             out: dict[str, Any] = {"ok": True, "results": results}
             entry["rows"] = [len(r) if isinstance(r, list) else r for r in results]
         except SQLError as e:
             out = {"ok": False, "error": str(e), "at": e.at}
         except Exception as e:  # noqa: BLE001 - a lost connection, which the pool drops
-            out = {"ok": False, "error": f"the server lost its connection to the database ({type(e).__name__}: {e}): "
-                                         "a request that writes may have been committed, so read before you send it "
-                                         "again", "at": None}
+            out = {"ok": False, "error": f"the server lost its connection to the database, or got none "
+                                         f"({type(e).__name__}: {str(e).strip()}): a request that writes may have been "
+                                         "committed, so read before you send it again", "at": None}
         entry.update(ok=out["ok"], ms=round(1000 * (time.monotonic() - started)))
         if not out["ok"]:
             entry.update(error=out["error"], at=out["at"])
@@ -562,9 +586,7 @@ class App:
         or one that is not a file under files.root. SQLError when the function fails."""
         if self.files_root is None or function not in self.file_functions:
             return None
-        with self.pool(user).lend() as iface:  # called by its bare name, as the user's own statement would
-            [[row]] = iface.batch([(f"SELECT {pg.ident(self.schema.name)}.{function}(%s) AS path", [argument])])
-            iface.calls.clear()
+        [[row]] = self._lent(user, [(f"SELECT {pg.ident(self.schema.name)}.{function}(%s) AS path", [argument])])
         if row["path"] is None:
             return None
         try:
@@ -581,9 +603,19 @@ class App:
             s = self.session(user, name)
             with s.lock:
                 s.last = time.monotonic()
-                s.iface.source = source or name
                 try:
-                    result = s.iface.execute(body.get("sql"), body.get("params"))
+                    for last in (False, True):  # as _lent does for a batch
+                        within = s.iface.open
+                        if not within and not s.iface.alive():  # nothing of the session went with the connection
+                            close(s.iface)
+                            s.iface = self._interface(user, name)
+                        s.iface.source = source or name
+                        try:
+                            result = s.iface.execute(body.get("sql"), body.get("params"))
+                            break
+                        except Exception:
+                            if last or within or s.iface.committing or not s.iface.conn.closed:
+                                raise
                 finally:
                     s.iface.calls.clear()  # the request log keeps them
                     s.last = time.monotonic()
@@ -595,8 +627,8 @@ class App:
                 gone = self.sessions.pop((user, name), None)
             if gone is not None:
                 close(gone.iface)
-            out = {"ok": False, "error": f"the server lost this session ({type(e).__name__}: {e}); "
-                                         "anything not committed is gone, start again"}
+            out = {"ok": False, "error": f"the server lost this session, or could not open it ({type(e).__name__}: "
+                                         f"{str(e).strip()}); anything not committed is gone, start again"}
         entry.update(ok=out["ok"], ms=round(1000 * (time.monotonic() - started)))
         if not out["ok"]:
             entry["error"] = out["error"]
@@ -610,11 +642,14 @@ class App:
     def health(self) -> dict[str, Any]:
         with self.sessions_lock:
             sessions, connections = len(self.sessions), sum(p.count for p in self.pools.values())
+        worker = self.worker_state
+        if self.worker is not None and (lost := self.worker.lost) and worker["running"]:
+            worker = {**worker, "running": False, "waiting for the database": lost}
         out = {"app": self.schema.name, "schema": self.schema.sha256[:12],
                "rules": self.rules_sha[:12],
                "device follows": self.followed, "sessions": sessions, "batch connections": connections,
                "changes": self.changes.seq, "devices": self.hub.devices(),
-               "worker": self.worker_state, "up_seconds": round(time.time() - self.started)}
+               "worker": worker, "up_seconds": round(time.time() - self.started)}
         if self.trace_sink is not None:
             out["trace"] = str(self.trace_sink.path)
         return out
@@ -631,9 +666,10 @@ class App:
             pool.reap(0)
         if self.worker is not None:
             try:
-                self.worker.close()
+                self.worker.close()  # which ends its wait for work
             except Exception:  # noqa: BLE001
                 pass
+            self.worker_thread.join(WORKER_ENDS)
 
 
 # ── HTTP ─────────────────────────────────────────────────────────────────────────────────────────────────────────
