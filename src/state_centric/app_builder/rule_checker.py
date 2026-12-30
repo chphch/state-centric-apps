@@ -501,7 +501,10 @@ is NULL in a delete, OLD in an insert: coalesce(NEW.<column>, OLD.<column>)); it
 unit's key in the text variable exoapp_unit (cast it to compare it with a column: exoapp_unit::bigint), after every \
 statement of the transaction, and writes as the app.
 - A state constraint's violations is a SELECT returning one column named ident (the row's key, as text), one row per \
-row that breaks it, over the tables the sentence names.
+row that breaks it, over the tables the sentence names. Tie every further table to the row by an equality of two \
+columns that is a condition of its own (EXISTS (SELECT 1 FROM {schema.name}.<table> x WHERE x.id = t.x_id AND …)), and \
+use WITH, LIMIT, a window function or IN (SELECT … GROUP BY …) only where nothing else says it: a commit then looks at \
+the rows that changed and not at whole tables.
 - Compare a column in its own type; when the two sides have different types, cast the other side (t.id = \
 NEW.ref::bigint, never t.id::text = NEW.ref::text). PostgreSQL uses no index for a column that is cast, so the rule \
 would read the whole table for every row written.
