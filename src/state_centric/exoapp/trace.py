@@ -155,7 +155,7 @@ class Sink:
 
     def write(self, event: dict[str, Any]) -> None:
         line = json.dumps({"t": now_iso(), **event}, ensure_ascii=False, default=_json_default)
-        with self._lock, open(self.path, "a", encoding="utf-8") as f:
+        with self._lock, open(self.path, "a", encoding="utf-8", errors="backslashreplace") as f:
             f.write(line + "\n")
 
     def bind(self, schema: StateSchema, rules: pg.Rules) -> None:
