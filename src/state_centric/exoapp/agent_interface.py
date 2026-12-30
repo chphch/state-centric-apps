@@ -24,9 +24,15 @@ COMMIT of an aborted transaction rolls it back and says so.
 A batch (batch) is several statements in one transaction of their own, for a client that knows them all beforehand, as
 a GUI does: each statement's result, or an SQLError whose `at` is the index of the one that failed (None when the COMMIT
 did). It takes reads and writes only, and runs, commits and refuses as the same statements between BEGIN and COMMIT
-would; with rollback=True it undoes what the statements did instead, and asks and tells nobody. A batch that only reads
-runs READ ONLY: beside no writing transaction it then keeps no record of what it read, so it neither fails nor makes a
-write fail. One whose SELECT calls a function that writes after all is run again as a writing one.
+would; with rollback=True it undoes what the statements did instead, and asks and tells nobody.
+
+Reads. A statement outside BEGIN and a batch that only read run REPEATABLE READ and READ ONLY: on one snapshot, as in a
+SERIALIZABLE transaction, but PostgreSQL keeps no record of what they read. It would keep that for as long as any writing
+transaction that ran beside them, in a table for the locks of all (max_pred_locks_per_transaction), and a few hundred
+searches beside one long import filled it. A read needs no more. What a snapshot shows is what the transactions committed
+by then leave when they run one after the other, since each that wrote was SERIALIZABLE: so every State constraint holds
+in it. And nothing is written in the same transaction for what was read. One that calls a function that writes after all
+(25006) is run again as a writing transaction.
 
 Running again. PostgreSQL undoes a SERIALIZABLE transaction that it cannot order among those that ran beside it (40001),
 or that waits for one waiting for it (40P01). The transactions that the interface begins and ends itself, a statement
@@ -330,7 +336,7 @@ class AgentInterface:
             elif self.open:
                 out = self._run(sql, params)
             else:
-                out = self._alone(lambda: self._run(sql, params))
+                out = self._alone(lambda: self._run(sql, params), read_only=only_reads(sql))
         except SQLError as e:
             record["error"] = str(e)
             if self.trace is not None and not getattr(e, "traced", False):
@@ -369,13 +375,7 @@ class AgentInterface:
                     raise
             if not statements:
                 return []
-            read_only = all(only_reads(sql) for sql, _ in statements)
-            try:
-                out = self._alone(run, read_only=read_only, undo=rollback)
-            except SQLError as e:
-                if not read_only or e.sqlstate != "25006":  # read_only_sql_transaction: a function it calls writes
-                    raise
-                out = self._alone(run, undo=rollback)
+            out = self._alone(run, read_only=all(only_reads(sql) for sql, _ in statements), undo=rollback)
         except SQLError as e:
             record["error"] = str(e)
             raise
@@ -385,16 +385,22 @@ class AgentInterface:
     # the parts
     def _alone(self, run: Callable[[], Any], *, read_only: bool = False, undo: bool = False) -> Any:
         """What `run` returns, run in a transaction of its own that commits, or is undone when `undo`; run again when
-        PostgreSQL undid it for one that ran beside it (module docstring, Running again), and once more when it leaves a row
-        that the user does not see."""
+        PostgreSQL undid it for one that ran beside it (module docstring, Running again), when it writes though it was to
+        be read_only (Reads), and when it leaves a row that the user does not see."""
+        if read_only:
+            try:
+                return self._in_its_own(run, True, undo)
+            except SQLError as e:
+                if e.sqlstate != "25006":  # read_only_sql_transaction
+                    raise
         try:
-            return self._in_its_own(run, read_only, undo)
+            return self._in_its_own(run, False, undo)
         except SQLError as e:
             if not e.unseen or not self._writer():
                 raise
             self._unseen = True
         try:
-            return self._in_its_own(run, read_only, undo)
+            return self._in_its_own(run, False, undo)
         finally:
             self._unseen = False
 
@@ -430,9 +436,10 @@ class AgentInterface:
             time.sleep(random.uniform(0.01, 0.05) * attempt)  # apart from the one it collided with, which may retry too
 
     def _start(self, read_only: bool = False) -> None:
-        """A SERIALIZABLE transaction, in the zone of the user it acts for when the app's zone is per user."""
+        """A SERIALIZABLE transaction, or one that only reads (module docstring, Reads), in the zone of the user it acts for
+        when the app's zone is per user."""
         self.committing = False
-        self.conn.execute("BEGIN ISOLATION LEVEL SERIALIZABLE" + (" READ ONLY" if read_only else ""))
+        self.conn.execute("BEGIN ISOLATION LEVEL " + ("REPEATABLE READ READ ONLY" if read_only else "SERIALIZABLE"))
         if self.zone_per_user:
             zone = self.conn.execute("SELECT exoapp.zone()").fetchone()[0]
             self.conn.execute(f"SET LOCAL TIME ZONE {pg.literal(zone)}")

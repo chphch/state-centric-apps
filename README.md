@@ -65,7 +65,7 @@ state-centric deploy    $APP down
 | 3 App generator | creates the tables and rules in PostgreSQL, starts the app server, and writes the Runtime catalog the agent reads | a running server, `agent_description.md` |
 | 4 Runtime tester | writes Given–When–Then acceptance criteria for each story, has an agent make each request on the deployed app, and checks the result; a failure is traced to the step that must change | each story's result and, for a failure, its cause |
 
-- `--docker` starts a throwaway PostgreSQL 16 container. To use your own server instead, pass `--dsn postgresql://...`; it needs `max_prepared_transactions` above 0, because a commit that waits for the device uses `PREPARE TRANSACTION`.
+- `--docker` starts a throwaway PostgreSQL 16 container. To use your own server instead, pass `--dsn postgresql://...`; it needs `max_prepared_transactions` above 0, because a commit that waits for the device uses `PREPARE TRANSACTION`. If agents read much while long transactions are open, raise its `max_pred_locks_per_transaction` too (the container gets 256).
 - `state-centric deploy $APP sql alice "SELECT ..."` sends one statement to the running app, as the agent of user `alice` would.
 - `state-centric runs $APP show` lists the runs. Each run keeps its files, its console output (`run.log`) and every model call with its cost (`calls.jsonl`).
 - Each step also has subcommands (step 1: `prepare`, `write`, `fix`, `develop`, `answer`; step 4: `criteria`, `review`, `tests`, `run`, `triage`); `state-centric <command> --help` lists them.
@@ -94,7 +94,7 @@ The app server speaks JSON over HTTP on the port of `deploy.port`, and a GUI can
 
 Each `sql` is one read or one write: `SELECT`, `INSERT`, `UPDATE`, `DELETE`, or a query that begins with `WITH`, `VALUES` or `TABLE`. The agent's form takes `BEGIN`, `COMMIT` and `ROLLBACK` too. Everything else is refused, and so is a text with more than one statement: the State rules hold only because a user can send no other command. For the same reason, the password of the users' database logins (`user_password` in the server's `server.json`) belongs to the server alone.
 
-Placeholders are `%s`, or `%(name)s` with an object as `params`. A transaction that PostgreSQL undoes because another ran beside it (SQLSTATE 40001) is run again by the server when it was a batch or a single statement.
+Placeholders are `%s`, or `%(name)s` with an object as `params`. A transaction that PostgreSQL undoes because another ran beside it (SQLSTATE 40001) is run again by the server when it was a batch or a single statement. A batch or a single statement that only reads sees one snapshot of the data, and it neither fails for another transaction nor makes one fail.
 
 A statement may leave a row that its user does not see, when the access rules allow the write. `RETURNING` gives rows that the user sees when the statement ends, such as a group that the app has just made the user a member of; for any other row it is refused, and the error says to leave `RETURNING` out.
 

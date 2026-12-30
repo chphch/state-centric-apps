@@ -218,7 +218,7 @@ class App:
             sh(["docker", "run", "-d", "--name", name, "--restart", "unless-stopped", "-e",
                 f"POSTGRES_PASSWORD={password}", "-p", f"127.0.0.1:{port}:5432", PG_IMAGE, "-c",
                 "max_prepared_transactions=50",
-                # while a transaction stays open, PostgreSQL keeps a record of what all others beside it have read
+                # while a transaction stays open, PostgreSQL keeps a record of what the other SERIALIZABLE ones have read
                 "-c", "max_pred_locks_per_transaction=256"])
         deadline = time.monotonic() + 120
         while sh(["docker", "exec", name, "pg_isready", "-q", "-U", "postgres"], check=False).returncode != 0:

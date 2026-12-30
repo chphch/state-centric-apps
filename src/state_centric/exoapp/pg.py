@@ -134,7 +134,8 @@ reached no row, as many of the app's triggers' statements do, and that is no cha
 Isolation. The commit-time check reads a snapshot, so two concurrent transactions can each pass while together
 breaking a constraint (write skew: each adds a rest for one user while the other is uncommitted). SERIALIZABLE
 isolation makes PostgreSQL abort one of them. A transaction that writes a table a constraint reads therefore runs
-SERIALIZABLE: every user role defaults to it, and the check refuses to commit otherwise.
+SERIALIZABLE: every user role defaults to it, and the check refuses to commit otherwise. One that only reads need not
+(agent_interface.py, Reads).
 
 Time. The app's clock is exoapp.now(): the transaction's start time, or the time in exoapp_sys.clock when an
 experiment freezes the clock. Every read of PostgreSQL's own clock in what the app state runs reads it instead
