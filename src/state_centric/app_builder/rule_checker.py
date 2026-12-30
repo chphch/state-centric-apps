@@ -508,6 +508,9 @@ the rows that changed and not at whole tables.
 - Compare a column in its own type; when the two sides have different types, cast the other side (t.id = \
 NEW.ref::bigint, never t.id::text = NEW.ref::text). PostgreSQL uses no index for a column that is cast, so the rule \
 would read the whole table for every row written.
+- Compare a column with a value that may be NULL as (t.c = x OR (t.c IS NULL AND x IS NULL)), not as t.c IS NOT \
+DISTINCT FROM x where many rows are read: PostgreSQL uses no index for that and expects about one row to pass, so it \
+joins the rows one by one.
 - Where the sentence leaves something open, translate what it says and leave the rest unconstrained.
 
 <state spec>
