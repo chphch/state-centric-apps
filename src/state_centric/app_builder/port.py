@@ -165,7 +165,7 @@ class Config:
         home = path.parent
         known = {"name", "title", "what", "prefix", "source", "release", "commit", "version", "work", "migrations",
                  "db_columns", "ui_tables", "rule_checker", "api", "deploy",  # deploy: step 3's settings (deploy.py)
-                 "stories", "base",  # an app built from user stories: story_writer.py reads them
+                 "stories", "base", "notes",  # an app built from user stories: story_writer.py reads them
                  "criteria_now",  # the moment step 4's criteria make every request (story_tester.criteria_moment)
                  "language"}
         unknown = sorted(set(raw) - known)

@@ -2,7 +2,7 @@
 
 Every call runs the `claude` binary from a neutral folder with --safe-mode (no CLAUDE.md, skills, hooks or
 MCP servers) and no tools, so the model sees only the prompt — none of this project's documents — and the
-calling script acts on its answer. The model is claude-opus-5-5. Every call names its effort: the CLI's own default
+calling script acts on its answer. The model is claude-opus-5-5, or the one STATE_CENTRIC_MODEL names. Every call names its effort: the CLI's own default
 is picked per model from the server's model catalog and flags, so an unnamed effort can change between runs, and
 --safe-mode also leaves out the user's effortLevel setting. The calls made before effort was named (to 2026-10-26)
 ran at medium, claude-opus-5-5's catalog default then (README.md, "claude -p 호출"). A call's meta also names the
@@ -10,6 +10,10 @@ code and the CLI it ran with (provenance()). Standard library only.
 
 What starts claude is LAUNCH, `claude` itself unless the environment variable STATE_CENTRIC_CLAUDE names a wrapper
 command to run instead. A claude command is written as a list that starts with "claude" and run through launch().
+
+The CLI replaces `@/some/path` in a prompt by that file's content, with no tools and with --safe-mode too. The prompts
+here carry text that others wrote (user stories, an app's code and rows), so importing this module switches those
+attachments off for every claude this process starts; a caller that attaches a file on purpose sets the variable to "".
 """
 
 import functools
@@ -23,7 +27,8 @@ import time
 from pathlib import Path
 from typing import Any
 
-MODEL = "claude-opus-5-5"
+os.environ.setdefault("CLAUDE_CODE_DISABLE_ATTACHMENTS", "1")  # module docstring
+MODEL = os.environ.get("STATE_CENTRIC_MODEL") or "claude-opus-5-5"
 EFFORTS = ("low", "medium", "high", "xhigh", "max")
 NEUTRAL_CWD = Path(tempfile.gettempdir()) / "exoapp_harness_claude_cwd"
 EXPERIMENTS = Path(__file__).resolve().parents[2]

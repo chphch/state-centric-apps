@@ -2,7 +2,7 @@
 the stories the developer gives. A base with nothing in it is a brand-new app; experiment 1's condition 3 extends the
 port of an app's first release (../../story_success/README.md §조건 3).
 
-An extension is an app.json of its own (port.py's Config, which needs no source, release or commit for it) with two
+An extension is an app.json of its own (port.py's Config, which needs no source, release or commit for it) with three
 more fields:
 
     "stories"   a file beside app.json: the user stories, one per line as `- <id>: <story>`, or a JSON list of
@@ -10,6 +10,10 @@ more fields:
     "base"      what the stories extend: {"app_json": "<a port's app.json, from this one's folder>"} (its step-1 latest
                 state spec; its database's columns and setup SQL for the checks), {"spec": "<a state spec .md>"} (an
                 app given as a file; "rules" may name its translated rules for `seed`), or absent (a new app)
+    "notes"     optional, a file beside app.json: what the developer decided before the writing (names of tables and
+                columns, shapes of values that other code will read, what a rule must say). Every session of the step
+                gets it as NOTES.md and follows it, so that what the developer already knows is not guessed, asked
+                about and renamed afterwards
 
 Its own name and version label its runs (runs.py), and steps 2 and 3 run on it as on any app (rule_checker.py,
 deploy.py); step 4 is story_tester.py. An extension of a port keeps the port's database: its app.json's rule_checker
@@ -178,6 +182,7 @@ class Extension:
         if "stories" not in raw:
             raise SystemExit(f"{self.path}: an app built from user stories names its stories file (\"stories\")")
         self.stories_path = self.cfg.home / raw["stories"]
+        self.notes_path = self.cfg.home / raw["notes"] if raw.get("notes") else None
         self.base = self._base(raw.get("base") or {})
 
     def _base(self, b: dict[str, Any]) -> Base:
@@ -199,6 +204,10 @@ class Extension:
 
     def stories(self) -> list[Story]:
         return load_stories(self.stories_path)
+
+    def notes(self) -> str | None:
+        """The developer's notes (app.json's "notes"), or None when the app has none."""
+        return self.notes_path.read_text(encoding="utf-8") if self.notes_path is not None else None
 
     # WORK's layout
     @property
@@ -238,6 +247,17 @@ def base_words(ext: Extension) -> str:
     return words
 
 
+def notes_words(ext: Extension) -> str:
+    """What a session that writes the state spec is told about NOTES.md (nothing for an app without notes)."""
+    if ext.notes_path is None:
+        return ""
+    return (" ./NOTES.md holds what the developer decided before you: names of tables and columns, the shapes of "
+            "values, what a rule must say. Follow each decision as it is written, since other code relies on it. "
+            "Where one cannot be followed (the guide's format refuses it, or it contradicts another or a story), "
+            "take the closest reading and say so in the questions file. What the notes do not settle is yours to "
+            "decide.")
+
+
 def prompt(ext: Extension) -> str:
     c, v = ext.cfg, ext.cfg.version
     ui = ("" if c.ui_tables else " Leave out UI state (what the screen remembers): this app keeps no UI tables.")
@@ -246,7 +266,8 @@ def prompt(ext: Extension) -> str:
 document that describes every table holding the app's state, with each table's access, triggers and state \
 constraints, and the functions of a minimal code library for what the state cannot express. The app is {c.title}, \
 {c.what}. ./STORIES.md holds the user stories its developer gave, one per line with its id. ./GUIDE.md is the guide \
-for writing a state spec, given to you as it is; the other documents it names are not here and you do not need them.
+for writing a state spec, given to you as it is; the other documents it names are not here and you do not need them.\
+{notes_words(ext)}
 {base_words(ext)}
 
 Do step 1 of the app builder for building an app from user stories, quoted below from its design (in Korean). The \
@@ -293,6 +314,7 @@ def prepare(ext: Extension, force: bool = False) -> None:
     (w / "out" / "state_schema").mkdir(parents=True, exist_ok=True)
     port.write_guide(w / "GUIDE.md", ext.cfg.language)
     (w / "STORIES.md").write_text(stories_text(ext.stories()), encoding="utf-8")
+    write_notes(ext)
     if ext.base_copy is not None:
         ext.base_copy.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ext.base.spec, ext.base_copy)
@@ -306,10 +328,20 @@ def prepare(ext: Extension, force: bool = False) -> None:
           + (f" ({ext.base.spec})" if ext.base.spec else ""))
 
 
+def write_notes(ext: Extension) -> None:
+    """NOTES.md in WORK as the app has it now; none when the app has no notes."""
+    path, notes = ext.work / "NOTES.md", ext.notes()
+    if notes is None:
+        path.unlink(missing_ok=True)
+    else:
+        path.write_text(notes, encoding="utf-8")
+
+
 def session(ext: Extension, text: str, timeout: int, system: str = SYSTEM) -> dict[str, Any]:
     """One session in WORK, with the guide as this code has it (port.session's reason)."""
     if ext.work.is_dir():
         port.write_guide(ext.work / "GUIDE.md", ext.cfg.language)
+        write_notes(ext)
     cmd = ["claude", "-p", "--safe-mode", "--restricted", "--tools", TOOLS, "--permission-mode", "acceptEdits",
            "--permission-prompts", "none", "--model", llm.MODEL, "--effort", os.environ.get("EXOAPP_EFFORT_OVERRIDE") or EFFORT, "--system-prompt", system,
            "--output-format", "json", "--max-budget-usd", str(BUDGET_USD)]
@@ -460,7 +492,8 @@ again." if answered else "")
     return f"""./out/state_schema/{v}.md is the state spec of {ext.cfg.title}, extended for the user stories in \
 ./STORIES.md by an earlier session that followed ./GUIDE.md, with each story's state in \
 ./out/state_schema/{v}.list.md, the questions it asked in ./out/state_schema/{v}.questions.md and its changes to the \
-base in ./out/state_schema/{v}.changes.md.{base} The state spec was checked; ./check.txt lists what the checks found.
+base in ./out/state_schema/{v}.changes.md.{base}{notes_words(ext)} The state spec was checked; ./check.txt lists what \
+the checks found.
 
 Fix every finding in the files under out/state_schema/, and change nothing they do not ask for. {AGREE} Where a fix \
 needs a decision the stories do not settle, choose the reading that serves them, and add the question with that \
@@ -498,10 +531,12 @@ def develop_prompt(ext: Extension) -> str:
     v = ext.cfg.version
     base = (f" ./base/{ext.base.version}.md is your app as it is now." if ext.base_copy is not None else
             " The app is new.")
+    notes = (" ./NOTES.md holds what you decided before the engineer wrote; your answers keep to it, and the review "
+             "names each place where the state spec does not follow it." if ext.notes_path is not None else "")
     return f"""./STORIES.md holds the user stories you gave for {ext.cfg.title}, {ext.cfg.what}.{base} An engineer \
 extended the app's state spec for your stories, following ./GUIDE.md: ./out/state_schema/{v}.md, with each story's \
 state in ./out/state_schema/{v}.list.md and the changes to your app in ./out/state_schema/{v}.changes.md. Where your \
-stories left something open, the engineer chose a reading and asked you in ./out/state_schema/{v}.questions.md.
+stories left something open, the engineer chose a reading and asked you in ./out/state_schema/{v}.questions.md.{notes}
 
 Write ./out/state_schema/{v}.answers.md, in two sections:
 - "## Answers": for every question, by its number, the reading your app takes (the engineer's or another) and why, \
@@ -536,7 +571,8 @@ def answer_prompt(ext: Extension) -> str:
     answered = KO_ANSWERED if korean(ext) else "Answered: see ANSWERS.md."
     return f"""./out/state_schema/{v}.md is the state spec of {ext.cfg.title}, extended for the user stories in \
 ./STORIES.md by earlier sessions that followed ./GUIDE.md, with its questions in ./out/state_schema/{v}.questions.md. \
-The developer answered the questions and reviewed the state spec in ./ANSWERS.md. ./NEW_ANSWERS.md holds what the \
+The developer answered the questions and reviewed the state spec in ./ANSWERS.md.{notes_words(ext)} \
+./NEW_ANSWERS.md holds what the \
 developer added or changed since the state spec was last revised by these answers, each part under its section's \
 heading; the rest of ANSWERS.md is in the state spec already. Apply every part of NEW_ANSWERS.md, also where the state \
 spec seems to say it already: check that it does.
