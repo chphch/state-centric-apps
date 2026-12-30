@@ -518,7 +518,7 @@ class App:
             return
         line = json.dumps({"t": dt.datetime.now().astimezone().isoformat(timespec="milliseconds"), **entry},
                           ensure_ascii=False, default=to_json)
-        with self.log_lock, open(path, "a", encoding="utf-8") as f:
+        with self.log_lock, open(path, "a", encoding="utf-8", errors="backslashreplace") as f:  # a client's text may hold anything
             f.write(line + "\n")
 
     def _interface(self, user: str, name: str) -> AgentInterface:
