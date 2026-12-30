@@ -61,7 +61,9 @@ once for every row of it. The script makes the indexes they lack, exoapp_ix_<tab
 one for each set of columns that some rule compares together, unless a key or an index that is there finds the rows as well,
 or one made for a larger set, whose columns are put in the order that serves the smaller ones too. A text column gets a hash
 index of its own, which takes a text of any length, where a B-tree refuses to store a row whose text is longer than some
-2,700 bytes; only the texts that name things (a key, a user, and what is compared with them) go into a B-tree.
+2,700 bytes; only the texts that name things (a key, a user, and what is compared with them) go into a B-tree. The checks at
+COMMIT follow the constraints' comparisons the other way round as well, from a changed row to those that are compared with it
+(narrow.py), which takes an index on the other side of the comparison.
 
 A user's statement meets the state rules in the order of ../state_schema/README.md, section "쓰기가 지나는 차례":
  1. access, per statement. Row-level security hides the rows the user may not see (A1): they are absent from reads
@@ -87,7 +89,9 @@ A user's statement meets the state rules in the order of ../state_schema/README.
     constraint trigger (c9_check) computes the rows breaking it at COMMIT (V1) and refuses the commit when V1 \\ V0 is
     not empty. The tables a constraint reads are taken from PostgreSQL's own dependency record of its view
     (pg_depend), plus any the rules declare for reads hidden inside functions, so a write to any of them selects the
-    check: reclassifying an exercise selects the constraint on its ticked sets.
+    check: reclassifying an exercise selects the constraint on its ticked sets. A commit need not read whole tables for
+    this: V0 is empty, unread, for a constraint that no row was known to break, and of V1 only the rows are looked for that
+    the transaction's changes can have made break it (narrow.py).
 
 The transaction's bookkeeping (which constraints it selected, their V0, how many statements it ran, its runtime
 changes) lives in transaction-local settings (set_config(..., true), names exoapp.*), not in tables: PREPARE
@@ -159,6 +163,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Iterable
 
+from . import narrow
 from .schema import RESTORED, Column, StateSchema, Table, app_table
 from .sqlread import FULL, NOT_ALIAS, RESERVED, lookups, tokens
 from .sqlread import word as _word
@@ -930,9 +935,10 @@ def script(schema: StateSchema, rules: Rules, *, base: str | None = None, create
                     "FOR EACH ROW EXECUTE FUNCTION exoapp_sys.runtime_log();"]
     out += _queues(schema, base, owner)
     out += _written(schema, base, owner)
-    out += _indexes(schema, rules, base)
-    out += _constraints(schema, rules, app, base, owner, names)
-    out.append("SELECT exoapp_sys.install_checks();")
+    # with the trace every constraint is evaluated in full, as it counts the rows that break it
+    narrowed = {} if trace else {rid: narrow.narrow(rid, c.violations, schema) for rid, c in rules.constraints.items()}
+    out += _indexes(schema, rules, base, [n for n in narrowed.values() if isinstance(n, narrow.Narrow)])
+    out += _constraints(schema, rules, app, base, owner, names, narrowed)
     return out
 
 
@@ -985,20 +991,32 @@ def _schemas(app: str, base: str, owner: str, group: str, create: bool) -> list[
 def _core(me_type: str, owner: str, group: str, trace: bool = False) -> list[str]:
     o = ident(owner)
     # The transaction's bookkeeping is in transaction-local settings (module docstring): exoapp.sel the selected
-    # constraints' ids, exoapp.v0_<slot> each one's V0 as a JSON array, exoapp.seq the statements that wrote a table
-    # a constraint reads, exoapp.checked the seq the last check saw.
+    # constraints' ids, exoapp.v0_<slot> each one's V0 as a JSON array (none when no row breaks it), exoapp.seq the
+    # statements that wrote a table a constraint reads, exoapp.checked the seq the last check saw; and of narrow.py
+    # exoapp.open, how many statements have begun whose rows are still to be noted, and exoapp.r_<table>, the noted ones.
     capture = """
 DECLARE c record; v0 text;
   sel text := coalesce(current_setting('exoapp.sel', true), '');
 BEGIN
+  IF TG_OP = 'TRUNCATE' OR current_setting('session_replication_role') = 'replica' THEN  -- rows written past the checks
+    UPDATE exoapp_sys.constraints k SET clean = false WHERE k.clean AND TG_RELID = ANY (k.reads);
+    PERFORM set_config('exoapp.r_' || TG_RELID::oid, '*', true);
+    RETURN NULL;
+  END IF;
+  IF TG_NARGS > 0 THEN
+    PERFORM set_config('exoapp.open',
+                       (coalesce(nullif(current_setting('exoapp.open', true), ''), '0')::bigint + 1)::text, true);
+  END IF;
   PERFORM set_config('exoapp.seq',
                      (coalesce(nullif(current_setting('exoapp.seq', true), '')::bigint, 0) + 1)::text, true);
-  FOR c IN SELECT k.id, k.view, k.slot FROM exoapp_sys.constraints k
+  FOR c IN SELECT k.id, k.view, k.slot, k.clean FROM exoapp_sys.constraints k
            WHERE TG_RELID = ANY (k.reads) AND NOT (k.id = ANY (string_to_array(sel, ',')))
            ORDER BY k.id LOOP
-    EXECUTE format('SELECT coalesce(jsonb_agg(ident ORDER BY ident), ''[]''::jsonb)::text FROM %s', c.view)
-      INTO v0;
-    PERFORM set_config('exoapp.v0_' || c.slot, v0, true);
+    IF NOT c.clean THEN
+      EXECUTE format('SELECT coalesce(jsonb_agg(ident ORDER BY ident), ''[]''::jsonb)::text FROM %s', c.view)
+        INTO v0;
+      PERFORM set_config('exoapp.v0_' || c.slot, v0, true);
+    END IF;
     sel := CASE WHEN sel = '' THEN c.id ELSE sel || ',' || c.id END;
   END LOOP;
   PERFORM set_config('exoapp.sel', sel, true);
@@ -1009,7 +1027,8 @@ END"""
     # ALL IMMEDIATE, which the agent interface sends before it asks the device, the check would otherwise fire after
     # each of their statements, before the other units have run; the check that started them checks once they are done.
     check_body = """
-DECLARE c record; bad text[]; seen bigint; done bigint; msgs text[] := '{}'; details text[] := '{}'; sel text;
+DECLARE c record; bad text[]; seen bigint; done bigint; msgs text[] := '{}'; details text[] := '{}';
+  all_noted boolean := coalesce(nullif(current_setting('exoapp.open', true), ''), '0') = '0'; sel text;
 BEGIN
   IF coalesce(current_setting('exoapp.draining', true), '') = '1' THEN RETURN NULL; END IF;
   PERFORM exoapp_sys.unit_drain();
@@ -1023,11 +1042,22 @@ BEGIN
       MESSAGE = 'ExoApp checks the state constraints only in a SERIALIZABLE transaction',
       HINT = 'every app user''s transactions default to SERIALIZABLE; do not change the isolation level';
   END IF;
-  FOR c IN SELECT k.id, k.view, k.sentence, k.slot FROM exoapp_sys.constraints k
+  FOR c IN SELECT k.id, k.view, k.narrow, k.sentence, k.slot, r.few, r.changed FROM exoapp_sys.constraints k
+           -- which of the tables it reads have changed in a column it reads, and whether each such row is noted (narrow.py)
+           CROSS JOIN LATERAL (
+             SELECT k.pure AND all_noted AND bool_and(n.rows <> '*') AS few,
+                    array_agg(r.rel::oid) FILTER (WHERE CASE n.cols WHEN '*' THEN true WHEN '' THEN false
+                                                                    ELSE n.cols::text[] && r.cols END) AS changed
+               FROM exoapp_sys.constraint_reads r
+              CROSS JOIN LATERAL (SELECT coalesce(current_setting('exoapp.r_' || r.rel::oid, true), '') AS rows,
+                                         coalesce(current_setting('exoapp.c_' || r.rel::oid, true), '') AS cols OFFSET 0) n
+              WHERE r.id = k.id) r
            WHERE k.id = ANY (string_to_array(sel, ',')) ORDER BY k.id LOOP
+    CONTINUE WHEN c.few AND c.changed IS NULL;
     EXECUTE format('SELECT array_agg(ident ORDER BY ident) FROM (SELECT ident FROM %s EXCEPT '
-                   'SELECT jsonb_array_elements_text($1)) q', c.view)
-      INTO bad USING coalesce(nullif(current_setting('exoapp.v0_' || c.slot, true), ''), '[]')::jsonb;
+                   'SELECT jsonb_array_elements_text($1)) q', CASE WHEN c.few AND c.narrow IS NOT NULL
+                   THEN format('unnest(exoapp_sys.%I($2)) x(ident)', c.narrow) ELSE c.view::text END)
+      INTO bad USING coalesce(nullif(current_setting('exoapp.v0_' || c.slot, true), ''), '[]')::jsonb, c.changed;
     IF bad IS NOT NULL THEN
       msgs := msgs || format('%s: %s', c.id, c.sentence);
       details := details || format('%s: rows %s%s', c.id, array_to_string(bad[1:20], ', '),
@@ -1110,15 +1140,22 @@ BEGIN
     WHERE k.id = c.id;
   END LOOP;
   FOR t IN SELECT DISTINCT x FROM exoapp_sys.constraints, unnest(reads) x LOOP
-    EXECUTE format('DROP TRIGGER IF EXISTS c0_capture ON %s', t);
-    EXECUTE format('CREATE TRIGGER c0_capture BEFORE INSERT OR UPDATE OR DELETE ON %s '
-                   'FOR EACH STATEMENT EXECUTE FUNCTION exoapp_sys.capture()', t);
+    -- both fire in a load too (session_replication_role = replica), which writes past the checks
+    EXECUTE format('CREATE TRIGGER c0_capture BEFORE INSERT OR UPDATE OR DELETE ON %1$s '
+                   'FOR EACH STATEMENT EXECUTE FUNCTION exoapp_sys.capture(%2$s); '
+                   'CREATE TRIGGER c0_truncate BEFORE TRUNCATE ON %1$s '
+                   'FOR EACH STATEMENT EXECUTE FUNCTION exoapp_sys.capture(); '
+                   'ALTER TABLE %1$s ENABLE ALWAYS TRIGGER c0_capture, ENABLE ALWAYS TRIGGER c0_truncate', t,
+                   CASE WHEN t IN (SELECT rel FROM exoapp_sys.constraint_reads) THEN quote_literal('noted') ELSE '' END);
+  END LOOP;
+  FOR t IN SELECT DISTINCT rel FROM exoapp_sys.constraint_reads LOOP
+    PERFORM exoapp_sys.log_rows(t, (SELECT array_agg(x) FROM jsonb_each(keep) k, jsonb_array_elements_text(k.value) x
+                                     WHERE k.key::regclass = t));
   END LOOP;
   -- the deferred check on every table a constraint reads and every table whose changes queue a commit-time unit:
   -- whichever fires first at COMMIT runs the units, then checks the constraints
   FOR t IN SELECT DISTINCT x FROM (SELECT unnest(reads) FROM exoapp_sys.constraints
                                    UNION SELECT rel FROM exoapp_sys.unit_tables) s(x) LOOP
-    EXECUTE format('DROP TRIGGER IF EXISTS c9_check ON %s', t);
     EXECUTE format('CREATE CONSTRAINT TRIGGER c9_check AFTER INSERT OR UPDATE OR DELETE ON %s '
                    'DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION exoapp_sys.check_constraints()', t);
   END LOOP;
@@ -1163,13 +1200,16 @@ SELECT EXISTS (
         "CREATE TABLE exoapp_sys.users (role_name text PRIMARY KEY, user_id text NOT NULL);",
         "CREATE TABLE exoapp_sys.clock (frozen timestamptz);",
         "CREATE TABLE exoapp_sys.constraints (id text PRIMARY KEY, view regclass NOT NULL, sentence text NOT NULL, "
-        "slot text NOT NULL, extra_reads regclass[] NOT NULL DEFAULT '{}', reads regclass[] NOT NULL DEFAULT '{}');",
+        "slot text NOT NULL, extra_reads regclass[] NOT NULL DEFAULT '{}', reads regclass[] NOT NULL DEFAULT '{}', "
+        "narrow text, why text, pure boolean NOT NULL DEFAULT false, clean boolean NOT NULL DEFAULT false);",
+        "CREATE TABLE exoapp_sys.constraint_reads (id text, rel regclass, cols text[] NOT NULL, PRIMARY KEY (id, rel));",
         "CREATE TABLE exoapp_sys.unit_tables (rel regclass PRIMARY KEY);  -- whose changes queue commit-time units",
         "-- the users may not call set_config: the transaction's bookkeeping is in exoapp.* settings",
         "REVOKE EXECUTE ON FUNCTION pg_catalog.set_config(text, text, boolean) FROM PUBLIC;",
         f"GRANT EXECUTE ON FUNCTION pg_catalog.set_config(text, text, boolean) TO {o};",
         f"ALTER TABLE exoapp_sys.users OWNER TO {o}; ALTER TABLE exoapp_sys.clock OWNER TO {o}; "
-        f"ALTER TABLE exoapp_sys.constraints OWNER TO {o}; ALTER TABLE exoapp_sys.unit_tables OWNER TO {o};",
+        f"ALTER TABLE exoapp_sys.constraints OWNER TO {o}; ALTER TABLE exoapp_sys.constraint_reads OWNER TO {o}; "
+        f"ALTER TABLE exoapp_sys.unit_tables OWNER TO {o};",
         f"CREATE FUNCTION exoapp.me() RETURNS {me_type} LANGUAGE sql STABLE SECURITY DEFINER "
         f"SET search_path = pg_catalog AS $me$ SELECT user_id::{me_type} FROM exoapp_sys.users "
         "WHERE role_name = session_user $me$;",
@@ -1193,7 +1233,7 @@ SELECT EXISTS (
         "SET search_path = exoapp, pg_catalog AS " + dollar(runtime_log) + ";",
         "CREATE FUNCTION exoapp_sys.relations_read(v regclass) RETURNS regclass[] LANGUAGE sql STABLE "
         "SET search_path = pg_catalog AS " + dollar(relations_read) + ";",
-        "CREATE FUNCTION exoapp_sys.install_checks() RETURNS void LANGUAGE plpgsql "
+        "CREATE FUNCTION exoapp_sys.install_checks(keep jsonb) RETURNS void LANGUAGE plpgsql "
         "SET search_path = exoapp, pg_catalog AS " + dollar(install) + ";",
         "CREATE FUNCTION exoapp_sys.has_index(r regclass, looked text[], hashed text) RETURNS boolean LANGUAGE sql STABLE "
         "SET search_path = pg_catalog AS " + dollar(has_index) + ";",
@@ -1201,6 +1241,7 @@ SELECT EXISTS (
         "SET search_path = pg_catalog AS " + dollar(indexes) + ";",
         f"ALTER FUNCTION exoapp_sys.capture() OWNER TO {o}; ALTER FUNCTION exoapp_sys.check_constraints() "
         f"OWNER TO {o}; ALTER FUNCTION exoapp_sys.runtime_log() OWNER TO {o};",
+        *narrow.functions(o),
         "REVOKE EXECUTE ON ALL FUNCTIONS IN SCHEMA exoapp_sys FROM PUBLIC;",
     ]
 
@@ -1752,8 +1793,8 @@ def _trace_check_body(check_body: str) -> str:
     out = check_body
     for old, new in (
         ("sel text;\nBEGIN", "sel text; n1 bigint;\nBEGIN"),
-        ("INTO bad USING coalesce(nullif(current_setting('exoapp.v0_' || c.slot, true), ''), '[]')::jsonb;\n",
-         "INTO bad USING coalesce(nullif(current_setting('exoapp.v0_' || c.slot, true), ''), '[]')::jsonb;\n"
+        ("INTO bad USING coalesce(nullif(current_setting('exoapp.v0_' || c.slot, true), ''), '[]')::jsonb, c.changed;\n",
+         "INTO bad USING coalesce(nullif(current_setting('exoapp.v0_' || c.slot, true), ''), '[]')::jsonb, c.changed;\n"
          "    EXECUTE format('SELECT count(*) FROM %s', c.view) INTO n1;\n"
          "    PERFORM exoapp_sys.tr_count(c.id, n1::integer, coalesce(cardinality(bad), 0));\n"),
         ("DETAIL = 'rows newly breaking it: ' || array_to_string(details, '; ');",
@@ -1927,8 +1968,9 @@ END"""
         f"EXECUTE FUNCTION exoapp_sys.change_note({literal(t.qualified)});" for t in schema.tables]
 
 
-def _indexes(schema: StateSchema, rules: Rules, base: str) -> list[str]:
-    """The indexes that the rules look rows up by (module docstring, Indexes)."""
+def _indexes(schema: StateSchema, rules: Rules, base: str, narrowed: list[narrow.Narrow]) -> list[str]:
+    """The indexes that the rules, and the narrowed queries of the state constraints, look rows up by (module docstring,
+    Indexes)."""
     app, reads = schema.name, []
     for t in schema.tables:
         if (r := _read_rule(t, rules)) is not None:
@@ -1946,12 +1988,14 @@ def _indexes(schema: StateSchema, rules: Rules, base: str) -> list[str]:
         names |= more
 
     wanted: set[tuple[str, tuple[str, ...], str]] = set()  # (table, the columns looked up by, the text column to hash or "")
-    for look in {x for r in reads for x in r.lookups}:
-        columns = [schema.table(look.table).column(c) for c in sorted(look.columns)]
+    for table, by in {(x.table, x.columns) for r in reads for x in r.lookups} | {x for n in narrowed for x in n.lookups}:
+        columns = [c for c in map(schema.table(table).column, sorted(by)) if c is not None]
         columns = [c for c in columns if c.type not in ("bool", "json", "blob")]  # two values tell few rows apart
-        free = [c.name for c in columns if c.type == "text" and (look.table, c.name) not in names]
+        free = [c.name for c in columns if c.type == "text" and (table, c.name) not in names]
         if columns:
-            wanted.add((look.table, tuple(c.name for c in columns), free[0] if free else ""))
+            wanted.add((table, tuple(c.name for c in columns), free[0] if free else ""))
+        if free and (rest := tuple(c.name for c in columns if c.name not in free)):  # which tells the rows apart is not known
+            wanted.add((table, rest, ""))
     if not wanted:
         return []
     rows = ",\n  ".join(f"({literal(base_rel(base, t))}, ARRAY[{', '.join(literal(c) for c in cs)}], {literal(free)})"
@@ -1960,20 +2004,42 @@ def _indexes(schema: StateSchema, rules: Rules, base: str) -> list[str]:
             f"SELECT exoapp_sys.install_indexes(jsonb_agg(to_jsonb(v))) FROM (VALUES\n  {rows}) v(rel, cols, hashed);"]
 
 
-def _constraints(schema: StateSchema, rules: Rules, app: str, base: str, owner: str, names: list[str]) -> list[str]:
+def _constraints(schema: StateSchema, rules: Rules, app: str, base: str, owner: str, names: list[str],
+                 narrowed: dict[str, narrow.Narrow | str]) -> list[str]:
+    """The state constraints' views and what checks them; `narrowed` by id, and those that it has not are evaluated in full."""
+    def here(sql: str) -> str:
+        return to_base(sql, app, base, names)
+
     out = ["-- state constraints: each a view of the rows breaking it, checked at COMMIT"]
+    keep: dict[str, set[str]] = {}
     every = [s for t in schema.tables for s in t.constraints] + list(schema.across)
     for s in every:
         c = rules.constraints[s.id]
         view = f"exoapp_sys.{ident('v_' + _name(s.id))}"
-        query = to_base(c.violations.strip().rstrip(";"), app, base, names)
         extra = ", ".join(f"{literal(base + '.' + r.split('.')[-1])}::regclass" for r in c.reads)
         out += [f"-- {s.id}: {s.text.clean}",
-                f"CREATE VIEW {view} AS SELECT q.ident::text AS ident FROM ({query}) q;",
+                f"CREATE VIEW {view} AS SELECT q.ident::text AS ident FROM ({here(c.violations.strip().rstrip(';'))}) q;",
                 f"ALTER VIEW {view} OWNER TO {ident(owner)};",
                 f"INSERT INTO exoapp_sys.constraints (id, view, sentence, slot, extra_reads) VALUES ({literal(s.id)}, "
                 f"{literal(view)}::regclass, {literal(s.text.clean)}, {literal(_name(s.id))}, "
                 f"ARRAY[{extra}]::regclass[]);"]
+        if (n := narrowed.get(s.id)) is None:
+            continue
+        facts: dict[str, Any] = {"why": n}
+        if isinstance(n, narrow.Narrow):
+            facts = {"name": "n_" + _name(s.id), "canonical": here(n.canonical),
+                     "tables": {base_rel(base, t): k for t, k in n.tables.items()},
+                     "branches": [{"sql": here(b.sql), "bare": here(b.bare), "tables": [base_rel(base, t) for t in b.tables],
+                                   "ways": [{"sql": here(w.sql), "tables": [base_rel(base, t) for t in w.tables]}
+                                            for w in b.ways],
+                                   "subject": b.subject and [base_rel(base, b.subject[0]), b.subject[1]],
+                                   "groups": b.groups} for b in n.branches]}
+            for t, column in n.columns:
+                keep.setdefault(base_rel(base, t), set()).add(column)
+        out.append(f"SELECT exoapp_sys.narrow_down({literal(s.id)}, {literal(json.dumps(facts, ensure_ascii=False))}::jsonb);")
+    out += ["-- what checks them, and which of them no row breaks now",
+            f"SELECT exoapp_sys.install_checks({literal(json.dumps({t: sorted(cs) for t, cs in sorted(keep.items())}))}::jsonb);",
+            "SELECT exoapp_sys.find_broken();"]
     return out
 
 

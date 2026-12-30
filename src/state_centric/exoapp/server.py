@@ -412,6 +412,7 @@ class App:
         self.stop = threading.Event()
         self.started = time.time()
         self.rolled_back_at_start = self._roll_back_prepared()
+        self._find_broken()
         self.worker: server_worker.Worker | None = None
         self.worker_state = self._make_worker()
         if self.worker is not None:
@@ -451,6 +452,18 @@ class App:
                 c.execute(f"ROLLBACK PREPARED {pg.literal(gid)}")
                 gone.append(gid)
         return gone
+
+    def _find_broken(self) -> None:
+        """Have the database look again for the state constraints that rows loaded past the checks may break: a commit that
+        need not takes a fraction of the time (narrow.py). It is no more than that, so another's work beside it may win."""
+        import psycopg
+
+        with psycopg.connect(self.conninfo(), autocommit=True) as c:
+            if c.execute("SELECT to_regprocedure('exoapp_sys.find_broken()')").fetchone()[0] is None:
+                return  # an app state that an earlier version of the framework built
+            with contextlib.suppress(psycopg.errors.SerializationFailure), c.transaction():
+                c.execute("SET TRANSACTION ISOLATION LEVEL SERIALIZABLE")
+                c.execute("SELECT exoapp_sys.find_broken()")
 
     def _make_worker(self) -> dict[str, Any]:
         """The worker of the state spec's server functions, if it has any with a body; what /health says of it."""

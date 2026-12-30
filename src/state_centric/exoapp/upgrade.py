@@ -300,6 +300,7 @@ def upgrade(conn: Any, schema: StateSchema, rules: pg.Rules, *, base: str | None
         if (clock := pg.clock_report(conn, app, base)):
             raise UpgradeError([f"reads PostgreSQL's own clock, not the app's (exoapp.now()): {line}" for line in clock])
         done.breaking = _breaking(conn)
+        conn.execute("SELECT exoapp_sys.find_broken()")  # `fill` wrote past the checks
     conn.execute("ANALYZE")
     return done
 
