@@ -4,10 +4,11 @@
 agent table views over the full tables, the access checks that refuse a user's write with the access sentence's id,
 the app's triggers, and the commit-time check of the state constraints.
 
-    emit(schema, rules, base=, create=, owner=)  one SQL script, run once by a superuser in the app's database
+    emit(schema, rules, base=, create=, owner=)  one SQL script, run once by a superuser in the app's database (a later
+                                                  version of the app is put over it by upgrade.py)
     user_sql(app, user_id)                        the login role of one app user and its row in exoapp_sys.users
-    clock_sql(sql)                                SQL with every read of PostgreSQL's clock reading exoapp.now()
     database_settings_sql(schema)                 what every session of the app's database runs with; a copy needs it too
+    clock_sql(sql)                                SQL with every read of PostgreSQL's clock reading exoapp.now()
     clock_report(conn, app, base)                 what in a built database still reads PostgreSQL's clock
     check(schema, rules)                          what in the rules does not fit the schema (emit refuses on any)
     load_rules(path_or_dict)                      the translated rules, read
@@ -156,7 +157,7 @@ import json
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterable
 
 from .schema import RESTORED, Column, StateSchema, Table, app_table
 from .sqlread import FULL, NOT_ALIAS, RESERVED, lookups, tokens
@@ -843,7 +844,16 @@ def emit(schema: StateSchema, rules: Rules, *, base: str | None = None, create: 
     app's own database role, whose writes are the app's writes). A port also makes, with the app's conventions
     (port_type), every table the schema describes that the app's database lacks — its runtime tables and the queues
     it adds — and leaves the tables the app has as the app made them. trace=True also builds what records the trace
-    (module docstring, Trace); trace=False builds none of it."""
+    (module docstring, Trace); trace=False builds none of it. A database that holds the app state of another version
+    of the state spec is brought to this one by upgrade.py."""
+    return "\n".join([f"-- ExoApp PostgreSQL app state for {schema.name} (state schema {schema.sha256[:12]})", "BEGIN;",
+                      *script(schema, rules, base=base, create=create, owner=owner, trace=trace), "COMMIT;"]) + "\n"
+
+
+def script(schema: StateSchema, rules: Rules, *, base: str | None = None, create: bool = True, owner: str | None = None,
+           trace: bool = False, existing: Iterable[str] = ()) -> list[str]:
+    """emit's statements, to run in a transaction of the caller's. `existing` names a new app's full tables that are there
+    already, with this schema's columns: they are not made."""
     problems = check(schema, rules)
     if problems:
         raise RulesError(problems)
@@ -856,8 +866,7 @@ def emit(schema: StateSchema, rules: Rules, *, base: str | None = None, create: 
     owner = owner or f"{app}_owner"
     group = f"{app}_user"
     names = [t.name for t in schema.tables]
-    out: list[str] = [f"-- ExoApp PostgreSQL app state for {app} (state schema {schema.sha256[:12]})", "BEGIN;",
-                      "SET LOCAL client_min_messages = warning;",
+    out: list[str] = ["SET LOCAL client_min_messages = warning;",
                       f"SET LOCAL search_path = exoapp, pg_catalog, {ident(app)};"]
     out += _roles(owner, group, create)
     out += _schemas(app, base, owner, group, create)
@@ -865,8 +874,12 @@ def emit(schema: StateSchema, rules: Rules, *, base: str | None = None, create: 
     out += _database_settings(schema)
     if trace:
         out += _trace_core(owner)
+    out += _built(schema, base, create)
     for t in schema.tables:
-        out += _create_table(t, base, owner) if create else _port_table(t, base, owner)
+        if not create:
+            out += _port_table(t, base, owner)
+        elif t.name not in existing:
+            out += _create_table(t, base, owner)
     if not create:
         out += _app_clock(app, base)
     out += _zone_function(schema, base, owner, group)
@@ -919,8 +932,8 @@ def emit(schema: StateSchema, rules: Rules, *, base: str | None = None, create: 
     out += _written(schema, base, owner)
     out += _indexes(schema, rules, base)
     out += _constraints(schema, rules, app, base, owner, names)
-    out += ["SELECT exoapp_sys.install_checks();", "COMMIT;"]
-    return "\n".join(out) + "\n"
+    out.append("SELECT exoapp_sys.install_checks();")
+    return out
 
 
 def _roles(owner: str, group: str, create: bool) -> list[str]:
@@ -934,6 +947,20 @@ def _roles(owner: str, group: str, create: bool) -> list[str]:
             "  EXECUTE format('REVOKE TEMPORARY ON DATABASE %I FROM PUBLIC', current_database());\n"
             f"  EXECUTE format('GRANT TEMPORARY ON DATABASE %I TO %I', current_database(), {literal(owner)});\n"
             "END $temp$;"]
+
+
+def _built(schema: StateSchema, base: str, create: bool) -> list[str]:
+    """What this state spec stores, for the next version's upgrade to compare with (upgrade.py): each column, the type the
+    framework gives it, and whether the framework makes it, or the app's own database had it already (a port)."""
+    rows = ",\n  ".join(f"({literal(t.name)}, {literal(c.name)}, {literal(pg_type(c) if create else port_type(c))}, "
+                        f"{literal(base_rel(base, t.name))})" for t in schema.tables for c in t.columns)
+    made = "true" if create else ("NOT EXISTS (SELECT 1 FROM pg_attribute a WHERE a.attrelid = to_regclass(v.rel) "
+                                  "AND a.attname = v.col AND NOT a.attisdropped)")
+    return ["-- what the state spec stores, which an upgrade compares with the next one's",
+            "CREATE TABLE exoapp_sys.built (tbl text NOT NULL, col text NOT NULL, type text NOT NULL, "
+            "made boolean NOT NULL, PRIMARY KEY (tbl, col));",
+            f"INSERT INTO exoapp_sys.built SELECT v.tbl, v.col, v.type, {made} FROM (VALUES\n  {rows}) "
+            "v(tbl, col, type, rel);"]
 
 
 def _schemas(app: str, base: str, owner: str, group: str, create: bool) -> list[str]:
@@ -1146,7 +1173,7 @@ SELECT EXISTS (
         f"CREATE FUNCTION exoapp.me() RETURNS {me_type} LANGUAGE sql STABLE SECURITY DEFINER "
         f"SET search_path = pg_catalog AS $me$ SELECT user_id::{me_type} FROM exoapp_sys.users "
         "WHERE role_name = session_user $me$;",
-        "CREATE FUNCTION exoapp.now() RETURNS timestamptz LANGUAGE sql STABLE SECURITY DEFINER "
+        "CREATE OR REPLACE FUNCTION exoapp.now() RETURNS timestamptz LANGUAGE sql STABLE SECURITY DEFINER "
         "SET search_path = pg_catalog AS $now$ SELECT coalesce((SELECT frozen FROM exoapp_sys.clock LIMIT 1), "
         "pg_catalog.now()) $now$;",
         f"ALTER FUNCTION exoapp.me() OWNER TO {o}; ALTER FUNCTION exoapp.now() OWNER TO {o};",
@@ -1187,6 +1214,19 @@ UUID_V7 = ("encode(set_bit(set_bit(overlay(uuid_send(gen_random_uuid()) PLACING 
            "52, 1), 53, 1), 'hex')::uuid::text")
 
 
+def new_column(c: Column) -> str:
+    """A column of a new app's table as CREATE TABLE and ADD COLUMN write it."""
+    line = f"{ident(c.name)} {pg_type(c)}"
+    if c.key and not c.by_user:
+        if pg_type(c) == "bigint":
+            line += " GENERATED BY DEFAULT AS IDENTITY"
+        elif pg_type(c) == "text":
+            line += f" DEFAULT {UUID_V7}"
+    if c.type == "bool":
+        line += f" CHECK ({ident(c.name)} IN (0, 1))"
+    return line
+
+
 def _create_table(t: Table, base: str, owner: str) -> list[str]:
     """A new app's table. A key column the app sets fills itself when an insert leaves it out: a new uuid (v7) for
     text, the next number for an integer. Without it a table whose state spec has no trigger on adding a row had no
@@ -1195,17 +1235,7 @@ def _create_table(t: Table, base: str, owner: str) -> list[str]:
     sets the column still does, as it runs after the default."""
     if not t.key_columns:
         raise RulesError([f"{t.qualified}: a new app's table marks its key column(s) with `, key`"])
-    cols = []
-    for c in t.columns:
-        line = f"  {ident(c.name)} {pg_type(c)}"
-        if c.key and not c.by_user:
-            if pg_type(c) == "bigint":
-                line += " GENERATED BY DEFAULT AS IDENTITY"
-            elif pg_type(c) == "text":
-                line += f" DEFAULT {UUID_V7}"
-        if c.type == "bool":
-            line += f" CHECK ({ident(c.name)} IN (0, 1))"
-        cols.append(line)
+    cols = [f"  {new_column(c)}" for c in t.columns]
     cols.append(f"  PRIMARY KEY ({', '.join(ident(k) for k in t.key_columns)})")
     q = f"{base_rel(base, t.name)}"
     return [f"CREATE TABLE {q} (\n" + ",\n".join(cols) + "\n);", f"ALTER TABLE {q} OWNER TO {ident(owner)};"]

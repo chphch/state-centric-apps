@@ -98,6 +98,27 @@ A GUI reads the current `seq`, then its data, and then asks for the changes afte
 
 `app.json` may set the server's limits under `deploy`: `max_body` (bytes of one request, 1 MiB by default; a file sent as base64 in a statement needs more), `max_sessions` (16) and `pool` (connections for one user's batches, 8). `files` names what `/files` may serve: `{"root": "<folder>", "functions": ["<SQL function>", ...]}`. Only files under `root` are sent.
 
+## Upgrade a running app
+
+When the state spec or its rules change (steps 1 and 2 run again, or the files that `deploy.schema` and `deploy.rules` name), `upgrade` brings the running app to the new version and keeps its rows:
+
+```bash
+state-centric deploy $APP upgrade
+state-centric deploy $APP upgrade --drop nb.meals.mood --fill fill.sql
+```
+
+It stops the server, dumps the database with `pg_dump` into the run folder (`backup/`), and then in one transaction drops everything the framework had made in the database (policies, triggers, indexes, functions, views), adds the new tables and columns, and builds the new app state. The users keep their tokens. If anything fails, the database is as it was and the server of the version from before starts again.
+
+An upgrade does not lose data on its own. When the new state spec leaves out a table or a column that holds data, or gives it another type or key, `upgrade` refuses and lists each one with its number of rows, while the running version goes on. `--drop <app>.<table>` or `--drop <app>.<table>.<column>` lets one go. `--fill` names a file of SQL that runs before anything is dropped, for rows that need more than an empty new column: it names tables as the rules do, and finds the old form of a column or table that changes its type or key as `<name>__old`. For example, to turn a number into text:
+
+```sql
+UPDATE nb.meals SET mood = mood__old::text;
+```
+
+Rows from before that break a new State constraint are listed; as always, only a write that newly breaks a constraint is refused.
+
+A launcher of your own can call the same function with a superuser's connection: `exoapp.upgrade.upgrade(conn, schema, rules, base=..., create=..., owner=..., drop=..., fill=...)`; its module docstring says what to do first.
+
 ## Configuration
 
 | Environment variable | Default | Meaning |
@@ -114,7 +135,7 @@ A GUI reads the current `seq`, then its data, and then asks for the changes afte
 | --- | --- |
 | State spec (Section 4.1) | `state_schema/README.md`, the state spec format; step 1 gives it to the model as it is. `exoapp/schema.py` parses a state spec. |
 | App builder (Sections 4.2–4.3) | `app_builder/`: step 1 `story_writer.py` (new app) or `port.py`, `api_writes.py`, `exoapp/basis.py` (port); step 2 `rule_checker.py`; step 3 `deploy.py`; step 4 `story_tester.py` (new app) or `case_writer.py`, `runtime_tester.py`, `test_agent.py` (port). `runs.py` keeps the runs. |
-| App server and execution (Sections 3 and 5) | `exoapp/`: the PostgreSQL backend that enforces Access rules, Automation rules and State constraints (`pg.py`), the agent interface (`agent_interface.py`) and its HTTP server (`server.py`), the worker for the server side of the custom code (`server_worker.py`), the Runtime catalog (`agent_description.py`) and the trace of state changes (`trace.py`). The package also holds an earlier generator that builds an app on SQLite (`layer.py`, `compiled.py`, `runtime.py`). *ExoApp* is an earlier name of the framework that remains in the code. |
+| App server and execution (Sections 3 and 5) | `exoapp/`: the PostgreSQL backend that enforces Access rules, Automation rules and State constraints (`pg.py`), the agent interface (`agent_interface.py`) and its HTTP server (`server.py`), the upgrade of a running app's database (`upgrade.py`), the worker for the server side of the custom code (`server_worker.py`), the Runtime catalog (`agent_description.py`) and the trace of state changes (`trace.py`). The package also holds an earlier generator that builds an app on SQLite (`layer.py`, `compiled.py`, `runtime.py`). *ExoApp* is an earlier name of the framework that remains in the code. |
 | Client app | `app_builder/client_app/`, an Android app without a screen that applies runtime changes and answers the server; `RestNotification.java` is the device-side code of the paper's workout example. |
 | Model calls | `eval/llm.py`; every call names its model and effort. |
 

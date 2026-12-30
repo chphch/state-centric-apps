@@ -11,6 +11,12 @@ ports are app.json's (deploy.port and the cluster's), one per app.json.
 
     python3 -I deploy.py APP_JSON up [--replace]   the app's database, its users' login roles and tokens, the server
                                                    (tmux session ab-<deployment>-server) and the state documentation
+    python3 -I deploy.py APP_JSON upgrade [--drop NAME] [--fill FILE]   the latest state spec and rules over the rows
+                                                   of the running app, after a pg_dump; refused, with a list, when they
+                                                   drop or retype what holds data, unless --drop names it
+                                                   (<app>.<table> or <app>.<table>.<column>, again for each); FILE is
+                                                   SQL that gives rows from before what the new version expects
+                                                   (../exoapp/upgrade.py)
     python3 -I deploy.py APP_JSON client           build the client app, install it on the emulator (started when it is
                                                    not up) for the first user, and wait until it asks the server
     python3 -I deploy.py APP_JSON sql USER SQL [--session NAME]   one statement as USER, as the user's agent sends it
@@ -350,7 +356,7 @@ def show_findings(found_in: str | None, found: list[dict[str, Any]]) -> None:
 
 # ── up ───────────────────────────────────────────────────────────────────────────────────────────────────────────
 def up(app: App, replace: bool) -> None:
-    from exoapp import agent_description, pg
+    from exoapp import pg
     from exoapp import schema as S
 
     schema_path, rules_path, origin = app.inputs()
@@ -370,13 +376,12 @@ def up(app: App, replace: bool) -> None:
             app.own_cluster()
         else:
             app.env_up()
-        if tmux_has(app.session):
-            sh(["tmux", "kill-session", "-t", app.session])
-            say(f"stopped the running server {app.session}")
+        stop_server(app)
         with connect(app.admin()) as c:
             exists = c.execute("SELECT 1 FROM pg_database WHERE datname = %s", [app.db]).fetchone()
             if exists and not replace:
-                raise SystemExit(f"{app.db} exists: `down` first, or `up --replace` to drop and make it again")
+                raise SystemExit(f"{app.db} exists: `upgrade` brings it to the latest state spec with its rows, and "
+                                 "`up --replace` drops it and makes it again")
             if exists:
                 c.execute(f"DROP DATABASE {pg.ident(app.db)} WITH (FORCE)")
             if app.create:
@@ -393,10 +398,7 @@ def up(app: App, replace: bool) -> None:
                       trace=bool(app.d.get("trace")))
         with connect(app.admin(app.db)) as c:
             c.execute(sql)
-            for u in app.users:
-                c.execute(pg.user_sql(schema.name, u, password=user_password))
-                # a role made earlier on this server (a twin run's) keeps its password unless it is set again
-                c.execute(f"ALTER ROLE {pg.ident(pg.role_name(schema.name, u))} PASSWORD {pg.literal(user_password)}")
+            login_roles(c, app, schema.name, user_password)
             c.execute("ANALYZE")  # the rows are in, and the app state added tables, columns and indexes to them
             types = column_types(c, schema.name)
             clock = pg.clock_report(c, schema.name, app.d.get("base") or f"{schema.name}_app")
@@ -406,69 +408,175 @@ def up(app: App, replace: bool) -> None:
         say(f"built the app state in {app.db} ({'a new app' if app.create else 'a port over ' + app.d['template']}), "
             f"login roles for {', '.join(app.users)}")
 
-        # secrets: the roles' password, the tokens, the server's config
-        tokens = {u: {"agent": secrets.token_urlsafe(32), "device": secrets.token_urlsafe(32)} for u in app.users}
-        hashed = {kind: {hashlib.sha256(t[kind].encode()).hexdigest(): u for u, t in tokens.items()}
-                  for kind in ("agent", "device")}
-        write_secret(app.secrets / "tokens.json", json.dumps(hashed, indent=1))
-        for u, t in tokens.items():
-            write_secret(app.secrets / f"agent-{u}.json",
-                         json.dumps({"url": f"http://127.0.0.1:{app.port}", "token": t["agent"]}))
-            write_secret(app.secrets / f"device-{u}.json",
-                         json.dumps({"url": f"http://10.0.2.2:{app.port}", "token": t["device"]}))
-        live = run.file("server")
-        live.mkdir(exist_ok=True)
-        schema_copy, rules_copy = run.file("schema.md"), run.file("rules.compiled.json")
-        shutil.copyfile(schema_path, schema_copy)
-        shutil.copyfile(rules_path, rules_copy)
-        bodies = (app.home / app.d["bodies"]).resolve() if app.d.get("bodies") else None
-        conf = {"app": schema.name, "listen": "127.0.0.1", "port": app.port,
-                "db": {"admin": app.admin(), "dbname": app.db, "user_password": user_password},
-                "schema": str(schema_copy), "rules": str(rules_copy), "tokens": str(app.secrets / "tokens.json"),
-                "device_wait": app.device_wait, "idle": 900, "bodies": str(bodies) if bodies else None,
-                "worker": {"base": app.d.get("base"), "role": app.d.get("owner")}, "run_dir": str(live),
-                "log": str(live / "requests.jsonl"),
-                **{k: app.d[k] for k in ("max_body", "max_sessions", "pool") if k in app.d}}
-        if app.d.get("files"):
-            conf["files"] = {**app.d["files"], "root": str((app.home / app.d["files"]["root"]).expanduser().resolve())}
-        if app.d.get("trace"):
-            conf["trace"] = str(live / "trace.jsonl")
-            conf["documentation"] = str(run.file("agent_description.md"))  # written below; the server reads it later
-        write_secret(app.secrets / "server.json", json.dumps(conf, indent=1))
-
-        # the server, in tmux, from this code
-        command = (f"cd {shlex.quote(str(HERE))} && exec {shlex.quote(sys.executable)} -I deploy.py "
-                   f"{shlex.quote(str(app.home / 'app.json'))} serve >> {shlex.quote(str(live / 'console.log'))} 2>&1")
-        sh(["tmux", "new-session", "-d", "-s", app.session, command])
-        deadline, h = time.monotonic() + 60, None
-        while h is None and time.monotonic() < deadline:
-            time.sleep(1)
-            h = health(app)
-        if h is None:
-            tail = (live / "console.log").read_text(encoding="utf-8")[-3000:] if (live / "console.log").exists() else ""
-            raise SystemExit(f"the server did not answer /health in 60 s\n{tail}")
-        say(f"server {app.session} on 127.0.0.1:{app.port}: {json.dumps(h)}")
-        smoke = {u: run_sql(app, u, "SELECT me() AS me") for u in app.users}
-        for u, out in smoke.items():  # me() has the app's id type (Firefly III's is an integer)
-            if not out.get("ok") or [str(r.get("me")) for r in out["result"]] != [u]:
-                raise SystemExit(f"the first statement as {u} answered {out}")
-        say(f"each user's agent reaches the app as that user: {', '.join(app.users)}")
-
-        description = agent_description.describe(schema, rules, types)
-        run.file("agent_description.md").write_text(
-            description + f"\nThe app's server: `POST http://127.0.0.1:{app.port}/sql` with "
-            '{"sql": ..., "params": ..., "session": ...} and the user\'s agent token '
-            f"(in {app.secrets}/agent-<user>.json).\n", encoding="utf-8")
-        record = {"app": app.name, "version": app.version, "inputs": origin,
-                  "schema": {"file": str(schema_path), "sha256": sha256(schema_path)},
-                  "rules": {"file": str(rules_path), "sha256": sha256(rules_path)},
-                  "database": {"host": "127.0.0.1", "port": app.db_port, "dbname": app.db,
-                               "made": "new app" if app.create else f"port over {app.d['template']}"},
-                  "users": app.users, "server": {"session": app.session, "url": f"http://127.0.0.1:{app.port}",
-                                                 "device_wait": app.device_wait, "health": h},
-                  "secrets": str(app.secrets)}
-        run.file("deploy.json").write_text(json.dumps(record, indent=1) + "\n", encoding="utf-8")
+        serve_version(app, run, schema, rules, (schema_path, rules_path, origin), types, user_password,
+                      made="new app" if app.create else f"port over {app.d['template']}")
         say(f"deployed: {run.folder}")
+
+
+def serve_version(app: App, run: runs.Run, schema: Any, rules: Any, inputs: tuple[Path, Path, dict[str, Any]],
+                  types: dict[str, dict[str, str]], user_password: str, made: str, keep_tokens: bool = False) -> None:
+    """The server and the state documentation of the version that the app's database now holds: its secrets, its
+    configuration, the server started and asked once by every user, and the run's record. With keep_tokens a user who has
+    tokens keeps them."""
+    from exoapp import agent_description
+
+    schema_path, rules_path, origin = inputs
+    # secrets: the roles' password, the tokens, the server's config
+    tokens = {u: {kind: token_of(app, kind, u) if keep_tokens else secrets.token_urlsafe(32)
+                  for kind in ("agent", "device")} for u in app.users}
+    hashed = {kind: {hashlib.sha256(t[kind].encode()).hexdigest(): u for u, t in tokens.items()}
+              for kind in ("agent", "device")}
+    write_secret(app.secrets / "tokens.json", json.dumps(hashed, indent=1))
+    for u, t in tokens.items():
+        write_secret(app.secrets / f"agent-{u}.json",
+                     json.dumps({"url": f"http://127.0.0.1:{app.port}", "token": t["agent"]}))
+        write_secret(app.secrets / f"device-{u}.json",
+                     json.dumps({"url": f"http://10.0.2.2:{app.port}", "token": t["device"]}))
+    live = run.file("server")
+    live.mkdir(exist_ok=True)
+    schema_copy, rules_copy = run.file("schema.md"), run.file("rules.compiled.json")
+    shutil.copyfile(schema_path, schema_copy)
+    shutil.copyfile(rules_path, rules_copy)
+    bodies = (app.home / app.d["bodies"]).resolve() if app.d.get("bodies") else None
+    conf = {"app": schema.name, "listen": "127.0.0.1", "port": app.port,
+            "db": {"admin": app.admin(), "dbname": app.db, "user_password": user_password},
+            "schema": str(schema_copy), "rules": str(rules_copy), "tokens": str(app.secrets / "tokens.json"),
+            "device_wait": app.device_wait, "idle": 900, "bodies": str(bodies) if bodies else None,
+            "worker": {"base": app.d.get("base"), "role": app.d.get("owner")}, "run_dir": str(live),
+            "log": str(live / "requests.jsonl"),
+            **{k: app.d[k] for k in ("max_body", "max_sessions", "pool") if k in app.d}}
+    if app.d.get("files"):
+        conf["files"] = {**app.d["files"], "root": str((app.home / app.d["files"]["root"]).expanduser().resolve())}
+    if app.d.get("trace"):
+        conf["trace"] = str(live / "trace.jsonl")
+        conf["documentation"] = str(run.file("agent_description.md"))  # written below; the server reads it later
+    write_secret(app.secrets / "server.json", json.dumps(conf, indent=1))
+
+    h = start_server(app, live)
+    smoke = {u: run_sql(app, u, "SELECT me() AS me") for u in app.users}
+    for u, out in smoke.items():  # me() has the app's id type (Firefly III's is an integer)
+        if not out.get("ok") or [str(r.get("me")) for r in out["result"]] != [u]:
+            raise SystemExit(f"the first statement as {u} answered {out}")
+    say(f"each user's agent reaches the app as that user: {', '.join(app.users)}")
+
+    description = agent_description.describe(schema, rules, types)
+    run.file("agent_description.md").write_text(
+        description + f"\nThe app's server: `POST http://127.0.0.1:{app.port}/sql` with "
+        '{"sql": ..., "params": ..., "session": ...} and the user\'s agent token '
+        f"(in {app.secrets}/agent-<user>.json).\n", encoding="utf-8")
+    record = {"app": app.name, "version": app.version, "inputs": origin,
+              "schema": {"file": str(schema_path), "sha256": sha256(schema_path)},
+              "rules": {"file": str(rules_path), "sha256": sha256(rules_path)},
+              "database": {"host": "127.0.0.1", "port": app.db_port, "dbname": app.db, "made": made},
+              "users": app.users, "server": {"session": app.session, "url": f"http://127.0.0.1:{app.port}",
+                                             "device_wait": app.device_wait, "health": h},
+              "secrets": str(app.secrets)}
+    run.file("deploy.json").write_text(json.dumps(record, indent=1) + "\n", encoding="utf-8")
+
+
+def token_of(app: App, kind: str, user: str) -> str:
+    """The user's agent or device token as an earlier deploy drew it, or a new one."""
+    path = app.secrets / f"{kind}-{user}.json"
+    return json.loads(path.read_text(encoding="utf-8"))["token"] if path.exists() else secrets.token_urlsafe(32)
+
+
+def start_server(app: App, live: Path) -> dict[str, Any]:
+    """The server on SECRETS' server.json, in tmux, from this code; its console goes to live/console.log. Its /health."""
+    command = (f"cd {shlex.quote(str(HERE))} && exec {shlex.quote(sys.executable)} -I deploy.py "
+               f"{shlex.quote(str(app.home / 'app.json'))} serve >> {shlex.quote(str(live / 'console.log'))} 2>&1")
+    sh(["tmux", "new-session", "-d", "-s", app.session, command])
+    deadline, h = time.monotonic() + 60, None
+    while h is None and time.monotonic() < deadline:
+        time.sleep(1)
+        h = health(app)
+    if h is None:
+        tail = (live / "console.log").read_text(encoding="utf-8")[-3000:] if (live / "console.log").exists() else ""
+        raise SystemExit(f"the server did not answer /health in 60 s\n{tail}")
+    say(f"server {app.session} on 127.0.0.1:{app.port}: {json.dumps(h)}")
+    return h
+
+
+def stop_server(app: App) -> bool:
+    """Stop the server; whether it was running."""
+    if not tmux_has(app.session):
+        return False
+    sh(["tmux", "kill-session", "-t", app.session])
+    say(f"stopped the running server {app.session}")
+    return True
+
+
+def login_roles(c: Any, app: App, name: str, password: str) -> None:
+    """A login role in the app's database for each of the app's users."""
+    from exoapp import pg
+
+    for u in app.users:
+        c.execute(pg.user_sql(name, u, password=password))
+        # a role made earlier on this server (a twin run's) keeps its password unless it is set again
+        c.execute(f"ALTER ROLE {pg.ident(pg.role_name(name, u))} PASSWORD {pg.literal(password)}")
+
+
+# ── upgrade ──────────────────────────────────────────────────────────────────────────────────────────────────────
+def upgrade(app: App, drop: list[str], fill: Path | None) -> None:
+    """The app's latest state spec and rules over the rows of the running app (../exoapp/upgrade.py). What stands in the
+    way is told while the version from before still runs; an upgrade that fails leaves it running."""
+    from exoapp import pg
+    from exoapp import schema as S
+    from exoapp import upgrade as U
+
+    schema_path, rules_path, origin = app.inputs()
+    with runs.Run.open(app.name, app.version, "step3", "upgrade") as run:
+        schema, rules = S.load(schema_path), pg.load_rules(rules_path)
+        say(f"schema {schema_path} ({schema.sha256[:12]}), rules {rules_path}")
+        over = {"base": app.d.get("base"), "create": app.create}
+        filled = fill.read_text(encoding="utf-8") if fill is not None else None
+        with connect(app.admin()) as c:
+            if not c.execute("SELECT 1 FROM pg_database WHERE datname = %s", [app.db]).fetchone():
+                raise SystemExit(f"{app.db} does not exist: `up` makes the app's first version")
+        with connect(app.admin(app.db)) as c:
+            stands = U.problems(c, schema, rules, drop=drop, **over)
+        if stands:
+            raise SystemExit("not upgraded, the version from before goes on:\n" + "\n".join(stands) +
+                             "\n`--drop NAME` lets the data of a table or column go; `--fill FILE` is SQL that copies it first")
+        ran = stop_server(app)
+        try:
+            kept = back_up(app, run.file("backup") / f"{app.db}.dump")
+            with connect(app.admin(app.db)) as c:
+                done = U.upgrade(c, schema, rules, owner=app.d.get("owner"), trace=bool(app.d.get("trace")), drop=drop,
+                                 fill=filled, **over)
+        except BaseException as e:  # the database is as it was
+            if ran:
+                start_server(app, Path(json.loads((app.secrets / "server.json").read_text(encoding="utf-8"))["run_dir"]))
+                say("not upgraded: the version from before is running again")
+            if isinstance(e, U.UpgradeError):
+                raise SystemExit(str(e)) from None
+            raise
+        say(f"upgraded {app.db}; the database as it was is in {kept}")
+        for line in done.lines():
+            say(f"  {line}")
+        import runtime_tester  # noqa: PLC0415 - as in `up`
+        user_password = runtime_tester.users_password(app.superuser_password())
+        with connect(app.admin(app.db)) as c:
+            login_roles(c, app, schema.name, user_password)
+            types = column_types(c, schema.name)
+        serve_version(app, run, schema, rules, (schema_path, rules_path, origin), types, user_password,
+                      made=f"upgraded; as it was: {kept}", keep_tokens=True)
+        say(f"deployed: {run.folder}")
+
+
+def back_up(app: App, path: Path) -> Path:
+    """A pg_dump (-Fc) of the app's database, readable by its owner only, and read back once."""
+    path.parent.mkdir(mode=0o700, exist_ok=True)
+    there = ["docker", "exec", "-i", app.container] if app.create else \
+        ["docker", "run", "--rm", "-i", "--network", "host", "-e", "PGPASSWORD", PG_IMAGE]
+    at = ["-U", "postgres"] + ([] if app.create else ["-h", "127.0.0.1", "-p", str(app.db_port)])
+    env = {**os.environ, "PGPASSWORD": app.superuser_password()}
+    with os.fdopen(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "wb") as f:
+        done = subprocess.run([*there, "pg_dump", *at, "-Fc", app.db], stdout=f, stderr=subprocess.PIPE, env=env, check=False)
+    with open(path, "rb") as f:
+        listed = subprocess.run([*there, "pg_restore", "--list"], stdin=f, capture_output=True, env=env, check=False)
+    if done.returncode or listed.returncode or b"TABLE DATA" not in listed.stdout:
+        raise SystemExit(f"the dump of {app.db} failed: {(done.stderr + listed.stderr).decode(errors='replace')[-2000:]}")
+    return path
 
 
 def serve(app: App) -> None:
@@ -588,9 +696,7 @@ def down(app: App, keep_env: bool = False) -> None:
     from exoapp import pg
 
     with runs.Run.open(app.name, app.version, "step3", "down"):
-        if tmux_has(app.session):
-            sh(["tmux", "kill-session", "-t", app.session])
-            say(f"stopped {app.session}")
+        stop_server(app)
         if adb("get-state", check=False).strip() == "device":
             adb("uninstall", app.package, check=False)
             say(f"removed {app.package} from {EMULATOR}")
@@ -636,6 +742,9 @@ def main(argv: list[str] | None = None) -> int:
     sub = ap.add_subparsers(dest="command", required=True)
     s = sub.add_parser("up")
     s.add_argument("--replace", action="store_true")
+    s = sub.add_parser("upgrade")
+    s.add_argument("--drop", action="append", default=[], metavar="NAME")
+    s.add_argument("--fill", type=Path, metavar="FILE")
     sub.add_parser("client")
     sub.add_parser("serve")
     s = sub.add_parser("sql")
@@ -649,6 +758,8 @@ def main(argv: list[str] | None = None) -> int:
     app = App(a.app_json)
     if a.command == "up":
         up(app, a.replace)
+    elif a.command == "upgrade":
+        upgrade(app, a.drop, a.fill)
     elif a.command == "client":
         client(app)
     elif a.command == "serve":
