@@ -41,6 +41,18 @@ regclass, table_to_xml and query_to_xml all look the schema up first).
    condition about other users' rows (a currency another user's subscription uses) would see none of them and let
    the write through.
 
+What reading costs. A policy's condition is looked at for every row a statement touches, so the script writes it for
+PostgreSQL's planner without changing which rows it lets through (_policies):
+ - me() and now() are read once for the statement: called as they are, each costs some 4 microseconds for every row;
+ - the planner takes a condition that reads other tables to hide half of a table's rows, and half again for each table
+   joined to it, and then walks through whole libraries row by row; it is told that such a condition lets most rows
+   through, which is so in the tables users keep (_weighed);
+ - the columns by which a condition looks up rows of another table, or its own by me(), have an index (Indexes, below);
+ - the agent's views are not security_barrier views, which PostgreSQL would read whole before joining them. They hide
+   columns, not rows, so no condition of theirs could be asked too late, and for the policies under them PostgreSQL
+   itself keeps the user's own conditions from seeing a row that the policy has not let through.
+Every database of the framework also runs with the settings that database_settings_sql explains.
+
 Indexes. The policies, the access conditions, the trigger bodies and the queries of the state constraints find rows of the
 full tables by what they compare for equality (sqlread.lookups), on every row a user reads or writes and at every commit.
 Without an index each of these reads a whole table, and a constraint such as "no two items share a key" reads the table
@@ -1223,14 +1235,23 @@ def hidden_columns(t: Table, rules: Rules) -> list[str]:
     return out + [c.name for c in t.columns if c.hidden and c.name not in out]
 
 
+def _visible(t: Table, rules: Rules, app: str, base: str, names: list[str]) -> str | None:
+    """The table's A1 condition, reading the full views (module docstring, What an access condition reads); None when it
+    has none, and then no user sees a row."""
+    read = _read_rule(t, rules)
+    return _own_row(to_base(read.visible, app, FULL, names), t.name, base) if read else None
+
+
 def _policies(t: Table, rules: Rules, app: str, base: str, group: str, names: list[str]) -> list[str]:
     """Row-level security from A1: the rows the user sees are the only rows the user's reads, changes and deletes
     reach. A write to a visible row then meets the access trigger, which refuses it with the sentence's id. The
-    condition reads the full views, every row (module docstring, What an access condition reads)."""
+    condition stands in the script as it was translated, in a comment, and in the policies as the planner is to read it
+    (module docstring, What reading costs)."""
     q, g = f"{base_rel(base, t.name)}", ident(group)
-    read = _read_rule(t, rules)
-    vis = f"({_own_row(to_base(read.visible, app, FULL, names), t.name, base)})" if read else "(false)"
+    read, visible = _read_rule(t, rules), _visible(t, rules, app, base, names)
+    vis = f"({_weighed(_once(visible), app)})" if visible else "(false)"
     return [f"-- {t.qualified}: the rows each user sees ({read.id if read else 'no A1'})",
+            *(f"--   {line}" for line in (visible or "none").strip().splitlines()),
             f"ALTER TABLE {q} ENABLE ROW LEVEL SECURITY;",
             f"CREATE POLICY a1_select ON {q} FOR SELECT TO {g} USING {vis};",
             f"CREATE POLICY a1_insert ON {q} FOR INSERT TO {g} WITH CHECK (true);",
@@ -1238,8 +1259,54 @@ def _policies(t: Table, rules: Rules, app: str, base: str, group: str, names: li
             f"CREATE POLICY a1_delete ON {q} FOR DELETE TO {g} USING {vis};"]
 
 
-_NOT_ALIAS = {"where", "on", "join", "inner", "left", "right", "full", "cross", "natural", "using", "group", "order",
-              "limit", "offset", "union", "except", "intersect", "having", "window", "for", "and", "or", "lateral"}
+def _once(condition: str) -> str:
+    """The condition with me() and exoapp.now() each in a subquery of its own, which PostgreSQL runs once for the
+    statement and not again for every row."""
+    toks = [("ws", " ") if kind == "comment" else (kind, text) for kind, text in tokens(condition)]
+    sig = [i for i, (kind, _) in enumerate(toks) if kind != "ws"]
+    out = [text for _, text in toks]
+    for k, i in enumerate(sig):
+        if toks[i][0] != "word" or _word(toks[i]) not in ("me", "now"):
+            continue
+        if [_word(toks[j]) for j in sig[k + 1:k + 3]] != ["(", ")"]:
+            continue
+        first = i
+        if k and _word(toks[sig[k - 1]]) == ".":
+            if k < 2 or _word(toks[sig[k - 2]]) != "exoapp":  # another schema's function
+                continue
+            first = sig[k - 2]
+        out[first:sig[k + 2] + 1] = [f"(SELECT exoapp.{_word(toks[i])}())"] + [""] * (sig[k + 2] - first)
+    return "".join(out).strip()
+
+
+def _conjuncts(condition: str) -> list[str]:
+    """The parts of the condition that a top-level AND joins; the whole condition when an OR or a BETWEEN stands beside
+    them, whose parts are not to be told apart so easily."""
+    toks = tokens(condition)
+    parts, depth = [[]], 0
+    for kind, text in toks:
+        word = text.lower() if kind == "word" else text
+        if word in ("(", "[", "case"):
+            depth += 1
+        elif word in (")", "]", "end"):
+            depth -= 1
+        elif kind == "word" and depth == 0 and word in ("or", "between"):
+            return [condition]
+        elif kind == "word" and depth == 0 and word == "and":
+            parts.append([])
+            continue
+        parts[-1].append(text)
+    return ["".join(p).strip() for p in parts]
+
+
+def _weighed(condition: str, app: str) -> str:
+    """The condition with each part that reads other tables, itself or in a function of the app, written `(part)::integer
+    <> 0`: true for the same rows, and to PostgreSQL's planner a comparison that few rows fail (a subquery is one that
+    half of them fail, a function one that two thirds do)."""
+    def reads(part: str) -> bool:
+        words = [_word(t) for t in tokens(part) if t[0] not in ("ws", "comment")]
+        return any(w in (FULL, app) and after == "." for w, after in zip(words, words[1:]))
+    return " AND ".join(f"(({part})::integer <> 0)" if reads(part) else part for part in _conjuncts(condition))
 
 
 def _own_row(condition: str, name: str, base: str) -> str:
@@ -1263,7 +1330,8 @@ def _user_columns(t: Table, hidden: set[str]) -> list[str]:
 
 
 def _view(t: Table, rules: Rules, app: str, base: str, owner: str, group: str) -> list[str]:
-    """The agent's table: a view over the full table without the hidden columns, run with the user's privileges;
+    """The agent's table: a view over the full table without the hidden columns, run with the user's privileges (why it is
+    no security_barrier view: module docstring, What reading costs);
     column privileges on the full table for the columns the user reads and sets. INSERT is granted on the columns
     some write sentence lets the user set; UPDATE on every user-set column and DELETE on the table whenever the table
     has a write sentence, so that the access trigger, not PostgreSQL's own privilege check, refuses an UPDATE or DELETE
@@ -1290,7 +1358,7 @@ def _view(t: Table, rules: Rules, app: str, base: str, owner: str, group: str) -
             privileges.append("UPDATE")
         out.append(f"GRANT DELETE ON {q} TO {g};")
         privileges.append("DELETE")
-    out += [f"CREATE VIEW {view} WITH (security_invoker = true, security_barrier = true) AS SELECT "
+    out += [f"CREATE VIEW {view} WITH (security_invoker = true) AS SELECT "
             f"{', '.join(ident(c) for c in shown)} FROM {q};",
             f"ALTER VIEW {view} OWNER TO {ident(owner)};",
             f"GRANT {', '.join(privileges)} ON {view} TO {g};",
