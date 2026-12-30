@@ -41,6 +41,15 @@ regclass, table_to_xml and query_to_xml all look the schema up first).
    condition about other users' rows (a currency another user's subscription uses) would see none of them and let
    the write through.
 
+Indexes. The policies, the access conditions, the trigger bodies and the queries of the state constraints find rows of the
+full tables by what they compare for equality (sqlread.lookups), on every row a user reads or writes and at every commit.
+Without an index each of these reads a whole table, and a constraint such as "no two items share a key" reads the table
+once for every row of it. The script makes the indexes they lack, exoapp_ix_<table>_<columns> (exoapp_sys.install_indexes):
+one for each set of columns that some rule compares together, unless a key or an index that is there finds the rows as well,
+or one made for a larger set, whose columns are put in the order that serves the smaller ones too. A text column gets a hash
+index of its own, which takes a text of any length, where a B-tree refuses to store a row whose text is longer than some
+2,700 bytes; only the texts that name things (a key, a user, and what is compared with them) go into a B-tree.
+
 A user's statement meets the state rules in the order of ../state_schema/README.md, section "쓰기가 지나는 차례":
  1. access, per statement. Row-level security hides the rows the user may not see (A1): they are absent from reads
     and writes. Column privileges refuse an INSERT of a column no write sentence lets the user set, and an UPDATE of
@@ -138,14 +147,16 @@ from pathlib import Path
 from typing import Any
 
 from .schema import RESTORED, Column, StateSchema, Table, app_table
+from .sqlread import FULL, NOT_ALIAS, RESERVED, lookups, tokens
+from .sqlread import word as _word
 from .timeforms import EPOCH_FORMS
 
 FORMAT = "exoapp-compiled/2"
-FULL = "exoapp_full"  # the schema of the full views, the tables as the access conditions read them (module docstring)
 OPS = ("insert", "update", "delete")
 TIMINGS = ("before", "after", "commit")
 ME_TYPES = ("text", "integer", "bigint", "uuid")
 MAX_UNITS = 10000  # commit-time trigger runs in one COMMIT before it is refused (a body that keeps making new units)
+INDEX_PREFIX = "exoapp_ix_"  # how the names of the indexes begin that the framework makes in the base schemas
 _PLAIN = re.compile(r"^[a-z_][a-z0-9_]*$")
 
 
@@ -436,20 +447,9 @@ def _table_of(schema: StateSchema, rid: str) -> Table | None:
 
 
 # ── SQL text helpers ───────────────────────────────────────────────────────────────────────────────────────────
-# PostgreSQL 16's reserved key words (pg_get_keywords() categories R and T): a column a port keeps from the app may be
-# one (Firefly III's transaction_journals."order", exports."end"), and bare it is a syntax error.
-_RESERVED = frozenset("""all analyse analyze and any array as asc asymmetric authorization binary both case cast check
-collate collation column concurrently constraint create cross current_catalog current_date current_role
-current_schema current_time current_timestamp current_user default deferrable desc distinct do else end except false
-fetch for foreign freeze from full grant group having ilike in initially inner intersect into is isnull join lateral
-leading left like limit localtime localtimestamp natural not notnull null offset on only or order outer overlaps
-placing primary references returning right select session_user similar some symmetric system_user table tablesample
-then to trailing true union unique user using variadic verbose when where window with""".split())
-
-
 def ident(name: str) -> str:
     """An SQL identifier: as it is when plain lower case and not a reserved key word, else double-quoted."""
-    return name if _PLAIN.match(name) and name not in _RESERVED else '"' + name.replace('"', '""') + '"'
+    return name if _PLAIN.match(name) and name not in RESERVED else '"' + name.replace('"', '""') + '"'
 
 
 def literal(text: str) -> str:
@@ -525,40 +525,13 @@ CLOCK_INPUTS = {"now": NOW, "today": "date_trunc('day', exoapp.now())",
                 "tomorrow": "date_trunc('day', exoapp.now()) + interval '1 day'",
                 "yesterday": "date_trunc('day', exoapp.now()) - interval '1 day'"}
 _TIME_TYPES = {"date", "time", "timetz", "timestamp", "timestamptz"}
-_PG_TOKEN = re.compile(r"""
-    (?P<ws>\s+)
-  | (?P<comment>--[^\n]*|/\*.*?(?:\*/|\Z))
-  | (?P<string>[Ee]'(?:[^'\\]|\\.|'')*(?:'|\Z)|'(?:[^']|'')*(?:'|\Z))
-  | (?P<ident>"(?:[^"]|"")*(?:"|\Z))
-  | (?P<dollar>\$[A-Za-z_][A-Za-z0-9_]*\$|\$\$)
-  | (?P<word>[A-Za-z_][A-Za-z0-9_$]*)
-  | (?P<number>(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)
-  | (?P<op>::|.)
-""", re.S | re.X)
-
-
-def _pg_tokens(sql: str) -> list[tuple[str, str]]:
-    """PostgreSQL text as (kind, text) tokens, whose texts join back to it. A dollar quote's tag is a token of its own
-    and what it encloses is read as code: in what this module rewrites a dollar quote holds a function's or a DO
-    block's body."""
-    return [(m.lastgroup or "op", m.group()) for m in _PG_TOKEN.finditer(sql)]
-
-
-def _word(token: tuple[str, str] | None) -> str:
-    """A word's or quoted name's name, lower case for a word."""
-    if token is None:
-        return ""
-    kind, text = token
-    if kind == "ident":
-        return text[1:-1].replace('""', '"')
-    return text.lower() if kind == "word" else text
 
 
 def _clock_edits(sql: str, *, bare_now: bool = True) -> list[tuple[int, int, str, str]]:
     """Each read of PostgreSQL's clock in `sql` outside strings, quoted names and comments, as (first token, last
     token, the text it is, the text that reads exoapp.now() instead). bare_now=False leaves out a bare now(), which a
     function whose search_path puts exoapp first reads as exoapp.now()."""
-    toks = _pg_tokens(sql)
+    toks = tokens(sql)
     sig = [i for i, (kind, _) in enumerate(toks) if kind not in ("ws", "comment")]
 
     def at(k: int) -> tuple[str, str] | None:
@@ -634,7 +607,7 @@ def clock_sql(sql: str) -> str:
     edits = _clock_edits(sql)
     if not edits:
         return sql
-    toks = [t for _, t in _pg_tokens(sql)]
+    toks = [t for _, t in tokens(sql)]
     for first, last, _, new in reversed(edits):
         toks[first:last + 1] = [new]
     return "".join(toks)
@@ -932,6 +905,7 @@ def emit(schema: StateSchema, rules: Rules, *, base: str | None = None, create: 
                     "FOR EACH ROW EXECUTE FUNCTION exoapp_sys.runtime_log();"]
     out += _queues(schema, base, owner)
     out += _written(schema, base, owner)
+    out += _indexes(schema, rules, base)
     out += _constraints(schema, rules, app, base, owner, names)
     out += ["SELECT exoapp_sys.install_checks();", "COMMIT;"]
     return "\n".join(out) + "\n"
@@ -1110,6 +1084,41 @@ BEGIN
                    'DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION exoapp_sys.check_constraints()', t);
   END LOOP;
 END"""
+    # `wanted`: the lookups, [{rel, cols, hashed: the one of them that gets a hash index, or ''}]. The larger ones come first,
+    # so that a smaller one finds the index that was made for a larger one with its columns in front.
+    indexes = f"""
+DECLARE w record; u record; made text[]; name text; rest jsonb := '[]';
+BEGIN
+  FOR w IN SELECT x.rel::regclass AS rel, x.cols, x.hashed FROM jsonb_to_recordset(wanted) x(rel text, cols text[], hashed text) LOOP
+    IF NOT exoapp_sys.has_index(w.rel, w.cols, w.hashed) THEN rest := rest || to_jsonb(w); END IF;
+  END LOOP;
+  FOR w IN SELECT x.rel::regclass AS rel, x.cols, x.hashed FROM jsonb_to_recordset(rest) x(rel text, cols text[], hashed text)
+           ORDER BY x.rel, x.hashed = '', cardinality(x.cols) DESC, x.cols LOOP
+    CONTINUE WHEN exoapp_sys.has_index(w.rel, w.cols, w.hashed);
+    made := CASE WHEN w.hashed = '' THEN '{{}}'::text[] ELSE ARRAY[w.hashed] END;
+    IF w.hashed = '' THEN
+      FOR u IN SELECT x.cols FROM jsonb_to_recordset(rest) x(rel text, cols text[], hashed text)
+               WHERE x.rel::regclass = w.rel AND x.hashed = '' AND x.cols <@ w.cols ORDER BY cardinality(x.cols), x.cols LOOP
+        IF made <@ u.cols THEN made := made || ARRAY(SELECT c FROM unnest(u.cols) c WHERE c <> ALL (made) ORDER BY c); END IF;
+      END LOOP;
+    END IF;
+    name := '{INDEX_PREFIX}' || (SELECT relname FROM pg_class WHERE oid = w.rel) || '_' || array_to_string(made, '_');
+    IF length(name) > 63 THEN name := left(name, 54) || '_' || left(md5(name), 8); END IF;
+    EXECUTE format('CREATE INDEX %I ON %s USING %s (%s)', name, w.rel, CASE WHEN w.hashed = '' THEN 'btree' ELSE 'hash' END,
+                   (SELECT string_agg(quote_ident(c), ', ' ORDER BY n) FROM unnest(made) WITH ORDINALITY x(c, n)));
+  END LOOP;
+END"""
+    # A lookup is served by a unique index on some of its columns, which finds one row, and by an index that begins with
+    # them, in any order; for the text column that a hash index is for, by any index that begins with it.
+    has_index = """
+SELECT EXISTS (
+  SELECT 1 FROM pg_index i JOIN pg_class x ON x.oid = i.indexrelid JOIN pg_am m ON m.oid = x.relam
+    CROSS JOIN LATERAL (SELECT array_agg(a.attname::text ORDER BY k.n) AS cols
+                        FROM unnest(i.indkey::int2[]) WITH ORDINALITY k(att, n)
+                        JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = k.att WHERE k.n <= i.indnkeyatts) c
+   WHERE i.indrelid = r AND i.indisvalid AND i.indpred IS NULL AND i.indexprs IS NULL AND m.amname IN ('btree', 'hash')
+     AND ((i.indisunique AND c.cols <@ looked) OR (hashed = '' AND cardinality(c.cols) >= cardinality(looked)
+          AND c.cols[1:cardinality(looked)] <@ looked) OR (hashed <> '' AND c.cols[1] = hashed)))"""
     return [
         "-- exoapp_sys: who each login is, the frozen clock, the state constraints and their checks",
         "CREATE TABLE exoapp_sys.users (role_name text PRIMARY KEY, user_id text NOT NULL);",
@@ -1147,6 +1156,10 @@ END"""
         "SET search_path = pg_catalog AS " + dollar(relations_read) + ";",
         "CREATE FUNCTION exoapp_sys.install_checks() RETURNS void LANGUAGE plpgsql "
         "SET search_path = exoapp, pg_catalog AS " + dollar(install) + ";",
+        "CREATE FUNCTION exoapp_sys.has_index(r regclass, looked text[], hashed text) RETURNS boolean LANGUAGE sql STABLE "
+        "SET search_path = pg_catalog AS " + dollar(has_index) + ";",
+        "CREATE FUNCTION exoapp_sys.install_indexes(wanted jsonb) RETURNS void LANGUAGE plpgsql "
+        "SET search_path = pg_catalog AS " + dollar(indexes) + ";",
         f"ALTER FUNCTION exoapp_sys.capture() OWNER TO {o}; ALTER FUNCTION exoapp_sys.check_constraints() "
         f"OWNER TO {o}; ALTER FUNCTION exoapp_sys.runtime_log() OWNER TO {o};",
         "REVOKE EXECUTE ON ALL FUNCTIONS IN SCHEMA exoapp_sys FROM PUBLIC;",
@@ -1239,7 +1252,7 @@ def _own_row(condition: str, name: str, base: str) -> str:
     if table == name:
         return condition
     for m in re.finditer(rf"\b{re.escape(FULL)}\.{re.escape(name)}\b(\s+(?:AS\s+)?([A-Za-z_]\w*))?", condition, re.I):
-        if m.group(2) is None or m.group(2).lower() in _NOT_ALIAS:
+        if m.group(2) is None or m.group(2).lower() in NOT_ALIAS:
             return condition
     return re.sub(rf"(?<![\w.\"]){re.escape(name)}\.(?=[A-Za-z_\"])", f"{ident(table)}.", condition)
 
@@ -1814,6 +1827,39 @@ END"""
             f"ALTER FUNCTION exoapp_sys.change_note() OWNER TO {ident(owner)};"] + [
         f"CREATE TRIGGER w0_change AFTER INSERT OR UPDATE OR DELETE ON {base_rel(base, t.name)} FOR EACH ROW "
         f"EXECUTE FUNCTION exoapp_sys.change_note({literal(t.qualified)});" for t in schema.tables]
+
+
+def _indexes(schema: StateSchema, rules: Rules, base: str) -> list[str]:
+    """The indexes that the rules look rows up by (module docstring, Indexes)."""
+    app, reads = schema.name, []
+    for t in schema.tables:
+        if (r := _read_rule(t, rules)) is not None:
+            reads.append(lookups(r.visible, schema, own=t.name, known_as=app_table(t.name, base_schemas(base))[1]))
+    texts = [x for w in rules.write.values() for op in w.ops.values() for x in (op.rows, op.check) if x]
+    texts += [x for r in rules.triggers.values() for p in r.parts for x in (p.body, *(u.key for u in p.units))]
+    texts += [c.violations for c in rules.constraints.values()]
+    reads += [lookups(x, schema) for x in texts]
+
+    # the text columns that name things: keys and user ids, and whatever is compared with one of them
+    names = {(t.name, c.name) for t in schema.tables for c in t.columns if c.key}
+    pairs = {p for r in reads for p in r.pairs}
+    names |= {a for a, b in pairs if b == "me"}
+    while more := {x for a, b in pairs if b != "me" for x, y in ((a, b), (b, a)) if y in names} - names:
+        names |= more
+
+    wanted: set[tuple[str, tuple[str, ...], str]] = set()  # (table, the columns looked up by, the text column to hash or "")
+    for look in {x for r in reads for x in r.lookups}:
+        columns = [schema.table(look.table).column(c) for c in sorted(look.columns)]
+        columns = [c for c in columns if c.type not in ("bool", "json", "blob")]  # two values tell few rows apart
+        free = [c.name for c in columns if c.type == "text" and (look.table, c.name) not in names]
+        if columns:
+            wanted.add((look.table, tuple(c.name for c in columns), free[0] if free else ""))
+    if not wanted:
+        return []
+    rows = ",\n  ".join(f"({literal(base_rel(base, t))}, ARRAY[{', '.join(literal(c) for c in cs)}], {literal(free)})"
+                        for t, cs, free in sorted(wanted))
+    return ["-- the indexes that the rules look rows up by, where a key or an index does not do already",
+            f"SELECT exoapp_sys.install_indexes(jsonb_agg(to_jsonb(v))) FROM (VALUES\n  {rows}) v(rel, cols, hashed);"]
 
 
 def _constraints(schema: StateSchema, rules: Rules, app: str, base: str, owner: str, names: list[str]) -> list[str]:

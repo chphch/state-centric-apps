@@ -93,6 +93,7 @@ from typing import Any, Callable
 from . import pg
 from . import trace as tracing
 from .schema import StateSchema, Table
+from .sqlread import tokens
 
 READ_WRITE = {"select", "with", "values", "table", "insert", "update", "delete", "merge"}
 ACCEPTED = ("one statement per call: a read or a write (SELECT, WITH, VALUES, TABLE, INSERT, UPDATE, DELETE), "
@@ -245,7 +246,7 @@ def classify(sql: Any) -> str:
 def only_reads(sql: str) -> bool:
     """Whether the statement holds no word that a writing or locking one has (outside strings, quoted names and
     comments), so that it may run READ ONLY. A function it calls may write all the same."""
-    return not any(kind == "word" and word.lower() in WRITING for kind, word in pg._pg_tokens(sql))
+    return not any(kind == "word" and word.lower() in WRITING for kind, word in tokens(sql))
 
 
 def _operation(sql: str) -> str | None:
