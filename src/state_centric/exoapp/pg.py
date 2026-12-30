@@ -71,7 +71,9 @@ changes) lives in transaction-local settings (set_config(..., true), names exoap
 TRANSACTION refuses a transaction that used a temporary table, and rows in a shared table keyed by transaction would
 be read by every transaction, so under SERIALIZABLE two unrelated concurrent transactions would conflict on them.
 The users may not call set_config (EXECUTE is revoked from PUBLIC and granted to the owner), and the agent interface
-refuses SET (agent_interface.py), so a user cannot rewrite the bookkeeping.
+refuses SET (agent_interface.py), so a user cannot rewrite the bookkeeping. Someone who connects as a user's login past the
+agent interface can: the logins' password is the app server's alone. Even then no text of a setting is run as SQL
+(unit_drain).
 
 Runtime changes. Every write to a runtime table (`· runtime`) is appended, as JSON with the old and new row, to the
 transaction-local setting exoapp.rt by an AFTER ROW trigger (r0_runtime), whoever wrote it. The agent interface reads
@@ -1021,7 +1023,8 @@ SELECT coalesce(array_agg(DISTINCT r.rel) FILTER (WHERE c.relkind IN ('r', 'p'))
 FROM r JOIN pg_class c ON c.oid = r.rel"""
     # A commit-time trigger's units: exoapp.cu is every (body function, unit, rule id) the transaction queued, in
     # order and each once, and exoapp.cu_n how many of them have run; so each pair runs at most once per transaction,
-    # and a body's own writes may queue only pairs that have not been queued yet.
+    # and a body's own writes may queue only pairs that have not been queued yet. The function is looked up among the
+    # app's own (exoapp_sys.unit_bodies), and what is run is its name there: nothing of a setting becomes SQL.
     unit_queue = """
 DECLARE q jsonb := coalesce(nullif(current_setting('exoapp.cu', true), ''), '[]')::jsonb;
   item jsonb := jsonb_build_array(fn, unit, rid);
@@ -1031,7 +1034,7 @@ BEGIN
   END IF;
 END"""
     unit_drain = f"""
-DECLARE q jsonb; item jsonb; n integer; st text; msg text; det text;
+DECLARE q jsonb; item jsonb; n integer; st text; msg text; det text; run regproc;
 BEGIN
   PERFORM set_config('exoapp.draining', '1', true);
   LOOP
@@ -1044,9 +1047,13 @@ BEGIN
                          '(the last: %s)', q -> n ->> 2);
     END IF;
     item := q -> n;
+    SELECT b.body INTO run FROM exoapp_sys.unit_bodies b WHERE b.name = item ->> 0;
+    IF run IS NULL THEN
+      RAISE EXCEPTION USING ERRCODE = '42501', MESSAGE = format('%L is no trigger that runs at COMMIT', item ->> 0);
+    END IF;
     PERFORM set_config('exoapp.cu_n', (n + 1)::text, true);
     BEGIN
-      EXECUTE format('SELECT %s(%L)', item ->> 0, item ->> 1);
+      EXECUTE format('SELECT %s($1)', run) USING item ->> 1;
     EXCEPTION WHEN OTHERS THEN
       GET STACKED DIAGNOSTICS st = RETURNED_SQLSTATE, msg = MESSAGE_TEXT, det = PG_EXCEPTION_DETAIL;
       RAISE EXCEPTION USING ERRCODE = st, DETAIL = coalesce(det, ''),
@@ -1085,11 +1092,13 @@ END"""
         "CREATE TABLE exoapp_sys.constraints (id text PRIMARY KEY, view regclass NOT NULL, sentence text NOT NULL, "
         "slot text NOT NULL, extra_reads regclass[] NOT NULL DEFAULT '{}', reads regclass[] NOT NULL DEFAULT '{}');",
         "CREATE TABLE exoapp_sys.unit_tables (rel regclass PRIMARY KEY);  -- whose changes queue commit-time units",
+        "CREATE TABLE exoapp_sys.unit_bodies (name text PRIMARY KEY, body regproc NOT NULL);  -- what runs for a unit",
         "-- the users may not call set_config: the transaction's bookkeeping is in exoapp.* settings",
         "REVOKE EXECUTE ON FUNCTION pg_catalog.set_config(text, text, boolean) FROM PUBLIC;",
         f"GRANT EXECUTE ON FUNCTION pg_catalog.set_config(text, text, boolean) TO {o};",
         f"ALTER TABLE exoapp_sys.users OWNER TO {o}; ALTER TABLE exoapp_sys.clock OWNER TO {o}; "
-        f"ALTER TABLE exoapp_sys.constraints OWNER TO {o}; ALTER TABLE exoapp_sys.unit_tables OWNER TO {o};",
+        f"ALTER TABLE exoapp_sys.constraints OWNER TO {o}; ALTER TABLE exoapp_sys.unit_tables OWNER TO {o}; "
+        f"ALTER TABLE exoapp_sys.unit_bodies OWNER TO {o};",
         f"CREATE FUNCTION exoapp.me() RETURNS {me_type} LANGUAGE sql STABLE SECURITY DEFINER "
         f"SET search_path = pg_catalog AS $me$ SELECT user_id::{me_type} FROM exoapp_sys.users "
         "WHERE role_name = session_user $me$;",
@@ -1548,13 +1557,14 @@ def _commit_part(s: Any, i: int, p: TriggerPart, app: str, base: str, owner: str
            f"CREATE FUNCTION {kq}(exoapp_unit text) RETURNS void LANGUAGE plpgsql SECURITY DEFINER "
            f"SET search_path = exoapp, pg_catalog, {base_path(base)} AS {dollar(body)};",
            f"ALTER FUNCTION {kq}(text) OWNER TO {ident(owner)};",
-           f"REVOKE EXECUTE ON FUNCTION {kq}(text) FROM PUBLIC;"]
+           f"REVOKE EXECUTE ON FUNCTION {kq}(text) FROM PUBLIC;",
+           f"INSERT INTO exoapp_sys.unit_bodies VALUES ({literal(kname)}, {literal(kq)}::regproc);"]
     for j, u in enumerate(p.units, 1):
         table = u.table.split(".", 1)[-1]
         uname = f"u_{_name(s.id)}_{i}_{j}"
         uq = f"exoapp_sys.{ident(uname)}"
         ubody = (f"DECLARE k text;\nBEGIN\n  k := ({to_base(u.key.strip(), app, base, names)})::text;\n"
-                 f"  IF k IS NOT NULL THEN PERFORM exoapp_sys.unit_queue({literal(kq)}, k, {literal(s.id)}); END IF;\n"
+                 f"  IF k IS NOT NULL THEN PERFORM exoapp_sys.unit_queue({literal(kname)}, k, {literal(s.id)}); END IF;\n"
                  "  RETURN NULL;\nEND")
         events = []
         for e in sorted(set(u.events), key=OPS.index):
