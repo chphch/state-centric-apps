@@ -59,6 +59,8 @@ app.json's "deploy":
     files         {"root": "<folder>", "functions": ["<SQL function>", ...]}: the files the server sends
                   (../exoapp/server.py, Files); a relative root is beside app.json; without it, none
     max_body, max_sessions, pool   the server's limits per request and user (../exoapp/server.py, server.json)
+    one_worker    true: one worker runs the rows of all server functions in turn; absent or false: each function's queue
+                  has a worker of its own, so a long action of one holds up no other's (../exoapp/server_worker.py)
     trace         true: build the app state with pg.emit(trace=True) and have the server write server/trace.jsonl, the
                   trace the debugging process reads (../exoapp/README.md, section trace); absent or false: no trace,
                   and the app state and the server are what they are without it
@@ -468,7 +470,8 @@ def serve_version(app: App, run: runs.Run, schema: Any, rules: Any, inputs: tupl
             "db": {"admin": app.admin(), "dbname": app.db, "user_password": user_password},
             "schema": str(schema_copy), "rules": str(rules_copy), "tokens": str(app.secrets / "tokens.json"),
             "device_wait": app.device_wait, "idle": 900, "bodies": str(bodies) if bodies else None,
-            "worker": {"base": app.d.get("base"), "role": app.d.get("owner")}, "run_dir": str(live),
+            "worker": {"base": app.d.get("base"), "role": app.d.get("owner"), "one": bool(app.d.get("one_worker"))},
+            "run_dir": str(live),
             "log": str(live / "requests.jsonl"),
             **{k: app.d[k] for k in ("max_body", "max_sessions", "pool") if k in app.d}}
     if app.d.get("files"):

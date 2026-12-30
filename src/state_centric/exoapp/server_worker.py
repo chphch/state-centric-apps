@@ -5,6 +5,7 @@ the outcome back to the row (../state_schema/README.md, minimal code library).
     bind(schema, bodies)                  the schema's server functions, each bound to its body (BindError names every
                                           function without one, or with a body of the wrong shape)
     load_bodies(folder)                   the bodies in a folder, one module per function: <function>.py
+    by_queue(bindings)                    the bindings of each queue table, for a worker of its own each
     Worker(conninfo, schema, bindings, *, base=, role=, attempts=3, backoff=1.0, lease=300.0, name=, changed=)
       .run_once() -> list[Outcome]        every row that has no outcome yet: claim it, run its body, write the outcome
       .serve(stop=None, poll=30.0, told=None)   LISTEN for committed queue writes and run_once on each, and every `poll` s
@@ -33,10 +34,16 @@ What the worker guarantees.
   trigger, since PREPARE TRANSACTION refuses a transaction that ran NOTIFY). serve() also scans once at start and
   every `poll` seconds, which picks up rows written while no worker ran and rows written by anything but the agent
   interface.
+- One row of a queue at a time, in the order of their keys. A worker runs its rows in turn, so an action that takes
+  minutes holds up every row behind it. Run a worker for each queue table (by_queue), each in a thread of its own, and
+  it holds up those of its own queue only (server.py does so). Bodies of different queues then run at the same time, in
+  one process: what they share in Python has to stand that. A worker whose outcome wrote another's queue wakes it.
 - One worker per row at a time. A worker claims a row in exoapp_sys.queue_claims (a lease keyed by the table and the
   row's primary key, `lease` seconds long) before running its body, and reads the row again to see it still has no
-  outcome. A lease is its worker's by name, and no two workers that run at once may share a name: a worker started again
-  under its name goes on with what the one before it had claimed.
+  outcome. It renews the lease, on a connection of its own, for as long as the body and the write of its outcome take, so
+  an action may take longer than a lease; the lease of a worker whose process died runs out. A lease is its worker's by
+  name: serve() begins by giving up those that a worker of its name held when it stopped, and goes on with their rows. So
+  no two workers that run over one queue at once may share a name.
 - Retries. run() is tried up to `attempts` times in all (default 3), waiting backoff * 2^(i-1) seconds between tries
   (default 1 s, then 2 s); Permanent fails at once. After the last failure, failed(reason, row) is written.
 - The outcome is an app write. The worker runs as the full tables' owner (pg.py), so the access checks do not apply to
@@ -45,12 +52,11 @@ What the worker guarantees.
   the wait, two workers writing outcomes to one queue table, whose constraint check reads the whole table, retried in
   step and could collide on every try (test_server_worker's two-worker test, 2026-11-27: 1 to 6 runs in
   60 left a row with no outcome after 5 serialization failures in a row). An outcome a state constraint refuses is not
-  written: the row keeps no outcome, the Outcome says why, and the lease runs out.
+  written: the row keeps no outcome, the Outcome says why, and its action is run again only when the lease has run out.
 - At least once, not exactly once. The action and the write of its outcome are separate events. A worker that stops
   after the action and before the outcome is written leaves the row without an outcome; when its lease runs out another
   worker runs the action again (paper §5). A body whose destination can deduplicate passes it a key derived from the
-  row's primary key, so the second run is recognised there. The lease must outlast the longest action, or a slow
-  action is run twice too.
+  row's primary key, so the second run is recognised there.
 
 - The clock. A body reads the app's clock, exoapp.now() (pg.py, Time): the time it stamps or compares is the
   moment an experiment froze, not the machine's. The SQL the worker sends for a body reads it so whatever the text
@@ -76,6 +82,7 @@ Needs psycopg 3.2 or later (Connection.notifies with a timeout).
 """
 from __future__ import annotations
 
+import contextlib
 import importlib.util
 import inspect
 import json
@@ -86,15 +93,15 @@ import time
 import uuid
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Callable, Mapping
+from typing import Any, Callable, Iterator, Mapping
 
 from . import pg
 from . import trace as tracing
-from .schema import StateSchema, Table
+from .schema import StateSchema, Table, app_table
 
 ATTEMPTS = 3
 BACKOFF = 1.0  # seconds before the second try; doubled before each later one
-LEASE = 300.0  # seconds a claim holds a row
+LEASE = 300.0  # seconds a claim holds a row; renewed whenever a third of it has passed
 BATCH = 100  # rows of one queue table taken per scan
 SERIALIZATION_RETRIES = 5
 RECONNECT = (1.0, 30.0)  # seconds between tries for a new connection: at first, and at most
@@ -207,6 +214,15 @@ def bind(schema: StateSchema, bodies: Mapping[str, Any]) -> list[Binding]:
     return out
 
 
+def by_queue(bindings: list[Binding]) -> list[list[Binding]]:
+    """The bindings of each queue table. Functions that follow one table stay together: a row that waits for one of them may
+    be the other's until then."""
+    out: dict[str, list[Binding]] = {}
+    for b in bindings:
+        out.setdefault(b.table.name, []).append(b)
+    return list(out.values())
+
+
 def load_bodies(folder: Path | str) -> dict[str, Any]:
     """The bodies in a folder: each <function>.py (a name not starting with _) is one function's body. A module whose
     name starts with _ is a helper the bodies may import by name (`import _common`): the folder is on sys.path while
@@ -238,8 +254,8 @@ def load_bodies(folder: Path | str) -> dict[str, Any]:
 
 
 class Worker:
-    """One worker, with its own connection. Run several (threads or processes) for more throughput: the leases keep
-    them off each other's rows."""
+    """One worker, with its own connection, over the queues of its bindings. Several may run over one queue (threads or
+    processes, each with a name of its own) for more throughput: the leases keep them off each other's rows."""
 
     def __init__(self, conninfo: str, schema: StateSchema, bindings: list[Binding], *, base: str | None = None,
                  role: str | None = None, attempts: int = ATTEMPTS, backoff: float = BACKOFF, lease: float = LEASE,
@@ -260,6 +276,11 @@ class Worker:
         self._payload: dict[str, Any] | None = None  # the outcome's counts and row changes (trace.py)
         self.channel = pg.queue_channel(schema.name)
         self.conninfo, self.role = conninfo, role or f"{schema.name}_owner"
+        # a queue table by either of its names, as what announces it may have it (pg.queue_channel)
+        queues = {t: {t, app_table(t, pg.base_schemas(self.base))[1]} for t in
+                  {i.follows for i in schema.app_code if i.side == "server" and i.follows} | {b.table.name for b in bindings}}
+        self._mine = set().union(*(queues[b.table.name] for b in bindings))
+        self._others = set().union(*queues.values()) - self._mine
         self.lost: str | None = None
         self._stop: threading.Event | None = None  # while it serves: what ends it
         self._told: Callable[[str | None], None] | None = None
@@ -271,15 +292,24 @@ class Worker:
         self.conn.close()
 
     # ── the connection ─────────────────────────────────────────────────────────────────────────────────────────────
-    def _connect(self) -> None:
-        self.conn = self._psycopg.connect(self.conninfo, autocommit=True)
+    def _open(self) -> Any:
+        """A connection of the tables' owner."""
+        conn = self._psycopg.connect(self.conninfo, autocommit=True)
         try:
-            self.conn.execute(self._sql.SQL("SET ROLE {}").format(self._sql.Identifier(self.role)))
-            if self._stop is not None:
-                self.conn.execute(self._sql.SQL("LISTEN {}").format(self._sql.Identifier(self.channel)))
+            conn.execute(self._sql.SQL("SET ROLE {}").format(self._sql.Identifier(self.role)))
         except BaseException:
-            self.close()
+            conn.close()
             raise
+        return conn
+
+    def _connect(self) -> None:
+        self.conn = self._open()
+        if self._stop is not None:
+            try:
+                self.conn.execute(self._sql.SQL("LISTEN {}").format(self._sql.Identifier(self.channel)))
+            except BaseException:
+                self.close()
+                raise
 
     def _ask(self, query: Any, params: Any = None) -> Any:
         """A statement outside any transaction, one that may run twice: sent again when the connection was lost."""
@@ -353,12 +383,11 @@ class Worker:
         rows = self._ask(
             f"SELECT {key} FROM {self._qualified(b.table.name)} t WHERE ({b.pending}) AND NOT EXISTS ("
             f"SELECT 1 FROM exoapp_sys.queue_claims c WHERE c.tbl = %s AND c.row_key = {key} "
-            f"AND c.until > clock_timestamp() AND c.worker <> %s) ORDER BY 1 LIMIT {BATCH}",
-            (b.table.name, self.name)).fetchall()
+            f"AND c.until > clock_timestamp()) ORDER BY 1 LIMIT {BATCH}", (b.table.name,)).fetchall()
         return [r[0] for r in rows]
 
     def _claim(self, b: Binding, key: str) -> bool:
-        row = self._ask(
+        row = self._ask(  # its own again, should the answer to the first try have been lost
             "INSERT INTO exoapp_sys.queue_claims (tbl, row_key, worker, until) "
             "VALUES (%s, %s, %s, clock_timestamp() + make_interval(secs => %s)) "
             "ON CONFLICT (tbl, row_key) DO UPDATE SET worker = EXCLUDED.worker, until = EXCLUDED.until "
@@ -366,6 +395,32 @@ class Worker:
             "RETURNING worker",
             (b.table.name, key, self.name, self.lease)).fetchone()
         return row is not None and row[0] == self.name
+
+    @contextlib.contextmanager
+    def _renewed(self, b: Binding, key: str) -> Iterator[None]:
+        """Renew the row's lease for as long as the block runs, on a connection of its own, which is made when the first
+        third of the lease has passed: the body may be using the worker's."""
+        done = threading.Event()
+
+        def renew() -> None:
+            conn = None
+            while not done.wait(self.lease / 3):
+                try:
+                    conn = conn or self._open()
+                    conn.execute("UPDATE exoapp_sys.queue_claims SET until = clock_timestamp() + make_interval(secs => %s) "
+                                 "WHERE tbl = %s AND row_key = %s AND worker = %s", (self.lease, b.table.name, key, self.name))
+                except self._psycopg.Error:  # the database is away: again after the next third
+                    if conn is not None:
+                        conn.close()
+                    conn = None
+            if conn is not None:
+                conn.close()
+
+        threading.Thread(target=renew, name="exoapp-lease", daemon=True).start()
+        try:
+            yield
+        finally:
+            done.set()
 
     def _release(self, b: Binding, key: str) -> None:
         self._ask("DELETE FROM exoapp_sys.queue_claims WHERE tbl = %s AND row_key = %s AND worker = %s",
@@ -381,6 +436,11 @@ class Worker:
     def _process(self, b: Binding, key: str) -> Outcome | None:
         if not self._claim(b, key):
             return None  # another worker holds it
+        with self._renewed(b, key):
+            return self._run(b, key)
+
+    def _run(self, b: Binding, key: str) -> Outcome:
+        """Run the body for a row that is claimed, and write the outcome."""
         row = self._row(b, key)
         if row is None:
             self._release(b, key)
@@ -426,8 +486,9 @@ class Worker:
                 self._reconnect(e)
 
     def _record(self, b: Binding, key: str, outcome: Any) -> str | None:
-        """Write the outcome (its other writes first) and drop the lease, in one SERIALIZABLE transaction; None when
-        written, else why not."""
+        """Write the outcome (its other writes first) in one SERIALIZABLE transaction and give up the lease; None when
+        written, else why not. The lease is not the transaction's to delete: it is renewed while that runs, which may take as
+        long as an action does."""
         sql = self._sql
         values, also = split_outcome(outcome)
         if not isinstance(values, dict) or not values:
@@ -456,20 +517,17 @@ class Worker:
                 if rows[0][0]:
                     self.conn.execute("ROLLBACK")
                     return f"{b.function}: the outcome {values!r} leaves the row pending ({b.pending})"
-                self.conn.execute("DELETE FROM exoapp_sys.queue_claims WHERE tbl = %s AND row_key = %s AND worker = %s",
-                                  (b.table.name, key, self.name))
                 # the triggers run at COMMIT and the state constraints now, so that what they write is noted too
                 self.conn.execute("SET CONSTRAINTS ALL IMMEDIATE")
-                written = self.conn.execute("SELECT current_setting('exoapp.w', true)").fetchone()[0]
+                written, queues = self.conn.execute(
+                    "SELECT current_setting('exoapp.w', true), current_setting('exoapp.q', true)").fetchone()
                 if self.trace is not None:
                     counts, changes = self.conn.execute(
                         "SELECT current_setting('exoapp.trc', true), current_setting('exoapp.trw', true)").fetchone()
                     self._payload = {"counts": json.loads(counts) if counts else {},
                                      "changes": json.loads(changes) if changes else []}
                 self.conn.execute("COMMIT")
-                if written and self.changed is not None:
-                    self.changed(written.split(","), b.function)
-                return None
+                break
             except self._psycopg.errors.SerializationFailure:
                 self.conn.execute("ROLLBACK")
             except self._psycopg.Error as e:
@@ -480,29 +538,38 @@ class Worker:
                 diag = getattr(e, "diag", None)
                 detail = f" ({diag.message_detail})" if diag is not None and diag.message_detail else ""
                 return f"{type(e).__name__}: {str(e).splitlines()[0]}{detail}"
-        return f"serialization failures {SERIALIZATION_RETRIES} times in a row"
+        else:
+            return f"serialization failures {SERIALIZATION_RETRIES} times in a row"
+        if written and self.changed is not None:
+            self.changed(written.split(","), b.function)
+        self._release(b, key)
+        for table in (queues or "").split(","):
+            if table in self._others:  # its own it looks through again after this pass
+                self._ask("SELECT pg_notify(%s, %s)", (self.channel, table))
+        return None
 
     # ── serving ─────────────────────────────────────────────────────────────────────────────────────────────────────
     def serve(self, stop: threading.Event | None = None, poll: float = 30.0,
               told: Callable[[str | None], None] | None = None) -> None:
-        """Run until `stop` is set: a pass at start, a pass after each commit the agent interface announces (NOTIFY),
-        and a pass every `poll` seconds for rows no notification announced."""
+        """Run until `stop` is set: a pass at start, a pass after each commit to one of its queues that is announced
+        (NOTIFY), and a pass every `poll` seconds for rows no notification announced. A pass that ran something is
+        followed by another, for the rows that came meanwhile."""
         self._stop, self._told = stop or threading.Event(), told
         try:
             self._ask(self._sql.SQL("LISTEN {}").format(self._sql.Identifier(self.channel)))
-            self.run_once()
-            waited = 0.0
-            step = min(0.5, poll)
+            self._ask("DELETE FROM exoapp_sys.queue_claims WHERE worker = %s AND tbl = ANY (%s)",
+                      (self.name, [b.table.name for b in self.bindings]))
+            wakes, last = True, time.monotonic()
             while not self._stop.is_set():
+                if wakes or time.monotonic() - last >= poll:
+                    wakes, last = bool(self.run_once()), time.monotonic()
+                    continue
                 try:
-                    woke = any(True for _ in self.conn.notifies(timeout=step, stop_after=1))
+                    for n in self.conn.notifies(timeout=min(0.5, poll), stop_after=1):
+                        wakes = n.payload not in self._others
                 except self._psycopg.OperationalError as e:
                     self._reconnect(e)
-                    woke = True
-                waited += step
-                if woke or waited >= poll:
-                    self.run_once()
-                    waited = 0.0
+                    wakes = True
         except self._psycopg.OperationalError:
             if not self._stop.is_set():
                 raise

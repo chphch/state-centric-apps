@@ -100,7 +100,7 @@ A GUI reads the current `seq`, then its data, and then asks for the changes afte
 
 A commit looks only at the rows that the transaction changed and at those that the State constraints compare with them, so it takes about as long in a large database as in a small one. Rows loaded past the checks (`session_replication_role = replica`) may break a constraint: the server looks at all rows when it starts, and `SELECT exoapp_sys.find_broken()` does so at any other time. Until then a commit that touches such a constraint reads whole tables.
 
-`app.json` may set the server's limits under `deploy`: `max_body` (bytes of one request, 1 MiB by default; a file sent as base64 in a statement needs more), `max_sessions` (16) and `pool` (connections for one user's batches, 8). `files` names what `/files` may serve: `{"root": "<folder>", "functions": ["<SQL function>", ...]}`. Only files under `root` are sent.
+`app.json` may set the server's limits under `deploy`: `max_body` (bytes of one request, 1 MiB by default; a file sent as base64 in a statement needs more), `max_sessions` (16) and `pool` (connections for one user's batches, 8). `files` names what `/files` may serve: `{"root": "<folder>", "functions": ["<SQL function>", ...]}`. Only files under `root` are sent. The server functions of different queue tables run side by side, each table with a worker and a database connection of its own, and the rows of one table in turn; `one_worker: true` runs them all in turn.
 
 ## Upgrade a running app
 

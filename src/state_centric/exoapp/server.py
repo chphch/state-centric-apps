@@ -66,7 +66,9 @@ run left prepared (the `exoapp_` transactions of its database): no device can an
 they hold their rows locked.
 
 The server side. When `bodies` names a folder with a body for each `· server` function (server_worker.load_bodies),
-one worker serves their queue tables in a thread of this process; without it, rows of those queues wait and /health
+a worker for each of their queue tables serves it in a thread of this process, on a connection of its own, so that a long
+action of one function holds up no other's (`worker.one`: one worker for all, which runs their rows in turn, for bodies
+that must not run at the same time); without it, rows of those queues wait and /health
 names the functions that have no body. A body may keep its records under the environment variable EXOAPP_RUN_DIR,
 the deployment's run folder.
 
@@ -75,7 +77,7 @@ server.json:
      "db": {"admin": "<a superuser's conninfo>", "dbname": "<database>", "user_password": "<the users' roles'>"},
      "schema": "<state schema .md>", "rules": "<translated rules .compiled.json>", "tokens": "<tokens.json>",
      "device_wait": 10, "idle": 900, "bodies": "<folder>" | null,
-     "worker": {"base": "<schema of the full tables>", "role": "<their owner>"}, "run_dir": "<folder>",
+     "worker": {"base": "<schema of the full tables>", "role": "<their owner>", "one": false}, "run_dir": "<folder>",
      "log": "<requests .jsonl>",
      "max_body": 1048576, "max_sessions": 16, "pool": 8,
      "files": {"root": "<folder>", "functions": ["<SQL function>", ...]}}
@@ -127,7 +129,7 @@ REAP_EVERY = 30.0  # seconds between looks for idle sessions
 POOL = 8  # connections the batches of one user share, unless server.json says otherwise
 POOL_WAIT = 60.0  # seconds a batch waits for one of them
 CONNECT_WAIT = 10.0  # seconds a request waits for a database that does not answer
-WORKER_ENDS = 2.0  # seconds a shutdown waits for the worker, which may be running a server function
+WORKER_ENDS = 2.0  # seconds a shutdown waits for the workers, which may be running a server function
 CHANGES_KEPT = 1000  # the commits /changes remembers
 LOGGED_SQL = 4000  # characters of each statement of a batch that the request log keeps
 
@@ -413,11 +415,13 @@ class App:
         self.started = time.time()
         self.rolled_back_at_start = self._roll_back_prepared()
         self._find_broken()
-        self.worker: server_worker.Worker | None = None
-        self.worker_state = self._make_worker()
-        if self.worker is not None:
-            self.worker_thread = threading.Thread(target=self._serve_worker, name="exoapp-worker", daemon=True)
-            self.worker_thread.start()
+        self.workers: list[server_worker.Worker] = []
+        self.stopped: dict[str, str] = {}  # the functions of a worker that stopped -> why
+        self.worker_state = self._make_workers()
+        self.worker_threads = [threading.Thread(target=self._serve_worker, args=(w,), name="exoapp-worker", daemon=True)
+                               for w in self.workers]
+        for t in self.worker_threads:
+            t.start()
         threading.Thread(target=self._reap, name="exoapp-reaper", daemon=True).start()
 
     # the pieces
@@ -465,8 +469,8 @@ class App:
                 c.execute("SET TRANSACTION ISOLATION LEVEL SERIALIZABLE")
                 c.execute("SELECT exoapp_sys.find_broken()")
 
-    def _make_worker(self) -> dict[str, Any]:
-        """The worker of the state spec's server functions, if it has any with a body; what /health says of it."""
+    def _make_workers(self) -> dict[str, Any]:
+        """The workers of the state spec's server functions, if it has any with a body; what /health says of them."""
         functions = [i.name for i in self.schema.app_code if i.side == "server"]
         if not functions:
             return {"running": False, "functions": []}
@@ -477,22 +481,24 @@ class App:
             os.environ["EXOAPP_RUN_DIR"] = str(self.conf["run_dir"])
         bindings = server_worker.bind(self.schema, server_worker.load_bodies(folder))
         w = self.conf.get("worker") or {}
-        self.worker = server_worker.Worker(self.conninfo(), self.schema, bindings, base=w.get("base"),
-                                           role=w.get("role"), name=f"{self.schema.name}-server",
-                                           trace=self.trace_sink, changed=self.changes.add)
+        self.workers = [server_worker.Worker(self.conninfo(), self.schema, some, base=w.get("base"), role=w.get("role"),
+                                             name=f"{self.schema.name}-server", trace=self.trace_sink,
+                                             changed=self.changes.add)
+                        for some in ([bindings] if w.get("one") else server_worker.by_queue(bindings))]
         return {"running": True, "functions": functions}
 
-    def _serve_worker(self) -> None:
+    def _serve_worker(self, worker: server_worker.Worker) -> None:
+        functions = ", ".join(b.function for b in worker.bindings)
         try:
-            self.worker.serve(self.stop, poll=30.0, told=lambda lost: self.record(
-                {"kind": "worker", "ok": lost is None, **({"error": lost} if lost else {})}))
+            worker.serve(self.stop, poll=30.0, told=lambda lost: self.record(
+                {"kind": "worker", "functions": functions, "ok": lost is None, **({"error": lost} if lost else {})}))
         except Exception as e:  # noqa: BLE001 - the server keeps serving the agent; /health says the worker stopped
             if self.stop.is_set():
                 return  # shutdown closed the worker's connection under it
-            self.worker_state = {**self.worker_state, "running": False, "stopped": f"{type(e).__name__}: {e}"}
-            self.record({"kind": "worker", "ok": False, "error": self.worker_state["stopped"]})
+            self.stopped[functions] = f"{type(e).__name__}: {e}"
+            self.record({"kind": "worker", "functions": functions, "ok": False, "error": self.stopped[functions]})
         finally:
-            self.worker.close()
+            worker.close()
 
     def _reap(self) -> None:
         while not self.stop.wait(REAP_EVERY):
@@ -656,7 +662,9 @@ class App:
         with self.sessions_lock:
             sessions, connections = len(self.sessions), sum(p.count for p in self.pools.values())
         worker = self.worker_state
-        if self.worker is not None and (lost := self.worker.lost) and worker["running"]:
+        if self.stopped:
+            worker = {**worker, "running": False, "stopped": "; ".join(f"{who}: {why}" for who, why in self.stopped.items())}
+        elif lost := next((w.lost for w in self.workers if w.lost), None):
             worker = {**worker, "running": False, "waiting for the database": lost}
         out = {"app": self.schema.name, "schema": self.schema.sha256[:12],
                "rules": self.rules_sha[:12],
@@ -677,12 +685,12 @@ class App:
             close(s.iface)
         for pool in pools:
             pool.reap(0)
-        if self.worker is not None:
-            try:
-                self.worker.close()  # which ends its wait for work
-            except Exception:  # noqa: BLE001
-                pass
-            self.worker_thread.join(WORKER_ENDS)
+        for worker in self.workers:
+            with contextlib.suppress(Exception):
+                worker.close()  # which ends its wait for work
+        deadline = time.monotonic() + WORKER_ENDS
+        for t in self.worker_threads:
+            t.join(max(0.0, deadline - time.monotonic()))
 
 
 # ── HTTP ─────────────────────────────────────────────────────────────────────────────────────────────────────────
