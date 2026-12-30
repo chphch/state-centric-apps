@@ -511,6 +511,9 @@ would read the whole table for every row written.
 - Compare a column with a value that may be NULL as (t.c = x OR (t.c IS NULL AND x IS NULL)), not as t.c IS NOT \
 DISTINCT FROM x where many rows are read: PostgreSQL uses no index for that and expects about one row to pass, so it \
 joins the rows one by one.
+- PostgreSQL expects a WITH RECURSIVE to yield far more rows than it does, and a join, IN or NOT EXISTS against it then \
+prepares memory for millions of rows. Test against its rows as an array: t.id = ANY (ARRAY(SELECT r.id FROM r)), or \
+t.id <> ALL (…) for the rows that are not in it.
 - To compare text without regard to case and accents, fold both sides, and a text of plain ASCII, as most are, with \
 lower() alone: CASE WHEN octet_length(t) = length(t) THEN lower(t) ELSE lower(regexp_replace(normalize(t, NFD), \
 '[\\u0300-\\u036f]', '', 'g')) END. The long way takes ten times as long, seconds over a large table.
