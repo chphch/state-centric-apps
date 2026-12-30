@@ -94,6 +94,7 @@ import re
 import threading
 import time
 import uuid
+from collections import Counter
 from dataclasses import dataclass
 from types import SimpleNamespace
 from typing import Any, Callable
@@ -110,6 +111,8 @@ TRIES = 5  # how often a transaction the interface began itself runs in all (mod
 UNDONE = ("40001", "40P01")  # PostgreSQL undid the transaction for one that ran beside it: it may be run again
 WRITING = {"insert", "update", "delete", "merge", "into", "share"}  # words of a statement READ ONLY would refuse
 RAN = {"SELECT", "INSERT", "UPDATE", "DELETE", "MERGE"}  # what PostgreSQL's answer to a read or a write begins with
+PREPARED_AFTER = 5  # uses of a statement on one connection, after which PostgreSQL keeps its plan
+COUNTED = 1000  # different statements whose uses are counted before the count begins anew
 
 
 class SQLError(Exception):
@@ -194,12 +197,15 @@ def _operation(sql: str) -> str | None:
     return words[0] if words and words[0] in ("insert", "update", "delete") else None
 
 
-def _send(conn: Any, sql: str, params: Any) -> Any:
+def _send(conn: Any, sql: str, params: Any, *, prepare: bool = False) -> Any:
     """The cursor of a user's statement, sent over the extended protocol (module docstring, What it accepts). psycopg sends one
-    without parameters over the simple protocol, which runs every command in the text, but in a pipeline there is only the
-    extended one."""
+    without parameters over the simple protocol, which runs every command in the text, but a prepared one and one in a
+    pipeline go over the extended protocol. A statement is not prepared in a pipeline: psycopg would not notice there that
+    this failed, as it does in an aborted transaction, and would expect it from then on."""
+    if prepare:
+        return conn.execute(sql, params, prepare=True)
     with conn.pipeline():
-        return conn.execute(sql, params)
+        return conn.execute(sql, params, prepare=False)
 
 
 def device_tables(schema: StateSchema) -> list[str]:
@@ -230,9 +236,10 @@ class AgentInterface:
         self.schema, self.rules = schema, rules
         self.device, self.device_wait = device, device_wait
         self.zone_per_user = schema.time_zone is not None and schema.time_zone.per_user
-        self.conn = psycopg.connect(conninfo, autocommit=True)
+        self.conn = psycopg.connect(conninfo, autocommit=True, prepare_threshold=PREPARED_AFTER)
         if self.conn.info.parameter_status("standard_conforming_strings") != "on":  # as sqlread.py reads a string
             self.conn.execute("SET standard_conforming_strings = on")
+        self._uses: Counter[int] = Counter()  # of each statement on this connection, by the hash of its text
         self.open = False  # inside the agent's BEGIN ... COMMIT
         self.committing = False  # the transaction begun last may have been committed, whatever came of the connection
         self.trace = trace
@@ -398,7 +405,7 @@ class AgentInterface:
         started = time.monotonic()
         sent = pg.clock_sql(sql, bodies=False)  # the app's clock (pg.py, Time): CURRENT_DATE reads exoapp.now() as now() does
         try:
-            cur = _send(self.conn, sent, params)
+            cur = _send(self.conn, sent, params, prepare=self._often(sent))
             if (ran := (cur.statusmessage or "nothing").split()[0]) not in RAN:
                 raise self._stray(ran)
             if cur.description is None:
@@ -423,6 +430,13 @@ class AgentInterface:
             self.trace.statement(self._tx, sql=sql, params=params, ms=round(1000 * (time.monotonic() - started)),
                                  result=out, payload=self._counters())
         return out
+
+    def _often(self, sql: str) -> bool:
+        """Whether the statement has been used so often on this connection that its plan is worth keeping."""
+        if len(self._uses) > COUNTED:
+            self._uses.clear()
+        self._uses[hash(sql)] += 1
+        return self._uses[hash(sql)] > PREPARED_AFTER
 
     def _stray(self, ran: str) -> SQLError:
         """The refusal of a text that was more than a read or a write to PostgreSQL, which classify has to keep from it."""
