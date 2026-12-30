@@ -897,11 +897,10 @@ def run_twin(cases: list[Case], api: AppAPI, *, cluster: Cluster, template: str,
 def prepare_copy(cluster: Cluster, db: str, schema: S.StateSchema, users: Iterable[str]) -> None:
     """What a copy of a built port lacks, since PostgreSQL keeps it per database and CREATE DATABASE ... TEMPLATE does
     not copy it: each user's login settings there (pg.user_sql: the search_path that finds me() and the app's now(),
-    the default isolation) and the state spec's time zone (Firefly III 6.7.9, 2026-11-25: the first isolated run's
-    copies answered every me() with 42883, function me() does not exist)."""
+    the default isolation) and what every session runs with, the state spec's time zone among it (Firefly III 6.7.9,
+    2026-11-25: the first isolated run's copies answered every me() with 42883, function me() does not exist)."""
     with cluster.connect(db) as c:
-        if (zone := pg.database_zone_sql(schema)):
-            c.execute(zone)
+        c.execute(pg.database_settings_sql(schema))
         for u in sorted(set(users)):
             c.execute(pg.user_sql(schema.name, u, password=cluster.user_password))
 

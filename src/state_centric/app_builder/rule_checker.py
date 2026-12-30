@@ -1630,11 +1630,11 @@ class Database:
         with self.admin() as c:
             c.execute(f"DROP DATABASE IF EXISTS {name} WITH (FORCE)")
 
-    def set_time_zone(self, name: str, zone: str) -> None:
-        """Every later session of database `name` runs in `zone`. A copy made from a template does not keep the
-        template's settings, so each example's copy gets it on its own."""
-        with self.admin() as c:
-            c.execute(f"ALTER DATABASE {pg.ident(name)} SET timezone = {pg.literal(zone)}")
+    def settle(self, name: str, schema: S.StateSchema) -> None:
+        """What every later session of database `name` runs with, the state spec's time zone among it. A copy made from a
+        template does not keep the template's settings, so each example's copy gets them on its own."""
+        with self.admin(name) as c:
+            c.execute(pg.database_settings_sql(schema))
 
 
 def _base(schema: S.StateSchema, files: Files) -> str:
@@ -1891,8 +1891,7 @@ def outcomes_on(db: Database, schema: S.StateSchema, files: Files, built: dict[s
             tables_read.update(pg.tables_read(c, schema, base))
     try:
         with ThreadPoolExecutor(max_workers=max(1, workers)) as pool:
-            outcomes = list(pool.map(lambda e: (e["id"], run_one(db, schema, template, base, e, fill,
-                                                                  zone_of(schema))), to_run))
+            outcomes = list(pool.map(lambda e: (e["id"], run_one(db, schema, template, base, e, fill)), to_run))
     finally:
         db.drop(template)
     return None, dict(outcomes)
@@ -1968,15 +1967,14 @@ def seed_rows(c: Any, base: str, given: dict[str, list[dict[str, Any]]],
 
 
 def run_one(db: Database, schema: S.StateSchema, template: str, base: str, ex: dict[str, Any],
-            fill: dict[str, list[tuple[str, Any]]] | None = None, time_zone: str | None = None) -> dict[str, Any]:
+            fill: dict[str, list[tuple[str, Any]]] | None = None) -> dict[str, Any]:
     problems = example_problems(schema, ex)
     if problems:
         return {"problems": problems}
     name = f"exoapp_rc_{db.run}_{uuid.uuid4().hex[:8]}"
     db.create(name, template)
     try:
-        if time_zone:
-            db.set_time_zone(name, time_zone)
+        db.settle(name, schema)
         # a function example that names its user calls the function as that user, as an agent's statement does: a
         # function may read me() and the rows the user sees (ListenBrainz c3's external_playlists, whose me() did
         # not resolve in the superuser's session); one with no user calls it as the superuser

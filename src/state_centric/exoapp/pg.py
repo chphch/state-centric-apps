@@ -7,6 +7,7 @@ the app's triggers, and the commit-time check of the state constraints.
     emit(schema, rules, base=, create=, owner=)  one SQL script, run once by a superuser in the app's database
     user_sql(app, user_id)                        the login role of one app user and its row in exoapp_sys.users
     clock_sql(sql)                                SQL with every read of PostgreSQL's clock reading exoapp.now()
+    database_settings_sql(schema)                 what every session of the app's database runs with; a copy needs it too
     clock_report(conn, app, base)                 what in a built database still reads PostgreSQL's clock
     check(schema, rules)                          what in the rules does not fit the schema (emit refuses on any)
     load_rules(path_or_dict)                      the translated rules, read
@@ -876,7 +877,7 @@ def emit(schema: StateSchema, rules: Rules, *, base: str | None = None, create: 
     out += _roles(owner, group, create)
     out += _schemas(app, base, owner, group, create)
     out += _core(rules.me_type, owner, group, trace)
-    out += _database_zone(schema)
+    out += _database_settings(schema)
     if trace:
         out += _trace_core(owner)
     for t in schema.tables:
@@ -1386,9 +1387,25 @@ def database_zone_sql(schema: StateSchema) -> str:
             f"{literal(zone.name)}); END $tz$;")
 
 
-def _database_zone(schema: StateSchema) -> list[str]:
-    sql = database_zone_sql(schema)
-    return ["-- the state spec's time zone (**Time zone**): every session of this database runs in it", sql] if sql else []
+# The views over row-level security look far more expensive to the planner than they are. With JIT on, PostgreSQL compiles
+# every query that looks expensive before it runs it: 0.5 to 4 seconds for reads of a few milliseconds. And it takes a
+# page read out of order for four times as slow as one in order, which was so on disks that turn; 1.1 is what fits the
+# solid-state disks and the memory that a database of today is read from.
+PLANNER = {"jit": "off", "random_page_cost": "1.1"}
+
+
+def database_settings_sql(schema: StateSchema) -> str:
+    """The statements that make every later session of the current database run as the framework means it to: in the state
+    spec's time zone (database_zone_sql) and with the planner's settings above. PostgreSQL keeps these with the database,
+    so a copy made from a template and a restored dump need them again."""
+    sets = " ".join(f"EXECUTE format('ALTER DATABASE %I SET {name} = %L', current_database(), {literal(value)});"
+                    for name, value in PLANNER.items())
+    return "\n".join(x for x in (database_zone_sql(schema), f"DO $set$ BEGIN {sets} END $set$;") if x)
+
+
+def _database_settings(schema: StateSchema) -> list[str]:
+    return ["-- what every session of this database runs with: the state spec's time zone (**Time zone**) and the "
+            "planner's settings", database_settings_sql(schema)]
 
 
 def _zone_function(schema: StateSchema, base: str, owner: str, group: str) -> list[str]:

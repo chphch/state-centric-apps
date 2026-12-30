@@ -207,7 +207,9 @@ class App:
             password = (self.secrets / "pg_password").read_text(encoding="utf-8").strip()
             sh(["docker", "run", "-d", "--name", name, "--restart", "unless-stopped", "-e",
                 f"POSTGRES_PASSWORD={password}", "-p", f"127.0.0.1:{port}:5432", PG_IMAGE, "-c",
-                "max_prepared_transactions=50"])
+                "max_prepared_transactions=50",
+                # while a transaction stays open, PostgreSQL keeps a record of what all others beside it have read
+                "-c", "max_pred_locks_per_transaction=256"])
         deadline = time.monotonic() + 120
         while sh(["docker", "exec", name, "pg_isready", "-q", "-U", "postgres"], check=False).returncode != 0:
             if time.monotonic() > deadline:
@@ -395,6 +397,7 @@ def up(app: App, replace: bool) -> None:
                 c.execute(pg.user_sql(schema.name, u, password=user_password))
                 # a role made earlier on this server (a twin run's) keeps its password unless it is set again
                 c.execute(f"ALTER ROLE {pg.ident(pg.role_name(schema.name, u))} PASSWORD {pg.literal(user_password)}")
+            c.execute("ANALYZE")  # the rows are in, and the app state added tables, columns and indexes to them
             types = column_types(c, schema.name)
             clock = pg.clock_report(c, schema.name, app.d.get("base") or f"{schema.name}_app")
         if clock:  # the app state reads the app's clock only (../exoapp/pg.py, Time)
