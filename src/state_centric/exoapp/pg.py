@@ -545,11 +545,11 @@ CLOCK_INPUTS = {"now": NOW, "today": "date_trunc('day', exoapp.now())",
 _TIME_TYPES = {"date", "time", "timetz", "timestamp", "timestamptz"}
 
 
-def _clock_edits(sql: str, *, bare_now: bool = True) -> list[tuple[int, int, str, str]]:
+def _clock_edits(sql: str, *, bare_now: bool = True, bodies: bool = True) -> list[tuple[int, int, str, str]]:
     """Each read of PostgreSQL's clock in `sql` outside strings, quoted names and comments, as (first token, last
     token, the text it is, the text that reads exoapp.now() instead). bare_now=False leaves out a bare now(), which a
-    function whose search_path puts exoapp first reads as exoapp.now()."""
-    toks = tokens(sql)
+    function whose search_path puts exoapp first reads as exoapp.now(); bodies is sqlread.tokens's."""
+    toks = tokens(sql, bodies=bodies)
     sig = [i for i, (kind, _) in enumerate(toks) if kind not in ("ws", "comment")]
 
     def at(k: int) -> tuple[str, str] | None:
@@ -618,14 +618,15 @@ def _clock_edits(sql: str, *, bare_now: bool = True) -> list[tuple[int, int, str
     return out
 
 
-def clock_sql(sql: str) -> str:
+def clock_sql(sql: str, *, bodies: bool = True) -> str:
     """`sql` with every read of PostgreSQL's own clock reading the app's clock, exoapp.now(), in the type the read
     has (module docstring, Time): now() and its kin become exoapp.now(), CURRENT_DATE (exoapp.now())::date,
-    'today'::date (date_trunc('day', exoapp.now()))::date. Text in strings, quoted names and comments stays."""
-    edits = _clock_edits(sql)
+    'today'::date (date_trunc('day', exoapp.now()))::date. Text in strings, quoted names and comments stays. What a dollar
+    quote encloses is code, a function's or a DO block's body; in a user's statement (bodies=False) it is a string."""
+    edits = _clock_edits(sql, bodies=bodies)
     if not edits:
         return sql
-    toks = [t for _, t in tokens(sql)]
+    toks = [t for _, t in tokens(sql, bodies=bodies)]
     for first, last, _, new in reversed(edits):
         toks[first:last + 1] = [new]
     return "".join(toks)

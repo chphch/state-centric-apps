@@ -2056,7 +2056,7 @@ def call_values(c: Any, ex: dict[str, Any]) -> dict[str, Any]:
     example's keys name: comparing only the first column left Immich c3's timeline_buckets, whose rows are
     (timeBucket, count), failing every fix round however its counts came out."""
     try:
-        cur = c.execute(pg.clock_sql(ex["call"]))
+        cur = c.execute(pg.clock_sql(ex["call"], bodies=False))
         rows = cur.fetchall()
     except Exception as e:  # noqa: BLE001
         return {"error": str(e).strip()}
@@ -2086,7 +2086,7 @@ def statements_as(db: Database, schema: S.StateSchema, name: str, ex: dict[str, 
         rows = None
         for i, stmt in enumerate(ex["statements"]):
             try:
-                cur = conn.execute(pg.clock_sql(stmt))
+                cur = conn.execute(pg.clock_sql(stmt, bodies=False))
                 rows = [tuple(map(_jsonable, r)) for r in cur.fetchall()] if cur.description else rows
             except Exception as e:  # noqa: BLE001
                 return _error(schema, e, f"statement {i + 1}", conn)

@@ -11,6 +11,10 @@ UPDATE, DELETE, MERGE; a data-modifying CTE is a write), and BEGIN / START TRANS
 ROLLBACK / ABORT. Everything else is refused before it reaches PostgreSQL: SET and RESET, SHOW, DO, COPY, EXPLAIN,
 DDL, LOCK, SAVEPOINT, PREPARE and the rest. A user may not call set_config either (pg.py revokes it), so the
 transaction's bookkeeping in exoapp.* settings cannot be rewritten through a SELECT.
+The rules rest on this, so it does not hang on one reading of the text. The text is read as PostgreSQL's own scanner reads it
+(sqlread.py, Tokens). A read or a write then goes to PostgreSQL over the extended protocol (_send), in which PostgreSQL itself
+refuses a text of more than one command. And PostgreSQL's answer says what it ran: when that is no read or write, the
+transaction is rolled back.
 
 Transactions. A statement sent outside BEGIN is a
 transaction of its own. BEGIN opens a SERIALIZABLE transaction that lasts until the agent's COMMIT or ROLLBACK. When
@@ -97,7 +101,7 @@ from typing import Any, Callable
 from . import pg
 from . import trace as tracing
 from .schema import StateSchema, Table
-from .sqlread import tokens
+from .sqlread import statements, tokens, word
 
 READ_WRITE = {"select", "with", "values", "table", "insert", "update", "delete", "merge"}
 ACCEPTED = ("one statement per call: a read or a write (SELECT, WITH, VALUES, TABLE, INSERT, UPDATE, DELETE), "
@@ -105,6 +109,7 @@ ACCEPTED = ("one statement per call: a read or a write (SELECT, WITH, VALUES, TA
 TRIES = 5  # how often a transaction the interface began itself runs in all (module docstring, Running again)
 UNDONE = ("40001", "40P01")  # PostgreSQL undid the transaction for one that ran beside it: it may be run again
 WRITING = {"insert", "update", "delete", "merge", "into", "share"}  # words of a statement READ ONLY would refuse
+RAN = {"SELECT", "INSERT", "UPDATE", "DELETE", "MERGE"}  # what PostgreSQL's answer to a read or a write begins with
 
 
 class SQLError(Exception):
@@ -131,87 +136,14 @@ Device = Callable[[list[dict[str, Any]]], Any]
 
 
 # ── which statements pass ─────────────────────────────────────────────────────────────────────────────────────
-def _skip_space(sql: str, i: int) -> int:
-    """The index of the next character that is not whitespace or inside a comment."""
-    n = len(sql)
-    while i < n:
-        if sql[i].isspace():
-            i += 1
-        elif sql.startswith("--", i):
-            j = sql.find("\n", i)
-            i = n if j < 0 else j + 1
-        elif sql.startswith("/*", i):
-            depth, i = 1, i + 2
-            while i < n and depth:
-                if sql.startswith("/*", i):
-                    depth, i = depth + 1, i + 2
-                elif sql.startswith("*/", i):
-                    depth, i = depth - 1, i + 2
-                else:
-                    i += 1
-        else:
+def _words(statement: list[tuple[str, str]]) -> list[str]:
+    """The words that a statement (sqlread.statements) begins with, lower case, past the parentheses before them."""
+    words: list[str] = []
+    for token in statement:
+        if token[0] == "word":
+            words.append(word(token))
+        elif words or token != ("op", "("):
             break
-    return i
-
-
-def _statements(sql: str) -> list[str]:
-    """The text split at the semicolons outside strings, quoted names and comments; empty pieces dropped."""
-    out, start, i, n = [], 0, 0, len(sql)
-    while i < n:
-        ch = sql[i]
-        if ch == "'" or (ch in "eE" and sql.startswith("'", i + 1) and (i == 0 or not sql[i - 1].isalnum())):
-            i += 1 if ch == "'" else 2
-            escapes = ch in "eE"
-            while i < n:
-                if escapes and sql[i] == "\\":
-                    i += 2
-                elif sql[i] == "'":
-                    if sql.startswith("''", i):
-                        i += 2
-                    else:
-                        i += 1
-                        break
-                else:
-                    i += 1
-        elif ch == '"':
-            j = i + 1
-            while j < n:
-                if sql[j] == '"':
-                    if sql.startswith('""', j):
-                        j += 2
-                        continue
-                    break
-                j += 1
-            i = j + 1
-        elif ch == "$" and (m := re.match(r"\$([A-Za-z_][A-Za-z0-9_]*)?\$", sql[i:])):
-            tag = m.group(0)
-            j = sql.find(tag, i + len(tag))
-            i = n if j < 0 else j + len(tag)
-        elif sql.startswith("--", i) or sql.startswith("/*", i):
-            i = _skip_space(sql, i)
-        elif ch == ";":
-            out.append(sql[start:i])
-            start, i = i + 1, i + 1
-        else:
-            i += 1
-    out.append(sql[start:])
-    return [s for s in out if _skip_space(s, 0) < len(s)]
-
-
-def _words(sql: str) -> list[str]:
-    """The statement's leading words, lower case, comments skipped (enough to tell what kind it is)."""
-    words, i = [], _skip_space(sql, 0)
-    while i < len(sql) and len(words) < 8:
-        if sql[i] == "(":
-            if not words:
-                i = _skip_space(sql, i + 1)
-                continue
-            break
-        m = re.match(r"[A-Za-z_]+", sql[i:])
-        if not m:
-            break
-        words.append(m.group(0).lower())
-        i = _skip_space(sql, i + m.end())
     return words
 
 
@@ -219,14 +151,16 @@ def classify(sql: Any) -> str:
     """"statement" (a read or a write), "begin", "commit" or "rollback"; SQLError for anything else."""
     if not isinstance(sql, str) or not sql.strip():
         raise SQLError("apis.sql.execute needs one SQL statement as a string.")
-    parts = _statements(sql)
+    if "\0" in sql:
+        raise SQLError("the text holds a NUL character, where it would end for PostgreSQL: leave it out.")
+    parts = statements(sql)
     if len(parts) != 1:
         raise SQLError(f"send {ACCEPTED}; this text holds {len(parts)} statements.")
     words = _words(parts[0])
     first = words[0] if words else ""
     if first in READ_WRITE:
         return "statement"
-    tail = words[1:]
+    tail, more = words[1:], len(parts[0]) > len(words)  # more than words: a parenthesis, a string, a number
     if first in ("begin", "start"):
         if first == "start":
             if tail[:1] != ["transaction"]:
@@ -234,13 +168,13 @@ def classify(sql: Any) -> str:
             tail = tail[1:]
         elif tail[:1] in (["work"], ["transaction"]):
             tail = tail[1:]
-        if tail and tail != ["isolation", "level", "serializable"]:
+        if more or (tail and tail != ["isolation", "level", "serializable"]):
             raise SQLError("BEGIN takes no options here: every transaction is SERIALIZABLE.")
         return "begin"
     if first in ("commit", "end", "rollback", "abort"):
         if tail[:1] in (["work"], ["transaction"]):
             tail = tail[1:]
-        if tail:
+        if more or tail:
             raise SQLError(f"{first.upper()} takes no options here (no savepoints, no prepared transactions).")
         return "commit" if first in ("commit", "end") else "rollback"
     shown = first.upper() if first else "this text"
@@ -250,13 +184,22 @@ def classify(sql: Any) -> str:
 def only_reads(sql: str) -> bool:
     """Whether the statement holds no word that a writing or locking one has (outside strings, quoted names and
     comments), so that it may run READ ONLY. A function it calls may write all the same."""
-    return not any(kind == "word" and word.lower() in WRITING for kind, word in tokens(sql))
+    return not any(token[0] == "word" and word(token) in WRITING for token in tokens(sql, bodies=False))
 
 
 def _operation(sql: str) -> str | None:
     """insert, update or delete when the statement itself is one (not inside a CTE), else None."""
-    words = _words(sql)
+    parts = statements(sql)
+    words = _words(parts[0]) if parts else []
     return words[0] if words and words[0] in ("insert", "update", "delete") else None
+
+
+def _send(conn: Any, sql: str, params: Any) -> Any:
+    """The cursor of a user's statement, sent over the extended protocol (module docstring, What it accepts). psycopg sends one
+    without parameters over the simple protocol, which runs every command in the text, but in a pipeline there is only the
+    extended one."""
+    with conn.pipeline():
+        return conn.execute(sql, params)
 
 
 def device_tables(schema: StateSchema) -> list[str]:
@@ -288,6 +231,8 @@ class AgentInterface:
         self.device, self.device_wait = device, device_wait
         self.zone_per_user = schema.time_zone is not None and schema.time_zone.per_user
         self.conn = psycopg.connect(conninfo, autocommit=True)
+        if self.conn.info.parameter_status("standard_conforming_strings") != "on":  # as sqlread.py reads a string
+            self.conn.execute("SET standard_conforming_strings = on")
         self.open = False  # inside the agent's BEGIN ... COMMIT
         self.committing = False  # the transaction begun last may have been committed, whatever came of the connection
         self.trace = trace
@@ -451,15 +396,17 @@ class AgentInterface:
 
     def _run(self, sql: str, params: Any) -> Any:
         started = time.monotonic()
-        sent = pg.clock_sql(sql)  # the app's clock (pg.py, Time): CURRENT_DATE reads exoapp.now() as now() does
+        sent = pg.clock_sql(sql, bodies=False)  # the app's clock (pg.py, Time): CURRENT_DATE reads exoapp.now() as now() does
         try:
-            cur = self.conn.execute(sent, params) if params is not None else self.conn.execute(sent)
+            cur = _send(self.conn, sent, params)
+            if (ran := (cur.statusmessage or "nothing").split()[0]) not in RAN:
+                raise self._stray(ran)
             if cur.description is None:
                 out: Any = {"rows_changed": cur.rowcount}
             else:
                 names = [d.name for d in cur.description]
                 out = [dict(zip(names, row, strict=True)) for row in cur.fetchall()]
-        except self._psycopg.Error as e:
+        except (self._psycopg.Error, UnicodeError) as e:  # UnicodeError: half a surrogate pair, which no encoding has
             text = self.message(e, sql)
             if self.open:
                 text += "\nThe transaction is aborted: send ROLLBACK, then start again."
@@ -476,6 +423,12 @@ class AgentInterface:
             self.trace.statement(self._tx, sql=sql, params=params, ms=round(1000 * (time.monotonic() - started)),
                                  result=out, payload=self._counters())
         return out
+
+    def _stray(self, ran: str) -> SQLError:
+        """The refusal of a text that was more than a read or a write to PostgreSQL, which classify has to keep from it."""
+        if self.open:
+            self._rollback()
+        return SQLError(f"PostgreSQL ran {ran}, which is not accepted, and the transaction was rolled back: send {ACCEPTED}.")
 
     # the trace
     _failure: dict[str, Any] | None = None

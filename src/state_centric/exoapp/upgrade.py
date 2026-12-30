@@ -47,8 +47,9 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from . import pg
-from .agent_interface import _statements, _words
+from .agent_interface import _words
 from .schema import Column, StateSchema, Table, app_table
+from .sqlread import statements
 
 OLD = "__old"  # what the name of a column or table that is made anew ends in until `fill` has run
 LOCK_WAIT = 15.0  # seconds to wait for a table that another connection has locked
@@ -239,7 +240,7 @@ def upgrade(conn: Any, schema: StateSchema, rules: pg.Rules, *, base: str | None
     app, base, owner, drop = schema.name, base or f"{schema.name}_app", owner or f"{schema.name}_owner", set(drop)
     if not conn.autocommit:
         raise ValueError("an upgrade is a transaction of its own: pass an autocommit connection")
-    if any((_words(part) or [""])[0] in _OWN_TRANSACTION for part in _statements(fill or "")):
+    if any((_words(part) or [""])[0] in _OWN_TRANSACTION for part in statements(fill or "")):
         raise UpgradeError(["fill runs inside the upgrade's transaction: leave out BEGIN, COMMIT and the like"])
     if (stands := problems(conn, schema, rules, base=base, create=create, drop=drop)):
         raise UpgradeError(stands)
