@@ -123,7 +123,7 @@ HERE = Path(__file__).resolve().parent
 SHARED = HERE.parent
 sys.path[:0] = [str(SHARED), str(HERE)]  # python -I leaves the script's folder off sys.path
 import runs  # noqa: E402
-from exoapp import llmcalls, pg  # noqa: E402
+from exoapp import agent_interface, llmcalls, pg  # noqa: E402
 from exoapp import schema as S  # noqa: E402
 
 llm = llmcalls.llm
@@ -2073,8 +2073,9 @@ def call_values(c: Any, ex: dict[str, Any]) -> dict[str, Any]:
 
 def statements_as(db: Database, schema: S.StateSchema, name: str, ex: dict[str, Any]) -> dict[str, Any]:
     """The example's statements as its user, in one transaction, then COMMIT. With a zone per user, the transaction
-    runs in its user's, read when it starts, as the agent interface does; and every read of PostgreSQL's clock in a
-    statement reads the examples' frozen one (exoapp.now()), as the agent interface sends it (pg.clock_sql)."""
+    runs in its user's, read when it starts, as the agent interface does; every read of PostgreSQL's clock in a
+    statement reads the examples' frozen one (exoapp.now()), as the agent interface sends it (pg.clock_sql); and a statement
+    that leaves a row which the user does not see runs as it does there (agent_interface.send)."""
     conn = db.user(name, pg.role_name(schema.name, str(ex["as"])))
     try:
         if schema.time_zone is not None and schema.time_zone.per_user:
@@ -2086,7 +2087,7 @@ def statements_as(db: Database, schema: S.StateSchema, name: str, ex: dict[str, 
         rows = None
         for i, stmt in enumerate(ex["statements"]):
             try:
-                cur = conn.execute(pg.clock_sql(stmt, bodies=False))
+                cur = agent_interface.send(conn, pg.clock_sql(stmt, bodies=False), writer=pg.writer_name(schema.name))
                 rows = [tuple(map(_jsonable, r)) for r in cur.fetchall()] if cur.description else rows
             except Exception as e:  # noqa: BLE001
                 return _error(schema, e, f"statement {i + 1}", conn)

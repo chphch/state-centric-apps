@@ -75,6 +75,15 @@ A user's statement meets the state rules in the order of ../state_schema/README.
     so PostgreSQL's own privilege check, which names no sentence, does not refuse it first). INSERT keeps the
     privilege check: in a port a column default fills NEW before any trigger, so a trigger cannot tell a value the
     user gave from one the default gave.
+    The write sentences decide about a write, and A1 only about what is read: the row that a write leaves may be one that
+    the user does not see. PostgreSQL has a check of its own there. When the statement reads the table as well (RETURNING,
+    ON CONFLICT with its columns, the WHERE of an UPDATE), it holds A1 against the new row before it stores it, so before
+    the app's triggers have made the user a member of the group just added, and refuses the statement. The agent interface
+    runs such a statement as the role <app>_writer (agent_interface.py), for which one policy more holds, a0_unseen: it
+    lets through a row that is not stored yet, which is what that check looks at, and no row that is. What RETURNING gives
+    is read by the user all the same: when a row passed by that policy, a trigger at the end of the statement (z1_returned,
+    z2_returned) refuses it unless the user sees all its rows then. This takes a primary key that the user sees
+    (_read_back).
     A table's declarations (schema.Table.owner, .delete) act here too: **Owner** is a BEFORE INSERT trigger
     (a00_owner, before a0_access) that sets the column to me() on a user's insert; **Delete** is an INSTEAD OF
     DELETE trigger on the agent's view (d0_delete) that applies the table's delete sentences to the full row, then
@@ -874,13 +883,13 @@ def script(schema: StateSchema, rules: Rules, *, base: str | None = None, create
         raise RulesError([f"the base schema is not {clash[0]!r}: {app}, exoapp, exoapp_sys and {FULL} hold the app "
                           "state's own objects"])
     owner = owner or f"{app}_owner"
-    group = f"{app}_user"
+    group, writer = f"{app}_user", writer_name(app)
     names = [t.name for t in schema.tables]
     out: list[str] = ["SET LOCAL client_min_messages = warning;",
                       f"SET LOCAL search_path = exoapp, pg_catalog, {ident(app)};"]
-    out += _roles(owner, group, create)
+    out += _roles(owner, group, writer, create)
     out += _schemas(app, base, owner, group, create)
-    out += _core(rules.me_type, owner, group, trace)
+    out += _core(rules.me_type, owner, group, writer, trace)
     out += _database_settings(schema)
     if trace:
         out += _trace_core(owner)
@@ -919,6 +928,8 @@ def script(schema: StateSchema, rules: Rules, *, base: str | None = None, create
         if t.access_writes:
             out += _access_trigger(t, rules, app, base, owner, group, names, trace)
     for t in schema.tables:
+        out += _read_back(t, rules, app, base, writer)
+    for t in schema.tables:
         if t.owner:
             out += _owner_trigger(t, base, owner, group, trace)
         if t.delete:
@@ -947,13 +958,16 @@ def script(schema: StateSchema, rules: Rules, *, base: str | None = None, create
     return out
 
 
-def _roles(owner: str, group: str, create: bool) -> list[str]:
+def _roles(owner: str, group: str, writer: str, create: bool) -> list[str]:
     owner_line = (f"  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = {literal(owner)}) THEN "
                   f"CREATE ROLE {ident(owner)} NOLOGIN; END IF;\n") if create else ""
-    return ["-- roles: the full tables' owner (the app's writes) and the group every app user's login is in",
-            "DO $roles$ BEGIN\n" + owner_line +
-            f"  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = {literal(group)}) THEN "
-            f"CREATE ROLE {ident(group)} NOLOGIN; END IF;\nEND $roles$;",
+    return ["-- roles: the full tables' owner (the app's writes), the group every app user's login is in, and the role in "
+            "which a user writes a row that the user does not see (_read_back)",
+            "DO $roles$ BEGIN\n" + owner_line + "".join(
+                f"  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = {literal(role)}) THEN "
+                f"CREATE ROLE {ident(role)} NOLOGIN; END IF;\n" for role in (group, writer)) +
+            f"  IF NOT pg_has_role({literal(writer)}, {literal(group)}, 'USAGE') THEN "
+            f"GRANT {ident(group)} TO {ident(writer)}; END IF;\nEND $roles$;",
             "DO $temp$ BEGIN\n"
             "  EXECUTE format('REVOKE TEMPORARY ON DATABASE %I FROM PUBLIC', current_database());\n"
             f"  EXECUTE format('GRANT TEMPORARY ON DATABASE %I TO %I', current_database(), {literal(owner)});\n"
@@ -993,7 +1007,7 @@ def _schemas(app: str, base: str, owner: str, group: str, create: bool) -> list[
     return out
 
 
-def _core(me_type: str, owner: str, group: str, trace: bool = False) -> list[str]:
+def _core(me_type: str, owner: str, group: str, writer: str, trace: bool = False) -> list[str]:
     o = ident(owner)
     # The transaction's bookkeeping is in transaction-local settings (module docstring): exoapp.sel the selected
     # constraints' ids, exoapp.v0_<slot> each one's V0 as a JSON array (none when no row breaks it), exoapp.seq the
@@ -1170,6 +1184,40 @@ BEGIN
                    'DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION exoapp_sys.check_constraints()', t);
   END LOOP;
 END"""
+    # Rows the user writes and does not see (_read_back), for a table whose primary key the user's view shows. A row that is
+    # not stored yet has no place in the table, which its ctid says; a stored one always has. PostgreSQL 16 asks the policies
+    # from the last name to the first, so a0_unseen only about a row that a1_select did not let through, and exoapp.unseen
+    # says so; in another order the trigger would look for rows that are seen anyway. Its function runs as the user, whom
+    # a0_unseen shows no stored row: what it counts is what the user's next statement would read.
+    read_back = """
+DECLARE key text[]; f text := 'returned_' || replace(replace(v::text, '"', ''), '.', '_'); mine text; theirs text;
+BEGIN
+  SELECT array_agg(a.attname::text ORDER BY u.n) INTO key
+    FROM pg_index p CROSS JOIN LATERAL unnest(p.indkey::int2[]) WITH ORDINALITY u(att, n)
+    JOIN pg_attribute a ON a.attrelid = p.indrelid AND a.attnum = u.att WHERE p.indrelid = t AND p.indisprimary;
+  IF key IS NULL OR NOT key <@ (SELECT array_agg(a.attname::text) FROM pg_attribute a WHERE a.attrelid = v AND a.attnum > 0) THEN
+    RETURN;
+  END IF;
+  IF length(f) > 63 THEN f := left(f, 54) || '_' || left(md5(f), 8); END IF;
+  SELECT string_agg(format('r.%I', k), ', '), string_agg(format('n.%I', k), ', ') INTO mine, theirs FROM unnest(key) k;
+  EXECUTE format('CREATE POLICY a0_unseen ON %s FOR SELECT TO %I USING (ctid = %L::pg_catalog.tid AND exoapp_sys.unseen())',
+                 t, writer, '(4294967295,0)');
+  EXECUTE format('CREATE FUNCTION exoapp_sys.%1$I() RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog AS %2$L; '
+                 'REVOKE EXECUTE ON FUNCTION exoapp_sys.%1$I() FROM PUBLIC', f, format($body$
+BEGIN
+  IF (SELECT count(*) FROM %1$s r WHERE (%2$s) IN (SELECT %3$s FROM new_rows n))
+     < (SELECT count(DISTINCT (%3$s)) FROM new_rows n) THEN
+    RAISE EXCEPTION USING ERRCODE = '42501', MESSAGE = CASE TG_OP WHEN 'INSERT' THEN %4$L ELSE %5$L END;
+  END IF;
+  RETURN NULL;
+END$body$, v, mine, theirs, added, changed));
+  FOR i IN 1..2 LOOP
+    EXECUTE format('CREATE TRIGGER z%s_returned AFTER %s ON %s REFERENCING NEW TABLE AS new_rows FOR EACH STATEMENT '
+                   'WHEN (current_user = %L AND current_setting(%L, true) = %L AND current_setting(%L, true) IS DISTINCT FROM %L) '
+                   'EXECUTE FUNCTION exoapp_sys.%I()', i, (ARRAY['INSERT', 'UPDATE'])[i], t, writer,
+                   'exoapp.unseen', 'on', 'exoapp.unread', 'on', f);
+  END LOOP;
+END"""
     # `wanted`: the lookups, [{rel, cols, hashed: the one of them that gets a hash index, or ''}]. The larger ones come first,
     # so that a smaller one finds the index that was made for a larger one with its columns in front.
     indexes = f"""
@@ -1246,6 +1294,11 @@ SELECT EXISTS (
         "SET search_path = pg_catalog AS " + dollar(relations_read) + ";",
         "CREATE FUNCTION exoapp_sys.install_checks(keep jsonb) RETURNS void LANGUAGE plpgsql "
         "SET search_path = exoapp, pg_catalog AS " + dollar(install) + ";",
+        "CREATE FUNCTION exoapp_sys.read_back(t regclass, v regclass, writer text, added text, changed text) RETURNS void "
+        "LANGUAGE plpgsql SET search_path = pg_catalog AS " + dollar(read_back) + ";",
+        "CREATE FUNCTION exoapp_sys.unseen() RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog AS "
+        + dollar("BEGIN\n  PERFORM set_config('exoapp.unseen', 'on', true);\n  RETURN true;\nEND") + ";",
+        f"ALTER FUNCTION exoapp_sys.unseen() OWNER TO {o};",
         "CREATE FUNCTION exoapp_sys.has_index(r regclass, looked text[], hashed text) RETURNS boolean LANGUAGE sql STABLE "
         "SET search_path = pg_catalog AS " + dollar(has_index) + ";",
         "CREATE FUNCTION exoapp_sys.install_indexes(wanted jsonb) RETURNS void LANGUAGE plpgsql "
@@ -1254,6 +1307,7 @@ SELECT EXISTS (
         f"OWNER TO {o}; ALTER FUNCTION exoapp_sys.runtime_log() OWNER TO {o};",
         *narrow.functions(o),
         "REVOKE EXECUTE ON ALL FUNCTIONS IN SCHEMA exoapp_sys FROM PUBLIC;",
+        f"GRANT EXECUTE ON FUNCTION exoapp_sys.unseen() TO {ident(writer)};",
     ]
 
 
@@ -1339,6 +1393,23 @@ def _policies(t: Table, rules: Rules, app: str, base: str, group: str, names: li
             f"CREATE POLICY a1_insert ON {q} FOR INSERT TO {g} WITH CHECK (true);",
             f"CREATE POLICY a1_update ON {q} FOR UPDATE TO {g} USING {vis} WITH CHECK (true);",
             f"CREATE POLICY a1_delete ON {q} FOR DELETE TO {g} USING {vis};"]
+
+
+def _read_back(t: Table, rules: Rules, app: str, base: str, writer: str) -> list[str]:
+    """What lets a user's statement read the table and leave a row there that the user does not see (module docstring, the
+    order of the state rules, 1), and refuses a RETURNING of such a row with what to do instead. The refusal names the A1
+    sentence and not what it says, which the state documentation keeps from the agent too (agent_description.py)."""
+    ops = {op for s in t.access_writes if (w := rules.write.get(s.id)) for op in w.ops}
+    if not ops & {"insert", "update"}:
+        return []
+    who = f"{t.access_read.id}: " if t.access_read is not None else "no access sentence: "
+    added = (f"{who}the user does not see the row of {t.qualified} that this statement adds, so RETURNING cannot give it. "
+             "Leave RETURNING out, and read the row in a later statement if the user comes to see it.")
+    changed = (f"{who}after this change the user no longer sees the row of {t.qualified}, so RETURNING cannot give it. Leave "
+               "RETURNING out: the change itself is allowed.")
+    return [f"-- {t.qualified}: rows the user writes and does not see",
+            f"SELECT exoapp_sys.read_back({literal(base_rel(base, t.name))}, {literal(f'{ident(app)}.{ident(t.name)}')}, "
+            f"{literal(writer)}, {literal(added)}, {literal(changed)});"]
 
 
 def _once(condition: str) -> str:
@@ -1947,6 +2018,27 @@ BEGIN
   END IF;
   RETURN NULL;
 END"""
+    ends = """
+DECLARE f text := 'lease_' || name; key text; moved text;
+BEGIN
+  SELECT string_agg(format('OLD.%I', a.attname), ', ' ORDER BY u.n),
+         string_agg(format('OLD.%1$I IS DISTINCT FROM NEW.%1$I', a.attname), ' OR ') INTO key, moved
+    FROM pg_index p CROSS JOIN LATERAL unnest(p.indkey::int2[]) WITH ORDINALITY u(att, n)
+    JOIN pg_attribute a ON a.attrelid = p.indrelid AND a.attnum = u.att WHERE p.indrelid = t AND p.indisprimary;
+  IF key IS NULL THEN RETURN; END IF;
+  IF length(f) > 63 THEN f := left(f, 54) || '_' || left(md5(f), 8); END IF;
+  EXECUTE format('CREATE FUNCTION exoapp_sys.%1$I() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog '
+                 'AS %2$L; ALTER FUNCTION exoapp_sys.%1$I() OWNER TO %3$I; REVOKE EXECUTE ON FUNCTION exoapp_sys.%1$I() FROM PUBLIC',
+                 f, format($body$
+BEGIN
+  IF TG_OP = 'TRUNCATE' THEN DELETE FROM exoapp_sys.queue_claims WHERE tbl = %1$L;
+  ELSE DELETE FROM exoapp_sys.queue_claims WHERE tbl = %1$L AND row_key = jsonb_build_array(%2$s)::text; END IF;
+  RETURN NULL;
+END$body$, name, key), owner);
+  EXECUTE format('CREATE TRIGGER q1_gone AFTER DELETE ON %1$s FOR EACH ROW EXECUTE FUNCTION exoapp_sys.%2$I(); '
+                 'CREATE TRIGGER q2_gone AFTER UPDATE ON %1$s FOR EACH ROW WHEN (%3$s) EXECUTE FUNCTION exoapp_sys.%2$I(); '
+                 'CREATE TRIGGER q3_gone AFTER TRUNCATE ON %1$s FOR EACH STATEMENT EXECUTE FUNCTION exoapp_sys.%2$I()', t, f, moved);
+END"""
     out = ["-- the server worker (server_worker.py): its leases, and the queue tables a transaction wrote (exoapp.q)",
            "CREATE TABLE exoapp_sys.queue_claims (tbl text NOT NULL, row_key text NOT NULL, worker text NOT NULL, "
            "until timestamptz NOT NULL, PRIMARY KEY (tbl, row_key));",
@@ -1975,27 +2067,6 @@ BEGIN
     PERFORM set_config('exoapp.w', CASE WHEN w = '' THEN TG_ARGV[0] ELSE w || ',' || TG_ARGV[0] END, true);
   END IF;
   RETURN NULL;
-END"""
-    ends = """
-DECLARE f text := 'lease_' || name; key text; moved text;
-BEGIN
-  SELECT string_agg(format('OLD.%I', a.attname), ', ' ORDER BY u.n),
-         string_agg(format('OLD.%1$I IS DISTINCT FROM NEW.%1$I', a.attname), ' OR ') INTO key, moved
-    FROM pg_index p CROSS JOIN LATERAL unnest(p.indkey::int2[]) WITH ORDINALITY u(att, n)
-    JOIN pg_attribute a ON a.attrelid = p.indrelid AND a.attnum = u.att WHERE p.indrelid = t AND p.indisprimary;
-  IF key IS NULL THEN RETURN; END IF;
-  IF length(f) > 63 THEN f := left(f, 54) || '_' || left(md5(f), 8); END IF;
-  EXECUTE format('CREATE FUNCTION exoapp_sys.%1$I() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog '
-                 'AS %2$L; ALTER FUNCTION exoapp_sys.%1$I() OWNER TO %3$I; REVOKE EXECUTE ON FUNCTION exoapp_sys.%1$I() FROM PUBLIC',
-                 f, format($body$
-BEGIN
-  IF TG_OP = 'TRUNCATE' THEN DELETE FROM exoapp_sys.queue_claims WHERE tbl = %1$L;
-  ELSE DELETE FROM exoapp_sys.queue_claims WHERE tbl = %1$L AND row_key = jsonb_build_array(%2$s)::text; END IF;
-  RETURN NULL;
-END$body$, name, key), owner);
-  EXECUTE format('CREATE TRIGGER q1_gone AFTER DELETE ON %1$s FOR EACH ROW EXECUTE FUNCTION exoapp_sys.%2$I(); '
-                 'CREATE TRIGGER q2_gone AFTER UPDATE ON %1$s FOR EACH ROW WHEN (%3$s) EXECUTE FUNCTION exoapp_sys.%2$I(); '
-                 'CREATE TRIGGER q3_gone AFTER TRUNCATE ON %1$s FOR EACH STATEMENT EXECUTE FUNCTION exoapp_sys.%2$I()', t, f, moved);
 END"""
     return ["-- the tables a transaction wrote (exoapp.w), which are told after its commit",
             "CREATE FUNCTION exoapp_sys.change_note() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER "
@@ -2110,15 +2181,31 @@ def role_name(app: str, user_id: str) -> str:
     return name[:63]
 
 
+def writer_name(app: str) -> str:
+    """The role in which the agent interface runs a statement that may leave a row which its user does not see."""
+    return f"{app}_writer"
+
+
+def grant_writer_sql(app: str, roles: str) -> str:
+    """Let the logins that the query `roles` names become <app>_writer, where the app state has that role."""
+    writer = writer_name(app)
+    return (f"DO $w$ DECLARE r text; BEGIN\n  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = {literal(writer)}) THEN\n"
+            f"    FOR r IN {roles} LOOP\n"
+            f"      IF NOT pg_has_role(r, {literal(writer)}, 'SET') THEN "
+            f"EXECUTE format('GRANT {ident(writer)} TO %I WITH INHERIT FALSE', r); END IF;\n    END LOOP;\n  END IF;\nEND $w$;")
+
+
 def user_sql(app: str, user_id: str, *, password: str | None = None) -> str:
     """The login role of one app user, in the <app>_user group, with the search_path that makes now() the app's
-    clock and SERIALIZABLE as its default isolation, and the row that tells me() whose login it is."""
+    clock and SERIALIZABLE as its default isolation, and the row that tells me() whose login it is. It may become
+    <app>_writer (_read_back) and has nothing of that role until it does."""
     role = role_name(app, user_id)
     pw = f" PASSWORD {literal(password)}" if password else ""
     return "\n".join([
         f"DO $u$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = {literal(role)}) THEN "
         f"CREATE ROLE {ident(role)} LOGIN{pw}; END IF; END $u$;",
         f"GRANT {ident(app + '_user')} TO {ident(role)};",
+        grant_writer_sql(app, f"SELECT {literal(role)}"),
         "DO $s$ BEGIN\n"
         f"  EXECUTE format('ALTER ROLE %I IN DATABASE %I SET search_path = exoapp, pg_catalog, %I', "
         f"{literal(role)}, current_database(), {literal(app)});\n"

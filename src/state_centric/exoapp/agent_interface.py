@@ -12,7 +12,7 @@ ROLLBACK / ABORT. Everything else is refused before it reaches PostgreSQL: SET a
 DDL, LOCK, SAVEPOINT, PREPARE and the rest. A user may not call set_config either (pg.py revokes it), so the
 transaction's bookkeeping in exoapp.* settings cannot be rewritten through a SELECT.
 The rules rest on this, so it does not hang on one reading of the text. The text is read as PostgreSQL's own scanner reads it
-(sqlread.py, Tokens). A read or a write then goes to PostgreSQL over the extended protocol (_send), in which PostgreSQL itself
+(sqlread.py, Tokens). A read or a write then goes to PostgreSQL over the extended protocol (send), in which PostgreSQL itself
 refuses a text of more than one command. And PostgreSQL's answer says what it ran: when that is no read or write, the
 transaction is rolled back.
 
@@ -57,6 +57,16 @@ applied them, COMMIT PREPARED; when it refuses, fails or does not answer in time
 the reason with the whole transaction undone (an outbox row queued in it is gone too, so no message leaves). The wait
 limit is not decided, so it has no default: an app with a table a device follows
 needs `device` and `device_wait`.
+
+A row the user does not see. A statement that adds or changes rows may leave one that the user does not see, as the write
+sentences allow; PostgreSQL refuses it all the same when the statement also reads the table, unless it runs as the role
+<app>_writer, which lets that row through (pg.py, the order of the state rules, 1). So a transaction that the interface
+began itself is run again when PostgreSQL has refused that, with such statements in that role, and those of a transaction
+that the agent opened run in it from the start: there is no way back there but a savepoint, and what runs after one has
+another transaction id than the rest, by which a rule may tell the rows of its transaction. A RETURNING whose rows the user
+sees when the statement ends gives them, such as the id of a group that the app has just made the user a member of; another
+is refused with a sentence that says to leave RETURNING out. `send` is the same for a connection of the caller's
+(../app_builder/rule_checker.py).
 
 Time (pg.py, Time). A statement's every read of PostgreSQL's clock reads the app's, exoapp.now(): the user's
 search_path makes a bare now() that function, and the interface rewrites the rest before it sends the statement
@@ -113,13 +123,16 @@ WRITING = {"insert", "update", "delete", "merge", "into", "share"}  # words of a
 RAN = {"SELECT", "INSERT", "UPDATE", "DELETE", "MERGE"}  # what PostgreSQL's answer to a read or a write begins with
 PREPARED_AFTER = 5  # uses of a statement on one connection, after which PostgreSQL keeps its plan
 COUNTED = 1000  # different statements whose uses are counted before the count begins anew
+READS_BACK = {"returning", "conflict", "update"}  # words of a statement that reads a table it adds or changes rows in
 
 
 class SQLError(Exception):
     """What the agent reads when a statement is refused or fails. `sqlstate` is PostgreSQL's code (None for a refusal of
-    the interface's own or the device's); `at` is the index of a batch's statement that failed (None: the COMMIT)."""
+    the interface's own or the device's); `at` is the index of a batch's statement that failed (None: the COMMIT);
+    `unseen`, that PostgreSQL refused a new row because the user would not see it."""
     sqlstate: str | None = None
     at: int | None = None
+    unseen: bool = False
 
 
 @dataclass
@@ -190,6 +203,19 @@ def only_reads(sql: str) -> bool:
     return not any(token[0] == "word" and word(token) in WRITING for token in tokens(sql, bodies=False))
 
 
+def _reads_back(sql: str) -> set[str]:
+    """The words by which the statement reads a table that it writes, if it does."""
+    words = {word(token) for token in tokens(sql, bodies=False) if token[0] == "word"}
+    return words & READS_BACK if words & WRITING else set()
+
+
+def _unseen(error: Exception) -> bool:
+    """Whether PostgreSQL refused a new row because the user would not see it (and not a stored one, which ON CONFLICT DO
+    UPDATE would change)."""
+    said = (getattr(getattr(error, "diag", None), "message_primary", None) or "")
+    return getattr(error, "sqlstate", None) == "42501" and said.startswith("new row violates row-level security policy for")
+
+
 def _operation(sql: str) -> str | None:
     """insert, update or delete when the statement itself is one (not inside a CTE), else None."""
     parts = statements(sql)
@@ -197,15 +223,25 @@ def _operation(sql: str) -> str | None:
     return words[0] if words and words[0] in ("insert", "update", "delete") else None
 
 
-def _send(conn: Any, sql: str, params: Any, *, prepare: bool = False) -> Any:
-    """The cursor of a user's statement, sent over the extended protocol (module docstring, What it accepts). psycopg sends one
-    without parameters over the simple protocol, which runs every command in the text, but a prepared one and one in a
-    pipeline go over the extended protocol. A statement is not prepared in a pipeline: psycopg would not notice there that
-    this failed, as it does in an aborted transaction, and would expect it from then on."""
-    if prepare:
+def send(conn: Any, sql: str, params: Any = None, *, writer: str | None = None, prepare: bool = False) -> Any:
+    """The cursor of a user's statement, run in the transaction that is open on `conn` over the extended protocol (module
+    docstring, What it accepts): psycopg sends one without parameters over the simple protocol, which runs every command in
+    the text, but a prepared one and one in a pipeline go over the extended protocol. One that reads a table it writes runs as
+    the role `writer`, when that is given (A row the user does not see). `prepare` keeps the plan of another for the next time.
+    Nothing is prepared in a pipeline: psycopg would not notice there that this failed, as it does in an aborted transaction,
+    and would expect the prepared statement from then on."""
+    words = _reads_back(sql) if writer else set()
+    if prepare and not words:
         return conn.execute(sql, params, prepare=True)
+    before = [f"SET LOCAL ROLE {pg.ident(writer)}", "SET LOCAL exoapp.unseen = off",
+              f"SET LOCAL exoapp.unread = {'off' if 'returning' in words else 'on'}"] if words else []
     with conn.pipeline():
-        return conn.execute(sql, params, prepare=False)
+        for setting in before:
+            conn.execute(setting, prepare=False)
+        cur = conn.execute(sql, params, prepare=False)
+        if before:
+            conn.execute("SET LOCAL ROLE NONE", prepare=False)
+    return cur
 
 
 def device_tables(schema: StateSchema) -> list[str]:
@@ -247,6 +283,8 @@ class AgentInterface:
         self.source: str | None = None  # what `changed` is told of who made the change
         self._tx: tracing.Txn | None = None  # the traced transaction that is open
         self._payload: dict[str, Any] | None = None  # the counters the last refusal carried
+        self._unseen = False  # a transaction of the interface's runs again for a row that the user does not see
+        self._role: str | None = None  # _writer's answer, once it is known; "" for none
         self.calls: list[dict[str, Any]] = []
         self.apis = SimpleNamespace(sql=SimpleNamespace(execute=self.execute, query=self.execute))
 
@@ -347,7 +385,28 @@ class AgentInterface:
     # the parts
     def _alone(self, run: Callable[[], Any], *, read_only: bool = False, undo: bool = False) -> Any:
         """What `run` returns, run in a transaction of its own that commits, or is undone when `undo`; run again when
-        PostgreSQL undid it for one that ran beside it (module docstring, Running again)."""
+        PostgreSQL undid it for one that ran beside it (module docstring, Running again), and once more when it leaves a row
+        that the user does not see."""
+        try:
+            return self._in_its_own(run, read_only, undo)
+        except SQLError as e:
+            if not e.unseen or not self._writer():
+                raise
+            self._unseen = True
+        try:
+            return self._in_its_own(run, read_only, undo)
+        finally:
+            self._unseen = False
+
+    def _writer(self) -> str | None:
+        """The role that lets a row through which the user does not see; None in an app state built before it."""
+        if self._role is None:
+            name = pg.writer_name(self.schema.name)
+            self._role = name if self.conn.execute("SELECT EXISTS (SELECT 1 FROM pg_catalog.pg_roles r WHERE r.rolname = %s AND "
+                                                   "pg_catalog.pg_has_role(r.oid, 'SET'))", (name,)).fetchone()[0] else ""
+        return self._role or None
+
+    def _in_its_own(self, run: Callable[[], Any], read_only: bool, undo: bool) -> Any:
         for attempt in range(1, TRIES + 1):
             self._start(read_only)
             try:
@@ -405,7 +464,8 @@ class AgentInterface:
         started = time.monotonic()
         sent = pg.clock_sql(sql, bodies=False)  # the app's clock (pg.py, Time): CURRENT_DATE reads exoapp.now() as now() does
         try:
-            cur = _send(self.conn, sent, params, prepare=self._often(sent))
+            cur = send(self.conn, sent, params, writer=self._writer() if self.open or self._unseen else None,
+                       prepare=self._often(sent))
             if (ran := (cur.statusmessage or "nothing").split()[0]) not in RAN:
                 raise self._stray(ran)
             if cur.description is None:
@@ -418,7 +478,7 @@ class AgentInterface:
             if self.open:
                 text += "\nThe transaction is aborted: send ROLLBACK, then start again."
             error = SQLError(text)
-            error.sqlstate = getattr(e, "sqlstate", None)
+            error.sqlstate, error.unseen = getattr(e, "sqlstate", None), _unseen(e)
             if self._tx is not None:
                 failure = self._error(e, text)
                 self._failure = self._failure or failure  # the first failure is the transaction's
@@ -621,13 +681,28 @@ class AgentInterface:
     def _privilege(self, primary: str, sql: str | None) -> str:
         """A refusal with SQLSTATE 42501: the access trigger's (it names the sentences) as it is; PostgreSQL's own
         privilege error turned into the table's write sentences and the columns they let the user set."""
-        if re.match(r"^(no access sentence of |[\w]+\.A\d+(, [\w]+\.A\d+)*: )", primary):
+        if re.match(r"^(no access sentence|[\w]+\.A\d+(, [\w]+\.A\d+)*: )", primary):
             return f"refused: {primary}"
+        if m := re.match(r'new row violates row-level security policy( \(USING expression\))? for table "([^"]+)"', primary):
+            return "refused: " + self._unseen_message(m.group(2), stored=m.group(1) is not None)
         m = re.search(r'permission denied for (?:table|view|relation) "?([\w]+)"?', primary)
         t = self.schema.table(m.group(1)) if m else None
         if t is None:
             return f"permission denied: {primary}"
         return "refused: " + self._columns_message(t, _operation(sql or ""))
+
+    def _unseen_message(self, name: str, stored: bool) -> str:
+        """What PostgreSQL's refusal of a row that the user does not see means: a stored one that ON CONFLICT DO UPDATE
+        would change, or a new one in a table whose primary key the user does not see (pg.py, _read_back)."""
+        t = self.schema.table(name)
+        where = t.qualified if t is not None else name
+        who = f"{t.access_read.id}: " if t is not None and t.access_read is not None else ""
+        if stored:
+            return (f"{who}a row of {where} that the user does not see already has the new row's key, and ON CONFLICT DO UPDATE "
+                    "would change it. Give the new row another key.")
+        return (f"{who}the statement leaves a row of {where} that the user does not see and reads that table as well, which "
+                "PostgreSQL refuses. Add the row without RETURNING and ON CONFLICT; an UPDATE has to leave a row that the user "
+                "sees.")
 
     def _columns_message(self, t: Table, op: str | None) -> str:
         by_app = [c.name for c in t.columns if not c.by_user]

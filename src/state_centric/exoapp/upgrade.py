@@ -281,6 +281,7 @@ def upgrade(conn: Any, schema: StateSchema, rules: pg.Rules, *, base: str | None
         conn.execute("\n".join(pg.script(schema, rules, base=base, create=create, owner=owner, trace=trace,
                                          existing=existing)))
         _put_back(conn)
+        conn.execute(pg.grant_writer_sql(app, "SELECT u.role_name FROM exoapp_sys.users u JOIN pg_roles p ON p.rolname = u.role_name"))
 
         now = _look(conn, app, base, create).columns
         anew = {g.table for g in going if g.again and g.column is None}
@@ -375,7 +376,7 @@ def _take_off(conn: Any, app: str, base: str) -> None:
     for name, rel in conn.execute(
             "SELECT p.polname::text, p.polrelid::regclass::text FROM pg_policy p JOIN pg_class c ON c.oid = p.polrelid "
             "JOIN pg_namespace s ON s.oid = c.relnamespace WHERE s.nspname = ANY (%s) AND p.polname IN "
-            "('a1_select', 'a1_insert', 'a1_update', 'a1_delete')", [schemas]).fetchall():
+            "('a1_select', 'a1_insert', 'a1_update', 'a1_delete', 'a0_unseen')", [schemas]).fetchall():
         conn.execute(f"DROP POLICY {name} ON {rel}")
         if name == "a1_select":
             conn.execute(f"ALTER TABLE {rel} DISABLE ROW LEVEL SECURITY")

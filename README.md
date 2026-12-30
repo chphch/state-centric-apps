@@ -96,6 +96,8 @@ Each `sql` is one read or one write: `SELECT`, `INSERT`, `UPDATE`, `DELETE`, or 
 
 Placeholders are `%s`, or `%(name)s` with an object as `params`. A transaction that PostgreSQL undoes because another ran beside it (SQLSTATE 40001) is run again by the server when it was a batch or a single statement.
 
+A statement may leave a row that its user does not see, when the access rules allow the write. `RETURNING` gives rows that the user sees when the statement ends, such as a group that the app has just made the user a member of; for any other row it is refused, and the error says to leave `RETURNING` out.
+
 The server does not need a restart when its database had one. A request waits up to 10 seconds for the database to answer, and a batch whose connection ended before its commit is run again. One whose commit was on the way fails with an error that says it may have been committed: read before you send it again. The worker that runs the server functions waits for as long as it takes, and `/health` says so.
 
 A GUI reads the current `seq`, then its data, and then asks for the changes after that `seq` in a loop, reading again what the tables named there feed.
