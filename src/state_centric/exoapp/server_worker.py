@@ -380,10 +380,11 @@ class Worker:
 
     def _pending_keys(self, b: Binding) -> list[str]:
         key = self._key_expr(b.table.name)
+        in_order = ", ".join(f"t.{pg.ident(k)}" for k in self._keys[b.table.name])  # as numbers, not as their text
         rows = self._ask(
             f"SELECT {key} FROM {self._qualified(b.table.name)} t WHERE ({b.pending}) AND NOT EXISTS ("
             f"SELECT 1 FROM exoapp_sys.queue_claims c WHERE c.tbl = %s AND c.row_key = {key} "
-            f"AND c.until > clock_timestamp()) ORDER BY 1 LIMIT {BATCH}", (b.table.name,)).fetchall()
+            f"AND c.until > clock_timestamp()) ORDER BY {in_order} LIMIT {BATCH}", (b.table.name,)).fetchall()
         return [r[0] for r in rows]
 
     def _claim(self, b: Binding, key: str) -> bool:
