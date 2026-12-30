@@ -502,6 +502,9 @@ unit's key in the text variable exoapp_unit (cast it to compare it with a column
 statement of the transaction, and writes as the app.
 - A state constraint's violations is a SELECT returning one column named ident (the row's key, as text), one row per \
 row that breaks it, over the tables the sentence names.
+- Compare a column in its own type; when the two sides have different types, cast the other side (t.id = \
+NEW.ref::bigint, never t.id::text = NEW.ref::text). PostgreSQL uses no index for a column that is cast, so the rule \
+would read the whole table for every row written.
 - Where the sentence leaves something open, translate what it says and leave the rest unconstrained.
 
 <state spec>
