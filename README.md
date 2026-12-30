@@ -151,6 +151,6 @@ Porting an existing app needs, besides its code, a way to start the original app
 
 ## About the documents
 
-The design documents beside the code (`app_builder/README.md`, `exoapp/README.md`, `state_schema/README.md`) are written in Korean. They are the documents the code follows, and the app builder gives parts of them to the model as they are, so they are kept unchanged from the evaluated version.
+The design documents beside the code (`app_builder/README.md`, `exoapp/README.md`, `state_schema/README.md`) are written in Korean. They are the documents the code follows. The app builder gives parts of them to the model as they are, and those parts are unchanged from the evaluated version; the other parts change with the code.
 
 No license has been chosen yet. The code is shared for the review of the paper.
