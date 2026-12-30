@@ -85,6 +85,12 @@ PREPARED) succeeds, sends NOTIFY on the app's channel (queue_channel) for each t
 ran NOTIFY, and the agent interface prepares every transaction that changed a runtime table, as the request of the paper's Section 5 does
 when it extends a rest and queues a message together. exoapp_sys.queue_claims holds the worker's leases.
 
+Written tables. A row trigger (w0_change) on every table appends the table's name as the agent writes it
+(<app>.<table>) to the transaction-local setting exoapp.w, once per transaction, whoever wrote the row: a statement, a
+trigger, a foreign key's cascade. The agent interface and the server worker read it before they commit and tell what
+changed after (server.py, /changes). It is a row trigger because a statement trigger also fires for a statement that
+reached no row, as many of the app's triggers' statements do, and that is no change.
+
 Isolation. The commit-time check reads a snapshot, so two concurrent transactions can each pass while together
 breaking a constraint (write skew: each adds a rest for one user while the other is uncommitted). SERIALIZABLE
 isolation makes PostgreSQL abort one of them. A transaction that writes a table a constraint reads therefore runs
@@ -924,6 +930,7 @@ def emit(schema: StateSchema, rules: Rules, *, base: str | None = None, create: 
                     f"CREATE TRIGGER r0_runtime AFTER INSERT OR UPDATE OR DELETE ON {base_rel(base, t.name)} "
                     "FOR EACH ROW EXECUTE FUNCTION exoapp_sys.runtime_log();"]
     out += _queues(schema, base, owner)
+    out += _written(schema, base, owner)
     out += _constraints(schema, rules, app, base, owner, names)
     out += ["SELECT exoapp_sys.install_checks();", "COMMIT;"]
     return "\n".join(out) + "\n"
@@ -1772,6 +1779,24 @@ END"""
                 f"CREATE TRIGGER q0_queue AFTER INSERT OR UPDATE ON {base_rel(base, name)} FOR EACH STATEMENT "
                 "EXECUTE FUNCTION exoapp_sys.queue_note();"]
     return out
+
+
+def _written(schema: StateSchema, base: str, owner: str) -> list[str]:
+    """What notes the tables a transaction wrote (module docstring, Written tables)."""
+    body = """
+DECLARE w text := coalesce(current_setting('exoapp.w', true), '');
+BEGIN
+  IF NOT (TG_ARGV[0] = ANY (string_to_array(w, ','))) THEN
+    PERFORM set_config('exoapp.w', CASE WHEN w = '' THEN TG_ARGV[0] ELSE w || ',' || TG_ARGV[0] END, true);
+  END IF;
+  RETURN NULL;
+END"""
+    return ["-- the tables a transaction wrote (exoapp.w), which are told after its commit",
+            "CREATE FUNCTION exoapp_sys.change_note() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER "
+            "SET search_path = exoapp, pg_catalog AS " + dollar(body) + ";",
+            f"ALTER FUNCTION exoapp_sys.change_note() OWNER TO {ident(owner)};"] + [
+        f"CREATE TRIGGER w0_change AFTER INSERT OR UPDATE OR DELETE ON {base_rel(base, t.name)} FOR EACH ROW "
+        f"EXECUTE FUNCTION exoapp_sys.change_note({literal(t.qualified)});" for t in schema.tables]
 
 
 def _constraints(schema: StateSchema, rules: Rules, app: str, base: str, owner: str, names: list[str]) -> list[str]:

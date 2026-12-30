@@ -5,7 +5,7 @@ the outcome back to the row (../state_schema/README.md, minimal code library).
     bind(schema, bodies)                  the schema's server functions, each bound to its body (BindError names every
                                           function without one, or with a body of the wrong shape)
     load_bodies(folder)                   the bodies in a folder, one module per function: <function>.py
-    Worker(conninfo, schema, bindings, *, base=, role=, attempts=3, backoff=1.0, lease=300.0, name=)
+    Worker(conninfo, schema, bindings, *, base=, role=, attempts=3, backoff=1.0, lease=300.0, name=, changed=)
       .run_once() -> list[Outcome]        every row that has no outcome yet: claim it, run its body, write the outcome
       .serve(stop=None, poll=30.0)        LISTEN for committed queue writes and run_once on each, and every `poll` s
       .close()
@@ -61,6 +61,9 @@ What the worker guarantees.
 - What it says it did. An outcome may carry `did`, what the action did in the body's own words ({"columns": ...,
   "did": "sent the message to <address>"}); the debugging trace (trace.py) keeps it with the row, the outcome and the
   row changes of the outcome's transaction, and a body that does not say leaves it empty.
+
+- What it changed. `changed` is called after the commit of an outcome with the tables its transaction wrote, the
+  triggers' writes included (pg.py, Written tables), and the function's name.
 
 Needs psycopg 3.2 or later (Connection.notifies with a timeout).
 """
@@ -232,7 +235,8 @@ class Worker:
 
     def __init__(self, conninfo: str, schema: StateSchema, bindings: list[Binding], *, base: str | None = None,
                  role: str | None = None, attempts: int = ATTEMPTS, backoff: float = BACKOFF, lease: float = LEASE,
-                 name: str | None = None, trace: tracing.Sink | None = None):
+                 name: str | None = None, trace: tracing.Sink | None = None,
+                 changed: Callable[[list[str], str], None] | None = None):
         if attempts < 1:
             raise ValueError("attempts counts every try, the first included: at least 1")
         import psycopg  # noqa: PLC0415 - only the worker needs a database driver
@@ -244,6 +248,7 @@ class Worker:
         self.attempts, self.backoff, self.lease = attempts, backoff, lease
         self.name = name or f"worker-{uuid.uuid4().hex[:8]}"
         self.trace = trace
+        self.changed = changed
         self._payload: dict[str, Any] | None = None  # the outcome's counts and row changes (trace.py)
         self.channel = pg.queue_channel(schema.name)
         self.conn = psycopg.connect(conninfo, autocommit=True)
@@ -386,12 +391,17 @@ class Worker:
                     return f"{b.function}: the outcome {values!r} leaves the row pending ({b.pending})"
                 self.conn.execute("DELETE FROM exoapp_sys.queue_claims WHERE tbl = %s AND row_key = %s AND worker = %s",
                                   (b.table.name, key, self.name))
+                # the triggers run at COMMIT and the state constraints now, so that what they write is noted too
+                self.conn.execute("SET CONSTRAINTS ALL IMMEDIATE")
+                written = self.conn.execute("SELECT current_setting('exoapp.w', true)").fetchone()[0]
                 if self.trace is not None:
                     counts, changes = self.conn.execute(
                         "SELECT current_setting('exoapp.trc', true), current_setting('exoapp.trw', true)").fetchone()
                     self._payload = {"counts": json.loads(counts) if counts else {},
                                      "changes": json.loads(changes) if changes else []}
                 self.conn.execute("COMMIT")
+                if written and self.changed is not None:
+                    self.changed(written.split(","), b.function)
                 return None
             except self._psycopg.errors.SerializationFailure:
                 self.conn.execute("ROLLBACK")

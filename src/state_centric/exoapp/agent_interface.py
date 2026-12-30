@@ -4,6 +4,7 @@ own login role (pg.user_sql), so row-level security, the access checks and me() 
 
     iface = AgentInterface(conninfo, schema, rules, device=..., device_wait=...)   # conninfo logs in as the user
     iface.apis.sql.execute("SELECT id FROM heart.sets")                            # -> [{"id": ...}, ...]
+    iface.batch([("SELECT id FROM heart.sets", None), ...], rollback=False)        # -> [result, ...]
 
 What it accepts (classify): one statement per call that reads or writes (SELECT, WITH, VALUES, TABLE, INSERT,
 UPDATE, DELETE, MERGE; a data-modifying CTE is a write), and BEGIN / START TRANSACTION, COMMIT / END and
@@ -15,6 +16,22 @@ Transactions. A statement sent outside BEGIN is a
 transaction of its own. BEGIN opens a SERIALIZABLE transaction that lasts until the agent's COMMIT or ROLLBACK. When
 a statement fails inside it, PostgreSQL aborts the transaction and keeps it aborted until ROLLBACK, as psql does; a
 COMMIT of an aborted transaction rolls it back and says so.
+
+A batch (batch) is several statements in one transaction of their own, for a client that knows them all beforehand, as
+a GUI does: each statement's result, or an SQLError whose `at` is the index of the one that failed (None when the COMMIT
+did). It takes reads and writes only, and runs, commits and refuses as the same statements between BEGIN and COMMIT
+would; with rollback=True it undoes what the statements did instead, and asks and tells nobody. A batch that only reads
+runs READ ONLY: beside no writing transaction it then keeps no record of what it read, so it neither fails nor makes a
+write fail. One whose SELECT calls a function that writes after all is run again as a writing one.
+
+Running again. PostgreSQL undoes a SERIALIZABLE transaction that it cannot order among those that ran beside it (40001),
+or that waits for one waiting for it (40P01). The transactions that the interface begins and ends itself, a statement
+outside BEGIN and a batch, are run again then, TRIES times in all, after a short random wait: their client has been told
+nothing yet. No device has been asked either, since a transaction is prepared first and a prepared one can no longer
+fail that way. A transaction the agent opened is the agent's to run again: it has read the results.
+
+What changed. `changed` is called after each commit that wrote a table, with those tables (<app>.<table>, the triggers'
+writes included; pg.py, Written tables) and the interface's `source`, whatever its owner set it to for the request.
 
 COMMIT (the changes go to the device that
 follows the rows). The interface first runs the
@@ -64,6 +81,7 @@ runtime table.
 from __future__ import annotations
 
 import json
+import random
 import re
 import threading
 import time
@@ -79,10 +97,16 @@ from .schema import StateSchema, Table
 READ_WRITE = {"select", "with", "values", "table", "insert", "update", "delete", "merge"}
 ACCEPTED = ("one statement per call: a read or a write (SELECT, WITH, VALUES, TABLE, INSERT, UPDATE, DELETE), "
             "or BEGIN, COMMIT, ROLLBACK")
+TRIES = 5  # how often a transaction the interface began itself runs in all (module docstring, Running again)
+UNDONE = ("40001", "40P01")  # PostgreSQL undid the transaction for one that ran beside it: it may be run again
+WRITING = {"insert", "update", "delete", "merge", "into", "share"}  # words of a statement READ ONLY would refuse
 
 
 class SQLError(Exception):
-    """What the agent reads when a statement is refused or fails."""
+    """What the agent reads when a statement is refused or fails. `sqlstate` is PostgreSQL's code (None for a refusal of
+    the interface's own or the device's); `at` is the index of a batch's statement that failed (None: the COMMIT)."""
+    sqlstate: str | None = None
+    at: int | None = None
 
 
 @dataclass
@@ -218,6 +242,12 @@ def classify(sql: Any) -> str:
     raise SQLError(f"{shown} is not accepted: send {ACCEPTED}.")
 
 
+def only_reads(sql: str) -> bool:
+    """Whether the statement holds no word that a writing or locking one has (outside strings, quoted names and
+    comments), so that it may run READ ONLY. A function it calls may write all the same."""
+    return not any(kind == "word" and word.lower() in WRITING for kind, word in pg._pg_tokens(sql))
+
+
 def _operation(sql: str) -> str | None:
     """insert, update or delete when the statement itself is one (not inside a CTE), else None."""
     words = _words(sql)
@@ -237,7 +267,8 @@ class AgentInterface:
     """apis.sql for one app user. `conninfo` logs in as that user's role (pg.role_name(app, user_id))."""
 
     def __init__(self, conninfo: str, schema: StateSchema, rules: pg.Rules, *, device: Device | None = None,
-                 device_wait: float | None = None, trace: tracing.Trace | None = None):
+                 device_wait: float | None = None, trace: tracing.Trace | None = None,
+                 changed: Callable[[list[str], str | None], None] | None = None):
         self.followed = set(device_tables(schema))
         if self.followed and device is None:
             raise ValueError(f"a device follows {', '.join(sorted(self.followed))} of {schema.name}: pass device= "
@@ -254,13 +285,20 @@ class AgentInterface:
         self.conn = psycopg.connect(conninfo, autocommit=True)
         self.open = False  # inside the agent's BEGIN ... COMMIT
         self.trace = trace
+        self.changed = changed
+        self.source: str | None = None  # what `changed` is told of who made the change
         self._tx: tracing.Txn | None = None  # the traced transaction that is open
         self._payload: dict[str, Any] | None = None  # the counters the last refusal carried
         self.calls: list[dict[str, Any]] = []
         self.apis = SimpleNamespace(sql=SimpleNamespace(execute=self.execute, query=self.execute))
 
+    @property
+    def idle(self) -> bool:
+        """Whether the connection is sound and in no transaction."""
+        return self.conn.info.transaction_status == self._psycopg.pq.TransactionStatus.IDLE
+
     def close(self) -> None:
-        if self.conn.info.transaction_status != self._psycopg.pq.TransactionStatus.IDLE:
+        if not self.idle:
             self.conn.execute("ROLLBACK")
             self._trace_end("rolled_back", error={"kind": "closed", "message": "the session was closed"})
         self.conn.close()
@@ -286,14 +324,7 @@ class AgentInterface:
             elif self.open:
                 out = self._run(sql, params)
             else:
-                self._start()
-                try:
-                    out = self._run(sql, params)
-                except SQLError:
-                    self.conn.execute("ROLLBACK")
-                    self._trace_end("rolled_back", error=self._failure)
-                    raise
-                self._commit()
+                out = self._alone(lambda: self._run(sql, params))
         except SQLError as e:
             record["error"] = str(e)
             if self.trace is not None and not getattr(e, "traced", False):
@@ -305,10 +336,73 @@ class AgentInterface:
         record["result"] = out if isinstance(out, dict) else {"rows": len(out)}
         return out
 
+    def batch(self, statements: list[tuple[Any, Any]], *, rollback: bool = False) -> list[Any]:
+        """The result of each (sql, params) of `statements`, run in one transaction (module docstring, A batch)."""
+        record: dict[str, Any] = {"sql": [sql for sql, _ in statements], "params": [params for _, params in statements]}
+        self.calls.append(record)
+
+        def run() -> list[Any]:
+            out = []
+            for at, (sql, params) in enumerate(statements):
+                try:
+                    out.append(self._run(sql, params))
+                except SQLError as e:
+                    e.at = at
+                    raise
+            return out
+
+        try:
+            if self.open:
+                raise SQLError("a transaction is already open: COMMIT or ROLLBACK it first.")
+            for at, (sql, _) in enumerate(statements):
+                try:
+                    if classify(sql) != "statement":
+                        raise SQLError("a batch is one transaction of its own: leave out BEGIN, COMMIT and ROLLBACK.")
+                except SQLError as e:
+                    e.at = at
+                    raise
+            if not statements:
+                return []
+            read_only = all(only_reads(sql) for sql, _ in statements)
+            try:
+                out = self._alone(run, read_only=read_only, undo=rollback)
+            except SQLError as e:
+                if not read_only or e.sqlstate != "25006":  # read_only_sql_transaction: a function it calls writes
+                    raise
+                out = self._alone(run, undo=rollback)
+        except SQLError as e:
+            record["error"] = str(e)
+            raise
+        record["result"] = [r if isinstance(r, dict) else {"rows": len(r)} for r in out]
+        return out
+
     # the parts
-    def _start(self) -> None:
+    def _alone(self, run: Callable[[], Any], *, read_only: bool = False, undo: bool = False) -> Any:
+        """What `run` returns, run in a transaction of its own that commits, or is undone when `undo`; run again when
+        PostgreSQL undid it for one that ran beside it (module docstring, Running again)."""
+        for attempt in range(1, TRIES + 1):
+            self._start(read_only)
+            try:
+                try:
+                    out = run()
+                except SQLError:
+                    self.conn.execute("ROLLBACK")
+                    self._trace_end("rolled_back", error=self._failure)
+                    raise
+                if undo:
+                    self.conn.execute("ROLLBACK")
+                    self._trace_end("rolled_back")
+                else:
+                    self._commit(read_only)
+                return out
+            except SQLError as e:
+                if e.sqlstate not in UNDONE or attempt == TRIES:
+                    raise
+            time.sleep(random.uniform(0.01, 0.05) * attempt)  # apart from the one it collided with, which may retry too
+
+    def _start(self, read_only: bool = False) -> None:
         """A SERIALIZABLE transaction, in the zone of the user it acts for when the app's zone is per user."""
-        self.conn.execute("BEGIN ISOLATION LEVEL SERIALIZABLE")
+        self.conn.execute("BEGIN ISOLATION LEVEL SERIALIZABLE" + (" READ ONLY" if read_only else ""))
         if self.zone_per_user:
             zone = self.conn.execute("SELECT exoapp.zone()").fetchone()[0]
             self.conn.execute(f"SET LOCAL TIME ZONE {pg.literal(zone)}")
@@ -351,6 +445,7 @@ class AgentInterface:
             if self.open:
                 text += "\nThe transaction is aborted: send ROLLBACK, then start again."
             error = SQLError(text)
+            error.sqlstate = getattr(e, "sqlstate", None)
             if self._tx is not None:
                 failure = self._error(e, text)
                 self._failure = self._failure or failure  # the first failure is the transaction's
@@ -385,31 +480,36 @@ class AgentInterface:
             tx, self._tx = self._tx, None
             self.trace.end(tx, outcome, **kw)
 
-    def _commit(self) -> dict[str, str]:
-        """Commit the open transaction: through the device when it changed a runtime table (module docstring)."""
+    def _commit(self, read_only: bool = False) -> dict[str, str]:
+        """Commit the open transaction: through the device when it changed a runtime table (module docstring). A READ
+        ONLY one has nothing to check, to send or to tell."""
         status = self.conn.info.transaction_status
         if status == self._psycopg.pq.TransactionStatus.INERROR:
             self.conn.execute("ROLLBACK")
             self._trace_end("rolled_back", error=self._failure)
             raise SQLError("The transaction was rolled back: a statement in it failed, so nothing was committed.")
         try:  # the triggers run at COMMIT, then the state constraints, before the device is asked (module docstring)
-            self.conn.execute("SET CONSTRAINTS ALL IMMEDIATE")
+            if not read_only:
+                self.conn.execute("SET CONSTRAINTS ALL IMMEDIATE")
         except self._psycopg.Error as e:
             self.conn.execute("ROLLBACK")
             text = self.message(e) + "\nThe transaction was rolled back" \
                 + ("; the device was not asked." if self.followed else ".")
             self._trace_end("refused_at_commit", error=self._error(e, text), payload=self._payload)
-            raise self._traced(SQLError(text)) from None
+            raise self._traced(SQLError(text), e) from None
         commit_payload = self._counters() if self._tx is not None else None
-        changes = self._runtime_changes()
-        queues = self._queue_writes()
+        changes = [] if read_only else self._runtime_changes()
+        queues, written = ([], []) if read_only else self._noted()
         if not changes:
             try:
                 self.conn.execute("COMMIT")
             except self._psycopg.Error as e:
+                if self.conn.closed:  # lost on the way: whether it committed is not known, so nothing says it did not
+                    raise
                 text = self.message(e) + "\nThe transaction was rolled back."
                 self._trace_end("refused_at_commit", error=self._error(e, text), payload=commit_payload)
-                raise self._traced(SQLError(text)) from None
+                raise self._traced(SQLError(text), e) from None
+            self._tell(written)
             self._wake(queues)
             self._trace_end("committed", payload=commit_payload, queued=queues)
             return {"transaction": "committed"}
@@ -419,7 +519,7 @@ class AgentInterface:
         except self._psycopg.Error as e:
             text = self.message(e) + "\nThe transaction was rolled back; the device was not asked."
             self._trace_end("refused_at_commit", error=self._error(e, text), payload=commit_payload)
-            raise self._traced(SQLError(text)) from None
+            raise self._traced(SQLError(text), e) from None
         asked = time.monotonic()
         answer = self._ask_device(changes)
         device = None
@@ -429,6 +529,7 @@ class AgentInterface:
                       "result": "applied" if answer.applied else self._device_result(answer)}
         if answer.applied:
             self.conn.execute(f"COMMIT PREPARED {pg.literal(gid)}")
+            self._tell(written)
             self._wake(queues)
             self._trace_end("committed", payload=commit_payload, device=device, queued=queues)
             return {"transaction": "committed", "device": "applied"}
@@ -440,8 +541,9 @@ class AgentInterface:
             f"{answer.reason or 'no reason given'}. The whole transaction was rolled back."))
 
     @staticmethod
-    def _traced(error: SQLError) -> SQLError:
+    def _traced(error: SQLError, cause: Exception | None = None) -> SQLError:
         error.traced = True  # the trace has its own record of it (execute)
+        error.sqlstate = getattr(cause, "sqlstate", None)
         return error
 
     @staticmethod
@@ -453,10 +555,17 @@ class AgentInterface:
             return "failed"
         return "refused"
 
-    def _queue_writes(self) -> list[str]:
-        """The queue tables the open transaction wrote (pg.py, Queue tables: exoapp.q)."""
-        raw = self.conn.execute("SELECT current_setting('exoapp.q', true)").fetchone()[0]
-        return [t for t in (raw or "").split(",") if t]
+    def _noted(self) -> tuple[list[str], list[str]]:
+        """The queue tables the open transaction wrote (pg.py, Queue tables: exoapp.q), and every table it wrote (pg.py,
+        Written tables: exoapp.w)."""
+        queues, written = self.conn.execute(
+            "SELECT current_setting('exoapp.q', true), current_setting('exoapp.w', true)").fetchone()
+        return [t for t in (queues or "").split(",") if t], [t for t in (written or "").split(",") if t]
+
+    def _tell(self, written: list[str]) -> None:
+        """After the commit: the tables it wrote, to whoever listens (module docstring, What changed)."""
+        if written and self.changed is not None:
+            self.changed(written, self.source)
 
     def _wake(self, queues: list[str]) -> None:
         """After the commit: tell the server worker (server_worker.py) which queue tables have committed rows. NOTIFY
