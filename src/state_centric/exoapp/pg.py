@@ -131,6 +131,8 @@ from pathlib import Path
 from typing import Any
 
 from .schema import RESTORED, Column, StateSchema, Table, app_table
+from .sqlread import tokens
+from .sqlread import word as _word
 from .timeforms import EPOCH_FORMS
 
 FORMAT = "exoapp-compiled/2"
@@ -518,40 +520,13 @@ CLOCK_INPUTS = {"now": NOW, "today": "date_trunc('day', exoapp.now())",
                 "tomorrow": "date_trunc('day', exoapp.now()) + interval '1 day'",
                 "yesterday": "date_trunc('day', exoapp.now()) - interval '1 day'"}
 _TIME_TYPES = {"date", "time", "timetz", "timestamp", "timestamptz"}
-_PG_TOKEN = re.compile(r"""
-    (?P<ws>\s+)
-  | (?P<comment>--[^\n]*|/\*.*?(?:\*/|\Z))
-  | (?P<string>[Ee]'(?:[^'\\]|\\.|'')*(?:'|\Z)|'(?:[^']|'')*(?:'|\Z))
-  | (?P<ident>"(?:[^"]|"")*(?:"|\Z))
-  | (?P<dollar>\$[A-Za-z_][A-Za-z0-9_]*\$|\$\$)
-  | (?P<word>[A-Za-z_][A-Za-z0-9_$]*)
-  | (?P<number>(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)
-  | (?P<op>::|.)
-""", re.S | re.X)
 
 
-def _pg_tokens(sql: str) -> list[tuple[str, str]]:
-    """PostgreSQL text as (kind, text) tokens, whose texts join back to it. A dollar quote's tag is a token of its own
-    and what it encloses is read as code: in what this module rewrites a dollar quote holds a function's or a DO
-    block's body."""
-    return [(m.lastgroup or "op", m.group()) for m in _PG_TOKEN.finditer(sql)]
-
-
-def _word(token: tuple[str, str] | None) -> str:
-    """A word's or quoted name's name, lower case for a word."""
-    if token is None:
-        return ""
-    kind, text = token
-    if kind == "ident":
-        return text[1:-1].replace('""', '"')
-    return text.lower() if kind == "word" else text
-
-
-def _clock_edits(sql: str, *, bare_now: bool = True) -> list[tuple[int, int, str, str]]:
+def _clock_edits(sql: str, *, bare_now: bool = True, bodies: bool = True) -> list[tuple[int, int, str, str]]:
     """Each read of PostgreSQL's clock in `sql` outside strings, quoted names and comments, as (first token, last
     token, the text it is, the text that reads exoapp.now() instead). bare_now=False leaves out a bare now(), which a
-    function whose search_path puts exoapp first reads as exoapp.now()."""
-    toks = _pg_tokens(sql)
+    function whose search_path puts exoapp first reads as exoapp.now(); bodies is sqlread.tokens's."""
+    toks = tokens(sql, bodies=bodies)
     sig = [i for i, (kind, _) in enumerate(toks) if kind not in ("ws", "comment")]
 
     def at(k: int) -> tuple[str, str] | None:
@@ -620,14 +595,15 @@ def _clock_edits(sql: str, *, bare_now: bool = True) -> list[tuple[int, int, str
     return out
 
 
-def clock_sql(sql: str) -> str:
+def clock_sql(sql: str, *, bodies: bool = True) -> str:
     """`sql` with every read of PostgreSQL's own clock reading the app's clock, exoapp.now(), in the type the read
     has (module docstring, Time): now() and its kin become exoapp.now(), CURRENT_DATE (exoapp.now())::date,
-    'today'::date (date_trunc('day', exoapp.now()))::date. Text in strings, quoted names and comments stays."""
-    edits = _clock_edits(sql)
+    'today'::date (date_trunc('day', exoapp.now()))::date. Text in strings, quoted names and comments stays. What a dollar
+    quote encloses is code, a function's or a DO block's body; in a user's statement (bodies=False) it is a string."""
+    edits = _clock_edits(sql, bodies=bodies)
     if not edits:
         return sql
-    toks = [t for _, t in _pg_tokens(sql)]
+    toks = [t for _, t in tokens(sql, bodies=bodies)]
     for first, last, _, new in reversed(edits):
         toks[first:last + 1] = [new]
     return "".join(toks)
