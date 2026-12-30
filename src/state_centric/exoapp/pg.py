@@ -112,7 +112,9 @@ exoapp.q after an insert or update. The agent interface reads it before committi
 PREPARED) succeeds, sends NOTIFY on the app's channel (queue_channel) for each table, which wakes the server worker
 (server_worker.py). The trigger cannot send NOTIFY itself: PostgreSQL refuses PREPARE TRANSACTION in a transaction that
 ran NOTIFY, and the agent interface prepares every transaction that changed a runtime table, as the request of the paper's Section 5 does
-when it extends a rest and queues a message together. exoapp_sys.queue_claims holds the worker's leases.
+when it extends a rest and queues a message together. exoapp_sys.queue_claims holds the worker's leases. A row that is
+deleted, or gets another key, takes its lease along (q1_gone, q2_gone, q3_gone): a new row may get the key of a deleted one,
+and the outcome of what the worker did for the old row is not the new row's.
 
 Written tables. A row trigger (w0_change) on every table appends the table's name as the agent writes it
 (<app>.<table>) to the transaction-local setting exoapp.w, once per transaction, whoever wrote the row: a statement, a
@@ -1951,12 +1953,16 @@ END"""
            f"ALTER TABLE exoapp_sys.queue_claims OWNER TO {o};",
            "CREATE FUNCTION exoapp_sys.queue_note() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER "
            "SET search_path = exoapp, pg_catalog AS " + dollar(body) + ";",
-           f"ALTER FUNCTION exoapp_sys.queue_note() OWNER TO {o};"]
+           f"ALTER FUNCTION exoapp_sys.queue_note() OWNER TO {o};",
+           "CREATE FUNCTION exoapp_sys.lease_ends(t regclass, name text, owner text) RETURNS void LANGUAGE plpgsql "
+           "SET search_path = pg_catalog AS " + dollar(ends) + ";",
+           "REVOKE EXECUTE ON FUNCTION exoapp_sys.lease_ends(regclass, text, text) FROM PUBLIC;"]
     for name in queues:
         followers = ", ".join(i.name for i in schema.app_code if i.side == "server" and i.follows == name)
         out += [f"-- {schema.name}.{name}: the queue of {followers}",
                 f"CREATE TRIGGER q0_queue AFTER INSERT OR UPDATE ON {base_rel(base, name)} FOR EACH STATEMENT "
-                "EXECUTE FUNCTION exoapp_sys.queue_note();"]
+                "EXECUTE FUNCTION exoapp_sys.queue_note();",
+                f"SELECT exoapp_sys.lease_ends({literal(base_rel(base, name))}, {literal(name)}, {literal(owner)});"]
     return out
 
 
@@ -1969,6 +1975,27 @@ BEGIN
     PERFORM set_config('exoapp.w', CASE WHEN w = '' THEN TG_ARGV[0] ELSE w || ',' || TG_ARGV[0] END, true);
   END IF;
   RETURN NULL;
+END"""
+    ends = """
+DECLARE f text := 'lease_' || name; key text; moved text;
+BEGIN
+  SELECT string_agg(format('OLD.%I', a.attname), ', ' ORDER BY u.n),
+         string_agg(format('OLD.%1$I IS DISTINCT FROM NEW.%1$I', a.attname), ' OR ') INTO key, moved
+    FROM pg_index p CROSS JOIN LATERAL unnest(p.indkey::int2[]) WITH ORDINALITY u(att, n)
+    JOIN pg_attribute a ON a.attrelid = p.indrelid AND a.attnum = u.att WHERE p.indrelid = t AND p.indisprimary;
+  IF key IS NULL THEN RETURN; END IF;
+  IF length(f) > 63 THEN f := left(f, 54) || '_' || left(md5(f), 8); END IF;
+  EXECUTE format('CREATE FUNCTION exoapp_sys.%1$I() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog '
+                 'AS %2$L; ALTER FUNCTION exoapp_sys.%1$I() OWNER TO %3$I; REVOKE EXECUTE ON FUNCTION exoapp_sys.%1$I() FROM PUBLIC',
+                 f, format($body$
+BEGIN
+  IF TG_OP = 'TRUNCATE' THEN DELETE FROM exoapp_sys.queue_claims WHERE tbl = %1$L;
+  ELSE DELETE FROM exoapp_sys.queue_claims WHERE tbl = %1$L AND row_key = jsonb_build_array(%2$s)::text; END IF;
+  RETURN NULL;
+END$body$, name, key), owner);
+  EXECUTE format('CREATE TRIGGER q1_gone AFTER DELETE ON %1$s FOR EACH ROW EXECUTE FUNCTION exoapp_sys.%2$I(); '
+                 'CREATE TRIGGER q2_gone AFTER UPDATE ON %1$s FOR EACH ROW WHEN (%3$s) EXECUTE FUNCTION exoapp_sys.%2$I(); '
+                 'CREATE TRIGGER q3_gone AFTER TRUNCATE ON %1$s FOR EACH STATEMENT EXECUTE FUNCTION exoapp_sys.%2$I()', t, f, moved);
 END"""
     return ["-- the tables a transaction wrote (exoapp.w), which are told after its commit",
             "CREATE FUNCTION exoapp_sys.change_note() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER "

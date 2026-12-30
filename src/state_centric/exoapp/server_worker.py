@@ -44,6 +44,10 @@ What the worker guarantees.
   an action may take longer than a lease; the lease of a worker whose process died runs out. A lease is its worker's by
   name: serve() begins by giving up those that a worker of its name held when it stopped, and goes on with their rows. So
   no two workers that run over one queue at once may share a name.
+- An outcome is its row's own. A row that is deleted while its body runs takes the lease along (pg.py, Queue tables), and
+  the worker drops the outcome, its `also` included, when it does not hold the lease any more: a new row may have the key
+  of the deleted one by then, and it is run for itself. The claim, which reads the row, and a transaction that deletes the
+  row are both SERIALIZABLE, so none of the two can miss the other.
 - Retries. run() is tried up to `attempts` times in all (default 3), waiting backoff * 2^(i-1) seconds between tries
   (default 1 s, then 2 s); Permanent fails at once. After the last failure, failed(reason, row) is written.
 - The outcome is an app write. The worker runs as the full tables' owner (pg.py), so the access checks do not apply to
@@ -129,8 +133,8 @@ class Binding:
 @dataclass
 class Outcome:
     """What a worker did with one row: done (run succeeded, outcome written), failed (every try failed, failed()'s
-    outcome written), unrecorded (the outcome could not be written; reason says why), or skipped (the row had an
-    outcome by the time it was claimed)."""
+    outcome written), unrecorded (the outcome could not be written, or its row is gone; reason says why), or skipped (the
+    row had an outcome by the time it was claimed)."""
     function: str
     table: str
     key: str  # the row's primary key, as a JSON array
@@ -387,15 +391,40 @@ class Worker:
             f"AND c.until > clock_timestamp()) ORDER BY {in_order} LIMIT {BATCH}", (b.table.name,)).fetchall()
         return [r[0] for r in rows]
 
-    def _claim(self, b: Binding, key: str) -> bool:
-        row = self._ask(  # its own again, should the answer to the first try have been lost
+    def _claim(self, b: Binding, key: str) -> tuple[bool, dict[str, Any] | None]:
+        """Claim the row and read it, in one transaction: whether it was this worker's to take, and the row, None when it has
+        an outcome already or is gone. The claim is made again when a transaction beside it, one that deletes the row above
+        all, does not let it through."""
+        claim = (
             "INSERT INTO exoapp_sys.queue_claims (tbl, row_key, worker, until) "
             "VALUES (%s, %s, %s, clock_timestamp() + make_interval(secs => %s)) "
             "ON CONFLICT (tbl, row_key) DO UPDATE SET worker = EXCLUDED.worker, until = EXCLUDED.until "
+            # its own again, should the answer to the first try have been lost
             "WHERE exoapp_sys.queue_claims.until <= clock_timestamp() OR exoapp_sys.queue_claims.worker = EXCLUDED.worker "
-            "RETURNING worker",
-            (b.table.name, key, self.name, self.lease)).fetchone()
-        return row is not None and row[0] == self.name
+            "RETURNING worker")
+        read = (f"SELECT t.* FROM {self._qualified(b.table.name)} t WHERE {self._key_expr(b.table.name)} = %s "
+                f"AND ({b.pending})")
+        while True:
+            try:
+                self.conn.execute("BEGIN ISOLATION LEVEL SERIALIZABLE")
+                if self.conn.execute(claim, (b.table.name, key, self.name, self.lease)).fetchone() is None:
+                    self.conn.execute("ROLLBACK")
+                    return False, None  # another worker holds it
+                cur = self.conn.execute(read, (key,))
+                row = cur.fetchone()
+                self.conn.execute("COMMIT" if row is not None else "ROLLBACK")
+                return True, None if row is None else {d.name: v for d, v in zip(cur.description, row)}
+            except self._psycopg.errors.SerializationFailure:
+                self.conn.execute("ROLLBACK")
+                time.sleep(random.uniform(0.01, 0.05))
+            except self._psycopg.OperationalError as e:
+                self._reconnect(e)
+
+    def _held(self, b: Binding, key: str) -> bool:
+        """Whether the row's lease is this worker's still."""
+        return self._ask(self._MINE, (b.table.name, key, self.name)).fetchone() is not None
+
+    _MINE = "SELECT 1 FROM exoapp_sys.queue_claims WHERE tbl = %s AND row_key = %s AND worker = %s"
 
     @contextlib.contextmanager
     def _renewed(self, b: Binding, key: str) -> Iterator[None]:
@@ -427,25 +456,17 @@ class Worker:
         self._ask("DELETE FROM exoapp_sys.queue_claims WHERE tbl = %s AND row_key = %s AND worker = %s",
                   (b.table.name, key, self.name))
 
-    def _row(self, b: Binding, key: str) -> dict[str, Any] | None:
-        cur = self._ask(
-            f"SELECT t.* FROM {self._qualified(b.table.name)} t WHERE {self._key_expr(b.table.name)} = %s "
-            f"AND ({b.pending})", (key,))
-        row = cur.fetchone()
-        return None if row is None else {d.name: v for d, v in zip(cur.description, row)}
-
     def _process(self, b: Binding, key: str) -> Outcome | None:
-        if not self._claim(b, key):
-            return None  # another worker holds it
-        with self._renewed(b, key):
-            return self._run(b, key)
-
-    def _run(self, b: Binding, key: str) -> Outcome:
-        """Run the body for a row that is claimed, and write the outcome."""
-        row = self._row(b, key)
+        mine, row = self._claim(b, key)
+        if not mine:
+            return None
         if row is None:
-            self._release(b, key)
             return Outcome(b.function, b.table.name, key, "skipped", 0, "the row has an outcome already")
+        with self._renewed(b, key):
+            return self._run(b, key, row)
+
+    def _run(self, b: Binding, key: str, row: dict[str, Any]) -> Outcome:
+        """Run the body for a row that is claimed, and write the outcome."""
         written: dict[str, Any] | None = None
         reason: str | None = None
         tries = 0
@@ -462,6 +483,8 @@ class Worker:
                 reason = f"{type(e).__name__}: {e}"
                 if tries < self.attempts and self.backoff > 0:
                     time.sleep(self.backoff * 2 ** (tries - 1))
+                if not self._held(b, key):
+                    break
         status = "done" if written is not None else "failed"
         if written is None:
             written = (b.failed(reason or "failed", dict(row), self.db) if _takes_db(b.failed, 2)
@@ -508,6 +531,9 @@ class Worker:
                 time.sleep(random.uniform(0.01, 0.05) * attempt)
             try:
                 self.conn.execute("BEGIN ISOLATION LEVEL SERIALIZABLE")
+                if self.conn.execute(self._MINE, (b.table.name, key, self.name)).fetchone() is None:
+                    self.conn.execute("ROLLBACK")
+                    return "the row was deleted while its function ran, or another worker has it now: the outcome is dropped"
                 for statement, params in also:
                     self.conn.execute(pg.clock_sql(statement), params)
                 rows = self.conn.execute(update, [*values.values(), key]).fetchall()
