@@ -940,6 +940,8 @@ def script(schema: StateSchema, rules: Rules, *, base: str | None = None, create
         for name, f in rules.functions.items():
             if name not in early:
                 out += [f"-- function {name}", clock_sql(f.rstrip().rstrip(";")) + ";"]
+    if rules.functions:
+        out += _library_owner(app, owner)
     for t in schema.tables:
         out += _app_triggers(t, rules, app, base, owner, names, trace)
     if trace:
@@ -957,6 +959,16 @@ def script(schema: StateSchema, rules: Rules, *, base: str | None = None, create
     out += _indexes(schema, rules, base, [n for n in narrowed.values() if isinstance(n, narrow.Narrow)])
     out += _constraints(schema, rules, app, base, owner, names, narrowed)
     return out
+
+
+def _library_owner(app: str, owner: str) -> list[str]:
+    """The library's SQL functions belong to the full tables' owner and not to the superuser who runs the script. One that is
+    SECURITY DEFINER, to read what the users do not (a hidden column), then has the owner's rights and no more."""
+    return ["-- the library's functions belong to the full tables' owner",
+            "DO $owner$ DECLARE f regprocedure; BEGIN\n"
+            f"  FOR f IN SELECT p.oid FROM pg_proc p WHERE p.pronamespace = {literal(ident(app))}::regnamespace AND p.prokind IN ('f', 'w') LOOP\n"
+            f"    EXECUTE format('ALTER FUNCTION %s OWNER TO %I', f, {literal(owner)});\n"
+            "  END LOOP;\nEND $owner$;"]
 
 
 def _roles(owner: str, group: str, writer: str, create: bool) -> list[str]:
@@ -1629,12 +1641,18 @@ def database_zone_sql(schema: StateSchema) -> str:
 PLANNER = {"jit": "off", "random_page_cost": "1.1"}
 
 
+# A text of more than some 2,000 bytes is kept compressed. With lz4 PostgreSQL reads and writes it several times as fast as with
+# its own older method, and it takes about as much room; it is there in the usual builds of PostgreSQL, not in all.
+COMPRESSION = ("IF EXISTS (SELECT 1 FROM pg_settings WHERE name = 'default_toast_compression' AND 'lz4' = ANY (enumvals)) THEN "
+               "EXECUTE format('ALTER DATABASE %I SET default_toast_compression = lz4', current_database()); END IF;")
+
+
 def database_settings_sql(schema: StateSchema) -> str:
     """The statements that make every later session of the current database run as the framework means it to: in the state
-    spec's time zone (database_zone_sql) and with the planner's settings above. PostgreSQL keeps these with the database,
-    so a copy made from a template and a restored dump need them again."""
-    sets = " ".join(f"EXECUTE format('ALTER DATABASE %I SET {name} = %L', current_database(), {literal(value)});"
-                    for name, value in PLANNER.items())
+    spec's time zone (database_zone_sql) and with the settings above. PostgreSQL keeps these with the database, so a copy made
+    from a template and a restored dump need them again."""
+    sets = " ".join([f"EXECUTE format('ALTER DATABASE %I SET {name} = %L', current_database(), {literal(value)});"
+                     for name, value in PLANNER.items()] + [COMPRESSION])
     return "\n".join(x for x in (database_zone_sql(schema), f"DO $set$ BEGIN {sets} END $set$;") if x)
 
 
