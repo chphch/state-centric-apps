@@ -36,9 +36,10 @@ in it. And nothing is written in the same transaction for what was read. One tha
 
 Running again. PostgreSQL undoes a SERIALIZABLE transaction that it cannot order among those that ran beside it (40001),
 or that waits for one waiting for it (40P01). The transactions that the interface begins and ends itself, a statement
-outside BEGIN and a batch, are run again then, TRIES times in all, after a short random wait, and from the one after the
-first BESIDE on while no other of them runs (turns.py): their client has been told nothing yet. No device has been asked either, since a transaction is prepared first and a prepared one can no longer
-fail that way. A transaction the agent opened is the agent's to run again: it has read the results.
+outside BEGIN and a batch, are run again then, TRIES times in all, after a short random wait: their client has been told
+nothing yet. After the first BESIDE tries, or one that took longer than LONG seconds, they run while no other of them does
+(turns.py). No device has been asked either, since a transaction is prepared first and a prepared one can no longer fail
+that way. A transaction the agent opened is the agent's to run again: it has read the results.
 
 Giving way. An agent may think for a minute between two statements of its transaction, and what others save meanwhile must
 not wait for it. So whoever keeps the sessions may have it undone (give_way; server.py says when). Whatever the agent sends
@@ -130,7 +131,8 @@ READ_WRITE = {"select", "with", "values", "table", "insert", "update", "delete",
 ACCEPTED = ("one statement per call: a read or a write (SELECT, WITH, VALUES, TABLE, INSERT, UPDATE, DELETE), "
             "or BEGIN, COMMIT, ROLLBACK")
 TRIES = 8  # how often a transaction the interface began itself runs in all (module docstring, Running again)
-BESIDE = 3  # how often of these beside others that write
+BESIDE = 3  # how often of these beside others that write, unless one took longer than LONG
+LONG = 1.0  # seconds
 AGAIN = (0.02, 1.0)  # seconds before the second try, at most; twice as long before each later one, up to this
 GAVE_WAY = ("Another transaction ran at the same time, and this one gave way to it: {}. It is undone, and nothing of it was saved. "
             "Send ROLLBACK, then run the whole transaction again from its first statement.")
@@ -457,13 +459,16 @@ class AgentInterface:
         return self._role or None
 
     def _in_its_own(self, run: Callable[[], Any], read_only: bool, undo: bool) -> Any:
+        alone = False
         for attempt in range(1, TRIES + 1):
+            began = time.monotonic()
             try:
-                with contextlib.nullcontext() if read_only else self.turns.beside() if attempt <= BESIDE else self.turns.alone():
+                with contextlib.nullcontext() if read_only else self.turns.alone() if alone else self.turns.beside():
                     return self._once(run, read_only, undo)
             except SQLError as e:
                 if e.sqlstate not in UNDONE or attempt == TRIES:
                     raise
+            alone = alone or attempt == BESIDE or time.monotonic() - began > LONG
             first, most = AGAIN
             time.sleep(random.uniform(0.3, 1) * min(most, first * 2 ** attempt))  # apart from the one it collided with, which may retry too
 

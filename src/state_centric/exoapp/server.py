@@ -49,9 +49,10 @@ that, and beyond ten for each connection it may have (its table of transactions 
 transaction is over. So the older one gives way: when something has waited for GIVES_WAY seconds for a row that an agent's
 transaction holds, or more than BEHIND writing transactions have begun since it wrote first, the server undoes that
 transaction, and the agent reads why with its next statement and runs it again (agent_interface.py, Giving way). One that has
-only read is in nobody's way. Short transactions are in each other's way too, now and then, and are run again; one that has met
-another several times runs while no other does (turns.py), so none is refused for what others save. The batches that write have connections of their own, `pool` of them beside as many for those
-that read, so that long reads do not take them all; and a statement ends after LONGEST seconds.
+only read is in nobody's way. Short transactions are in each other's way too, now and then, and are run again; one that has
+met another several times runs while no other does (turns.py), so none is refused for what others save. The batches that
+write have connections of their own, `pool` of them beside as many for those that read, so that long reads do not take them
+all; and a statement ends after LONGEST seconds.
 
 Changes. Every commit that wrote a table, whoever made it (a batch, a session, the worker), gets the next number, and
 /changes tells which tables it wrote, the triggers' writes included, and its `source`: the request's X-Source header,
