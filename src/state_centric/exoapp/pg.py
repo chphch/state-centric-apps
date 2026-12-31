@@ -111,9 +111,11 @@ refuses SET (agent_interface.py), so a user cannot rewrite the bookkeeping. Some
 agent interface can: the logins' password is the app server's alone. Even then no text of a setting is run as SQL
 (unit_drain). Of PostgreSQL's other functions with an effect the users keep only the USEFUL ones (_own_functions).
 
-Runtime changes. Every write to a runtime table (`· runtime`) is appended, as JSON with the old and new row, to the
-transaction-local setting exoapp.rt by an AFTER ROW trigger (r0_runtime), whoever wrote it. The agent interface reads
-it before committing, so the device that follows those rows can apply them first (agent_interface.py).
+Runtime changes. Every write to a runtime table (`· runtime`) is noted, as JSON with the old and new row, in the
+transaction-local settings exoapp.rt_0, exoapp.rt_1 ... by an AFTER ROW trigger (r0_runtime), whoever wrote it; exoapp.rt is
+the number of the last of them. A setting is written anew as a whole with each row that is added to it, so none grows beyond
+RUNTIME_PIECE. The agent interface reads them before committing (RUNTIME_CHANGES), so the device that follows those rows can
+apply them first (agent_interface.py).
 
 Queue tables. A `· server` function of the minimal code library follows a stored queue table (schema.AppCodeItem
 follows). A statement trigger (q0_queue) on each queue table appends the table's name to the transaction-local setting
@@ -188,6 +190,9 @@ OPS = ("insert", "update", "delete")
 TIMINGS = ("before", "after", "commit")
 ME_TYPES = ("text", "integer", "bigint", "uuid")
 MAX_UNITS = 10000  # commit-time trigger runs in one COMMIT before it is refused (a body that keeps making new units)
+RUNTIME_PIECE = 16_000  # bytes of one setting with runtime changes, after which the next one begins
+RUNTIME_CHANGES = ("SELECT '[' || coalesce(string_agg(current_setting('exoapp.rt_' || k, true), ',' ORDER BY k), '') || ']' "
+                   "FROM generate_series(0, nullif(current_setting('exoapp.rt', true), '')::integer) k")
 INDEX_PREFIX = "exoapp_ix_"  # how the names of the indexes begin that the framework makes in the base schemas
 _PLAIN = re.compile(r"^[a-z_][a-z0-9_]*$")
 
@@ -1142,13 +1147,19 @@ BEGIN
 END"""
     if trace:
         check_body = _trace_check_body(check_body)
-    runtime_log = """
+    runtime_log = f"""
+DECLARE last integer := coalesce(nullif(current_setting('exoapp.rt', true), ''), '0')::integer;
+  piece text := coalesce(current_setting('exoapp.rt_' || last, true), '');
 BEGIN
-  PERFORM set_config('exoapp.rt', (coalesce(nullif(current_setting('exoapp.rt', true), ''), '[]')::jsonb
-    || jsonb_build_array(jsonb_build_object(
-         'table', TG_TABLE_NAME, 'op', lower(TG_OP),
-         'old', CASE WHEN TG_OP = 'INSERT' THEN NULL ELSE to_jsonb(OLD) END,
-         'new', CASE WHEN TG_OP = 'DELETE' THEN NULL ELSE to_jsonb(NEW) END)))::text, true);
+  IF octet_length(piece) > {RUNTIME_PIECE} THEN
+    last := last + 1;
+    piece := '';
+  END IF;
+  PERFORM set_config('exoapp.rt', last::text, true),
+          set_config('exoapp.rt_' || last, concat_ws(',', nullif(piece, ''), jsonb_build_object(
+            'table', TG_TABLE_NAME, 'op', lower(TG_OP),
+            'old', CASE WHEN TG_OP = 'INSERT' THEN NULL ELSE to_jsonb(OLD) END,
+            'new', CASE WHEN TG_OP = 'DELETE' THEN NULL ELSE to_jsonb(NEW) END)), true);
   RETURN NULL;
 END"""
     relations_read = """

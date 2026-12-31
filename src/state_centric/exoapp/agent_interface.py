@@ -683,9 +683,8 @@ class AgentInterface:
             self.conn.execute(f"NOTIFY {pg.ident(pg.queue_channel(self.schema.name))}, {pg.literal(table)}")
 
     def _runtime_changes(self) -> list[dict[str, Any]]:
-        """The transaction's changes to the tables a device follows (exoapp.rt holds every runtime table's)."""
-        raw = self.conn.execute("SELECT current_setting('exoapp.rt', true)").fetchone()[0]
-        changes = json.loads(raw) if raw else []
+        """The transaction's changes to the tables a device follows (what is noted is every runtime table's)."""
+        changes = json.loads(self.conn.execute(pg.RUNTIME_CHANGES).fetchone()[0])
         for c in changes:
             c["table"] = f"{self.schema.name}.{c['table']}"
         return [c for c in changes if c["table"] in self.followed]

@@ -63,6 +63,7 @@ from .sqlread import NOT_ALIAS, RESERVED, tokens, word
 
 KEY = "<<key>>"  # in Way.sql: the columns of the subject's primary key, "alias"."column", … (the database knows them)
 MANY = 2000  # changed rows of one table that are noted one by one
+FEW = 200  # changed rows of one table for which PostgreSQL need not look at it anew
 
 
 @dataclass
@@ -627,11 +628,21 @@ END"""
 # to exoapp.c_<table> those names, or * for rows that came or went. What an update changed is told by the primary key: the row
 # of a key before the statement and the one after it. A key that no row has before or after stands alone, as a row that went
 # or came. Foreign keys that update a row of their own table once more, within the same statement, leave several versions of
-# one key in its transition tables; then all versions are noted as rows that went or came.
+# one key in its transition tables; then all versions are noted as rows that went or came. PostgreSQL plans the comparison once
+# for each connection, for as many rows as the first statement there changed. That one is small as a rule, and a nested loop
+# would then compare each of the old rows of a large one with every new one, so the function goes without (and without the
+# compiler, which PostgreSQL would start for the price that it puts on a loop that it has to take all the same).
+#
+# It also has PostgreSQL look at the table anew (ANALYZE) when the transaction has added or changed more rows than half of those
+# that PostgreSQL believes to be there, first beyond FEW and then each time that they are four times as many. Autovacuum does
+# that too, but some time after the commit. Until then a table that had been emptied counts as one with a row, and all that asks
+# for its rows is planned for one: a trigger's lookup reads the whole table for each of the new rows, and a state constraint
+# compares each of them with every other.
 _LOG = f"""
 DECLARE o text := TG_RELID::oid; n bigint; more text; cols text[];
   had text := coalesce(current_setting('exoapp.r_' || o, true), '');
   known text := coalesce(current_setting('exoapp.c_' || o, true), '');
+  looked bigint := coalesce(nullif(current_setting('exoapp.a_' || o, true), ''), '0')::bigint;
 BEGIN
   PERFORM set_config('exoapp.open',
                      (coalesce(nullif(current_setting('exoapp.open', true), ''), '0')::bigint - 1)::text, true);
@@ -654,6 +665,10 @@ BEGIN
             set_config('exoapp.r_' || o, CASE WHEN n > {MANY} THEN '*' ELSE concat_ws(',', nullif(had, ''), more) END, true),
             set_config('exoapp.c_' || o, CASE WHEN cols IS NULL OR known = '*' THEN '*' ELSE
               ARRAY(SELECT DISTINCT unnest(coalesce(nullif(known, ''), '{{}}')::text[] || cols))::text END, true);
+    IF TG_OP <> 'DELETE' AND n > greatest({FEW}, 4 * looked) AND n > (SELECT c.reltuples / 2 FROM pg_class c WHERE c.oid = TG_RELID) THEN
+      EXECUTE format('ANALYZE (SKIP_LOCKED) %s', TG_RELID::regclass);
+      PERFORM set_config('exoapp.a_' || o, n::text, true);
+    END IF;
   END IF;
   RETURN NULL;
 END"""
@@ -689,7 +704,7 @@ BEGIN
     '<same>', coalesce(same, 'false')));
   SELECT p.proowner::regrole INTO owner FROM pg_proc p WHERE p.oid = 'exoapp_sys.changed(text, anyelement)'::regprocedure;
   EXECUTE format('CREATE FUNCTION exoapp_sys.%1$I() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER '
-                 'SET search_path = exoapp, pg_catalog AS %2$L; ALTER FUNCTION exoapp_sys.%1$I() OWNER TO %3$s; '
+                 'SET search_path = exoapp, pg_catalog SET enable_nestloop = off SET jit = off AS %2$L; ALTER FUNCTION exoapp_sys.%1$I() OWNER TO %3$s; '
                  'REVOKE EXECUTE ON FUNCTION exoapp_sys.%1$I() FROM PUBLIC', f,
                  replace(replace(body, '<old>', before), '<new>', after), owner);
   EXECUTE format('CREATE TRIGGER s1_rows AFTER INSERT ON %1$s REFERENCING NEW TABLE AS new_rows '
