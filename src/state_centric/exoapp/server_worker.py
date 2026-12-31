@@ -57,6 +57,12 @@ What the worker guarantees.
   step and could collide on every try (test_server_worker's two-worker test, 2026-11-27: 1 to 6 runs in
   60 left a row with no outcome after 5 serialization failures in a row). An outcome a state constraint refuses is not
   written: the row keeps no outcome, the Outcome says why, and its action is run again only when the lease has run out.
+- A large outcome gets through. One that writes for seconds, the rows of an import above all, would collide on every try
+  with a user who saves something each second: PostgreSQL notes the pages that a transaction read, and thousands of new
+  rows touch every page of an index. So after BESIDE tries the worker takes the app's tables for itself
+  (SHARE ROW EXCLUSIVE) before it reads anything. Others that write then wait until the outcome is committed, and those
+  that read do not. For the ones that are writing already it waits LOCK_WAIT seconds at most and then lets everybody go on
+  before it tries again, for an agent may leave a transaction open between two statements.
 - At least once, not exactly once. The action and the write of its outcome are separate events. A worker that stops
   after the action and before the outcome is written leaves the row without an outcome; when its lease runs out another
   worker runs the action again (paper §5). A body whose destination can deduplicate passes it a key derived from the
@@ -108,6 +114,8 @@ BACKOFF = 1.0  # seconds before the second try; doubled before each later one
 LEASE = 300.0  # seconds a claim holds a row; renewed whenever a third of it has passed
 BATCH = 100  # rows of one queue table taken per scan
 SERIALIZATION_RETRIES = 5
+BESIDE = 2  # tries to write an outcome beside the app's other writers, before one that they wait for
+LOCK_WAIT = 2.0  # seconds that this one waits for those that are writing already
 RECONNECT = (1.0, 30.0)  # seconds between tries for a new connection: at first, and at most
 
 
@@ -271,6 +279,8 @@ class Worker:
         from psycopg import sql
 
         self._psycopg, self._sql = psycopg, sql
+        errors = psycopg.errors  # what a transaction may meet beside another, and is run again for
+        self._collided = (errors.SerializationFailure, errors.DeadlockDetected, errors.LockNotAvailable)
         self.schema, self.bindings = schema, bindings
         self.base = base or f"{schema.name}_app"
         self.attempts, self.backoff, self.lease = attempts, backoff, lease
@@ -290,6 +300,9 @@ class Worker:
         self._told: Callable[[str | None], None] | None = None
         self._connect()
         self._keys = {b.table.name: self._primary_key(b.table.name) for b in bindings}
+        tables = ", ".join(sorted(self._qualified(t.name) for t in schema.tables))
+        self._alone = (f"SET LOCAL lock_timeout = {round(1000 * LOCK_WAIT)}; "
+                       f"LOCK TABLE {tables} IN SHARE ROW EXCLUSIVE MODE; SET LOCAL lock_timeout TO DEFAULT")
         self.db = Db(self)
 
     def close(self) -> None:
@@ -414,7 +427,7 @@ class Worker:
                 row = cur.fetchone()
                 self.conn.execute("COMMIT" if row is not None else "ROLLBACK")
                 return True, None if row is None else {d.name: v for d, v in zip(cur.description, row)}
-            except self._psycopg.errors.SerializationFailure:
+            except self._collided:
                 self.conn.execute("ROLLBACK")
                 time.sleep(random.uniform(0.01, 0.05))
             except self._psycopg.OperationalError as e:
@@ -531,6 +544,8 @@ class Worker:
                 time.sleep(random.uniform(0.01, 0.05) * attempt)
             try:
                 self.conn.execute("BEGIN ISOLATION LEVEL SERIALIZABLE")
+                if attempt >= BESIDE:
+                    self.conn.execute(self._alone)
                 if self.conn.execute(self._MINE, (b.table.name, key, self.name)).fetchone() is None:
                     self.conn.execute("ROLLBACK")
                     return "the row was deleted while its function ran, or another worker has it now: the outcome is dropped"
@@ -555,7 +570,7 @@ class Worker:
                                      "changes": json.loads(changes) if changes else []}
                 self.conn.execute("COMMIT")
                 break
-            except self._psycopg.errors.SerializationFailure:
+            except self._collided:
                 self.conn.execute("ROLLBACK")
             except self._psycopg.Error as e:
                 if self._gone(e):
@@ -566,7 +581,7 @@ class Worker:
                 detail = f" ({diag.message_detail})" if diag is not None and diag.message_detail else ""
                 return f"{type(e).__name__}: {str(e).splitlines()[0]}{detail}"
         else:
-            return f"serialization failures {SERIALIZATION_RETRIES} times in a row"
+            return f"the outcome collided with other transactions {SERIALIZATION_RETRIES} times in a row"
         if written and self.changed is not None:
             self.changed(written.split(","), b.function)
         self._release(b, key)
