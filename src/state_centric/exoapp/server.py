@@ -20,7 +20,8 @@ app user it speaks for, separately for agents and devices, so the server never h
                          after S seconds (at most 60) with nothing to apply
     POST /device/answer  {"id": "...", "applied": true | false, "reason": "..." | null} -> {"ok": true}; 409 when the
                          COMMIT that sent the changes stopped waiting for them
-    GET  /health         the app, its schema's and rules' hashes, how many sessions and devices there are, the worker
+    GET  /health         the app, its schema's and rules' hashes, how many connections, sessions and devices there are,
+                         the worker
 
 The agent side. Each (user, session) gets its own AgentInterface (agent_interface.py) on the user's login role, made on
 its first statement and closed after `idle` seconds without one (an open transaction is rolled back then), so a
@@ -65,6 +66,14 @@ table (how a device that reconnects matches the table is not decided). At start 
 run left prepared (the `exoapp_` transactions of its database): no device can answer them any more, and until they end
 they hold their rows locked.
 
+Connections. `connections` are open at the same time at most, so that no client can use up the files that this process may
+have open. A request's head has to be there within `arrives` seconds, those since the answer before it or since the
+connection was made included, and the body of one that brought its token in that time and what it takes at SLOWEST bytes a
+second; else the connection is closed, however the bytes drip. So is one whose client takes nothing of its answer for
+STALLED seconds, and after its answer one that brought no token that counts. When all are open, a new one takes the place of
+the one that has waited longest for its request; while a request that brought its token is under way, such as one that
+waits for a change, its connection keeps its place.
+
 The server side. When `bodies` names a folder with a body for each `· server` function (server_worker.load_bodies),
 a worker for each of their queue tables serves it in a thread of this process, on a connection of its own, so that a long
 action of one function holds up no other's (`worker.one`: one worker for all, which runs their rows in turn, for bodies
@@ -79,10 +88,11 @@ server.json:
      "device_wait": 10, "idle": 900, "bodies": "<folder>" | null,
      "worker": {"base": "<schema of the full tables>", "role": "<their owner>", "one": false}, "run_dir": "<folder>",
      "log": "<requests .jsonl>",
-     "max_body": 1048576, "max_sessions": 16, "pool": 8,
+     "max_body": 1048576, "max_sessions": 16, "pool": 8, "connections": 256, "arrives": 20,
      "files": {"root": "<folder>", "functions": ["<SQL function>", ...]}}
 The last two lines are optional: the bytes of one request's body, the open sessions of one user, the connections the
-batches of one user share (their defaults shown), and the functions /files may run (none).
+batches of one user share, the open HTTP connections of all clients, the seconds a request may take to arrive (their
+defaults shown), and the functions /files may run (none).
 
 The trace. With `"trace": "<trace .jsonl>"` in server.json (and the database built with pg.emit(trace=True),
 deploy.py `trace`) every agent interface and the worker write what they did to that file (trace.py; README.md, section
@@ -101,10 +111,12 @@ import datetime as dt
 import decimal
 import email.utils
 import hashlib
+import io
 import json
 import mimetypes
 import os
 import re
+import select
 import signal
 import socket
 import sys
@@ -133,6 +145,11 @@ CONNECT_WAIT = 10.0  # seconds a request waits for a database that does not answ
 WORKER_ENDS = 2.0  # seconds a shutdown waits for the workers, which may be running a server function
 CHANGES_KEPT = 1000  # the commits /changes remembers
 LOGGED_SQL = 4000  # characters of each statement of a batch that the request log keeps
+CONNECTIONS = 256  # open HTTP connections, unless server.json says otherwise
+ARRIVES = 20.0  # seconds a request may take to arrive, its body at SLOWEST not counted, unless server.json says otherwise
+SLOWEST = 16 << 10  # bytes of a body that have to come in a second
+STALLED = 60.0  # seconds after which an answer of which the client takes nothing is given up
+PIECE = 1 << 18  # bytes of an answer that are sent at a time
 
 
 def token_hash(token: str) -> str:
@@ -401,6 +418,9 @@ class App:
         self.max_body = int(conf.get("max_body") or MAX_BODY)
         self.max_sessions = int(conf.get("max_sessions") or MAX_SESSIONS)
         self.pool_size = int(conf.get("pool") or POOL)
+        self.max_connections = int(conf.get("connections") or CONNECTIONS)
+        self.arrives = float(conf.get("arrives") or ARRIVES)
+        self.connections: Callable[[], int] = lambda: 0  # how many are open now (make_server)
         self.files_root, self.file_functions = self._files(conf.get("files"))
         self.hub = DeviceHub(self.device_wait)
         self.changes = Changes()
@@ -671,7 +691,7 @@ class App:
             worker = {**worker, "running": False, "waiting for the database": lost}
         out = {"app": self.schema.name, "schema": self.schema.sha256[:12],
                "rules": self.rules_sha[:12],
-               "device follows": self.followed, "sessions": sessions, "batch connections": connections,
+               "device follows": self.followed, "connections": self.connections(), "sessions": sessions, "batch connections": connections,
                "changes": self.changes.seq, "devices": self.hub.devices(),
                "worker": worker, "up_seconds": round(time.time() - self.started)}
         if self.trace_sink is not None:
@@ -697,14 +717,47 @@ class App:
 
 
 # ── HTTP ─────────────────────────────────────────────────────────────────────────────────────────────────────────
+class Arriving(io.RawIOBase):
+    """The bytes that come on a connection; TimeoutError from `until` on (time.monotonic()), however slowly they drip."""
+
+    def __init__(self, connection: socket.socket):
+        self.connection, self.until = connection, 0.0
+
+    def readable(self) -> bool:
+        return True
+
+    def readinto(self, buffer: Any) -> int:
+        left = self.until - time.monotonic()
+        if left <= 0:
+            raise TimeoutError("the request did not arrive in time")
+        self.connection.settimeout(left)
+        try:
+            return self.connection.recv_into(buffer)
+        finally:
+            self.connection.settimeout(STALLED)
+
+
 class Handler(BaseHTTPRequestHandler):
     app: App  # set on a subclass per server (make_server)
     protocol_version = "HTTP/1.1"
     disable_nagle_algorithm = True  # the head and the body go out in two writes; the second must not wait for an ACK
     unread = 0  # bytes of the request's body that are still on the connection
+    known = False  # whether the request brought a token that counts
 
     def log_message(self, fmt: str, *args: Any) -> None:  # the app's own log has every request
         pass
+
+    def setup(self) -> None:
+        super().setup()
+        self.connection.settimeout(STALLED)
+        self.arriving = Arriving(self.connection)
+        self.rfile.close()
+        self.rfile = io.BufferedReader(self.arriving, 1 << 16)
+
+    def handle_one_request(self) -> None:
+        self.known, self.arriving.until = False, time.monotonic() + self.app.arrives
+        self.server.waits(self.connection)
+        super().handle_one_request()  # which closes the connection on a TimeoutError
 
     def parse_request(self) -> bool:
         if not super().parse_request():
@@ -727,13 +780,17 @@ class Handler(BaseHTTPRequestHandler):
         if self.close_connection:
             self.send_header("Connection", "close")
         self.end_headers()
-        if data and self.command != "HEAD":
-            self.wfile.write(data)
+        if self.command != "HEAD":
+            for at in range(0, len(data), PIECE):
+                self.wfile.write(memoryview(data)[at:at + PIECE])
 
     def _skip_body(self) -> None:
         """What an answer given before the body was read (no token, too large) leaves on the connection is read and
-        thrown away: the client is still sending it, and the next request starts after it. A body far beyond the limit
-        is not waited for; the connection closes instead."""
+        thrown away: the client is still sending it, and the next request starts after it. A body far beyond the limit,
+        or of somebody without a token, is not waited for; the connection closes instead."""
+        if not self.known:
+            self.close_connection = True
+            self.unread = min(self.unread, PIECE)
         if self.unread > 4 * self.app.max_body:
             self.close_connection = True
         else:
@@ -752,6 +809,10 @@ class Handler(BaseHTTPRequestHandler):
         user = self._user(table)
         if user is None:
             self._send(HTTPStatus.UNAUTHORIZED, {"error": f"{kind} token is needed"})
+            return None
+        self.known = True
+        self.arriving.until += self.unread / SLOWEST
+        self.server.answers(self.connection)
         return user
 
     def _body(self, shape: str) -> dict[str, Any] | None:
@@ -773,10 +834,10 @@ class Handler(BaseHTTPRequestHandler):
 
     def _gone(self) -> bool:
         """Whether the client has closed the connection on which it waits for its answer."""
+        said = select.poll()
+        said.register(self.connection, select.POLLIN)
         try:
-            return self.connection.recv(1, socket.MSG_PEEK | socket.MSG_DONTWAIT) == b""
-        except BlockingIOError:  # it is there, and has said nothing more
-            return False
+            return bool(said.poll(0)) and self.connection.recv(1, socket.MSG_PEEK) == b""
         except OSError:
             return True
 
@@ -934,14 +995,56 @@ class Server(ThreadingHTTPServer):
     daemon_threads = True
     request_queue_size = 128  # connections a page opens at once wait here, not at the client
 
+    def __init__(self, address: tuple[str, int], handler: type[Handler], room: int):
+        self.room = room
+        self.open: dict[socket.socket, float | None] = {}  # since when each has waited for a request; None: it is being answered
+        self.open_lock = threading.Lock()
+        super().__init__(address, handler)
+
+    def process_request(self, request: Any, client_address: Any) -> None:
+        with self.open_lock:
+            gone = None
+            if full := len(self.open) >= self.room:
+                waiting = [(since, c) for c, since in self.open.items() if since is not None]
+                gone = min(waiting, key=lambda w: w[0])[1] if waiting else None
+            if gone is not None:
+                del self.open[gone]
+            if not full or gone is not None:
+                self.open[request] = time.monotonic()
+        if gone is not None:
+            with contextlib.suppress(OSError):
+                gone.shutdown(socket.SHUT_RDWR)  # its thread reads the end of it, and closes it
+        elif full:
+            self.shutdown_request(request)
+            return
+        super().process_request(request, client_address)
+
+    def shutdown_request(self, request: Any) -> None:
+        with self.open_lock:
+            self.open.pop(request, None)
+        super().shutdown_request(request)
+
+    def waits(self, connection: socket.socket) -> None:
+        self._mark(connection, time.monotonic())
+
+    def answers(self, connection: socket.socket) -> None:
+        self._mark(connection, None)
+
+    def _mark(self, connection: socket.socket, since: float | None) -> None:
+        with self.open_lock:
+            if connection in self.open:
+                self.open[connection] = since
+
     def handle_error(self, request: Any, client_address: Any) -> None:
-        if not isinstance(sys.exc_info()[1], ConnectionError):  # a client that went away is not an error of ours
+        if not isinstance(sys.exc_info()[1], (ConnectionError, TimeoutError)):  # a client that went away is not an error of ours
             super().handle_error(request, client_address)
 
 
-def make_server(app: App, listen: str, port: int) -> ThreadingHTTPServer:
+def make_server(app: App, listen: str, port: int) -> Server:
     """The HTTP server of one app (port 0: any free port, as a test uses)."""
-    return Server((listen, port), type("AppHandler", (Handler,), {"app": app}))
+    httpd = Server((listen, port), type("AppHandler", (Handler,), {"app": app}), app.max_connections)
+    app.connections = lambda: len(httpd.open)
+    return httpd
 
 
 def serve(conf: dict[str, Any]) -> None:
