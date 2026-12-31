@@ -1020,26 +1020,30 @@ def _schemas(app: str, base: str, owner: str, group: str, create: bool) -> list[
     return out
 
 
-# The functions of PostgreSQL's own that do something or look at the server (its volatile ones) and that a statement about
-# data has a use for. Every login may call all of them unless they are taken from it: to break off what another connection
-# of the same login runs (pg_cancel_backend, pg_terminate_backend), to hold a lock that no transaction ends
-# (pg_advisory_lock), to keep a connection busy (pg_sleep), to store what no rule sees (lo_from_bytea), or to run a text as
-# SQL that nobody has read (query_to_xml).
-USEFUL = ("random", "random_normal", "setseed", "gen_random_uuid", "clock_timestamp", "timeofday", "nextval", "currval", "lastval",
-          "array_sample", "array_shuffle")
+# The functions of PostgreSQL's own whose answer is not settled by what they are given and what is stored (its volatile ones)
+# and that a statement about data has a use for. Every login may call all of them unless they are taken from it, and what
+# most of the others do no ROLLBACK undoes: they break off what another connection of the same login runs
+# (pg_cancel_backend, pg_terminate_backend), hold a lock beyond the transaction (pg_advisory_lock), change the session that
+# the next request gets (setseed), take a number from a sequence (nextval), send a message (pg_notify), write a large object
+# or into the log (lo_from_bytea, pg_logical_emit_message). Or they keep the connection busy (pg_sleep), or run a text as SQL
+# that nobody has read (query_to_xml). Whoever judges a statement by running it and undoing it would not see any of this.
+USEFUL = ("array_sample", "array_shuffle", "clock_timestamp", "gen_random_uuid", "random", "random_normal", "timeofday")
 
 
-def _own_functions(owner: str) -> list[str]:
+def _own_functions(owner: str, group: str) -> list[str]:
     """Takes PostgreSQL's own volatile functions but the USEFUL ones from everybody, and the ones that give a table or a whole
     schema as XML, and leaves them to the full tables' owner, as whom the app's triggers and functions run. (A superuser may
-    call them all the same.)"""
+    call them all the same; those that take or give an internal value nobody can call. A table that numbers its rows with a
+    default gives the users nextval back: _view.)"""
+    useful = literal("{" + ",".join(USEFUL) + "}")
     return ["-- of PostgreSQL's own functions the users keep those that a statement about data has a use for",
+            f"REVOKE EXECUTE ON FUNCTION pg_catalog.nextval(regclass) FROM {ident(group)};",
             "DO $own$ DECLARE f regprocedure; BEGIN\n"
             "  FOR f IN SELECT p.oid FROM pg_catalog.pg_proc p WHERE p.pronamespace = 'pg_catalog'::regnamespace\n"
             "      AND (p.provolatile = 'v' OR p.proname ~ '_to_xml(schema|_and_xmlschema)?$')\n"
-            f"      AND p.proname <> ALL ({literal('{' + ','.join(USEFUL) + '}')}::name[])\n"
+            f"      AND p.proname <> ALL ({useful}::name[])\n"
             "      AND p.prorettype NOT IN ('trigger'::regtype, 'event_trigger'::regtype)\n"
-            "      AND NOT EXISTS (SELECT 1 FROM pg_catalog.pg_language l WHERE p.oid IN (l.lanplcallfoid, l.laninline, l.lanvalidator))\n"
+            "      AND NOT ('internal'::regtype = ANY (p.proargtypes::oid[]))\n"
             "      AND has_function_privilege('public', p.oid, 'EXECUTE') LOOP\n"
             "    EXECUTE format('REVOKE EXECUTE ON FUNCTION %s FROM PUBLIC', f);\n"
             f"    EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO %I', f, {literal(owner)});\n"
@@ -1305,7 +1309,7 @@ SELECT EXISTS (
         "-- the users may not call set_config: the transaction's bookkeeping is in exoapp.* settings",
         "REVOKE EXECUTE ON FUNCTION pg_catalog.set_config(text, text, boolean) FROM PUBLIC;",
         f"GRANT EXECUTE ON FUNCTION pg_catalog.set_config(text, text, boolean) TO {o};",
-        *_own_functions(owner),
+        *_own_functions(owner, group),
         f"ALTER TABLE exoapp_sys.users OWNER TO {o}; ALTER TABLE exoapp_sys.clock OWNER TO {o}; "
         f"ALTER TABLE exoapp_sys.constraints OWNER TO {o}; ALTER TABLE exoapp_sys.constraint_reads OWNER TO {o}; "
         f"ALTER TABLE exoapp_sys.unit_tables OWNER TO {o}; ALTER TABLE exoapp_sys.unit_bodies OWNER TO {o};",
@@ -1554,13 +1558,19 @@ def _view(t: Table, rules: Rules, app: str, base: str, owner: str, group: str) -
     out += [f"CREATE VIEW {view} WITH (security_invoker = true) AS SELECT "
             f"{', '.join(ident(c) for c in shown)} FROM {q};",
             f"ALTER VIEW {view} OWNER TO {ident(owner)};",
-            f"GRANT {', '.join(privileges)} ON {view} TO {g};",
-            # a port's serial keys: inserting through the view takes nextval as the user
-            "DO $seq$ DECLARE s regclass; BEGIN\n"
-            "  FOR s IN SELECT d.objid::regclass FROM pg_depend d JOIN pg_class c ON c.oid = d.objid AND "
-            f"c.relkind = 'S' WHERE d.refobjid = {literal(q)}::regclass AND d.deptype IN ('a', 'i') LOOP\n"
-            f"    EXECUTE format('GRANT USAGE ON SEQUENCE %s TO %I', s, {literal(group)});\n"
-            "  END LOOP;\nEND $seq$;"]
+            f"GRANT {', '.join(privileges)} ON {view} TO {g};"]
+    if "INSERT" in privileges:
+        # a port's serial keys: the default of such a column takes the next number as the user who adds the row (an identity
+        # column, as a new app has, takes it by itself)
+        out.append("DO $seq$ DECLARE s regclass; BEGIN\n"
+                   "  FOR s IN SELECT d.refobjid::regclass FROM pg_attrdef a JOIN pg_depend d ON d.classid = 'pg_attrdef'::regclass "
+                   f"AND d.objid = a.oid AND d.refclassid = 'pg_class'::regclass WHERE a.adrelid = {literal(q)}::regclass\n"
+                   "      UNION SELECT d.objid::regclass FROM pg_depend d WHERE d.classid = 'pg_class'::regclass "
+                   f"AND d.refobjid = {literal(q)}::regclass AND d.deptype = 'a' LOOP\n"
+                   "    CONTINUE WHEN (SELECT c.relkind FROM pg_class c WHERE c.oid = s) <> 'S';\n"
+                   f"    EXECUTE format('GRANT USAGE ON SEQUENCE %s TO %I', s, {literal(group)});\n"
+                   f"    GRANT EXECUTE ON FUNCTION pg_catalog.nextval(regclass) TO {g};\n"
+                   "  END LOOP;\nEND $seq$;")
     return out
 
 
