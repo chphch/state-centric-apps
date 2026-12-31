@@ -32,7 +32,7 @@ as ISO 8601 text, bytes as base64 text.
 
 The GUI side. A client that knows its statements beforehand sends them together, `statements`: one transaction
 (agent_interface.py, A batch) on a connection that a pool of the user's lends to the request, so several requests of one
-user run at the same time and none waits for a session. `results` holds what each statement gives, as `result` does. When
+user run at the same time and none waits for a session (What a save waits for, below). `results` holds what each statement gives, as `result` does. When
 one fails nothing of the request is kept, `at` is its index and `error` what an agent reads; when the COMMIT is refused
 `at` is null. `rollback` runs the statements and undoes them.
 
@@ -40,6 +40,16 @@ A database that goes away, as when it restarts, costs a client no more than time
 that finds its connection ended gets a new one, waiting up to CONNECT_WAIT seconds for the database to answer, and a batch
 or a statement outside BEGIN that lost its connection before its COMMIT was sent runs once more. One whose COMMIT was on
 the way is told that it may have been committed, and an agent in the middle of a transaction that the transaction is gone.
+
+What a save waits for. An agent thinks between two statements of its transaction, a minute perhaps, and an open transaction
+is in the way of others in two ways. They wait for a row that it has changed. And once it has changed any, PostgreSQL has to
+take whatever commits meanwhile for running at the same time: from some hundreds on it undoes one writer after the other for
+that, and beyond ten for each connection it may have (its table of transactions is full then), every one, until the old
+transaction is over. So the older one gives way: when something has waited for GIVES_WAY seconds for a row that an agent's
+transaction holds, or more than BEHIND writing transactions have begun since it wrote first, the server undoes that
+transaction, and the agent reads why with its next statement and runs it again (agent_interface.py, Giving way). One that has
+only read is in nobody's way. The batches that write have connections of their own, `pool` of them beside as many for those
+that read, so that long reads do not take them all; and a statement ends after LONGEST seconds.
 
 Changes. Every commit that wrote a table, whoever made it (a batch, a session, the worker), gets the next number, and
 /changes tells which tables it wrote, the triggers' writes included, and its `source`: the request's X-Source header,
@@ -133,15 +143,20 @@ from urllib.parse import parse_qs, quote, unquote, urlparse
 from . import pg, server_worker
 from . import schema as S
 from . import trace as tracing
-from .agent_interface import AgentInterface, DeviceAnswer, SQLError, device_tables
+from .agent_interface import AgentInterface, DeviceAnswer, SQLError, device_tables, only_reads
 
 MAX_BODY = 1 << 20  # bytes of one request body, unless server.json says otherwise
 MAX_WAIT = 60.0  # seconds a /device/next or /changes may wait
 MAX_SESSIONS = 16  # open sessions per user, unless server.json says otherwise
 REAP_EVERY = 30.0  # seconds between looks for idle sessions
-POOL = 8  # connections the batches of one user share, unless server.json says otherwise
+POOL = 8  # connections the batches of one user that read share, and those that write, unless server.json says otherwise
 POOL_WAIT = 60.0  # seconds a batch waits for one of them
+TAKES_LONG = 2.0  # seconds after which one that is lent does not count for the others any more
 CONNECT_WAIT = 10.0  # seconds a request waits for a database that does not answer
+GIVES_WAY = 1.0  # seconds that others wait for a row that an agent's open transaction has changed
+BEHIND = 500  # writing transactions that may begin while an agent's that has written is open
+LOOK_EVERY = 0.25  # seconds between looks at the agents' open transactions
+LONGEST = 110.0  # seconds that a statement may take
 WORKER_ENDS = 2.0  # seconds a shutdown waits for the workers, which may be running a server function
 CHANGES_KEPT = 1000  # the commits /changes remembers
 LOGGED_SQL = 4000  # characters of each statement of a batch that the request log keeps
@@ -322,33 +337,42 @@ class Session:
 
 class Pool:
     """The connections of one user's batches, each an AgentInterface that is lent to one request at a time, `size` at
-    most; a request beyond that waits for one. The one given back last is lent first, so those only a busy moment needed
-    stay unused after it, and the reaper closes them."""
+    most; a request beyond that waits for one. Those that have been lent for TAKES_LONG do not count, up to as many again, so
+    that a few long reads do not keep everything else waiting. The one given back last is lent first, so those only a busy
+    moment needed stay unused after it, and the reaper closes them."""
 
     def __init__(self, make: Callable[[], AgentInterface], size: int):
         self.make, self.size = make, size
         self.cv = threading.Condition()
         self.free: list[tuple[AgentInterface, float]] = []  # each with when it was given back
+        self.lent: dict[AgentInterface, float] = {}  # each with when it was lent
         self.count = 0  # the free ones, the lent ones and those being made
 
     @contextlib.contextmanager
     def lend(self) -> Iterator[AgentInterface]:
         iface = self._take()
+        self.lent[iface] = time.monotonic()
         try:
             yield iface
         finally:
+            del self.lent[iface]
             self._give(iface)
+
+    def _full(self) -> bool:
+        now = time.monotonic()
+        long = sum(now - since > TAKES_LONG for since in list(self.lent.values()))
+        return self.count - min(long, self.size) >= self.size
 
     def _take(self) -> AgentInterface:
         deadline = time.monotonic() + POOL_WAIT
         while True:
             with self.cv:
-                while not self.free and self.count >= self.size:
+                while not self.free and self._full():
                     left = deadline - time.monotonic()
                     if left <= 0:
                         raise SQLError(f"this user's {self.size} connections were all busy for {POOL_WAIT:g} s: send "
                                        "the request again")
-                    self.cv.wait(left)
+                    self.cv.wait(min(left, TAKES_LONG / 4))
                 iface = self.free.pop()[0] if self.free else None
                 if iface is None:
                     self.count += 1
@@ -431,7 +455,7 @@ class App:
             self.trace_sink = tracing.Sink(conf["trace"], documentation=conf.get("documentation"))
             self.trace_sink.bind(self.schema, self.rules)
         self.sessions: dict[tuple[str, str], Session] = {}
-        self.pools: dict[str, Pool] = {}
+        self.pools: dict[tuple[str, bool], Pool] = {}  # by user, and whether for the batches that only read
         self.sessions_lock = threading.Lock()  # guards both
         self.log_lock = threading.Lock()
         self.stop = threading.Event()
@@ -446,6 +470,7 @@ class App:
         for t in self.worker_threads:
             t.start()
         threading.Thread(target=self._reap, name="exoapp-reaper", daemon=True).start()
+        threading.Thread(target=self._keep_the_way_free, name="exoapp-way", daemon=True).start()
 
     # the pieces
     def conninfo(self, user: str | None = None) -> str:
@@ -535,6 +560,48 @@ class App:
             for pool in pools:
                 pool.reap(self.idle)
 
+    # who is in the way: each of these sessions whose transaction has written, how many writing transactions have begun since,
+    # and how long something has waited for it
+    _IN_THE_WAY = """SELECT a.pid, a.backend_xid::text, age(a.backend_xid),
+          (SELECT coalesce(max(extract(epoch FROM clock_timestamp() - l.waitstart)), 0)::float8 FROM pg_locks l
+            WHERE NOT l.granted AND a.pid = ANY (pg_blocking_pids(l.pid)))
+        FROM pg_stat_activity a WHERE a.pid = ANY (%s) AND a.backend_xid IS NOT NULL"""
+
+    def _keep_the_way_free(self) -> None:
+        """Undo the agents' transactions that are in the way of others (module docstring, What a save waits for)."""
+        import psycopg
+
+        conn = None
+        while not self.stop.wait(LOOK_EVERY):
+            with self.sessions_lock:
+                open_ = {s.iface.conn.info.backend_pid: s for s in self.sessions.values() if s.iface.open and not s.iface.conn.closed}
+            if not open_:
+                continue
+            try:
+                conn = conn or psycopg.connect(self.conninfo(), autocommit=True)
+                for pid, xid, behind, waits in conn.execute(self._IN_THE_WAY, [list(open_)]).fetchall():
+                    why = ("something else that was to be saved waited for a row that this one had changed" if waits >= GIVES_WAY else
+                           f"more than {BEHIND} others were saved since it had begun to write" if behind > BEHIND else None)
+                    if why is not None:
+                        self._out_of_the_way(open_[pid], why, conn, pid, xid)
+            except psycopg.Error:  # the database is away: again with the next look
+                with contextlib.suppress(Exception):
+                    conn.close()
+                conn = None
+
+    def _out_of_the_way(self, s: Session, why: str, conn: Any, pid: int, xid: str) -> None:
+        if s.lock.acquire(blocking=False):  # it thinks
+            try:
+                if s.iface.open and s.iface.conn.info.backend_pid == pid:
+                    s.iface.give_way(why)
+            finally:
+                s.lock.release()
+        else:  # a statement of it runs
+            s.iface.shall_give_way = why
+            conn.execute("SELECT pg_cancel_backend(pid) FROM pg_stat_activity WHERE pid = %s AND backend_xid::text = %s AND state = 'active'",
+                         [pid, xid])
+        self.record({"kind": "gave way", "why": why})
+
     def record(self, entry: dict[str, Any]) -> None:
         path = self.conf.get("log")
         if not path:
@@ -551,11 +618,13 @@ class App:
         deadline, wait = time.monotonic() + CONNECT_WAIT, 0.1
         while True:
             try:
-                return AgentInterface(self.conninfo(user), self.schema, self.rules,
-                                      device=self.hub.callback(user) if self.followed else None,
-                                      device_wait=self.device_wait if self.followed else None,
-                                      trace=self.trace_sink.context(user, name) if self.trace_sink else None,
-                                      changed=lambda tables, source: self.changes.add(tables, source, user))
+                iface = AgentInterface(self.conninfo(user), self.schema, self.rules,
+                                       device=self.hub.callback(user) if self.followed else None,
+                                       device_wait=self.device_wait if self.followed else None,
+                                       trace=self.trace_sink.context(user, name) if self.trace_sink else None,
+                                       changed=lambda tables, source: self.changes.add(tables, source, user))
+                iface.conn.execute(f"SET statement_timeout = {round(1000 * LONGEST)}")
+                return iface
             except psycopg.OperationalError:
                 if self.stop.is_set() or time.monotonic() + wait > deadline:
                     raise
@@ -578,18 +647,19 @@ class App:
             close(iface)
         return s
 
-    def pool(self, user: str) -> Pool:
+    def pool(self, user: str, reads: bool = False) -> Pool:
         with self.sessions_lock:
-            if user not in self.pools:
-                self.pools[user] = Pool(lambda: self._interface(user, "batch"), self.pool_size)
-            return self.pools[user]
+            if (user, reads) not in self.pools:
+                self.pools[user, reads] = Pool(lambda: self._interface(user, "batch"), self.pool_size)
+            return self.pools[user, reads]
 
     def _lent(self, user: str, statements: list[tuple[Any, Any]], rollback: bool = False,
               source: str | None = None) -> list[Any]:
         """The results of a batch on a connection of the user's pool, run once more on another one when the database ended
         the first before the batch was to commit."""
+        reads = all(isinstance(sql, str) and only_reads(sql) for sql, _ in statements)
         for last in (False, True):
-            with self.pool(user).lend() as iface:
+            with self.pool(user, reads).lend() as iface:
                 iface.source = source
                 try:
                     return iface.batch(statements, rollback=rollback)

@@ -40,6 +40,10 @@ outside BEGIN and a batch, are run again then, TRIES times in all, after a short
 nothing yet. No device has been asked either, since a transaction is prepared first and a prepared one can no longer
 fail that way. A transaction the agent opened is the agent's to run again: it has read the results.
 
+Giving way. An agent may think for a minute between two statements of its transaction, and what others save meanwhile must
+not wait for it. So whoever keeps the sessions may have it undone (give_way; server.py says when). Whatever the agent sends
+next is answered with GAVE_WAY until it has sent ROLLBACK, COMMIT or BEGIN, as after a statement that failed.
+
 A connection that the database ended, as when it restarts, is not opened again here. The owner of the interface makes a new
 one, and may run a transaction again that the interface began itself unless `committing` says that its COMMIT was on the
 way: whether that one took effect is not known (server.py does both).
@@ -123,8 +127,12 @@ from .sqlread import statements, tokens, word
 READ_WRITE = {"select", "with", "values", "table", "insert", "update", "delete", "merge"}
 ACCEPTED = ("one statement per call: a read or a write (SELECT, WITH, VALUES, TABLE, INSERT, UPDATE, DELETE), "
             "or BEGIN, COMMIT, ROLLBACK")
-TRIES = 5  # how often a transaction the interface began itself runs in all (module docstring, Running again)
+TRIES = 8  # how often a transaction the interface began itself runs in all (module docstring, Running again)
+AGAIN = (0.02, 1.0)  # seconds before the second try, at most; twice as long before each later one, up to this
+GAVE_WAY = ("Another transaction ran at the same time, and this one gave way to it: {}. It is undone, and nothing of it was saved. "
+            "Send ROLLBACK, then run the whole transaction again from its first statement.")
 UNDONE = ("40001", "40P01")  # PostgreSQL undid the transaction for one that ran beside it: it may be run again
+CANCELLED = "57014"  # somebody broke the statement off
 WRITING = {"insert", "update", "delete", "merge", "into", "share"}  # words of a statement READ ONLY would refuse
 RAN = {"SELECT", "INSERT", "UPDATE", "DELETE", "MERGE"}  # what PostgreSQL's answer to a read or a write begins with
 PREPARED_AFTER = 5  # uses of a statement on one connection, after which PostgreSQL keeps its plan
@@ -283,6 +291,8 @@ class AgentInterface:
             self.conn.execute("SET standard_conforming_strings = on")
         self._uses: Counter[int] = Counter()  # of each statement on this connection, by the hash of its text
         self.open = False  # inside the agent's BEGIN ... COMMIT
+        self.gave_way: str | None = None  # why the agent's transaction was undone, until it knows
+        self.shall_give_way: str | None = None  # why the one whose statement is running now is to be undone
         self.committing = False  # the transaction begun last may have been committed, whatever came of the connection
         self.trace = trace
         self.changed = changed
@@ -327,6 +337,11 @@ class AgentInterface:
         self.calls.append(record)
         try:
             kind = classify(sql)
+            if self.shall_give_way is not None:  # said while the statement before this one ended
+                self.give_way(self.shall_give_way)
+            if self.gave_way is not None and (out := self._told_of_it(kind)) is not None:
+                record["result"] = out
+                return out
             if kind == "begin":
                 out = self._begin()
             elif kind == "commit":
@@ -338,15 +353,40 @@ class AgentInterface:
             else:
                 out = self._alone(lambda: self._run(sql, params), read_only=only_reads(sql))
         except SQLError as e:
+            if self.shall_give_way is not None and e.sqlstate == CANCELLED:
+                e = SQLError(GAVE_WAY.format(self.shall_give_way))
+                self.give_way(self.shall_give_way)
+                self.gave_way = None if kind == "commit" else self.gave_way
             record["error"] = str(e)
             if self.trace is not None and not getattr(e, "traced", False):
                 self.trace.sink.write({"kind": "statement", "txn": self._tx.id if self._tx else None,
                                        "user": self.trace.user, "session": self.trace.session, "sql": sql,
                                        "params": params, "ok": False,
                                        "error": {"kind": "interface", "message": str(e)}})
-            raise
+            raise e from None
         record["result"] = out if isinstance(out, dict) else {"rows": len(out)}
         return out
+
+    def give_way(self, why: str) -> None:
+        """Undo the transaction that the agent has open (module docstring, Giving way). Only while no statement of it runs: for
+        one that does, set shall_give_way and have PostgreSQL cancel it."""
+        self.shall_give_way = None
+        if self.open:
+            self.conn.execute("ROLLBACK")
+            self.open = False
+            self.gave_way = why
+            self._trace_end("rolled_back", error={"kind": "gave_way", "message": why})
+
+    def _told_of_it(self, kind: str) -> dict[str, str] | None:
+        """The answer to the first statements after the transaction gave way; None when the statement is to run."""
+        why = self.gave_way
+        if kind != "statement":
+            self.gave_way = None
+        if kind == "begin":
+            return None
+        if kind == "rollback":
+            return {"transaction": "rolled back"}
+        raise SQLError(GAVE_WAY.format(why))
 
     def batch(self, statements: list[tuple[Any, Any]], *, rollback: bool = False) -> list[Any]:
         """The result of each (sql, params) of `statements`, run in one transaction (module docstring, A batch)."""
@@ -433,7 +473,8 @@ class AgentInterface:
             except SQLError as e:
                 if e.sqlstate not in UNDONE or attempt == TRIES:
                     raise
-            time.sleep(random.uniform(0.01, 0.05) * attempt)  # apart from the one it collided with, which may retry too
+            first, most = AGAIN
+            time.sleep(random.uniform(0.3, 1) * min(most, first * 2 ** attempt))  # apart from the one it collided with, which may retry too
 
     def _start(self, read_only: bool = False) -> None:
         """A SERIALIZABLE transaction, or one that only reads (module docstring, Reads), in the zone of the user it acts for
