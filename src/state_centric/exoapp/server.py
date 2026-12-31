@@ -49,7 +49,8 @@ that, and beyond ten for each connection it may have (its table of transactions 
 transaction is over. So the older one gives way: when something has waited for GIVES_WAY seconds for a row that an agent's
 transaction holds, or more than BEHIND writing transactions have begun since it wrote first, the server undoes that
 transaction, and the agent reads why with its next statement and runs it again (agent_interface.py, Giving way). One that has
-only read is in nobody's way. The batches that write have connections of their own, `pool` of them beside as many for those
+only read is in nobody's way. Short transactions are in each other's way too, now and then, and are run again; one that has met
+another several times runs while no other does (turns.py), so none is refused for what others save. The batches that write have connections of their own, `pool` of them beside as many for those
 that read, so that long reads do not take them all; and a statement ends after LONGEST seconds.
 
 Changes. Every commit that wrote a table, whoever made it (a batch, a session, the worker), gets the next number, and
@@ -146,6 +147,7 @@ from . import pg, server_worker
 from . import schema as S
 from . import trace as tracing
 from .agent_interface import AgentInterface, DeviceAnswer, SQLError, device_tables, only_reads
+from .turns import Turns
 
 MAX_BODY = 1 << 20  # bytes of one request body, unless server.json says otherwise
 MAX_WAIT = 60.0  # seconds a /device/next or /changes may wait
@@ -466,6 +468,7 @@ class App:
         self.files_root, self.file_functions = self._files(conf.get("files"))
         self.hub = DeviceHub(self.device_wait)
         self.changes = Changes()
+        self.turns = Turns()
         self.followed = device_tables(self.schema)
         self.rules_sha = hashlib.sha256(Path(conf["rules"]).read_bytes()).hexdigest()
         self.trace_sink: tracing.Sink | None = None
@@ -549,7 +552,7 @@ class App:
         w = self.conf.get("worker") or {}
         self.workers = [server_worker.Worker(self.conninfo(), self.schema, some, base=w.get("base"), role=w.get("role"),
                                              name=f"{self.schema.name}-server", trace=self.trace_sink,
-                                             changed=self.changes.add)
+                                             changed=self.changes.add, turns=self.turns)
                         for some in ([bindings] if w.get("one") else server_worker.by_queue(bindings))]
         return {"running": True, "functions": functions}
 
@@ -640,7 +643,7 @@ class App:
                                        device=self.hub.callback(user) if self.followed else None,
                                        device_wait=self.device_wait if self.followed else None,
                                        trace=self.trace_sink.context(user, name) if self.trace_sink else None,
-                                       changed=lambda tables, source: self.changes.add(tables, source, user))
+                                       changed=lambda tables, source: self.changes.add(tables, source, user), turns=self.turns)
                 iface.conn.execute(f"SET statement_timeout = {round(1000 * LONGEST)}")
                 return iface
             except psycopg.OperationalError:

@@ -76,7 +76,8 @@ What the worker guarantees.
   (SHARE ROW EXCLUSIVE) before it reads anything. Others that write then wait until the outcome is committed, and those
   that read do not. For the ones that are writing already it waits LOCK_WAIT seconds at most and then lets everybody go on
   before it tries again, for an agent may leave a transaction open between two statements. How long the others wait is up
-  to the body: as long as its outcome, or the longest of its parts, takes to write.
+  to the body: as long as its outcome, or the longest of its parts, takes to write. The other way round, a user's save
+  that keeps colliding waits for what the worker is writing, and what the worker writes next waits for it (turns.py).
 - Parts are written once. exoapp_sys.queue_parts keeps with each row how many of its outcome's parts are committed, and what
   undoes them. An action that is run again, since the worker stopped in the middle, begins with that.
 - At least once, not exactly once. The action and the write of its outcome are separate events. A worker that stops
@@ -125,6 +126,7 @@ from typing import Any, Callable, Iterator, Mapping
 from . import pg
 from . import trace as tracing
 from .schema import StateSchema, Table, app_table
+from .turns import Turns
 
 ATTEMPTS = 3
 BACKOFF = 1.0  # seconds before the second try; doubled before each later one
@@ -311,7 +313,7 @@ class Worker:
     def __init__(self, conninfo: str, schema: StateSchema, bindings: list[Binding], *, base: str | None = None,
                  role: str | None = None, attempts: int = ATTEMPTS, backoff: float = BACKOFF, lease: float = LEASE,
                  name: str | None = None, trace: tracing.Sink | None = None,
-                 changed: Callable[[list[str], str], None] | None = None):
+                 changed: Callable[[list[str], str], None] | None = None, turns: Turns | None = None):
         if attempts < 1:
             raise ValueError("attempts counts every try, the first included: at least 1")
         import psycopg  # noqa: PLC0415 - only the worker needs a database driver
@@ -326,6 +328,7 @@ class Worker:
         self.name = name or f"worker-{uuid.uuid4().hex[:8]}"
         self.trace = trace
         self.changed = changed
+        self.turns = turns or Turns()  # one for all that write to the database from this process
         self._payload: dict[str, Any] | None = None  # the outcome's counts and row changes (trace.py)
         self.channel = pg.queue_channel(schema.name)
         self.conninfo, self.role = conninfo, role or f"{schema.name}_owner"
@@ -459,14 +462,15 @@ class Worker:
                 f"AND ({b.pending})")
         while True:
             try:
-                self.conn.execute("BEGIN ISOLATION LEVEL SERIALIZABLE")
-                if self.conn.execute(claim, (b.table.name, key, self.name, self.lease)).fetchone() is None:
-                    self.conn.execute("ROLLBACK")
-                    return False, None  # another worker holds it
-                cur = self.conn.execute(read, (key,))
-                row = cur.fetchone()
-                self.conn.execute("COMMIT" if row is not None else "ROLLBACK")
-                return True, None if row is None else {d.name: v for d, v in zip(cur.description, row)}
+                with self.turns.beside():
+                    self.conn.execute("BEGIN ISOLATION LEVEL SERIALIZABLE")
+                    if self.conn.execute(claim, (b.table.name, key, self.name, self.lease)).fetchone() is None:
+                        self.conn.execute("ROLLBACK")
+                        return False, None  # another worker holds it
+                    cur = self.conn.execute(read, (key,))
+                    row = cur.fetchone()
+                    self.conn.execute("COMMIT" if row is not None else "ROLLBACK")
+                    return True, None if row is None else {d.name: v for d, v in zip(cur.description, row)}
             except self._collided:
                 self.conn.execute("ROLLBACK")
                 time.sleep(random.uniform(0.01, 0.05))
@@ -643,46 +647,47 @@ class Worker:
             if attempt:  # apart from the transaction it collided with, which may be retrying too (module docstring)
                 time.sleep(random.uniform(0.01, 0.05) * attempt)
             try:
-                self.conn.execute("BEGIN ISOLATION LEVEL SERIALIZABLE")
-                if attempt >= BESIDE:
-                    self.conn.execute(self._alone)
-                if self.conn.execute(self._MINE, (*at, self.name)).fetchone() is None:
-                    self.conn.execute("ROLLBACK")
-                    return Unwritten("the row was deleted while its function ran, or another worker has it now: the outcome "
-                                     "is dropped")
-                if part is not None:
-                    number, back = part
-                    counted = self.conn.execute(
-                        "INSERT INTO exoapp_sys.queue_parts (tbl, row_key, done, back) VALUES (%s, %s, 1, %s) ON CONFLICT DO NOTHING RETURNING 1",
-                        (*at, json.dumps(back))) if number == 1 else self.conn.execute(
-                        "UPDATE exoapp_sys.queue_parts SET done = %s WHERE tbl = %s AND row_key = %s AND done = %s RETURNING 1", (number, *at, number - 1))
-                    if counted.fetchone() is None:  # committed already: the connection was lost before that was known
+                with self.turns.beside():
+                    self.conn.execute("BEGIN ISOLATION LEVEL SERIALIZABLE")
+                    if attempt >= BESIDE:
+                        self.conn.execute(self._alone)
+                    if self.conn.execute(self._MINE, (*at, self.name)).fetchone() is None:
                         self.conn.execute("ROLLBACK")
-                        return None
-                for statement, params in statements:
-                    self.conn.execute(pg.clock_sql(statement), params)
-                if end is not None:
-                    if self._has_parts:
-                        self.conn.execute("DELETE FROM exoapp_sys.queue_parts WHERE tbl = %s AND row_key = %s", at)
-                    rows = self.conn.execute(*end).fetchall()
-                    if not rows:
-                        self.conn.execute("ROLLBACK")
-                        return Unwritten("the row had an outcome by the time this one was written; the action may have run "
-                                         "twice", ended=True)
-                    if rows[0][0]:
-                        self.conn.execute("ROLLBACK")
-                        return Unwritten(f"{b.function}: the outcome leaves the row pending ({b.pending})", wrong=True)
-                # the triggers run at COMMIT and the state constraints now, so that what they write is noted too
-                self.conn.execute("SET CONSTRAINTS ALL IMMEDIATE")
-                written, queues = self.conn.execute(
-                    "SELECT current_setting('exoapp.w', true), current_setting('exoapp.q', true)").fetchone()
-                if self.trace is not None and end is not None:
-                    counts, changes = self.conn.execute(
-                        "SELECT current_setting('exoapp.trc', true), current_setting('exoapp.trw', true)").fetchone()
-                    self._payload = {"counts": json.loads(counts) if counts else {},
-                                     "changes": json.loads(changes) if changes else []}
-                self.conn.execute("COMMIT")
-                break
+                        return Unwritten("the row was deleted while its function ran, or another worker has it now: the outcome "
+                                         "is dropped")
+                    if part is not None:
+                        number, back = part
+                        counted = self.conn.execute(
+                            "INSERT INTO exoapp_sys.queue_parts (tbl, row_key, done, back) VALUES (%s, %s, 1, %s) ON CONFLICT DO NOTHING RETURNING 1",
+                            (*at, json.dumps(back))) if number == 1 else self.conn.execute(
+                            "UPDATE exoapp_sys.queue_parts SET done = %s WHERE tbl = %s AND row_key = %s AND done = %s RETURNING 1", (number, *at, number - 1))
+                        if counted.fetchone() is None:  # committed already: the connection was lost before that was known
+                            self.conn.execute("ROLLBACK")
+                            return None
+                    for statement, params in statements:
+                        self.conn.execute(pg.clock_sql(statement), params)
+                    if end is not None:
+                        if self._has_parts:
+                            self.conn.execute("DELETE FROM exoapp_sys.queue_parts WHERE tbl = %s AND row_key = %s", at)
+                        rows = self.conn.execute(*end).fetchall()
+                        if not rows:
+                            self.conn.execute("ROLLBACK")
+                            return Unwritten("the row had an outcome by the time this one was written; the action may have run "
+                                             "twice", ended=True)
+                        if rows[0][0]:
+                            self.conn.execute("ROLLBACK")
+                            return Unwritten(f"{b.function}: the outcome leaves the row pending ({b.pending})", wrong=True)
+                    # the triggers run at COMMIT and the state constraints now, so that what they write is noted too
+                    self.conn.execute("SET CONSTRAINTS ALL IMMEDIATE")
+                    written, queues = self.conn.execute(
+                        "SELECT current_setting('exoapp.w', true), current_setting('exoapp.q', true)").fetchone()
+                    if self.trace is not None and end is not None:
+                        counts, changes = self.conn.execute(
+                            "SELECT current_setting('exoapp.trc', true), current_setting('exoapp.trw', true)").fetchone()
+                        self._payload = {"counts": json.loads(counts) if counts else {},
+                                         "changes": json.loads(changes) if changes else []}
+                    self.conn.execute("COMMIT")
+                    break
             except self._collided:
                 self.conn.execute("ROLLBACK")
             except Exception as e:  # noqa: BLE001 - a refusal, or a value that cannot be sent, which psycopg says in many ways

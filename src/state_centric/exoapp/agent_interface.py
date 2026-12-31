@@ -36,8 +36,8 @@ in it. And nothing is written in the same transaction for what was read. One tha
 
 Running again. PostgreSQL undoes a SERIALIZABLE transaction that it cannot order among those that ran beside it (40001),
 or that waits for one waiting for it (40P01). The transactions that the interface begins and ends itself, a statement
-outside BEGIN and a batch, are run again then, TRIES times in all, after a short random wait: their client has been told
-nothing yet. No device has been asked either, since a transaction is prepared first and a prepared one can no longer
+outside BEGIN and a batch, are run again then, TRIES times in all, after a short random wait, and from the one after the
+first BESIDE on while no other of them runs (turns.py): their client has been told nothing yet. No device has been asked either, since a transaction is prepared first and a prepared one can no longer
 fail that way. A transaction the agent opened is the agent's to run again: it has read the results.
 
 Giving way. An agent may think for a minute between two statements of its transaction, and what others save meanwhile must
@@ -108,6 +108,7 @@ runtime table.
 """
 from __future__ import annotations
 
+import contextlib
 import json
 import random
 import re
@@ -123,11 +124,13 @@ from . import pg
 from . import trace as tracing
 from .schema import StateSchema, Table
 from .sqlread import statements, tokens, word
+from .turns import Turns
 
 READ_WRITE = {"select", "with", "values", "table", "insert", "update", "delete", "merge"}
 ACCEPTED = ("one statement per call: a read or a write (SELECT, WITH, VALUES, TABLE, INSERT, UPDATE, DELETE), "
             "or BEGIN, COMMIT, ROLLBACK")
 TRIES = 8  # how often a transaction the interface began itself runs in all (module docstring, Running again)
+BESIDE = 3  # how often of these beside others that write
 AGAIN = (0.02, 1.0)  # seconds before the second try, at most; twice as long before each later one, up to this
 GAVE_WAY = ("Another transaction ran at the same time, and this one gave way to it: {}. It is undone, and nothing of it was saved. "
             "Send ROLLBACK, then run the whole transaction again from its first statement.")
@@ -272,7 +275,7 @@ class AgentInterface:
 
     def __init__(self, conninfo: str, schema: StateSchema, rules: pg.Rules, *, device: Device | None = None,
                  device_wait: float | None = None, trace: tracing.Trace | None = None,
-                 changed: Callable[[list[str], str | None], None] | None = None):
+                 changed: Callable[[list[str], str | None], None] | None = None, turns: Turns | None = None):
         self.followed = set(device_tables(schema))
         if self.followed and device is None:
             raise ValueError(f"a device follows {', '.join(sorted(self.followed))} of {schema.name}: pass device= "
@@ -296,6 +299,7 @@ class AgentInterface:
         self.committing = False  # the transaction begun last may have been committed, whatever came of the connection
         self.trace = trace
         self.changed = changed
+        self.turns = turns or Turns()  # one for all that write to the database from this process
         self.source: str | None = None  # what `changed` is told of who made the change
         self._tx: tracing.Txn | None = None  # the traced transaction that is open
         self._payload: dict[str, Any] | None = None  # the counters the last refusal carried
@@ -454,27 +458,31 @@ class AgentInterface:
 
     def _in_its_own(self, run: Callable[[], Any], read_only: bool, undo: bool) -> Any:
         for attempt in range(1, TRIES + 1):
-            self._start(read_only)
             try:
-                try:
-                    out = run()
-                except SQLError:
-                    try:
-                        self.conn.execute("ROLLBACK")
-                    finally:
-                        self._trace_end("rolled_back", error=self._failure)
-                    raise
-                if undo:
-                    self.conn.execute("ROLLBACK")
-                    self._trace_end("rolled_back")
-                else:
-                    self._commit(read_only)
-                return out
+                with contextlib.nullcontext() if read_only else self.turns.beside() if attempt <= BESIDE else self.turns.alone():
+                    return self._once(run, read_only, undo)
             except SQLError as e:
                 if e.sqlstate not in UNDONE or attempt == TRIES:
                     raise
             first, most = AGAIN
             time.sleep(random.uniform(0.3, 1) * min(most, first * 2 ** attempt))  # apart from the one it collided with, which may retry too
+
+    def _once(self, run: Callable[[], Any], read_only: bool, undo: bool) -> Any:
+        self._start(read_only)
+        try:
+            out = run()
+        except SQLError:
+            try:
+                self.conn.execute("ROLLBACK")
+            finally:
+                self._trace_end("rolled_back", error=self._failure)
+            raise
+        if undo:
+            self.conn.execute("ROLLBACK")
+            self._trace_end("rolled_back")
+        else:
+            self._commit(read_only)
+        return out
 
     def _start(self, read_only: bool = False) -> None:
         """A SERIALIZABLE transaction, or one that only reads (module docstring, Reads), in the zone of the user it acts for
