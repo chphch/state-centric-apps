@@ -1040,15 +1040,19 @@ def _own_functions(owner: str, group: str) -> list[str]:
     useful = literal("{" + ",".join(USEFUL) + "}")
     return ["-- of PostgreSQL's own functions the users keep those that a statement about data has a use for",
             f"REVOKE EXECUTE ON FUNCTION pg_catalog.nextval(regclass) FROM {ident(group)};",
-            "DO $own$ DECLARE f regprocedure; BEGIN\n"
-            "  FOR f IN SELECT p.oid FROM pg_catalog.pg_proc p WHERE p.pronamespace = 'pg_catalog'::regnamespace\n"
+            "DO $own$ DECLARE f regprocedure; useful boolean; BEGIN\n"
+            f"  FOR f, useful IN SELECT p.oid, p.proname = ANY ({useful}::name[]) FROM pg_catalog.pg_proc p\n"
+            "      WHERE p.pronamespace = 'pg_catalog'::regnamespace\n"
             "      AND (p.provolatile = 'v' OR p.proname ~ '_to_xml(schema|_and_xmlschema)?$')\n"
-            f"      AND p.proname <> ALL ({useful}::name[])\n"
             "      AND p.prorettype NOT IN ('trigger'::regtype, 'event_trigger'::regtype)\n"
             "      AND NOT ('internal'::regtype = ANY (p.proargtypes::oid[]))\n"
-            "      AND has_function_privilege('public', p.oid, 'EXECUTE') LOOP\n"
-            "    EXECUTE format('REVOKE EXECUTE ON FUNCTION %s FROM PUBLIC', f);\n"
-            f"    EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO %I', f, {literal(owner)});\n"
+            f"      AND has_function_privilege('public', p.oid, 'EXECUTE') <> (p.proname = ANY ({useful}::name[])) LOOP\n"
+            "    IF useful THEN  -- taken by a version of this list that did not have it\n"
+            "      EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO PUBLIC', f);\n"
+            "    ELSE\n"
+            "      EXECUTE format('REVOKE EXECUTE ON FUNCTION %s FROM PUBLIC', f);\n"
+            f"      EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO %I', f, {literal(owner)});\n"
+            "    END IF;\n"
             "  END LOOP;\nEND $own$;"]
 
 
