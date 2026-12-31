@@ -21,6 +21,10 @@ A body is a module or any object with
                           owner outside the outcome's transaction, and db.base, the schema of the full tables.
     failed(reason, row) -> outcome   the outcome when the last attempt failed; one that takes a third argument gets
                           `db` too (a failed outcome that stamps the time reads the app's clock through it)
+run() may yield its outcome instead of returning it. What stands behind the yield then runs once the outcome is
+committed, and when it is not written, whatever the reason, NotWritten is raised at the yield: a body that puts files in
+place before the rows that name them takes them back there, in an except clause or a context manager. When the process
+stops in between, neither happens, and the action is run again (At least once, below).
 An outcome is the columns of the row to write back, {column: value}, or {"columns": {...}, "also": [(sql, params),
 ...]}: `also` holds the app's writes to other tables that go with the outcome (a failed webhook's attempt row, the
 rates a download adds), run in the outcome's transaction before the row is written, so they commit or roll back with
@@ -55,8 +59,12 @@ What the worker guarantees.
   (pg.py, Isolation); a serialization failure is retried, after a short random wait that grows with each try. Without
   the wait, two workers writing outcomes to one queue table, whose constraint check reads the whole table, retried in
   step and could collide on every try (test_server_worker's two-worker test, 2026-11-27: 1 to 6 runs in
-  60 left a row with no outcome after 5 serialization failures in a row). An outcome a state constraint refuses is not
-  written: the row keeps no outcome, the Outcome says why, and its action is run again only when the lease has run out.
+  60 left a row with no outcome after 5 serialization failures in a row).
+- An outcome that cannot be written fails the action. When the database refuses it (a state constraint, a value that a
+  column does not take), or it is none (no column of the row, or one that leaves the row pending), the row gets
+  failed(reason, row) at once, with a reason that begins with REFUSED. Running the action again would end the same way,
+  and never come to an outcome. When that one cannot be written either, the row keeps none, the Outcome says why, and the
+  action is run again when the lease has run out.
 - A large outcome gets through. One that writes for seconds, the rows of an import above all, would collide on every try
   with a user who saves something each second: PostgreSQL notes the pages that a transaction read, and thousands of new
   rows touch every page of an index. So after BESIDE tries the worker takes the app's tables for itself
@@ -100,6 +108,7 @@ import random
 import sys
 import threading
 import time
+import traceback
 import uuid
 from dataclasses import dataclass
 from pathlib import Path
@@ -116,11 +125,17 @@ BATCH = 100  # rows of one queue table taken per scan
 SERIALIZATION_RETRIES = 5
 BESIDE = 2  # tries to write an outcome beside the app's other writers, before one that they wait for
 LOCK_WAIT = 2.0  # seconds that this one waits for those that are writing already
+REFUSED = "the outcome was refused: "  # what failed() is told of an outcome that could not be written begins with this
+NO_FAULT = ("08", "53", "57", "58")  # SQLSTATE classes of an error that is not the outcome's: no disk or memory left, a stop
 RECONNECT = (1.0, 30.0)  # seconds between tries for a new connection: at first, and at most
 
 
 class Permanent(Exception):
     """Raised by a body when retrying cannot help (a malformed row, a recipient the destination refuses)."""
+
+
+class NotWritten(Exception):
+    """Raised at the yield of a run whose outcome was not written (module docstring); the message says why."""
 
 
 class BindError(Exception):
@@ -136,6 +151,14 @@ class Binding:
     pending: str
     run: Callable[[dict[str, Any]], dict[str, Any]]
     failed: Callable[[str, dict[str, Any]], dict[str, Any]]
+
+
+@dataclass
+class Unwritten:
+    """Why an outcome was not written."""
+    why: str
+    wrong: bool = False  # the outcome is at fault: written again it would be refused again
+    ended: bool = False  # the row has one by now, which may be this very one, written before the connection was lost
 
 
 @dataclass
@@ -480,14 +503,15 @@ class Worker:
 
     def _run(self, b: Binding, key: str, row: dict[str, Any]) -> Outcome:
         """Run the body for a row that is claimed, and write the outcome."""
-        written: dict[str, Any] | None = None
-        reason: str | None = None
+        run = written = reason = None
         tries = 0
         started = time.monotonic()
         while tries < self.attempts:
             tries += 1
             try:
-                written = b.run(dict(row), self.db) if _takes_db(b.run) else b.run(dict(row))
+                run = b.run(dict(row), self.db) if _takes_db(b.run) else b.run(dict(row))
+                written = next(run, None) if inspect.isgenerator(run) else run
+                reason = None
                 break
             except Permanent as e:
                 reason = f"{e}" or type(e).__name__
@@ -498,22 +522,43 @@ class Worker:
                     time.sleep(self.backoff * 2 ** (tries - 1))
                 if not self._held(b, key):
                     break
-        status = "done" if written is not None else "failed"
-        if written is None:
-            written = (b.failed(reason or "failed", dict(row), self.db) if _takes_db(b.failed, 2)
-                       else b.failed(reason or "failed", dict(row)))
-        problem = self._recorded(b, key, written)
+        status, problem = "done", None
+        if reason is None:
+            problem = self._recorded(b, key, written)
+            self._go_on(run, problem)
+            if problem is not None and problem.wrong:
+                reason = REFUSED + problem.why
+        if reason is not None:
+            status = "failed"
+            written = b.failed(reason, dict(row), self.db) if _takes_db(b.failed, 2) else b.failed(reason, dict(row))
+            problem = self._recorded(b, key, written)
         if self.trace is not None:
             self.trace.code_run(function=b.function, table=b.table.name, key=key, ok=status == "done",
                                 attempts=tries, ms=round(1000 * (time.monotonic() - started)),
-                                did=outcome_did(written), reason=problem or (reason if status == "failed" else None),
+                                did=outcome_did(written), reason=problem.why if problem else reason,
                                 written=split_outcome(written)[0], payload=self._payload if problem is None else None,
                                 committed=problem is None)
         if problem is not None:
-            return Outcome(b.function, b.table.name, key, "unrecorded", tries, problem, written)
-        return Outcome(b.function, b.table.name, key, status, tries, reason if status == "failed" else None, written)
+            return Outcome(b.function, b.table.name, key, "unrecorded", tries, problem.why, written)
+        return Outcome(b.function, b.table.name, key, status, tries, reason, written)
 
-    def _recorded(self, b: Binding, key: str, outcome: Any) -> str | None:
+    @staticmethod
+    def _go_on(run: Any, problem: Unwritten | None) -> None:
+        """What a run that yielded its outcome has to do after it was written, or was not. An error there is no longer the
+        action's: it is told on the console."""
+        if not inspect.isgenerator(run):
+            return
+        try:
+            if problem is None or problem.ended:
+                next(run, None)
+            else:
+                run.throw(NotWritten(problem.why))
+        except (NotWritten, StopIteration):
+            pass
+        except Exception:  # noqa: BLE001
+            traceback.print_exc()
+
+    def _recorded(self, b: Binding, key: str, outcome: Any) -> Unwritten | None:
         """_record, again when the connection was lost before it was known to be done."""
         while True:
             self._payload = None
@@ -522,19 +567,19 @@ class Worker:
             except self._psycopg.OperationalError as e:
                 self._reconnect(e)
 
-    def _record(self, b: Binding, key: str, outcome: Any) -> str | None:
+    def _record(self, b: Binding, key: str, outcome: Any) -> Unwritten | None:
         """Write the outcome (its other writes first) in one SERIALIZABLE transaction and give up the lease; None when
         written, else why not. The lease is not the transaction's to delete: it is renewed while that runs, which may take as
         long as an action does."""
         sql = self._sql
         values, also = split_outcome(outcome)
         if not isinstance(values, dict) or not values:
-            return f"{b.function}: the body returned {outcome!r}, not the columns to write back"
+            return Unwritten(f"{b.function}: the body returned {outcome!r}, not the columns to write back", wrong=True)
         if not all(isinstance(a, (list, tuple)) and len(a) == 2 and isinstance(a[0], str) for a in also):
-            return f"{b.function}: also is not a list of (sql, params)"
+            return Unwritten(f"{b.function}: also is not a list of (sql, params)", wrong=True)
         unknown = [c for c in values if b.table.column(c) is None]
         if unknown:
-            return f"{b.function}: {', '.join(unknown)} is not a column of {b.table.qualified}"
+            return Unwritten(f"{b.function}: {', '.join(unknown)} is not a column of {b.table.qualified}", wrong=True)
         setters = sql.SQL(", ").join(sql.SQL("{} = %s").format(sql.Identifier(c)) for c in values)
         update = sql.SQL("UPDATE {} t SET {} WHERE {} = %s AND ({}) RETURNING ({})").format(
             sql.SQL(self._qualified(b.table.name)), setters, sql.SQL(self._key_expr(b.table.name)),
@@ -548,17 +593,19 @@ class Worker:
                     self.conn.execute(self._alone)
                 if self.conn.execute(self._MINE, (b.table.name, key, self.name)).fetchone() is None:
                     self.conn.execute("ROLLBACK")
-                    return "the row was deleted while its function ran, or another worker has it now: the outcome is dropped"
+                    return Unwritten("the row was deleted while its function ran, or another worker has it now: the outcome "
+                                     "is dropped")
                 for statement, params in also:
                     self.conn.execute(pg.clock_sql(statement), params)
                 rows = self.conn.execute(update, [*values.values(), key]).fetchall()
                 if not rows:
                     self.conn.execute("ROLLBACK")
                     self._release(b, key)
-                    return "the row had an outcome by the time this one was written; the action may have run twice"
+                    return Unwritten("the row had an outcome by the time this one was written; the action may have run "
+                                     "twice", ended=True)
                 if rows[0][0]:
                     self.conn.execute("ROLLBACK")
-                    return f"{b.function}: the outcome {values!r} leaves the row pending ({b.pending})"
+                    return Unwritten(f"{b.function}: the outcome {values!r} leaves the row pending ({b.pending})", wrong=True)
                 # the triggers run at COMMIT and the state constraints now, so that what they write is noted too
                 self.conn.execute("SET CONSTRAINTS ALL IMMEDIATE")
                 written, queues = self.conn.execute(
@@ -572,16 +619,17 @@ class Worker:
                 break
             except self._collided:
                 self.conn.execute("ROLLBACK")
-            except self._psycopg.Error as e:
-                if self._gone(e):
+            except Exception as e:  # noqa: BLE001 - a refusal, or a value that cannot be sent, which psycopg says in many ways
+                if isinstance(e, self._psycopg.OperationalError) and self._gone(e):
                     raise
                 if self.conn.info.transaction_status != self._psycopg.pq.TransactionStatus.IDLE:
                     self.conn.execute("ROLLBACK")
                 diag = getattr(e, "diag", None)
                 detail = f" ({diag.message_detail})" if diag is not None and diag.message_detail else ""
-                return f"{type(e).__name__}: {str(e).splitlines()[0]}{detail}"
+                return Unwritten(f"{type(e).__name__}: {(str(e).splitlines() or [''])[0]}{detail}",
+                                 wrong=(getattr(e, "sqlstate", None) or "")[:2] not in NO_FAULT)
         else:
-            return f"the outcome collided with other transactions {SERIALIZATION_RETRIES} times in a row"
+            return Unwritten(f"the outcome collided with other transactions {SERIALIZATION_RETRIES} times in a row")
         if written and self.changed is not None:
             self.changed(written.split(","), b.function)
         self._release(b, key)
