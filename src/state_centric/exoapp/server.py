@@ -28,7 +28,8 @@ its first statement and closed after `idle` seconds without one (an open transac
 transaction the agent opens with BEGIN lasts across requests of that session. Requests of one session run one at a
 time. An error the interface raises (SQLError: a refusal, a failed statement, a refused COMMIT) is the answer to the
 request, {"ok": false, ...}, not an HTTP error. Values go out as JSON: numeric as text (no precision is lost), times
-as ISO 8601 text, bytes as base64 text.
+as ISO 8601 text, bytes as base64 text, and NaN and the infinities, which JSON does not have, as the texts NaN, Infinity
+and -Infinity, as PostgreSQL itself puts them into JSON.
 
 The GUI side. A client that knows its statements beforehand sends them together, `statements`: one transaction
 (agent_interface.py, A batch) on a connection that a pool of the user's lends to the request, so several requests of one
@@ -123,6 +124,7 @@ import email.utils
 import hashlib
 import io
 import json
+import math
 import mimetypes
 import os
 import re
@@ -186,6 +188,22 @@ def to_json(value: Any) -> Any:
     if isinstance(value, (set, frozenset)):
         return sorted(value)
     raise TypeError(f"{type(value).__name__} is not JSON")
+
+
+def as_json(body: Any) -> str:
+    """The body of an answer. A client that meets a NaN in it can read none of it, so no value of a row may put one there."""
+    try:
+        return json.dumps(body, ensure_ascii=False, allow_nan=False, default=to_json)
+    except ValueError:
+        return json.dumps(_spelled(body), ensure_ascii=False, allow_nan=False, default=to_json)
+
+
+def _spelled(value: Any) -> Any:
+    if isinstance(value, float) and not math.isfinite(value):
+        return "NaN" if math.isnan(value) else "Infinity" if value > 0 else "-Infinity"
+    if isinstance(value, dict):
+        return {k: _spelled(v) for k, v in value.items()}
+    return [_spelled(v) for v in value] if isinstance(value, (list, tuple)) else value
 
 
 # ── the device hub ────────────────────────────────────────────────────────────────────────────────────────────────
@@ -841,7 +859,7 @@ class Handler(BaseHTTPRequestHandler):
         return True
 
     def _send(self, status: int, body: Any | None = None) -> None:
-        data = b"" if body is None else json.dumps(body, ensure_ascii=False, default=to_json).encode("utf-8")
+        data = b"" if body is None else as_json(body).encode("utf-8")
         self._skip_body()
         self.send_response(status)
         if body is not None:
