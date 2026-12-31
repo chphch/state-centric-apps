@@ -29,6 +29,11 @@ An outcome is the columns of the row to write back, {column: value}, or {"column
 ...]}: `also` holds the app's writes to other tables that go with the outcome (a failed webhook's attempt row, the
 rates a download adds), run in the outcome's transaction before the row is written, so they commit or roll back with
 it.
+An outcome that takes long to write may come in parts, so that others do not wait for it: {"parts": [[(sql, params), ...],
+...], "back": [[(sql, params), ...], ...], "columns": ..., "also": ...}. Each part is committed by itself, one after the other,
+and `columns` and `also` when all are. The state constraints hold after each. When a part or the end is not written, the
+statements of `back` undo those that were, whichever they are (deletes by id, say); they are committed list by list, too, and
+hold nothing but what JSON does. Without `back` the parts that were committed stay.
 For a port the body adapts the original app's code for that function.
 
 What the worker guarantees.
@@ -70,7 +75,10 @@ What the worker guarantees.
   rows touch every page of an index. So after BESIDE tries the worker takes the app's tables for itself
   (SHARE ROW EXCLUSIVE) before it reads anything. Others that write then wait until the outcome is committed, and those
   that read do not. For the ones that are writing already it waits LOCK_WAIT seconds at most and then lets everybody go on
-  before it tries again, for an agent may leave a transaction open between two statements.
+  before it tries again, for an agent may leave a transaction open between two statements. How long the others wait is up
+  to the body: as long as its outcome, or the longest of its parts, takes to write.
+- Parts are written once. exoapp_sys.queue_parts keeps with each row how many of its outcome's parts are committed, and what
+  undoes them. An action that is run again, since the worker stopped in the middle, begins with that.
 - At least once, not exactly once. The action and the write of its outcome are separate events. A worker that stops
   after the action and before the outcome is written leaves the row without an outcome; when its lease runs out another
   worker runs the action again (paper §5). A body whose destination can deduplicate passes it a key derived from the
@@ -205,18 +213,26 @@ def _takes_db(fn: Callable[..., Any], before: int = 1) -> bool:
     return len(params) >= before + 1
 
 
+_KEYS = {"columns", "also", "did", "parts", "back"}  # of an outcome that is more than the row's columns
+
+
+def _whole(outcome: Any) -> bool:
+    return isinstance(outcome, dict) and "columns" in outcome and set(outcome) <= _KEYS
+
+
 def split_outcome(outcome: Any) -> tuple[Any, list[Any]]:
-    """(the row's columns, the other writes) of an outcome in either form."""
-    if isinstance(outcome, dict) and "columns" in outcome and set(outcome) <= {"columns", "also", "did"}:
-        return outcome["columns"], list(outcome.get("also") or [])
-    return outcome, []
+    """(the row's columns, the other writes at the end) of an outcome in either form."""
+    return (outcome["columns"], list(outcome.get("also") or [])) if _whole(outcome) else (outcome, [])
+
+
+def outcome_parts(outcome: Any) -> tuple[list[Any], list[Any] | None]:
+    """(the parts, what undoes them) of an outcome."""
+    return (list(outcome.get("parts") or []), outcome.get("back")) if _whole(outcome) else ([], None)
 
 
 def outcome_did(outcome: Any) -> Any:
     """What the body said it did (the outcome's `did`), or None."""
-    if isinstance(outcome, dict) and "columns" in outcome and set(outcome) <= {"columns", "also", "did"}:
-        return outcome.get("did")
-    return None
+    return outcome.get("did") if _whole(outcome) else None
 
 
 def bind(schema: StateSchema, bodies: Mapping[str, Any]) -> list[Binding]:
@@ -323,6 +339,7 @@ class Worker:
         self._told: Callable[[str | None], None] | None = None
         self._connect()
         self._keys = {b.table.name: self._primary_key(b.table.name) for b in bindings}
+        self._has_parts = self.conn.execute("SELECT to_regclass('exoapp_sys.queue_parts') IS NOT NULL").fetchone()[0]
         tables = ", ".join(sorted(self._qualified(t.name) for t in schema.tables))
         self._alone = (f"SET LOCAL lock_timeout = {round(1000 * LOCK_WAIT)}; "
                        f"LOCK TABLE {tables} IN SHARE ROW EXCLUSIVE MODE; SET LOCAL lock_timeout TO DEFAULT")
@@ -499,6 +516,8 @@ class Worker:
         if row is None:
             return Outcome(b.function, b.table.name, key, "skipped", 0, "the row has an outcome already")
         with self._renewed(b, key):
+            if (problem := self._take_back(b, key)) is not None:  # of a run that was cut off
+                return Outcome(b.function, b.table.name, key, "unrecorded", 0, problem.why)
             return self._run(b, key, row)
 
     def _run(self, b: Binding, key: str, row: dict[str, Any]) -> Outcome:
@@ -559,24 +578,40 @@ class Worker:
             traceback.print_exc()
 
     def _recorded(self, b: Binding, key: str, outcome: Any) -> Unwritten | None:
-        """_record, again when the connection was lost before it was known to be done."""
-        while True:
-            self._payload = None
-            try:
-                return self._record(b, key, outcome)
-            except self._psycopg.OperationalError as e:
-                self._reconnect(e)
+        """Write the outcome, its parts first; what of these is written goes again when the rest is not."""
+        self._payload = None
+        parts, back = outcome_parts(outcome)
+        if parts and (self.trace is not None or not self._has_parts):  # all at once: a trace has one transaction for an outcome
+            outcome = {**outcome, "also": [s for part in parts for s in part] + list(outcome.get("also") or []), "parts": None}
+            parts = []
+        problem = None
+        for n, part in enumerate(parts, 1):
+            if problem is None:
+                problem = self._sure(b, key, part, part=(n, back))
+        problem = problem or self._record(b, key, outcome)
+        if parts and problem is not None and not problem.ended and self._held(b, key):
+            problem = self._take_back(b, key) or problem
+        return problem
+
+    def _take_back(self, b: Binding, key: str) -> Unwritten | None:
+        """Undo the parts of an outcome that were committed without its end; None when nothing of them is left."""
+        if not self._has_parts or (kept := self._ask("SELECT back FROM exoapp_sys.queue_parts WHERE tbl = %s AND row_key = %s",
+                                                     (b.table.name, key)).fetchone()) is None:
+            return None
+        for statements in json.loads(kept[0]) or []:
+            if (problem := self._sure(b, key, statements)) is not None:
+                return Unwritten(f"what was written of the outcome could not be undone: {problem.why}")
+        self._ask("DELETE FROM exoapp_sys.queue_parts WHERE tbl = %s AND row_key = %s", (b.table.name, key))
+        return None
 
     def _record(self, b: Binding, key: str, outcome: Any) -> Unwritten | None:
-        """Write the outcome (its other writes first) in one SERIALIZABLE transaction and give up the lease; None when
-        written, else why not. The lease is not the transaction's to delete: it is renewed while that runs, which may take as
-        long as an action does."""
+        """Write the end of the outcome, the row's own columns and what goes with them, and give up the lease; None when written,
+        else why not. The lease is not the transaction's to delete: it is renewed while that runs, which may take as long as an
+        action does."""
         sql = self._sql
         values, also = split_outcome(outcome)
         if not isinstance(values, dict) or not values:
             return Unwritten(f"{b.function}: the body returned {outcome!r}, not the columns to write back", wrong=True)
-        if not all(isinstance(a, (list, tuple)) and len(a) == 2 and isinstance(a[0], str) for a in also):
-            return Unwritten(f"{b.function}: also is not a list of (sql, params)", wrong=True)
         unknown = [c for c in values if b.table.column(c) is None]
         if unknown:
             return Unwritten(f"{b.function}: {', '.join(unknown)} is not a column of {b.table.qualified}", wrong=True)
@@ -584,6 +619,26 @@ class Worker:
         update = sql.SQL("UPDATE {} t SET {} WHERE {} = %s AND ({}) RETURNING ({})").format(
             sql.SQL(self._qualified(b.table.name)), setters, sql.SQL(self._key_expr(b.table.name)),
             sql.SQL(b.pending), sql.SQL(b.pending))
+        problem = self._sure(b, key, also, end=(update, [*values.values(), key]))
+        if problem is None or problem.ended:
+            self._release(b, key)
+        return problem
+
+    def _sure(self, b: Binding, key: str, statements: list[Any], **what: Any) -> Unwritten | None:
+        """_write, again when the connection was lost before it was known to be done."""
+        while True:
+            try:
+                return self._write(b, key, statements, **what)
+            except self._psycopg.OperationalError as e:
+                self._reconnect(e)
+
+    def _write(self, b: Binding, key: str, statements: list[Any], *, part: tuple[int, Any] | None = None,
+               end: tuple[Any, list[Any]] | None = None) -> Unwritten | None:
+        """The statements in one SERIALIZABLE transaction: a `part` of the row's outcome (its number, and what undoes all of them),
+        its `end` (the UPDATE of the row), or neither."""
+        if not all(isinstance(a, (list, tuple)) and len(a) == 2 and isinstance(a[0], str) for a in statements):
+            return Unwritten(f"{b.function}: {'also' if end else 'a part'} is not a list of (sql, params)", wrong=True)
+        at = (b.table.name, key)
         for attempt in range(SERIALIZATION_RETRIES):
             if attempt:  # apart from the transaction it collided with, which may be retrying too (module docstring)
                 time.sleep(random.uniform(0.01, 0.05) * attempt)
@@ -591,26 +646,37 @@ class Worker:
                 self.conn.execute("BEGIN ISOLATION LEVEL SERIALIZABLE")
                 if attempt >= BESIDE:
                     self.conn.execute(self._alone)
-                if self.conn.execute(self._MINE, (b.table.name, key, self.name)).fetchone() is None:
+                if self.conn.execute(self._MINE, (*at, self.name)).fetchone() is None:
                     self.conn.execute("ROLLBACK")
                     return Unwritten("the row was deleted while its function ran, or another worker has it now: the outcome "
                                      "is dropped")
-                for statement, params in also:
+                if part is not None:
+                    number, back = part
+                    counted = self.conn.execute(
+                        "INSERT INTO exoapp_sys.queue_parts (tbl, row_key, done, back) VALUES (%s, %s, 1, %s) ON CONFLICT DO NOTHING RETURNING 1",
+                        (*at, json.dumps(back))) if number == 1 else self.conn.execute(
+                        "UPDATE exoapp_sys.queue_parts SET done = %s WHERE tbl = %s AND row_key = %s AND done = %s RETURNING 1", (number, *at, number - 1))
+                    if counted.fetchone() is None:  # committed already: the connection was lost before that was known
+                        self.conn.execute("ROLLBACK")
+                        return None
+                for statement, params in statements:
                     self.conn.execute(pg.clock_sql(statement), params)
-                rows = self.conn.execute(update, [*values.values(), key]).fetchall()
-                if not rows:
-                    self.conn.execute("ROLLBACK")
-                    self._release(b, key)
-                    return Unwritten("the row had an outcome by the time this one was written; the action may have run "
-                                     "twice", ended=True)
-                if rows[0][0]:
-                    self.conn.execute("ROLLBACK")
-                    return Unwritten(f"{b.function}: the outcome {values!r} leaves the row pending ({b.pending})", wrong=True)
+                if end is not None:
+                    if self._has_parts:
+                        self.conn.execute("DELETE FROM exoapp_sys.queue_parts WHERE tbl = %s AND row_key = %s", at)
+                    rows = self.conn.execute(*end).fetchall()
+                    if not rows:
+                        self.conn.execute("ROLLBACK")
+                        return Unwritten("the row had an outcome by the time this one was written; the action may have run "
+                                         "twice", ended=True)
+                    if rows[0][0]:
+                        self.conn.execute("ROLLBACK")
+                        return Unwritten(f"{b.function}: the outcome leaves the row pending ({b.pending})", wrong=True)
                 # the triggers run at COMMIT and the state constraints now, so that what they write is noted too
                 self.conn.execute("SET CONSTRAINTS ALL IMMEDIATE")
                 written, queues = self.conn.execute(
                     "SELECT current_setting('exoapp.w', true), current_setting('exoapp.q', true)").fetchone()
-                if self.trace is not None:
+                if self.trace is not None and end is not None:
                     counts, changes = self.conn.execute(
                         "SELECT current_setting('exoapp.trc', true), current_setting('exoapp.trw', true)").fetchone()
                     self._payload = {"counts": json.loads(counts) if counts else {},
@@ -632,7 +698,6 @@ class Worker:
             return Unwritten(f"the outcome collided with other transactions {SERIALIZATION_RETRIES} times in a row")
         if written and self.changed is not None:
             self.changed(written.split(","), b.function)
-        self._release(b, key)
         for table in (queues or "").split(","):
             if table in self._others:  # its own it looks through again after this pass
                 self._ask("SELECT pg_notify(%s, %s)", (self.channel, table))

@@ -2093,8 +2093,9 @@ BEGIN
                  'AS %2$L; ALTER FUNCTION exoapp_sys.%1$I() OWNER TO %3$I; REVOKE EXECUTE ON FUNCTION exoapp_sys.%1$I() FROM PUBLIC',
                  f, format($body$
 BEGIN
-  IF TG_OP = 'TRUNCATE' THEN DELETE FROM exoapp_sys.queue_claims WHERE tbl = %1$L;
-  ELSE DELETE FROM exoapp_sys.queue_claims WHERE tbl = %1$L AND row_key = jsonb_build_array(%2$s)::text; END IF;
+  IF TG_OP = 'TRUNCATE' THEN DELETE FROM exoapp_sys.queue_claims WHERE tbl = %1$L; DELETE FROM exoapp_sys.queue_parts WHERE tbl = %1$L;
+  ELSE DELETE FROM exoapp_sys.queue_claims WHERE tbl = %1$L AND row_key = jsonb_build_array(%2$s)::text;
+    DELETE FROM exoapp_sys.queue_parts WHERE tbl = %1$L AND row_key = jsonb_build_array(%2$s)::text; END IF;
   RETURN NULL;
 END$body$, name, key), owner);
   EXECUTE format('CREATE TRIGGER q1_gone AFTER DELETE ON %1$s FOR EACH ROW EXECUTE FUNCTION exoapp_sys.%2$I(); '
@@ -2105,6 +2106,9 @@ END"""
            "CREATE TABLE exoapp_sys.queue_claims (tbl text NOT NULL, row_key text NOT NULL, worker text NOT NULL, "
            "until timestamptz NOT NULL, PRIMARY KEY (tbl, row_key));",
            f"ALTER TABLE exoapp_sys.queue_claims OWNER TO {o};",
+           "CREATE TABLE exoapp_sys.queue_parts (tbl text NOT NULL, row_key text NOT NULL, done integer NOT NULL, "
+           "back text NOT NULL, PRIMARY KEY (tbl, row_key));  -- of an outcome that is written in parts",
+           f"ALTER TABLE exoapp_sys.queue_parts OWNER TO {o};",
            "CREATE FUNCTION exoapp_sys.queue_note() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER "
            "SET search_path = exoapp, pg_catalog AS " + dollar(body) + ";",
            f"ALTER FUNCTION exoapp_sys.queue_note() OWNER TO {o};",

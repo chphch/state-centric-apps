@@ -55,7 +55,7 @@ OLD = "__old"  # what the name of a column or table that is made anew ends in un
 LOCK_WAIT = 15.0  # seconds to wait for a table that another connection has locked
 OTHERS_WAIT = 5.0  # seconds to wait for the other connections of a server that was just stopped to end
 SHOWN = 20  # rows of one state constraint that the report names
-_KEPT = ("users", "clock", "queue_claims", "built")  # the tables of exoapp_sys whose rows outlive an upgrade
+_KEPT = ("users", "clock", "queue_claims", "queue_parts", "built")  # the tables of exoapp_sys whose rows outlive an upgrade
 _OWN_TRANSACTION = {"begin", "start", "commit", "end", "rollback", "abort", "savepoint", "release", "prepare"}
 
 
@@ -325,7 +325,7 @@ def _put_back(conn: Any) -> None:
         return conn.execute("SELECT to_regclass(%s) IS NOT NULL AND to_regclass(%s) IS NOT NULL",
                             [f"pg_temp.exoapp_kept_{name}", f"exoapp_sys.{name}"]).fetchone()[0]
 
-    for name in ("users", "clock", "queue_claims"):
+    for name in ("users", "clock", "queue_claims", "queue_parts"):
         if kept(name):  # the columns that both versions of the framework's table have
             [[columns]] = conn.execute(
                 "SELECT string_agg(quote_ident(n.attname), ', ') FROM pg_attribute n JOIN pg_attribute o ON o.attname = n.attname "
