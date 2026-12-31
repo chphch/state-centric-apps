@@ -623,9 +623,10 @@ class AgentInterface:
 
     def _wake(self, queues: list[str]) -> None:
         """After the commit: tell the server worker (server_worker.py) which queue tables have committed rows. NOTIFY
-        cannot run inside the transaction, which PREPARE TRANSACTION would then refuse."""
+        cannot run inside the transaction, which PREPARE TRANSACTION would then refuse; and it is the statement, for
+        the user may not call the function (pg._own_functions)."""
         for table in queues:
-            self.conn.execute("SELECT pg_notify(%s, %s)", (pg.queue_channel(self.schema.name), table))
+            self.conn.execute(f"NOTIFY {pg.ident(pg.queue_channel(self.schema.name))}, {pg.literal(table)}")
 
     def _runtime_changes(self) -> list[dict[str, Any]]:
         """The transaction's changes to the tables a device follows (exoapp.rt holds every runtime table's)."""

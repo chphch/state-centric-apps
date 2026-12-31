@@ -109,7 +109,7 @@ be read by every transaction, so under SERIALIZABLE two unrelated concurrent tra
 The users may not call set_config (EXECUTE is revoked from PUBLIC and granted to the owner), and the agent interface
 refuses SET (agent_interface.py), so a user cannot rewrite the bookkeeping. Someone who connects as a user's login past the
 agent interface can: the logins' password is the app server's alone. Even then no text of a setting is run as SQL
-(unit_drain).
+(unit_drain). Of PostgreSQL's other functions with an effect the users keep only the USEFUL ones (_own_functions).
 
 Runtime changes. Every write to a runtime table (`· runtime`) is appended, as JSON with the old and new row, to the
 transaction-local setting exoapp.rt by an AFTER ROW trigger (r0_runtime), whoever wrote it. The agent interface reads
@@ -1020,6 +1020,32 @@ def _schemas(app: str, base: str, owner: str, group: str, create: bool) -> list[
     return out
 
 
+# The functions of PostgreSQL's own that do something or look at the server (its volatile ones) and that a statement about
+# data has a use for. Every login may call all of them unless they are taken from it: to break off what another connection
+# of the same login runs (pg_cancel_backend, pg_terminate_backend), to hold a lock that no transaction ends
+# (pg_advisory_lock), to keep a connection busy (pg_sleep), to store what no rule sees (lo_from_bytea), or to run a text as
+# SQL that nobody has read (query_to_xml).
+USEFUL = ("random", "random_normal", "setseed", "gen_random_uuid", "clock_timestamp", "timeofday", "nextval", "currval", "lastval",
+          "array_sample", "array_shuffle")
+
+
+def _own_functions(owner: str) -> list[str]:
+    """Takes PostgreSQL's own volatile functions but the USEFUL ones from everybody, and the ones that give a table or a whole
+    schema as XML, and leaves them to the full tables' owner, as whom the app's triggers and functions run. (A superuser may
+    call them all the same.)"""
+    return ["-- of PostgreSQL's own functions the users keep those that a statement about data has a use for",
+            "DO $own$ DECLARE f regprocedure; BEGIN\n"
+            "  FOR f IN SELECT p.oid FROM pg_catalog.pg_proc p WHERE p.pronamespace = 'pg_catalog'::regnamespace\n"
+            "      AND (p.provolatile = 'v' OR p.proname ~ '_to_xml(schema|_and_xmlschema)?$')\n"
+            f"      AND p.proname <> ALL ({literal('{' + ','.join(USEFUL) + '}')}::name[])\n"
+            "      AND p.prorettype NOT IN ('trigger'::regtype, 'event_trigger'::regtype)\n"
+            "      AND NOT EXISTS (SELECT 1 FROM pg_catalog.pg_language l WHERE p.oid IN (l.lanplcallfoid, l.laninline, l.lanvalidator))\n"
+            "      AND has_function_privilege('public', p.oid, 'EXECUTE') LOOP\n"
+            "    EXECUTE format('REVOKE EXECUTE ON FUNCTION %s FROM PUBLIC', f);\n"
+            f"    EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO %I', f, {literal(owner)});\n"
+            "  END LOOP;\nEND $own$;"]
+
+
 def _core(me_type: str, owner: str, group: str, writer: str, trace: bool = False) -> list[str]:
     o = ident(owner)
     # The transaction's bookkeeping is in transaction-local settings (module docstring): exoapp.sel the selected
@@ -1279,6 +1305,7 @@ SELECT EXISTS (
         "-- the users may not call set_config: the transaction's bookkeeping is in exoapp.* settings",
         "REVOKE EXECUTE ON FUNCTION pg_catalog.set_config(text, text, boolean) FROM PUBLIC;",
         f"GRANT EXECUTE ON FUNCTION pg_catalog.set_config(text, text, boolean) TO {o};",
+        *_own_functions(owner),
         f"ALTER TABLE exoapp_sys.users OWNER TO {o}; ALTER TABLE exoapp_sys.clock OWNER TO {o}; "
         f"ALTER TABLE exoapp_sys.constraints OWNER TO {o}; ALTER TABLE exoapp_sys.constraint_reads OWNER TO {o}; "
         f"ALTER TABLE exoapp_sys.unit_tables OWNER TO {o}; ALTER TABLE exoapp_sys.unit_bodies OWNER TO {o};",
