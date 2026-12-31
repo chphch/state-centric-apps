@@ -106,6 +106,7 @@ import mimetypes
 import os
 import re
 import signal
+import socket
 import sys
 import threading
 import time
@@ -192,13 +193,15 @@ class DeviceHub:
             return batch.answer
         return device
 
-    def next(self, user: str, wait: float) -> Batch | None:
+    def next(self, user: str, wait: float, gone: Callable[[], bool] = lambda: False) -> Batch | None:
+        """The next changes for one of the user's devices, waited for. A device that is `gone` by the time they come does not
+        get them: they stay for the one that asks next, as a device does that has started again."""
         deadline = time.monotonic() + wait
         with self.cv:
             while True:
                 self.seen[user] = time.time()
                 if self.queued[user]:
-                    return self.queued[user].popleft()
+                    return None if gone() else self.queued[user].popleft()
                 left = deadline - time.monotonic()
                 if left <= 0:
                     return None
@@ -768,6 +771,15 @@ class Handler(BaseHTTPRequestHandler):
             return None
         return body
 
+    def _gone(self) -> bool:
+        """Whether the client has closed the connection on which it waits for its answer."""
+        try:
+            return self.connection.recv(1, socket.MSG_PEEK | socket.MSG_DONTWAIT) == b""
+        except BlockingIOError:  # it is there, and has said nothing more
+            return False
+        except OSError:
+            return True
+
     def _wait(self, query: dict[str, list[str]], default: float) -> float:
         try:
             return min(MAX_WAIT, max(0.0, float(query.get("wait", [default])[0])))
@@ -782,7 +794,7 @@ class Handler(BaseHTTPRequestHandler):
         elif url.path == "/device/next":
             if (user := self._allowed(self.app.device_tokens, "a device")) is None:
                 return
-            batch = self.app.hub.next(user, self._wait(query, 25.0))
+            batch = self.app.hub.next(user, self._wait(query, 25.0), self._gone)
             if batch is None:
                 self._send(HTTPStatus.NO_CONTENT)
                 return
