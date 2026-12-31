@@ -1026,8 +1026,10 @@ def _schemas(app: str, base: str, owner: str, group: str, create: bool) -> list[
 # (pg_cancel_backend, pg_terminate_backend), hold a lock beyond the transaction (pg_advisory_lock), change the session that
 # the next request gets (setseed), take a number from a sequence (nextval), send a message (pg_notify), write a large object
 # or into the log (lo_from_bytea, pg_logical_emit_message). Or they keep the connection busy (pg_sleep), or run a text as SQL
-# that nobody has read (query_to_xml). Whoever judges a statement by running it and undoing it would not see any of this.
-USEFUL = ("array_sample", "array_shuffle", "clock_timestamp", "gen_random_uuid", "random", "random_normal", "timeofday")
+# that nobody has read (query_to_xml). Whoever judges a statement by running it and undoing it would not see any of this; what
+# it did to the rows of each table, the triggers' work included, the three counters of the current transaction tell him.
+USEFUL = ("array_sample", "array_shuffle", "clock_timestamp", "gen_random_uuid", "pg_stat_get_xact_tuples_deleted",
+          "pg_stat_get_xact_tuples_inserted", "pg_stat_get_xact_tuples_updated", "random", "random_normal", "timeofday")
 
 
 def _own_functions(owner: str, group: str) -> list[str]:
