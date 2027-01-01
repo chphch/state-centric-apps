@@ -98,6 +98,8 @@ Placeholders are `%s`, or `%(name)s` with an object as `params`. A transaction t
 
 A statement may leave a row that its user does not see, when the access rules allow the write. `RETURNING` gives rows that the user sees when the statement ends, such as a group that the app has just made the user a member of; for any other row it is refused, and the error says to leave `RETURNING` out.
 
+Some users may act for others, such as a trainer who keeps the log of a member. `acts_for` under `deploy` in `app.json` names an SQL function of the minimal code library that says so: asked as the user whose token the request brings, `may_act_for(user_id)` returns whether this user may act for the one named. A `POST /sql` with the header `X-Acts-For: <user id>` then runs as that other user, with what the other one may see and change, and its commits count as the asking user's in `/changes`. The function is asked before every such request. A user who came into the state while the server runs, and has no database login yet, gets one then. A server of yours in front of this one decides who may send the header: do not pass it on from a browser.
+
 The server does not need a restart when its database had one. A request waits up to 10 seconds for the database to answer, and a batch whose connection ended before its commit is run again. One whose commit was on the way fails with an error that says it may have been committed: read before you send it again. The worker that runs the server functions waits for as long as it takes, and `/health` says so.
 
 A GUI reads the current `seq`, then its data, and then asks for the changes after that `seq` in a loop, reading again what the tables named there feed.

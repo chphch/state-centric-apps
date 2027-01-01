@@ -70,6 +70,15 @@ If-None-Match and If-Modified-Since, and names the type by the file's extension.
 are told not to guess another type (nosniff), and a type that can hold a script (HTML, SVG, XML) comes with
 `Content-Security-Policy: sandbox`, so it runs none and has no origin.
 
+Acting for another. A trainer may have to do something in a member's place, with what the member may see and change, and a
+member who was added a minute ago counts. So server.json may name an SQL function of the state spec, `acts_for`, that says for the id of a
+user whether the one who asks may act for them. A request to /sql with the header X-Acts-For: <id> then runs on the other
+user's login: me() is the other one, and so are the rows and the writes that the rules allow. The function is asked as the user whose token
+the request brought, before every request, so a right that is taken away is gone at once. A login role is made for a user who has none
+yet. The sessions are apart from the other user's own, and a commit counts as one of the user who asked (/changes). Without `acts_for`
+such a request is refused. It is a header and not a part of the body, so a server in front of this one that passes the bodies of a page on
+decides by itself who may ask for it.
+
 The device side. A COMMIT that changed a table the user's device follows (agent_interface.device_tables) hands the
 changes to the device hub, which keeps them for the user's device until it fetches them with /device/next and waits for
 its /device/answer, at most `device_wait` seconds (the interface's own limit; it has no default). The changes go to the
@@ -102,10 +111,10 @@ server.json:
      "worker": {"base": "<schema of the full tables>", "role": "<their owner>", "one": false}, "run_dir": "<folder>",
      "log": "<requests .jsonl>",
      "max_body": 1048576, "max_sessions": 16, "pool": 8, "connections": 256, "arrives": 20,
-     "files": {"root": "<folder>", "functions": ["<SQL function>", ...]}}
+     "files": {"root": "<folder>", "functions": ["<SQL function>", ...]}, "acts_for": "<SQL function>"}
 The last two lines are optional: the bytes of one request's body, the open sessions of one user, the connections the
 batches of one user share, the open HTTP connections of all clients, the seconds a request may take to arrive (their
-defaults shown), and the functions /files may run (none).
+defaults shown), the functions /files may run (none), and who may act for whom (nobody).
 
 The trace. With `"trace": "<trace .jsonl>"` in server.json (and the database built with pg.emit(trace=True),
 deploy.py `trace`) every agent interface and the worker write what they did to that file (trace.py; README.md, section
@@ -349,6 +358,17 @@ def byte_range(header: str, size: int) -> tuple[int, int] | None:
 
 
 # ── the agents' sessions and the batches' connections ────────────────────────────────────────────────────────────
+@dataclass(frozen=True)
+class Login:
+    """On whose login role a request runs, `user`, and whose token it brought, `by`: another one's when that one acts for this one."""
+    user: str
+    by: str
+
+    def noted(self) -> dict[str, str]:
+        """Both for the request log."""
+        return {"user": self.user, **({"by": self.by} if self.by != self.user else {})}
+
+
 @dataclass
 class Session:
     iface: AgentInterface
@@ -467,6 +487,9 @@ class App:
         self.arrives = float(conf.get("arrives") or ARRIVES)
         self.connections: Callable[[], int] = lambda: 0  # how many are open now (make_server)
         self.files_root, self.file_functions = self._files(conf.get("files"))
+        self.acts_for = self._acts_for(conf.get("acts_for"))
+        self.made: set[str] = set()  # the users who have got a login role here (_make_login)
+        self.making = threading.Lock()
         self.hub = DeviceHub(self.device_wait)
         self.changes = Changes()
         self.turns = Turns()
@@ -476,8 +499,8 @@ class App:
         if conf.get("trace"):
             self.trace_sink = tracing.Sink(conf["trace"], documentation=conf.get("documentation"))
             self.trace_sink.bind(self.schema, self.rules)
-        self.sessions: dict[tuple[str, str], Session] = {}
-        self.pools: dict[tuple[str, bool], Pool] = {}  # by user, and whether for the batches that only read
+        self.sessions: dict[tuple[Login, str], Session] = {}
+        self.pools: dict[tuple[Login, bool], Pool] = {}  # by login, and whether for the batches that only read
         self.sessions_lock = threading.Lock()  # guards both
         self.log_lock = threading.Lock()
         self.stop = threading.Event()
@@ -514,6 +537,37 @@ class App:
         if unknown := [f for f in names if f not in known]:
             raise SystemExit(f"files.functions: {', '.join(unknown)} is not an SQL function of the state spec")
         return Path(files["root"]).expanduser().resolve(), names
+
+    def _acts_for(self, name: str | None) -> str | None:
+        """What server.json's `acts_for` says: an SQL function of the state spec."""
+        if name and not any(i.name == name and i.side == "sql" for i in self.schema.app_code):
+            raise SystemExit(f"acts_for: {name} is not an SQL function of the state spec")
+        return name or None
+
+    def login(self, by: str, other: str | None) -> Login:
+        """The login a request runs on: that of its token's user, or that of `other`, for whom the state lets this user act
+        (module docstring, Acting for another). SQLError when it does not."""
+        if other is None:
+            return Login(by, by)
+        if self.acts_for is None:
+            raise SQLError("in this app nobody acts for another user")
+        [[row]] = self._lent(Login(by, by), [(f"SELECT {pg.ident(self.schema.name)}.{pg.ident(self.acts_for)}(x.v) AS may, x.v::text AS who "
+                                              f"FROM (SELECT CAST(%s AS {self.rules.me_type}) AS v) x", [other])])
+        if not row["may"]:
+            raise SQLError(f"you may not act for the user {other}")
+        if row["who"] != by:
+            self._make_login(row["who"])
+        return Login(row["who"], by)
+
+    def _make_login(self, user: str) -> None:
+        """The login role of a user whom the state has had for a short while only."""
+        import psycopg
+
+        with self.making:
+            if user not in self.made:
+                with psycopg.connect(self.conninfo(), autocommit=True) as c:
+                    c.execute(pg.user_sql(self.schema.name, user, password=self.db.get("user_password")))
+                self.made.add(user)
 
     def _roll_back_prepared(self) -> list[str]:
         """Roll back what a previous run of this server left prepared (module docstring, The device side)."""
@@ -633,18 +687,18 @@ class App:
         with self.log_lock, open(path, "a", encoding="utf-8", errors="backslashreplace") as f:  # a client's text may hold anything
             f.write(line + "\n")
 
-    def _interface(self, user: str, name: str) -> AgentInterface:
+    def _interface(self, who: Login, name: str) -> AgentInterface:
         """A new interface on a connection of its own, waited for when the database does not answer."""
         import psycopg
 
         deadline, wait = time.monotonic() + CONNECT_WAIT, 0.1
         while True:
             try:
-                iface = AgentInterface(self.conninfo(user), self.schema, self.rules,
-                                       device=self.hub.callback(user) if self.followed else None,
+                iface = AgentInterface(self.conninfo(who.user), self.schema, self.rules,
+                                       device=self.hub.callback(who.user) if self.followed else None,
                                        device_wait=self.device_wait if self.followed else None,
-                                       trace=self.trace_sink.context(user, name) if self.trace_sink else None,
-                                       changed=lambda tables, source: self.changes.add(tables, source, user), turns=self.turns)
+                                       trace=self.trace_sink.context(who.user, name) if self.trace_sink else None,
+                                       changed=lambda tables, source: self.changes.add(tables, source, who.by), turns=self.turns)
                 iface.conn.execute(f"SET statement_timeout = {round(1000 * LONGEST)}")
                 return iface
             except psycopg.OperationalError:
@@ -653,35 +707,35 @@ class App:
             time.sleep(wait)
             wait *= 2
 
-    def session(self, user: str, name: str) -> Session:
-        key = (user, name)
+    def session(self, who: Login, name: str) -> Session:
+        key = (who, name)
         with self.sessions_lock:
             s = self.sessions.get(key)
             if s is not None:
                 return s
-            if sum(1 for u, _ in self.sessions if u == user) >= self.max_sessions:
+            if sum(1 for w, _ in self.sessions if w.by == who.by) >= self.max_sessions:
                 raise SQLError(f"this user has {self.max_sessions} open sessions: finish one (COMMIT or ROLLBACK, then "
                                "stop sending to it) or reuse one")
-        iface = self._interface(user, name)
+        iface = self._interface(who, name)
         with self.sessions_lock:
             s = self.sessions.setdefault(key, Session(iface))
         if s.iface is not iface:
             close(iface)
         return s
 
-    def pool(self, user: str, reads: bool = False) -> Pool:
+    def pool(self, who: Login, reads: bool = False) -> Pool:
         with self.sessions_lock:
-            if (user, reads) not in self.pools:
-                self.pools[user, reads] = Pool(lambda: self._interface(user, "batch"), self.pool_size)
-            return self.pools[user, reads]
+            if (who, reads) not in self.pools:
+                self.pools[who, reads] = Pool(lambda: self._interface(who, "batch"), self.pool_size)
+            return self.pools[who, reads]
 
-    def _lent(self, user: str, statements: list[tuple[Any, Any]], rollback: bool = False,
+    def _lent(self, who: Login, statements: list[tuple[Any, Any]], rollback: bool = False,
               source: str | None = None) -> list[Any]:
         """The results of a batch on a connection of the user's pool, run once more on another one when the database ended
         the first before the batch was to commit."""
         reads = all(isinstance(sql, str) and only_reads(sql) for sql, _ in statements)
         for last in (False, True):
-            with self.pool(user, reads).lend() as iface:
+            with self.pool(who, reads).lend() as iface:
                 iface.source = source
                 try:
                     return iface.batch(statements, rollback=rollback)
@@ -693,14 +747,14 @@ class App:
         raise AssertionError  # not reached
 
     # what the requests do
-    def batch(self, user: str, statements: list[tuple[Any, Any]], *, rollback: bool = False,
+    def batch(self, who: Login, statements: list[tuple[Any, Any]], *, rollback: bool = False,
               source: str | None = None) -> dict[str, Any]:
         """The statements in one transaction, on a connection of the user's pool (module docstring, The GUI side)."""
         started = time.monotonic()
-        entry: dict[str, Any] = {"kind": "batch", "user": user, "source": source, "sql": [
+        entry: dict[str, Any] = {"kind": "batch", **who.noted(), "source": source, "sql": [
             s[:LOGGED_SQL] if isinstance(s, str) else s for s, _ in statements], "rollback": rollback}
         try:
-            results = self._lent(user, statements, rollback, source)
+            results = self._lent(who, statements, rollback, source)
             out: dict[str, Any] = {"ok": True, "results": results}
             entry["rows"] = [len(r) if isinstance(r, list) else r for r in results]
         except SQLError as e:
@@ -720,7 +774,7 @@ class App:
         or one that is not a file under files.root. SQLError when the function fails."""
         if self.files_root is None or function not in self.file_functions:
             return None
-        [[row]] = self._lent(user, [(f"SELECT {pg.ident(self.schema.name)}.{function}(%s) AS path", [argument])])
+        [[row]] = self._lent(Login(user, user), [(f"SELECT {pg.ident(self.schema.name)}.{function}(%s) AS path", [argument])])
         if row["path"] is None:
             return None
         try:
@@ -729,12 +783,12 @@ class App:
         except (OSError, ValueError):  # a path no file system takes
             return None
 
-    def sql(self, user: str, body: dict[str, Any], source: str | None = None) -> dict[str, Any]:
+    def sql(self, who: Login, body: dict[str, Any], source: str | None = None) -> dict[str, Any]:
         name = str(body.get("session") or "default")
         started = time.monotonic()
-        entry: dict[str, Any] = {"kind": "sql", "user": user, "session": name, "sql": body.get("sql")}
+        entry: dict[str, Any] = {"kind": "sql", **who.noted(), "session": name, "sql": body.get("sql")}
         try:
-            s = self.session(user, name)
+            s = self.session(who, name)
             with s.lock:
                 s.last = time.monotonic()
                 try:
@@ -742,7 +796,7 @@ class App:
                         within = s.iface.open
                         if not within and not s.iface.alive():  # nothing of the session went with the connection
                             close(s.iface)
-                            s.iface = self._interface(user, name)
+                            s.iface = self._interface(who, name)
                         s.iface.source = source or name
                         try:
                             result = s.iface.execute(body.get("sql"), body.get("params"))
@@ -758,7 +812,7 @@ class App:
             out = {"ok": False, "error": str(e)}
         except Exception as e:  # noqa: BLE001 - a lost connection: the session is dropped and the next one is new
             with self.sessions_lock:
-                gone = self.sessions.pop((user, name), None)
+                gone = self.sessions.pop((who, name), None)
             if gone is not None:
                 close(gone.iface)
             out = {"ok": False, "error": f"the server lost this session, or could not open it ({type(e).__name__}: "
@@ -984,8 +1038,16 @@ class Handler(BaseHTTPRequestHandler):
                 return
             source = self.headers.get("X-Source") or None
             source = source and source[:200]
+            other = self.headers.get("X-Acts-For")
+            try:
+                who = self.app.login(user, other)
+            except Exception as e:  # noqa: BLE001 - the state says no, or the database does not answer
+                why = str(e) if isinstance(e, SQLError) else f"the server got no connection to the database ({type(e).__name__}: {str(e).strip()})"
+                self.app.record({"kind": "acts for", "user": user, "for": other, "ok": False, "error": why})
+                self._send(HTTPStatus.OK, {"ok": False, "error": why, **({"at": None} if "statements" in body else {})})
+                return
             if "statements" not in body:
-                self._send(HTTPStatus.OK, self.app.sql(user, body, source))
+                self._send(HTTPStatus.OK, self.app.sql(who, body, source))
                 return
             statements, rollback = body["statements"], body.get("rollback") or False
             if not isinstance(statements, list) or not all(isinstance(x, dict) and "sql" in x for x in statements) \
@@ -993,7 +1055,7 @@ class Handler(BaseHTTPRequestHandler):
                 self._send(HTTPStatus.BAD_REQUEST, {"error": 'send {"statements": [{"sql": "...", "params": ...}, ...], '
                                                              '"rollback": true|false}, without a session'})
                 return
-            self._send(HTTPStatus.OK, self.app.batch(user, [(x["sql"], x.get("params")) for x in statements],
+            self._send(HTTPStatus.OK, self.app.batch(who, [(x["sql"], x.get("params")) for x in statements],
                                                      rollback=rollback, source=source))
         elif url.path == "/device/answer":
             if (user := self._allowed(self.app.device_tokens, "a device")) is None:

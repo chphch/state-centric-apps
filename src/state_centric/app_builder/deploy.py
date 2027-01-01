@@ -58,6 +58,7 @@ app.json's "deploy":
     bodies        a folder beside app.json with the server-side bodies (server_worker.load_bodies)
     files         {"root": "<folder>", "functions": ["<SQL function>", ...]}: the files the server sends
                   (../exoapp/server.py, Files); a relative root is beside app.json; without it, none
+    acts_for      the SQL function that says who may act for whom (../exoapp/server.py, Acting for another); without it, nobody
     max_body, max_sessions, pool   the server's limits per request and user (../exoapp/server.py, server.json)
     one_worker    true: one worker runs the rows of all server functions in turn; absent or false: each function's queue
                   has a worker of its own, so a long action of one holds up no other's (../exoapp/server_worker.py)
@@ -473,7 +474,7 @@ def serve_version(app: App, run: runs.Run, schema: Any, rules: Any, inputs: tupl
             "worker": {"base": app.d.get("base"), "role": app.d.get("owner"), "one": bool(app.d.get("one_worker"))},
             "run_dir": str(live),
             "log": str(live / "requests.jsonl"),
-            **{k: app.d[k] for k in ("max_body", "max_sessions", "pool") if k in app.d}}
+            **{k: app.d[k] for k in ("max_body", "max_sessions", "pool", "acts_for") if k in app.d}}
     if app.d.get("files"):
         conf["files"] = {**app.d["files"], "root": str((app.home / app.d["files"]["root"]).expanduser().resolve())}
     if app.d.get("trace"):
