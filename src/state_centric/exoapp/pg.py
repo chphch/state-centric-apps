@@ -944,9 +944,9 @@ def script(schema: StateSchema, rules: Rules, *, base: str | None = None, create
             out += _soft_delete(t, rules, app, base, owner, names, trace)
     if set(rules.functions) - set(early):
         out.append("-- SQL functions of the minimal code library (step 2 wrote their bodies)")
-        for name, f in rules.functions.items():
+        for name in _callees_first(rules.functions):
             if name not in early:
-                out += [f"-- function {name}", clock_sql(f.rstrip().rstrip(";")) + ";"]
+                out += [f"-- function {name}", clock_sql(rules.functions[name].rstrip().rstrip(";")) + ";"]
     if rules.functions:
         out += _library_owner(app, owner)
     for t in schema.tables:
@@ -965,6 +965,26 @@ def script(schema: StateSchema, rules: Rules, *, base: str | None = None, create
     narrowed = {} if trace else {rid: narrow.narrow(rid, c.violations, schema) for rid, c in rules.constraints.items()}
     out += _indexes(schema, rules, base, [n for n in narrowed.values() if isinstance(n, narrow.Narrow)])
     out += _constraints(schema, rules, app, base, owner, names, narrowed)
+    return out
+
+
+def _callees_first(functions: dict[str, str]) -> list[str]:
+    """The library's functions in the order they are given in, but each one after those it calls: PostgreSQL reads the body of an SQL
+    function when it is made."""
+    out: list[str] = []
+    begun: set[str] = set()
+
+    def put(name: str) -> None:
+        if name in begun:
+            return
+        begun.add(name)
+        for other in functions:
+            if re.search(rf"\b{re.escape(other.split('.')[-1])}\s*\(", functions[name]):
+                put(other)
+        out.append(name)
+
+    for name in functions:
+        put(name)
     return out
 
 
