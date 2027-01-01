@@ -14,8 +14,8 @@ rows are keys. The table entries are followed by `## State constraints across ta
 table entries and the list of state constraints across tables with no title, no time zone and no closing lists, as
 the guide writes its worked examples; the tables a fragment's constraints name need not be in it. A time column's
 type takes the guide's options (where a day alone sits and how a time is marked, a none value other than NULL, a
-condition on the row), and a new app's key column ends its type with `, key`. `, default <literal>` names what a new row
-gets where the write leaves the column out. A **Keys** table holds a key and its value in the columns `key` and `value`, or
+condition on the row), and a new app's key column ends its type with `, key`. `, default <value>` names what a new row
+gets where the write leaves the column out (a literal, `now` or `uuid`). A **Keys** table holds a key and its value in the columns `key` and `value`, or
 in the columns its **Keys** line names: **Keys** (key `name`, value `data`).
 
 The parser reads the shape of the document. What the sentences mean (which rows the user sees, what a trigger
@@ -70,8 +70,8 @@ _CODE_ITEM = re.compile(rf"^- `(?P<name>{_NAME})(?:\((?P<args>[^`()]*)\))?` · (
 _SKILL_ITEM = re.compile(rf"^- `(?P<name>{_NAME})\((?P<args>[^`()]*)\)`: (?P<text>\S.*)$")
 _OUT_ITEM = re.compile(r"^- (?P<thing>\S.*?): (?P<why>\S.*)$")
 _COLUMN_NAME = re.compile(rf"^`(?P<name>{_NAME})`$")
-# what the type cell may end with, each after a comma: `key`, `hidden`, `default 1` or `default 'text'`
-_MARK = re.compile(r"^(?P<rest>.*?),\s*(?:(?P<mark>key|hidden)|default\s+(?P<default>'(?:[^']|'')*'|-?\d+(?:\.\d+)?))$")
+# what the type cell may end with, each after a comma: `key`, `hidden`, `default 1`, `default 'text'`, `default now` or `default uuid`
+_MARK = re.compile(r"^(?P<rest>.*?),\s*(?:(?P<mark>key|hidden)|default\s+(?P<default>'(?:[^']|'')*'|-?\d+(?:\.\d+)?|now|uuid))$")
 # A key may hold spaces where the app's own key does (Tasks.org 13.4: `Hide check button`); ids use KeyRow.ident.
 _KEY_NAME = re.compile(r"^`(?P<key>[^`\s](?:[^`]*[^`\s])?)`$")
 # a key family's patterns: one or more backticked names with <…> placeholders, joined by " or "
@@ -163,7 +163,7 @@ class Column:
     set_by: tuple[str, ...]
     holds: Text
     hidden: bool = False  # marked `hidden`: a column only the app uses, which no user sees (README.md, 감추는 column)
-    default: str | None = None  # `default <literal>`: the SQL literal that a new row gets where the write leaves the column out
+    default: str | None = None  # what a new row gets where the write leaves the column out: an SQL literal, `now` or `uuid`
 
     @property
     def by_user(self) -> bool:
@@ -859,10 +859,10 @@ class _Reader:
             else:
                 default = km["default"]
         if default is not None and not self.default_fits(s, default):
-            self.problem(n, f"{where}: {default} is not a default of this type: a number for integer and real, 0 or 1 for bool, a text "
-                            "in single quotes for the others (JSON in it for json)")
-        if default is not None and key:
-            self.problem(n, f"{where}: a key column has no default: what fills it is the app's numbering or a uuid")
+            self.problem(n, f"{where}: {default} is not a default of this type: a number for integer and real, 0 or 1 for bool, `now` for "
+                            "time, `uuid` for text, or a text in single quotes (JSON in it for json)")
+        if default not in (None, "uuid") and key:
+            self.problem(n, f"{where}: the only default of a key column is `uuid`")
         m = re.match(r"^(?P<first>[A-Za-z0-9_]+)(?P<rest>.*)$", s)
         first = m["first"] if m else s
         if first not in TYPES:
@@ -931,6 +931,8 @@ class _Reader:
     @staticmethod
     def default_fits(type_text: str, default: str) -> bool:
         kind = (type_text.split() or [""])[0]
+        if default in ("now", "uuid"):
+            return kind == {"now": "time", "uuid": "text"}[default]
         if kind == "bool":
             return default in ("0", "1")
         if kind == "integer" or (kind == "time" and any(f"({f.lower()}" in type_text.lower() for f in EPOCH_FORMS)):

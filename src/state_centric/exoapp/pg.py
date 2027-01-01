@@ -1406,6 +1406,10 @@ UUID_V7 = ("encode(set_bit(set_bit(overlay(uuid_send(gen_random_uuid()) PLACING 
 def column_default(c: Column, kind: str) -> str | None:
     """The DEFAULT of a column of this PostgreSQL type whose type cell names one (`integer, default 1`). A row gets it where the
     write leaves the column out, and not where it gives NULL: no trigger could tell the two apart."""
+    if c.default == "uuid":
+        return UUID_V7
+    if c.default == "now":
+        return f"({_stored_now(c)[1 if kind == 'text' else 0]})" if kind in ("text", "bigint") else "exoapp.now()"
     if c.default is not None and kind == "boolean":  # a port's
         return "true" if c.default == "1" else "false"
     return c.default

@@ -43,7 +43,7 @@ from __future__ import annotations
 
 import time
 from collections.abc import Collection, Iterable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any
 
 from . import pg
@@ -416,7 +416,12 @@ def _add_columns(conn: Any, rel: str, t: Table, have: Collection[str]) -> None:
     fills a key column that the app now sets, or no more."""
     for c in t.columns:
         if c.name not in have:
-            conn.execute(f"ALTER TABLE {rel} ADD COLUMN {pg.new_column(c)}")
+            late = c.default == "now"  # the app's clock, exoapp.now(), cannot be read while an upgrade makes its tables anew
+            conn.execute(f"ALTER TABLE {rel} ADD COLUMN {pg.new_column(replace(c, default=None) if late else c)}")
+            if late:
+                now = pg.column_default(c, pg.pg_type(c))
+                conn.execute(f"UPDATE {rel} SET {pg.ident(c.name)} = {now.replace('exoapp.now()', 'pg_catalog.now()')}")
+                conn.execute(f"ALTER TABLE {rel} ALTER COLUMN {pg.ident(c.name)} SET DEFAULT {now}")
         elif c.key:
             _key_default(conn, rel, c)
         else:
@@ -430,7 +435,7 @@ def _key_default(conn: Any, rel: str, c: Column) -> None:
         "SELECT a.attidentity <> '', a.atthasdef FROM pg_attribute a WHERE a.attrelid = %s::regclass AND a.attname = %s",
         [rel, c.name]).fetchone()
     q, kind = pg.ident(c.name), pg.pg_type(c)
-    wants_identity, wants_default = not c.by_user and kind == "bigint", not c.by_user and kind == "text"
+    wants_identity, wants_default = not c.by_user and kind == "bigint", kind == "text" and (not c.by_user or c.default == "uuid")
     if identity and not wants_identity:
         conn.execute(f"ALTER TABLE {rel} ALTER COLUMN {q} DROP IDENTITY")
     if default and not wants_default:

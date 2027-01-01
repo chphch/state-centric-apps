@@ -380,7 +380,7 @@ def tables_sql(schema: S.StateSchema, files: Files) -> str:
         for c in t.columns:
             line = f"  {c.name} {pg.pg_type(c)}"
             if c.default is not None:
-                line += f" DEFAULT {c.default}"
+                line += f" DEFAULT { {'now': '(the current time)', 'uuid': '(a new uuid)'}.get(c.default, c.default) }"
             if c.type == "bool":
                 line += f" CHECK ({c.name} IN (0, 1))"
             notes = [n for n in (("set by the app" if not c.by_user else ""),) if n]
@@ -438,8 +438,8 @@ def run_rules(files: Files | None = None, schema: S.StateSchema | None = None) -
     return text
 
 
-DEFAULTS = ("- A column whose type cell in the state spec ends with `default <value>` has that value in a new row whose INSERT leaves the "
-            "column out, before any trigger of the table runs; an example's given rows get it, too. An INSERT that gives NULL leaves "
+DEFAULTS = ("- A column whose type cell in the state spec ends with `default <value>` has that value (`now`: the current time in the column's "
+            "form, `uuid`: a new uuid) in a new row whose INSERT leaves the column out, before any trigger of the table runs; an example's given rows get it, too. An INSERT that gives NULL leaves "
             "NULL there, and the rules then see NULL: no trigger puts the default in its place.")
 
 
