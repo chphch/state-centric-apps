@@ -14,9 +14,9 @@ rows are keys. The table entries are followed by `## State constraints across ta
 table entries and the list of state constraints across tables with no title, no time zone and no closing lists, as
 the guide writes its worked examples; the tables a fragment's constraints name need not be in it. A time column's
 type takes the guide's options (where a day alone sits and how a time is marked, a none value other than NULL, a
-condition on the row), and a new app's key column ends its type with `, key`. A **Keys** table holds a key and its
-value in the columns `key` and `value`, or in the columns its **Keys** line names: **Keys** (key `name`, value
-`data`).
+condition on the row), and a new app's key column ends its type with `, key`. `, default <literal>` names what a new row
+gets where the write leaves the column out. A **Keys** table holds a key and its value in the columns `key` and `value`, or
+in the columns its **Keys** line names: **Keys** (key `name`, value `data`).
 
 The parser reads the shape of the document. What the sentences mean (which rows the user sees, what a trigger
 does, what a constraint forbids) is not read here: the app compiler translates it into SQL. layer.py, compiled.py,
@@ -70,6 +70,8 @@ _CODE_ITEM = re.compile(rf"^- `(?P<name>{_NAME})(?:\((?P<args>[^`()]*)\))?` · (
 _SKILL_ITEM = re.compile(rf"^- `(?P<name>{_NAME})\((?P<args>[^`()]*)\)`: (?P<text>\S.*)$")
 _OUT_ITEM = re.compile(r"^- (?P<thing>\S.*?): (?P<why>\S.*)$")
 _COLUMN_NAME = re.compile(rf"^`(?P<name>{_NAME})`$")
+# what the type cell may end with, each after a comma: `key`, `hidden`, `default 1` or `default 'text'`
+_MARK = re.compile(r"^(?P<rest>.*?),\s*(?:(?P<mark>key|hidden)|default\s+(?P<default>'(?:[^']|'')*'|-?\d+(?:\.\d+)?))$")
 # A key may hold spaces where the app's own key does (Tasks.org 13.4: `Hide check button`); ids use KeyRow.ident.
 _KEY_NAME = re.compile(r"^`(?P<key>[^`\s](?:[^`]*[^`\s])?)`$")
 # a key family's patterns: one or more backticked names with <…> placeholders, joined by " or "
@@ -161,6 +163,7 @@ class Column:
     set_by: tuple[str, ...]
     holds: Text
     hidden: bool = False  # marked `hidden`: a column only the app uses, which no user sees (README.md, 감추는 column)
+    default: str | None = None  # `default <literal>`: the SQL literal that a new row gets where the write leaves the column out
 
     @property
     def by_user(self) -> bool:
@@ -832,40 +835,49 @@ class _Reader:
             if name in seen:
                 self.problem(n, f"{where}.{name}: the column comes twice")
             seen.add(name)
-            ctype, time, key, hidden, note = self.type_cell(type_cell, n, f"{where}.{name}")
+            ctype, time, key, hidden, default, note = self.type_cell(type_cell, n, f"{where}.{name}")
             if by_cell not in SET_BY:
                 self.problem(n, f"{where}.{name}: set by is `user`, `app` or `user, app`, not {by_cell!r}")
+            elif default is not None and by_cell == "app":
+                self.problem(n, f"{where}.{name}: a default is what a user's write may leave out, and only the app sets this column")
             t.columns.append(Column(name=name, line=n, type=ctype, type_text=type_cell, note=note, time=time,
-                                    key=key, hidden=hidden, set_by=SET_BY.get(by_cell, ()),
+                                    key=key, hidden=hidden, default=default, set_by=SET_BY.get(by_cell, ()),
                                     holds=self.text(holds_cell, n, f"{where}.{name}'s what it holds")))
         if not t.columns:
             self.problem(hn, f"{where}: the column table has no rows")
 
-    def type_cell(self, cell: str, n: int, where: str) -> tuple[str, TimeSpec | None, bool, bool, str]:
-        """The type, its time spec, whether the cell marks the column `key` and `hidden` (either order, after the
-        type), and the rest of a non-time type's cell."""
-        s, key, hidden = cell.strip(), False, False
-        while (km := re.match(r"^(?P<rest>.*?),\s*(?P<mark>key|hidden)$", s)) is not None:
+    def type_cell(self, cell: str, n: int, where: str) -> tuple[str, TimeSpec | None, bool, bool, str | None, str]:
+        """The type, its time spec, whether the cell marks the column `key` and `hidden`, its default (these three in any
+        order, after the type), and the rest of a non-time type's cell."""
+        s, key, hidden, default = cell.strip(), False, False, None
+        while (km := _MARK.match(s)) is not None:
             s = km["rest"].strip()
             if km["mark"] == "key":
                 key = True
-            else:
+            elif km["mark"] == "hidden":
                 hidden = True
+            else:
+                default = km["default"]
+        if default is not None and not self.default_fits(s, default):
+            self.problem(n, f"{where}: {default} is not a default of this type: a number for integer and real, 0 or 1 for bool, a text "
+                            "in single quotes for the others (JSON in it for json)")
+        if default is not None and key:
+            self.problem(n, f"{where}: a key column has no default: what fills it is the app's numbering or a uuid")
         m = re.match(r"^(?P<first>[A-Za-z0-9_]+)(?P<rest>.*)$", s)
         first = m["first"] if m else s
         if first not in TYPES:
             self.problem(n, f"{where}: the type's first word is one of {', '.join(TYPES)}, not {first!r}")
-            return first, None, key, hidden, ""
+            return first, None, key, hidden, default, ""
         rest = m["rest"] if m else ""
         if rest and not rest[0].isspace() and rest[0] != "(":
             self.problem(n, f"{where}: the type's first word is one of {', '.join(TYPES)}, not {s.split()[0]!r}")
         if first != "time":
-            return first, None, key, hidden, rest.strip()
+            return first, None, key, hidden, default, rest.strip()
         pm = re.fullmatch(r"\s*\((?P<inner>.*)\)\s*", rest)
         if not pm:
             self.problem(n, f"{where}: a time column's type is `time (<stored form>; <kind>)`, e.g. "
                             "`time (epoch ms; day or moment)`")
-            return first, None, key, hidden, ""
+            return first, None, key, hidden, default, ""
         parts = [p.strip() for p in pm["inner"].split(";")]
         form = next((f for f in FORMS if f.lower() == parts[0].lower()), None)
         if form is None:
@@ -914,7 +926,23 @@ class _Reader:
                                 "'YYYY-MM-DD'")
         spec = TimeSpec(form=form or parts[0], kind=kind, day_at=day_at, mark=mark, none=none, when=when) \
             if form is not None and kind in KINDS else None
-        return first, spec, key, hidden, ""
+        return first, spec, key, hidden, default, ""
+
+    @staticmethod
+    def default_fits(type_text: str, default: str) -> bool:
+        kind = (type_text.split() or [""])[0]
+        if kind == "bool":
+            return default in ("0", "1")
+        if kind == "integer" or (kind == "time" and any(f"({f.lower()}" in type_text.lower() for f in EPOCH_FORMS)):
+            return re.fullmatch(r"-?\d+", default) is not None
+        if kind == "real":
+            return not default.startswith("'")
+        if kind == "json" and default.startswith("'"):
+            try:
+                json.loads(default[1:-1].replace("''", "'"))
+            except ValueError:
+                return False
+        return default.startswith("'")
 
     def statements(self, t: Table, part: str, part_line: int, *, report_empty: bool = True) -> None:
         where, letter = t.qualified, LETTERS[part]

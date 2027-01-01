@@ -412,13 +412,16 @@ def _make_room(conn: Any, db: _Database, going: list[_Going]) -> None:
 
 
 def _add_columns(conn: Any, rel: str, t: Table, have: Collection[str]) -> None:
-    """What a new app's full table lacks of the new state spec (a port's gets it from pg.emit): columns, and what fills a key
-    column that the app now sets, or no more."""
+    """What a new app's full table lacks of the new state spec (a port's gets it from pg.emit): columns, their defaults, and what
+    fills a key column that the app now sets, or no more."""
     for c in t.columns:
         if c.name not in have:
             conn.execute(f"ALTER TABLE {rel} ADD COLUMN {pg.new_column(c)}")
         elif c.key:
             _key_default(conn, rel, c)
+        else:
+            new = pg.column_default(c, pg.pg_type(c))
+            conn.execute(f"ALTER TABLE {rel} ALTER COLUMN {pg.ident(c.name)} " + (f"SET DEFAULT {new}" if new is not None else "DROP DEFAULT"))
 
 
 def _key_default(conn: Any, rel: str, c: Column) -> None:

@@ -67,6 +67,9 @@ def usage(schema: StateSchema, typed: bool = False) -> list[str]:
         "- If a statement fails inside a transaction, the transaction is aborted: send ROLLBACK and start again. If a "
         "COMMIT fails because another transaction ran at the same time, run the whole transaction again.",
     ]
+    if any(c.default is not None for t in schema.tables for c in t.columns):
+        out.append("- A column whose type says `default x` has x in a new row whose INSERT leaves the column out. One that gives "
+                   "NULL has NULL.")
     zone = zone_line(schema)
     if zone:
         out.append(zone)

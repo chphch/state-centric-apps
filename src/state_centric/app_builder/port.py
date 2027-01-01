@@ -84,13 +84,15 @@ from exoapp import schema as S  # noqa: E402
 llm = llmcalls.llm  # shared/eval/llm.py: MODEL and provenance()
 GUIDE_SRC = SHARED / "state_schema" / "README.md"  # the format the compiler reads
 KOREAN_SECTION = "## 한국어로 쓰는 state spec"  # the guide's last section, for an app.json whose language is ko
+SINCE = "- **default**: "  # a line that the format has gained since the evaluation
 
 
 def guide_text(language: str = "en") -> str:
     """The guide as a step-1 session gets it: GUIDE_SRC, without its last section, on writing the state spec in
     Korean, unless the app's language is ko (so the guide every other app gets is the one it got before the section
-    was written)."""
-    text = GUIDE_SRC.read_text(encoding="utf-8")
+    was written), and without what the format has gained since the evaluation (SINCE), so that what a session is given
+    stays the evaluated text."""
+    text = "\n".join(line for line in GUIDE_SRC.read_text(encoding="utf-8").split("\n") if not line.startswith(SINCE))
     if language == "ko":
         return text
     cut = text.find(f"\n\n{KOREAN_SECTION}\n")

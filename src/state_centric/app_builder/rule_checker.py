@@ -379,6 +379,8 @@ def tables_sql(schema: S.StateSchema, files: Files) -> str:
         cols = []
         for c in t.columns:
             line = f"  {c.name} {pg.pg_type(c)}"
+            if c.default is not None:
+                line += f" DEFAULT {c.default}"
             if c.type == "bool":
                 line += f" CHECK ({c.name} IN (0, 1))"
             notes = [n for n in (("set by the app" if not c.by_user else ""),) if n]
@@ -431,7 +433,14 @@ def run_rules(files: Files | None = None, schema: S.StateSchema | None = None) -
             said = (f"Every session runs in the app's time zone, {zone.name} {local}, where the clock reads "
                     f"{clock_local(zone.name):%Y-%m-%d %H:%M:%S}.")
         text = text.replace(CLOCK_SENTENCE, f"{CLOCK_SENTENCE} {said}")
+    if schema is not None and any(c.default is not None for t in schema.tables for c in t.columns):
+        text += "\n" + DEFAULTS
     return text
+
+
+DEFAULTS = ("- A column whose type cell in the state spec ends with `default <value>` has that value in a new row whose INSERT leaves the "
+            "column out, before any trigger of the table runs; an example's given rows get it, too. An INSERT that gives NULL leaves "
+            "NULL there, and the rules then see NULL: no trigger puts the default in its place.")
 
 
 RUN_RULES = f"""How a user's statement runs (the same for every rule and example):
