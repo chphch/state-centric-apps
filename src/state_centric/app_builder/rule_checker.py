@@ -1998,6 +1998,9 @@ def seed_rows(c: Any, base: str, given: dict[str, list[dict[str, Any]]],
             cols = ", ".join(pg.ident(x) for x in row)
             c.execute(f"INSERT INTO {q} ({cols}) SELECT {cols} FROM json_populate_record(NULL::{q}, %s::json)",
                       (json.dumps(row),))
+        if rows:  # the next row that the database numbers itself comes after the given ones
+            for (n,) in c.execute("SELECT attname FROM pg_attribute WHERE attrelid = to_regclass(%s) AND attidentity <> ''", (q,)).fetchall():
+                c.execute(f"SELECT setval(pg_get_serial_sequence(%s, %s), greatest(max({pg.ident(n)}), 1)) FROM {q}", (q, n))
     return {k: sorted(v) for k, v in filled.items()}
 
 
