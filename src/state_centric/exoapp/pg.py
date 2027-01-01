@@ -1737,13 +1737,38 @@ COMPRESSION = ("IF EXISTS (SELECT 1 FROM pg_settings WHERE name = 'default_toast
                "EXECUTE format('ALTER DATABASE %I SET default_toast_compression = lz4', current_database()); END IF;")
 
 
+# Where a whole number is to be stored, PostgreSQL rounds one with a fraction before any rule can see it: 2.5 becomes 3, and as a
+# parameter of a client, a double precision, 2. These statements have it refuse such a number and say which it is. They put a
+# question into PostgreSQL's own cast, the one place where the number still has its fraction: a cast's function that takes three
+# arguments is told in the third whether the statement itself says that it wants the cast, so x::bigint, CAST and round(x) do what
+# they did. Everything that stores a number in such a place goes that way: a statement's literal or parameter, a trigger's NEW
+# and a PL/pgSQL variable. The functions have a schema of their own, which no upgrade takes away (upgrade.py), for pg_cast would be
+# left with functions that are gone. pg_cast is PostgreSQL's own and comes with a copy of the database, but is in no dump.
+WHOLE = "exoapp_whole"
+
+
+def _whole_numbers() -> list[str]:
+    out = [f"CREATE SCHEMA IF NOT EXISTS {WHOLE};", f"GRANT USAGE ON SCHEMA {WHOLE} TO PUBLIC;",
+           f"CREATE OR REPLACE FUNCTION {WHOLE}.refuse(given text) RETURNS bigint LANGUAGE plpgsql IMMUTABLE PARALLEL SAFE AS $f$ BEGIN "
+           "RAISE EXCEPTION USING ERRCODE = '22P02', MESSAGE = pg_catalog.concat(given, ' is not a whole number, and only a whole number can stand there.'), "
+           "HINT = 'If it is meant to be rounded, the statement has to say so: round(...).'; END $f$;"]
+    for short, target in (("int2", "smallint"), ("int4", "integer"), ("int8", "bigint")):
+        out += [f"CREATE OR REPLACE FUNCTION {WHOLE}.{short}(given {source}, typmod integer, said boolean) RETURNS {target} LANGUAGE sql "
+                f"IMMUTABLE PARALLEL SAFE RETURN CASE WHEN said OR given IS NULL OR given OPERATOR(pg_catalog.=) pg_catalog.trunc(given) "
+                f"THEN pg_catalog.{short}(given) ELSE {WHOLE}.refuse({shown}::pg_catalog.text)::{target} END;"
+                for source, shown in (("numeric", "pg_catalog.trim_scale(given)"), ("double precision", "given"), ("real", "given"))]
+    return out + ["UPDATE pg_catalog.pg_cast c SET castfunc = p.oid FROM pg_catalog.pg_proc p "
+                  f"WHERE p.pronamespace = '{WHOLE}'::regnamespace AND p.pronargs = 3 AND c.castsource = p.proargtypes[0] "
+                  "AND c.casttarget = p.prorettype AND c.castfunc <> p.oid;"]
+
+
 def database_settings_sql(schema: StateSchema) -> str:
     """The statements that make every later session of the current database run as the framework means it to: in the state
-    spec's time zone (database_zone_sql) and with the settings above. PostgreSQL keeps these with the database, so a copy made
-    from a template and a restored dump need them again."""
+    spec's time zone (database_zone_sql), with the settings above, and without rounding what is to be a whole number.
+    PostgreSQL keeps these with the database, so a copy made from a template and a restored dump need them again."""
     sets = " ".join([f"EXECUTE format('ALTER DATABASE %I SET {name} = %L', current_database(), {literal(value)});"
                      for name, value in PLANNER.items()] + [COMPRESSION])
-    return "\n".join(x for x in (database_zone_sql(schema), f"DO $set$ BEGIN {sets} END $set$;") if x)
+    return "\n".join(x for x in (database_zone_sql(schema), f"DO $set$ BEGIN {sets} END $set$;", *_whole_numbers()) if x)
 
 
 def _database_settings(schema: StateSchema) -> list[str]:
