@@ -72,7 +72,7 @@ are told not to guess another type (nosniff), and a type that can hold a script 
 
 Acting for another. A trainer may have to do something in a member's place, with what the member may see and change, and a
 member who was added a minute ago counts. So server.json may name an SQL function of the state spec, `acts_for`, that says for the id of a
-user whether the one who asks may act for them. A request to /sql with the header X-Acts-For: <id> then runs on the other
+user whether the one who asks may act for them. A request to /sql, or for a file, with the header X-Acts-For: <id> then runs on the other
 user's login: me() is the other one, and so are the rows and the writes that the rules allow. The function is asked as the user whose token
 the request brought, before every request, so a right that is taken away is gone at once. A login role is made for a user who has none
 yet. The sessions are apart from the other user's own, and a commit counts as one of the user who asked (/changes). Somebody may act for
@@ -790,12 +790,12 @@ class App:
         self.record(entry)
         return out
 
-    def file(self, user: str, function: str, argument: str) -> Path | None:
-        """The file that one of the files.functions names for the argument, asked as the user; None when it names none,
+    def file(self, who: Login, function: str, argument: str) -> Path | None:
+        """The file that one of the files.functions names for the argument, asked on this login; None when it names none,
         or one that is not a file under files.root. SQLError when the function fails."""
         if self.files_root is None or function not in self.file_functions:
             return None
-        [[row]] = self._lent(Login(user, user), [(f"SELECT {pg.ident(self.schema.name)}.{function}(%s) AS path", [argument])])
+        [[row]] = self._lent(who, [(f"SELECT {pg.ident(self.schema.name)}.{function}(%s) AS path", [argument])])
         if row["path"] is None:
             return None
         try:
@@ -1105,9 +1105,14 @@ class Handler(BaseHTTPRequestHandler):
         """GET and HEAD of /files/<function>/<argument> (module docstring, Files)."""
         if (user := self._allowed(self.app.agents, "an agent")) is None:
             return
+        try:
+            who = self.app.login(user, self.headers.get("X-Acts-For"))
+        except SQLError as e:
+            self._send(HTTPStatus.FORBIDDEN, {"error": str(e)})
+            return
         function, _, argument = path.removeprefix("/files/").partition("/")
         try:
-            found = self.app.file(user, function, unquote(argument, errors="strict")) if "/" not in argument else None
+            found = self.app.file(who, function, unquote(argument, errors="strict")) if "/" not in argument else None
         except (SQLError, UnicodeDecodeError) as e:  # an argument the function does not take
             self._send(HTTPStatus.BAD_REQUEST, {"error": str(e)})
             return
