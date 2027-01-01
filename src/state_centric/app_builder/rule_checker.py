@@ -1968,18 +1968,29 @@ def neutral_vector(shown: str | None) -> str | None:
     return "[" + ",".join(["1"] * int(m.group(1))) + "]" if m else None
 
 
+def _read_json(text: str) -> Any:
+    try:
+        return json.loads(text)
+    except ValueError:  # no JSON: the column takes it as a JSON text
+        return text
+
+
 def seed_rows(c: Any, base: str, given: dict[str, list[dict[str, Any]]],
               fill: dict[str, list[tuple[str, Any]]] | None = None) -> dict[str, list[str]]:
     """An example's given rows into the full tables as a migration loads them (the caller has turned triggers off):
     PostgreSQL reads each value into its column's type (json_populate_record), so 1, true and 't' all fill a boolean
-    and a time text a timestamp; a NOT NULL column without a default that a row leaves out gets its neutral value
-    (neutral_fill). Returns the columns filled, per table."""
+    and a time text a timestamp; a text for a json column is the JSON that it writes, as it is in an INSERT; a NOT NULL
+    column without a default that a row leaves out gets its neutral value (neutral_fill). Returns the columns filled, per
+    table."""
     filled: dict[str, set[str]] = {}
     for tname, rows in (given or {}).items():
         table = tname.split(".", 1)[-1]
         q = pg.base_rel(base, table)
+        as_json = {n for (n,) in c.execute("SELECT attname FROM pg_attribute WHERE attrelid = to_regclass(%s) AND atttypid IN "
+                                           "('json'::regtype, 'jsonb'::regtype)", (q,)).fetchall()}
         for r in rows:
-            row = {k: (int(v) if isinstance(v, bool) else v) for k, v in r.items()}
+            row = {k: (int(v) if isinstance(v, bool) else _read_json(v) if k in as_json and isinstance(v, str) else v)
+                   for k, v in r.items()}
             for column, value in (fill or {}).get(table, []):
                 if column not in row:
                     row[column] = value
