@@ -298,6 +298,7 @@ def load_bodies(folder: Path | str) -> dict[str, Any]:
                 continue
             spec = importlib.util.spec_from_file_location(f"exoapp_server_body_{path.stem}", path)
             module = importlib.util.module_from_spec(spec)
+            sys.modules[spec.name] = module  # where Python itself looks for it, as for a dataclass of its
             spec.loader.exec_module(module)
             bodies[path.stem] = module
     finally:
