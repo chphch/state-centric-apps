@@ -201,8 +201,8 @@ def _going(conn: Any, db: _Database, schema: StateSchema) -> list[_Going]:
         keyed = [f"has {name} in its key, which {why}" for name, why in anew if name in key]
         if whole and set(want := _key(t, db.create)) != set(key):
             keyed = [f"has the key {', '.join(key) or 'none'}, and {', '.join(want) or 'none'} in the new state spec"]
-        if whole and keyed:  # the key holds the table together: all of it is made anew
-            out.append(_Going(t.qualified, None, keyed[0], rows(t.name), True, again=True))
+        if whole and keyed:  # the key holds the table together: all of it is made anew, and its columns go with it
+            out = [g for g in out if g.table != t.qualified] + [_Going(t.qualified, None, keyed[0], rows(t.name), True, again=True)]
         else:
             out += [_Going(t.qualified, name, why, rows(t.name, name), True, again=True) for name, why in anew]
     return out
