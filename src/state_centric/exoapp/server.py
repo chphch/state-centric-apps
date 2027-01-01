@@ -75,7 +75,8 @@ member who was added a minute ago counts. So server.json may name an SQL functio
 user whether the one who asks may act for them. A request to /sql with the header X-Acts-For: <id> then runs on the other
 user's login: me() is the other one, and so are the rows and the writes that the rules allow. The function is asked as the user whose token
 the request brought, before every request, so a right that is taken away is gone at once. A login role is made for a user who has none
-yet. The sessions are apart from the other user's own, and a commit counts as one of the user who asked (/changes). Without `acts_for`
+yet. The sessions are apart from the other user's own, and a commit counts as one of the user who asked (/changes). Somebody may act for
+many, one after the other, so only the connections of the last ACTED_FOR of them are kept. Without `acts_for`
 such a request is refused. It is a header and not a part of the body, so a server in front of this one that passes the bodies of a page on
 decides by itself who may ask for it.
 
@@ -171,6 +172,7 @@ GIVES_WAY = 1.0  # seconds that others wait for a row that an agent's open trans
 BEHIND = 500  # writing transactions that may begin while an agent's that has written is open
 LOOK_EVERY = 0.25  # seconds between looks at the agents' open transactions
 LONGEST = 110.0  # seconds that a statement may take
+ACTED_FOR = 6  # others whose connections are kept for a user who acts for them
 WORKER_ENDS = 2.0  # seconds a shutdown waits for the workers, which may be running a server function
 CHANGES_KEPT = 1000  # the commits /changes remembers
 LOGGED_SQL = 4000  # characters of each statement of a batch that the request log keeps
@@ -555,9 +557,11 @@ class App:
                                               f"FROM (SELECT CAST(%s AS {self.rules.me_type}) AS v) x", [other])])
         if not row["may"]:
             raise SQLError(f"you may not act for the user {other}")
-        if row["who"] != by:
-            self._make_login(row["who"])
-        return Login(row["who"], by)
+        who = Login(row["who"], by)
+        if who.user != by:
+            self._make_login(who.user)
+            self._let_go(who)
+        return who
 
     def _make_login(self, user: str) -> None:
         """The login role of a user whom the state has had for a short while only."""
@@ -706,6 +710,23 @@ class App:
                     raise
             time.sleep(wait)
             wait *= 2
+
+    def _let_go(self, who: Login) -> None:
+        """Close the idle connections of those for whom this user has acted before this one, but for the last few."""
+        last: dict[Login, float] = {}  # when each was used last
+        with self.sessions_lock:
+            for (w, _), s in self.sessions.items():
+                last[w] = max(last.get(w, 0.0), math.inf if s.lock.locked() or s.iface.open else s.last)
+            for (w, _), pool in self.pools.items():
+                last[w] = max([last.get(w, 0.0), math.inf if pool.lent else 0.0, *(given for _, given in pool.free)])
+            others = sorted((w for w in last if w.by == who.by != w.user and w != who), key=lambda w: last[w], reverse=True)
+            old = {w for w in others[ACTED_FOR - 1:] if last[w] < math.inf}
+            gone = [self.sessions.pop(k) for k in list(self.sessions) if k[0] in old]
+            pools = [pool for (w, _), pool in self.pools.items() if w in old]
+        for s in gone:
+            close(s.iface)
+        for pool in pools:
+            pool.reap(0)
 
     def session(self, who: Login, name: str) -> Session:
         key = (who, name)
